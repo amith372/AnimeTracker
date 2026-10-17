@@ -89,8 +89,9 @@ function is now in step with its source.
    what the push condition below most likely means.
 2. **Plan 7** — execute what the design critique found. **Almost nothing in it can simply be
    started**: steps 1 and 4 landed 2026-10-15 and step 3 on 2026-10-17, all three with checks
-   outstanding, **step 2 needs a PRD**, and **step 5's own steps 1–5 need its five open questions
-   answered** (its step 0 landed 2026-10-17 — see the exception above). Read its section before any UI work anyway — it carries a map of every
+   outstanding, and **steps 2 and 5 each need their PRD's open questions answered** — step 2's PRD
+   was written 2026-10-17 (`prd/6-draw-the-rollup.md`), and step 5's step 0 landed the same day
+   (see the exception above). Read its section before any UI work anyway — it carries a map of every
    dialog and transient state the critique could not see.
 3. **Plan 9** — make "For you" fast. **All three steps built**, nothing left to write; the three
    checks above are what remain, and its migration is applied. Changed nothing about what the list
@@ -415,17 +416,30 @@ and the status pill agree, and that no row claims a movie doesn't count. Then op
 movie and confirm it shows `0/1 movies` rather than nothing. Failure: the two numbers still
 disagree, or the standalone movie's list still has no header.
 
-### Step 2 — Draw the rollup · **needs a PRD before any code**
-The critique's central finding: the dual seasons/movies rollup is the one thing no other tracker
-has, it is computed correctly, and its entire visual budget is one comma in one string. It renders
-as plain body text beside a 7px dot in all four places status appears, while `GradientProgressBar`
-— the only progress form in the app — is spent on import progress, the one moment nobody watches.
+### Step 2 — Draw the rollup · **PRD written 2026-10-17, awaiting sign-off**
+`prd/6-draw-the-rollup.md` holds it. **Five open questions block any code**, none of them the ones
+this file expected: writing it answered two of the three it listed from the code rather than by
+judgement, and turned up a finding that reframes the step.
 
-A two-track meter (seasons over movies, `WONT_WATCH` as a visually distinct segment rather than
-silently counted as done) changes what a Library row *is* and touches every surface that renders
-status, so it wants a PRD. The open questions it has to settle: does it replace the status dot or
-sit beside it; does it appear on Discover tiles and recommendation cards or only Library and
-Detail; and what a 0/0 half looks like, since `statusLabel` currently omits an empty half.
+**The rollup is already drawn in exactly one place — the public share page — and that is the one
+place it is drawn wrong.** `app/s/[slug].tsx:541-543` sums both halves into a single fraction, the
+exact collapse the dual count exists to prevent: 5/5 seasons and 0/3 films draws a 62%-full bar.
+The owner's own Library gets no bar at all. So the step is "one correct meter in both places,
+replacing a wrong one", not "add a meter".
+
+Of the three questions this file listed: **Discover tiles and recommendation cards are settled by
+the code** — both show *untracked* shows, which have no status and never call `statusLabel`, so
+there is nothing to draw and nothing to decide. **The dot stays beside the meter**, because four of
+the six status kinds carry no counts at all and a row that replaced the dot would leave every
+manual-status row blank. **A 0/0 half draws nothing**, matching `progressPhrase`, which already
+drops an empty half.
+
+What the PRD asks you instead: the shape of the new `skipped` count (a subset of `watched`, or a
+rename to `resolved`); whether the wide-web grid card gets a meter; whether skipped is dimmed or
+genuinely hatched (hatching means approving `react-native-svg`); whether the public page draws the
+skipped distinction; and whether a `PLAN`/`DROPPED` row gets a meter at all. It also records two
+deliberate exclusions — the reconcile group header (PRD 5 may delete that screen) and the Detail
+hero pill (a meter on a gradient banner re-opens step 3's `heroGradientStart` hazard).
 
 ### Step 3 — Turn native dark mode on · **built 2026-10-17, check outstanding**
 Signed off and built. **Its stated premise was half wrong, and the correction is the finding.**
