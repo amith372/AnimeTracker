@@ -19,6 +19,7 @@ import {
 } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { runAdditiveSync, runImport } from '@/repositories/ImportRepository';
+import { entryKindLabel, numberEntriesByKind } from '@/domain/series';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import { statusLabel } from '@/domain/statusLabel';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
@@ -338,28 +339,48 @@ function SeriesGroup({
           color={colors.textMuted}
         />
       </Pressable>
+      {/* Numbered by kind, the same way Detail and Preview number theirs — numberEntriesByKind is
+          documented as generic over any entry with a `kind` precisely so this screen can share it,
+          and until now this was the one of the three that didn't. */}
       {expanded &&
-        series.entries.map((entry) => (
-          <EntryRow key={entry.malId} entry={entry} onPress={() => onToggleEntry(series.rootMalId, entry.malId)} />
+        numberEntriesByKind(series.entries).map((item) => (
+          <EntryRow
+            key={item.entry.malId}
+            entry={item.entry}
+            kindNumber={item.kindNumber}
+            onPress={() => onToggleEntry(series.rootMalId, item.entry.malId)}
+          />
         ))}
     </View>
   );
 }
 
-function EntryRow({ entry, onPress }: { entry: ReconcileEntry; onPress: () => void }) {
+/** One season or movie on the checklist. The whole row is the target, not just the 24px box and
+ * the title string: this is the single most-repeated tap in the app (a years-old MAL list is
+ * hundreds of expand-tick-collapse cycles), and the row has exactly one thing it can do, so there
+ * is nothing to disambiguate by aiming. Unlike Detail's EntryRow — three sibling controls in a
+ * plain View, for the DOM-nesting reason commented there — this one is a single Pressable with a
+ * presentational SquareCheckbox inside it, which is also what makes it one checkbox to a screen
+ * reader rather than two announcing the same entry. */
+function EntryRow({ entry, kindNumber, onPress }: { entry: ReconcileEntry; kindNumber: number; onPress: () => void }) {
   const styles = useStyles();
+  const checked = entry.watchState === 'WATCHED';
   return (
-    <View style={styles.entryRow}>
-      <SquareCheckbox checked={entry.watchState === 'WATCHED'} onPress={onPress} accessibilityLabel={entry.title} />
+    <Pressable
+      style={styles.entryRow}
+      onPress={onPress}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      accessibilityLabel={entry.title}
+    >
+      <SquareCheckbox checked={checked} />
       <View style={styles.entryText}>
-        <Text variant="bodyLarge" onPress={onPress}>
-          {entry.title}
-        </Text>
+        <Text variant="bodyLarge">{entry.title}</Text>
         <Text variant="bodySmall" style={styles.mutedText}>
-          {entry.kind === 'MOVIE' ? 'Movie' : 'TV Season'}
+          {entryKindLabel(entry.kind, kindNumber)}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

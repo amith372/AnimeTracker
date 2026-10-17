@@ -24,7 +24,7 @@ import {
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { MANUAL_STATUS_CHOICES, progressPhrase, statusLabel } from '@/domain/statusLabel';
-import { entryProgress, hasVisibleNewSeasonAlert, numberEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
+import { entryKindLabel, entryProgress, hasVisibleNewSeasonAlert, numberEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
 import { arcsForMalId, type Arc } from '@/domain/arcs';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
 import { AiringBadge } from '@/components/AiringBadge';
@@ -467,7 +467,7 @@ function EntryRow({
   // "Season 2" / "Movie 1" rather than a generic "TV Season" — with a long show title truncated
   // to one line, that generic label was the only thing that could tell two same-named seasons
   // apart, and it couldn't.
-  const kindLabel = entry.kind === 'MOVIE' ? `Movie ${kindNumber}` : `Season ${kindNumber}`;
+  const kindLabel = entryKindLabel(entry.kind, kindNumber);
   // A season adds its episode count; a movie adds nothing. It used to add "doesn't count toward
   // X/Y", which stopped being true when the dual count landed — a film is its own half of the
   // rollup now (seriesStatus.ts's watchedMovies/totalMovies, and WATCHED needs both halves

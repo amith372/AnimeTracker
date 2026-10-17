@@ -20,7 +20,7 @@ import { ActivityIndicator, Chip, Dialog, IconButton, Portal, Snackbar, Text } f
 import { addDiscoveredSeries } from '@/repositories/DiscoverRepository';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
 import { ADD_STATUS_CHOICES, type AddChoice } from '@/domain/statusLabel';
-import { numberEntriesByKind } from '@/domain/series';
+import { entryKindLabel, numberEntriesByKind } from '@/domain/series';
 import { AiringBadge } from '@/components/AiringBadge';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { EntryImageDialog, type EntryImageTarget } from '@/components/EntryImageDialog';
@@ -266,7 +266,7 @@ export default function SeriesPreviewScreen() {
  * the info popup, same as the real Detail screen. */
 function PreviewEntryRow({ entry, kindNumber, onOpenInfo }: { entry: ReconcileEntry; kindNumber: number; onOpenInfo: () => void }) {
   const styles = useStyles();
-  const kindLabel = entry.kind === 'MOVIE' ? `Movie ${kindNumber}` : `Season ${kindNumber}`;
+  const kindLabel = entryKindLabel(entry.kind, kindNumber);
   // Same correction as the real Detail screen's EntryRow — see the comment there for why the old
   // "doesn't count toward X/Y" was false. Nothing is tracked on this screen yet, so there is no
   // won't-watch case to fold in.

@@ -85,6 +85,18 @@ export function numberEntriesByKind<T extends { kind: EntryKind }>(entries: T[])
 }
 
 /**
+ * The one wording of a numbered entry — "Season 2" / "Movie 1" — for the three screens that list
+ * entries (Detail, the not-yet-tracked Preview, Reconcile). It lives here with
+ * numberEntriesByKind, which produces the number it takes, for the same reason progressPhrase is
+ * shared by the counter and the status pill: three copies of the same ternary are three chances
+ * for one screen to name a season differently from the next. Takes the number rather than
+ * computing it, since only the caller knows the entry's position in its kind.
+ */
+export function entryKindLabel(kind: EntryKind, kindNumber: number): string {
+  return kind === 'MOVIE' ? `Movie ${kindNumber}` : `Season ${kindNumber}`;
+}
+
+/**
  * Whether every defined arc for an entry is checked — the condition setArcWatched uses to decide
  * the underlying entry's real watchState (WATCHED once true). Pure so it's independently testable.
  */

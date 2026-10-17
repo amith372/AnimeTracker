@@ -34,16 +34,24 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-17
 
-**Nothing in this file is buildable as written, and a session told "continue" should say so and
-ask rather than start the first heading it finds.** Plan 4 landed and was checked 2026-10-16;
-plan 9 has been finished since 2026-10-15. Every `###` heading left here is either unscheduled
-(plan 2's two) or waiting on a PRD, a sign-off or a check (plan 7's, plan 5's). Read the ordered
-list below — that list is the order, not the file.
+**Almost nothing in this file is buildable as written, and a session told "continue" should say
+so and ask rather than start the first heading it finds.** Plan 4 landed and was checked
+2026-10-16; plan 9 has been finished since 2026-10-15. Every `###` heading left here is either
+unscheduled (plan 2's two) or waiting on a PRD, a sign-off or a check (plan 7's, plan 5's). Read
+the ordered list below — that list is the order, not the file.
 
-**Checks waiting on you, and nothing else is blocking them.** Eight pieces of built work are
+**The one exception found so far, and how to find the next one: read the PRD, not just this
+file.** This section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open
+questions, and `prd/5-reconcile-at-scale.md` says of its own step 0 that it "lands whatever §7
+decides". The PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was simply
+wrong; it landed the same day. **When this file says a step is blocked, check whether its PRD
+blocks all of it or only the part that depends on the open question.**
+
+**Checks waiting on you, and nothing else is blocking them.** Ten pieces of built work are
 waiting on a check only you can run: plan 5's two remaining items (the Edge Function error
-messages, the onboarding column width), plan 7's steps 1 and 4, all three of plan 9's steps, and
-**plan 11's, which can pass for the first time** (see the monthly-sync paragraph below). Each one's
+messages, the onboarding column width), plan 7's steps 1, 3 and 4, plan 7 step 5's step 0, all
+three of plan 9's steps, and **plan 11's, which can pass for the first time** (see the
+monthly-sync paragraph below). Each one's
 **Check:** block says what to open and what failure looks like. Nothing is pushed until they are
 confirmed.
 
@@ -79,10 +87,10 @@ function is now in step with its source.
 1. **Plan 5** — eight small fixes. All eight built, six checked; the two above are the only thing
    holding it open, and nothing in it is left to write. Ask about them before pushing — plan 5 is
    what the push condition below most likely means.
-2. **Plan 7** — execute what the design critique found. **Nothing in it can simply be started**:
-   steps 1 and 4 landed 2026-10-15 with checks outstanding, **step 2 needs a PRD**, **step 3 needs
-   sign-off**, and **step 5 is PRD-sized**. All three are a conversation first, so don't open this
-   plan expecting to build. Read its section before any UI work anyway — it carries a map of every
+2. **Plan 7** — execute what the design critique found. **Almost nothing in it can simply be
+   started**: steps 1 and 4 landed 2026-10-15 and step 3 on 2026-10-17, all three with checks
+   outstanding, **step 2 needs a PRD**, and **step 5's own steps 1–5 need its five open questions
+   answered** (its step 0 landed 2026-10-17 — see the exception above). Read its section before any UI work anyway — it carries a map of every
    dialog and transient state the critique could not see.
 3. **Plan 9** — make "For you" fast. **All three steps built**, nothing left to write; the three
    checks above are what remain, and its migration is applied. Changed nothing about what the list
@@ -499,8 +507,9 @@ Failure: an empty Library still offering nothing, "Clear filters" leaving the li
 reset the search box and the Watched X/Y lens too, not just the chip), or a dialog claiming zero
 shows for a library that has some.
 
-### Step 5 — Reconcile at real scale · **PRD written 2026-10-17, awaiting sign-off**
-`prd/5-reconcile-at-scale.md` holds it. **Five open questions block any code**, and the lead one is
+### Step 5 — Reconcile at real scale · **step 0 done 2026-10-17 (check outstanding); steps 1–5 awaiting sign-off**
+`prd/5-reconcile-at-scale.md` holds it. **Five open questions block steps 1–5** — not step 0,
+which the PRD says lands whichever way they go, and which did — and the lead one is
 whether reconcile stays a survivable onboarding gate or becomes a persisted permanent queue over
 the real library — the PRD recommends the latter, because criteria 1 and 5 then fall out for free
 instead of being built, and because the queue is already computable (a show needing attention is
@@ -508,17 +517,32 @@ just a `WATCHED_PARTIAL` series). It requests **one data-model change**, `series
 which is what lets the queue drain. Its step 0 is two cheap defects that land whichever way the
 lead question goes.
 
-`app/onboarding/reconcile.tsx:250` hands the user a flat, collapsed list of their entire MAL
+`app/onboarding/reconcile.tsx` hands the user a flat, collapsed list of their entire MAL
 history with one instruction and one Confirm. No search, no filter, no sort, no bulk tick, no
 reviewed counter — and nothing is persisted, since the only copy of the import lives in component
 state, so abandoning it loses everything and the gate re-fires. For the audience PRODUCT.md
 actually names (years-old list, only season 1 ever marked) that is 250-plus expand-tick-collapse
 cycles in one sitting. It is the highest-probability total task failure in the app.
 
-Two compounding defects, both cheap: entry rows show the generic `'TV Season'`
-(`reconcile.tsx:353`) while Detail and Preview both use `numberEntriesByKind` — which is documented
-as generic over `ReconcileEntry` *precisely so this screen can share it* — and the entry row is a
-plain `View`, so only the 24px checkbox and the title string are tappable, not the row.
+**Step 0 — the two cheap defects · done 2026-10-17, check outstanding.** Entry rows read
+"Season 2" / "Movie 1" (`numberEntriesByKind`, plus a new shared `entryKindLabel` that Detail and
+Preview now read too, so one wording serves all three), and the whole row is the tap target
+instead of the 24px box and the title string. The one decision worth carrying: `SquareCheckbox`'s
+`onPress` is now optional, and its absence means "the row above owns the gesture" — the box renders
+as a plain `View` with no role. That is deliberate rather than nesting one Pressable in another:
+Detail's `EntryRow` carries a comment about react-native-web turning an `accessibilityRole` into a
+real DOM element, and two nested checkbox roles would announce the same entry twice to a screen
+reader while two nested responders risk a double toggle (a tap that visibly does nothing). Detail's
+rows still pass `onPress`, because there the box is one of three independent sibling controls
+rather than the row's only verb.
+
+**Check:** reach the reconcile screen (a MAL-linked account, Account → import) and expand a show
+with both seasons and films — Demon Slayer. Each row's second line should read `Season 1`,
+`Season 2`, `Movie 1` rather than `TV Season`/`Movie`, numbered within its own kind. Then tap a
+row anywhere other than the checkbox or the title — the padding at the right edge is the test —
+and confirm it ticks, and that tapping it again unticks rather than doing nothing. Do it in both
+registers. Failure: a row still reading `TV Season`, a movie numbered as if it were a season, a
+tap on the row's empty space doing nothing, or a tap toggling twice and so appearing inert.
 
 The decision its PRD has to make first: does reconcile stay an onboarding step, or become a
 persisted, resumable, searchable queue that lives in the app permanently ("48 shows still look
