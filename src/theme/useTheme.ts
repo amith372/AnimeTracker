@@ -38,6 +38,9 @@ export type Palette = { [K in keyof typeof lightColors]: string };
 export const darkColors: Palette = {
   ...lightColors,
   primary: '#7BA6D6',
+  // Dark's `primary` is a light blue, so content on it has to go dark rather than white — the warm
+  // near-black of the page, which computes 7.3:1 against #7BA6D6 where white computed 2.54:1.
+  onPrimary: '#17130F',
   // The inverted-surface token. In light it's a near-black used *behind* white text; in dark that
   // job is done by a raised warm surface instead, or the inversion would vanish into the page.
   primaryDark: '#3B322A',

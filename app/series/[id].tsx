@@ -287,7 +287,7 @@ export default function SeriesDetailScreen() {
       {/* The gradient itself extends behind the status bar (an intentional edge-to-edge look),
           but the back/heart buttons need to sit below it — paddingTop: insets.top pushes just the
           interactive content down without adding a visible seam in the gradient. */}
-      <LinearGradient colors={[colors.primary, colors.heroGradientEnd]} style={[styles.banner, { paddingTop: insets.top }]}>
+      <LinearGradient colors={[colors.heroGradientStart, colors.heroGradientEnd]} style={[styles.banner, { paddingTop: insets.top }]}>
         <View style={styles.bannerTopRow}>
           <IconButton icon="arrow-left" iconColor="#fff" onPress={() => router.back()} />
           {/* Same pair as the wide-web hero above, same tooltips and same red fill — see there. */}
@@ -642,7 +642,7 @@ const useStyles = makeStyles((colors) => ({
   statusChip: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   statusChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   statusChipText: { fontFamily: fontFamilies.bodySemiBold, color: colors.textMuted },
-  statusChipTextActive: { fontFamily: fontFamilies.bodySemiBold, color: '#fff' },
+  statusChipTextActive: { fontFamily: fontFamilies.bodySemiBold, color: colors.onPrimary },
   synopsisRow: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   synopsis: { color: colors.textMuted, lineHeight: 21 },
   // Bold for the same reason as AddSeriesDialog's — see there.
@@ -675,7 +675,7 @@ const useStyles = makeStyles((colors) => ({
   webStatusChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   webStatusChipHovered: { backgroundColor: colors.hoverWash, borderColor: colors.hoverWash },
   webStatusChipText: { fontFamily: fontFamilies.bodySemiBold, fontSize: 13.5, color: colors.textMuted },
-  webStatusChipTextActive: { color: '#fff' },
+  webStatusChipTextActive: { color: colors.onPrimary },
   webStatusFootnote: { fontFamily: fontFamilies.bodyRegular, fontSize: 11, lineHeight: 17.6, color: colors.textFaint, marginTop: 20 },
   webToast: { alignSelf: 'center', borderRadius: radii.lg, backgroundColor: colors.primaryDark },
 }));

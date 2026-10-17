@@ -1010,7 +1010,7 @@ const useStyles = makeStyles((colors) => ({
   },
   kindTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   kindTabText: { fontFamily: fontFamilies.bodySemiBold, fontSize: 13, color: colors.textMuted },
-  kindTabTextActive: { color: '#fff' },
+  kindTabTextActive: { color: colors.onPrimary },
   filterButtonsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, paddingHorizontal: 12 },
   dialogScrollArea: { maxHeight: 400, paddingHorizontal: 0 },
   list: { padding: 12, gap: 8 },

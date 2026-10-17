@@ -980,7 +980,7 @@ const useStyles = makeStyles((colors) => ({
   // accessibilityLabel carries the same information for anyone who needs the text larger.
   // Wording matches the mobile row's chip ("New season!") rather than an all-caps variant — the
   // same nudge shouldn't be phrased two ways depending on which layout you happen to be looking at.
-  gridNewBadgeText: { fontFamily: fontFamilies.bodyBold, fontSize: 10, letterSpacing: 0.4, color: '#fff' },
+  gridNewBadgeText: { fontFamily: fontFamilies.bodyBold, fontSize: 10, letterSpacing: 0.4, color: colors.onPrimary },
   gridCardTitle: { fontSize: 14.5, marginTop: 11, color: colors.textPrimary },
   gridCardStatus: { fontFamily: fontFamilies.bodySemiBold, fontSize: 12.5, color: colors.textMuted },
   webToast: { alignSelf: 'center', borderRadius: radii.lg, backgroundColor: colors.primaryDark },

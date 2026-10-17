@@ -23,7 +23,19 @@
 export const colors = {
   primary: '#3B6EA5',
   primaryDark: '#26201B',
-  // End stop of the Series Detail/Preview hero banner's gradient (colors.primary -> this) — a
+  // Readable content *on* a `primary` fill. Split out of the Paper theme, where it was a hardcoded
+  // '#FFFFFF' for both appearances: `primary` lightens to #7BA6D6 in dark, so white on it computes
+  // 2.54:1 and every filled button, active chip and NEW badge was illegible the moment native dark
+  // mode was switched on. Overridden in `darkColors`, so it is a palette value and not a constant.
+  onPrimary: '#FFFFFF',
+  // Start stop of the hero banner's gradient. **Deliberately its own token rather than `primary`**,
+  // which is what the three hero call sites used to pass: `primary` lightens in dark, which would
+  // have dragged the gradient's first half to #7BA6D6 and put the white hero title, back arrow and
+  // status pill at the same 2.54:1 — in the most prominent surface in the app. The hero carries
+  // white content in both appearances, so the colour under it must not move either. Pinned by
+  // simply never being overridden in `darkColors`, the same way `heroGradientEnd` already is.
+  heroGradientStart: '#3B6EA5',
+  // End stop of the Series Detail/Preview hero banner's gradient (heroGradientStart -> this) — a
   // close-but-distinct blue from `primary`, named so it stops being a magic hex duplicated across
   // app/series/[id].tsx, app/series/preview.tsx, and src/components/web/DetailHeroCard.tsx.
   heroGradientEnd: '#4778AC',

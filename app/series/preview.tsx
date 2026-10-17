@@ -174,7 +174,7 @@ export default function SeriesPreviewScreen() {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <LinearGradient colors={[colors.primary, colors.heroGradientEnd]} style={[styles.banner, { paddingTop: insets.top }]}>
+      <LinearGradient colors={[colors.heroGradientStart, colors.heroGradientEnd]} style={[styles.banner, { paddingTop: insets.top }]}>
         {/* Back only. The ⓘ that sat here opened the same dialog the summary blurb below already
             opens, and the blurb now says so itself — see SummaryBlurb. */}
         <View style={styles.bannerTopRow}>

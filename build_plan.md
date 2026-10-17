@@ -32,17 +32,20 @@ never read off what the implementation returned.
 
 ---
 
-## Current state, 2026-10-15
+## Current state, 2026-10-17
 
-**What a session told "continue" should build: plan 4's step 1** — the public share link, whose
-PRD is signed off and whose precondition is met. Plan 9 is finished as of 2026-10-15 (all three
-steps built), and everything else scheduled either needs you or needs a conversation first.
+**Nothing in this file is buildable as written, and a session told "continue" should say so and
+ask rather than start the first heading it finds.** Plan 4 landed and was checked 2026-10-16;
+plan 9 has been finished since 2026-10-15. Every `###` heading left here is either unscheduled
+(plan 2's two) or waiting on a PRD, a sign-off or a check (plan 7's, plan 5's). Read the ordered
+list below — that list is the order, not the file.
 
 **Checks waiting on you, and nothing else is blocking them.** Eight pieces of built work are
 waiting on a check only you can run: plan 5's two remaining items (the Edge Function error
-messages, the onboarding column width), plan 7's steps 1 and 4, and all three of plan 9's steps.
-Each one's **Check:** block says what to open and what failure looks like. Nothing is pushed until
-they are confirmed.
+messages, the onboarding column width), plan 7's steps 1 and 4, all three of plan 9's steps, and
+**plan 11's, which can pass for the first time** (see the monthly-sync paragraph below). Each one's
+**Check:** block says what to open and what failure looks like. Nothing is pushed until they are
+confirmed.
 
 **The monthly sync has never actually worked, and now can.** Found 2026-10-15 while checking
 plan 4 step 3: `series`/`series_entries` were granted to `authenticated` only, never to
@@ -58,6 +61,18 @@ season appearing is the only way to know it really does.
 every migration applied with no drift. `delete-account` was deployed the same day (`--use-api`,
 version 3), which cleared the one deploy that had been outstanding and picked up both
 `recommendation_lists` and `shared_libraries` in its sweep.
+
+**Five functions had been running pre-2026-08-12 bundles, and no longer are** (found and cleared
+2026-10-17 by comparing each function's deployed `updated_at` against its own source history —
+worth repeating whenever a deploy's reach is in doubt, since `functions list` reports a version but
+never which commit it holds). `mal-discover`, `mal-push`, `mal-recommendations` and
+`mal-session-exchange` were deployed 2026-08-07 and `mal-monthly-sync` 2026-08-08, while all five
+had source changes from 2026-08-12/13 — the whole undeployed delta being plan 5's `describeError`
+wrapping plus `_shared/errors.ts` and `malAuth.ts`'s raw-`PostgrestError` fix. Diagnostics only, no
+behaviour change, which is why nothing ever surfaced; but it did mean **plan 5's error-message work
+was only live in the functions redeployed since 2026-10-14**, and those five still returned the
+generic `"<name> failed"`. All five are redeployed (`--use-api`, versions 6/6/6/7/5) and every
+function is now in step with its source.
 
 **Everything scheduled, in order:**
 
@@ -277,7 +292,7 @@ Discover's Add dialog truncated the synopsis · **done + checked 2026-10-14**
 A guest had two ways out and only one deleted anything · **done + checked 2026-10-15**
 The wide-web Library grid laid out 6 cards, then 1 · **done + checked 2026-10-15**
 
-### Edge Function error messages were unwrapped and then discarded · **built 2026-10-14, check outstanding**
+### Edge Function error messages were unwrapped and then discarded · **built 2026-10-14, deployed everywhere 2026-10-17, check outstanding**
 `invoke()` throws `UserFacingError` when the response status is anything but a catch-all 500, so
 the sentence a function deliberately wrote for the user survives `userFacingMessage()` instead of
 being replaced by a generic fallback. **The status is the tag**: every branch that worded its own
@@ -404,25 +419,58 @@ status, so it wants a PRD. The open questions it has to settle: does it replace 
 sit beside it; does it appear on Discover tiles and recommendation cards or only Library and
 Detail; and what a 0/0 half looks like, since `statusLabel` currently omits an empty half.
 
-### Step 3 — Turn native dark mode on · **needs sign-off, not a PRD**
-`app.json:8` sets `"userInterfaceStyle": "light"`, which pins `useColorScheme()` to light on both
-iOS and Android. The whole `darkColors` palette, `paperDarkTheme`, and the dark branch of all 44
-`makeStyles` factories are therefore unreachable on a phone — maintained code no native user has
-ever seen. Web does render them.
+### Step 3 — Turn native dark mode on · **built 2026-10-17, check outstanding**
+Signed off and built. **Its stated premise was half wrong, and the correction is the finding.**
+`app.json`'s `"userInterfaceStyle": "light"` was said to pin `useColorScheme()` on both platforms,
+making the whole dark palette unreachable on a phone. It does not, on Android: Expo's docs say the
+key *"Requires `expo-system-ui` be installed in your project to work on Android"* and that
+*"Otherwise, the `userInterfaceStyle` property is ignored"* — and `expo-system-ui` is not in
+`package.json`. The generated `android/` project meanwhile uses `Theme.AppCompat.DayNight.NoActionBar`
+with `uiMode` already in `MainActivity`'s `configChanges`, which is exactly the setup those docs
+prescribe for `useColorScheme()` to report changes. **So Android has followed the system appearance
+all along, and the 2.54:1 white-on-pale-blue was a live bug for any Android user with dark mode on,
+not unreachable code.** Only iOS was genuinely pinned, and that cannot be verified from this
+machine (no Mac — see "What this is"). The app.json value is now `"automatic"`, which is what
+Android already did and what unpins iOS.
 
-One string, but wide reach, and it cannot ship alone:
-- `src/theme/theme.ts` hardcodes `onPrimary: '#FFFFFF'` for both appearances while `primary`
-  lightens to `#7BA6D6` in dark, so every filled button and active chip computes **2.54:1**.
-  Derive `onPrimary` per palette. This is illegibility in the mainline, not a conformance target —
-  it is not covered by the accessibility decision above.
-- 32 hardcoded `#fff` / `rgba(255,255,255,…)` / `#000000` literals across `app/` and
-  `src/components/` do not react to appearance, plus two hardcoded `StatusBar style="light"`.
-  `useIsDark` already exists for exactly this and has zero callers outside `theme.ts`.
+What shipped, and the one thing that was *not* a find-and-replace:
+- **`onPrimary` is a palette token now** (`colors.ts` + a `darkColors` override), read by
+  `theme.ts` instead of a hardcoded `'#FFFFFF'`. Light stays white on Control Blue (5.30:1); dark
+  goes to the warm near-black `#17130F` on `#7BA6D6` (7.28:1) where white computed 2.54:1.
+- **`heroGradientStart` is a new token, pinned in both palettes.** The three hero banners passed
+  `[colors.primary, colors.heroGradientEnd]`, and `primary` lightens in dark — so switching
+  appearances would have dragged the gradient's first half to `#7BA6D6` and put the white hero
+  title, back arrow and status pill at that same 2.54:1, in the most prominent surface in the app.
+  The step's own description missed this; it listed `heroGradientEnd` as appearance-invariant and
+  never asked what the *start* was. Pinned by simply never overriding it in `darkColors`.
+- **Only 4 of the 33 white/black literals actually needed converting** — the labels on a
+  `colors.primary` fill (the NEW badge, the Catch-up kind tabs, both status-chip variants).
+  Classified rather than swapped, and the arithmetic for each decision is now in
+  `__tests__/themeContrast.test.ts`: white on `primaryDark` is correct in *both* appearances
+  (12.5:1 in dark), the hero literals became invariant via the token above, `SquareCheckbox`'s tick
+  sits on a status hue that by design does not move, and **both `StatusBar style="light"` are
+  correct as-is** — they sit on the blue hero banner, not the page, so light content is right in
+  either appearance. A blind replace would have put dark text on a blue gradient.
+- `app/_layout.tsx`'s `PaperIcon` fallback was `'#000000'`, i.e. invisible on dark's surface; it
+  reads `textPrimary` now.
 
-**Check:** `adb shell cmd uimode night yes` on the emulator, then walk Library → Series Detail →
-Discover → For you. Failure: white-on-pale-blue button labels, a light-mode card stranded on a
-dark page, or a status hue that shifts between appearances (status colours are meant to be
-appearance-invariant by design).
+**12 new tests** assert the palette's contrast obligations as arithmetic, with every figure derived
+from the hexes by hand — including the 2.54:1 regression itself, so the old pairing can never ship
+again. Two of those hand figures were wrong on first write and were corrected against an
+independent recomputation, not against the helper under test.
+
+**What this step deliberately did not do:** install `expo-system-ui`. Nothing needs it — the
+desired behaviour is "follow the system", which Android does natively. **The trap it leaves:** a
+future `"light"` or `"dark"` in `app.json` will be silently ignored on Android. Worth the package
+only if forcing an appearance ever becomes a requirement.
+
+**Check:** on the Android emulator, `adb shell cmd uimode night yes`, then reload Metro — **no
+rebuild needed**, since the app.json key is ignored on Android and everything else is JS. Walk
+Library → Series Detail (the hero is the one to look hardest at) → Discover → For you, then
+`adb shell cmd uimode night no` and walk it again. Failure: white-on-pale-blue text on any filled
+chip, badge or button; a washed-out light hero banner with unreadable white text on it; a
+light-mode card stranded on a dark page; or a status dot that changes hue between appearances
+(status colours are appearance-invariant by design, and a test now holds them to it).
 
 ### Step 4 — The empty Library's dead end, and the guest wipe · **done 2026-10-15, check outstanding**
 Both P1s fixed. Three things worth carrying:
@@ -451,7 +499,15 @@ Failure: an empty Library still offering nothing, "Clear filters" leaving the li
 reset the search box and the Watched X/Y lens too, not just the chip), or a dialog claiming zero
 shows for a library that has some.
 
-### Step 5 — Reconcile at real scale · **PRD-sized, the remaining P0**
+### Step 5 — Reconcile at real scale · **PRD written 2026-10-17, awaiting sign-off**
+`prd/5-reconcile-at-scale.md` holds it. **Five open questions block any code**, and the lead one is
+whether reconcile stays a survivable onboarding gate or becomes a persisted permanent queue over
+the real library — the PRD recommends the latter, because criteria 1 and 5 then fall out for free
+instead of being built, and because the queue is already computable (a show needing attention is
+just a `WATCHED_PARTIAL` series). It requests **one data-model change**, `series.reconcile_reviewed_at`,
+which is what lets the queue drain. Its step 0 is two cheap defects that land whichever way the
+lead question goes.
+
 `app/onboarding/reconcile.tsx:250` hands the user a flat, collapsed list of their entire MAL
 history with one instruction and one Confirm. No search, no filter, no sort, no bulk tick, no
 reviewed counter — and nothing is persisted, since the only copy of the import lives in component

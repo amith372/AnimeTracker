@@ -15,13 +15,18 @@ import { isSupabaseConfigured } from '@/account/supabaseClient';
 import { queryClient } from '@/repositories/queryClient';
 import { startLibraryRealtime } from '@/repositories/realtime';
 import { usePaperTheme } from '@/theme/theme';
+import { useThemeColors } from '@/theme/useTheme';
 import { fontsToLoad } from '@/theme/fonts';
 
 // Paper renders its icons (checkboxes, chips, etc.) through this callback rather than
 // auto-detecting a font — Expo apps use @expo/vector-icons since its fonts are already bundled
 // by Expo, unlike react-native-vector-icons which needs manual native font linking.
 function PaperIcon({ name, size, color }: { name: string; size: number; color?: string }) {
-  return <MaterialCommunityIcons name={name as never} size={size} color={color ?? '#000000'} />;
+  // The fallback follows the appearance rather than being a hardcoded black: Paper leaves `color`
+  // undefined for a few of its own icons, and a black glyph on dark's near-black surface is an
+  // icon that simply isn't there.
+  const colors = useThemeColors();
+  return <MaterialCommunityIcons name={name as never} size={size} color={color ?? colors.textPrimary} />;
 }
 
 export default function RootLayout() {

@@ -56,7 +56,7 @@ export function DetailHeroCard({
         <Text style={[styles.backLinkText, backHovered && styles.backLinkTextHovered]}>‹ Back to library</Text>
       </Pressable>
       <View style={styles.card}>
-        <LinearGradient colors={[colors.primary, colors.heroGradientEnd]} style={styles.header}>
+        <LinearGradient colors={[colors.heroGradientStart, colors.heroGradientEnd]} style={styles.header}>
           <View style={styles.headerTopRow}>{topRight}</View>
           <View style={styles.headerContent}>
             <Image source={coverUrl ?? undefined} style={styles.cover} contentFit="cover" />

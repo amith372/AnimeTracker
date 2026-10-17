@@ -21,7 +21,7 @@ function buildTheme(base: typeof MD3LightTheme, palette: Palette) {
         level2: palette.surface,
         level3: palette.surface,
       },
-      onPrimary: '#FFFFFF',
+      onPrimary: palette.onPrimary,
       outline: palette.border,
       outlineVariant: palette.border,
       onSurface: palette.textPrimary,
