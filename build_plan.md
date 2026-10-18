@@ -32,20 +32,24 @@ never read off what the implementation returned.
 
 ---
 
-## Current state, 2026-10-17
+## Current state, 2026-10-18
 
-**Almost nothing in this file is buildable as written, and a session told "continue" should say
-so and ask rather than start the first heading it finds.** Plan 4 landed and was checked
-2026-10-16; plan 9 has been finished since 2026-10-15. Every `###` heading left here is either
-unscheduled (plan 2's two) or waiting on a PRD, a sign-off or a check (plan 7's, plan 5's). Read
-the ordered list below — that list is the order, not the file.
+**What a session told "continue" should build: plan 7 step 2's step 1, or plan 7 step 5's step 1.**
+Both PRDs were signed off 2026-10-18 — every one of their ten open questions answered as
+recommended — so for the first time since plan 4 closed there is code to write that needs nothing
+from the user first. `prd/6-draw-the-rollup.md` §8 and `prd/5-reconcile-at-scale.md` §8 hold the
+ordered steps; take one plan's step 1, not one of each. **Step 2's is the smaller start** (a domain
+field and its tests, no UI), and nothing in either sequence blocks the other.
 
-**The one exception found so far, and how to find the next one: read the PRD, not just this
-file.** This section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open
-questions, and `prd/5-reconcile-at-scale.md` says of its own step 0 that it "lands whatever §7
-decides". The PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was simply
-wrong; it landed the same day. **When this file says a step is blocked, check whether its PRD
-blocks all of it or only the part that depends on the open question.**
+Still not buildable: plan 2 and plan 3, both unscheduled, and plan 3 needs a PRD before any of it
+is touched. Everything else left in this file is a check waiting on the user.
+
+**How to find the next blocked-but-not-really step: read the PRD, not just this file.** This
+section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open questions,
+and `prd/5-reconcile-at-scale.md` says of its own step 0 that it "lands whatever §7 decides". The
+PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was simply wrong; it
+landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
+or only the part that depends on the open question.**
 
 **Checks waiting on you, and nothing else is blocking them.** Ten pieces of built work are
 waiting on a check only you can run: plan 5's two remaining items (the Edge Function error
@@ -87,12 +91,12 @@ function is now in step with its source.
 1. **Plan 5** — eight small fixes. All eight built, six checked; the two above are the only thing
    holding it open, and nothing in it is left to write. Ask about them before pushing — plan 5 is
    what the push condition below most likely means.
-2. **Plan 7** — execute what the design critique found. **Almost nothing in it can simply be
-   started**: steps 1 and 4 landed 2026-10-15 and step 3 on 2026-10-17, all three with checks
-   outstanding, and **steps 2 and 5 each need their PRD's open questions answered** — step 2's PRD
-   was written 2026-10-17 (`prd/6-draw-the-rollup.md`), and step 5's step 0 landed the same day
-   (see the exception above). Read its section before any UI work anyway — it carries a map of every
-   dialog and transient state the critique could not see.
+2. **Plan 7** — execute what the design critique found. **This is where the buildable work is**:
+   steps 2 and 5 were both signed off 2026-10-18 and their PRDs (`prd/6-draw-the-rollup.md`,
+   `prd/5-reconcile-at-scale.md`) hold the ordered steps. Steps 1 and 4 landed 2026-10-15, step 3
+   on 2026-10-17 and step 5's step 0 the same day — all four with checks outstanding. Read its
+   section before any UI work anyway — it carries a map of every dialog and transient state the
+   critique could not see.
 3. **Plan 9** — make "For you" fast. **All three steps built**, nothing left to write; the three
    checks above are what remain, and its migration is applied. Changed nothing about what the list
    contains. Plan 3 would multiply its gains rather than replace them.
@@ -416,10 +420,16 @@ and the status pill agree, and that no row claims a movie doesn't count. Then op
 movie and confirm it shows `0/1 movies` rather than nothing. Failure: the two numbers still
 disagree, or the standalone movie's list still has no header.
 
-### Step 2 — Draw the rollup · **PRD written 2026-10-17, awaiting sign-off**
-`prd/6-draw-the-rollup.md` holds it. **Five open questions block any code**, none of them the ones
-this file expected: writing it answered two of the three it listed from the code rather than by
-judgement, and turned up a finding that reframes the step.
+### Step 2 — Draw the rollup · **PRD signed off 2026-10-18, ready to build**
+`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — start at its step 1 (`skipped`
+in the domain, tests only). All five open questions were answered 2026-10-18, each as recommended
+and each recorded in its §7: `skipped` is added as a subset of `watched` so no existing label or
+test moves; the wide-web grid card gets a meter; skipped is **dimmed, not hatched**, which keeps
+`react-native-svg` out of the project; the public page draws the same distinction; and
+manual-status rows get a meter whenever they have entries, with "only when something is resolved"
+noted as the cheap retreat if the empty plan-to-watch tracks read as noise on screen.
+
+The finding that reframed the step, and the two questions the code answered rather than the user:
 
 **The rollup is already drawn in exactly one place — the public share page — and that is the one
 place it is drawn wrong.** `app/s/[slug].tsx:541-543` sums both halves into a single fraction, the
@@ -521,15 +531,23 @@ Failure: an empty Library still offering nothing, "Clear filters" leaving the li
 reset the search box and the Watched X/Y lens too, not just the chip), or a dialog claiming zero
 shows for a library that has some.
 
-### Step 5 — Reconcile at real scale · **step 0 done 2026-10-17 (check outstanding); steps 1–5 awaiting sign-off**
-`prd/5-reconcile-at-scale.md` holds it. **Five open questions block steps 1–5** — not step 0,
-which the PRD says lands whichever way they go, and which did — and the lead one is
-whether reconcile stays a survivable onboarding gate or becomes a persisted permanent queue over
-the real library — the PRD recommends the latter, because criteria 1 and 5 then fall out for free
-instead of being built, and because the queue is already computable (a show needing attention is
-just a `WATCHED_PARTIAL` series). It requests **one data-model change**, `series.reconcile_reviewed_at`,
-which is what lets the queue drain. Its step 0 is two cheap defects that land whichever way the
-lead question goes.
+### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (check outstanding)**
+`prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — step 0 landed, so start at
+its step 1 (the queue predicate, pure, tests only). All five open questions were answered
+2026-10-18, each as recommended and each recorded in its §7. **The lead answer is B:** reconcile
+stops being an onboarding gate and becomes a persisted, resumable queue over the real library —
+import saves what MAL says immediately and lands the user on a working Library, with a banner
+("48 shows look unfinished") as the only entry point, first run and every run after. The queue is
+already computable (a show needing attention is just a `WATCHED_PARTIAL` series).
+
+**The one data-model change is approved as specified:** `series.reconcile_reviewed_at timestamptz
+null`, a nullable timestamp rather than a boolean so "when did I last confirm this" stays
+answerable, with `service_role` granted alongside `authenticated` — the gap that silently broke
+`mal-monthly-sync` for three phases. **The destructive full-replace re-import is removed outright**,
+leaving additive sync as the only way to pull new shows from MAL, which is what makes "correcting a
+mark never destroys a won't-watch mark, manual status or like" true by construction. A
+monthly-sync-added season does **not** re-queue a dismissed show — `new_season_available` already
+says that, and the counter must not rise on its own.
 
 `app/onboarding/reconcile.tsx` hands the user a flat, collapsed list of their entire MAL
 history with one instruction and one Confirm. No search, no filter, no sort, no bulk tick, no

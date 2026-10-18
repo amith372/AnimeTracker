@@ -1,6 +1,9 @@
 # PRD 5 — Reconcile at real scale
 
-**Status:** draft, awaiting sign-off. No code until the lead question in §7 is answered.
+**Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
+answers are recorded there, and the lead one is **B**. The data-model change
+(`series.reconcile_reviewed_at`) is **approved as specified**, which is `CLAUDE.md`'s required
+sign-off. Step 0 landed 2026-10-17; steps 1–5 are ready to build.
 **Plan reference:** `build_plan.md` plan 7 step 5 — the remaining P0.
 
 ---
@@ -146,21 +149,33 @@ data-model change:
 | Empty queue | Says so plainly and offers no action, consistent with `LibraryEmptyState`'s split between a dead end and a filtered-empty list. |
 | Import fails partway | Unchanged from today: the import either produces a result or errors with a retry. |
 
-## 7. Open questions — these block implementation
+## 7. Open questions — answered 2026-10-18
 
-1. **(Lead) A or B?** Keep reconcile as a survivable onboarding gate, or move to the persisted
-   permanent queue? Recommendation: **B**, for the reasons in §3. Everything below assumes B.
-2. **`series.reconcile_reviewed_at`** — approve the column, its name and its nullable-timestamp
-   shape? This is the data-model change `CLAUDE.md` requires sign-off for.
-3. **Does onboarding still show a reconcile screen at all under B?** Options: land straight on the
-   Library with a banner ("48 shows look unfinished — review"), or keep a single lightweight
-   onboarding pass that is now skippable and resumable. Recommendation: **land on the Library.**
-   The whole point of B is that the pass stops being a gate, and a skippable gate is still a wall.
-4. **The destructive full-replace re-import** — delete it outright, or keep it behind a much harder
-   confirmation? Under B nothing needs it, and it is the cause of criterion 5's failure.
-   Recommendation: **remove the re-import path**, keeping additive sync as the only way to pull new
-   shows from MAL.
-5. **Does a monthly-sync-added season re-queue a dismissed show?** Recommendation: no (see §6).
+All five went with the recommendation. They are settled; a later session changes one of these by
+raising it, not by quietly building something else.
+
+1. **(Lead) B — the persisted permanent queue.** Import saves what MAL says immediately and lands
+   the user on a working Library; corrections happen against real rows over time, surfaced as
+   "48 shows still look unfinished". §3 has the reasoning: criteria 1 and 5 fall out for free rather
+   than being built, there is no draft to persist and no destructive re-import to guard. The larger
+   change, the smaller end state. **Everything in §4, §6 and §8 assumes this.**
+2. **`series.reconcile_reviewed_at timestamptz null` — approved as specified**, name and shape
+   both. A nullable timestamp rather than a boolean so "when did I last confirm this" stays
+   answerable, matching `initial_import_completed_at`. RLS unchanged (owner-only), and the migration
+   grants `service_role` alongside `authenticated` — the gap that silently broke `mal-monthly-sync`
+   from Phase 11 until 2026-10-15 (`20261015020000_service_role_library_grants.sql`), which is the
+   reason this is written down rather than assumed.
+3. **Onboarding lands on the Library, with a banner.** No first-run reconcile screen at all: the
+   whole point of B is that the pass stops being a gate, and a skippable gate is still a wall. The
+   banner is the one entry point, first run and every run after.
+4. **The destructive full-replace re-import is removed outright.** `replaceAllSeries` /
+   `replace_library` stops being reachable from the app, leaving additive sync as the only way to
+   pull new shows from MAL. That is what makes criterion 5 true by construction rather than by
+   warning — after this, nothing in the app can wipe a library except Account → delete everything.
+5. **A monthly-sync-added season does not re-queue a dismissed show.** `new_season_available`
+   already surfaces it with its own badge, and re-queueing would conflate "you may have mismarked
+   this" with "there is new material" — two different messages wanting two different responses. The
+   counter cannot rise on its own.
 
 ## 8. Implementation plan
 

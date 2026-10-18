@@ -1,6 +1,7 @@
 # PRD 6 — Draw the rollup
 
-**Status:** draft, awaiting sign-off. No code until §7's questions are answered.
+**Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
+answers are recorded there. Ready to build, step 1 first.
 **Plan reference:** `build_plan.md` plan 7 step 2 — the design critique's central finding.
 
 ---
@@ -192,24 +193,29 @@ first time, which §7 q4 should confirm is wanted.
 | Lens = Movies on a series with no films | Same — filtered out. |
 | New-season flip (`Watched` → `Watched 4/5`) | A previously meterless `WATCHED` row gains a track. Nothing special; it is just the normal derivation. |
 
-## 7. Open questions — these block implementation
+## 7. Open questions — answered 2026-10-18
 
-1. **The `skipped` shape.** Add `skipped` as a subset of `watched` (recommended, §3 — zero change
-   to existing wording and call sites), or rename `watched` → `resolved` and make the three numbers
-   disjoint (more honest, wider diff)?
-2. **Does the wide-web grid card get a meter?** Recommendation: **yes** — it is the same
-   `statusRow`, and a 5px track at card width is legible. The alternative is label-only there, on
-   the grounds that a poster grid is for browsing, not progress.
-3. **Skipped: dimmed or hatched?** Recommendation: **dimmed** (same hue, reduced opacity), because a
-   real hatch needs `react-native-svg`. Overruling this means approving the dependency.
-4. **Does the public page draw the skipped distinction?** Recommendation: **yes.** It publishes
-   nothing new (the payload already carries `watchState`) and it is what explains a "Watched" show
-   with an unwatched season on it.
-5. **Do manual-status rows get a meter?** Recommendation: **yes, when they have entries** — matching
-   the share page's existing reasoning that "1/4 seasons in and dropped" is exactly the row the
-   number matters on. The counter-argument: a `PLAN` row is always 0/N and draws an empty track on
-   every plan-to-watch show in the library, which is visual noise at scale. A middle answer — draw
-   it only when something is resolved — is available and cheap.
+All five went with the recommendation. They are settled; a later session changes one of these by
+raising it, not by quietly building something else.
+
+1. **The `skipped` shape — add `skipped`, leave `watched` alone.** It is a subset of `watched` (the
+   resolved entries that were skipped rather than seen), so `progressPhrase`, `statusLabel`,
+   `entryProgress`, `sharedLibraryMapping` and their tests are untouched and the meter does
+   `watched - skipped` itself. The trap — that `watched` includes `skipped` — gets a loud comment at
+   the type, and step 1's check is that three existing test files pass **unedited**.
+2. **The wide-web grid card gets a meter**, same as the list row. It is the same `statusRow`, and a
+   5px track at card width is legible.
+3. **Skipped is dimmed, not hatched** — the same hue at reduced opacity. `react-native-svg` stays
+   out of the project; a real hatch would mean an SVG per track in a `FlatList` over the whole
+   library, which §5's performance constraint rules out anyway.
+4. **The public page draws the skipped distinction too.** It publishes nothing new — the payload
+   already carries per-entry `watchState` — so one component serves both, and the viewer's bar
+   explains its own number.
+5. **Manual-status rows get a meter whenever they have entries.** "1/4 seasons in and dropped" is
+   exactly the row the number matters on, which is the reasoning `SharedSeries.progress` already
+   records. The known cost, accepted: every plan-to-watch show draws an empty 0/N track. If that
+   reads as noise once it is on screen, the cheap retreat is "only when something is resolved" — a
+   one-line predicate, not a redesign.
 
 ## 8. Implementation plan
 
