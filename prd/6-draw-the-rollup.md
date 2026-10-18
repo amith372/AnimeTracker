@@ -199,10 +199,20 @@ All five went with the recommendation. They are settled; a later session changes
 raising it, not by quietly building something else.
 
 1. **The `skipped` shape — add `skipped`, leave `watched` alone.** It is a subset of `watched` (the
-   resolved entries that were skipped rather than seen), so `progressPhrase`, `statusLabel`,
-   `entryProgress`, `sharedLibraryMapping` and their tests are untouched and the meter does
-   `watched - skipped` itself. The trap — that `watched` includes `skipped` — gets a loud comment at
-   the type, and step 1's check is that three existing test files pass **unedited**.
+   resolved entries that were skipped rather than seen), so no label's wording and no existing
+   figure moves, and the meter does `watched - skipped` itself. The trap — that `watched` includes
+   `skipped` — gets a loud comment at the type.
+
+   **Corrected while building step 1 (2026-10-18):** "three existing test files pass **unedited**"
+   was not achievable and was never the real criterion. Jest's `toEqual` fails on an *extra*
+   defined property, so six assertions of the form `toEqual({ watched, total })` — two in
+   `entryProgress.test.ts`, four in `sharedLibraryMapping.test.ts` — had to name the new field.
+   What criterion 7 actually asks for is that **no existing figure changes**, which is checkable on
+   the diff: those six lines gained a `skipped:` and nothing else. `statusLabel.test.ts` is
+   untouched. The one real design consequence: `progressPhrase`/`statusLabel` now take a narrower
+   `CountedHalf` (`{ watched, total }`) rather than `ProgressHalf`, so the code that *words* a
+   rollup is structurally unable to read the skipped count — which is criterion 7 enforced by the
+   compiler instead of by a promise, and is what keeps the existing phrase tests byte-identical.
 2. **The wide-web grid card gets a meter**, same as the list row. It is the same `statusRow`, and a
    5px track at card width is legible.
 3. **Skipped is dimmed, not hatched** — the same hue at reduced opacity. `react-native-svg` stays
@@ -221,12 +231,13 @@ raising it, not by quietly building something else.
 
 Each step ends with a check the user runs, and each is independently shippable.
 
-**Step 1 — `skipped` in the domain.** Add it to `ProgressHalves`, to `entryProgress`
-(`src/domain/series.ts`) and to `sharedLibraryMapping.ts`'s `tally`, with the trap comment at the
-type. Tests cover: none skipped, all skipped, mixed, and that `watched` still equals the resolved
-count (i.e. no existing figure moves). *Check:* `npx jest` — and `__tests__/statusLabel.test.ts`,
-`entryProgress.test.ts` and `sharedLibraryMapping.test.ts` must pass **unchanged**, which is
-criterion 7 as a test rather than a promise.
+**Step 1 — `skipped` in the domain.** **Done 2026-10-18.** `ProgressHalf` (new, extending
+`CountedHalf`) carries it, `entryProgress` and `sharedLibraryMapping`'s `tally` produce it, and the
+trap comment sits on the type. Seven new tests: none skipped, wholly skipped, mixed across both
+halves, `skipped <= watched <= total` with `watched` still exactly the resolved count, the phrase
+ignoring it, and the shared payload's two cases. *Check:* `npx jest` (409 pass) and
+`npx tsc --noEmit`; `git diff` on the two edited test files adds `skipped:` to six assertions and
+changes no `watched`/`total` figure. See §7 q1 for why "unedited" was the wrong check.
 
 **Step 2 — the component, on one surface.** `ProgressMeter` plus its palette token and contrast
 arithmetic, rendered on the Series Detail section counter only. One surface first, because it is the

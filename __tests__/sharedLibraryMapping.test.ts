@@ -206,7 +206,10 @@ describe('toSharedLibrary', () => {
       ]),
     ).series;
 
-    expect(row.progress).toEqual({ seasons: { watched: 3, total: 5 }, movies: { watched: 2, total: 3 } });
+    expect(row.progress).toEqual({
+      seasons: { watched: 3, total: 5, skipped: 0 },
+      movies: { watched: 2, total: 3, skipped: 0 },
+    });
   });
 
   test('the tally counts a gap that the status label does not', () => {
@@ -219,7 +222,7 @@ describe('toSharedLibrary', () => {
     ).series;
 
     expect(row.status).toMatchObject({ kind: 'WATCHED_PARTIAL', watchedSeasons: 1, totalSeasons: 3 });
-    expect(row.progress.seasons).toEqual({ watched: 2, total: 3 });
+    expect(row.progress.seasons).toEqual({ watched: 2, total: 3, skipped: 0 });
   });
 
   test('counts WONT_WATCH as resolved in the tally too', () => {
@@ -229,7 +232,49 @@ describe('toSharedLibrary', () => {
       payload([series({ entries: [season(1, 'WATCHED'), season(2, 'WONT_WATCH'), season(3, 'UNWATCHED')] })]),
     ).series;
 
-    expect(row.progress.seasons).toEqual({ watched: 2, total: 3 });
+    expect(row.progress.seasons).toEqual({ watched: 2, total: 3, skipped: 1 });
+  });
+
+  test('publishes the skipped subset of each half, from the watch state it already carried', () => {
+    // Seasons: S1 seen, S2 skipped, S3 seen, S4 outstanding -> 3 of 4 resolved, 1 of those a skip.
+    // Movies: the one film skipped -> 1 of 1 resolved, that one a skip. No new published field is
+    // involved: `watchState` is already on every entry in the payload, so the viewer's bar can
+    // draw "counted as done, never watched" from exactly what the page was always sent.
+    const [row] = toSharedLibrary(
+      payload([
+        series({
+          entries: [
+            season(1, 'WATCHED'),
+            season(2, 'WONT_WATCH'),
+            season(3, 'WATCHED'),
+            season(4, 'UNWATCHED'),
+            movie(1, 'WONT_WATCH'),
+          ],
+        }),
+      ]),
+    ).series;
+
+    expect(row.progress).toEqual({
+      seasons: { watched: 3, total: 4, skipped: 1 },
+      movies: { watched: 1, total: 1, skipped: 1 },
+    });
+  });
+
+  test('a series skipped end to end reads as watched, with every resolution a skip', () => {
+    // Two seasons and a film, all three WONT_WATCH: the status derives to WATCHED (the mark means
+    // "I'm done with this one"), both halves are full, and every count in them is a skip. A viewer
+    // must read this the same way the owner does — a full bar, entirely in the skipped tone —
+    // rather than as a show watched to the end, which is the one thing the old summed bar could
+    // not express at all.
+    const [row] = toSharedLibrary(
+      payload([series({ entries: [season(1, 'WONT_WATCH'), season(2, 'WONT_WATCH'), movie(1, 'WONT_WATCH')] })]),
+    ).series;
+
+    expect(row.status).toEqual({ kind: 'WATCHED' });
+    expect(row.progress).toEqual({
+      seasons: { watched: 2, total: 2, skipped: 2 },
+      movies: { watched: 1, total: 1, skipped: 1 },
+    });
   });
 
   test('gives a manual-status series real counts, which its status has none of', () => {
@@ -246,7 +291,7 @@ describe('toSharedLibrary', () => {
     ).series;
 
     expect(row.status).toEqual({ kind: 'DROPPED' });
-    expect(row.progress.seasons).toEqual({ watched: 1, total: 4 });
+    expect(row.progress.seasons).toEqual({ watched: 1, total: 4, skipped: 0 });
   });
 
   test('carries what the page needs to re-derive under a lens', () => {

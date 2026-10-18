@@ -24,12 +24,41 @@ export function statusKindLabel(kind: SeriesStatus['kind']): string {
 }
 
 /**
+ * The two numbers the *wording* of a rollup is built from — resolved and total — and nothing else.
+ * `progressPhrase` and `statusLabel` take this rather than the full ProgressHalf below, so the
+ * thing that writes "3/5 seasons" is structurally unable to read the skipped count: drawing it is
+ * prd/6-draw-the-rollup.md's job, and its criterion 7 is that no label's text moves.
+ */
+export interface CountedHalf {
+  watched: number;
+  total: number;
+}
+
+/**
+ * One half of a series' backlog — seasons or movies — as resolved-of-total, plus how much of that
+ * was skipped rather than seen.
+ *
+ * **`watched` means *resolved*, so it already includes `skipped`.** It is not "seen"; it is
+ * `isResolved`, which counts `WONT_WATCH` as done exactly like `WATCHED` (the mark exists to say
+ * "I'm done with this one" — CLAUDE.md's status-derivation rules). `skipped` is a *subset* of it,
+ * never a third column to add on: a half with 4 of 5 resolved of which 1 was skipped is
+ * `{ watched: 4, total: 5, skipped: 1 }`, and the seen count is `watched - skipped` = 3.
+ *
+ * The name stayed `watched` deliberately (prd/6-draw-the-rollup.md §7 q1): renaming it to
+ * `resolved` would be more honest but touches every call site for a wording win, and that PRD's
+ * criterion 7 says the step adding `skipped` draws, it does not re-word. Hence this comment.
+ */
+export interface ProgressHalf extends CountedHalf {
+  skipped: number;
+}
+
+/**
  * The two independent halves of a series' backlog, each as resolved-of-total. Either half can be
  * 0/0 — a standalone movie has no seasons, and most series have no films.
  */
 export interface ProgressHalves {
-  seasons: { watched: number; total: number };
-  movies: { watched: number; total: number };
+  seasons: ProgressHalf;
+  movies: ProgressHalf;
 }
 
 /**
@@ -47,7 +76,7 @@ export interface ProgressHalves {
  * Printing "0/0 seasons" would be noise on nearly every row. With nothing at all to count this
  * returns "", leaving the caller to render nothing rather than forcing an empty label on it.
  */
-export function progressPhrase(halves: ProgressHalves): string {
+export function progressPhrase(halves: { seasons: CountedHalf; movies: CountedHalf }): string {
   const parts: string[] = [];
   if (halves.seasons.total > 0) {
     parts.push(`${halves.seasons.watched}/${halves.seasons.total} seasons`);

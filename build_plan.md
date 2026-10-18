@@ -34,8 +34,10 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-18
 
-**What a session told "continue" should build: `prd/6-draw-the-rollup.md`'s step 1** — `skipped` in
-the domain, tests only, no UI. Build that one step, end with the check it names, and stop.
+**What a session told "continue" should build: `prd/6-draw-the-rollup.md`'s step 2** — the
+`ProgressMeter` component plus its palette token and contrast arithmetic, rendered on the Series
+Detail section counter only. Its step 1 landed 2026-10-18. Build that one step, end with the check
+it names, and stop.
 
 Both PRDs were signed off 2026-10-18 — every one of their ten open questions answered as
 recommended, each recorded in that PRD's own §7 — so for the first time since plan 4 closed there
@@ -55,9 +57,10 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Checks waiting on you, and nothing else is blocking them.** Ten pieces of built work are
+**Checks waiting on you, and nothing else is blocking them.** Eleven pieces of built work are
 waiting on a check only you can run: plan 5's two remaining items (the Edge Function error
-messages, the onboarding column width), plan 7's steps 1, 3 and 4, plan 7 step 5's step 0, all
+messages, the onboarding column width), plan 7's steps 1, 3 and 4, plan 7 step 5's step 0, **plan 7
+step 2's step 1** (2026-10-18, `npx jest` + `npx tsc --noEmit`), all
 three of plan 9's steps, and **plan 11's, which can pass for the first time** (see the
 monthly-sync paragraph below). Each one's
 **Check:** block says what to open and what failure looks like. Nothing is pushed until they are
@@ -109,10 +112,10 @@ function is now in step with its source.
 **Unscheduled:** plans 2 and 3. Plan 3 needs a PRD before any of it is touched.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
-file, and right now **nothing in it is buildable**. Every `###` heading left in this file is either
-unscheduled (plan 2's two) or waiting on a PRD, a sign-off or a check (plan 7's, plan 5's). The
-next session that is told "continue" should say so and ask what to pick up, rather than starting
-the first heading it finds.
+file, and the buildable work is **inside a PRD's §8**, not behind a `###` heading here. Plan 7
+step 2 and step 5 are both signed off and part-built; the next step of each is named in its section
+above. Every other `###` heading left in this file is unscheduled (plan 2's two) or waiting on a
+PRD or a check.
 
 **Done and checked:** plan 1 (recommendation variety), plan 6 (the sidebar greeting) and plan 8
 (MAL sign-in on a localhost dev server, which unblocked every check touching sign-in, linking,
@@ -424,14 +427,23 @@ and the status pill agree, and that no row claims a movie doesn't count. Then op
 movie and confirm it shows `0/1 movies` rather than nothing. Failure: the two numbers still
 disagree, or the standalone movie's list still has no header.
 
-### Step 2 — Draw the rollup · **PRD signed off 2026-10-18, ready to build**
-`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — start at its step 1 (`skipped`
-in the domain, tests only). All five open questions were answered 2026-10-18, each as recommended
-and each recorded in its §7: `skipped` is added as a subset of `watched` so no existing label or
-test moves; the wide-web grid card gets a meter; skipped is **dimmed, not hatched**, which keeps
-`react-native-svg` out of the project; the public page draws the same distinction; and
-manual-status rows get a meter whenever they have entries, with "only when something is resolved"
-noted as the cheap retreat if the empty plan-to-watch tracks read as noise on screen.
+### Step 2 — Draw the rollup · **PRD signed off 2026-10-18; its step 1 done 2026-10-18 (check outstanding), step 2 next**
+`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — **next is its step 2**, the
+`ProgressMeter` component on the Series Detail section counter only. All five open questions were
+answered 2026-10-18, each as recommended and each recorded in its §7: `skipped` is added as a
+subset of `watched` so no existing label moves; the wide-web grid card gets a meter; skipped is
+**dimmed, not hatched**, which keeps `react-native-svg` out of the project; the public page draws
+the same distinction; and manual-status rows get a meter whenever they have entries, with "only
+when something is resolved" noted as the cheap retreat if the empty plan-to-watch tracks read as
+noise on screen.
+
+**Its step 1's own check was impossible as written, and the correction is recorded in that PRD's
+§7 q1** — worth reading before writing a check of the form "these tests pass unedited". Jest's
+`toEqual` fails on an extra *defined* property, so adding `skipped` to a returned half necessarily
+edits every structural assertion over it (six, across two files); what criterion 7 really asks is
+that no existing figure moves, which is a property of the diff rather than of the test run. The
+step shipped with `progressPhrase`/`statusLabel` narrowed to a `CountedHalf` (`{ watched, total }`)
+so the wording code cannot read `skipped` at all.
 
 The finding that reframed the step, and the two questions the code answered rather than the user:
 
@@ -448,11 +460,7 @@ the six status kinds carry no counts at all and a row that replaced the dot woul
 manual-status row blank. **A 0/0 half draws nothing**, matching `progressPhrase`, which already
 drops an empty half.
 
-What the PRD asks you instead: the shape of the new `skipped` count (a subset of `watched`, or a
-rename to `resolved`); whether the wide-web grid card gets a meter; whether skipped is dimmed or
-genuinely hatched (hatching means approving `react-native-svg`); whether the public page draws the
-skipped distinction; and whether a `PLAN`/`DROPPED` row gets a meter at all. It also records two
-deliberate exclusions — the reconcile group header (PRD 5 may delete that screen) and the Detail
+The PRD also records two deliberate exclusions — the reconcile group header (PRD 5 may delete that screen) and the Detail
 hero pill (a meter on a gradient banner re-opens step 3's `heroGradientStart` hazard).
 
 ### Step 3 — Turn native dark mode on · **built 2026-10-17, check outstanding**

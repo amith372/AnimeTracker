@@ -37,7 +37,7 @@ import { LoadFailure } from '@/components/LoadFailure';
 import { MalAttribution } from '@/components/MalAttribution';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
-import { progressPhrase, statusLabel, type ProgressHalves } from '@/domain/statusLabel';
+import { progressPhrase, statusLabel, type ProgressHalf, type ProgressHalves } from '@/domain/statusLabel';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
 import { useSharedLibrary } from '@/repositories/SharedLibraryRepository';
 import { sharedLibraryHeading, type SharedSeries } from '@/repositories/sharedLibraryMapping';
@@ -492,7 +492,7 @@ function StatusFilters({
   );
 }
 
-const EMPTY_HALF = { watched: 0, total: 0 };
+const EMPTY_HALF: ProgressHalf = { watched: 0, total: 0, skipped: 0 };
 
 /**
  * One show. Thumbnail, title, genres, then the status and how far through it is.

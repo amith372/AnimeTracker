@@ -1,7 +1,7 @@
 import type { Arc } from './arcs';
 import { isResolved, type AiringStatus, type EntryKind, type ManualStatus, type SeriesType, type WatchState } from './types';
 import type { SeriesStatus } from './seriesStatus';
-import type { ProgressHalves } from './statusLabel';
+import type { ProgressHalf, ProgressHalves } from './statusLabel';
 
 export interface SeriesEntry {
   id: string;
@@ -58,9 +58,15 @@ export function hasVisibleNewSeasonAlert(series: Series, nowEpochMillis: number 
  * and the status pill saying the same thing in the same way.
  */
 export function entryProgress(entries: SeriesEntry[]): ProgressHalves {
-  const half = (kind: EntryKind) => {
+  const half = (kind: EntryKind): ProgressHalf => {
     const of = entries.filter((e) => e.kind === kind);
-    return { watched: of.filter((e) => isResolved(e.watchState)).length, total: of.length };
+    return {
+      watched: of.filter((e) => isResolved(e.watchState)).length,
+      total: of.length,
+      // A subset of `watched`, not an addition to it — see ProgressHalf. It exists so a meter can
+      // draw "counted as done, but never watched" as its own segment; no wording reads it.
+      skipped: of.filter((e) => e.watchState === 'WONT_WATCH').length,
+    };
   };
   return { seasons: half('TV_SEASON'), movies: half('MOVIE') };
 }
