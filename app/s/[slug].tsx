@@ -37,7 +37,9 @@ import { LoadFailure } from '@/components/LoadFailure';
 import { MalAttribution } from '@/components/MalAttribution';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
-import { progressPhrase, statusLabel, type ProgressHalf, type ProgressHalves } from '@/domain/statusLabel';
+import { progressPhrase, statusLabel, type ProgressHalves } from '@/domain/statusLabel';
+import { scopedProgressHalves } from '@/domain/progressMeter';
+import { ProgressMeter } from '@/components/ProgressMeter';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
 import { useSharedLibrary } from '@/repositories/SharedLibraryRepository';
 import { sharedLibraryHeading, type SharedSeries } from '@/repositories/sharedLibraryMapping';
@@ -492,8 +494,6 @@ function StatusFilters({
   );
 }
 
-const EMPTY_HALF: ProgressHalf = { watched: 0, total: 0, skipped: 0 };
-
 /**
  * One show. Thumbnail, title, genres, then the status and how far through it is.
  *
@@ -529,18 +529,11 @@ function SeriesRow({
         scope,
       )
     : series.status;
-  // The halves the bar and the figures count, narrowed the same way the status just was.
-  const halves: ProgressHalves =
-    scope === 'SEASONS'
-      ? { seasons: series.progress.seasons, movies: EMPTY_HALF }
-      : scope === 'MOVIES'
-        ? { seasons: EMPTY_HALF, movies: series.progress.movies }
-        : series.progress;
+  // The halves the meter and the figures count, narrowed the same way the status just was — the
+  // Library's own lens function, so a viewer and the owner cannot read one show differently.
+  const halves: ProgressHalves = scopedProgressHalves(series.progress, scope ?? 'ALL');
   const label = statusLabel(status);
   const colour = statusDotColor(status.kind);
-  const done = halves.seasons.watched + halves.movies.watched;
-  const total = halves.seasons.total + halves.movies.total;
-  const fraction = total > 0 ? done / total : 0;
   const counts = progressPhrase(halves);
 
   const statusBlock = (
@@ -555,9 +548,11 @@ function SeriesRow({
       </View>
       {counts.length > 0 && (
         <>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${Math.round(fraction * 100)}%`, backgroundColor: colour }]} />
-          </View>
+          {/* One track per half, never one for both summed. This page drew the sum until
+              2026-10-18 — 5/5 seasons and 0/3 films as a single 62%-full bar, which is the exact
+              collapse the dual count exists to prevent, and it was drawn here and nowhere else
+              because the owner's own Library had no bar at all. */}
+          <ProgressMeter halves={halves} color={colour} />
           <Text variant="bodySmall" style={styles.countsText} numberOfLines={1}>
             {counts}
           </Text>

@@ -60,7 +60,7 @@ or only the part that depends on the open question.**
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
-step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Six checks remain**, and three of them need the Android emulator:
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Seven checks remain**, and three of them need the Android emulator:
 
 - **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
   the one most worth running: the bug below shipped inside it.
@@ -82,6 +82,9 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
 - **Plan 7 step 2's step 3** — the meter on the Library's two registers, with the `COUNT` lens.
   Web is enough for the lens half (the Watched X/Y tab's chips exist in both registers); the phone
   list is the usual second register. See its section for what failure looks like.
+- **Plan 7 step 2's step 4** — the public page's summed bar is gone; open your `/s/<slug>` beside
+  your own Library and confirm one show draws the same tracks in both. Needs the deployed web
+  build or a local dev server, not the emulator.
 - **Plan 5's Edge Function error messages** — needs the deliberate `GROQ_API_KEY=invalid` deploy
   and a restore afterwards, so it is its own sitting.
 
@@ -459,16 +462,20 @@ and the status pill agree, and that no row claims a movie doesn't count. Then op
 movie and confirm it shows `0/1 movies` rather than nothing. Failure: the two numbers still
 disagree, or the standalone movie's list still has no header.
 
-### Step 2 — Draw the rollup · **PRD signed off 2026-10-18; its steps 1-3 done 2026-10-18 (step 2 checked on web, steps 1 and 3 outstanding), step 4 next**
-`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — **next is its step 4**, the
-public share page replacing its summed single-track bar with the component (and step 5, the dead
-styles plus `DESIGN.md`, after it). All five open questions were
+### Step 2 — Draw the rollup · **PRD signed off 2026-10-18; its steps 1-4 done 2026-10-18 (step 2 checked on web, the rest outstanding), step 5 next**
+`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — **next is its step 5**, the
+last one: delete the now-orphaned `track`/`fill` styles in `app/s/[slug].tsx` and write the meter
+into `DESIGN.md` as the app's second progress form. All five open questions were
 answered 2026-10-18, each as recommended and each recorded in its §7: `skipped` is added as a
 subset of `watched` so no existing label moves; the wide-web grid card gets a meter; skipped is
 **dimmed, not hatched**, which keeps `react-native-svg` out of the project; the public page draws
 the same distinction; and manual-status rows get a meter whenever they have entries, with "only
 when something is resolved" noted as the cheap retreat if the empty plan-to-watch tracks read as
 noise on screen.
+
+**Step 4 left the orphaned styles in place on purpose** — `track` and `fill` in `app/s/[slug].tsx`
+are now referenced by nothing, and deleting them is step 5's first line, so the two steps stay
+independently revertible.
 
 **Step 3 added one thing worth knowing: the lens the chips remember is not the lens that
 applies.** `countScope` persists after the user leaves the Watched X/Y tab, where its chip row is

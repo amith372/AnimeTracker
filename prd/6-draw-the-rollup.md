@@ -1,8 +1,8 @@
 # PRD 6 — Draw the rollup
 
 **Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
-answers are recorded there. Steps 1-3 are built (step 2 checked on web; steps 1 and 3 outstanding);
-step 4, the public share page adopting the component, is next.
+answers are recorded there. Steps 1-4 are built (step 2 checked on web; the rest outstanding);
+step 5, the dead styles and `DESIGN.md`, is the last one.
 **Plan reference:** `build_plan.md` plan 7 step 2 — the design critique's central finding.
 
 ---
@@ -283,8 +283,11 @@ everywhere else) and hands it to both the status re-derivation and every row's m
 `countScope` would have drawn one-track meters beside two-count labels on every other tab —
 criterion 5 broken by criterion 6's own mechanism.
 
-**Step 4 — the public page adopts it.** Replace the inline `track`/`fill` and the summed `fraction`
-with `ProgressMeter`. *Check:* open your `/s/<slug>` beside your own Library and confirm the same
+**Step 4 — the public page adopts it.** **Done 2026-10-18.** The summed `fraction` and the inline
+bar are gone, and the page's own `EMPTY_HALF` narrowing with them — it calls the same
+`scopedProgressHalves` the Library does, so the lens is one function rather than two that happen to
+agree. The `track`/`fill` style keys are left orphaned for step 5 to delete, which keeps the two
+steps independently revertible. *Check:* open your `/s/<slug>` beside your own Library and confirm the same
 show draws the same two tracks in both, and that a 5/5-seasons-0/3-films show no longer reads as
 60% done. Failure: the page and the Library disagreeing about one show.
 
