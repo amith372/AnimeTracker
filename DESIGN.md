@@ -13,6 +13,7 @@ colors:
   background: "#F5F1EA"
   surface: "#FFFFFF"
   border: "#E6DDCF"
+  meter-track: "#DCD2C2"
   text-primary: "#1F1A16"
   text-muted: "#6E6259"
   text-faint: "#857868"
@@ -125,7 +126,8 @@ The neutrals are **warm** — paper and ink, not fog and slate. This is where th
 - **Warm Ink** (`#1F1A16`): primary text.
 - **Muted Ink** (`#6E6259`): secondary text (subtitles, descriptions, genre lines).
 - **Faint Ink** (`#857868`): faint text (counts, footnotes, timestamps). Measured **3.80:1 on Warm Paper** and 4.28:1 on Pure White, so it does *not* clear AA's 4.5:1 — an earlier version of this line claimed it did, which was wrong. It stays anyway: this is a private, non-commercial app and WCAG conformance is a recorded out-of-scope decision (see PRODUCT.md's Accessibility & Inclusion note), not an oversight. The cool grey it replaced sat at roughly 2.5:1, so this is a real improvement without being a pass. Don't re-assert AA here without re-measuring; `#6B6054` is the nearest value that would actually clear it.
-- **Pale Sand** (`#D3C7B6`): unchecked-checkbox / disabled-adjacent strokes — visually close to Faint Ink and Warm Hairline by design; don't add a fourth near-identical neutral without checking these three first.
+- **Pale Sand** (`#D3C7B6`): unchecked-checkbox / disabled-adjacent strokes — visually close to Faint Ink and Warm Hairline by design; don't add a fifth near-identical neutral without checking these four first.
+- **Track Sand** (`#DCD2C2`): the unfilled channel of a Progress Meter, and **the one sanctioned exception to the rule on the line above** — a fourth warm neutral, between Warm Hairline and Pale Sand, minted deliberately on 2026-10-18 and signed off rather than slipped in. The reason it is not Warm Hairline: what carries a meter's meaning is the *fill against the track*, not the track against the page, and a mid-tone status hue cannot clear 3:1 against any light track (white, the lightest possible, is 2.65:1 against Sky Blue — a ceiling, not a value to tune). Every step lighter is contrast bought where it counts: Track Sand gives 1.77:1 under Sky Blue and 1.70:1 under Signal Green, against 1.59:1/1.52:1 if Pale Sand were reused. The price, accepted: an empty track reads at 1.33:1 on Warm Paper, deliberately quiet, and the seen/skipped boundary is drawn with a 1px channel rather than with tone. The arithmetic is in `__tests__/themeContrast.test.ts`, not in this file's prose.
 - **Deep Ink** (`#26201B`): a near-black warm brown reserved for high-contrast inverted surfaces — the selected filter chip on the mobile Library screen, and the floating toast/snackbar background on web. Not a text color.
 
 **Muted Ink is no longer the same hex as the Slate status color.** Those two doubled up in the cool palette and the reuse was deliberate then; in a warm register a cool slate body text is precisely what reads as unconverted. Slate keeps its value as a *status* color only.
@@ -254,6 +256,21 @@ Chosen direction: **tactile and responsive** — components should give visible 
 - **Native / narrow web:** bottom tab bar, three items (Library / Discover / For you), active tab tinted Control Blue, inactive tinted Slate.
 - **Wide web:** fixed left sidebar — logo mark + wordmark, three nav rows each with a small status dot (filled Control Blue when active, Pale Sand when not) and a `#EEF3F8` background wash on the active row, MAL attribution pinned to the bottom.
 
+### Progress — two forms, and which is which
+The system has exactly two progress shapes, and they are not interchangeable.
+
+- **Gradient Progress Bar** (`src/components/GradientProgressBar.tsx`): one Control-Blue→Signal-Green bar, 5px, for a **determinate task in flight** — today only the import screen's fetch. It is the only sanctioned use of a gradient outside the brand mark's four, because a task in progress is the one place a moving blend reads as motion rather than decoration.
+- **Progress Meter** (`src/components/ProgressMeter.tsx`): **how far through a show you are**, drawn wherever a tracked series' status appears — Library list row and grid card, Series Detail's section counter, the public share page. Flat fills in the series' own status hue, so the meter and the status dot beside it are the same colour and the row reads as one statement.
+
+The Meter's rules, each of which is a thing that could have gone the other way:
+- **One track per half, stacked — seasons above movies — and never one track for both.** Summing them is the collapse the dual count exists to prevent: 5/5 seasons and 0/3 films is a finished show with three films outstanding, not a 62%-full bar. The share page drew exactly that until 2026-10-18.
+- **A 0/0 half draws nothing at all**, matching the label, which already drops an empty half rather than writing "0/0 seasons".
+- **Equal-width tracks, never proportional.** The common case is many seasons and one film; a proportional film track would be a stub reading as "the film hardly matters", when the two halves are meant to be comparable *as progress*.
+- **Skipped ("won't watch") entries are drawn in the same hue at 40% opacity**, after the watched slice, with a 1px channel of Track Sand between them. They count as resolved — that is what the mark means — so they fill the track; they were never watched, so they do not fill it in the same tone.
+- **Flat fills, no gradient and no SVG.** The Library is one list over the whole library; a gradient per half per row is a native view per 5px stripe.
+- **No per-track labels.** The counts phrase sits directly beside or above every meter, and a word per track would not survive a ~110px grid card.
+- **It says nothing to a screen reader.** Every surface that draws it already spells the same counts into the text next to it.
+
 ### The Status Dot (signature component)
 The single most repeated pattern in the system: a small (7–8px) filled circle in one of the six status colors, always paired with the status's text label immediately beside it. It appears on every Library row/grid card, every Series Detail hero and status editor, and every recommendation surface that shows a tracked show's status. Any new surface that shows a show's watch-status should reuse this exact pairing rather than inventing a new status indicator.
 
@@ -267,6 +284,7 @@ The single most repeated pattern in the system: a small (7–8px) filled circle 
 - **Do** give new interactive elements visible feedback on interaction — the Hover Wash background for row-shaped pressables, a 0.92 opacity dip for poster/grid cards, Paper's built-in ripple/press-opacity on native — using the shared `useHover` hook, not a one-off implementation per component.
 
 ### Don't:
+- **Don't** add any new surface that sums the seasons and movies halves into one number or one bar — the dual count is the product's one real idea, and a single fraction hides whichever half is unfinished. Draw a Progress Meter, which cannot sum them.
 - **Don't** use the brand-mark gradient (coral → pink → sky blue) anywhere except the "AT" logo mark and, on the wide-web sidebar, its adjacent wordmark — never as a background fill, button, or decorative accent elsewhere.
 - **Don't** hand-roll shadow props on a surface — use `shadows.sm`/`md`/`lg`, and keep the border (see The Depth-With-Borders Rule). A shadow without a border, or a fourth improvised elevation, both break the scale.
 - **Don't** use Shippori Mincho outside the three confirmed wide-web chrome spots, and never for an actual show/season title (see The Web Serif Exception).

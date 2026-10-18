@@ -1,8 +1,10 @@
 # PRD 6 — Draw the rollup
 
 **Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
-answers are recorded there. Steps 1-4 are built (step 2 checked on web; the rest outstanding);
-step 5, the dead styles and `DESIGN.md`, is the last one.
+answers are recorded there. **All five steps are built as of 2026-10-18**; step 2 is checked on
+web and the rest are outstanding. This file is due for deletion once they clear — but five source
+comments cite it by path, and `DESIGN.md` is where its reasoning was deliberately rehoused, so
+re-point them there rather than leaving them pointing at nothing.
 **Plan reference:** `build_plan.md` plan 7 step 2 — the design critique's central finding.
 
 ---
@@ -291,7 +293,16 @@ steps independently revertible. *Check:* open your `/s/<slug>` beside your own L
 show draws the same two tracks in both, and that a 5/5-seasons-0/3-films show no longer reads as
 60% done. Failure: the page and the Library disagreeing about one show.
 
-**Step 5 — delete the dead inline styles** (`track`, `fill` in `app/s/[slug].tsx`) and update
+**Step 5 — delete the dead inline styles.** **Done 2026-10-18.** `track`/`fill` are gone from
+`app/s/[slug].tsx`, and `DESIGN.md` gained a "Progress — two forms" section (which form is which,
+and the Meter's seven rules), a Don't against any new surface summing the two halves, and a named
+**Track Sand** neutral. That last one is the step's one real decision: `#DCD2C2` is a *fourth* warm
+neutral and DESIGN.md's own rule says not to mint one without checking the three that exist. It was
+put to the user rather than slipped past; they kept it, and the file now records why (fill-against-track
+is the contrast that carries the number, and every step lighter buys more of it — 1.77:1 under Sky
+Blue against 1.59:1 if Pale Sand were reused) along with the alternative that was declined.
+
+*Original wording:* delete the dead inline styles (`track`, `fill` in `app/s/[slug].tsx`) and update
 `DESIGN.md` with the meter as the app's second progress form, so the next critique reads it as
 intended rather than as a find. *Check:* `npx tsc --noEmit` and a page load; `grep` finds no
 orphaned style keys.

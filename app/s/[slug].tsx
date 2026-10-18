@@ -654,8 +654,6 @@ const useStyles = makeStyles((colors) => ({
   statusLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusText: { color: colors.textPrimary, flexShrink: 1 },
   countsText: { color: colors.textMuted },
-  track: { height: 5, borderRadius: radii.pill, backgroundColor: colors.border, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radii.pill },
   dot: { width: 8, height: 8, borderRadius: 4 },
   spacer: { flex: 1 },
 

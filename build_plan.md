@@ -82,9 +82,11 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
 - **Plan 7 step 2's step 3** — the meter on the Library's two registers, with the `COUNT` lens.
   Web is enough for the lens half (the Watched X/Y tab's chips exist in both registers); the phone
   list is the usual second register. See its section for what failure looks like.
-- **Plan 7 step 2's step 4** — the public page's summed bar is gone; open your `/s/<slug>` beside
-  your own Library and confirm one show draws the same tracks in both. Needs the deployed web
-  build or a local dev server, not the emulator.
+- **Plan 7 step 2's steps 4 and 5** — the public page's summed bar is gone and the orphaned styles
+  with it; open your `/s/<slug>` beside your own Library and confirm one show draws the same tracks
+  in both, and that the page still renders at all. Needs the deployed web build or a local dev
+  server, not the emulator. (`npx tsc --noEmit` and the `grep` for orphaned style keys both ran
+  clean in-session; the page load is the half a terminal cannot do.)
 - **Plan 5's Edge Function error messages** — needs the deliberate `GROQ_API_KEY=invalid` deploy
   and a restore afterwards, so it is its own sitting.
 
@@ -462,16 +464,29 @@ and the status pill agree, and that no row claims a movie doesn't count. Then op
 movie and confirm it shows `0/1 movies` rather than nothing. Failure: the two numbers still
 disagree, or the standalone movie's list still has no header.
 
-### Step 2 — Draw the rollup · **PRD signed off 2026-10-18; its steps 1-4 done 2026-10-18 (step 2 checked on web, the rest outstanding), step 5 next**
-`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — **next is its step 5**, the
-last one: delete the now-orphaned `track`/`fill` styles in `app/s/[slug].tsx` and write the meter
-into `DESIGN.md` as the app's second progress form. All five open questions were
+### Step 2 — Draw the rollup · **done 2026-10-18 — all five PRD steps built; step 2 checked on web, the rest outstanding**
+`prd/6-draw-the-rollup.md` holds it, and **all five of its §8 steps are built as of 2026-10-18**.
+Nothing is left to write; what the PRD is still open for is its checks (above). **It is due for
+deletion once they clear** (`CLAUDE.md`: a PRD is deleted when its last step lands) — but note
+first that five source comments cite it by path (`src/domain/progressMeter.ts`,
+`src/components/ProgressMeter.tsx`, `src/theme/colors.ts`, and the two it names in
+`__tests__/`), so deleting it should either re-point those at `DESIGN.md` — which now carries the
+Meter's rules, precisely so the reasoning outlives the PRD — or accept that they point into git
+history. All five open questions were
 answered 2026-10-18, each as recommended and each recorded in its §7: `skipped` is added as a
 subset of `watched` so no existing label moves; the wide-web grid card gets a meter; skipped is
 **dimmed, not hatched**, which keeps `react-native-svg` out of the project; the public page draws
 the same distinction; and manual-status rows get a meter whenever they have entries, with "only
 when something is resolved" noted as the cheap retreat if the empty plan-to-watch tracks read as
 noise on screen.
+
+**Step 5 put the Meter into `DESIGN.md`**, which forced one decision into the open: `meterTrack`
+`#DCD2C2` is a **fourth** warm neutral, and that file's own Don't rule says not to mint one without
+checking the existing three. Raised rather than slipped past, and the user chose to keep it and
+record it — the reasoning is now under "Track Sand" in DESIGN.md's Neutral section, with the
+alternative (reuse Pale Sand, lose ~12% of the fill/track contrast) named there too. DESIGN.md also
+gained a "Progress — two forms" section and a Don't against any future surface summing the two
+halves.
 
 **Step 4 left the orphaned styles in place on purpose** — `track` and `fill` in `app/s/[slug].tsx`
 are now referenced by nothing, and deleting them is step 5's first line, so the two steps stay
