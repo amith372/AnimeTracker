@@ -249,6 +249,12 @@ Slayer — two tracks, the seasons one matching the counter's figures; open a st
 track; open a show with a skipped season — a visibly different segment where the count says done.
 Failure: a track for a half that has no entries, or a fill that disagrees with the number beside it.
 
+**Checked on web 2026-10-18 for the two-track and skipped cases**, measured off the screenshot:
+Demon Slayer's seasons track ran 555px green, 1px of bare `meterTrack`, 138px dimmed, of 694px —
+4/5 seen and 1/5 skipped to the pixel — with the movies track solid beneath it, and the dimmed tone
+exactly the `0.4 x green + 0.6 x meterTrack` composite this step's contrast test asserts. The
+standalone-movie and plan-to-watch cases, and the phone register, are still owed.
+
 Two things the build settled that §3 had left open:
 
 - **The light appearance cannot reach 3:1 between a status fill and its track**, at any track

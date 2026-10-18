@@ -59,8 +59,8 @@ or only the part that depends on the open question.**
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
-plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), and the two fixes
-that session produced. **Five checks remain**, and three of them need the Android emulator:
+plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Five checks remain**, and three of them need the Android emulator:
 
 - **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
   the one most worth running: the bug below shipped inside it.
@@ -71,9 +71,14 @@ that session produced. **Five checks remain**, and three of them need the Androi
 - **Plan 7 step 2's step 1** — terminal, one minute: `npx jest` and `npx tsc --noEmit` both ran
   green in-session, so what is actually owed is the human half — `git diff 45f0c62~1 -- __tests__/`
   and confirming no existing `watched`/`total` figure moved.
-- **Plan 7 step 2's step 2** — the first drawn meter, on the Series Detail section counter. Either
-  register will do (the component is one file, shared), so this is the one new check that does not
-  need the emulator; see its section for what to open.
+- **Plan 7 step 2's step 2** — **mostly cleared on web 2026-10-18**, measured off the screenshot
+  rather than eyeballed: Demon Slayer drew two 5px tracks, the seasons one 555px green + a 1px
+  channel of bare `meterTrack` + 138px dimmed of 694px (4/5 seen, 1/5 skipped, to the pixel), the
+  movies one solid, and the dimmed tone was exactly `0.4 x green + 0.6 x meterTrack` — the
+  composite `__tests__/themeContrast.test.ts` asserts. **Still owed:** a standalone movie (one
+  track, no empty seasons track above it), a plan-to-watch show (the deliberate empty 0/N track —
+  §7 q5's "does this read as noise" question, which only a screen can answer), and the phone
+  register.
 - **Plan 5's Edge Function error messages** — needs the deliberate `GROQ_API_KEY=invalid` deploy
   and a restore afterwards, so it is its own sitting.
 
