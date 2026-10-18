@@ -1,6 +1,6 @@
-import { meterTracks } from '@/domain/progressMeter';
 import { entryProgress, type SeriesEntry } from '@/domain/series';
-import { deriveSeriesStatus } from '@/domain/seriesStatus';
+import { meterTracks, scopedProgressHalves } from '@/domain/progressMeter';
+import { deriveScopedSeriesStatus, deriveSeriesStatus } from '@/domain/seriesStatus';
 import { statusLabel, type ProgressHalves } from '@/domain/statusLabel';
 
 /** A halves value with the empty halves spelled out, so each test states only what it counts. */
@@ -100,5 +100,64 @@ describe('meterTracks', () => {
     ];
     expect(statusLabel(deriveSeriesStatus('NONE', entries))).toBe('Watched 1/3 seasons');
     expect(meterTracks(entryProgress(entries))[0].seen).toBeCloseTo(2 / 3, 5);
+  });
+});
+
+describe('scopedProgressHalves', () => {
+  const both: ProgressHalves = {
+    seasons: { watched: 3, total: 5, skipped: 1 },
+    movies: { watched: 2, total: 3, skipped: 0 },
+  };
+
+  test('the ALL lens changes nothing', () => {
+    expect(scopedProgressHalves(both, 'ALL')).toEqual(both);
+  });
+
+  test('picking Seasons leaves no movie track to draw', () => {
+    // Criterion 6: the excluded half is *gone*, not greyed out and not still counting. A blanked
+    // half is 0/0, which meterTracks already drops, so one lens serves both the component and the
+    // phrase beside it.
+    const scoped = scopedProgressHalves(both, 'SEASONS');
+    expect(scoped.movies).toEqual({ watched: 0, total: 0, skipped: 0 });
+    expect(meterTracks(scoped).map((t) => t.half)).toEqual(['seasons']);
+  });
+
+  test('picking Movies leaves no season track to draw', () => {
+    const scoped = scopedProgressHalves(both, 'MOVIES');
+    expect(scoped.seasons).toEqual({ watched: 0, total: 0, skipped: 0 });
+    expect(meterTracks(scoped).map((t) => t.half)).toEqual(['movies']);
+  });
+
+  test('never touches the half it keeps, and never touches its input', () => {
+    // The lens is a view, not an edit — the same reason deriveScopedSeriesStatus re-derives rather
+    // than storing an override. Switching back to All has to restore the full rollup exactly, so
+    // the kept half comes through byte-identical and the original object is unchanged.
+    expect(scopedProgressHalves(both, 'SEASONS').seasons).toEqual({ watched: 3, total: 5, skipped: 1 });
+    expect(scopedProgressHalves(both, 'MOVIES').movies).toEqual({ watched: 2, total: 3, skipped: 0 });
+    expect(both.movies).toEqual({ watched: 2, total: 3, skipped: 0 });
+  });
+
+  test('narrows the meter exactly as deriveScopedSeriesStatus narrows the label', () => {
+    // Five seasons with the first three watched, and three films untouched. Under Seasons-only the
+    // label is "Watched 3/5 seasons" — the movies half is dropped from the wording because it is
+    // 0/0 — so the row must draw exactly one track, 3/5 = 0.6 full. Two tracks there would be a
+    // meter counting a half the label no longer mentions, which is criterion 5 broken by the lens.
+    const entries = [
+      entry(1, 'TV_SEASON', 'WATCHED'),
+      entry(2, 'TV_SEASON', 'WATCHED'),
+      entry(3, 'TV_SEASON', 'WATCHED'),
+      entry(4, 'TV_SEASON', 'UNWATCHED'),
+      entry(5, 'TV_SEASON', 'UNWATCHED'),
+      entry(6, 'MOVIE', 'UNWATCHED'),
+      entry(7, 'MOVIE', 'UNWATCHED'),
+      entry(8, 'MOVIE', 'UNWATCHED'),
+    ];
+    expect(statusLabel(deriveScopedSeriesStatus('NONE', entries, 'SEASONS'))).toBe('Watched 3/5 seasons');
+    const tracks = meterTracks(scopedProgressHalves(entryProgress(entries), 'SEASONS'));
+    expect(tracks).toHaveLength(1);
+    expect(tracks[0].seen).toBeCloseTo(0.6, 5);
+    // And unscoped, the same library row says both halves and draws both tracks.
+    expect(statusLabel(deriveSeriesStatus('NONE', entries))).toBe('Watched 3/5 seasons, 0/3 movies');
+    expect(meterTracks(entryProgress(entries))).toHaveLength(2);
   });
 });

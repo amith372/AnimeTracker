@@ -33,7 +33,7 @@ import { AtLogoMark } from '@/components/AtLogoMark';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { ShareListDialog } from '@/components/ShareListDialog';
 import { STATUS_FILTER_KINDS, statusKindLabel, statusLabel } from '@/domain/statusLabel';
-import { hasVisibleNewSeasonAlert, type Series } from '@/domain/series';
+import { entryProgress, hasVisibleNewSeasonAlert, type Series } from '@/domain/series';
 import { buildPushTargets } from '@/domain/malPush';
 import { statusDotColor } from '@/theme/statusColors';
 import { layout, radii, shadows, spacing } from '@/theme/colors';
@@ -43,6 +43,8 @@ import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
 import { useHover } from '@/hooks/useHover';
 import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
+import { scopedProgressHalves } from '@/domain/progressMeter';
+import { ProgressMeter } from '@/components/ProgressMeter';
 
 type StatusFilter = SeriesStatus['kind'] | 'ALL';
 
@@ -149,6 +151,12 @@ export default function LibraryScreen() {
     setCountScope('ALL');
   }, []);
 
+  // The lens as it actually applies, which is not the same as what the chip remembers: its chip
+  // row only exists on the Watched X/Y tab, so a scope picked there is inert everywhere else —
+  // switching to All has to restore full labels *and* full meters. One value, read by the status
+  // re-derivation below and by every row's meter, so the two cannot narrow differently.
+  const effectiveScope: CountScope = statusFilter === 'WATCHED_PARTIAL' ? countScope : 'ALL';
+
   const filteredList = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const matching = seriesList.filter((s) => {
@@ -156,15 +164,15 @@ export default function LibraryScreen() {
       if (query && !s.title.toLowerCase().includes(query)) return false;
       return true;
     });
-    if (statusFilter !== 'WATCHED_PARTIAL' || countScope === 'ALL') return matching;
+    if (effectiveScope === 'ALL') return matching;
     // Re-derive each row's status counting only the chosen half, then drop anything that's no
     // longer partial *through that lens* — a show with every season watched and an unfinished film
     // reads (and counts as) Watched under "Seasons only", so it leaves this tab. Purely a view:
     // nothing is written, and switching back to All restores every row and label untouched.
     return matching
-      .map((s) => ({ ...s, status: deriveScopedSeriesStatus(s.manualStatus, s.entries, countScope) }))
+      .map((s) => ({ ...s, status: deriveScopedSeriesStatus(s.manualStatus, s.entries, effectiveScope) }))
       .filter((s) => s.status.kind === 'WATCHED_PARTIAL');
-  }, [seriesList, searchQuery, statusFilter, countScope]);
+  }, [seriesList, searchQuery, statusFilter, effectiveScope]);
 
   // Per-status counts for the filter chips ("Watching 3") — cheap, same list already loaded.
   const filterCounts = useMemo(() => {
@@ -496,6 +504,7 @@ export default function LibraryScreen() {
                 renderItem={({ item }) => (
                   <LibraryGridCard
                     series={item}
+                    scope={effectiveScope}
                     flexible={gridColumns > 1}
                     onPress={() => router.push(`/series/${item.id}`)}
                     onLongPress={() => setPendingRemoval(item)}
@@ -611,6 +620,7 @@ export default function LibraryScreen() {
             renderItem={({ item }) => (
               <SeriesRow
                 series={item}
+                scope={effectiveScope}
                 onPress={() => router.push(`/series/${item.id}`)}
                 onLongPress={() => setPendingRemoval(item)}
               />
@@ -717,10 +727,25 @@ function LibraryEmptyState({
   );
 }
 
-function SeriesRow({ series, onPress, onLongPress }: { series: Series; onPress: () => void; onLongPress: () => void }) {
+function SeriesRow({
+  series,
+  scope,
+  onPress,
+  onLongPress,
+}: {
+  series: Series;
+  /** The COUNT lens as it applies right now — narrows the meter exactly as it narrowed the label. */
+  scope: CountScope;
+  onPress: () => void;
+  onLongPress: () => void;
+}) {
   const styles = useStyles();
   const colors = useThemeColors();
   const isNew = hasVisibleNewSeasonAlert(series);
+  // The meter's own numbers. Not read off `series.status`: that counts seasons as the consecutive
+  // run from season 1, while the track draws the plain tally, which is the split
+  // src/domain/progressMeter.ts documents and __tests__/progressMeter.test.ts pins.
+  const halves = scopedProgressHalves(entryProgress(series.entries), scope);
   return (
     <Pressable
       style={styles.card}
@@ -744,6 +769,7 @@ function SeriesRow({ series, onPress, onLongPress }: { series: Series; onPress: 
             {statusLabel(series.status)}
           </Text>
         </View>
+        <ProgressMeter halves={halves} color={statusDotColor(series.status.kind)} />
         {isNew && (
           // The badge is decoration for a screen reader — the row's own accessibilityLabel already
           // says "New season available", so letting this announce again just repeats it.
@@ -766,11 +792,14 @@ function SeriesRow({ series, onPress, onLongPress }: { series: Series; onPress: 
  * page instead of its width across one. */
 function LibraryGridCard({
   series,
+  scope,
   onPress,
   onLongPress,
   flexible,
 }: {
   series: Series;
+  /** The COUNT lens as it applies right now — see SeriesRow. */
+  scope: CountScope;
   onPress: () => void;
   onLongPress: () => void;
   flexible: boolean;
@@ -778,6 +807,7 @@ function LibraryGridCard({
   const styles = useStyles();
   const isNew = hasVisibleNewSeasonAlert(series);
   const [hovered, hoverHandlers] = useHover();
+  const halves = scopedProgressHalves(entryProgress(series.entries), scope);
   return (
     <Pressable
       style={[flexible ? styles.gridCardFlexible : styles.gridCard, hovered && styles.gridCardHovered]}
@@ -810,6 +840,7 @@ function LibraryGridCard({
         <View style={[styles.statusDot, { backgroundColor: statusDotColor(series.status.kind) }]} />
         <Text style={styles.gridCardStatus}>{statusLabel(series.status)}</Text>
       </View>
+      <ProgressMeter halves={halves} color={statusDotColor(series.status.kind)} style={styles.gridCardMeter} />
     </Pressable>
   );
 }
@@ -987,5 +1018,8 @@ const useStyles = makeStyles((colors) => ({
   gridNewBadgeText: { fontFamily: fontFamilies.bodyBold, fontSize: 10, letterSpacing: 0.4, color: colors.onPrimary },
   gridCardTitle: { fontSize: 14.5, marginTop: 11, color: colors.textPrimary },
   gridCardStatus: { fontFamily: fontFamilies.bodySemiBold, fontSize: 12.5, color: colors.textMuted },
+  // The card is a plain column with no gap of its own (the title sets its own marginTop), so the
+  // meter buys its own breathing room the same way.
+  gridCardMeter: { marginTop: 7 },
   webToast: { alignSelf: 'center', borderRadius: radii.lg, backgroundColor: colors.primaryDark },
 }));

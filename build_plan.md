@@ -60,7 +60,7 @@ or only the part that depends on the open question.**
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
-step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Five checks remain**, and three of them need the Android emulator:
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Six checks remain**, and three of them need the Android emulator:
 
 - **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
   the one most worth running: the bug below shipped inside it.
@@ -79,6 +79,9 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
   track, no empty seasons track above it), a plan-to-watch show (the deliberate empty 0/N track —
   §7 q5's "does this read as noise" question, which only a screen can answer), and the phone
   register.
+- **Plan 7 step 2's step 3** — the meter on the Library's two registers, with the `COUNT` lens.
+  Web is enough for the lens half (the Watched X/Y tab's chips exist in both registers); the phone
+  list is the usual second register. See its section for what failure looks like.
 - **Plan 5's Edge Function error messages** — needs the deliberate `GROQ_API_KEY=invalid` deploy
   and a restore afterwards, so it is its own sitting.
 
@@ -456,10 +459,10 @@ and the status pill agree, and that no row claims a movie doesn't count. Then op
 movie and confirm it shows `0/1 movies` rather than nothing. Failure: the two numbers still
 disagree, or the standalone movie's list still has no header.
 
-### Step 2 — Draw the rollup · **PRD signed off 2026-10-18; its steps 1 and 2 done 2026-10-18 (both checks outstanding), step 3 next**
-`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — **next is its step 3**, the
-Library's list row and wide-web grid card, with the `COUNT` lens narrowing the meter the same way
-it narrows the status. All five open questions were
+### Step 2 — Draw the rollup · **PRD signed off 2026-10-18; its steps 1-3 done 2026-10-18 (step 2 checked on web, steps 1 and 3 outstanding), step 4 next**
+`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — **next is its step 4**, the
+public share page replacing its summed single-track bar with the component (and step 5, the dead
+styles plus `DESIGN.md`, after it). All five open questions were
 answered 2026-10-18, each as recommended and each recorded in its §7: `skipped` is added as a
 subset of `watched` so no existing label moves; the wide-web grid card gets a meter; skipped is
 **dimmed, not hatched**, which keeps `react-native-svg` out of the project; the public page draws
@@ -467,7 +470,15 @@ the same distinction; and manual-status rows get a meter whenever they have entr
 when something is resolved" noted as the cheap retreat if the empty plan-to-watch tracks read as
 noise on screen.
 
-**Step 2 landed with two choices step 3 inherits.** The light appearance cannot clear 3:1 between a
+**Step 3 added one thing worth knowing: the lens the chips remember is not the lens that
+applies.** `countScope` persists after the user leaves the Watched X/Y tab, where its chip row is
+the only way to see or change it, so the Library now derives an `effectiveScope` — the stored
+choice on that tab, `ALL` everywhere else — and feeds *both* the status re-derivation and every
+row's meter from it. Passing the raw `countScope` would have drawn one-track meters beside
+two-count labels on every other tab. `scopedProgressHalves` (`src/domain/progressMeter.ts`) is the
+narrowing itself, and step 4 reuses it on the share page, which hand-rolls the same blanking today.
+
+**Step 2 landed with two choices steps 3-5 inherit.** The light appearance cannot clear 3:1 between a
 mid-tone status hue and any track value — the ceiling is 2.65:1, against a white track — so the
 seen/skipped boundary is bought with a 1px channel of track colour between the two slices rather
 than with contrast; dark clears 3:1 comfortably, and all of that arithmetic is now in

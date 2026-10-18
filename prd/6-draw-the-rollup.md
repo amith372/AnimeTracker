@@ -1,8 +1,8 @@
 # PRD 6 — Draw the rollup
 
 **Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
-answers are recorded there. Steps 1 and 2 are built (both checks outstanding); step 3, the Library's
-two registers, is next.
+answers are recorded there. Steps 1-3 are built (step 2 checked on web; steps 1 and 3 outstanding);
+step 4, the public share page adopting the component, is next.
 **Plan reference:** `build_plan.md` plan 7 step 2 — the design critique's central finding.
 
 ---
@@ -270,10 +270,18 @@ Two things the build settled that §3 had left open:
   seasons-then-movies to match the phrase above them and carry no text of their own. Cheap to
   revisit if two unlabelled tracks read as ambiguous on screen.
 
-**Step 3 — the Library, both registers.** List row and grid card, with the `COUNT` lens narrowing
-it. *Check:* on the wide-web Library and on the phone list, confirm every row's meter matches its
-label, then switch the lens to Seasons and confirm the movie track disappears rather than greying
+**Step 3 — the Library, both registers.** **Done 2026-10-18.** `SeriesRow` and `LibraryGridCard`
+both take the lens as a prop and draw `scopedProgressHalves(entryProgress(entries), scope)`. Five
+new tests. *Check:* on the wide-web Library and on the phone list, confirm every row's meter matches
+its label, then switch the lens to Seasons and confirm the movie track disappears rather than greying
 out. Failure: a summed single track, a meter that ignores the lens, or rows visibly slower to scroll.
+
+**The lens the chips remember is not the lens that applies**, which is what this step had to get
+right: `countScope` survives leaving the Watched X/Y tab, where its chip row is the only way to see
+it, so the screen now computes one `effectiveScope` (the stored choice on that tab, `ALL`
+everywhere else) and hands it to both the status re-derivation and every row's meter. The raw
+`countScope` would have drawn one-track meters beside two-count labels on every other tab —
+criterion 5 broken by criterion 6's own mechanism.
 
 **Step 4 — the public page adopts it.** Replace the inline `track`/`fill` and the summed `fraction`
 with `ProgressMeter`. *Check:* open your `/s/<slug>` beside your own Library and confirm the same
