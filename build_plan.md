@@ -34,18 +34,20 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-18
 
-**What a session told "continue" should build: `prd/6-draw-the-rollup.md`'s step 2** — the
-`ProgressMeter` component plus its palette token and contrast arithmetic, rendered on the Series
-Detail section counter only. Its step 1 landed 2026-10-18. Build that one step, end with the check
-it names, and stop.
+**What a session told "continue" should build: `prd/5-reconcile-at-scale.md`'s step 1** — the queue
+predicate, a pure function in `src/domain/` taking the library and returning the queued series in
+review order plus the remaining count, with unit tests over every row of that PRD's §6. Its step 0
+landed 2026-10-17. Build that one step, end with the check it names (`npx jest`), and stop.
+
+**`prd/6-draw-the-rollup.md` is finished** — all five of its §8 steps landed 2026-10-18, so the
+rollup is drawn on the Library's two registers, the Series Detail counter and the public share
+page, and the share page no longer sums the two halves. Nothing in it is left to write; see its
+section below for what its checks still owe and for the deletion it is now due.
 
 Both PRDs were signed off 2026-10-18 — every one of their ten open questions answered as
 recommended, each recorded in that PRD's own §7 — so for the first time since plan 4 closed there
-is code to write that needs nothing from the user first. `prd/6-draw-the-rollup.md` §8 and
-`prd/5-reconcile-at-scale.md` §8 both hold an ordered step list, and **neither blocks the other**;
-PRD 6's step 3 is named above only because it is the smaller start. Work one plan's list at a time,
-not one step from each, and if the user says to do reconcile first then PRD 5's step 1 (the queue
-predicate, also pure and tests-only) is the equivalent starting point.
+is code to write that needs nothing from the user first. `prd/5-reconcile-at-scale.md` §8 holds the
+remaining ordered step list.
 
 Still not buildable: plan 2 and plan 3, both unscheduled, and plan 3 needs a PRD before any of it
 is touched. Everything else left in this file is a check waiting on the user.
@@ -136,8 +138,9 @@ function is now in step with its source.
    left to write.
 2. **Plan 7** — execute what the design critique found. **This is where the buildable work is**:
    steps 2 and 5 were both signed off 2026-10-18 and their PRDs (`prd/6-draw-the-rollup.md`,
-   `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2's steps 1 and 2 landed
-   2026-10-18 and its step 3, the Library's two registers, is next**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17 and step 5's step 0
+   `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2 is finished (all five of its
+   PRD steps landed 2026-10-18) and step 5's step 1, the queue predicate, is the next thing to
+   write**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17 and step 5's step 0
    the same day; step 1 is checked, and 4 and 5's step 0 are checked on web with the phone register
    still owed. Read its section before any UI work anyway — it carries a map of every dialog and
    transient state the critique could not see.
