@@ -1,7 +1,8 @@
 # PRD 6 — Draw the rollup
 
 **Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
-answers are recorded there. Ready to build, step 1 first.
+answers are recorded there. Steps 1 and 2 are built (both checks outstanding); step 3, the Library's
+two registers, is next.
 **Plan reference:** `build_plan.md` plan 7 step 2 — the design critique's central finding.
 
 ---
@@ -239,12 +240,29 @@ ignoring it, and the shared payload's two cases. *Check:* `npx jest` (409 pass) 
 `npx tsc --noEmit`; `git diff` on the two edited test files adds `skipped:` to six assertions and
 changes no `watched`/`total` figure. See §7 q1 for why "unedited" was the wrong check.
 
-**Step 2 — the component, on one surface.** `ProgressMeter` plus its palette token and contrast
-arithmetic, rendered on the Series Detail section counter only. One surface first, because it is the
-easiest place to compare a meter against the label it must agree with. *Check:* open Demon Slayer —
-two tracks, the seasons one matching the counter's figures; open a standalone movie — one track;
-open a show with a skipped season — a visibly different segment where the count says done. Failure:
-a track for a half that has no entries, or a fill that disagrees with the number beside it.
+**Step 2 — the component, on one surface.** **Done 2026-10-18.** `src/domain/progressMeter.ts`'s
+`meterTracks` holds the geometry (one track per non-empty half, `seen` and `skipped` as disjoint
+slices covering the resolved part), `src/components/ProgressMeter.tsx` draws it, `meterTrack` is a
+new palette token in both appearances, and both registers of the Series Detail section counter
+render it. Eight new geometry tests and seven new contrast ones (424 total). *Check:* open Demon
+Slayer — two tracks, the seasons one matching the counter's figures; open a standalone movie — one
+track; open a show with a skipped season — a visibly different segment where the count says done.
+Failure: a track for a half that has no entries, or a fill that disagrees with the number beside it.
+
+Two things the build settled that §3 had left open:
+
+- **The light appearance cannot reach 3:1 between a status fill and its track**, at any track
+  value: the lightest possible track is white, and a mid-tone hue against white is 2.65:1 before
+  the track has any colour of its own. It is a ceiling, not a value to tune, so the seen/skipped
+  boundary is drawn with a **1px channel of track colour** between the two slices instead. Dark
+  clears 3:1 on both status hues (3.82:1 blueAccent, 3.99:1 green). Every figure is in
+  `__tests__/themeContrast.test.ts`, including the composited dimmed tone, so `meterSkippedOpacity`
+  lives in the theme rather than the component — the test has to read the number the component
+  draws with.
+- **No per-half labels.** §3's sketch showed "SEASONS"/"MOVIES" down the left; a word per track
+  would eat the width a ~110px grid card does not have, so the tracks are ordered
+  seasons-then-movies to match the phrase above them and carry no text of their own. Cheap to
+  revisit if two unlabelled tracks read as ambiguous on screen.
 
 **Step 3 — the Library, both registers.** List row and grid card, with the `COUNT` lens narrowing
 it. *Check:* on the wide-web Library and on the phone list, confirm every row's meter matches its

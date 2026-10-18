@@ -43,7 +43,7 @@ Both PRDs were signed off 2026-10-18 — every one of their ten open questions a
 recommended, each recorded in that PRD's own §7 — so for the first time since plan 4 closed there
 is code to write that needs nothing from the user first. `prd/6-draw-the-rollup.md` §8 and
 `prd/5-reconcile-at-scale.md` §8 both hold an ordered step list, and **neither blocks the other**;
-PRD 6's step 1 is named above only because it is the smaller start. Work one plan's list at a time,
+PRD 6's step 3 is named above only because it is the smaller start. Work one plan's list at a time,
 not one step from each, and if the user says to do reconcile first then PRD 5's step 1 (the queue
 predicate, also pure and tests-only) is the equivalent starting point.
 
@@ -60,7 +60,7 @@ or only the part that depends on the open question.**
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), and the two fixes
-that session produced. **Four checks remain**, and three of them need the Android emulator:
+that session produced. **Five checks remain**, and three of them need the Android emulator:
 
 - **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
   the one most worth running: the bug below shipped inside it.
@@ -71,6 +71,9 @@ that session produced. **Four checks remain**, and three of them need the Androi
 - **Plan 7 step 2's step 1** — terminal, one minute: `npx jest` and `npx tsc --noEmit` both ran
   green in-session, so what is actually owed is the human half — `git diff 45f0c62~1 -- __tests__/`
   and confirming no existing `watched`/`total` figure moved.
+- **Plan 7 step 2's step 2** — the first drawn meter, on the Series Detail section counter. Either
+  register will do (the component is one file, shared), so this is the one new check that does not
+  need the emulator; see its section for what to open.
 - **Plan 5's Edge Function error messages** — needs the deliberate `GROQ_API_KEY=invalid` deploy
   and a restore afterwards, so it is its own sitting.
 
@@ -120,8 +123,8 @@ function is now in step with its source.
    left to write.
 2. **Plan 7** — execute what the design critique found. **This is where the buildable work is**:
    steps 2 and 5 were both signed off 2026-10-18 and their PRDs (`prd/6-draw-the-rollup.md`,
-   `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2's step 1 landed 2026-10-18 and
-   its step 2 is next**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17 and step 5's step 0
+   `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2's steps 1 and 2 landed
+   2026-10-18 and its step 3, the Library's two registers, is next**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17 and step 5's step 0
    the same day; step 1 is checked, and 4 and 5's step 0 are checked on web with the phone register
    still owed. Read its section before any UI work anyway — it carries a map of every dialog and
    transient state the critique could not see.
@@ -448,15 +451,25 @@ and the status pill agree, and that no row claims a movie doesn't count. Then op
 movie and confirm it shows `0/1 movies` rather than nothing. Failure: the two numbers still
 disagree, or the standalone movie's list still has no header.
 
-### Step 2 — Draw the rollup · **PRD signed off 2026-10-18; its step 1 done 2026-10-18 (check outstanding), step 2 next**
-`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — **next is its step 2**, the
-`ProgressMeter` component on the Series Detail section counter only. All five open questions were
+### Step 2 — Draw the rollup · **PRD signed off 2026-10-18; its steps 1 and 2 done 2026-10-18 (both checks outstanding), step 3 next**
+`prd/6-draw-the-rollup.md` holds it, and its §8 is the step order — **next is its step 3**, the
+Library's list row and wide-web grid card, with the `COUNT` lens narrowing the meter the same way
+it narrows the status. All five open questions were
 answered 2026-10-18, each as recommended and each recorded in its §7: `skipped` is added as a
 subset of `watched` so no existing label moves; the wide-web grid card gets a meter; skipped is
 **dimmed, not hatched**, which keeps `react-native-svg` out of the project; the public page draws
 the same distinction; and manual-status rows get a meter whenever they have entries, with "only
 when something is resolved" noted as the cheap retreat if the empty plan-to-watch tracks read as
 noise on screen.
+
+**Step 2 landed with two choices step 3 inherits.** The light appearance cannot clear 3:1 between a
+mid-tone status hue and any track value — the ceiling is 2.65:1, against a white track — so the
+seen/skipped boundary is bought with a 1px channel of track colour between the two slices rather
+than with contrast; dark clears 3:1 comfortably, and all of that arithmetic is now in
+`__tests__/themeContrast.test.ts`. And **the meter carries no per-half labels**: the PRD's §3 sketch
+showed "SEASONS"/"MOVIES" down the left, but a word per track would eat the width a ~110px grid
+card does not have, so the tracks are ordered seasons-then-movies to match the phrase above them
+and nothing else. Both are cheap to revisit; neither is load-bearing for step 3.
 
 **Its step 1's own check was impossible as written, and the correction is recorded in that PRD's
 §7 q1** — worth reading before writing a check of the form "these tests pass unedited". Jest's

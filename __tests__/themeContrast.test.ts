@@ -9,7 +9,7 @@
 //
 // Every expected figure below is computed from the hexes by hand (WCAG 2.1 relative luminance,
 // then (L1+0.05)/(L2+0.05)) and written here as the target, not read back off this implementation.
-import { colors, logoGradient } from '@/theme/colors';
+import { colors, logoGradient, meterSkippedOpacity } from '@/theme/colors';
 import { darkColors } from '@/theme/useTheme';
 
 /** WCAG 2.1 relative luminance of an #rrggbb string. */
@@ -101,6 +101,106 @@ describe('One Status, One Color', () => {
   it('keeps the brand gradient out of the palette entirely, so it cannot drift', () => {
     expect(logoGradient).toHaveLength(3);
     expect(Object.values(colors)).not.toContain(logoGradient[0]);
+  });
+});
+
+describe('the ProgressMeter track and its dimmed skipped slice', () => {
+  // The meter's fill is a status hue, and those do not move between appearances (above), so the
+  // track underneath is the thing that has to be defined in both — and the only thing that can
+  // make a half-full bar unreadable. Three boundaries matter, in descending order of importance:
+  // fill-against-track (which is what carries the number), skipped-against-fill (criterion 3 of
+  // prd/6-draw-the-rollup.md: a skipped entry must look different from a watched one), and
+  // track-against-page (so an empty track is visible at all).
+  //
+  // Hand-derived luminances, used throughout this block:
+  //   #DCD2C2 (light track) 0.65204   #4A4034 (dark track)    0.05371
+  //   #FFFFFF (light surface) 1.0     #221C16 (dark surface)  0.01228
+  //   #F5F1EA (light page)  0.88272   #17130F (dark page)     0.00682
+  //   #4FA3F7 (blueAccent)  0.34563   #10B981 (green)         0.36393
+
+  /** Alpha-composites `fg` over `bg` in sRGB, the way a View's `opacity` is drawn over its parent. */
+  function blend(fg: string, bg: string, alpha: number): string {
+    const channel = (i: number) => {
+      const mixed = alpha * parseInt(fg.slice(i, i + 2), 16) + (1 - alpha) * parseInt(bg.slice(i, i + 2), 16);
+      return Math.round(mixed).toString(16).padStart(2, '0');
+    };
+    return `#${channel(1)}${channel(3)}${channel(5)}`;
+  }
+
+  it('composites a known tone, so the blend helper cannot make the figures below vacuous', () => {
+    // Half-way between black and white is 127.5 -> 128 = #808080, and a fully opaque blend is the
+    // foreground untouched.
+    expect(blend('#FFFFFF', '#000000', 0.5)).toBe('#808080');
+    expect(blend('#4FA3F7', '#DCD2C2', 1)).toBe('#4fa3f7');
+  });
+
+  it('separates a status fill from the track, comfortably in dark and only weakly in light', () => {
+    // blueAccent is the WATCHED_PARTIAL hue, so this is the boundary on nearly every meter drawn.
+    // Light: 0.70204 / 0.39563 = 1.77:1. Dark: 0.39563 / 0.10371 = 3.82:1, clear of the 3:1 WCAG
+    // 1.4.11 asks of a graphical object.
+    expect(contrast(colors.blueAccent, colors.meterTrack)).toBeCloseTo(1.77, 1);
+    expect(contrast(darkColors.blueAccent, darkColors.meterTrack)).toBeCloseTo(3.82, 1);
+    expect(contrast(darkColors.blueAccent, darkColors.meterTrack)).toBeGreaterThanOrEqual(3);
+    // And green, the WATCHED hue: 0.70204 / 0.41393 = 1.70:1 light, 0.41393 / 0.10371 = 3.99:1 dark.
+    expect(contrast(colors.green, colors.meterTrack)).toBeCloseTo(1.7, 1);
+    expect(contrast(darkColors.green, darkColors.meterTrack)).toBeCloseTo(3.99, 1);
+  });
+
+  it('cannot reach 3:1 in light at any track value, which is why the component also draws a 1px channel', () => {
+    // Not a value to tune, a ceiling: the lightest possible track is white, and a mid-tone hue
+    // against white is 1.05 / (0.34563 + 0.05) = 2.65:1 — under 3:1 before the track has any
+    // colour of its own at all. So the light appearance buys its fill/skipped boundary with the
+    // 1px gap in ProgressMeter's track style rather than with contrast. Recorded here as a known
+    // bounded limit, the way the white-on-green checkmark below is.
+    expect(contrast('#FFFFFF', colors.blueAccent)).toBeCloseTo(2.65, 1);
+    expect(contrast(colors.blueAccent, colors.meterTrack)).toBeLessThan(3);
+  });
+
+  it('puts the dimmed skipped slice strictly between the fill and the empty track', () => {
+    // The skipped slice is the hue at `meterSkippedOpacity` over the track, so what a viewer sees
+    // is the composite: #4FA3F7 at 0.4 over #DCD2C2 is (164,191,215) = #a4bfd7, L 0.50118, and
+    // over #4A4034 is (76,104,130) = #4c6882, L 0.12969. Both sit between their two neighbours,
+    // which is what makes the slice read as "counted, but not watched" rather than as either.
+    for (const palette of [colors, darkColors]) {
+      const dimmed = blend(palette.blueAccent, palette.meterTrack, meterSkippedOpacity);
+      const between = [luminance(palette.blueAccent), luminance(dimmed), luminance(palette.meterTrack)].sort((a, b) => a - b);
+      expect(between[1]).toBeCloseTo(luminance(dimmed), 10);
+    }
+  });
+
+  it('separates the dimmed slice from both neighbours, by more in dark than in light', () => {
+    // Light, by hand: against the fill 0.55118 / 0.39563 = 1.39:1, against the track
+    // 0.70204 / 0.55118 = 1.27:1 — the narrow range the test above explains, and the reason for
+    // the 1px channel. Dark: 0.39563 / 0.17969 = 2.20:1 against the fill and
+    // 0.17969 / 0.10371 = 1.73:1 against the track, roughly half a stop better on both sides.
+    const light = blend(colors.blueAccent, colors.meterTrack, meterSkippedOpacity);
+    expect(contrast(light, colors.blueAccent)).toBeCloseTo(1.39, 1);
+    expect(contrast(light, colors.meterTrack)).toBeCloseTo(1.27, 1);
+    const dark = blend(darkColors.blueAccent, darkColors.meterTrack, meterSkippedOpacity);
+    expect(contrast(dark, darkColors.blueAccent)).toBeCloseTo(2.2, 1);
+    expect(contrast(dark, darkColors.meterTrack)).toBeCloseTo(1.73, 1);
+  });
+
+  it('keeps an empty track visible on both the page and a card, in both appearances', () => {
+    // The meter is drawn on `background` (the phone Detail and Library screens) and on `surface`
+    // (the wide-web Detail card, the Library grid card), so it has to show on both. Light:
+    // 1.05 / 0.70204 = 1.50:1 on white, 0.93272 / 0.70204 = 1.33:1 on warm paper. Dark:
+    // 0.10371 / 0.06228 = 1.67:1 on the raised surface, 0.10371 / 0.05682 = 1.83:1 on the page.
+    // Deliberately subtle in light — the same register as the share page's old bar, which used
+    // `border` on white at 1.35:1 — because the contrast that carries meaning is the fill's.
+    expect(contrast(colors.meterTrack, colors.surface)).toBeCloseTo(1.5, 1);
+    expect(contrast(colors.meterTrack, colors.background)).toBeCloseTo(1.33, 1);
+    expect(contrast(darkColors.meterTrack, darkColors.surface)).toBeCloseTo(1.67, 1);
+    expect(contrast(darkColors.meterTrack, darkColors.background)).toBeCloseTo(1.83, 1);
+  });
+
+  it('inverts the track with the neutrals rather than pinning it like a status hue', () => {
+    // A track is a neutral — it carries no meaning, so it follows the appearance. This is the
+    // mirror image of the One Status, One Color assertion above, and fails if someone "tidies up"
+    // by giving the two palettes one shared track value.
+    expect(darkColors.meterTrack).not.toBe(colors.meterTrack);
+    expect(luminance(darkColors.meterTrack)).toBeLessThan(luminance(darkColors.textPrimary));
+    expect(luminance(colors.meterTrack)).toBeLessThan(luminance(colors.surface));
   });
 });
 

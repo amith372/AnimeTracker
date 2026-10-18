@@ -56,6 +56,14 @@ export const colors = {
   // to lift off.
   surface: '#FFFFFF',
   border: '#E6DDCF',
+  // The unfilled part of a ProgressMeter track. Its own token rather than `border`, which the
+  // share page's old inline bar borrowed: a hairline between two surfaces and a 5px channel a
+  // fill runs along are different jobs, and this one wants to stay legible against *both*
+  // `surface` (the wide-web Detail card, the Library grid card) and `background` (the phone
+  // Detail and Library screens), while a border only ever has to show on one of them. Light is a
+  // touch lighter than `border` deliberately: the contrast that actually carries the number is
+  // fill-against-track, not track-against-page. Figures in __tests__/themeContrast.test.ts.
+  meterTrack: '#DCD2C2',
   textPrimary: '#1F1A16',
   textMuted: '#6E6259',
   textFaint: '#857868',
@@ -119,6 +127,22 @@ export const shadows = {
 // The app icon's own gradient, reused as the "AT" logo mark wherever the design calls for it
 // (login screen, library header).
 export const logoGradient = ['#FF6F61', '#C58FC0', '#4FA3F7'] as const;
+
+/**
+ * How far the skipped slice of a meter track is dimmed from the full status hue
+ * (prd/6-draw-the-rollup.md §7 q3: dimmed, not hatched — a real hatch would mean react-native-svg,
+ * which is not a dependency, or an image shim per track in a FlatList over the whole library).
+ *
+ * Lives here with the palette rather than inside the component because the contrast test has to
+ * read it: the tone a viewer actually sees is this opacity composited over `meterTrack`, so the
+ * figure is only checkable against the number the component draws with.
+ *
+ * 0.4 sits near the midpoint of the hue-to-track range, which is the most distinguishable a single
+ * intermediate tone can be from both of its neighbours. In light that range is narrow (a mid-tone
+ * fill on warm paper), so the component also leaves a 1px channel between the two slices — see
+ * ProgressMeter.
+ */
+export const meterSkippedOpacity = 0.4;
 
 export const radii = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;

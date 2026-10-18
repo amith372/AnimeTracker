@@ -55,6 +55,11 @@ export const darkColors: Palette = {
   // the light wash has.
   hoverWash: '#2A3541',
   coverPlaceholder: 'rgba(255,255,255,0.07)',
+  // The meter track inverts with the neutrals: a warm tone lifted off the dark surface, not the
+  // light track darkened. Worth noting that dark is the *better* appearance for this component —
+  // a mid-tone status hue against a near-black track clears 3:1, where against warm paper it
+  // cannot (the arithmetic is in __tests__/themeContrast.test.ts).
+  meterTrack: '#4A4034',
 };
 
 /** The palette matching the system appearance. Defaults to light when the OS reports nothing. */

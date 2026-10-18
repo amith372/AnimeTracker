@@ -32,6 +32,7 @@ import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { SquareCheckbox } from '@/components/SquareCheckbox';
 import { EntryImageDialog } from '@/components/EntryImageDialog';
 import { MalAttribution } from '@/components/MalAttribution';
+import { ProgressMeter } from '@/components/ProgressMeter';
 import { DetailHeroCard } from '@/components/web/DetailHeroCard';
 import { WebShell } from '@/components/web/WebShell';
 import { radii, spacing } from '@/theme/colors';
@@ -139,7 +140,13 @@ export default function SeriesDetailScreen() {
   // "3/5 seasons, 2/3 movies" — the same phrase the status pill above the list is built from, so
   // the two can be read against each other at a glance. Empty only for a series with no entries,
   // which grouping can't produce; both registers below render no count rather than a blank one.
-  const progressText = progressPhrase(entryProgress(series.entries));
+  // Both halves of the backlog, resolved-of-total, as the numbers *and* as the meter under them.
+  // Deliberately a plain tally in both: the status pill in the hero above counts the consecutive
+  // run from season 1 instead, so a show watched out of order says "Watched 1/3 seasons" up there
+  // beside a two-thirds-full track down here. Documented in src/domain/progressMeter.ts and
+  // tested — not a disagreement to be "fixed".
+  const progress = entryProgress(series.entries);
+  const progressText = progressPhrase(progress);
 
   // Navigates away first, then commits: the delete is optimistic, so staying here would leave the
   // screen rendering a series that's already gone from the cache ("Not found") for a beat. Errors
@@ -231,6 +238,7 @@ export default function SeriesDetailScreen() {
             <Text style={styles.webSectionLabel}>SEASONS &amp; MOVIES</Text>
             {progressText.length > 0 && <Text style={styles.webSectionCount}>{progressText}</Text>}
           </View>
+          <ProgressMeter halves={progress} color={statusDotColor(series.status.kind)} style={styles.webSectionMeter} />
           <View style={styles.webEntriesList}>
             {numberEntriesByKind(series.entries).map((item) => {
               const arcs = arcsForMalId(item.entry.malId);
@@ -363,6 +371,7 @@ export default function SeriesDetailScreen() {
           </Text>
         </View>
       )}
+      <ProgressMeter halves={progress} color={statusDotColor(series.status.kind)} style={styles.sectionMeter} />
 
       <FlatList
         style={styles.entryList}
@@ -650,6 +659,9 @@ const useStyles = makeStyles((colors) => ({
   sectionLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
   sectionLabel: { color: colors.textFaint, letterSpacing: 1 },
   sectionCount: { color: colors.textFaint },
+  // Sits under the label row rather than inside it: the row is baseline-aligned text, and a
+  // stacked meter in it would drag the count off that baseline.
+  sectionMeter: { marginHorizontal: spacing.lg, marginBottom: spacing.sm },
   entryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 60, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   iconButtonTarget: { width: 48, height: 48, margin: 0 },
   arcRow: { paddingLeft: spacing.xl },
@@ -668,6 +680,7 @@ const useStyles = makeStyles((colors) => ({
   webSectionLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 },
   webSectionLabel: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11.5, letterSpacing: 1.4, color: colors.textFaint },
   webSectionCount: { fontFamily: fontFamilies.bodyMedium, fontSize: 12.5, color: colors.textFaint },
+  webSectionMeter: { marginBottom: 14 },
   webEntriesList: { borderWidth: 1, borderColor: colors.border, borderRadius: radii.lg, overflow: 'hidden' },
   webStatusColumn: { width: 240, flexShrink: 0 },
   webStatusChipList: { gap: 7, marginTop: 12 },
