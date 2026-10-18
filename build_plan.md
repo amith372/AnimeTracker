@@ -34,12 +34,16 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-18
 
-**What a session told "continue" should build: plan 7 step 2's step 1, or plan 7 step 5's step 1.**
+**What a session told "continue" should build: `prd/6-draw-the-rollup.md`'s step 1** — `skipped` in
+the domain, tests only, no UI. Build that one step, end with the check it names, and stop.
+
 Both PRDs were signed off 2026-10-18 — every one of their ten open questions answered as
-recommended — so for the first time since plan 4 closed there is code to write that needs nothing
-from the user first. `prd/6-draw-the-rollup.md` §8 and `prd/5-reconcile-at-scale.md` §8 hold the
-ordered steps; take one plan's step 1, not one of each. **Step 2's is the smaller start** (a domain
-field and its tests, no UI), and nothing in either sequence blocks the other.
+recommended, each recorded in that PRD's own §7 — so for the first time since plan 4 closed there
+is code to write that needs nothing from the user first. `prd/6-draw-the-rollup.md` §8 and
+`prd/5-reconcile-at-scale.md` §8 both hold an ordered step list, and **neither blocks the other**;
+PRD 6's step 1 is named above only because it is the smaller start. Work one plan's list at a time,
+not one step from each, and if the user says to do reconcile first then PRD 5's step 1 (the queue
+predicate, also pure and tests-only) is the equivalent starting point.
 
 Still not buildable: plan 2 and plan 3, both unscheduled, and plan 3 needs a PRD before any of it
 is touched. Everything else left in this file is a check waiting on the user.
