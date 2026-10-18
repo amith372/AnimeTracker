@@ -18,16 +18,31 @@ import { usePaperTheme } from '@/theme/theme';
 import { useThemeColors } from '@/theme/useTheme';
 import { fontsToLoad } from '@/theme/fonts';
 
+type PaperIconProps = { name: string; size: number; color?: string };
+
 // Paper renders its icons (checkboxes, chips, etc.) through this callback rather than
 // auto-detecting a font — Expo apps use @expo/vector-icons since its fonts are already bundled
 // by Expo, unlike react-native-vector-icons which needs manual native font linking.
-function PaperIcon({ name, size, color }: { name: string; size: number; color?: string }) {
+//
+// **This callback must not call hooks.** Paper *invokes* it — `icon({ name, color, size })`,
+// inside the SettingsConsumer render prop in its own Icon component — rather than rendering it as
+// `<Icon />`, so a hook here is a hook called outside any component's body. One was added with
+// the dark-mode work and threw "Invalid hook call" on every screen carrying a Paper icon (an
+// IconButton, a checkbox, a chip). Returning an element instead puts the appearance lookup inside
+// PaperIconGlyph below, which React does render as a component, where the hook is legal.
+const renderPaperIcon = (props: PaperIconProps) => <PaperIconGlyph {...props} />;
+
+function PaperIconGlyph({ name, size, color }: PaperIconProps) {
   // The fallback follows the appearance rather than being a hardcoded black: Paper leaves `color`
   // undefined for a few of its own icons, and a black glyph on dark's near-black surface is an
   // icon that simply isn't there.
   const colors = useThemeColors();
   return <MaterialCommunityIcons name={name as never} size={size} color={color ?? colors.textPrimary} />;
 }
+
+// Hoisted so the settings object keeps one identity for the life of the process: it is a context
+// value, and a fresh object every render re-renders every Paper icon in the tree.
+const paperSettings = { icon: renderPaperIcon };
 
 export default function RootLayout() {
   // fontError deliberately doesn't block rendering below — falling back to the system font beats
@@ -67,7 +82,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <SafeAreaView style={{ flex: 1 }} edges={['bottom', 'left', 'right']}>
-          <PaperProvider theme={theme} settings={{ icon: PaperIcon }}>
+          <PaperProvider theme={theme} settings={paperSettings}>
             {/* "auto" rather than a hardcoded "dark": the bar's icons have to invert with the
                 appearance, or they vanish into whichever background they're sitting on. */}
             <StatusBar style="auto" />
