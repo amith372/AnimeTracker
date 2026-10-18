@@ -952,7 +952,11 @@ const useStyles = makeStyles((colors) => ({
   // a flexDirection:'row' ancestor, so each grid row below never gets the width it needs to hold
   // more than its first few columns — confirmed live (only 3 columns rendered on a window with
   // room for 7+).
-  webGridContent: { padding: GRID_PADDING, width: '100%' },
+  // rowGap, not gap: `columnWrapperStyle` below spaces the cards *within* a row, and it cannot
+  // reach between rows — so without this a card's status text sits directly against the next row's
+  // cover art. It also covers the one-column case, which has no column wrapper at all. Matched to
+  // the horizontal gutter so the grid breathes the same amount in both directions.
+  webGridContent: { padding: GRID_PADDING, width: '100%', rowGap: GRID_GAP },
   // Deliberately *not* flexWrap. It used to be, and that is what let a column count one too high
   // render as a plausible-looking ragged grid — six cards, then a seventh alone on a line of its
   // own — rather than as something obviously wrong. A single non-wrapping row of shrinkable cards
