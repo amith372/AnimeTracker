@@ -57,14 +57,33 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Checks waiting on you, and nothing else is blocking them.** Eleven pieces of built work are
-waiting on a check only you can run: plan 5's two remaining items (the Edge Function error
-messages, the onboarding column width), plan 7's steps 1, 3 and 4, plan 7 step 5's step 0, **plan 7
-step 2's step 1** (2026-10-18, `npx jest` + `npx tsc --noEmit`), all
-three of plan 9's steps, and **plan 11's, which can pass for the first time** (see the
-monthly-sync paragraph below). Each one's
-**Check:** block says what to open and what failure looks like. Nothing is pushed until they are
-confirmed.
+**The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
+on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
+plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), and the two fixes
+that session produced. **Four checks remain**, and three of them need the Android emulator:
+
+- **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
+  the one most worth running: the bug below shipped inside it.
+- **The phone register of three already-cleared checks** — plan 7 step 4, plan 5's onboarding
+  column and plan 7 step 5's step 0 each ask for both registers, and the wide-web grid and the
+  phone list are the same components in different layouts. Also the emulator half of the
+  Paper-icon fix.
+- **Plan 7 step 2's step 1** — terminal, one minute: `npx jest` and `npx tsc --noEmit` both ran
+  green in-session, so what is actually owed is the human half — `git diff 45f0c62~1 -- __tests__/`
+  and confirming no existing `watched`/`total` figure moved.
+- **Plan 5's Edge Function error messages** — needs the deliberate `GROQ_API_KEY=invalid` deploy
+  and a restore afterwards, so it is its own sitting.
+
+Each one's **Check:** block says what to open and what failure looks like. Nothing is pushed until
+they are confirmed.
+
+**A hook called outside a component shipped in plan 7 step 3 and ran for a day.** Found 2026-10-18
+by the user on web, fixed in `cde12b3`: `PaperIcon` in `app/_layout.tsx` called `useThemeColors()`,
+but Paper *invokes* the `settings.icon` callback (`icon({ name, color, size })`, inside the
+SettingsConsumer in its own `Icon`) rather than rendering it, so every screen carrying an
+IconButton, checkbox or chip threw "Invalid hook call" — in light appearance too, so this was never
+a dark-mode bug. **Step 3's own check would have caught it on first load**, which is the argument
+for the three emulator checks above in one sentence.
 
 **The monthly sync has never actually worked, and now can.** Found 2026-10-15 while checking
 plan 4 step 3: `series`/`series_entries` were granted to `authenticated` only, never to
@@ -72,8 +91,9 @@ plan 4 step 3: `series`/`series_entries` were granted to `authenticated` only, n
 eligible series, inserts new `TV_SEASON` rows and flips `new_season_available`, all as
 service_role — has been failing with "permission denied for table series" since Phase 11, in the
 cron run and behind the "Check for new seasons" button alike. `20261015020000_service_role_library_grants.sql`
-fixes it and is pushed. **Plan 11's check is worth re-running now that it can pass**, and a new
-season appearing is the only way to know it really does.
+fixes it and is pushed. **The button completed cleanly on 2026-10-18** — no "permission denied",
+which is as far as a check can get on demand. A new season actually appearing is the only way to
+know the walk itself is right, so that half is waiting on the world rather than on anyone.
 
 **The live project is in step with the code, and nothing is owed on it.**
 `20261015010000_shared_libraries.sql` was pushed 2026-10-15 and `npx supabase migration list` shows
@@ -95,18 +115,19 @@ function is now in step with its source.
 
 **Everything scheduled, in order:**
 
-1. **Plan 5** — eight small fixes. All eight built, six checked; the two above are the only thing
-   holding it open, and nothing in it is left to write. Ask about them before pushing — plan 5 is
-   what the push condition below most likely means.
+1. **Plan 5** — eight small fixes. All eight built; seven checked, and the eighth (the Edge
+   Function error messages) needs the deliberate bad-key deploy described above. Nothing in it is
+   left to write.
 2. **Plan 7** — execute what the design critique found. **This is where the buildable work is**:
    steps 2 and 5 were both signed off 2026-10-18 and their PRDs (`prd/6-draw-the-rollup.md`,
-   `prd/5-reconcile-at-scale.md`) hold the ordered steps. Steps 1 and 4 landed 2026-10-15, step 3
-   on 2026-10-17 and step 5's step 0 the same day — all four with checks outstanding. Read its
-   section before any UI work anyway — it carries a map of every dialog and transient state the
-   critique could not see.
-3. **Plan 9** — make "For you" fast. **All three steps built**, nothing left to write; the three
-   checks above are what remain, and its migration is applied. Changed nothing about what the list
-   contains. Plan 3 would multiply its gains rather than replace them.
+   `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2's step 1 landed 2026-10-18 and
+   its step 2 is next**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17 and step 5's step 0
+   the same day; step 1 is checked, and 4 and 5's step 0 are checked on web with the phone register
+   still owed. Read its section before any UI work anyway — it carries a map of every dialog and
+   transient state the critique could not see.
+3. **Plan 9** — make "For you" fast. **All three steps built and checked 2026-10-18**, nothing left
+   to write, and its migration is applied. Changed nothing about what the list contains. Plan 3
+   would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
 **Unscheduled:** plans 2 and 3. Plan 3 needs a PRD before any of it is touched.
@@ -298,7 +319,7 @@ any sign-in path broken (the MAL redirect URI was not re-registered).
 
 ---
 
-# Plan 5 — Eight things found 2026-10-14 · **all eight built, two checks outstanding**
+# Plan 5 — Eight things found 2026-10-14 · **all eight built; seven checked, the error-message one outstanding**
 
 Found while checking plan 1 step 8, then while looking at the Account screen and the Library on a
 wide monitor. Fixes and copy, not features, so none of them needed a PRD. **Nothing here is left
@@ -329,7 +350,7 @@ deploy fails quietly), then open "For you". The notice must be the function's ow
 the provider and carrying the HTTP status it got back. Put the real key back afterwards. Failure: a
 generic "something went wrong" instead, or developer JSON reaching the screen.
 
-### The Account screen stretched across a wide monitor · **built 2026-10-14, check outstanding**
+### The Account screen stretched across a wide monitor · **built 2026-10-14; web checked 2026-10-18, phone register outstanding**
 The four onboarding screens cap their content at `layout.onboardingColumn` (480) and centre it,
 with the page background moved to a full-bleed parent so the cap doesn't paint a 480px stripe of
 Warm Paper on the navigator's own background. **One number, not two**, settled by an `$impeccable`
@@ -413,7 +434,7 @@ nested-`<button>` restructure rewrote (`app/series/[id].tsx` around :408–:412)
 landed, so step 1 is now the two-line change inside a structure that is already correct. Nothing
 blocks it.
 
-### Step 1 — Make the movie half of the rollup tell the truth · **done 2026-10-15, check outstanding**
+### Step 1 — Make the movie half of the rollup tell the truth · **done 2026-10-15, checked 2026-10-18**
 All three defects fixed. The one decision worth carrying: `seasonProgress` became `entryProgress`
 (both halves), and the counter is now worded by a **shared** `progressPhrase` in `statusLabel.ts`
 that the status pill is also built from — so the counter and the pill cannot word the same counts
@@ -516,7 +537,7 @@ chip, badge or button; a washed-out light hero banner with unreadable white text
 light-mode card stranded on a dark page; or a status dot that changes hue between appearances
 (status colours are appearance-invariant by design, and a test now holds them to it).
 
-### Step 4 — The empty Library's dead end, and the guest wipe · **done 2026-10-15, check outstanding**
+### Step 4 — The empty Library's dead end, and the guest wipe · **done 2026-10-15; web checked 2026-10-18, phone register outstanding**
 Both P1s fixed. Three things worth carrying:
 - `LibraryEmptyState` in `app/(tabs)/index.tsx` is one component serving both registers and both
   cases, because they are different kinds of thing: an empty library is a dead end and gets the
@@ -543,7 +564,7 @@ Failure: an empty Library still offering nothing, "Clear filters" leaving the li
 reset the search box and the Watched X/Y lens too, not just the chip), or a dialog claiming zero
 shows for a library that has some.
 
-### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (check outstanding)**
+### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17, web checked 2026-10-18 (phone register outstanding)**
 `prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — step 0 landed, so start at
 its step 1 (the queue predicate, pure, tests only). All five open questions were answered
 2026-10-18, each as recommended and each recorded in its §7. **The lead answer is B:** reconcile
@@ -611,7 +632,7 @@ a code exchangeable for a session — lives in that file's header and in `__test
 
 ---
 
-# Plan 9 — Make "For you" fast · **all three steps built, three checks outstanding**
+# Plan 9 — Make "For you" fast · **done and checked 2026-10-18**
 
 Asked for 2026-10-14: the Recommendations list takes too long. Measured against the code rather
 than guessed at, **the wall time is network round trips, not computation** — and most of them are
@@ -627,7 +648,7 @@ precisely so a 60-row list can fill, and lowering it would buy speed with yield.
 all three steps below (~350ms → ~50ms a trip would cut whatever remains by roughly 7×) and is
 independent of them; neither waits on the other.
 
-### Step 1 — Stop fetching what the pipeline already holds · **done 2026-10-15, check outstanding**
+### Step 1 — Stop fetching what the pipeline already holds · **done 2026-10-15, checked 2026-10-18**
 `fetchDetailsAndGroup` now takes an optional `preloadedDetails` map and skips the detail fetch for
 any id already in it; Recommendations passes the map it ranked from. Discover's callers pass
 nothing and are unchanged. The closure-expansion passes still fetch, as planned — those ids are
@@ -639,7 +660,7 @@ shows in the same order* as before the change — compare the first ten rows aga
 taken first. Failure: a row that was there is missing, the order changed, or the stage still crawls
 (the map isn't reaching it).
 
-### Step 2 — One cache read per stage, not one per anime · **done 2026-10-15, check outstanding**
+### Step 2 — One cache read per stage, not one per anime · **done 2026-10-15, checked 2026-10-18**
 `cachedMany()` sits beside `cached()` in `apiCache.ts`: one chunked `select … in (keys)`, the
 partition, MAL calls for the misses only at the caller's own concurrency, and one array upsert back.
 All three stages are on it — the source stage's `recs:`/`detail:` pair (two bulk reads where there
@@ -666,7 +687,7 @@ counters should jump in large increments rather than ticking up one at a time. T
 list. Failure: a different list, hundreds of `api_cache` requests still, or a MAL call for
 something that was cached a moment ago.
 
-### Step 3 — Keep the finished list; recompute only when taste changes · **done 2026-10-15, check outstanding**
+### Step 3 — Keep the finished list; recompute only when taste changes · **done 2026-10-15, checked 2026-10-18**
 The finished list is stored in a new `recommendation_lists` table, one row per account, and the
 screen hydrates from it on mount. A stored list whose fingerprint still matches the library renders
 and costs nothing; one that no longer matches renders *anyway* and the recompute runs underneath
