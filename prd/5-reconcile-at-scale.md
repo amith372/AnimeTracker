@@ -1,11 +1,13 @@
 # PRD 5 — Reconcile at real scale
 
-**Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
-answers are recorded there, and the lead one is **B**. The data-model change
-(`series.reconcile_reviewed_at`) is **approved as specified**, which is `CLAUDE.md`'s required
-sign-off. Steps 0–4 landed (2026-10-17, then four on 2026-10-19); **step 5 is all that is left**.
-Step 2's migration is pushed and verified against the live project (2026-10-19).
-**Plan reference:** `build_plan.md` plan 7 step 5 — the remaining P0.
+**Status:** **built out — all six steps landed** (step 0 on 2026-10-17, steps 1–5 on 2026-10-19).
+Signed off 2026-10-18 with all five §7 questions answered as recommended, the lead one being **B**;
+the data-model change (`series.reconcile_reviewed_at`) was **approved as specified**, which is
+`CLAUDE.md`'s required sign-off, and its migration is pushed and verified against the live project.
+`20261019010000_drop_replace_library.sql` (step 5) is the one push still owed.
+**Nothing here is left to write — what it is open for is its five outstanding checks**, after
+which the file is due for deletion (see §8 step 5 for why it is kept until then).
+**Plan reference:** `build_plan.md` plan 7 step 5 — the P0 that is now closed.
 
 ---
 
@@ -240,9 +242,28 @@ Four decisions worth carrying:
 *Check:* reconcile a multi-season show in one action, dismiss another, close the app, reopen, and
 confirm the counter and the queue survived exactly.
 
-**Step 5 — retire the destructive re-import** (pending §7 q4). *Check:* confirm no path in the app
-deletes the library, and that a `WONT_WATCH` mark, a manual status and a `liked` flag all survive a
-full additive sync.
+**Step 5 — retire the destructive re-import · done 2026-10-19.** `replaceAllSeries` is deleted
+from `AnimeRepository.ts` and `replace_library` dropped by
+`20261019010000_drop_replace_library.sql`, exactly as §7 q4 settled. Nothing had called either
+since step 3 made the import additive; the point of dropping the RPC rather than leaving it unused
+is that it was `security invoker` with `grant execute ... to authenticated`, so any client holding
+a session could wipe its own library in one call.
+
+**The one thing worth carrying:** what keeps q4 true from here is
+`__tests__/noLibraryWipe.test.ts`, not the two comments that used to say "don't". It walks every
+`.ts`/`.tsx` under `src/` and `app/` and fails on either name reappearing, or on any `.delete()`
+against `series`/`series_entries` filtered by anything but a single `id` — a `user_id` wipe is the
+same regression wearing a different name. It caught a real one on first run: this step's own new
+comment on `deleteSeries` named the dropped RPC. `deleteSeries` is now the only library delete the
+client can make at all, and the `delete-account` Edge Function the only wipe anywhere.
+
+*Check:* confirm no path in the app deletes the library, and that a `WONT_WATCH` mark, a manual
+status and a `liked` flag all survive a full additive sync.
+
+**This PRD is finished, and deliberately not deleted yet.** `CLAUDE.md` says a PRD goes when its
+last step lands, but five of its checks are outstanding and 14 source comments cite it by path.
+Decided 2026-10-19 with the user: it is due for deletion once those checks clear, the same
+treatment `prd/6-draw-the-rollup.md` already has.
 
 ## 9. What this does not solve
 

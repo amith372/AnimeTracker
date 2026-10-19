@@ -155,8 +155,8 @@ export function fullyWatchedArcKeys(malId: number): string[] | null {
   return arcs ? arcs.map((a) => a.key) : null;
 }
 
-/** Builds one `add_series`/`replace_library` RPC payload item from a not-yet-tracked
- * ReconcileSeries — the JSON shape both Postgres functions expect (see their SQL bodies). */
+/** Builds one `add_series` RPC payload item from a not-yet-tracked ReconcileSeries — the JSON
+ * shape that Postgres function expects (see its SQL body). */
 export function toSeriesPayload(item: ReconcileSeries) {
   return {
     title: item.title,

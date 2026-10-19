@@ -354,7 +354,12 @@ export async function clearNewSeasonAvailable(seriesId: string): Promise<void> {
 }
 
 /**
- * Removes one series from the library entirely — the only per-show delete in the app.
+ * Removes one series from the library entirely — the only delete the client can make against the
+ * library at all, since prd/5-reconcile-at-scale.md step 5 dropped the whole-library reseed RPC
+ * this file used to call. A wipe now exists in exactly one place, the delete-account Edge Function,
+ * which is Account → delete everything and names what it is taking;
+ * __tests__/noLibraryWipe.test.ts is what keeps that true, including by rejecting a delete here
+ * that is filtered by anything other than this one series' id.
  *
  * A hard delete, matching how deletes already work here (`deleted_at` is a leftover column from the
  * retired sync engine, read by nothing — see CLAUDE.md's Data model). The `series_entries` rows go
@@ -375,26 +380,6 @@ export async function deleteSeries(seriesId: string): Promise<void> {
       if (error) throw error;
     },
   );
-}
-
-/**
- * Wipes the whole library and replaces it with a fresh (reconciled) import result. Delegates the
- * whole delete-then-reinsert to the `replace_library` Postgres RPC (single round trip, single
- * transaction — see that function's migration comment for why a client-side loop of individual
- * writes is the wrong shape here), then invalidates the cache so the Library screen picks up the
- * new rows.
- *
- * **Nothing in the app calls this any more.** It was the onboarding import's write path until
- * prd/5-reconcile-at-scale.md step 3, which made that import additive (addImportedSeries, below)
- * precisely so an import could never cost a won't-watch mark, a manual status or a `liked` flag —
- * none of which MAL knows about. Step 5 of that PRD retires it, and the `replace_library` RPC
- * with it; it is left here only so that removal is one reviewable step of its own.
- */
-export async function replaceAllSeries(items: ReconcileSeries[]): Promise<void> {
-  const userId = await requireUserId();
-  const { error } = await supabase.rpc('replace_library', { payload: items.map(toSeriesPayload) });
-  if (error) throw error;
-  await queryClient.invalidateQueries({ queryKey: libraryKeys.library(userId) });
 }
 
 /**

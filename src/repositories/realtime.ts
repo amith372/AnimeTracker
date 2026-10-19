@@ -18,8 +18,9 @@ const PERIODIC_MS = 60_000;
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** Debounced invalidate — `replace_library`/`add_series` can each fire many Realtime events in one
- * transaction (one per row), so this collapses a burst into a single refetch. */
+/** Debounced invalidate — a run of `add_series` calls fires many Realtime events in quick
+ * succession (one per row, and addImportedSeries makes one call per series), so this collapses a
+ * burst into a single refetch. */
 function requestInvalidate(userId: string): void {
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {

@@ -34,23 +34,25 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: `prd/5-reconcile-at-scale.md`'s step 5** — retire
-the destructive re-import: delete `replaceAllSeries` and the `replace_library` RPC, which nothing
-has called since step 3, and confirm no path in the app can delete a library. Its steps 0–4 landed
-(2026-10-17, then four on 2026-10-19). Build that one step, end with the check it names, and stop.
+**What a session told "continue" should build: the PRD for plans 10, 12, 14 and 16** — one season
+picker, one "mark all" and one drop dialog between them (see item 5 of the scheduled order), with
+plan 15 a requirement on that picker. Write it, get it signed off, and stop: `CLAUDE.md` is
+explicit that no code comes before a signed-off PRD, and these four are one feature pretending to
+be four. **Plan 14's bulk write already exists** — plan 7 step 5's step 4 built
+`markAllEntriesWatched` and `entriesToMarkWatched` for exactly this reason — so the PRD is
+designing a picker that calls it, not a fourth hand-built copy of it.
 
-**Know before starting it:** dropping `replace_library` is a `drop function` migration, so this
-step needs a live `supabase db push` — which only the user can run from here. The client-side half
-(deleting `replaceAllSeries`) stands on its own and can land first, same as step 2 split its
-migration from its mapping. Do **not** leave the client selecting something the remote no longer
-has, which is the inverse of the mistake step 2 made in the other direction.
+**Plan 7 is finished.** Its last step landed 2026-10-19, so for the first time since this file was
+written there is no part-built plan in flight. The five fixes that need no PRD (11, 13, 15, 17, 18)
+are buildable the moment a session wants them, with the two groupings in item 5 observed; a
+session that would rather write than design can take those first and come back to the PRD.
 
-**Asked and answered 2026-10-19: finish plan 7 step 5 before writing any of the new PRDs.** Step 5
-of `prd/5-reconcile-at-scale.md` is all that is left of it. **Once it lands, the next thing to
-write is the PRD for plans 10, 12, 14 and 16**, which are one season picker, one "mark all" and one
-drop dialog between them (see item 5 of the scheduled order) — note that plan 14's bulk write now
-**exists**: step 4 built `markAllEntriesWatched` and `entriesToMarkWatched` for exactly that
-reason, so those plans are a picker calling it, not a fourth hand-built copy.
+**One push is owed:** `20261019010000_drop_replace_library.sql`, a `drop function` migration, and
+the seventeenth. Only the user can run it from here. Unlike the column below it is not sequenced
+against anything — nothing has called that RPC since step 3, so the code and the remote cannot
+disagree in either order — which is worth noticing as the other half of that lesson: **a migration
+that removes something nothing calls can wait; one that adds a column the client immediately
+selects cannot.**
 
 **`20261019000000_reconcile_reviewed_at.sql` is pushed** (2026-10-19) and `npx supabase migration
 list` shows all sixteen applied with no drift, so the live project is back in step with the code.
@@ -59,20 +61,19 @@ that commit and this push every library read asked Postgres for a column it did 
 migration that adds a column the client immediately selects is one deploy, not two** — worth
 remembering the next time a column lands.
 
-**`prd/6-draw-the-rollup.md` is finished** — all five of its §8 steps landed 2026-10-18, so the
-rollup is drawn on the Library's two registers, the Series Detail counter and the public share
-page, and the share page no longer sums the two halves. Nothing in it is left to write; see its
-section below for what its checks still owe and for the deletion it is now due.
-
-Both PRDs were signed off 2026-10-18 — every one of their ten open questions answered as
-recommended, each recorded in that PRD's own §7 — so for the first time since plan 4 closed there
-is code to write that needs nothing from the user first. `prd/5-reconcile-at-scale.md` §8 holds the
-remaining ordered step list — one entry long now.
+**Both PRDs are finished and both are deliberately still here.** `prd/5-reconcile-at-scale.md`
+(all six steps) and `prd/6-draw-the-rollup.md` (all five) have nothing left to write. `CLAUDE.md`
+says a PRD is deleted when its last step lands, and the practice this file has settled on instead
+is **deleted when its last check clears** — because between those two moments the PRD is the only
+written-down form of what the user is being asked to open and what failure looks like, and because
+19 source comments cite the two by path (14 and 5). Each says so in its own status header. When
+they go, re-point those comments at `DESIGN.md` (which now carries the Meter's rules precisely so
+the reasoning outlives the PRD) or accept that they point into git history.
 
 Not buildable yet: plan 2, which is unscheduled, and plan 3, which is scheduled **last** as of
-2026-10-19 and needs a PRD before any of it is touched. The nine fixes asked for that day
-(plans 10-18) sit between plan 7 and plan 3; five of them need no PRD and are buildable the moment
-plan 7's step 5's own last step is done. Everything else left in this file is a check waiting on the user.
+2026-10-19 and needs a PRD before any of it is touched. Everything else left in this file is a PRD
+to write (plans 10/12/14/16), one of the five fixes that need no PRD, or a check waiting on the
+user.
 
 **How to find the next blocked-but-not-really step: read the PRD, not just this file.** This
 section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open questions,
@@ -81,14 +82,25 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Eleven checks remain as of 2026-10-19**, the newest being plan 7 step 5's step 4 (the review
-surface) — see its bullet below.
+**Twelve checks remain as of 2026-10-19**, the newest being plan 7 step 5's step 5 (the deletion)
+— see its bullet below.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
-step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Ten checks remain**, and three of them need the Android emulator:
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Three of the twelve need the Android emulator:
 
+- **Plan 7 step 5's step 5 — the destructive re-import is gone.** The one that needs the push:
+  `npx supabase db push`, then `npx supabase migration list` (seventeen, both sides, no drift), and
+  the Library still loading afterwards. Then, on an account with shows: mark one entry **won't
+  watch**, set a **manual status** on a second show, **like** a third, run "Check for new shows" to
+  completion, and confirm all three are exactly as you left them — those are the marks MAL cannot
+  give back, and the whole point of the deletion. Also confirm nothing in the three-dot menu or in
+  that sync offers to *replace* a library. `npx tsc --noEmit`, `npx jest` (460, 4 of them new in
+  `__tests__/noLibraryWipe.test.ts`) and the grep for both names all ran green in-session, which
+  proves the code is gone and says nothing about what the remote still holds. Failure: a "replace
+  existing library" dialog anywhere, any of the three marks reset, the Library erroring after the
+  push, or drift in `migration list`.
 - **Plan 7 step 5's step 4 — the review surface.** The one with the most to look at, and the one
   that finally lets the queue drain. Open the banner, settle a show two different ways, and
   relaunch. The step's own section has the full **Check:** block. `npx tsc --noEmit`, `npx jest`
@@ -129,7 +141,7 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
   register.
 - **Plan 7 step 2's step 3** — the meter on the Library's two registers, with the `COUNT` lens.
   Web is enough for the lens half (the Watched X/Y tab's chips exist in both registers); the phone
-  list is the usual second register. See its section for what failure looks like.
+  list is the usual second register. `prd/6-draw-the-rollup.md` §8 step 3 says what failure looks like.
 - **Plan 7 step 2's steps 4 and 5** — the public page's summed bar is gone and the orphaned styles
   with it; open your `/s/<slug>` beside your own Library and confirm one show draws the same tracks
   in both, and that the page still renders at all. Needs the deployed web build or a local dev
@@ -182,14 +194,11 @@ function is now in step with its source.
 1. **Plan 5** — eight small fixes. All eight built; seven checked, and the eighth (the Edge
    Function error messages) needs the deliberate bad-key deploy described above. Nothing in it is
    left to write.
-2. **Plan 7** — execute what the design critique found. **This is where the buildable work is**:
-   steps 2 and 5 were both signed off 2026-10-18 and their PRDs (`prd/6-draw-the-rollup.md`,
-   `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2 is finished (all five of its
-   PRD steps landed 2026-10-18) and step 5's step 5, retiring the destructive re-import, is the
-   last thing left to write in the whole plan**. Steps 1 and 4 landed 2026-10-15, step 3 on
-   2026-10-17, step 5's step 0 the same day and its steps 1, 2, 3 and 4 on 2026-10-19; step 1 is
-   checked, and 4 and 5's step 0 are checked on web with the phone register still owed. Read its section before any UI work anyway — it carries a map of every dialog and
-   transient state the critique could not see.
+2. **Plan 7** — execute what the design critique found. **All five steps built**: 1 and 4 on
+   2026-10-15, 3 on 2026-10-17, 2 (its own five PRD steps) on 2026-10-18, and 5 (its own six) on
+   2026-10-17/19. Nothing is left to write; what is left is checks, itemised above. **Read its
+   section before any UI work anyway** — it carries a map of every dialog and transient state the
+   critique could not see, and that map is the one part of it no step consumed.
 3. **Plan 9** — make "For you" fast. **All three steps built and checked 2026-10-18**, nothing left
    to write, and its migration is applied. Changed nothing about what the list contains. Plan 3
    would multiply its gains rather than replace them.
@@ -214,10 +223,10 @@ function is now in step with its source.
 order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
-file, and the buildable work is **inside a PRD's §8**, not behind a `###` heading here. Plan 7
-step 2 and step 5 are both signed off and part-built; the next step of each is named in its section
-above. Every other `###` heading left in this file is unscheduled (plan 2's two) or waiting on a
-PRD or a check.
+file. With plan 7 closed, **no `###` heading left in this file is the next thing to build**: the
+next thing is a PRD that does not exist yet (plans 10/12/14/16), and the alternative is one of the
+five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two), waiting on
+a PRD (plan 3), or waiting on a check.
 
 **Done and checked:** plan 1 (recommendation variety), plan 6 (the sidebar greeting) and plan 8
 (MAL sign-in on a localhost dev server, which unblocked every check touching sign-in, linking,
@@ -461,7 +470,7 @@ now has margins it didn't have before.
 Both halves checked. `prd/3-welcome-greeting.md` deleted. Step 2 (`mal-me`) was dropped on
 evidence — "What is still owed" has the one case it would have covered.
 
-# Plan 7 — What the design critique found · **scheduled 2026-10-14, after plan 5**
+# Plan 7 — What the design critique found · **all five steps built 2026-10-15/19; checks outstanding**
 
 From the `$impeccable critique` run of 2026-10-14 over the whole user-facing UI, both registers.
 Scored 23/40 against 24/40 in August — flat, but P0s went 2 → 1 and Error Recovery climbed on the
@@ -477,7 +486,7 @@ the persona walkthroughs and the arithmetic behind every contrast figure:
   Three things were deliberately **not** ignored and are still live — the ~32dp status chips, the
   six unlabeled icon-only `IconButton`s, and `onPrimary` (step 3 below). Each fails for every
   user, not only an assistive-technology one; `ignore.md` says so in full.
-- **`userInterfaceStyle: "light"` was not deliberate.** Step 3 turns it off.
+- **`userInterfaceStyle: "light"` was not deliberate.** Step 3 turned it off, and found the premise half wrong on the way — see its section.
 
 ## What the critique never saw — point the next run at these
 
@@ -510,140 +519,35 @@ web hover styles on cards, nav rows and poster tiles; Discover's full-screen sea
 profile card in each of its four states (not enough signal, generating, generated-collapsed,
 generated-expanded); and the reconcile screen at real scale, which step 5 below already covers.
 
-**Ordering note — satisfied 2026-10-15.** Step 1 edits the same entry-row block that plan 5's
-nested-`<button>` restructure rewrote (`app/series/[id].tsx` around :408–:412), and plan 5 has
-landed, so step 1 is now the two-line change inside a structure that is already correct. Nothing
-blocks it.
+**All five steps are built.** Compressed per this file's own rule — what each one found, decided
+and nearly got wrong is in its commit, its tests and (for steps 2 and 5) its PRD, each read by
+whoever needs it rather than by every session. What survives below is only the part a reader still
+needs: the **Check:** blocks the outstanding checks above point at, and the forward-looking notes
+no step consumed.
 
 ### Step 1 — Make the movie half of the rollup tell the truth · **done 2026-10-15, checked 2026-10-18**
-All three defects fixed. The one decision worth carrying: `seasonProgress` became `entryProgress`
-(both halves), and the counter is now worded by a **shared** `progressPhrase` in `statusLabel.ts`
-that the status pill is also built from — so the counter and the pill cannot word the same counts
-differently, which was the whole defect. They still differ in the seasons *number* on a show with a
-gap in it (pill = consecutive run from season 1, counter = plain total); that is deliberate, is
-commented in both places, and `__tests__/entryProgress.test.ts` pins it. The movie row's subtitle is
-now just `Movie 1` — there is no runtime or release year on a `SeriesEntry` to put there instead.
 
-**Check:** open a series with both seasons and films (Demon Slayer) and confirm the Detail counter
-and the status pill agree, and that no row claims a movie doesn't count. Then open a standalone
-movie and confirm it shows `0/1 movies` rather than nothing. Failure: the two numbers still
-disagree, or the standalone movie's list still has no header.
-
-### Step 2 — Draw the rollup · **done 2026-10-18 — all five PRD steps built; step 2 checked on web, the rest outstanding**
-`prd/6-draw-the-rollup.md` holds it, and **all five of its §8 steps are built as of 2026-10-18**.
-Nothing is left to write; what the PRD is still open for is its checks (above). **It is due for
-deletion once they clear** (`CLAUDE.md`: a PRD is deleted when its last step lands) — but note
-first that five source comments cite it by path (`src/domain/progressMeter.ts`,
-`src/components/ProgressMeter.tsx`, `src/theme/colors.ts`, and the two it names in
-`__tests__/`), so deleting it should either re-point those at `DESIGN.md` — which now carries the
-Meter's rules, precisely so the reasoning outlives the PRD — or accept that they point into git
-history. All five open questions were
-answered 2026-10-18, each as recommended and each recorded in its §7: `skipped` is added as a
-subset of `watched` so no existing label moves; the wide-web grid card gets a meter; skipped is
-**dimmed, not hatched**, which keeps `react-native-svg` out of the project; the public page draws
-the same distinction; and manual-status rows get a meter whenever they have entries, with "only
-when something is resolved" noted as the cheap retreat if the empty plan-to-watch tracks read as
-noise on screen.
-
-**Step 5 put the Meter into `DESIGN.md`**, which forced one decision into the open: `meterTrack`
-`#DCD2C2` is a **fourth** warm neutral, and that file's own Don't rule says not to mint one without
-checking the existing three. Raised rather than slipped past, and the user chose to keep it and
-record it — the reasoning is now under "Track Sand" in DESIGN.md's Neutral section, with the
-alternative (reuse Pale Sand, lose ~12% of the fill/track contrast) named there too. DESIGN.md also
-gained a "Progress — two forms" section and a Don't against any future surface summing the two
-halves.
-
-**Step 4 left the orphaned styles in place on purpose** — `track` and `fill` in `app/s/[slug].tsx`
-are now referenced by nothing, and deleting them is step 5's first line, so the two steps stay
-independently revertible.
-
-**Step 3 added one thing worth knowing: the lens the chips remember is not the lens that
-applies.** `countScope` persists after the user leaves the Watched X/Y tab, where its chip row is
-the only way to see or change it, so the Library now derives an `effectiveScope` — the stored
-choice on that tab, `ALL` everywhere else — and feeds *both* the status re-derivation and every
-row's meter from it. Passing the raw `countScope` would have drawn one-track meters beside
-two-count labels on every other tab. `scopedProgressHalves` (`src/domain/progressMeter.ts`) is the
-narrowing itself, and step 4 reuses it on the share page, which hand-rolls the same blanking today.
-
-**Step 2 landed with two choices steps 3-5 inherit.** The light appearance cannot clear 3:1 between a
-mid-tone status hue and any track value — the ceiling is 2.65:1, against a white track — so the
-seen/skipped boundary is bought with a 1px channel of track colour between the two slices rather
-than with contrast; dark clears 3:1 comfortably, and all of that arithmetic is now in
-`__tests__/themeContrast.test.ts`. And **the meter carries no per-half labels**: the PRD's §3 sketch
-showed "SEASONS"/"MOVIES" down the left, but a word per track would eat the width a ~110px grid
-card does not have, so the tracks are ordered seasons-then-movies to match the phrase above them
-and nothing else. Both are cheap to revisit; neither is load-bearing for step 3.
-
-**Its step 1's own check was impossible as written, and the correction is recorded in that PRD's
-§7 q1** — worth reading before writing a check of the form "these tests pass unedited". Jest's
-`toEqual` fails on an extra *defined* property, so adding `skipped` to a returned half necessarily
-edits every structural assertion over it (six, across two files); what criterion 7 really asks is
-that no existing figure moves, which is a property of the diff rather than of the test run. The
-step shipped with `progressPhrase`/`statusLabel` narrowed to a `CountedHalf` (`{ watched, total }`)
-so the wording code cannot read `skipped` at all.
-
-The finding that reframed the step, and the two questions the code answered rather than the user:
-
-**The rollup is already drawn in exactly one place — the public share page — and that is the one
-place it is drawn wrong.** `app/s/[slug].tsx:541-543` sums both halves into a single fraction, the
-exact collapse the dual count exists to prevent: 5/5 seasons and 0/3 films draws a 62%-full bar.
-The owner's own Library gets no bar at all. So the step is "one correct meter in both places,
-replacing a wrong one", not "add a meter".
-
-Of the three questions this file listed: **Discover tiles and recommendation cards are settled by
-the code** — both show *untracked* shows, which have no status and never call `statusLabel`, so
-there is nothing to draw and nothing to decide. **The dot stays beside the meter**, because four of
-the six status kinds carry no counts at all and a row that replaced the dot would leave every
-manual-status row blank. **A 0/0 half draws nothing**, matching `progressPhrase`, which already
-drops an empty half.
-
-The PRD also records two deliberate exclusions — the reconcile group header (PRD 5 may delete that screen) and the Detail
-hero pill (a meter on a gradient banner re-opens step 3's `heroGradientStart` hazard).
+### Step 2 — Draw the rollup · **done 2026-10-18 (`prd/6-draw-the-rollup.md`, all five steps); its step 2 checked on web, four checks outstanding**
+The PRD holds the step list, all five answered §7 questions and every decision; `DESIGN.md` holds
+the Meter's rules, its "Progress — two forms" section and the Don't against any future surface
+summing the two halves — put there by step 5 precisely so the reasoning outlives the PRD. The four
+outstanding checks are itemised above, and the PRD's §8 is where each one's detail is written. Two
+cheap-to-revisit choices are recorded there rather than here: the meter carries no per-half labels
+(a word per track does not fit a ~110px grid card), and the reconcile group header and the Detail
+hero pill deliberately get no meter at all.
 
 ### Step 3 — Turn native dark mode on · **built 2026-10-17, check outstanding**
-Signed off and built. **Its stated premise was half wrong, and the correction is the finding.**
-`app.json`'s `"userInterfaceStyle": "light"` was said to pin `useColorScheme()` on both platforms,
-making the whole dark palette unreachable on a phone. It does not, on Android: Expo's docs say the
-key *"Requires `expo-system-ui` be installed in your project to work on Android"* and that
-*"Otherwise, the `userInterfaceStyle` property is ignored"* — and `expo-system-ui` is not in
-`package.json`. The generated `android/` project meanwhile uses `Theme.AppCompat.DayNight.NoActionBar`
-with `uiMode` already in `MainActivity`'s `configChanges`, which is exactly the setup those docs
-prescribe for `useColorScheme()` to report changes. **So Android has followed the system appearance
-all along, and the 2.54:1 white-on-pale-blue was a live bug for any Android user with dark mode on,
-not unreachable code.** Only iOS was genuinely pinned, and that cannot be verified from this
-machine (no Mac — see "What this is"). The app.json value is now `"automatic"`, which is what
-Android already did and what unpins iOS.
+`"userInterfaceStyle"` is `"automatic"`, `onPrimary` and `heroGradientStart` are palette tokens,
+and 12 tests in `__tests__/themeContrast.test.ts` hold the palette's contrast obligations as
+arithmetic — including the 2.54:1 white-on-pale-blue regression itself, so that pairing can never
+ship again. The commit carries the finding that reframed the step (Android had followed the system
+appearance all along, because `expo-system-ui` is absent and the app.json key is ignored without
+it, so this was a live bug rather than unreachable code) and the classification of all 33
+white/black literals.
 
-What shipped, and the one thing that was *not* a find-and-replace:
-- **`onPrimary` is a palette token now** (`colors.ts` + a `darkColors` override), read by
-  `theme.ts` instead of a hardcoded `'#FFFFFF'`. Light stays white on Control Blue (5.30:1); dark
-  goes to the warm near-black `#17130F` on `#7BA6D6` (7.28:1) where white computed 2.54:1.
-- **`heroGradientStart` is a new token, pinned in both palettes.** The three hero banners passed
-  `[colors.primary, colors.heroGradientEnd]`, and `primary` lightens in dark — so switching
-  appearances would have dragged the gradient's first half to `#7BA6D6` and put the white hero
-  title, back arrow and status pill at that same 2.54:1, in the most prominent surface in the app.
-  The step's own description missed this; it listed `heroGradientEnd` as appearance-invariant and
-  never asked what the *start* was. Pinned by simply never overriding it in `darkColors`.
-- **Only 4 of the 33 white/black literals actually needed converting** — the labels on a
-  `colors.primary` fill (the NEW badge, the Catch-up kind tabs, both status-chip variants).
-  Classified rather than swapped, and the arithmetic for each decision is now in
-  `__tests__/themeContrast.test.ts`: white on `primaryDark` is correct in *both* appearances
-  (12.5:1 in dark), the hero literals became invariant via the token above, `SquareCheckbox`'s tick
-  sits on a status hue that by design does not move, and **both `StatusBar style="light"` are
-  correct as-is** — they sit on the blue hero banner, not the page, so light content is right in
-  either appearance. A blind replace would have put dark text on a blue gradient.
-- `app/_layout.tsx`'s `PaperIcon` fallback was `'#000000'`, i.e. invisible on dark's surface; it
-  reads `textPrimary` now.
-
-**12 new tests** assert the palette's contrast obligations as arithmetic, with every figure derived
-from the hexes by hand — including the 2.54:1 regression itself, so the old pairing can never ship
-again. Two of those hand figures were wrong on first write and were corrected against an
-independent recomputation, not against the helper under test.
-
-**What this step deliberately did not do:** install `expo-system-ui`. Nothing needs it — the
-desired behaviour is "follow the system", which Android does natively. **The trap it leaves:** a
-future `"light"` or `"dark"` in `app.json` will be silently ignored on Android. Worth the package
-only if forcing an appearance ever becomes a requirement.
+**The trap it leaves:** a future `"light"` or `"dark"` in `app.json` will be **silently ignored on
+Android**, since `expo-system-ui` is deliberately not installed. Worth the package only if forcing
+an appearance ever becomes a requirement.
 
 **Check:** on the Android emulator, `adb shell cmd uimode night yes`, then reload Metro — **no
 rebuild needed**, since the app.json key is ignored on Android and everything else is JS. Walk
@@ -654,20 +558,6 @@ light-mode card stranded on a dark page; or a status dot that changes hue betwee
 (status colours are appearance-invariant by design, and a test now holds them to it).
 
 ### Step 4 — The empty Library's dead end, and the guest wipe · **done 2026-10-15; web checked 2026-10-18, phone register outstanding**
-Both P1s fixed. Three things worth carrying:
-- `LibraryEmptyState` in `app/(tabs)/index.tsx` is one component serving both registers and both
-  cases, because they are different kinds of thing: an empty library is a dead end and gets the
-  onboarding card, a filtered-empty one is not (the shows are there, a chip is hiding them) and
-  gets only `Clear filters`. That button resets all three hiders — status chip, search box *and*
-  the Watched X/Y count lens — since the empty state cannot tell which is to blame.
-- **"Import from MyAnimeList" showing only when `malLinked === false` is not backwards**, and the
-  comment in the file says so: once MAL *is* linked the import gate above this screen has already
-  run, so there is no list left to offer. The button goes to Account, because linking comes first,
-  and the `useFocusEffect` re-read plus the gate carry it to reconcile from there.
-- The delete dialog now names the count, and is deliberately silent about it while the library read
-  is in flight or failed rather than falling back to zero. The login screen's guest note stays one
-  line rather than a dialog — continuing as a guest is the safe, reversible choice at the moment it
-  is made, and it should stay one tap.
 
 **Check:** sign in fresh as a guest and confirm the login screen now says, under the guest button,
 that a guest list can't be signed back into. The empty Library should offer somewhere to go —
@@ -680,113 +570,62 @@ Failure: an empty Library still offering nothing, "Clear filters" leaving the li
 reset the search box and the Watched X/Y lens too, not just the chip), or a dialog claiming zero
 shows for a library that has some.
 
-### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (web checked 2026-10-18, phone register outstanding), steps 1-4 done 2026-10-19**
-`prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — steps 0–4 landed, so what is
-left is its step 5 (retire the destructive re-import). Step 1 put the queue predicate in
-`src/domain/reconcileQueue.ts`: `WATCHED_PARTIAL`, never reviewed, more than one entry, ordered
-most-entries-first. Step 2 gave it the column it reads — `series.reconcile_reviewed_at`, on
-`Series` as `reconcileReviewedAtEpochMillis`. Its migration is **pushed and
-verified** (2026-10-19); only the "does the Library still load" half of its check is outstanding.
-Step 3 stopped the import gating and put the count on the Library, and step 4 built the screen that
-drains it, so the feature is now whole and its last step is a deletion. All five open questions were answered
-2026-10-18, each as recommended and each recorded in its §7. **The lead answer is B:** reconcile
-stops being an onboarding gate and becomes a persisted, resumable queue over the real library —
-import saves what MAL says immediately and lands the user on a working Library, with a banner
-("48 shows look unfinished") as the only entry point, first run and every run after. The queue is
-already computable (a show needing attention is just a `WATCHED_PARTIAL` series).
+### Step 5 — Reconcile at real scale · **done; all six of `prd/5-reconcile-at-scale.md`'s steps landed (step 0 on 2026-10-17, steps 1-5 on 2026-10-19)**
+Reconcile stopped being a 250-row onboarding gate and became a persisted, resumable queue over the
+real library (that PRD's §3 option B, §7 q1): the import saves what MAL says immediately and lands
+on a working Library, `ReconcileBanner` names the number, `app/reconcile.tsx` drains it, and
+`series.reconcile_reviewed_at` is what lets it reach zero. The PRD holds every decision and all
+five answered questions. Three things in it get asked about elsewhere, so they are here:
 
-**The one data-model change is approved as specified:** `series.reconcile_reviewed_at timestamptz
-null`, a nullable timestamp rather than a boolean so "when did I last confirm this" stays
-answerable, with `service_role` granted alongside `authenticated` — the gap that silently broke
-`mal-monthly-sync` for three phases. **The destructive full-replace re-import is removed outright**,
-leaving additive sync as the only way to pull new shows from MAL, which is what makes "correcting a
-mark never destroys a won't-watch mark, manual status or like" true by construction. A
-monthly-sync-added season does **not** re-queue a dismissed show — `new_season_available` already
-says that, and the counter must not rise on its own.
+- **Plan 14's bulk write exists** — `markAllEntriesWatched(seriesId)`, one statement, with
+  `entriesToMarkWatched` (`src/domain/series.ts`) owning what "all" means: seasons and movies both,
+  `WONT_WATCH` never. Plans 10/12/14/16 call it rather than writing a fourth copy.
+- **Nothing in the app can wipe a library any more.** Step 5 deleted `replaceAllSeries` and dropped
+  the `replace_library` RPC, so the only delete the client makes is one series by id and the only
+  wipe anywhere is the `delete-account` Edge Function. `__tests__/noLibraryWipe.test.ts` keeps it
+  that way — it fails on either name reappearing, or on a `series`/`series_entries` delete filtered
+  by anything but an `id`, which is a wipe wearing a different name. It caught one on its first
+  run, in a comment written the same hour.
+- **A first run force-closed mid-fetch still re-fetches.** Nothing is saved until the walk
+  finishes, so this reaches the PRD's criterion 1 only in part. The refetch is cheap (`api_cache`
+  is warm from the first attempt) and lands the same rows, so it costs time rather than data; a
+  session that wants "re-fetches nothing" has to make the import save incrementally.
 
-`app/onboarding/reconcile.tsx` hands the user a flat, collapsed list of their entire MAL
-history with one instruction and one Confirm. No search, no filter, no sort, no bulk tick, no
-reviewed counter — and nothing is persisted, since the only copy of the import lives in component
-state, so abandoning it loses everything and the gate re-fires. For the audience PRODUCT.md
-actually names (years-old list, only season 1 ever marked) that is 250-plus expand-tick-collapse
-cycles in one sitting. It is the highest-probability total task failure in the app.
-
-**Step 0 — the two cheap defects · done 2026-10-17, check outstanding.** Entry rows read
-"Season 2" / "Movie 1" (`numberEntriesByKind`, plus a new shared `entryKindLabel` that Detail and
-Preview now read too, so one wording serves all three), and the whole row is the tap target
-instead of the 24px box and the title string. The one decision worth carrying: `SquareCheckbox`'s
-`onPress` is now optional, and its absence means "the row above owns the gesture" — the box renders
-as a plain `View` with no role. That is deliberate rather than nesting one Pressable in another:
-Detail's `EntryRow` carries a comment about react-native-web turning an `accessibilityRole` into a
-real DOM element, and two nested checkbox roles would announce the same entry twice to a screen
-reader while two nested responders risk a double toggle (a tap that visibly does nothing). Detail's
-rows still pass `onPress`, because there the box is one of three independent sibling controls
-rather than the row's only verb.
-
-**Check:** reach the reconcile screen (a MAL-linked account, Account → import) and expand a show
+**Check (its step 0 — the two cheap defects, outstanding).** Reach the "Check for new shows"
+checklist (`app/onboarding/new-shows.tsx`, from the Library's three-dot menu) and expand a show
 with both seasons and films — Demon Slayer. Each row's second line should read `Season 1`,
-`Season 2`, `Movie 1` rather than `TV Season`/`Movie`, numbered within its own kind. Then tap a
-row anywhere other than the checkbox or the title — the padding at the right edge is the test —
-and confirm it ticks, and that tapping it again unticks rather than doing nothing. Do it in both
-registers. Failure: a row still reading `TV Season`, a movie numbered as if it were a season, a
-tap on the row's empty space doing nothing, or a tap toggling twice and so appearing inert.
+`Season 2`, `Movie 1` rather than `TV Season`/`Movie`, numbered within its own kind. Then tap a row
+anywhere other than the checkbox or the title — the padding at the right edge is the test — and
+confirm it ticks, and that tapping it again unticks rather than doing nothing. Do it in both
+registers. Failure: a row still reading `TV Season`, a movie numbered as if it were a season, a tap
+on the row's empty space doing nothing, or a tap toggling twice and so appearing inert.
 
-**Step 3 — import stops gating · done 2026-10-19, check outstanding.** `app/onboarding/import.tsx`
-is the first-run import now: a progress bar, its own additive save, `router.replace('/')`, and no
-checklist anywhere in it. `onboarding/reconcile.tsx` kept only its additive half and became
-`onboarding/new-shows.tsx` — the "Check for new shows" sync, checklist intact, minus the
-replace-confirm dialog that guarded an import mode it no longer has. `ReconcileBanner` puts the
-count on both of the Library's registers. Two decisions worth carrying: the import's write is
-`addImportedSeries`, not `replaceAllSeries`, because with no confirmation step left there is
-nowhere to warn an account that already has shows in it (a guest who used Discover, then linked
-MAL) — which leaves `replaceAllSeries` uncalled, as step 5's deletion; and the banner sets the
-Library's own Watched X/Y filter until step 4 exists, so it is a working control from the day it
-ships rather than a dead end.
-
-**Check:** on a **fresh MAL-linked account** — or an existing one with
-`initial_import_completed_at` cleared — open the app. You should see "Fetching your
-MyAnimeList...", then "Reading season and movie details (n/m)..." with a moving bar, then land
+**Check (its step 3 — import stops gating, outstanding).** On a **fresh MAL-linked account** — or
+an existing one with `initial_import_completed_at` cleared — open the app. You should see "Fetching
+your MyAnimeList...", then "Reading season and movie details (n/m)..." with a moving bar, then land
 straight on a **populated Library**. No checklist, no Confirm button, nothing to tick. The amber
-banner should read "N shows look unfinished" with a real number; tap it and the Watched X/Y chip
-should select and the list narrow to exactly those shows. Then **force-close and reopen** — it
-must come back to the Library, not to the import. Separately, from the three-dot menu, "Check for
-new shows" should still open its own checklist (titled "New shows on MyAnimeList") and still say
-"You're up to date" when there is nothing new. Do it in both registers. Failure: a reconcile
-checklist appearing at all on first run; the import re-running on relaunch; the banner showing 0
-or not appearing on a library that has half-watched multi-season shows; the banner's tap doing
-nothing; "Check for new shows" 404ing on a route that moved.
+banner should read "N shows look unfinished" with a real number. Then **force-close and reopen** —
+it must come back to the Library, not to the import. Separately, from the three-dot menu, "Check
+for new shows" should still open its own checklist (titled "New shows on MyAnimeList") and still
+say "You're up to date" when there is nothing new. Do it in both registers. Failure: a reconcile
+checklist appearing at all on first run; the import re-running on relaunch; the banner showing 0 or
+not appearing on a library that has half-watched multi-season shows; "Check for new shows" 404ing
+on a route that moved.
 
-Of the PRD's success criteria this step reaches 1 only in part, deliberately: the 250 ticks that
-used to be lost are gone, but a first run force-closed **mid-fetch** still re-fetches, since
-nothing is saved until the walk finishes. The refetch is cheap (`api_cache` is warm from the first
-attempt) and lands the same rows, so it costs time rather than data — but it is not "re-fetches
-nothing", and a session that wants that has to make the import save incrementally.
-
-**Step 4 — the review surface · done 2026-10-19, check outstanding.** `app/reconcile.tsx`: the
-queued list with search, a per-show "Watched everything", per-entry ticks, the remaining counter
-and a per-show "Looks right" dismissal. The Library's banner now pushes it instead of selecting the
-Watched X/Y chip. The PRD's §8 step 4 carries the four decisions worth keeping; the two that will
-be asked about elsewhere are that **plan 14's bulk write now exists** —
-`markAllEntriesWatched(seriesId)`, one statement, with `entriesToMarkWatched`
-(`src/domain/series.ts`, 6 new tests) owning what "all" means: seasons and movies both,
-`WONT_WATCH` never — and that a settled show moves to a "Settled just now" group with its
-checkboxes live rather than vanishing, which is why nothing here has a confirmation dialog. New
-width token: `layout.reviewColumn` (720), since §5 rules out the onboarding column.
-
-**Check:** with a library that has half-watched multi-season shows, tap the amber banner on the
-Library. The screen should list those shows, longest first, each with its status, its meter and two
-buttons. On one show press **Watched everything** — its entries should all tick, its status should
-read Watched, the row should move under a "SETTLED JUST NOW" heading with a green tick, and the
-counter at the top should drop by one. On a second show expand it and tick one season by tapping
-the row anywhere (not just the box) — it should stay in the list, since it is still partial. On a
-third press **Looks right** — it should move to the settled group reading "Looks right · Watched
-X/Y", and the counter should drop again. Type a show's name in the search box and confirm the list
-narrows but the counter does **not**. Then **force-close and reopen the app**, tap the banner
-again: every show you settled must still be gone from the queue and the counter must still read
-what it read before. Do it in both registers. Failure: the banner still only selecting a chip; a
-row vanishing the moment you settle it; the counter moving when you search; a "Watched everything"
-that ticks a won't-watch entry or leaves a film unticked; anything you settled being back in the
-queue after the relaunch.
+**Check (its step 4 — the review surface, outstanding).** With a library that has half-watched
+multi-season shows, tap the amber banner on the Library. The screen should list those shows,
+longest first, each with its status, its meter and two buttons. On one show press **Watched
+everything** — its entries should all tick, its status should read Watched, the row should move
+under a "SETTLED JUST NOW" heading with a green tick, and the counter at the top should drop by
+one. On a second show expand it and tick one season by tapping the row anywhere (not just the box)
+— it should stay in the list, since it is still partial. On a third press **Looks right** — it
+should move to the settled group reading "Looks right · Watched X/Y", and the counter should drop
+again. Type a show's name in the search box and confirm the list narrows but the counter does
+**not**. Then **force-close and reopen the app**, tap the banner again: every show you settled must
+still be gone from the queue and the counter must still read what it read before. Do it in both
+registers. Failure: the banner still only selecting a chip; a row vanishing the moment you settle
+it; the counter moving when you search; a "Watched everything" that ticks a won't-watch entry or
+leaves a film unticked; anything you settled being back in the queue after the relaunch.
 
 **Trailing housekeeping, not a step:** `.impeccable/design.json` (generated 2026-08-12) still
 describes the pre-warm palette and a "Borders-Not-Shadows Rule" that 10 call sites now contradict,

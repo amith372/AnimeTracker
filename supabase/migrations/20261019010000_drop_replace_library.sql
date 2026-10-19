@@ -1,0 +1,24 @@
+-- prd/5-reconcile-at-scale.md step 5 — retire the destructive re-import, as settled in its §7 q4.
+--
+-- replace_library(payload) (20260807000004_replace_library_and_realtime.sql) deleted every
+-- series_entries and series row the caller owned and re-inserted MAL's version in one transaction.
+-- It was the onboarding import's write path until that PRD's step 3 made the import additive
+-- (addImportedSeries / add_series), after which nothing in the app called it at all.
+--
+-- Its mere existence was the hazard, which is why this is a drop rather than a comment saying
+-- "unused": it is `security invoker` with `grant execute ... to authenticated`, so any client
+-- holding a session could wipe its own library in one call — destroying WONT_WATCH marks, manual
+-- statuses and `liked` flags, none of which MAL knows about and none of which an import can give
+-- back. Dropping it is what makes that PRD's criterion 5 ("correcting a mark never destroys
+-- in-app-only state") true by construction instead of by warning: after this, nothing in the app
+-- can remove a library except the delete-account Edge Function, which is Account → delete
+-- everything and says so.
+--
+-- The grant goes with the function automatically; there is nothing to revoke. The client half
+-- (replaceAllSeries, AnimeRepository.ts) is deleted in the same commit, and __tests__/noLibraryWipe.test.ts
+-- holds the tree to it so a later session cannot quietly reintroduce either side.
+--
+-- Deliberately NOT touched: the rest of 20260807000004, whose `alter publication supabase_realtime
+-- add table` half is still live and is what src/repositories/realtime.ts subscribes to. Applied
+-- migrations are history and are never edited.
+drop function if exists public.replace_library(jsonb);
