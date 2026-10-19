@@ -79,7 +79,6 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
   `migration list` showing it on the remote too, then open the Library and confirm it still loads.
   Failure is a library screen erroring on an unknown column, which is what a missing push looks
   like.
-
 - **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
   the one most worth running: the bug below shipped inside it.
 - **The phone register of three already-cleared checks** — plan 7 step 4, plan 5's onboarding
