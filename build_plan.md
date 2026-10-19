@@ -165,7 +165,8 @@ function is now in step with its source.
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
-**Unscheduled:** plans 2, 3 and 10. Plans 3 and 10 each need a PRD before any of them is touched.
+**Unscheduled:** plans 2, 3, 10 and 11. Plans 3 and 10 each need a PRD first; plan 11 is a small
+move of one control and needs none.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file, and the buildable work is **inside a PRD's §8**, not behind a `###` heading here. Plan 7
@@ -861,3 +862,39 @@ hypothetical:
 - **Both registers**, per plan 7: the phone dialog and the wide-web one are not the same layout.
 
 No code before the PRD is signed off — this is a new flow, not a fix (`CLAUDE.md`'s PRD rule).
+
+---
+
+# Plan 11 — One corner for every Detail control · **not scheduled, no PRD needed**
+
+Asked for 2026-10-19: *"in the right top corner where there's 'trash' and 'heart', add an 'x' that
+pushes you back to the library"*, then *"or back button doesn't have to be x"*.
+
+**Decided the same day: the top-left back arrow is replaced, not duplicated.** `app/series/[id].tsx`
+already draws an `arrow-left` top-left on both registers — the phone banner's `IconButton`
+(line 300) and the wide-web `DetailHeroCard`'s `onBack` (line 207) — so this is a move, not an
+addition: the exit joins the heart and the trash in `styles.heroActions` and the left side of the
+row empties. **The icon is open** — `close`, `arrow-left` or `chevron-left`, whichever reads as
+"leave this screen" beside a heart and a bin; the user explicitly declined to pin it to an x.
+
+**The one thing to settle before writing it: what the single remaining control does.** Today's
+arrow is `router.back()`, which returns you to wherever you came from — Discover, Recommendations,
+Catch up. The request says "pushes you back to the library", which is a different action. Since
+this becomes the *only* on-screen exit, the choice is not cosmetic:
+
+- **To the Library** does what was asked, and is the more robust of the two: a cold load straight
+  into `/series/<id>` (a refreshed or shared web URL) has no history to pop, and `router.back()`
+  has nothing to do there. Worth confirming that is what actually happens before leaning on it.
+- **Cost:** arriving from Discover and pressing it lands you on the Library rather than back in
+  the grid you were browsing. The Android hardware back and the browser's own back still return
+  there, so nothing is unreachable — but it is one fewer on-screen way home.
+- A hybrid (`canGoBack()` ? back : Library) is the third option and is what most apps do, at the
+  price of one control meaning two things.
+
+**Both registers**, as always — the phone banner and the wide-web hero are the same pair of
+buttons in different layouts, and `heroActions` is shared, so the move has to be made twice and
+checked twice.
+
+No PRD: this is a move of an existing control on one screen, not a new flow. Keep the
+`accessibilityLabel` and the hover/long-press caption the other two carry — the design critique
+flagged unlabeled IconButtons here once already.
