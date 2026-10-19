@@ -39,10 +39,12 @@ stops gating: `runImport` saves MAL's own marks immediately and routes to the Li
 reconcile gate in `app/(tabs)/index.tsx` becomes the queue banner. Its steps 0, 1 and 2 landed
 (2026-10-17, 2026-10-19, 2026-10-19). Build that one step, end with the check it names, and stop.
 
-**Before anything else runs against the live project, `20261019000000_reconcile_reviewed_at.sql`
-has to be pushed.** Step 2 added `reconcile_reviewed_at` to `SERIES_COLUMNS`, so every library
-read now asks Postgres for a column that does not exist there yet — until `npx supabase db push`
-runs, the Library errors rather than loads. The code and the migration are one deploy, not two.
+**`20261019000000_reconcile_reviewed_at.sql` is pushed** (2026-10-19) and `npx supabase migration
+list` shows all sixteen applied with no drift, so the live project is back in step with the code.
+It mattered more than most: step 2 added `reconcile_reviewed_at` to `SERIES_COLUMNS`, so between
+that commit and this push every library read asked Postgres for a column it did not have. **A
+migration that adds a column the client immediately selects is one deploy, not two** — worth
+remembering the next time a column lands.
 
 **`prd/6-draw-the-rollup.md` is finished** — all five of its §8 steps landed 2026-10-18, so the
 rollup is drawn on the Library's two registers, the Series Detail counter and the public share
@@ -73,12 +75,11 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
   in-session (450 tests, 21 of them new in `__tests__/reconcileQueue.test.ts`), so what is owed is
   the human half — run it, and read the new file's comments to confirm each expected figure is
   derived from the inputs rather than read off the implementation.
-- **Plan 7 step 5's step 2 — the `reconcile_reviewed_at` column.** `npx supabase migration list`
-  ran in-session and showed `20261019000000` local-only with every other migration in step and no
-  drift, which is as far as it goes until the push. Owed: `npx supabase db push`, then the same
-  `migration list` showing it on the remote too, then open the Library and confirm it still loads.
-  Failure is a library screen erroring on an unknown column, which is what a missing push looks
-  like.
+- **Plan 7 step 5's step 2 — the `reconcile_reviewed_at` column.** **Half cleared 2026-10-19**:
+  pushed, and `migration list` verified in-session showing `20261019000000` on both sides with no
+  drift. Owed: open the Library and confirm it still loads, with a show's status pill and meter
+  unchanged. Failure is the list erroring on an unknown column — which the push should have made
+  impossible, and is exactly why the half a terminal cannot do is still worth doing.
 - **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
   the one most worth running: the bug below shipped inside it.
 - **The phone register of three already-cleared checks** — plan 7 step 4, plan 5's onboarding
@@ -639,8 +640,8 @@ start at its step 3 (import stops gating). Step 1 put the queue predicate in
 `src/domain/reconcileQueue.ts`: `WATCHED_PARTIAL`, never reviewed, more than one entry, ordered
 most-entries-first. Step 2 gave it the column it reads — `series.reconcile_reviewed_at`, on
 `Series` as `reconcileReviewedAtEpochMillis` — so the predicate now typechecks against a real
-library, though nothing calls it until step 4 draws the surface. **Its migration is written and
-not pushed**; see the top of this file for why that blocks the Library rather than just the queue. All five open questions were answered
+library, though nothing calls it until step 4 draws the surface. Its migration is **pushed and
+verified** (2026-10-19); only the "does the Library still load" half of its check is outstanding. All five open questions were answered
 2026-10-18, each as recommended and each recorded in its §7. **The lead answer is B:** reconcile
 stops being an onboarding gate and becomes a persisted, resumable queue over the real library —
 import saves what MAL says immediately and lands the user on a working Library, with a banner
