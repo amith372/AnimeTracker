@@ -34,12 +34,15 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: `prd/5-reconcile-at-scale.md`'s step 2** — the
-migration adding `series.reconcile_reviewed_at timestamptz null`, granted to `service_role`
-alongside `authenticated`, and mapped in `seriesMapping.ts`. Its steps 0 and 1 landed (2026-10-17
-and 2026-10-19). Build that one step, end with the check it names (`npx supabase migration list`
-shows it applied with no drift, and the Library still loads), and stop. **Pushing the migration to
-the live project needs the user** — this machine can write the file and nothing more.
+**What a session told "continue" should build: `prd/5-reconcile-at-scale.md`'s step 3** — import
+stops gating: `runImport` saves MAL's own marks immediately and routes to the Library, and the
+reconcile gate in `app/(tabs)/index.tsx` becomes the queue banner. Its steps 0, 1 and 2 landed
+(2026-10-17, 2026-10-19, 2026-10-19). Build that one step, end with the check it names, and stop.
+
+**Before anything else runs against the live project, `20261019000000_reconcile_reviewed_at.sql`
+has to be pushed.** Step 2 added `reconcile_reviewed_at` to `SERIES_COLUMNS`, so every library
+read now asks Postgres for a column that does not exist there yet — until `npx supabase db push`
+runs, the Library errors rather than loads. The code and the migration are one deploy, not two.
 
 **`prd/6-draw-the-rollup.md` is finished** — all five of its §8 steps landed 2026-10-18, so the
 rollup is drawn on the Library's two registers, the Series Detail counter and the public share
@@ -64,12 +67,18 @@ or only the part that depends on the open question.**
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
-step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Eight checks remain**, and three of them need the Android emulator:
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Nine checks remain**, and three of them need the Android emulator:
 
 - **Plan 7 step 5's step 1 — the queue predicate.** Terminal, one minute: `npx jest`. It ran green
   in-session (450 tests, 21 of them new in `__tests__/reconcileQueue.test.ts`), so what is owed is
   the human half — run it, and read the new file's comments to confirm each expected figure is
   derived from the inputs rather than read off the implementation.
+- **Plan 7 step 5's step 2 — the `reconcile_reviewed_at` column.** `npx supabase migration list`
+  ran in-session and showed `20261019000000` local-only with every other migration in step and no
+  drift, which is as far as it goes until the push. Owed: `npx supabase db push`, then the same
+  `migration list` showing it on the remote too, then open the Library and confirm it still loads.
+  Failure is a library screen erroring on an unknown column, which is what a missing push looks
+  like.
 
 - **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
   the one most worth running: the bug below shipped inside it.
@@ -146,9 +155,9 @@ function is now in step with its source.
 2. **Plan 7** — execute what the design critique found. **This is where the buildable work is**:
    steps 2 and 5 were both signed off 2026-10-18 and their PRDs (`prd/6-draw-the-rollup.md`,
    `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2 is finished (all five of its
-   PRD steps landed 2026-10-18) and step 5's step 2, the `reconcile_reviewed_at` column, is the
-   next thing to write**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17, step 5's step 0
-   the same day and its step 1 on 2026-10-19; step 1 is checked, and 4 and 5's step 0 are checked on web with the phone register
+   PRD steps landed 2026-10-18) and step 5's step 3, import no longer gating, is the next thing
+   to write**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17, step 5's step 0
+   the same day and its steps 1 and 2 on 2026-10-19; step 1 is checked, and 4 and 5's step 0 are checked on web with the phone register
    still owed. Read its section before any UI work anyway — it carries a map of every dialog and
    transient state the critique could not see.
 3. **Plan 9** — make "For you" fast. **All three steps built and checked 2026-10-18**, nothing left
@@ -625,12 +634,14 @@ Failure: an empty Library still offering nothing, "Clear filters" leaving the li
 reset the search box and the Watched X/Y lens too, not just the chip), or a dialog claiming zero
 shows for a library that has some.
 
-### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (web checked 2026-10-18, phone register outstanding), step 1 done 2026-10-19**
-`prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — steps 0 and 1 landed, so
-start at its step 2 (the `reconcile_reviewed_at` migration + `seriesMapping.ts`). Step 1 put the
-queue predicate in `src/domain/reconcileQueue.ts`: `WATCHED_PARTIAL`, never reviewed, more than one
-entry, ordered most-entries-first. It already reads a `reconcileReviewedAtEpochMillis` field that
-step 2 is what actually puts on `Series` — until then nothing calls it. All five open questions were answered
+### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (web checked 2026-10-18, phone register outstanding), steps 1 and 2 done 2026-10-19**
+`prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — steps 0, 1 and 2 landed, so
+start at its step 3 (import stops gating). Step 1 put the queue predicate in
+`src/domain/reconcileQueue.ts`: `WATCHED_PARTIAL`, never reviewed, more than one entry, ordered
+most-entries-first. Step 2 gave it the column it reads — `series.reconcile_reviewed_at`, on
+`Series` as `reconcileReviewedAtEpochMillis` — so the predicate now typechecks against a real
+library, though nothing calls it until step 4 draws the surface. **Its migration is written and
+not pushed**; see the top of this file for why that blocks the Library rather than just the queue. All five open questions were answered
 2026-10-18, each as recommended and each recorded in its §7. **The lead answer is B:** reconcile
 stops being an onboarding gate and becomes a persisted, resumable queue over the real library —
 import saves what MAL says immediately and lands the user on a working Library, with a banner

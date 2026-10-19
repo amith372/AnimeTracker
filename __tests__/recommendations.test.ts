@@ -55,6 +55,7 @@ function makeSeries(overrides: Partial<Series> & { entries?: SeriesEntry[] }): S
     entries: [],
     newSeasonAvailable: false,
     newSeasonAiredAtEpochMillis: null,
+    reconcileReviewedAtEpochMillis: null,
     liked: false,
     ...overrides,
   };

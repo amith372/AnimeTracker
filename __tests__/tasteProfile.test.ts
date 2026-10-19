@@ -38,6 +38,7 @@ function makeSeries(overrides: Partial<Series>): Series {
     entries: [],
     newSeasonAvailable: false,
     newSeasonAiredAtEpochMillis: null,
+    reconcileReviewedAtEpochMillis: null,
     liked: false,
     ...overrides,
   };

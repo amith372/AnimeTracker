@@ -3,7 +3,8 @@
 **Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
 answers are recorded there, and the lead one is **B**. The data-model change
 (`series.reconcile_reviewed_at`) is **approved as specified**, which is `CLAUDE.md`'s required
-sign-off. Steps 0 and 1 landed (2026-10-17, 2026-10-19); steps 2–5 are ready to build.
+sign-off. Steps 0, 1 and 2 landed (2026-10-17, 2026-10-19, 2026-10-19); steps 3–5 are ready to
+build. Step 2's migration is written but **not yet pushed to the live project**.
 **Plan reference:** `build_plan.md` plan 7 step 5 — the remaining P0.
 
 ---

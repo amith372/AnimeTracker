@@ -31,6 +31,11 @@ export interface Series {
   newSeasonAvailable: boolean;
   newSeasonAiredAtEpochMillis: number | null;
   liked: boolean;
+  // When the user last confirmed this show's marks read correctly, or null if never — what takes
+  // a WATCHED_PARTIAL show out of the reconcile queue (domain/reconcileQueue.ts). Epoch millis
+  // for the same reason newSeasonAiredAtEpochMillis is: the row stores a timestamptz, the domain
+  // model stores the number it parses to.
+  reconcileReviewedAtEpochMillis: number | null;
 }
 
 const ONE_YEAR_MILLIS = 365 * 24 * 60 * 60 * 1000;
