@@ -39,6 +39,12 @@ the destructive re-import: delete `replaceAllSeries` and the `replace_library` R
 has called since step 3, and confirm no path in the app can delete a library. Its steps 0–4 landed
 (2026-10-17, then four on 2026-10-19). Build that one step, end with the check it names, and stop.
 
+**Know before starting it:** dropping `replace_library` is a `drop function` migration, so this
+step needs a live `supabase db push` — which only the user can run from here. The client-side half
+(deleting `replaceAllSeries`) stands on its own and can land first, same as step 2 split its
+migration from its mapping. Do **not** leave the client selecting something the remote no longer
+has, which is the inverse of the mistake step 2 made in the other direction.
+
 **Asked and answered 2026-10-19: finish plan 7 step 5 before writing any of the new PRDs.** Step 5
 of `prd/5-reconcile-at-scale.md` is all that is left of it. **Once it lands, the next thing to
 write is the PRD for plans 10, 12, 14 and 16**, which are one season picker, one "mark all" and one
