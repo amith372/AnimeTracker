@@ -411,9 +411,13 @@ re-derived:
   every `series.user_id` is an FK to it. That is the blocker, and the PRD's answer is re-register
   plus a `user_id` remap rather than hand-carrying a Supabase-managed schema between two platform
   versions.
-- **The nearest AWS region is 12ms away and Supabase does not offer it** (`il-central-1`). Best
-  available measured from here: Paris 57ms, Frankfurt 66ms, against **Sydney's 349ms**. The PRD
-  recommends **Frankfurt** and says why the 9ms is not the deciding factor.
+- **The nearest AWS region is 12ms away and Supabase does not offer it** (`il-central-1`). **Region
+  decided 2026-10-19: `eu-west-3` (Paris)**, on a 20-sample interleaved measurement — Paris p50
+  60.7ms against Frankfurt 65.2ms, versus **Sydney's 349ms**. Either would have been fine; the gap
+  is 1.6% of the saving. **The trap worth carrying: pick the *specific* region, never one of the
+  three general ones** ("Central EU (Frankfurt)" is a different dropdown entry from `eu-central-1`),
+  because a general region gives up read replicas *and* Management-API access — which is what
+  `supabase projects list` and most of the PRD's verification run on.
 - **Plan 3's old check was unmeasurable** and is corrected in the PRD: an unauthenticated
   `/rest/v1/` request is answered **at the edge** and never reaches the region, so it reads as a
   pass on a project that never moved. The probe has to be authenticated against `api_cache`, the

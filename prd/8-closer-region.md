@@ -1,7 +1,8 @@
 # PRD 8 — Move the project to a closer region
 
-**Status:** **draft, awaiting sign-off.** No part of this is touched until §7 is answered. Written
-2026-10-19.
+**Status:** **draft; q1 answered, five questions outstanding.** Region decided 2026-10-19 as
+**`eu-west-3` (Paris)** on a measurement — §3. **No part of this is touched until the rest of §7 is
+answered, q2 first.** Written 2026-10-19.
 **Plan reference:** `build_plan.md` plan 3 — scheduled **last**, after plans 10–18, on the user's
 instruction of 2026-10-19. On any conflict that file is corrected.
 **This PRD is mostly a runbook, which is unusual and deliberate.** Almost none of it is code: it is
@@ -104,18 +105,36 @@ leg improves and its invocation overhead does not.
 
 ## 3. Proposed direction
 
-**Region: `eu-central-1` (Frankfurt).** Not the fastest measured — Paris is 9ms better — and the
-recommendation rests on everything other than that 9ms, because 9ms against a 284ms saving is
-noise:
+**Region: `eu-west-3` (Paris)** — decided 2026-10-19 on a measurement, not an argument. 20 samples
+to each candidate, **interleaved** so a transient blip could not bias one region:
 
-- It is Supabase's **"Central EU" general region**, the default European choice, so it is the most
-  likely of the six to have full feature support (read replicas, newer Postgres channels) if any of
-  that is ever wanted.
-- **The user already runs an active project there** — `EaseSalary`, `eu-central-1`,
-  `ACTIVE_HEALTHY`, created 2026-10-04 — so the region is proven on this account rather than
-  assumed.
-- 9ms is inside the measurement's own noise. If it matters, re-measuring both at 20 samples is a
-  two-minute tiebreak (§7 q1).
+| | n | min | p50 | p90 | max |
+|---|---|---|---|---|---|
+| `eu-west-3` (Paris) | 20 | **58.5** | **60.7** | 71.9 | 82.2 |
+| `eu-central-1` (Frankfurt) | 20 | 63.2 | 65.2 | 72.3 | 81.1 |
+
+Paris is ~4.5ms better at both the minimum and the median, consistently enough across 20 samples to
+be a real difference rather than noise. The two converge in the tail (p90 within 0.4ms), so the
+honest summary is **Paris by a hair, and either would be fine** — 4.5ms is 1.6% of the ~284ms this
+whole exercise saves. It is chosen because nothing argues against it, not because the gap matters.
+
+**One earlier reason for Frankfurt was wrong and is withdrawn.** An initial draft argued for
+`eu-central-1` partly because Frankfurt is Supabase's **"Central EU" general region** and would
+therefore have the fullest feature support. That is backwards: the regions page says general
+regions *"aren't yet supported for read replicas or management via the API"*. Being a general region
+is a **disadvantage**, which leads directly to the trap below.
+
+**The trap, whichever region is picked: choose the *specific* region, never the general one.**
+Supabase's dropdown offers three general regions — Americas, Europe ("Central EU (Frankfurt)"),
+APAC — alongside the seventeen specific ones. A general region places the project in "an available
+AWS region within that area" and gives up read replicas and **management via the API**, which is
+what `npx supabase projects list` and much of §8's verification depend on. `eu-west-3` exists only
+as a specific region, so picking Paris sidesteps this; it is written down because "Central EU
+(Frankfurt)" and `eu-central-1` are two different entries that read as the same choice.
+
+The one point that did favour Frankfurt and is now simply unused: the user already runs an active
+project there (`EaseSalary`, `ACTIVE_HEALTHY`, created 2026-10-04), so that region is proven on this
+account. Weak, since any Supabase region works, and not enough against a measured 4.5ms.
 
 **Route: a new project plus a logical dump and restore.** There is no alternative, and two things
 confirm it from Supabase's own docs (read 2026-10-19):
@@ -159,7 +178,7 @@ makes a single-uuid remap sufficient rather than a mapping table.
 
 **In:**
 
-- A new `eu-central-1` project; `supabase link` repointed; all 17 migrations (18 after PRD 7
+- A new `eu-west-3` project; `supabase link` repointed; all 17 migrations (18 after PRD 7
   step 4) re-pushed.
 - Data moved for the six tables the app owns and the user would miss: `series`, `series_entries`,
   `user_library_meta`, `taste_profiles`, `recommendation_lists`, `shared_libraries` — the last
@@ -255,11 +274,12 @@ secrets and touching the dashboard are the user's to run. §8 marks each step ac
 
 ## 7. Open questions
 
-**q1. Frankfurt or Paris?** `eu-central-1` 65.6ms versus `eu-west-3` 57.0ms, 3 samples each.
-**Recommendation: Frankfurt**, for the three reasons in §3 — general-region status, already proven
-on this account, and a 9ms gap inside the noise of a 284ms saving. **If you would rather decide on
-data than on argument**, re-measuring both at 20 samples is two minutes and settles it; say so and
-that becomes step 0.
+**q1 — ANSWERED 2026-10-19: `eu-west-3` (Paris).** Step 0 was run rather than argued: 20
+interleaved samples each gave Paris min 58.5 / p50 60.7 against Frankfurt 63.2 / 65.2, converging
+at p90. Paris by ~4.5ms, consistently, and either would have been fine. The "general region"
+argument that had favoured Frankfurt was withdrawn as backwards — see §3. **The live constraint
+that remains: pick the *specific* region in the dropdown, never a general one**, or read replicas
+and Management-API access are given up.
 
 **q2. Can MAL's app registration hold two redirect URIs at once?** This decides whether the cutover
 has a broken-sign-in window or not. If MAL accepts a second URI, register the new
@@ -294,17 +314,20 @@ decision**, and noted only so it is not mistaken for a reason later.
 runs; only steps 1 and 7 touch the repo. Nothing after step 2 is reversible by `git revert`, which
 is why the old project stays alive throughout.
 
-**Step 0 (optional, q1) — re-measure.** 20 samples each to `eu-central-1` and `eu-west-3`; pick the
-winner. *Check:* the two medians, and a decision.
+**Step 0 — re-measure · done 2026-10-19.** 20 interleaved samples each; Paris won by ~4.5ms at the
+median and `eu-west-3` is the chosen region. Figures in §3.
 
 **Step 1 — fix the check, and the stale sentence.** Replace plan 3's unauthenticated curl with the
 authenticated `api_cache` probe from §1, and delete the `20260812000000` worry from the plan (§5).
 Repo-only, no project touched. *Check:* `git show` names only `build_plan.md`; the probe run against
 the **current** project reports ~390ms, which is the baseline every later step is measured against.
 
-**Step 2 — create the project** (user). `eu-central-1`, named so the two are never confused.
-Record the new ref, URL and anon key. Do **not** repoint `.env` yet. *Check:* `npx supabase projects
-list` shows it `ACTIVE_HEALTHY` in `eu-central-1`; the authenticated probe against it reports
+**Step 2 — create the project** (user). **`eu-west-3` (Paris), and specifically the dropdown entry
+reading "West EU (Paris)" — not a general region** (§3's trap). Name it so the two are never
+confused. Record the new ref, URL and anon key. Do **not** repoint `.env` yet. *Check:* `npx supabase projects
+list` shows it `ACTIVE_HEALTHY` with its region column reading exactly `eu-west-3` — anything else
+means a general region was picked, and the project should be deleted and remade before any data
+exists in it; the authenticated probe against it reports
 **under ~120ms**, which proves the premise of this whole PRD before any data moves. Failure: an
 unchanged number — stop here, the move is not worth making.
 
@@ -349,7 +372,7 @@ and the new one `ACTIVE_HEALTHY`; the probe still reports under ~120ms a day lat
 
 ## 9. What this does not solve
 
-- **The 12ms region we cannot have.** `il-central-1` is 5x closer than Frankfurt and Supabase does
+- **The 12ms region we cannot have.** `il-central-1` is 5x closer than Paris and Supabase does
   not offer it. If that ever changes, this whole runbook is the thing to re-run, which is an
   argument for keeping this file rather than deleting it with its last step.
 - **Edge Function invocation overhead.** ~280ms of the measured ~670ms is not network and does not
