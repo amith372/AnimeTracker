@@ -1,24 +1,26 @@
-// Reconcile screen — the RN equivalent of ReconcileScreen.kt + ReconcileViewModel.kt collapsed
-// into one component. React has no ViewModel layer of its own; this screen's useState plays that
-// role directly, same pattern as the rest of this app (screens call repository functions/hooks,
-// no separate state-holder class). Runs the import on mount, lets the user tick any seasons they
-// watched but MAL doesn't know about (they historically only marked season 1 on MAL), then writes
-// the result to Postgres (replaceAllSeries's replace_library RPC) on confirm.
+// New shows on MyAnimeList — the "Check for new shows" screen off the Library's three-dot menu.
+// Finds what has been added to the user's MAL list since their last look, lets them tick any
+// seasons they have already watched, and inserts the lot alongside the library they already have.
+//
+// Was `onboarding/reconcile.tsx`, and carried a second mode: the first-run import, which saved
+// itself as a destructive full replace behind a confirmation dialog. prd/5-reconcile-at-scale.md
+// §7 q1 took that mode away — the first import now saves what MAL says immediately and has no
+// checklist at all (app/onboarding/import.tsx) — so what is left here is only ever additive, and
+// the file is named for the one thing it still does. Nothing in it can delete a row.
+//
+// The RN equivalent of ReconcileScreen.kt + ReconcileViewModel.kt collapsed into one component:
+// React has no ViewModel layer of its own, so this screen's useState plays that role directly,
+// same pattern as the rest of this app (screens call repository functions/hooks, no separate
+// state-holder class).
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { FlatList, Pressable, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { ActivityIndicator, Button, Dialog, Portal, Snackbar, Text } from 'react-native-paper';
-import {
-  addImportedSeries,
-  markInitialImportComplete,
-  markLastSync,
-  replaceAllSeries,
-  useLibrary,
-} from '@/repositories/AnimeRepository';
+import { ActivityIndicator, Button, Snackbar, Text } from 'react-native-paper';
+import { addImportedSeries, markLastSync } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
-import { runAdditiveSync, runImport } from '@/repositories/ImportRepository';
+import { runAdditiveSync } from '@/repositories/ImportRepository';
 import { entryKindLabel, numberEntriesByKind } from '@/domain/series';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import { statusLabel } from '@/domain/statusLabel';
@@ -27,7 +29,6 @@ import { SquareCheckbox } from '@/components/SquareCheckbox';
 import { GradientProgressBar } from '@/components/GradientProgressBar';
 import { layout, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
-import { dialogStyle } from '@/theme/dialog';
 import type { ReconcileEntry, ReconcileSeries } from '@/domain/reconcileSeries';
 
 type ScreenState =
@@ -37,25 +38,12 @@ type ScreenState =
   | { kind: 'ERROR'; message: string }
   | { kind: 'SAVING' };
 
-export default function ReconcileScreen() {
+export default function NewShowsScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
   const [state, setState] = useState<ScreenState>({ kind: 'FETCHING_LIST' });
   const [saveError, setSaveError] = useState<string | null>(null);
-  // Confirming a *replace* — see replaceConfirmDialog. Only ever shown when there's an existing
-  // library to lose; a first-time import goes straight through.
-  const [replaceConfirmVisible, setReplaceConfirmVisible] = useState(false);
   const router = useRouter();
-  // 'import' (onboarding, the default) fetches the whole MAL list and saves it as a full replace;
-  // 'additive' fetches only shows added to MAL since, and inserts them alongside the existing
-  // library. Everything between those two ends — the state machine, the checklist, the error/retry
-  // branch — is identical, which is why this is a mode rather than a second screen.
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
-  const isAdditive = mode === 'additive';
-  // What's already in the library, purely so the confirm step can say what a replace would cost.
-  // Only meaningful in 'import' mode — the additive path never deletes anything.
-  const { series: existingLibrary } = useLibrary();
-  const replacesExistingLibrary = !isAdditive && existingLibrary.length > 0;
   // Which shows have their season list open. The list is a scan-and-correct task, not a
   // tick-everything one: a real library runs to hundreds of shows, and rendering every season of
   // every one at once buried the show titles in a wall of rows. Collapsed by default, keyed by
@@ -71,10 +59,9 @@ export default function ReconcileScreen() {
     });
   }
 
-  const startImport = useCallback(() => {
+  const startSync = useCallback(() => {
     setState({ kind: 'FETCHING_LIST' });
-    const run = isAdditive ? runAdditiveSync : runImport;
-    run((progress) => {
+    runAdditiveSync((progress) => {
       switch (progress.kind) {
         case 'FETCHING_LIST':
           setState({ kind: 'FETCHING_LIST' });
@@ -90,20 +77,20 @@ export default function ReconcileScreen() {
           break;
       }
     });
-  }, [isAdditive]);
+  }, []);
 
-  // Guards against a double-mount firing runImport() twice on load — same pattern as app/auth.tsx
+  // Guards against a double-mount firing the MAL list fetch twice on load — same pattern as app/auth.tsx
   // and app/oauth-complete.tsx. Real-world impact confirmed via the Supabase dashboard: two
   // mal-import invocations were booting in the same second, and the platform was dropping one of
   // them (EarlyDrop) rather than queuing it, which surfaced as a generic "mal-import failed" error
   // even though neither call was individually doing anything wrong. Doesn't guard the Retry
   // button's own onPress — that one should always be allowed to start a fresh attempt.
-  const ranInitialImport = useRef(false);
+  const ranInitialFetch = useRef(false);
   useEffect(() => {
-    if (ranInitialImport.current) return;
-    ranInitialImport.current = true;
-    startImport();
-  }, [startImport]);
+    if (ranInitialFetch.current) return;
+    ranInitialFetch.current = true;
+    startSync();
+  }, [startSync]);
 
   function toggleEntry(seriesRootMalId: number, entryMalId: number) {
     setState((current) => {
@@ -126,43 +113,34 @@ export default function ReconcileScreen() {
     });
   }
 
-  // The Confirm button's handler. Everything except an actual replace commits immediately; a
-  // replace stops for the dialog first — see replaceConfirmDialog for why.
-  function handleConfirmPress() {
-    if (replacesExistingLibrary) setReplaceConfirmVisible(true);
-    else confirm();
-  }
-
+  /**
+   * Writes the ticked shows and leaves. Insert-only, and back to wherever the user came from — the
+   * library they already had is still there, so there is nothing to redirect them to. markLastSync
+   * deliberately does not touch initial_import_completed_at (see AnimeRepository).
+   *
+   * No confirmation step, and none needed: addImportedSeries only ever inserts whole new series
+   * (see runAdditiveSync), so there is nothing here to undo. The dialog this screen used to show
+   * guarded the first-run import's destructive full replace, which no longer exists.
+   */
   async function confirm() {
-    setReplaceConfirmVisible(false);
     if (state.kind !== 'READY') return;
     const imported = state.series;
     setState({ kind: 'SAVING' });
     try {
-      if (isAdditive) {
-        // Insert-only, and back to wherever the user came from — the library they already had is
-        // still there, so there's nothing to redirect them to. markLastSync deliberately does not
-        // touch initial_import_completed_at (see AnimeRepository).
-        const { failed } = await addImportedSeries(imported);
-        await markLastSync();
-        if (failed > 0) {
-          setState({ kind: 'READY', series: imported });
-          setSaveError(`${failed} of ${imported.length} shows could not be added. Try again.`);
-          return;
-        }
-        router.back();
+      const { failed } = await addImportedSeries(imported);
+      await markLastSync();
+      if (failed > 0) {
+        setState({ kind: 'READY', series: imported });
+        setSaveError(`${failed} of ${imported.length} shows could not be added. Try again.`);
         return;
       }
-      await replaceAllSeries(imported);
-      await markInitialImportComplete();
-      router.replace('/');
+      router.back();
     } catch (e) {
       // Without this the screen sat on "Saving..." forever with no way out, and the only copy of
-      // the fetched import was this component's state. Going back to READY with the same list
-      // keeps the user's ticks and makes Confirm retryable — replaceAllSeries is transactional, so
-      // a failed attempt left the library untouched rather than half-written.
+      // the fetched list was this component's state. Going back to READY with the same list keeps
+      // the user's ticks and makes Confirm retryable.
       setState({ kind: 'READY', series: imported });
-      setSaveError(userFacingMessage(e, 'Could not save your library. Your ticks are still here — try again.'));
+      setSaveError(userFacingMessage(e, 'Could not add the new shows. Your ticks are still here — try again.'));
     }
   }
 
@@ -186,18 +164,16 @@ export default function ReconcileScreen() {
         <Text variant="bodyLarge" style={styles.error}>
           {state.message}
         </Text>
-        <Button mode="contained" onPress={startImport}>
+        <Button mode="contained" onPress={startSync}>
           Retry
         </Button>
       </View>
     );
   }
 
-  // Finding nothing is a normal outcome for the additive sync (it's what a repeat run looks like),
-  // so it gets a real "nothing to do" screen rather than an empty checklist above a Confirm button
-  // that would save nothing. The onboarding import has no equivalent case — an empty MAL list still
-  // needs confirming, since that's what marks onboarding done.
-  if (isAdditive && state.series.length === 0) {
+  // Finding nothing is the normal outcome of a repeat run, so it gets a real "nothing to do"
+  // screen rather than an empty checklist above a Confirm button that would save nothing.
+  if (state.series.length === 0) {
     return (
       <View style={styles.center}>
         <Text variant="bodyLarge">You&apos;re up to date</Text>
@@ -211,43 +187,15 @@ export default function ReconcileScreen() {
     );
   }
 
-  // Saving an import is a *replace*: replaceAllSeries wipes the whole library inside one
-  // transaction (see AnimeRepository). Harmless the first time, when there's nothing to lose — but
-  // on a re-run it silently destroys everything MAL can't give back: won't-watch marks, manual
-  // status overrides, and liked flags all live only here. That deserved at least the confirmation
-  // the (reversible, MAL-side) push already has, and had none.
-  const replaceConfirmDialog = (
-    <Portal>
-      <Dialog visible={replaceConfirmVisible} onDismiss={() => setReplaceConfirmVisible(false)} style={dialogStyle}>
-        <Dialog.Title>Replace your library?</Dialog.Title>
-        <Dialog.Content>
-          <Text variant="bodyMedium">
-            This replaces all {existingLibrary.length} shows in your library with the{' '}
-            {state.kind === 'READY' ? state.series.length : 0} above. Anything MyAnimeList doesn&apos;t know
-            about — seasons you marked &quot;won&apos;t watch&quot;, statuses you set yourself, and shows you
-            liked — is lost and can&apos;t be brought back. Your MyAnimeList account isn&apos;t touched.
-          </Text>
-        </Dialog.Content>
-        <Dialog.Actions>
-          <Button onPress={() => setReplaceConfirmVisible(false)}>Cancel</Button>
-          <Button textColor={colors.red} onPress={confirm}>
-            Replace
-          </Button>
-        </Dialog.Actions>
-      </Dialog>
-    </Portal>
-  );
-
   return (
     <View style={styles.container}>
-      {/* The cheap half of the column fix: the count, the list and the confirm button share one
-          capped column, so a row's checkbox stays beside the title it belongs to instead of a
-          monitor's width from it. Plan 7 rewrites this screen, hence a wrapper rather than a
-          per-row treatment. */}
+      {/* The count, the list and the confirm button share one capped column, so a row's checkbox
+          stays beside the title it belongs to instead of a monitor's width from it — a wrapper
+          rather than a per-row treatment. */}
       <View style={styles.column}>
         <View style={styles.countRow}>
           <Text variant="bodyMedium" style={styles.mutedText}>
-            {state.series.length} {isAdditive ? 'new shows found' : 'shows found'}
+            {state.series.length} new {state.series.length === 1 ? 'show' : 'shows'} found
           </Text>
           <Text variant="bodySmall" style={styles.mutedText}>
             Tap a show to tick the seasons you&apos;ve watched
@@ -265,13 +213,10 @@ export default function ReconcileScreen() {
             />
           )}
         />
-        {/* "Replace my library" when that's what the button actually does — "Confirm & save" named
-            the safe first-time case for an action that, on a re-run, deletes everything first. */}
-        <Button mode="contained" onPress={handleConfirmPress} style={styles.confirmButton} buttonColor={colors.primary}>
-          {isAdditive ? 'Add to library' : replacesExistingLibrary ? 'Replace my library' : 'Confirm & save'}
+        <Button mode="contained" onPress={confirm} style={styles.confirmButton} buttonColor={colors.primary}>
+          Add to library
         </Button>
       </View>
-      {replaceConfirmDialog}
       <Snackbar visible={saveError !== null} onDismiss={() => setSaveError(null)} duration={6000}>
         {saveError}
       </Snackbar>

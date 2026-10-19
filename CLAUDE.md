@@ -87,7 +87,7 @@ app/                        // Expo Router routes — file path = screen
 ├── _layout.tsx               // root layout: fonts, QueryClientProvider, Realtime wiring, PaperProvider, Stack
 ├── index.tsx                  // Library screen
 ├── series/[id].tsx            // Series Detail — tap-to-mark
-├── onboarding/                // login (MAL sign-in/guest/email) + import + reconcile + account (create/log in, link MAL, convert a guest)
+├── onboarding/                // login (MAL sign-in/guest/email) + import (progress only) + new-shows (the additive MAL sync's checklist) + privacy + account (create/log in, link MAL, convert a guest)
 ├── discover.tsx                // search/browse to add unwatched anime
 └── recommend.tsx               // recommendations + "catch up"
 src/
@@ -230,9 +230,10 @@ Statuses live **per series**. There are 6:
 - The client (`src/repositories/ImportRepository.ts`) runs `groupIntoSeries` and the DTO→`ReconcileSeries` mapping locally, same as always — that's real domain logic and deliberately was **not** duplicated into the Edge Function (see Conventions).
 - Map MAL `list_status.status` → app status:
   `completed → watched entry`, `watching → CURRENTLY_WATCHING`, `dropped → DROPPED`, `plan_to_watch → PLAN`, `on_hold → CURRENTLY_WATCHING`. `WATCHED_FORGOT` has no MAL equivalent (user sets it later).
-- Saving the reconciled result is a **single transaction** — it deletes the whole library before reinserting, and the only copy of the import lives in the reconcile screen's state, so a partial write would be unrecoverable.
-- Then group into series (below) and show the **reconcile screen**: entries the user marked `completed` on MAL come pre-checked; the user ticks any seasons they actually watched but never marked. (Important: the user historically only marked season 1 of shows they finished.)
-- Gated on MAL being linked to the current account (`mal_link_status`) — the reconcile screen is only reachable at all once that's true; see `app/(tabs)/index.tsx`'s gate.
+- **The import saves MAL's own marks immediately and asks nothing** (`app/onboarding/import.tsx` — progress bar, then straight to the Library). It used to hand back a checklist of the user's entire MAL history and write nothing until it was confirmed, in one unsaveable sitting; `prd/5-reconcile-at-scale.md` §7 q1 replaced that with a permanent, resumable queue over the real library, surfaced by `src/components/ReconcileBanner.tsx` on the Library ("48 shows look unfinished"). The correcting is ordinary editing of real rows from then on, first run and every run after.
+- **The write is insert-only** (`addImportedSeries`, the `add_series` RPC), never the destructive full replace that preceded it: an account can reach its first import with a library already in it (a guest who added shows in Discover, then linked MAL), and with no confirmation step there is nowhere left to warn them. Insert-only means a `WONT_WATCH` mark, a manual status and a `liked` flag — none of which MAL knows — cannot be lost by importing. `replaceAllSeries`/`replace_library` is now uncalled and retired by that PRD's step 5.
+- A show is in the reconcile queue when it derives `WATCHED_PARTIAL`, has more than one entry, and `series.reconcile_reviewed_at` is null (`src/domain/reconcileQueue.ts`). The queue is a *view* over `deriveSeriesStatus`, never a second opinion on it.
+- Gated on MAL being linked to the current account (`mal_link_status`) — the import screen is only reachable at all once that's true; see `app/(tabs)/index.tsx`'s gate. The additive "Check for new shows" sync (`app/onboarding/new-shows.tsx`) keeps its checklist, since there it is a handful of newly-found shows rather than a whole history.
 
 ### 3. Series grouping (from relations)
 - For each imported anime: `GET /anime/{id}?fields=related_anime,media_type,num_episodes,genres,main_picture,title`.

@@ -5,9 +5,16 @@
 //
 // Also doubles as the auth + import gate: this is the app's initial route, so it's the natural
 // place to check login state and redirect to onboarding/login if there's no stored token, and
-// then check import state and redirect to onboarding/reconcile if the user hasn't imported their
+// then check import state and redirect to onboarding/import if the user hasn't imported their
 // MAL list yet — mirroring how AnimeTrackerApp.kt's top-level `if (!isLoggedIn)` /
 // `if (!hasCompletedInitialImport)` branches worked.
+//
+// What it no longer gates is the *reconcile pass*. That used to be the same redirect: the import
+// screen handed back a 250-row checklist and wrote nothing until it was confirmed, so a new
+// account's first sight of the app was a task it could not finish or save. The import now writes
+// MAL's own marks straight through (app/onboarding/import.tsx) and the correcting happens here
+// instead, whenever the user feels like it, behind ReconcileBanner — see
+// prd/5-reconcile-at-scale.md §7 q1/q3.
 //
 // Wide web (see useWebLayout.ts) swaps the row-list for the "AnimeTracker Web" design doc's
 // poster-card grid + a vertical status-filter column, both driven by the exact same
@@ -32,8 +39,10 @@ import { MalAttribution } from '@/components/MalAttribution';
 import { AtLogoMark } from '@/components/AtLogoMark';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { ShareListDialog } from '@/components/ShareListDialog';
+import { ReconcileBanner } from '@/components/ReconcileBanner';
 import { STATUS_FILTER_KINDS, statusKindLabel, statusLabel } from '@/domain/statusLabel';
 import { entryProgress, hasVisibleNewSeasonAlert, type Series } from '@/domain/series';
+import { reconcileQueue } from '@/domain/reconcileQueue';
 import { buildPushTargets } from '@/domain/malPush';
 import { statusDotColor } from '@/theme/statusColors';
 import { layout, radii, shadows, spacing } from '@/theme/colors';
@@ -174,6 +183,12 @@ export default function LibraryScreen() {
       .filter((s) => s.status.kind === 'WATCHED_PARTIAL');
   }, [seriesList, searchQuery, statusFilter, effectiveScope]);
 
+  // How many shows still look like they were never fully marked — the banner's number. Read
+  // through reconcileQueue rather than counted here, so the figure on the banner and the rows
+  // step 4's review surface will list come from the one predicate and cannot drift apart (see
+  // src/domain/reconcileQueue.ts).
+  const reconcileRemaining = useMemo(() => reconcileQueue(seriesList).remainingCount, [seriesList]);
+
   // Per-status counts for the filter chips ("Watching 3") — cheap, same list already loaded.
   const filterCounts = useMemo(() => {
     const counts: Partial<Record<StatusFilter, number>> = { ALL: seriesList.length };
@@ -254,8 +269,13 @@ export default function LibraryScreen() {
     return <Redirect href="/onboarding/privacy" />;
   }
   // Neither a guest nor an account with no MAL linked ever has a MAL list to import, so both skip
-  // straight to the (possibly empty) library instead of onboarding/reconcile — only a MAL-linked
+  // straight to the (possibly empty) library instead of onboarding/import — only a MAL-linked
   // account needs that gate.
+  //
+  // This is now the *whole* of what the import stands in front of: one fetch with a progress bar,
+  // which saves itself and comes straight back. Nothing is asked of the user on the way through,
+  // so there is no longer a pass to abandon here — the shows that look mismarked are waited for
+  // on this screen instead, via the banner below.
   if (malLinked) {
     if (hasImported === null) {
       return (
@@ -265,7 +285,7 @@ export default function LibraryScreen() {
       );
     }
     if (!hasImported) {
-      return <Redirect href="/onboarding/reconcile" />;
+      return <Redirect href="/onboarding/import" />;
     }
   }
   // Avoids a flash of "Nothing here yet" while the library's first fetch is still in flight —
@@ -308,7 +328,7 @@ export default function LibraryScreen() {
               accessibilityRole="menuitem"
               onPress={() => {
                 setMoreMenuVisible(false);
-                router.push('/onboarding/reconcile?mode=additive');
+                router.push('/onboarding/new-shows');
               }}
             >
               <MaterialCommunityIcons name="playlist-plus" size={22} color={colors.textPrimary} />
@@ -485,6 +505,10 @@ export default function LibraryScreen() {
             </View>
           </View>
           <View style={styles.webGrid} onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}>
+            {/* Above the grid rather than in the header row: it is a statement about this list,
+                and the control it drives is the STATUS column immediately to its left. The header
+                is already carrying the logo, search, counts and overflow. */}
+            <ReconcileBanner count={reconcileRemaining} onPress={() => setStatusFilter('WATCHED_PARTIAL')} />
             {filteredList.length === 0 ? (
               <LibraryEmptyState
                 libraryIsEmpty={seriesList.length === 0}
@@ -554,6 +578,9 @@ export default function LibraryScreen() {
         onChangeText={setSearchQuery}
         style={styles.searchbar}
       />
+      {/* Under the searchbar and above the chips, so the chip it selects moves visibly on the tap
+          — the cause and its effect are a few pixels apart rather than a screen. */}
+      <ReconcileBanner count={reconcileRemaining} onPress={() => setStatusFilter('WATCHED_PARTIAL')} />
       {/* Chips, not a dropdown/menu — Paper's anchored Menu measures its position wrong on this
           RN/Fabric version, landing the item list thousands of px off-screen. A plain Chip row has
           no anchor math to get wrong. Horizontal-scrolling rather than wrapping — wrapping pushed
@@ -711,7 +738,7 @@ function LibraryEmptyState({
             import gate above this screen has already run, so there is no list left to offer. The
             button goes to Account because linking comes first — and that is all it has to do,
             since returning here re-reads the link status and the gate then redirects straight to
-            reconcile (see the useFocusEffect at the top of this file). */}
+            the import (see the useFocusEffect at the top of this file). */}
         {!malLinked && (
           <>
             <Button mode="outlined" onPress={onImport} style={styles.emptyButton} textColor={colors.primary}>

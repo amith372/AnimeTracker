@@ -3,8 +3,8 @@
 **Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
 answers are recorded there, and the lead one is **B**. The data-model change
 (`series.reconcile_reviewed_at`) is **approved as specified**, which is `CLAUDE.md`'s required
-sign-off. Steps 0, 1 and 2 landed (2026-10-17, 2026-10-19, 2026-10-19); steps 3–5 are ready to
-build. Step 2's migration is pushed and verified against the live project (2026-10-19).
+sign-off. Steps 0–3 landed (2026-10-17, 2026-10-19, 2026-10-19, 2026-10-19); steps 4 and 5 are
+ready to build. Step 2's migration is pushed and verified against the live project (2026-10-19).
 **Plan reference:** `build_plan.md` plan 7 step 5 — the remaining P0.
 
 ---
@@ -198,10 +198,19 @@ granted like every other column on the table (the gap that bit the monthly sync 
 `20261015020000_service_role_library_grants.sql`), mapped in `seriesMapping.ts`. *Check:*
 `npx supabase migration list` shows it applied with no drift; the Library still loads.
 
-**Step 3 — import stops gating.** `runImport` saves MAL's own marks immediately and routes to the
-Library. The reconcile gate in `app/(tabs)/index.tsx` is replaced by the queue banner. *Check:* a
-fresh MAL-linked account imports and lands on a populated Library without a reconcile pass; closing
-and reopening the app does not re-import.
+**Step 3 — import stops gating · done 2026-10-19.** `app/onboarding/import.tsx` is the first-run
+import: progress bar, saves MAL's own marks itself, `router.replace('/')`. The write is
+`addImportedSeries` rather than `replaceAllSeries` — with no confirmation step left there is
+nowhere to warn an account that already has shows in it, so insert-only is what makes criterion 5
+true here too, and it leaves `replaceAllSeries` uncalled for step 5 to delete. The old
+`onboarding/reconcile.tsx` kept only its additive half and is now `onboarding/new-shows.tsx`
+(the "Check for new shows" sync, checklist intact — a handful of new shows is not a whole history),
+minus the replace-confirm dialog it no longer needs. `src/components/ReconcileBanner.tsx` renders
+the count on both of the Library's registers, reading `reconcileQueue().remainingCount` so it
+cannot disagree with step 4's rows; until step 4 exists it sets the Library's own Watched X/Y
+filter, which answers "which ones?" with a screen that already works. *Check:* a fresh MAL-linked
+account imports and lands on a populated Library without a reconcile pass; closing and reopening
+the app does not re-import.
 
 **Step 4 — the review surface.** The queued list with search, per-show bulk "watched everything",
 per-entry ticks, the remaining counter and per-show dismissal. Both registers. *Check:* reconcile a

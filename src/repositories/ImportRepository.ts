@@ -1,6 +1,7 @@
 // Pulls the user's full MAL list, groups it into series via the same groupIntoSeries() algorithm
-// used since Phase 1, and produces the reconcile checklist. Nothing is written to SQLite here —
-// that only happens once the user confirms (see AnimeRepository.replaceAllSeries).
+// used since Phase 1, and produces the ReconcileSeries list its caller writes. Nothing is written
+// to Postgres here — both callers do that themselves (addImportedSeries), the first-run import
+// immediately and the additive sync once the user has ticked what they want.
 //
 // Phase 8 moved the list fetch and the per-anime detail fetches server-side (they need the user's
 // MAL token, and the Client ID, neither of which the client holds) — see supabase/functions/
@@ -15,10 +16,13 @@
 // FETCHING_DETAILS after each. The Edge Function answers "give me these DTOs" and nothing more, so
 // the closure bookkeeping (which ids are still missing) lives here rather than there.
 //
-// Two entry points share that machinery: runImport (onboarding — the whole list, saved as a
-// destructive full replace) and runAdditiveSync (whatever's been added to the MAL list since,
-// inserted alongside the existing library and never replacing it). See runAdditiveSync's own
-// comment for why the app needs the second one at all.
+// Two entry points share that machinery: runImport (onboarding — the whole list) and
+// runAdditiveSync (whatever's been added to the MAL list since). Both are now saved the same way,
+// insert-only, alongside whatever the library already holds — the first-run import stopped being a
+// destructive full replace in prd/5-reconcile-at-scale.md step 3, since an account can reach its
+// first import with shows already in it (a guest who used Discover, then linked MAL) and a replace
+// would silently eat every mark MAL cannot give back. See runAdditiveSync's own comment for why
+// the app needs the second entry point at all.
 import { callMalImportDetails, callMalImportList } from '@/api/edgeFunctions';
 import type { AnimeDetailDto } from '@/api/malDataApi';
 import { mapMalListStatus, mergeSeriesManualStatus } from '@/domain/importStatus';

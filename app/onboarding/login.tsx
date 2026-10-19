@@ -48,7 +48,7 @@ export default function LoginScreen() {
 
   // Anonymous Supabase auth (see guestMode.ts) — a guest gets a real, if temporary, session and
   // therefore a real working library (add/track/mark, all of it), not just a read-only browse.
-  // index.tsx's gate routes them straight past onboarding/reconcile, which needs a linked MAL
+  // index.tsx's gate routes them straight past onboarding/import, which needs a linked MAL
   // account to import from — Discover/Add still work, so a guest can build a library by hand.
   async function handleContinueAsGuest() {
     setLoading(true);

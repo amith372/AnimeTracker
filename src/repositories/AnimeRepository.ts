@@ -274,11 +274,17 @@ export async function deleteSeries(seriesId: string): Promise<void> {
 }
 
 /**
- * Wipes the whole library and replaces it with a fresh (reconciled) import result — the
- * onboarding-import write path. Delegates the whole delete-then-reinsert to the `replace_library`
- * Postgres RPC (single round trip, single transaction — see that function's migration comment for
- * why a client-side loop of individual writes is the wrong shape here), then invalidates the cache
- * so the Library screen picks up the new rows.
+ * Wipes the whole library and replaces it with a fresh (reconciled) import result. Delegates the
+ * whole delete-then-reinsert to the `replace_library` Postgres RPC (single round trip, single
+ * transaction — see that function's migration comment for why a client-side loop of individual
+ * writes is the wrong shape here), then invalidates the cache so the Library screen picks up the
+ * new rows.
+ *
+ * **Nothing in the app calls this any more.** It was the onboarding import's write path until
+ * prd/5-reconcile-at-scale.md step 3, which made that import additive (addImportedSeries, below)
+ * precisely so an import could never cost a won't-watch mark, a manual status or a `liked` flag —
+ * none of which MAL knows about. Step 5 of that PRD retires it, and the `replace_library` RPC
+ * with it; it is left here only so that removal is one reviewable step of its own.
  */
 export async function replaceAllSeries(items: ReconcileSeries[]): Promise<void> {
   const userId = await requireUserId();
@@ -367,7 +373,7 @@ export async function markInitialImportComplete(): Promise<void> {
     .upsert({ user_id: userId, initial_import_completed_at: now, last_sync_at: now });
   if (error) throw error;
   // setQueryData, NOT invalidateQueries — invalidating caused a full re-import loop. At this point
-  // the caller (onboarding/reconcile.tsx's confirm) is about to router.replace('/'), so the Library
+  // the caller (onboarding/import.tsx's save) is about to router.replace('/'), so the Library
   // screen is unmounted and this query is *inactive*: invalidation therefore only marks it stale
   // without refetching. The Library then remounts, TanStack synchronously hands back the stale
   // cached value from before the import (initialImportCompletedAt: null) while refetching in the

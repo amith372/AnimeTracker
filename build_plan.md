@@ -34,17 +34,18 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: `prd/5-reconcile-at-scale.md`'s step 3** — import
-stops gating: `runImport` saves MAL's own marks immediately and routes to the Library, and the
-reconcile gate in `app/(tabs)/index.tsx` becomes the queue banner. Its steps 0, 1 and 2 landed
-(2026-10-17, 2026-10-19, 2026-10-19). Build that one step, end with the check it names, and stop.
+**What a session told "continue" should build: `prd/5-reconcile-at-scale.md`'s step 4** — the
+review surface: the queued list with search, a per-show "watched everything", per-entry ticks, the
+remaining counter and per-show dismissal, on both registers. Its steps 0–3 landed (2026-10-17,
+then three on 2026-10-19). Build that one step, end with the check it names, and stop.
 
 **Asked and answered 2026-10-19: finish plan 7 step 5 before writing any of the new PRDs.** Steps
-3, 4 and 5 of `prd/5-reconcile-at-scale.md` are what is left of it, and until they land there is a
-`reconcile_reviewed_at` column nothing writes and a queue predicate nothing calls — the state most
-likely to be half-reverted by a session that does not know why it is there. **Once step 5 lands,
-the next thing to write is the PRD for plans 10, 12, 14 and 16**, which are one season picker, one
-"mark all" and one drop dialog between them (see item 5 of the scheduled order).
+4 and 5 of `prd/5-reconcile-at-scale.md` are what is left of it, and until step 4 lands there is a
+`reconcile_reviewed_at` column nothing writes — so the queue can be counted but never drained,
+which is the state most likely to be half-reverted by a session that does not know why it is
+there. **Once step 5 lands, the next thing to write is the PRD for plans 10, 12, 14 and 16**, which
+are one season picker, one "mark all" and one drop dialog between them (see item 5 of the
+scheduled order).
 
 **`20261019000000_reconcile_reviewed_at.sql` is pushed** (2026-10-19) and `npx supabase migration
 list` shows all sixteen applied with no drift, so the live project is back in step with the code.
@@ -78,7 +79,7 @@ or only the part that depends on the open question.**
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
-step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Nine checks remain**, and three of them need the Android emulator:
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Ten checks remain**, and three of them need the Android emulator:
 
 - **Plan 7 step 5's step 1 — the queue predicate.** Terminal, one minute: `npx jest`. It ran green
   in-session (450 tests, 21 of them new in `__tests__/reconcileQueue.test.ts`), so what is owed is
@@ -89,6 +90,12 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
   drift. Owed: open the Library and confirm it still loads, with a show's status pill and meter
   unchanged. Failure is the list erroring on an unknown column — which the push should have made
   impossible, and is exactly why the half a terminal cannot do is still worth doing.
+- **Plan 7 step 5's step 3 — import stops gating.** The one with the most moving parts, and the
+  one that needs a real MAL account: a fresh MAL-linked account should import behind a progress
+  bar and land on a populated Library with no checklist in between, the banner should name a
+  number, and a relaunch must not re-import. The step's own section has the full **Check:** block.
+  `npx tsc --noEmit` and `npx jest` (450) both ran green in-session, which proves nothing about
+  the routing.
 - **Plan 7 step 3 — the dark-mode walk.** Emulator only (`adb shell cmd uimode night yes`), and
   the one most worth running: the bug below shipped inside it.
 - **The phone register of three already-cleared checks** — plan 7 step 4, plan 5's onboarding
@@ -164,9 +171,9 @@ function is now in step with its source.
 2. **Plan 7** — execute what the design critique found. **This is where the buildable work is**:
    steps 2 and 5 were both signed off 2026-10-18 and their PRDs (`prd/6-draw-the-rollup.md`,
    `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2 is finished (all five of its
-   PRD steps landed 2026-10-18) and step 5's step 3, import no longer gating, is the next thing
+   PRD steps landed 2026-10-18) and step 5's step 4, the review surface, is the next thing
    to write**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17, step 5's step 0
-   the same day and its steps 1 and 2 on 2026-10-19; step 1 is checked, and 4 and 5's step 0 are checked on web with the phone register
+   the same day and its steps 1, 2 and 3 on 2026-10-19; step 1 is checked, and 4 and 5's step 0 are checked on web with the phone register
    still owed. Read its section before any UI work anyway — it carries a map of every dialog and
    transient state the critique could not see.
 3. **Plan 9** — make "For you" fast. **All three steps built and checked 2026-10-18**, nothing left
@@ -659,14 +666,16 @@ Failure: an empty Library still offering nothing, "Clear filters" leaving the li
 reset the search box and the Watched X/Y lens too, not just the chip), or a dialog claiming zero
 shows for a library that has some.
 
-### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (web checked 2026-10-18, phone register outstanding), steps 1 and 2 done 2026-10-19**
-`prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — steps 0, 1 and 2 landed, so
-start at its step 3 (import stops gating). Step 1 put the queue predicate in
+### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (web checked 2026-10-18, phone register outstanding), steps 1, 2 and 3 done 2026-10-19**
+`prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — steps 0–3 landed, so
+start at its step 4 (the review surface). Step 1 put the queue predicate in
 `src/domain/reconcileQueue.ts`: `WATCHED_PARTIAL`, never reviewed, more than one entry, ordered
 most-entries-first. Step 2 gave it the column it reads — `series.reconcile_reviewed_at`, on
-`Series` as `reconcileReviewedAtEpochMillis` — so the predicate now typechecks against a real
-library, though nothing calls it until step 4 draws the surface. Its migration is **pushed and
-verified** (2026-10-19); only the "does the Library still load" half of its check is outstanding. All five open questions were answered
+`Series` as `reconcileReviewedAtEpochMillis`. Its migration is **pushed and
+verified** (2026-10-19); only the "does the Library still load" half of its check is outstanding.
+Step 3 stopped the import gating and put the count on the Library, so that column is now the one
+piece nothing writes — **step 4 is what lets the queue drain**, and until it lands a dismissed
+show is not a thing that can exist. All five open questions were answered
 2026-10-18, each as recommended and each recorded in its §7. **The lead answer is B:** reconcile
 stops being an onboarding gate and becomes a persisted, resumable queue over the real library —
 import saves what MAL says immediately and lands the user on a working Library, with a banner
@@ -709,10 +718,36 @@ and confirm it ticks, and that tapping it again unticks rather than doing nothin
 registers. Failure: a row still reading `TV Season`, a movie numbered as if it were a season, a
 tap on the row's empty space doing nothing, or a tap toggling twice and so appearing inert.
 
-The decision its PRD has to make first: does reconcile stay an onboarding step, or become a
-persisted, resumable, searchable queue that lives in the app permanently ("48 shows still look
-unfinished")? The second answer also removes the destructive full-replace re-import, which today
-is the only way to correct marks later and costs every won't-watch mark, manual status and like.
+**Step 3 — import stops gating · done 2026-10-19, check outstanding.** `app/onboarding/import.tsx`
+is the first-run import now: a progress bar, its own additive save, `router.replace('/')`, and no
+checklist anywhere in it. `onboarding/reconcile.tsx` kept only its additive half and became
+`onboarding/new-shows.tsx` — the "Check for new shows" sync, checklist intact, minus the
+replace-confirm dialog that guarded an import mode it no longer has. `ReconcileBanner` puts the
+count on both of the Library's registers. Two decisions worth carrying: the import's write is
+`addImportedSeries`, not `replaceAllSeries`, because with no confirmation step left there is
+nowhere to warn an account that already has shows in it (a guest who used Discover, then linked
+MAL) — which leaves `replaceAllSeries` uncalled, as step 5's deletion; and the banner sets the
+Library's own Watched X/Y filter until step 4 exists, so it is a working control from the day it
+ships rather than a dead end.
+
+**Check:** on a **fresh MAL-linked account** — or an existing one with
+`initial_import_completed_at` cleared — open the app. You should see "Fetching your
+MyAnimeList...", then "Reading season and movie details (n/m)..." with a moving bar, then land
+straight on a **populated Library**. No checklist, no Confirm button, nothing to tick. The amber
+banner should read "N shows look unfinished" with a real number; tap it and the Watched X/Y chip
+should select and the list narrow to exactly those shows. Then **force-close and reopen** — it
+must come back to the Library, not to the import. Separately, from the three-dot menu, "Check for
+new shows" should still open its own checklist (titled "New shows on MyAnimeList") and still say
+"You're up to date" when there is nothing new. Do it in both registers. Failure: a reconcile
+checklist appearing at all on first run; the import re-running on relaunch; the banner showing 0
+or not appearing on a library that has half-watched multi-season shows; the banner's tap doing
+nothing; "Check for new shows" 404ing on a route that moved.
+
+Of the PRD's success criteria this step reaches 1 only in part, deliberately: the 250 ticks that
+used to be lost are gone, but a first run force-closed **mid-fetch** still re-fetches, since
+nothing is saved until the walk finishes. The refetch is cheap (`api_cache` is warm from the first
+attempt) and lands the same rows, so it costs time rather than data — but it is not "re-fetches
+nothing", and a session that wants that has to make the import save incrementally.
 
 **Trailing housekeeping, not a step:** `.impeccable/design.json` (generated 2026-08-12) still
 describes the pre-warm palette and a "Borders-Not-Shadows Rule" that 10 call sites now contradict,

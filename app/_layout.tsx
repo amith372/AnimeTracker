@@ -100,7 +100,11 @@ export default function RootLayout() {
               <Stack.Screen name="onboarding/account" options={{ title: 'Account' }} />
               <Stack.Screen name="onboarding/privacy" options={{ title: 'Your data' }} />
               <Stack.Screen name="auth" options={{ headerShown: false }} />
-              <Stack.Screen name="onboarding/reconcile" options={{ title: 'Import your MyAnimeList' }} />
+              {/* No header: it is reached by a Redirect from the Library gate, so there is nothing
+                  behind it to go back to, and a back arrow on a screen that writes and then leaves
+                  on its own is one tap away from an account with half an import. */}
+              <Stack.Screen name="onboarding/import" options={{ headerShown: false }} />
+              <Stack.Screen name="onboarding/new-shows" options={{ title: 'New shows on MyAnimeList' }} />
               {/* Plan 4's public page. headerShown:false because a viewer has no app around this
                   screen — a native header would offer a back button to nothing and label the page
                   as part of an app they don't have. It draws its own heading instead. Outside
