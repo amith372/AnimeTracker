@@ -165,8 +165,8 @@ function is now in step with its source.
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
-**Unscheduled:** plans 2, 3, 10, 11 and 12. Plans 3, 10 and 12 each need a PRD first; plan 11 is a
-small move of one control and needs none. **Plans 10 and 12 share one component** and should be
+**Unscheduled:** plans 2, 3, 10, 11, 12 and 13. Plans 3, 10 and 12 each need a PRD first; plans 11
+and 13 are small changes to one screen and need none. **Plans 10 and 12 share one component** and should be
 built together or not at all.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
@@ -943,3 +943,39 @@ decides; it should not be decided in passing while building.**
 **Smaller questions:** does the picker list seasons only or movies too (a series can have both, and
 the dual count is load-bearing)? What does a 12-season show look like inside a dialog that already
 carries a synopsis? Is confirm required, or does Add commit whatever is ticked? Both registers.
+
+---
+
+# Plan 13 — Split seasons from movies on the Detail screen · **not scheduled, no PRD needed**
+
+Asked for 2026-10-19: *"make a toggle here to separate the movies and the series"* — the
+"SEASONS & MOVIES" section on `app/series/[id].tsx` (line 238 on wide web, line 367 on the phone),
+which lists every entry of both kinds in one `orderIndex` run.
+
+**The vocabulary already exists; this is a third user of it, not a new idea.** `CountScope`
+(`'ALL' | 'SEASONS' | 'MOVIES'`) with `deriveScopedSeriesStatus` and `scopedProgressHalves` is the
+Library's count lens, and Recommendations already splits both of its tabs into Seasons/Movies
+sections for the same stated reason — a long list of one kind buries a couple of the other. Reuse
+the existing scope rather than inventing a second one, or the Detail screen and the Library can
+disagree about what "seasons only" means.
+
+**The counter beside the header has to move with the list.** It is `entryProgress` →
+`progressPhrase` (lines 148-149), and `scopedProgressHalves` exists precisely to be used in pairs
+with a narrowed view — `src/domain/progressMeter.ts` says so: whatever scope narrows the status
+has to narrow the halves too, or the header counts entries the list below is not showing.
+
+**Hide the toggle when a half is empty.** Most series have no films and a standalone movie has no
+seasons — the screenshot that prompted this is 6 seasons and no movies, where a Seasons/Movies
+toggle offers one real choice and one empty screen. `progressPhrase` and `meterTracks` both
+already drop an empty half; this should match them rather than render a dead control.
+
+**The one open choice: a toggle, or two headed sub-sections?** The request says toggle, and that
+matches Recommendations' `SegmentedButtons`. But Detail is a short screen with no pagination, and
+two sub-headers ("Seasons", then "Movies") show everything at once with no state to hold and
+nothing hidden — which is what Recommendations does *inside* each of its tabs. A toggle is the
+better answer if the entry list can be long; sub-sections if it cannot. Worth a minute on a real
+multi-film series before picking.
+
+Both registers, as always — the wide-web section and the phone one are separate blocks in this
+file. No PRD: it is a view over entries already on screen, with no data-model or write-path
+change.
