@@ -2,10 +2,13 @@
 
 **Status:** **SIGNED OFF in full, 2026-10-19**, written the same day. **q1 answered C**; **q2–q8
 answered as recommended**; **§4's `series.drop_reason` approved as specified**, which is the
-explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **steps 1, 2 and 3 landed
-2026-10-19** (step 1 confirmed, steps 2 and 3's checks outstanding), so the next one to build is step 4.
-**Step 4 carries the eighteenth migration and only the user can push it** — and it adds a column
-the client immediately selects, so the push and the `SERIES_COLUMNS` change are one deploy.
+explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **steps 1–4 landed
+2026-10-19** (step 1 confirmed, steps 2, 3 and 4's checks outstanding), so the next one to build is step 5.
+**Step 4's migration — the eighteenth — is written and not yet pushed, and only the user can push
+it.** It adds a column the client already selects, so until `npx supabase db push` runs, the
+Library errors on an unknown column: that is the one-deploy rule working as designed, not a defect.
+**Step 5 is buildable before the push but not checkable until after it**, since the column it
+writes does not exist on the remote yet.
 **Plan reference:** `build_plan.md` plans **10, 12, 14 and 16**, with **plan 15** a requirement on
 the picker rather than separate work — the grouping item 5 of the scheduled order calls for. The
 four plan sections stay in `build_plan.md` until their last step lands; on any conflict this file
@@ -447,9 +450,39 @@ seasons, tap **Dropped**, tick 3, dismiss; the pill stays **Dropped** and the me
 Then tap Dropped and dismiss immediately — the status is still set and nothing is lost. Failure:
 dismissing reverts the status, or the ticks move the pill off Dropped.
 
-**Step 4 — the reason column.** Migration adding `series.drop_reason` (nullable `text` + `check`),
-`create or replace function add_series` carrying it, `service_role` granted; `SERIES_COLUMNS`,
-`seriesMapping.ts` and the `Series` type in the **same** step as the push. *Check:*
+**Step 4 — the reason column.** · **built 2026-10-19, push and check outstanding.** Migration
+adding `series.drop_reason` (nullable `text` + `check`), `create or replace function add_series`
+carrying it, `service_role` granted; `SERIES_COLUMNS`, `seriesMapping.ts` and the `Series` type in
+the **same** step as the push. What it settled, for step 5 and anyone reading
+`src/domain/dropReason.ts`:
+
+- **Six codes, settled with the user because the PRD never enumerated them** and a `check`
+  constraint makes a seventh another migration: the four from plan 16's request — `BORING`,
+  `REPETITIVE`, `STORY`, `CHARACTERS` — plus `TOO_LONG` and `LOST_INTEREST`. The first of those two
+  is what the request's own example actually describes ("60 episodes out of 170") and the one
+  verdict a model can act on without touching genre at all; the second is the honest common case
+  that is *no verdict on the show*, and without it people pick `BORING` for it and `BORING` stops
+  meaning anything. No `OTHER`: it tells the model nothing and swallows the specific answers beside
+  it.
+- **The set exists twice and one test holds the copies together.** `DROP_REASONS` is what the chips
+  offer and the SQL `check` is what Postgres accepts; a code in one and not the other is a write
+  that 400s at the moment of a tap, or a value the `DropReason` type says is impossible.
+  `__tests__/dropReason.test.ts` reads the migration and compares — proven to fail by breaking the
+  migration (three of its five), per the standing practice.
+- **`service_role` is granted on the table and deliberately not on `add_series`.** §4's clause is
+  about the table grants — the gap that broke the monthly sync for three phases — and those are
+  table-wide, so they already cover a column added later; the migration re-states them anyway. The
+  function is `security invoker` and raises without an `auth.uid()`, which is exactly what
+  `service_role` is, so granting it execute would advertise a call that cannot work.
+- **No constraint ties the column to `manual_status = 'DROPPED'`**, per q6: a reason survives
+  un-dropping as a historical verdict, and `tasteBucketOf` only reads one for a series currently in
+  the dropped bucket.
+- **The public share page already excludes it**, by whitelist rather than by luck
+  (`shared-library`'s `LIBRARY_SELECT`). `__tests__/sharedLibraryFunction.test.ts` now says so out
+  loud: this is the first `series` column that is a verdict the user typed rather than tracking
+  data, and widening that select is a one-line change that looks harmless.
+
+*Check:* **`npx supabase db push` first** — then
 `npx supabase migration list` shows it applied on both sides with no drift, **then** the Library
 loads with a show's status pill and meter unchanged. Failure: the list erroring on an unknown
 column — which the one-deploy rule should make impossible, and is why the half a terminal cannot do

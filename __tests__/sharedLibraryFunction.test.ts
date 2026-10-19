@@ -61,6 +61,16 @@ describe('shared-library Edge Function', () => {
     expect(responseShape).not.toMatch(/userId|user_id/);
   });
 
+  // prd/7-how-far-and-why.md §8 step 4 added `series.drop_reason`, and the whitelist above already
+  // excludes it by construction — this says so out loud, because it is the first column on that
+  // table that is a *verdict the user typed* rather than tracking data. "I dropped this because it
+  // was boring" on a page anyone holding a URL can read is a disclosure nobody asked for, and the
+  // one-line change that would cause it (widening LIBRARY_SELECT) looks harmless.
+  test('never puts a drop reason on the public page', () => {
+    expect(source).not.toContain('drop_reason');
+    expect(source).not.toContain('dropReason');
+  });
+
   test('never reads the tables that have no business here', () => {
     // taste_profiles is a description of the reader and the most personal thing the app stores;
     // mal_accounts holds live MAL tokens (guardrail #2); user_library_meta holds consent

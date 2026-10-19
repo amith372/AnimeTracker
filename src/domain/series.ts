@@ -1,4 +1,5 @@
 import type { Arc } from './arcs';
+import type { DropReason } from './dropReason';
 import { isResolved, type AiringStatus, type EntryKind, type ManualStatus, type SeriesType, type WatchState } from './types';
 import type { SeriesStatus } from './seriesStatus';
 import type { ProgressHalf, ProgressHalves } from './statusLabel';
@@ -31,6 +32,11 @@ export interface Series {
   newSeasonAvailable: boolean;
   newSeasonAiredAtEpochMillis: number | null;
   liked: boolean;
+  // Why the user stopped, or null if they never said — set from the drop sheet and the Add
+  // dialog's Dropped path (domain/dropReason.ts). Deliberately *not* cleared when the status moves
+  // off Dropped (prd/7-how-far-and-why.md §7 q6): it is a historical verdict, and nothing reads
+  // one for a series that is not currently dropped, so a stale reason is inert rather than wrong.
+  dropReason: DropReason | null;
   // When the user last confirmed this show's marks read correctly, or null if never — what takes
   // a WATCHED_PARTIAL show out of the reconcile queue (domain/reconcileQueue.ts). Epoch millis
   // for the same reason newSeasonAiredAtEpochMillis is: the row stores a timestamptz, the domain

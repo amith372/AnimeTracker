@@ -6,6 +6,7 @@
 // Postgres. Every schema difference between the two backends is handled here and nowhere else —
 // see each function's comment for the specific ones.
 import { allArcsWatched, type Series, type SeriesEntry } from '@/domain/series';
+import type { DropReason } from '@/domain/dropReason';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import { arcsForMalId } from '@/domain/arcs';
 import type { AiringStatus, EntryKind, ManualStatus, SeriesType, WatchState } from '@/domain/types';
@@ -23,6 +24,10 @@ export interface SeriesRow {
   new_season_available: boolean;
   new_season_aired_at: string | null;
   liked: boolean;
+  // Checked by Postgres against the same six codes DROP_REASONS lists, so an unexpected string
+  // cannot be in the column to read back — see that constraint and the test that pins the two
+  // together.
+  drop_reason: DropReason | null;
   reconcile_reviewed_at: string | null;
 }
 
@@ -44,7 +49,7 @@ export interface SeriesEntryRow {
 // updated_by_device_id/deleted_at/user_id (sync/ownership bookkeeping columns with no UI meaning)
 // from ever reaching the client.
 export const SERIES_COLUMNS =
-  'id, title, cover_url, genres, root_mal_id, type, manual_status, new_season_available, new_season_aired_at, liked, reconcile_reviewed_at';
+  'id, title, cover_url, genres, root_mal_id, type, manual_status, new_season_available, new_season_aired_at, liked, drop_reason, reconcile_reviewed_at';
 export const ENTRY_COLUMNS =
   'id, series_id, mal_id, kind, order_index, title, episode_count, watch_state, airing_status, watched_arc_keys';
 
@@ -85,6 +90,9 @@ function toDomainSeries(row: SeriesRow, entryRows: SeriesEntryRow[]): Series {
     // hasVisibleNewSeasonAlert does epoch arithmetic and is Jest-tested against that shape.
     newSeasonAiredAtEpochMillis: row.new_season_aired_at ? Date.parse(row.new_season_aired_at) : null,
     liked: row.liked,
+    // Straight through — the only column on this row whose values are a closed set the database
+    // enforces, so there is nothing to normalise and nothing to defend against.
+    dropReason: row.drop_reason,
     // Same timestamptz -> epoch-millis conversion as above, and null for every row until the
     // user dismisses that show from the reconcile queue.
     reconcileReviewedAtEpochMillis: row.reconcile_reviewed_at ? Date.parse(row.reconcile_reviewed_at) : null,

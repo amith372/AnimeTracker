@@ -34,13 +34,14 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 4** — the
-`series.drop_reason` column. **It carries the eighteenth migration and only the user can push it**,
-and because the client selects the column immediately the push and the `SERIES_COLUMNS` change are
-one deploy, not two. **Steps 1, 2 and 3 landed 2026-10-19**: "Mark all" on the Detail header, the
-two-step Add dialog with the shared `src/components/EntryPicker.tsx`, and the drop sheet
-(`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip. Step 1's check is confirmed;
-steps 2 and 3's are outstanding and listed below. That PRD was **written and signed off
+**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 5** — the reason
+chips, in the drop sheet and the Add dialog's Dropped path. **It is buildable now but not
+checkable until `20261019020000_series_drop_reason.sql` is pushed** (see "One push is owed" below):
+the column it writes does not exist on the remote yet. **Steps 1–4 landed 2026-10-19**: "Mark all"
+on the Detail header, the two-step Add dialog with the shared `src/components/EntryPicker.tsx`,
+the drop sheet (`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip, and
+`series.drop_reason` with its six signed-off codes (`src/domain/dropReason.ts`). Step 1's check is
+confirmed; steps 2, 3 and 4's are outstanding and listed below. That PRD was **written and signed off
 in full on 2026-10-19** (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as
 specified), so all seven of its steps are buildable in order and it covers plans 10, 12, 14 and 16
 with plan 15 built into its picker.
@@ -73,19 +74,27 @@ written there is no part-built plan in flight. The five fixes that need no PRD (
 are buildable the moment a session wants them, with the two groupings in item 5 observed; a
 session that would rather write than design can take those first and come back to the PRD.
 
-**One push is owed:** `20261019010000_drop_replace_library.sql`, a `drop function` migration, and
-the seventeenth. Only the user can run it from here. Unlike the column below it is not sequenced
-against anything — nothing has called that RPC since step 3, so the code and the remote cannot
-disagree in either order — which is worth noticing as the other half of that lesson: **a migration
-that removes something nothing calls can wait; one that adds a column the client immediately
-selects cannot.**
+**One push is owed, and this one is the kind that cannot wait:**
+`20261019020000_series_drop_reason.sql`, the eighteenth. It adds `series.drop_reason`, and PRD 7
+step 4 put that column into `SERIES_COLUMNS` in the same commit — so **until it is pushed, every
+library read asks Postgres for a column it does not have and the Library errors.** One command,
+and only the user can run it from here:
 
-**`20261019000000_reconcile_reviewed_at.sql` is pushed** (2026-10-19) and `npx supabase migration
-list` shows all sixteen applied with no drift, so the live project is back in step with the code.
-It mattered more than most: step 2 added `reconcile_reviewed_at` to `SERIES_COLUMNS`, so between
-that commit and this push every library read asked Postgres for a column it did not have. **A
-migration that adds a column the client immediately selects is one deploy, not two** — worth
-remembering the next time a column lands.
+```
+npx supabase db push
+```
+
+**`20261019010000_drop_replace_library.sql` is applied** — `npx supabase migration list` on
+2026-10-19 showed **seventeen on both sides with no drift**, so the push this section listed as
+owed had in fact already landed, and the terminal half of plan 7 step 5's step-5 check is cleared
+with it. Nothing else is outstanding against the remote.
+
+**The lesson both of those migrations taught, stated once:** a migration that *removes* something
+nothing calls can wait in either order, and the seventeenth did. A migration that *adds a column
+the client immediately selects* cannot — it and the `SERIES_COLUMNS` change are **one deploy**.
+That was learned on `20261019000000_reconcile_reviewed_at.sql`, where every library read between
+the commit and the push asked for a column that did not exist, and the eighteenth is deliberately
+sequenced that way rather than hoping.
 
 **Both PRDs are finished and both are deliberately still here.** `prd/5-reconcile-at-scale.md`
 (all six steps) and `prd/6-draw-the-rollup.md` (all five) have nothing left to write. `CLAUDE.md`
@@ -109,14 +118,26 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Fourteen checks remain as of 2026-10-19**, the newest being PRD 7 step 3 (the drop sheet on
-Detail's Dropped chip) — see its bullet below. PRD 7 step 1's was confirmed the same day.
+**Fifteen checks remain as of 2026-10-19**, the newest being PRD 7 step 4 (the `drop_reason`
+column, which is also the one blocking push) — see its bullet below. PRD 7 step 1's was confirmed
+the same day.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
 step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Three of the twelve need the Android emulator:
 
+- **PRD 7 step 4 — the `drop_reason` column.** The one that needs the push, and the one to run
+  **first**: `npx supabase db push`, then `npx supabase migration list` (eighteen on both sides, no
+  drift). **Then open the Library** — it must load, with a show's status pill and meter unchanged.
+  Failure is the list erroring on an unknown column, which is what happens if the push is skipped
+  and the reason the two go together. Nothing in the app reads or writes a reason yet; step 5 is
+  what puts the chips on screen. `npx tsc --noEmit`, `npx jest` (477, 6 of them new — 5 in
+  `__tests__/dropReason.test.ts`, which holds the TypeScript code list and the SQL `check`
+  constraint to each other and was proven to fail by breaking the migration, plus one in
+  `__tests__/sharedLibraryFunction.test.ts` keeping a reason off the public page) and
+  `npx expo export` for both platforms all ran green in-session, which says nothing about what the
+  remote holds.
 - **PRD 7 step 3 — the drop sheet on Detail's Dropped chip.** On a show with several seasons, tap
   **Dropped**: the status writes as it always did *and* a sheet opens asking how far you got. Tick
   3 and press **Done** — the pill still reads **Dropped** and the meter and counter read 3/N, which
@@ -143,17 +164,16 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
   comes out with something ticked. `npx tsc --noEmit`, `npx jest` (471, 17 of them the rewritten
   `__tests__/addChoice.test.ts`) and `npx expo export` for both platforms all ran green
   in-session, which proves it builds and says nothing about what it does.
-- **Plan 7 step 5's step 5 — the destructive re-import is gone.** The one that needs the push:
-  `npx supabase db push`, then `npx supabase migration list` (seventeen, both sides, no drift), and
-  the Library still loading afterwards. Then, on an account with shows: mark one entry **won't
+- **Plan 7 step 5's step 5 — the destructive re-import is gone.** **Its migration half cleared
+  2026-10-19**: `migration list` showed `20261019010000` on both sides with seventeen applied and
+  no drift. What is left is the behavioural half. On an account with shows: mark one entry **won't
   watch**, set a **manual status** on a second show, **like** a third, run "Check for new shows" to
   completion, and confirm all three are exactly as you left them — those are the marks MAL cannot
   give back, and the whole point of the deletion. Also confirm nothing in the three-dot menu or in
   that sync offers to *replace* a library. `npx tsc --noEmit`, `npx jest` (460, 4 of them new in
   `__tests__/noLibraryWipe.test.ts`) and the grep for both names all ran green in-session, which
   proves the code is gone and says nothing about what the remote still holds. Failure: a "replace
-  existing library" dialog anywhere, any of the three marks reset, the Library erroring after the
-  push, or drift in `migration list`.
+  existing library" dialog anywhere, or any of the three marks reset.
 - **Plan 7 step 5's step 4 — the review surface.** The one with the most to look at, and the one
   that finally lets the queue drain. Open the banner, settle a show two different ways, and
   relaunch. The step's own section has the full **Check:** block. `npx tsc --noEmit`, `npx jest`
@@ -279,7 +299,7 @@ order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file. With plan 7 closed, **no `###` heading left in this file is the next thing to build**: the
-next thing is `prd/7-how-far-and-why.md`'s step 4 (plans 10/12/14/16; its steps 1–3 landed
+next thing is `prd/7-how-far-and-why.md`'s step 5 (plans 10/12/14/16; its steps 1–4 landed
 2026-10-19), and the alternative is one of the five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two),
 waiting on a PRD (plan 3), or waiting on a check.
 
@@ -450,8 +470,9 @@ re-derived:
   extensions and both `pg_cron` schedules are all in `supabase/migrations/`, so re-pushing restores
   them. A real dividend of schema-as-code.
 
-**Sequence it after PRD 7 entirely**, never alongside: that PRD's step 4 adds the eighteenth
-migration, and a half-applied schema across two live projects is how the two diverge silently.
+**Sequence it after PRD 7 entirely**, never alongside: that PRD's step 4 landed the eighteenth
+migration on 2026-10-19 and it is still waiting to be pushed, and a half-applied schema across two
+live projects is how the two diverge silently.
 
 ---
 
