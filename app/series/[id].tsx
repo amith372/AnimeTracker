@@ -25,6 +25,7 @@ import {
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { MANUAL_STATUS_CHOICES, progressPhrase, statusLabel } from '@/domain/statusLabel';
+import { needsEntryPicker } from '@/domain/addChoice';
 import { entryKindLabel, entryProgress, hasVisibleNewSeasonAlert, numberEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
 import { arcsForMalId, type Arc } from '@/domain/arcs';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
@@ -32,6 +33,7 @@ import { AiringBadge } from '@/components/AiringBadge';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { SquareCheckbox } from '@/components/SquareCheckbox';
 import { EntryImageDialog } from '@/components/EntryImageDialog';
+import { DropSheet } from '@/components/DropSheet';
 import { MalAttribution } from '@/components/MalAttribution';
 import { ProgressMeter } from '@/components/ProgressMeter';
 import { DetailHeroCard } from '@/components/web/DetailHeroCard';
@@ -70,6 +72,8 @@ export default function SeriesDetailScreen() {
   // app/reconcile.tsx settled on a single `message` for the same pair for the same reason.
   const [message, setMessage] = useState<string | null>(null);
   const [removeConfirmVisible, setRemoveConfirmVisible] = useState(false);
+  // Opened *after* the Dropped chip's own write lands — see onPickStatus.
+  const [dropSheetVisible, setDropSheetVisible] = useState(false);
   // "Mark all" is the one control here that isn't fire-and-forget: it is a single write standing in
   // for several, so a second tap while the first is in flight would send a second whole batch.
   const [markAllBusy, setMarkAllBusy] = useState(false);
@@ -167,6 +171,28 @@ export default function SeriesDetailScreen() {
   }
 
   /**
+   * A status chip's write, plus the one status that has something more to ask
+   * (prd/7-how-far-and-why.md §8 step 3, build_plan.md plan 10). Shared by both registers, so the
+   * phone chip row and the wide-web status column cannot drift apart on this.
+   *
+   * **Write first, then ask** (PRD §3, §7 q2): **Dropped** commits exactly as the other four do
+   * and *then* opens the drop sheet, so dismissing the sheet can never swallow the status change
+   * the user has just made. Dropped is the only one of the five with more to say — "where did you
+   * stop" is not a question the other four raise — and that asymmetry is the point rather than an
+   * oversight.
+   *
+   * Re-tapping an already-dropped show reopens the sheet, which is deliberate: it is the only way
+   * back in to correct how far you got, and the repeated status write is idempotent.
+   */
+  function onPickStatus(choice: ManualStatus) {
+    runWrite(() => setSeriesManualStatus(series!.id, choice));
+    // needsEntryPicker is the Add dialog's own rule, reused rather than restated: a one-entry
+    // series has nothing to pick, and on this screen that single row is already on display
+    // underneath the chips.
+    if (choice === 'DROPPED' && needsEntryPicker(choice, series!.entries)) setDropSheetVisible(true);
+  }
+
+  /**
    * "Mark all" — every outstanding season *and* film of this series in one write
    * (build_plan.md plan 14, prd/7-how-far-and-why.md §8 step 1). The repository call is the same
    * one the reconcile review surface uses, which is the point: four screens were each asked for
@@ -229,6 +255,25 @@ export default function SeriesDetailScreen() {
         {synopsisExpanded ? 'Show less' : 'Read more'}
       </Text>
     </Pressable>
+  );
+
+  // Built once and rendered in both registers, same as removeConfirmDialog below: it is the same
+  // sheet on a phone and on a wide window, and only the chip that opens it is laid out
+  // differently. Rendered before the Snackbar in both branches so "Mark all"'s count lands on top
+  // of the sheet rather than behind it — two Portals stack in the order they are mounted.
+  const dropSheet = (
+    <DropSheet
+      visible={dropSheetVisible}
+      series={series}
+      onDismiss={() => setDropSheetVisible(false)}
+      // One real write per tick, exactly as the entry rows below do it: the sheet is a view of
+      // those rows, not a pending edit of them (see DropSheet's header comment).
+      onToggleEntry={(entry) =>
+        runWrite(() => setEntryWatchState(entry.id, entry.watchState === 'WATCHED' ? 'UNWATCHED' : 'WATCHED'))
+      }
+      onMarkAll={onMarkAll}
+      markAllBusy={markAllBusy}
+    />
   );
 
   const removeConfirmDialog = (
@@ -332,7 +377,7 @@ export default function SeriesDetailScreen() {
                 key={choice}
                 label={MANUAL_STATUS_CHIP_LABELS[choice]}
                 active={series.manualStatus === choice}
-                onPress={() => runWrite(() => setSeriesManualStatus(series.id, choice))}
+                onPress={() => onPickStatus(choice)}
               />
             ))}
           </View>
@@ -341,6 +386,7 @@ export default function SeriesDetailScreen() {
       </DetailHeroCard>
       <EntryImageDialog entry={imagePopupEntry} onDismiss={() => setImagePopupEntry(null)} />
       {removeConfirmDialog}
+      {dropSheet}
       <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={4000} style={styles.webToast}>
         {message}
       </Snackbar>
@@ -407,7 +453,7 @@ export default function SeriesDetailScreen() {
             <Chip
               key={choice}
               selected={active}
-              onPress={() => runWrite(() => setSeriesManualStatus(series.id, choice))}
+              onPress={() => onPickStatus(choice)}
               style={[styles.statusChip, active && styles.statusChipActive]}
               textStyle={active ? styles.statusChipTextActive : styles.statusChipText}
             >
@@ -459,6 +505,7 @@ export default function SeriesDetailScreen() {
       />
       <EntryImageDialog entry={imagePopupEntry} onDismiss={() => setImagePopupEntry(null)} />
       {removeConfirmDialog}
+      {dropSheet}
       {/* This screen displays MAL data (cover art, episode counts, synopsis) and was the only one
           in the app carrying no attribution line — guardrail #4 asks for it wherever that data is
           shown, not just on the list screens. The wide-web branch above says the same thing in its

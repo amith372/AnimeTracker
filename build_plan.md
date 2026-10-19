@@ -34,11 +34,13 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 3** — the drop
-sheet on Detail's **Dropped** chip, progress half only. **Steps 1 and 2 landed 2026-10-19**:
-"Mark all" on the Detail header, and the two-step Add dialog with the shared
-`src/components/EntryPicker.tsx`. Step 1's check is confirmed; step 2's is outstanding and listed
-below. That PRD was **written and signed off
+**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 4** — the
+`series.drop_reason` column. **It carries the eighteenth migration and only the user can push it**,
+and because the client selects the column immediately the push and the `SERIES_COLUMNS` change are
+one deploy, not two. **Steps 1, 2 and 3 landed 2026-10-19**: "Mark all" on the Detail header, the
+two-step Add dialog with the shared `src/components/EntryPicker.tsx`, and the drop sheet
+(`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip. Step 1's check is confirmed;
+steps 2 and 3's are outstanding and listed below. That PRD was **written and signed off
 in full on 2026-10-19** (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as
 specified), so all seven of its steps are buildable in order and it covers plans 10, 12, 14 and 16
 with plan 15 built into its picker.
@@ -48,10 +50,6 @@ The phone register is a two-row block — label and button on one row, the count
 the next — because 360px cannot hold "SEASONS & MOVIES", "3/5 seasons, 2/3 movies" and a button on
 one line; the wide-web row keeps all three. Plan 13's Seasons/Movies toggle lands into that block.
 The two no longer need to be built in one pass.
-
-**Its step 4 carries the eighteenth migration**, and unlike the one below it **cannot wait**: it
-adds `series.drop_reason`, which the client immediately selects, so the push and the
-`SERIES_COLUMNS` change are one deploy. Steps 1–3 need no migration at all.
 
 Three things it found that change what those four plans cost: **"where did you drop" needs no new
 column** at season granularity (the ticks already say it, so the reason code is the only new column
@@ -69,15 +67,6 @@ code and a tick-derived season point inside the signed-off model payload, and an
 compliance, not merely by cost, and a *user-entered* episode count would be fine where a backfilled
 one would not. Every clause `CLAUDE.md` already cites was re-read against the live agreement and
 holds.
-
-Three things it found that change what those four plans cost, worth knowing even before sign-off:
-**"where did you drop" needs no new column** at season granularity (the ticks already say it, so
-the reason code is the only new column in the whole feature); **plan 14's bulk write exists twice
-over** and both halves are needed (`markAllEntriesWatched` reads the cached library so it cannot
-serve the Add dialog, whose entries have no ids yet — the pure `entriesToMarkWatched` is already
-generic enough to); and **`isRecommendationSource` is one predicate doing two jobs**, so a show
-manually marked "Currently watching" is in neither Catch up nor the For-you seed pool, and the
-one-line "fix" would silently change what seeds For-you.
 
 **Plan 7 is finished.** Its last step landed 2026-10-19, so for the first time since this file was
 written there is no part-built plan in flight. The five fixes that need no PRD (11, 13, 15, 17, 18)
@@ -120,14 +109,29 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Thirteen checks remain as of 2026-10-19**, the newest being PRD 7 step 2 (the Add dialog's entry
-picker) — see its bullet below. PRD 7 step 1's was confirmed the same day.
+**Fourteen checks remain as of 2026-10-19**, the newest being PRD 7 step 3 (the drop sheet on
+Detail's Dropped chip) — see its bullet below. PRD 7 step 1's was confirmed the same day.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
 step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Three of the twelve need the Android emulator:
 
+- **PRD 7 step 3 — the drop sheet on Detail's Dropped chip.** On a show with several seasons, tap
+  **Dropped**: the status writes as it always did *and* a sheet opens asking how far you got. Tick
+  3 and press **Done** — the pill still reads **Dropped** and the meter and counter read 3/N, which
+  is plan 10's whole request. Tap **Dropped** again and dismiss by tapping outside immediately: the
+  status is still set and the ticks are still there, because every tick in the sheet is its own
+  write and dismissing is not a cancel. Confirm the sheet says so in words (it is the sentence that
+  stops a pill which stays "Dropped" reading as a bug). Then try a **standalone movie or a
+  one-season show** — there must be **no sheet at all**. Press **Mark all** inside the sheet and
+  confirm a `WONT_WATCH` entry is left skipped. Both registers: the phone chip row and the wide-web
+  status column open the same sheet. Failure: dismissing reverts the status, the ticks are lost on
+  dismiss, the ticks move the pill off Dropped, a one-entry show pops an empty sheet, or **Done**
+  is unreachable on the longest show you can find. `npx tsc --noEmit`, `npx jest` (471, unchanged —
+  the step adds no pure logic and its one gate is `needsEntryPicker`, already covered) and
+  `npx expo export` for both platforms all ran green in-session, which proves it builds and says
+  nothing about what it does.
 - **PRD 7 step 2 — the entry picker in the Add dialog.** From **Discover**, add a 6-season show as
   **Watched**: step 2 should open with all six already ticked and the row should read 6/6 with no
   second visit. Add another as **Dropped** with 3 ticked — the row reads 3/6 and the meter draws
@@ -275,7 +279,7 @@ order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file. With plan 7 closed, **no `###` heading left in this file is the next thing to build**: the
-next thing is `prd/7-how-far-and-why.md`'s step 3 (plans 10/12/14/16; its steps 1 and 2 landed
+next thing is `prd/7-how-far-and-why.md`'s step 4 (plans 10/12/14/16; its steps 1–3 landed
 2026-10-19), and the alternative is one of the five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two),
 waiting on a PRD (plan 3), or waiting on a check.
 
@@ -795,52 +799,19 @@ costing a rebuild.
 
 ---
 
-# Plan 10 — Say how far you got, at the moment you drop a show · **its Add-dialog half built 2026-10-19 by `prd/7-how-far-and-why.md` step 2; the Detail-screen half is that PRD's steps 3 and 5**
+# Plan 10 — Say how far you got, at the moment you drop a show · **both the Add-dialog and the Detail-screen halves built 2026-10-19 by `prd/7-how-far-and-why.md` steps 2 and 3; the "why" half is that PRD's steps 4 and 5**
 
 Asked for 2026-10-19: *"When I click 'dropped' maybe worth adding instantly the options of what
 you watched instead of going back to the library, clicking on it and then selecting what you
-watched."*
+watched."* Five navigations, to say something the user knew at the moment they pressed the button.
 
-**The round trip it removes.** Adding a show from Discover or Recommendations opens
-`src/components/AddSeriesDialog.tsx`, a radio list of the five `ADD_STATUS_CHOICES`. Picking
-**Dropped** writes `manualStatus = 'DROPPED'` and nothing else — `applyAddChoice`
-(`src/domain/addChoice.ts`) only touches entries for the `WATCHED` pseudo-choice, which ticks
-season 1. So a show you dropped three seasons in records zero watched seasons, and recording them
-means leaving the dialog, going to the Library, finding the show, opening Detail and ticking. Five
-navigations to say something the user knew at the moment they pressed the button.
-
-**What the ticks are worth, so the PRD can weigh the cost.** Three things, and only the third is
-hypothetical:
-
-1. **The row tells the truth.** `entryProgress` and the rollup meter read entries, not status, so
-   a dropped show draws its real progress on the Library row, the Detail counter and the public
-   share page. Today every dropped show draws an empty meter regardless of how far it got.
-2. **Nothing starts nagging.** Manual status wins over derivation, so ticks never move the pill off
-   "Dropped"; dropped shows are excluded from Catch up, and `reconcileQueue` excludes every manual
-   status. The marks are inert except where they are wanted — **which also means the dialog has to
-   say so**, or ticking three seasons and watching the pill stay "Dropped" reads as a bug.
-3. **A signal nothing reads yet.** `DroppedProfileSource` (`src/domain/recommendations.ts`) is
-   `{ genres }` — how far the user got before bailing is not an input to anything. Dropping after
-   one episode and dropping after three seasons are very different verdicts, and today they are
-   the same row. Whether to use that is its own question and **out of scope here**; this plan only
-   makes the data exist.
-
-**Open questions for the PRD, none of them settled:**
-
-- **Is this Dropped-only?** The same "how far did you get" applies to `CURRENTLY_WATCHING` (where
-  am I up to?) and arguably to `WATCHED_FORGOT`, while `WATCHED` already half-answers it by ticking
-  season 1. A picker that appears for one status and not its neighbours needs a reason.
-- **Where does it appear?** The Add dialog is the case the request names, since that is the one
-  with the Library round trip. The Detail screen's own status chips (`app/series/[id].tsx`, line
-  269/343) write immediately and sit directly above the entry list, so there may be nothing to fix
-  there — or the same picker may belong in both for consistency.
-- **What does it look like for a 12-season show in a dialog already carrying a synopsis?** The
-  entry list is unbounded and `AddSeriesDialog` is already a scrolling dialog.
-- **Does it block the Add?** A picker the user must dismiss to add a show is worse than the round
-  trip it replaces. Likely a second step that is skippable by default.
-- **Both registers**, per plan 7: the phone dialog and the wide-web one are not the same layout.
-
-No code before the PRD is signed off — this is a new flow, not a fix (`CLAUDE.md`'s PRD rule).
+The five open questions this section used to carry are **answered in `prd/7-how-far-and-why.md` §7**
+(q1 C, q2–q8 as recommended), and what the ticks are worth is its §1 — read there, not here. What
+survives for the steps still to come: the sheet has to **say in words that the ticks do not move
+the status**, because manual status wins over derivation and a pill that stays "Dropped" after
+three ticks otherwise reads as a bug. Step 3 put that sentence in `src/components/DropSheet.tsx`.
+How far a user got is still **a signal nothing reads** — `DroppedProfileSource` is `{ genres }` —
+which is the PRD's step 6, not this plan.
 
 ---
 

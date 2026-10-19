@@ -2,8 +2,8 @@
 
 **Status:** **SIGNED OFF in full, 2026-10-19**, written the same day. **q1 answered C**; **q2–q8
 answered as recommended**; **§4's `series.drop_reason` approved as specified**, which is the
-explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **steps 1 and 2 landed
-2026-10-19** (step 1 confirmed, step 2's check outstanding), so the next one to build is step 3.
+explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **steps 1, 2 and 3 landed
+2026-10-19** (step 1 confirmed, steps 2 and 3's checks outstanding), so the next one to build is step 4.
 **Step 4 carries the eighteenth migration and only the user can push it** — and it adds a column
 the client immediately selects, so the push and the `SERIES_COLUMNS` change are one deploy.
 **Plan reference:** `build_plan.md` plans **10, 12, 14 and 16**, with **plan 15** a requirement on
@@ -414,8 +414,35 @@ q1 picks and 3 seasons ticked → the row reads 3/6 and the meter draws it; add 
 dialog grows past the fold on a phone, a single-entry show shows an empty picker, or the Add button
 becomes unreachable.
 
-**Step 3 — the drop sheet on Detail, progress half only.** Detail's **Dropped** chip writes the
-status, then opens the picker (q2). Dismiss leaves the status set. *Check:* on a show with 6
+**Step 3 — the drop sheet on Detail, progress half only.** · **built 2026-10-19, check
+outstanding.** Detail's **Dropped** chip writes the status, then opens the picker (q2). Dismiss
+leaves the status set. What it settled, for step 5 and anyone reading
+`src/components/DropSheet.tsx`:
+
+- **The sheet holds no state, and every tick is its own write.** That is what makes dismissal
+  harmless rather than a cancel — there is nothing pending to lose — and it is why the ticked set
+  is read off the live library (`watchState === 'WATCHED'`) rather than copied into the sheet. The
+  picker already took a *set of MAL ids* for the Add dialog's sake (step 2), and real rows imply
+  one, so neither caller converts. Step 5's reason chips land in the same component.
+- **Both registers share one sheet**, built once beside `removeConfirmDialog` and rendered in both
+  branches, and both chip rows now go through one `onPickStatus`. Mounted before the Snackbar in
+  both, so "Mark all"'s count lands on top of the sheet rather than behind it.
+- **The sheet says out loud that the ticks do not move the status** (plan 10's own requirement). A
+  manual status wins over derivation, so three ticks under a pill that stays "Dropped" reads as a
+  bug unless the dialog says it is the design — and the same sentence is what tells the user
+  closing the sheet loses nothing.
+- **A one-entry series opens no sheet at all**, through `needsEntryPicker` rather than a second
+  copy of the rule — `__tests__/addChoice.test.ts` already pins `('DROPPED', one) === false`,
+  which is why this step added no test. Re-tapping an already-dropped show *reopens* the sheet:
+  it is the only way back in to correct how far you got, and the repeated status write is
+  idempotent.
+- **`EntryPicker` gained one optional prop**, `markAllBusy`, because here "Mark all" is a real
+  network write (`markAllEntriesWatched`) where the Add dialog's was local state. Its own
+  `outstanding === 0` disable counts only *tickable* entries, so on a series whose one outstanding
+  entry is arc-tracked the sheet's button is disabled while the Detail header's — which does reach
+  it — is not. Nothing is unreachable; worth knowing before reading the two as disagreeing.
+
+*Check:* on a show with 6
 seasons, tap **Dropped**, tick 3, dismiss; the pill stays **Dropped** and the meter reads 3/6.
 Then tap Dropped and dismiss immediately — the status is still set and nothing is lost. Failure:
 dismissing reverts the status, or the ticks move the pill off Dropped.

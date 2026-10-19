@@ -1,6 +1,6 @@
 // The list of a series' seasons and films with a tick per row — "how far did you get", asked in
 // one component rather than re-drawn per screen (prd/7-how-far-and-why.md §3). Used by the Add
-// dialog's second step today; the Detail screen's drop sheet is the next caller.
+// dialog's second step and by the Series Detail screen's drop sheet (src/components/DropSheet.tsx).
 //
 // **The whole row is the target, not the 24px box** (build_plan.md plan 15, built in rather than
 // retrofitted): a single Pressable with a presentational SquareCheckbox inside it, copied from
@@ -44,11 +44,18 @@ export function EntryPicker({
   watchedMalIds,
   onToggle,
   onMarkAll,
+  markAllBusy = false,
 }: {
   entries: PickerEntry[];
   watchedMalIds: ReadonlySet<number>;
   onToggle: (malId: number) => void;
   onMarkAll: () => void;
+  /**
+   * Set by a caller whose "Mark all" is a real network write (the drop sheet's), so a second tap
+   * while the first is in flight cannot send a second whole batch. The Add dialog's ticks are its
+   * own local state until Add is pressed, so it passes nothing.
+   */
+  markAllBusy?: boolean;
 }) {
   const styles = useStyles();
   // Seasons and films are two counts everywhere else in the app, so they are two groups here — a
@@ -73,7 +80,7 @@ export function EntryPicker({
           mode="outlined"
           icon="check-all"
           compact
-          disabled={outstanding === 0}
+          disabled={markAllBusy || outstanding === 0}
           onPress={onMarkAll}
           style={styles.markAllButton}
           accessibilityLabel="Tick every season and movie"

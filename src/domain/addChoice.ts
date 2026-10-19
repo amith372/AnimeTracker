@@ -26,12 +26,19 @@ export function isTickableOnAdd(entry: Pick<ReconcileEntry, 'malId'>): boolean {
 }
 
 /**
- * Whether the Add flow should show its entry picker at all for this choice, or write straight away.
+ * Whether a surface should show the entry picker at all for this choice, or write straight away.
+ *
+ * Two callers ask the same question: the Add dialog, deciding whether it has a second step, and
+ * the Detail screen's drop sheet (`src/components/DropSheet.tsx`), deciding whether tapping
+ * **Dropped** has anything more to ask. One predicate rather than two, so the two surfaces cannot
+ * come to different conclusions about a one-season show. (The `PLAN` clause is inert for the drop
+ * sheet, which only ever asks about `DROPPED`.)
  *
  * Two skips, both because the picker would have nothing to ask (§3):
  *
  *  - **A single-entry series.** A standalone movie or a one-season show has one row and no
- *    decision in it, and a great many Discover adds are exactly that.
+ *    decision in it, and a great many Discover adds are exactly that. On the Detail screen that
+ *    one row is also already on the screen underneath, so a popup of it would say nothing new.
  *  - **`PLAN`.** Plan-to-watch means nothing watched, by definition. A picker there is a
  *    contradiction rather than a convenience.
  */
