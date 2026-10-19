@@ -39,6 +39,13 @@ stops gating: `runImport` saves MAL's own marks immediately and routes to the Li
 reconcile gate in `app/(tabs)/index.tsx` becomes the queue banner. Its steps 0, 1 and 2 landed
 (2026-10-17, 2026-10-19, 2026-10-19). Build that one step, end with the check it names, and stop.
 
+**Asked and answered 2026-10-19: finish plan 7 step 5 before writing any of the new PRDs.** Steps
+3, 4 and 5 of `prd/5-reconcile-at-scale.md` are what is left of it, and until they land there is a
+`reconcile_reviewed_at` column nothing writes and a queue predicate nothing calls — the state most
+likely to be half-reverted by a session that does not know why it is there. **Once step 5 lands,
+the next thing to write is the PRD for plans 10, 12, 14 and 16**, which are one season picker, one
+"mark all" and one drop dialog between them (see item 5 of the scheduled order).
+
 **`20261019000000_reconcile_reviewed_at.sql` is pushed** (2026-10-19) and `npx supabase migration
 list` shows all sixteen applied with no drift, so the live project is back in step with the code.
 It mattered more than most: step 2 added `reconcile_reviewed_at` to `SERIES_COLUMNS`, so between
