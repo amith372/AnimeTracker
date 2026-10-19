@@ -165,7 +165,7 @@ function is now in step with its source.
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
-**Unscheduled:** plans 2 and 3. Plan 3 needs a PRD before any of it is touched.
+**Unscheduled:** plans 2, 3 and 10. Plans 3 and 10 each need a PRD before any of them is touched.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file, and the buildable work is **inside a PRD's §8**, not behind a `###` heading here. Plan 7
@@ -812,3 +812,52 @@ recompute. Failure: a reload still rebuilding from scratch, a like or a finishin
 producing a fresh list, a spinner replacing a list that was already there, or a mid-progress tick
 costing a rebuild.
 
+
+---
+
+# Plan 10 — Say how far you got, at the moment you drop a show · **not scheduled, needs a PRD**
+
+Asked for 2026-10-19: *"When I click 'dropped' maybe worth adding instantly the options of what
+you watched instead of going back to the library, clicking on it and then selecting what you
+watched."*
+
+**The round trip it removes.** Adding a show from Discover or Recommendations opens
+`src/components/AddSeriesDialog.tsx`, a radio list of the five `ADD_STATUS_CHOICES`. Picking
+**Dropped** writes `manualStatus = 'DROPPED'` and nothing else — `applyAddChoice`
+(`src/domain/addChoice.ts`) only touches entries for the `WATCHED` pseudo-choice, which ticks
+season 1. So a show you dropped three seasons in records zero watched seasons, and recording them
+means leaving the dialog, going to the Library, finding the show, opening Detail and ticking. Five
+navigations to say something the user knew at the moment they pressed the button.
+
+**What the ticks are worth, so the PRD can weigh the cost.** Three things, and only the third is
+hypothetical:
+
+1. **The row tells the truth.** `entryProgress` and the rollup meter read entries, not status, so
+   a dropped show draws its real progress on the Library row, the Detail counter and the public
+   share page. Today every dropped show draws an empty meter regardless of how far it got.
+2. **Nothing starts nagging.** Manual status wins over derivation, so ticks never move the pill off
+   "Dropped"; dropped shows are excluded from Catch up, and `reconcileQueue` excludes every manual
+   status. The marks are inert except where they are wanted — **which also means the dialog has to
+   say so**, or ticking three seasons and watching the pill stay "Dropped" reads as a bug.
+3. **A signal nothing reads yet.** `DroppedProfileSource` (`src/domain/recommendations.ts`) is
+   `{ genres }` — how far the user got before bailing is not an input to anything. Dropping after
+   one episode and dropping after three seasons are very different verdicts, and today they are
+   the same row. Whether to use that is its own question and **out of scope here**; this plan only
+   makes the data exist.
+
+**Open questions for the PRD, none of them settled:**
+
+- **Is this Dropped-only?** The same "how far did you get" applies to `CURRENTLY_WATCHING` (where
+  am I up to?) and arguably to `WATCHED_FORGOT`, while `WATCHED` already half-answers it by ticking
+  season 1. A picker that appears for one status and not its neighbours needs a reason.
+- **Where does it appear?** The Add dialog is the case the request names, since that is the one
+  with the Library round trip. The Detail screen's own status chips (`app/series/[id].tsx`, line
+  269/343) write immediately and sit directly above the entry list, so there may be nothing to fix
+  there — or the same picker may belong in both for consistency.
+- **What does it look like for a 12-season show in a dialog already carrying a synopsis?** The
+  entry list is unbounded and `AddSeriesDialog` is already a scrolling dialog.
+- **Does it block the Add?** A picker the user must dismiss to add a show is worse than the round
+  trip it replaces. Likely a second step that is skippable by default.
+- **Both registers**, per plan 7: the phone dialog and the wide-web one are not the same layout.
+
+No code before the PRD is signed off — this is a new flow, not a fix (`CLAUDE.md`'s PRD rule).
