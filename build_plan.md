@@ -101,10 +101,11 @@ written-down form of what the user is being asked to open and what failure looks
 they go, re-point those comments at `DESIGN.md` (which now carries the Meter's rules precisely so
 the reasoning outlives the PRD) or accept that they point into git history.
 
-Not buildable yet: plan 2, which is unscheduled, and plan 3, which is scheduled **last** as of
-2026-10-19 and needs a PRD before any of it is touched. Everything else left in this file is a PRD
-to write (plans 10/12/14/16), one of the five fixes that need no PRD, or a check waiting on the
-user.
+Not buildable yet: plan 2, which is unscheduled, and plan 3, which is scheduled **last** and is
+now specified in `prd/8-closer-region.md` awaiting sign-off. **No plan in this file still needs a
+PRD written** — plans 10/12/14/16 have `prd/7`, signed off, and plan 3 has `prd/8`, drafted.
+Everything else left here is one of the five fixes that need no PRD, a step of PRD 7, or a check
+waiting on the user.
 
 **How to find the next blocked-but-not-really step: read the PRD, not just this file.** This
 section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open questions,
@@ -243,10 +244,11 @@ function is now in step with its source.
    the same control**, and **plans 10, 12, 14 and 16 are one season picker, one "mark all" and one
    drop dialog between them**, with plan 15 a requirement on that picker rather than separate
    work. Build each group in one pass, or the screens end up disagreeing with each other.
-6. **Plan 3** — move the Supabase project to a closer region. **Last, by the same instruction.**
+6. **Plan 3** — move the Supabase project to a closer region. **Last, by the same instruction**, and
+   now specified in `prd/8-closer-region.md` (awaiting sign-off).
    It is the largest change left and the only one that moves where the data lives. It multiplies
    plan 9's gains rather than replacing them and nothing above waits on it, so it loses nothing by
-   going last. Needs a PRD before any of it is touched.
+   going last. **Sequence it after PRD 7 is finished, not alongside it** — PRD 8 §5 says why.
 
 **Unscheduled:** plan 2 alone.
 
@@ -389,55 +391,42 @@ is in "What is still owed" above.
 
 ---
 
-# Plan 3 — Move the Supabase project to a closer region · **scheduled last, after the 2026-10-19 fixes; needs a PRD**
+# Plan 3 — Move the Supabase project to a closer region · **specified in `prd/8-closer-region.md`, awaiting sign-off; still scheduled last**
 
 Asked for 2026-10-11: loading is slow, and the suspicion is that the Postgres region is far away.
+**It is, and the PRD measured it rather than assuming it.** The project is in **`ap-southeast-2`
+(Sydney)** and this machine is in Israel — close to the worst pairing available. Read
+`prd/8-closer-region.md` for the whole thing; it is written as a **runbook**, because almost none of
+this is code and most of it only the user can run. What that PRD settled, so none of it is
+re-derived:
 
-**The measurement that says it is.** Five REST round trips to the current project, from this dev
-machine:
+- **The premise holds: region cannot be changed in place.** Supabase's project-transfer page is
+  explicit that transfers "cannot be used to transfer between different regions", and the CLI has
+  no such command. So it is a new project plus a migration, as suspected.
+- **The paid "Restore to a New Project" clone cannot change region** — "the data will remain in the
+  same region as the source project". This matters because Supabase's own migration index says
+  migration is "primarily for changing regions" and then points paid users at exactly that feature.
+  **The docs contradict themselves**; the logical `db dump` route is the only one that moves region.
+- **`auth.users` does not come across** on that route (`db dump` ignores the `auth` schema), and
+  every `series.user_id` is an FK to it. That is the blocker, and the PRD's answer is re-register
+  plus a `user_id` remap rather than hand-carrying a Supabase-managed schema between two platform
+  versions.
+- **The nearest AWS region is 12ms away and Supabase does not offer it** (`il-central-1`). Best
+  available measured from here: Paris 57ms, Frankfurt 66ms, against **Sydney's 349ms**. The PRD
+  recommends **Frankfurt** and says why the 9ms is not the deciding factor.
+- **Plan 3's old check was unmeasurable** and is corrected in the PRD: an unauthenticated
+  `/rest/v1/` request is answered **at the edge** and never reaches the region, so it reads as a
+  pass on a project that never moved. The probe has to be authenticated against `api_cache`, the
+  one `anon`-readable table.
+- **The `20260812000000_direct_postgres.sql` worry this section used to carry is settled** — it is
+  applied with the migration history repaired (2026-10-11), and `migration list` showed no drift on
+  2026-10-19. Nothing is owed there.
+- **Three things the docs call manual, this repo already automates**: the Realtime publication, the
+  extensions and both `pg_cron` schedules are all in `supabase/migrations/`, so re-pushing restores
+  them. A real dividend of schema-as-code.
 
-```
-connect 0.008-0.028s   tls 0.019-0.040s   total 0.372-0.412s
-```
-
-TCP connect and the TLS handshake both finish inside ~40ms, because those terminate at a CDN edge
-that is already nearby. The remaining **~350ms is the edge → region → edge leg**, and it is paid on
-every single request. That is the whole of the problem in one number, and it is worth stating what
-makes it expensive here specifically: since the Phase 12 cutover there is no local database and no
-offline support, so every screen read, every optimistic write's commit, and every MAL call (they
-all go through Edge Functions, which run in that same region) is one of these round trips. A screen
-doing three sequential ones spends a second before it can draw.
-
-**Why this needs a PRD rather than just doing it.** A region is fixed at project creation, so this
-is a migration to a new project, not a setting — *verify that against Supabase's current docs
-first, as it may have changed, and the answer decides whether there is any work here at all.*
-Assuming it holds, the new project means a new URL and anon key, and the following all have to move
-or be redone, each of which can silently half-work:
-
-- `supabase/migrations/` re-pushed, including `20260812000000_direct_postgres.sql` — which the
-  "still owed" list above says may never have been pushed to the current project either, so settle
-  that first or the two projects differ in ways nothing will tell you about.
-- Edge Function secrets re-set: `MAL_CLIENT_ID`, `SITE_URL`, `CRON_SECRET`.
-- **The MAL OAuth redirect URI changes**, because it is the `mal-oauth-callback` function's own URL
-  (Feature specs §1). It must be re-registered on MAL's side, and until it is, every sign-in path
-  breaks — this is the step with the largest blast radius and the one to sequence last.
-- "Allow anonymous sign-ins" re-enabled (dashboard-only, no migration can do it).
-- The `pg_cron` schedules re-created: the monthly sync and the daily `api_cache` prune.
-- Data: `series` / `series_entries` / `user_library_meta` dumped and restored. `mal_accounts` is
-  better left behind and re-linked by hand — copying live MAL refresh tokens between projects is
-  the one piece of this that handles a real secret, and a re-link costs one OAuth round trip.
-  `api_cache` needs nothing: it is shared, disposable, and measured empty on 2026-10-11 anyway.
-- `.env` and the Render static site's environment both updated.
-
-**Open question for the PRD:** whether a closer region is actually available for the plan the
-project is on, and which one genuinely wins — pick it by measuring, not by looking at a map.
-A throwaway project in each candidate region, timed with the same five-sample curl above, settles
-it before anything is migrated.
-
-**Check:** re-run that curl against the new project. `total` should fall toward the connect+TLS
-floor — call it under ~120ms rather than ~390ms. Then open the app cold and confirm the Library
-draws noticeably faster. Failure looks like an unchanged `total` (the new region is no closer), or
-any sign-in path broken (the MAL redirect URI was not re-registered).
+**Sequence it after PRD 7 entirely**, never alongside: that PRD's step 4 adds the eighteenth
+migration, and a half-applied schema across two live projects is how the two diverge silently.
 
 ---
 
