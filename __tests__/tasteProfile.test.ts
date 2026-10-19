@@ -12,6 +12,7 @@
 // spelled out in full for exactly that reason), never copied from what the implementation printed.
 import {
   buildTastePayload,
+  dropPointBucket,
   hasEnoughTasteSignal,
   isTasteProfileStale,
   MIN_TASTE_VERDICTS,
@@ -19,6 +20,7 @@ import {
   tasteBucketOf,
   tasteFingerprint,
 } from '@/domain/tasteProfile';
+import { DROP_REASON_LABELS, type DropReason } from '@/domain/dropReason';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import type { Series, SeriesEntry } from '@/domain/series';
 import type { WatchState } from '@/domain/types';
@@ -43,6 +45,43 @@ function makeSeries(overrides: Partial<Series>): Series {
     liked: false,
     ...overrides,
   };
+}
+
+/**
+ * `total` entries, the first `resolved` of them watched. Used by the drop-point cases below and by
+ * the episode-tick describe at the bottom, which built its own before this existed.
+ */
+function entries(resolved: number, total: number, firstMalId = 4000): SeriesEntry[] {
+  return Array.from({ length: total }, (_, i) => ({
+    id: `entry-${firstMalId + i}`,
+    malId: firstMalId + i,
+    kind: 'TV_SEASON' as const,
+    orderIndex: i,
+    title: `Season ${i + 1}`,
+    episodeCount: 12,
+    watchState: (i < resolved ? 'WATCHED' : 'UNWATCHED') as WatchState,
+    airingStatus: 'FINISHED' as const,
+    watchedArcKeys: null,
+  }));
+}
+
+/** A dropped series with a stated shape — how many entries, how many resolved, and why. */
+function dropped(opts: {
+  title: string;
+  rootMalId: number;
+  resolved?: number;
+  total?: number;
+  reason?: DropReason;
+}): Series {
+  return makeSeries({
+    id: `series-id-${opts.rootMalId}`,
+    title: opts.title,
+    rootMalId: opts.rootMalId,
+    manualStatus: 'DROPPED',
+    status: { kind: 'DROPPED' },
+    entries: entries(opts.resolved ?? 0, opts.total ?? 0, opts.rootMalId * 10),
+    dropReason: opts.reason ?? null,
+  });
 }
 
 const PARTIAL_1_OF_2 = {
@@ -82,7 +121,13 @@ const LIBRARY: Series[] = [
 
 // Derived from the table above: the five contributing series, each as `rootMalId:bucket`, sorted.
 // All five ids are four digits, so the string sort and a numeric one agree.
-const LIBRARY_FINGERPRINT = 'v1:1001:liked|1002:dropped|1003:watchedNeutral|1006:watchedNeutral|1007:liked';
+//
+// Bravo is dropped, so it carries two more slots — its reason code and its coarse drop point — and
+// the fixture deliberately sets **neither**, so both read `-`. That keeps the standing fixture a
+// test of the commonest drop (one nobody annotated) and leaves the annotated cases to their own
+// describes below, where the figures are stated rather than inherited.
+const LIBRARY_FINGERPRINT =
+  'v2:1001:liked|1002:dropped:-:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked';
 
 const CONSENTED_AT = '2026-10-11T00:00:00.000Z';
 
@@ -177,6 +222,121 @@ describe('buildTastePayload', () => {
   });
 });
 
+describe('dropPointBucket', () => {
+  // The thresholds are thirds, compared as integers: early while resolved x 3 <= total, half while
+  // resolved x 3 <= total x 2, most above that. Every expectation below is that comparison done by
+  // hand on the stated entry list.
+  const states = (resolved: number, total: number) => entries(resolved, total);
+
+  test('a series with fewer than two entries has no how-far answer at all', () => {
+    // The rule the user settled on 2026-10-20 when step 5 split needsEntryPicker from
+    // needsDropReason: one row holds no decision about how far. Black Clover is one entry, and
+    // claiming "nothing finished" for it would tell the model something false about the feature's
+    // own example — the 60 episodes exist, the app just cannot see them.
+    expect(dropPointBucket([])).toBeNull();
+    expect(dropPointBucket(states(0, 1))).toBeNull();
+    expect(dropPointBucket(states(1, 1))).toBeNull();
+  });
+
+  test('nothing resolved is its own bucket, not "early"', () => {
+    // "I bailed in the first episode" is the strongest verdict there is (PRD §6 keeps it valid),
+    // and it is a different statement from "I watched one season of six".
+    expect(dropPointBucket(states(0, 2))).toBe('none');
+    expect(dropPointBucket(states(0, 6))).toBe('none');
+  });
+
+  test('six entries spread across the three thirds', () => {
+    expect(dropPointBucket(states(1, 6))).toBe('early'); // 3 <= 6
+    expect(dropPointBucket(states(2, 6))).toBe('early'); // 6 <= 6, the boundary, inclusive
+    expect(dropPointBucket(states(3, 6))).toBe('half'); //  9 > 6, 9 <= 12
+    expect(dropPointBucket(states(4, 6))).toBe('half'); // 12 <= 12, the boundary again
+    expect(dropPointBucket(states(5, 6))).toBe('most'); // 15 > 12
+    expect(dropPointBucket(states(6, 6))).toBe('most'); // every entry resolved, still a drop
+  });
+
+  test('the short series land where the thirds put them, with no float luck', () => {
+    // 1 of 3 is exactly a third and 2 of 3 exactly two thirds; as a float both are 0.333... and
+    // 0.666..., which is why the implementation multiplies instead of dividing.
+    expect(dropPointBucket(states(1, 3))).toBe('early');
+    expect(dropPointBucket(states(2, 3))).toBe('half');
+    expect(dropPointBucket(states(3, 3))).toBe('most');
+    // Two entries: one of them is half by the same arithmetic (3 > 2, but 3 <= 4).
+    expect(dropPointBucket(states(1, 2))).toBe('half');
+    expect(dropPointBucket(states(2, 2))).toBe('most');
+  });
+
+  test('a skipped entry counts as progress, exactly as the meter counted it', () => {
+    // isResolved, not watchState === 'WATCHED'. Four entries, one watched and one skipped: two
+    // resolved, 6 > 4 and 6 <= 8, so half — and the user's own meter read 2/4 when they dropped it.
+    const mixed = entries(1, 4);
+    mixed[1] = { ...mixed[1], watchState: 'WONT_WATCH' };
+    expect(dropPointBucket(mixed)).toBe('half');
+    // The same four with only the one watched: 3 <= 4, so early.
+    expect(dropPointBucket(entries(1, 4))).toBe('early');
+  });
+});
+
+describe('buildTastePayload annotates the dropped bucket', () => {
+  // The lines are composed from the chip label and the bucket phrase, so the expectations spell
+  // out the exact string that goes on the wire.
+  test('a reason and a drop point both land, in that order', () => {
+    const library = [...LIBRARY, dropped({ title: 'Zulu', rootMalId: 1101, resolved: 2, total: 6, reason: 'BORING' })];
+    // 2 of 6 resolved is 'early' (6 <= 6), and BORING's one label is 'Boring'.
+    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+      'Bravo',
+      'Zulu (Boring, dropped early on)',
+    ]);
+    expect(DROP_REASON_LABELS.BORING).toBe('Boring');
+  });
+
+  test('a one-entry show gets its reason and no how-far clause', () => {
+    // Black Clover's case, which is the whole reason dropPointBucket returns null here.
+    const library = [...LIBRARY, dropped({ title: 'Yankee', rootMalId: 1102, total: 1, reason: 'TOO_LONG' })];
+    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual(['Bravo', 'Yankee (Too long)']);
+  });
+
+  test('a drop point with no reason given still says how far', () => {
+    const library = [...LIBRARY, dropped({ title: 'Xray', rootMalId: 1103, resolved: 0, total: 6 })];
+    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+      'Bravo',
+      'Xray (dropped without finishing any of it)',
+    ]);
+  });
+
+  test('a drop nobody annotated is still just a title', () => {
+    // Bravo, the standing fixture: no reason, no entries. This is the commonest drop in a real
+    // library and it must not grow an empty parenthesis.
+    expect(buildTastePayload(LIBRARY, CONSENTED_AT).dropped).toEqual(['Bravo']);
+  });
+
+  test('a reason on a series that is no longer dropped is inert, not sent', () => {
+    // q6: a reason survives un-dropping as a historical verdict. It is read only for a series
+    // currently in the dropped bucket, so the liked and neutral lists are bare titles whatever the
+    // column says — otherwise the model would be told why someone dropped a show they now like.
+    const unDropped = makeSeries({
+      title: 'Whisky',
+      rootMalId: 1104,
+      liked: true,
+      status: { kind: 'WATCHED' },
+      dropReason: 'BORING',
+      entries: entries(3, 6, 11040),
+    });
+    const payload = buildTastePayload([...LIBRARY, unDropped], CONSENTED_AT);
+    expect(payload.liked).toEqual(['Alpha', 'Golf', 'Whisky']);
+    expect(JSON.stringify(payload)).not.toContain('Boring');
+  });
+
+  test('every dropped entry is still a plain string', () => {
+    // The wire shape the Edge Function's readPayload gate accepts — three lists of strings and no
+    // other key. The annotation is composed into the string precisely so that gate stays as narrow
+    // as it was; an object here would mean loosening it.
+    const library = [...LIBRARY, dropped({ title: 'Zulu', rootMalId: 1101, resolved: 2, total: 6, reason: 'STORY' })];
+    const body = JSON.parse(JSON.stringify(buildTastePayload(library, CONSENTED_AT)));
+    expect(Object.keys(body)).toEqual(['liked', 'watchedNeutral', 'dropped']);
+    for (const line of body.dropped) expect(typeof line).toBe('string');
+  });
+});
+
 describe('tasteFingerprint', () => {
   test('digests the contributing series and their buckets', () => {
     expect(tasteFingerprint(LIBRARY)).toBe(LIBRARY_FINGERPRINT);
@@ -187,7 +347,7 @@ describe('tasteFingerprint', () => {
   });
 
   test('a library with no verdicts digests to the bare version prefix', () => {
-    expect(tasteFingerprint([makeSeries({ manualStatus: 'PLAN', status: { kind: 'PLAN' } })])).toBe('v1:');
+    expect(tasteFingerprint([makeSeries({ manualStatus: 'PLAN', status: { kind: 'PLAN' } })])).toBe('v2:');
   });
 
   test('moves when a series is liked', () => {
@@ -195,25 +355,25 @@ describe('tasteFingerprint', () => {
     // position of 1003 is unchanged, so only that one segment differs.
     const liked = LIBRARY.map((s) => (s.title === 'Charlie' ? { ...s, liked: true } : s));
     expect(tasteFingerprint(liked)).toBe(
-      'v1:1001:liked|1002:dropped|1003:liked|1006:watchedNeutral|1007:liked',
+      'v2:1001:liked|1002:dropped:-:-|1003:liked|1006:watchedNeutral|1007:liked',
     );
   });
 
   test('moves when a series is dropped', () => {
     // Delta (1004) contributed nothing as a plan-to-watch; dropped, it becomes a verdict and the
     // digest gains a sixth segment, sorted between 1003 and 1006.
-    const dropped = LIBRARY.map((s) =>
+    const nowDropped = LIBRARY.map((s) =>
       s.title === 'Delta' ? { ...s, manualStatus: 'DROPPED' as const, status: { kind: 'DROPPED' as const } } : s,
     );
-    expect(tasteFingerprint(dropped)).toBe(
-      'v1:1001:liked|1002:dropped|1003:watchedNeutral|1004:dropped|1006:watchedNeutral|1007:liked',
+    expect(tasteFingerprint(nowDropped)).toBe(
+      'v2:1001:liked|1002:dropped:-:-|1003:watchedNeutral|1004:dropped:-:-|1006:watchedNeutral|1007:liked',
     );
   });
 
   test('moves when a contributing series is removed', () => {
     const withoutBravo = LIBRARY.filter((s) => s.title !== 'Bravo');
     expect(tasteFingerprint(withoutBravo)).toBe(
-      'v1:1001:liked|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+      'v2:1001:liked|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
     );
   });
 
@@ -221,6 +381,72 @@ describe('tasteFingerprint', () => {
     // Adding to the backlog is not a verdict, and must not cost a model call.
     const plusPlan = [...LIBRARY, makeSeries({ rootMalId: 3001, manualStatus: 'PLAN', status: { kind: 'PLAN' } })];
     expect(tasteFingerprint(plusPlan)).toBe(LIBRARY_FINGERPRINT);
+  });
+});
+
+describe('tasteFingerprint across a drop reason and a drop point', () => {
+  // q8's answer, asserted: both go in because both change rarely and by hand, and the drop point
+  // is a coarse bucket precisely so that ticking a dropped show cannot churn it.
+  const bravoWith = (over: Partial<Series>) =>
+    LIBRARY.map((s) => (s.title === 'Bravo' ? { ...s, ...over } : s));
+
+  test('setting a reason moves the digest', () => {
+    // Bravo's reason slot goes from '-' to 'BORING'. Nothing else about the library changes, and
+    // 1002 keeps its sorted position, so exactly one segment differs.
+    expect(tasteFingerprint(bravoWith({ dropReason: 'BORING' }))).toBe(
+      'v2:1001:liked|1002:dropped:BORING:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+    );
+  });
+
+  test('changing the reason moves it again, and clearing it goes back', () => {
+    expect(tasteFingerprint(bravoWith({ dropReason: 'TOO_LONG' }))).toBe(
+      'v2:1001:liked|1002:dropped:TOO_LONG:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+    );
+    expect(tasteFingerprint(bravoWith({ dropReason: null }))).toBe(LIBRARY_FINGERPRINT);
+  });
+
+  test('the drop point fills the second slot', () => {
+    // Six entries with two resolved is 'early' (see dropPointBucket), so the slot reads early with
+    // no reason set.
+    expect(tasteFingerprint(bravoWith({ entries: entries(2, 6, 10020) }))).toBe(
+      'v2:1001:liked|1002:dropped:-:early|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+    );
+  });
+
+  test('a tick inside one third costs nothing; the tick that crosses into the next does not', () => {
+    // The point of bucketing rather than counting. On a dropped six-season show, 1 and 2 resolved
+    // are both 'early', so the first tick changes no digest and fires no model call; the third
+    // crosses into 'half' and does. A live count would have moved on every one of the six.
+    const atOne = tasteFingerprint(bravoWith({ entries: entries(1, 6, 10020) }));
+    const atTwo = tasteFingerprint(bravoWith({ entries: entries(2, 6, 10020) }));
+    const atThree = tasteFingerprint(bravoWith({ entries: entries(3, 6, 10020) }));
+    expect(atOne).toBe(atTwo);
+    expect(atThree).not.toBe(atTwo);
+    expect(atThree).toBe(
+      'v2:1001:liked|1002:dropped:-:half|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+    );
+    // And so the profile only goes stale on the crossing tick.
+    expect(isTasteProfileStale(atOne, bravoWith({ entries: entries(2, 6, 10020) }))).toBe(false);
+    expect(isTasteProfileStale(atOne, bravoWith({ entries: entries(3, 6, 10020) }))).toBe(true);
+  });
+
+  test('a one-entry dropped show cannot churn the digest by being ticked', () => {
+    // Its drop point is null either way, so the slot stays '-' whether the single entry is watched
+    // or not. The reason is the only thing that can move it.
+    const unwatched = tasteFingerprint(bravoWith({ entries: entries(0, 1, 10020) }));
+    const watched = tasteFingerprint(bravoWith({ entries: entries(1, 1, 10020) }));
+    expect(unwatched).toBe(LIBRARY_FINGERPRINT);
+    expect(watched).toBe(LIBRARY_FINGERPRINT);
+  });
+
+  test('a reason on a series that is not dropped is not in the digest either', () => {
+    // The other half of q6's inertness: the payload ignores a stale reason, and so must the
+    // staleness check — otherwise un-dropping a show would leave a profile permanently stale
+    // against a field nothing sends.
+    const charlieWithReason = LIBRARY.map((s) =>
+      s.title === 'Charlie' ? { ...s, dropReason: 'BORING' as const, entries: entries(3, 6, 10030) } : s,
+    );
+    expect(tasteFingerprint(charlieWithReason)).toBe(LIBRARY_FINGERPRINT);
   });
 });
 

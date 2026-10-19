@@ -3,13 +3,22 @@
 // profile has gone stale. The model call itself is supabase/functions/taste-profile's job, and the
 // round trip is TasteProfileRepository's.
 //
+// As of the drop-reason work (prd/7-how-far-and-why.md step 7), a dropped series also carries the
+// user's own reason for dropping it and a coarse how-far bucket. That is the half of plan 16 a
+// tally cannot use: "repetitive" is a verdict on pacing and structure, and the only thing a genre
+// scorer could do with it is penalise Shounen — the wipe-out DROPPED_GENRE_WEIGHT's comment warns
+// about. A sentence can say the useful version instead ("bails on long-running battle shounen that
+// repeat arcs"), which is why the reason reaches the profile and never the ranker.
+//
 // Why a model at all, when steps 3 and 5 already rank on genre, studio, source and era: those
 // axes can say "likes Action, likes Ufotable, likes manga adaptations". They cannot say "watches a
 // lot of shonen but only *loves* slow-burn character drama, and bails on anything built on gag
 // comedy" — a distinction between tolerating and seeking out that no amount of tag arithmetic over
 // the user's own library expresses. That sentence is what this profile is for, and step 7's
 // generator is its only machine-side reader.
+import { DROP_REASON_LABELS, type DropReason } from './dropReason';
 import type { Series } from './series';
+import { isResolved, type WatchState } from './types';
 
 /**
  * What the model sends back. Free-form descriptors rather than scores or MAL ids, deliberately:
@@ -34,16 +43,101 @@ export interface TasteProfile {
 }
 
 /**
- * Exactly what leaves the app, and nothing else: three lists of titles the app already holds in
+ * Exactly what leaves the app, and nothing else: three lists of strings the app already holds in
  * its own Postgres. No user id, no email, no MAL username, no MAL ids, no synopses, scores or
  * dates — see the PRD's compliance position, which rests on the model never receiving a MAL API
  * response. These are strings read out of our own database, which is functionally the same as the
  * user typing a title into Discover's search box.
+ *
+ * `dropped` carries a title plus, in parentheses, the user's own reason and roughly how far they
+ * got — `"Black Clover (Too long, dropped without finishing any of it)"`. Deliberately **still a
+ * string**, not a `{ title, reason, point }` object: the Edge Function's `readPayload` gate
+ * accepts three lists of strings and rejects everything else, and that gate is the thing actually
+ * standing between this app and a third party. A richer wire type would mean loosening it. See
+ * `droppedLine` for why both annotations are safe to send (PRD §5's reading of §4(f): a reason is
+ * typed by the user and a drop point is derived from their own ticks, so neither is "obtained
+ * through the API"; an imported `num_episodes_watched` would be, and is why episode-level progress
+ * is barred rather than merely expensive).
  */
 export interface TastePayload {
   liked: string[];
   watchedNeutral: string[];
   dropped: string[];
+}
+
+/**
+ * How far into a series the user got before dropping it, coarsely — the PRD's q8, answered "a
+ * coarse bucket, never a live count". The bucket is what goes in the payload *and* in the
+ * fingerprint, and being coarse is the whole reason it may go in the fingerprint at all: a live
+ * resolved count would regenerate the profile and rebuild the recommendation list every time
+ * someone ticked a season off a dropped show, which is the "too heavy on the model" the review was
+ * asked about. Four buckets move at most three times over a series' whole life.
+ */
+export type DropPointBucket = 'none' | 'early' | 'half' | 'most';
+
+/**
+ * Which bucket a dropped series' progress falls in, or **null when the series has fewer than two
+ * entries** — a single-entry show cannot be partway through as far as this app can see, so it has
+ * no how-far answer to give.
+ *
+ * That null is not a technicality, it is the rule the user settled on 2026-10-20 when step 5 split
+ * `needsEntryPicker` from `needsDropReason`: a one-entry dropped show is asked *why* and not *how
+ * far*, because one row holds no decision about how far. Black Clover is one entry, so reporting
+ * "nothing marked watched" for it would tell the model something false about the feature's own
+ * example — the user watched 60 of 170 episodes; the app simply cannot see it (PRD §9). Omitting
+ * the clause says only what we know.
+ *
+ * Thresholds are thirds, compared in integers rather than as a float fraction so a 1-of-3 or a
+ * 4-of-6 lands on the same side of the line every time rather than on whichever side binary
+ * rounding puts it:
+ *
+ *   nothing resolved            -> none    (the strongest verdict; PRD §6 keeps it valid)
+ *   up to and including a third -> early
+ *   up to and including two     -> half
+ *   anything above that         -> most    (including every entry resolved, which a manual
+ *                                           DROPPED over a fully-ticked show legitimately is)
+ *
+ * `isResolved`, so a `WONT_WATCH` season counts as progress here exactly as it counted on the
+ * meter the user was looking at when they dropped the show — the same reading
+ * `droppedPenaltyWeight` takes. The two are deliberately *not* one function: that one is a
+ * continuous weight the ranker needs, this is a coarse label the model reads, and tying them
+ * together would let a change to the ranker's curve start firing model calls.
+ */
+export function dropPointBucket(entries: { watchState: WatchState }[]): DropPointBucket | null {
+  if (entries.length < 2) return null;
+  const resolved = entries.filter((e) => isResolved(e.watchState)).length;
+  if (resolved === 0) return 'none';
+  if (resolved * 3 <= entries.length) return 'early';
+  if (resolved * 3 <= entries.length * 2) return 'half';
+  return 'most';
+}
+
+/** How each bucket reads in the prompt. Phrased about the *marks*, which is all the app knows —
+ * "without finishing any of it" rather than "without watching any of it". */
+const DROP_POINT_PHRASES: Record<DropPointBucket, string> = {
+  none: 'dropped without finishing any of it',
+  early: 'dropped early on',
+  half: 'dropped around halfway',
+  most: 'dropped after most of it',
+};
+
+/**
+ * One line of the `dropped` list: the title, plus whichever of the two annotations exist.
+ *
+ * The reason is sent as its **chip label** rather than its code or a second prompt-only wording.
+ * One vocabulary per code is the rule `DROP_REASON_LABELS` was written under, and `build_plan.md`
+ * plan 18 is the open bug report for what a short form and a long form do to each other over time.
+ * "Bravo (Didn't like the story, dropped around halfway)" reads to a model as well as any phrasing
+ * written specially for it would.
+ *
+ * Parentheses rather than an em dash because a title may well contain an em dash and none of this
+ * is ever parsed back — the annotation only has to be visibly an annotation.
+ */
+function droppedLine(title: string, reason: DropReason | null, point: DropPointBucket | null): string {
+  const notes: string[] = [];
+  if (reason) notes.push(DROP_REASON_LABELS[reason]);
+  if (point) notes.push(DROP_POINT_PHRASES[point]);
+  return notes.length > 0 ? `${title} (${notes.join(', ')})` : title;
 }
 
 /** Which of the three buckets a series falls in, or null when it is no verdict at all. */
@@ -110,6 +204,11 @@ export function hasEnoughTasteSignal(library: Series[]): boolean {
  *
  * Titles are sent uncapped (the PRD's decision). Sorted, so two devices building the payload from
  * the same library produce byte-identical bodies and the request is genuinely idempotent.
+ *
+ * A reason and a drop point are attached **only in the dropped bucket**, which is what makes q6's
+ * "keep the reason when a show is un-dropped" inert rather than wrong: the column survives as a
+ * historical verdict, and nothing reads it while the series is liked or finished. A liked show
+ * that was once dropped sends its bare title.
  */
 export function buildTastePayload(library: Series[], privacyConsentedAt: string | null): TastePayload {
   if (!privacyConsentedAt) {
@@ -117,7 +216,11 @@ export function buildTastePayload(library: Series[], privacyConsentedAt: string 
   }
   const payload: TastePayload = { liked: [], watchedNeutral: [], dropped: [] };
   for (const { series, bucket } of bucketedSeries(library)) {
-    payload[bucket].push(series.title);
+    payload[bucket].push(
+      bucket === 'dropped'
+        ? droppedLine(series.title, series.dropReason, dropPointBucket(series.entries))
+        : series.title,
+    );
   }
   payload.liked.sort();
   payload.watchedNeutral.sort();
@@ -131,25 +234,41 @@ export function buildTastePayload(library: Series[], privacyConsentedAt: string 
  * profile is stale — the alternative, a timestamp TTL, would fire model calls on a library nobody
  * has touched and sit on an out-of-date profile on one that changed this morning.
  *
- * What is in it: each contributing series' `rootMalId` and its bucket. So it moves when a series
- * is liked or unliked, dropped or undropped, or finally finished — the three triggers the PRD
- * names — and when a contributing series is added or removed.
+ * What is in it: each contributing series' `rootMalId` and its bucket, plus — for a dropped
+ * series only — its reason code and its coarse drop bucket, each `-` when absent. So it moves when
+ * a series is liked or unliked, dropped or undropped, or finally finished (the three triggers the
+ * PRD names), when a contributing series is added or removed, and now when the user says *why*
+ * they dropped something or crosses one of the three drop-point thirds on a show they dropped.
  *
- * What is deliberately out of it: episode and season progress short of completion (a tick from
- * 3/5 to 4/5 changes no bucket, so it must not cost a model call), PLAN and CURRENTLY_WATCHING
- * series, and the titles themselves. Titles are what gets sent, so a MAL title correction does
- * technically change the payload — but it describes the same show, so the profile it would produce
- * is the same profile, and letting a cosmetic rename invalidate the whole thing is the worse trade.
+ * Those last two are in because the profile genuinely reads them, and they are **safe** to put in
+ * for the reason q8 settled: both change rarely and by hand. A reason is set once, from a chip. A
+ * drop bucket moves at most three times across a whole series, and only on a show already marked
+ * Dropped — which is not a show anyone is ticking their way through. A live resolved count in here
+ * would have been the "too heavy on the model" the review was asked about, which is exactly why
+ * `dropPointBucket` is coarse rather than exact.
+ *
+ * What is deliberately out of it: episode and season progress short of completion on anything *not*
+ * dropped (a tick from 3/5 to 4/5 changes no bucket, so it must not cost a model call), PLAN and
+ * CURRENTLY_WATCHING series, and the titles themselves. Titles are what gets sent, so a MAL title
+ * correction does technically change the payload — but it describes the same show, so the profile
+ * it would produce is the same profile, and letting a cosmetic rename invalidate the whole thing is
+ * the worse trade.
  *
  * Sorted by rootMalId, so library order can never produce two fingerprints for one library. The
- * `v1:` prefix is there so a future change to what counts as taste-bearing can invalidate every
- * stored fingerprint on purpose, rather than silently comparing old digests against new rules.
+ * version prefix is there so a change to what counts as taste-bearing can invalidate every stored
+ * fingerprint on purpose, rather than silently comparing old digests against new rules — and this
+ * is that change, so it reads `v2:`. Every stored profile is therefore stale once, which the card
+ * already has a sentence for; the cost is one press of a button the user owns.
  */
 export function tasteFingerprint(library: Series[]): string {
   const parts = bucketedSeries(library)
-    .map(({ series, bucket }) => `${series.rootMalId}:${bucket}`)
+    .map(({ series, bucket }) =>
+      bucket === 'dropped'
+        ? `${series.rootMalId}:dropped:${series.dropReason ?? '-'}:${dropPointBucket(series.entries) ?? '-'}`
+        : `${series.rootMalId}:${bucket}`,
+    )
     .sort();
-  return `v1:${parts.join('|')}`;
+  return `v2:${parts.join('|')}`;
 }
 
 /**

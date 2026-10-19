@@ -524,7 +524,7 @@ one most likely to be silently dropped). Then a **one-season show or a standalon
 Dropped: the sheet opens with the chips and **no** "how far did you get?" list above them. Tap the
 selected chip again and confirm it clears. Both registers.
 
-**Step 6 — scale the dropped penalty.** · **built 2026-10-20, check outstanding.** The weight is
+**Step 6 — scale the dropped penalty.** · **done 2026-10-20, checked the same day.** The weight is
 `droppedPenaltyWeight` in `src/domain/recommendations.ts`: `1 - resolved/(total + 1)`, chosen with
 the user on 2026-10-20 from three candidate curves (linear, concave, convex) over the same range.
 What it settled:
@@ -557,18 +557,63 @@ What it settled:
   prove the 11 new cases: a flat weight fails all 11 and nothing else; weights in the denominator
   fails the 7 affinity cases.
 
-*Check:* `npx jest` — 499 tests, 37 suites — and read the new cases' comments in
-`__tests__/recommendations.test.ts` (`describe('droppedPenaltyWeight')` and
-`describe('buildGenreAffinity scales each drop by how far it got')`) to confirm each expected
-number comes from the inputs, not from what the implementation returned. Failure: a figure in a
-comment that does not match the arithmetic beside it.
+*Check:* ran and confirmed 2026-10-20 — `npx jest`, 499 tests, 37 suites.
 
-**Step 7 — reasons into the profile** *(only if q7 is yes)*. `TastePayload.dropped` carries the
-reason and the bucketed drop point; `tasteFingerprint` gains both (q8); `taste-profile`'s prompt
-names them; `__tests__/tasteProfileFunction.test.ts` extended. *Check:* with ≥5 verdicts and a
-couple of reasons set, regenerate the profile and confirm `avoids` reflects them; then tick one
-entry on an unrelated show and confirm the profile is **not** regenerated — that second half is the
-whole "too heavy on the model" question, and it is the one a screen can answer.
+**Step 7 — reasons into the profile.** · **built 2026-10-20, check outstanding — and this is the
+one step in the PRD whose check needs the `taste-profile` function redeployed first, because half
+of it is a prompt.** What it settled:
+
+- **The dropped list stayed `string[]`.** A line is now `"Black Clover (Too long)"` or `"Zulu
+  (Boring, dropped early on)"`, composed client-side by `droppedLine`, rather than `dropped`
+  becoming `{ title, reason, point }[]`. The reason is the Edge Function's `readPayload` gate:
+  three known keys, each an array of strings, every other key rejected before the provider key is
+  spent. That gate is the thing actually standing between this app and a third party, and a richer
+  wire type would have meant widening it. `__tests__/tasteProfileFunction.test.ts` now asserts the
+  gate's narrowness out loud, since "make it an object" is the obvious next change and looks free.
+- **The reason is sent as its chip label, not a second prompt-only wording.** One vocabulary per
+  code — the rule `DROP_REASON_LABELS` was written under, and plan 18 is the standing bug report
+  for what a short form and a long form do to each other.
+- **A one-entry dropped show sends its reason and no how-far clause**, through `dropPointBucket`
+  returning null below two entries. This is step 5's split rule applied one layer on: a single row
+  holds no decision about how far, so claiming "nothing finished" for Black Clover would tell the
+  model something false about the feature's own example — the 60 episodes are real, the app just
+  cannot see them (§9).
+- **The buckets are thirds, compared in integers** (`resolved * 3 <= total`), not a float fraction,
+  so 1-of-3 and 4-of-6 land on the same side of a boundary every time rather than on whichever side
+  binary rounding puts them. `none` is its own bucket rather than the bottom of `early`, because
+  "I bailed in the first episode" is a different statement from "I watched one season of six".
+- **The fingerprint is `v2:` and each dropped segment grew two slots** — `1002:dropped:BORING:early`,
+  each `-` when absent. Every stored profile therefore reads stale once, which is what the version
+  prefix exists for; the cost is one press of a button the user owns. q8's bucket is what makes
+  this safe: on a dropped six-season show, ticks 1 and 2 are both `early` and cost nothing, and
+  only the third crosses a boundary. A live resolved count in here would have been the "too heavy
+  on the model" the review was asked about, and the test that pins it fails with a figure.
+- **q6's "keep the reason when a show is un-dropped" is inert in both places**, asserted
+  separately: the payload reads a reason only for a series currently in the dropped bucket, and so
+  does the fingerprint — otherwise un-dropping a show would leave a profile permanently stale
+  against a field nothing sends.
+- **q7's two obligations both have tests now**, not just the one the step named. No episode-count
+  field is read by the function or the payload builder (asserted as a property *read*, not as the
+  bare name, because `tasteProfile.ts` names `num_episodes_watched` on purpose in the comment
+  explaining why it is barred — a substring check would be satisfied by deleting the explanation).
+  And `src/domain/recommendations.ts` names no reason at all, which is §4's "the ranker never reads
+  one directly".
+- Twenty new tests, every figure derived on paper. Four wrong implementations were run to prove
+  them: dropping the single-entry guard fails 3; a live resolved count in the fingerprint fails 15,
+  the tick-costs-nothing case among them; annotating every bucket rather than only `dropped` fails
+  q6's inertness case; widening the payload gate fails the narrowness case.
+
+*Check:* **deploy `taste-profile` first** (`npx supabase functions deploy taste-profile --use-api`,
+then `npx supabase functions list` to confirm the version moved) — the payload change is
+client-side and live immediately, but the prompt that reads it is server-side, and the old prompt
+says "You are given only titles", which the annotated lines now contradict. Then: with ≥5 verdicts
+and a couple of reasons set, regenerate the profile and confirm `avoids` reflects them — it should
+name the *shape* of what gets bailed on ("long-running series that repeat themselves") rather than
+the genre it sat in. Then tick one entry on an unrelated, undropped show and confirm the card does
+**not** say the profile is out of date; then tick a third entry on a dropped six-season show and
+confirm it does. That pair is the whole "too heavy on the model" question, and a screen is the only
+place it can be answered. Failure: `avoids` reading as a genre list, a reason from a show that is
+no longer dropped turning up in the profile, or the staleness notice appearing on an ordinary tick.
 
 ## 9. What this does not solve
 

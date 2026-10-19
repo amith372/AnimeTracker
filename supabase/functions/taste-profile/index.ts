@@ -57,9 +57,16 @@ const GROQ_MAX_TOKENS = 1500;
 
 const SYSTEM_PROMPT = [
   'You describe a person\'s taste in anime from three lists of titles they have watched or dropped.',
-  'You are given only titles. You have no other information about this person, and must not guess at any.',
+  'A dropped title may carry, in parentheses, why they dropped it and roughly how far in they were.',
+  'Those are that person\'s own words about that one show, and nothing else is known about them.',
+  'You must not guess at any further information.',
   'Infer what they seek out, what they merely tolerate, and what they avoid.',
   'The "liked" list is the strongest signal; "dropped" tells you what they bail on.',
+  'Read a reason as a verdict on pacing, length, structure or writing - not on the genre it sat in.',
+  'Someone who drops a long battle series as repetitive may still seek that genre out; say so if the lists support it.',
+  'So "avoids" should name the shape of what they bail on rather than a genre label.',
+  'How far they got matters: bailing with nothing finished is a verdict on the kind of show.',
+  'Bailing after most of it is a verdict on that one show, and says little about the genre.',
   'Describe tone, pacing, structure and subject matter - not just genre labels, which the app already knows.',
   'Be specific and willing to commit to a reading. Generic filler ("enjoys a variety of genres") is useless.',
   'Never mention specific titles in the summary; describe the taste, not the library.',
@@ -68,7 +75,14 @@ const SYSTEM_PROMPT = [
   'Each list holds 2-6 short phrases. Use an empty list if the input says nothing about it.',
 ].join('\n');
 
-/** The three buckets, exactly as src/domain/tasteProfile.ts's TastePayload builds them. */
+/**
+ * The three buckets, exactly as src/domain/tasteProfile.ts's TastePayload builds them.
+ *
+ * Still three lists of plain strings after step 7 gave the dropped entries a reason and a how-far
+ * clause — that annotation is composed into the string client-side, precisely so this stays the
+ * narrowest gate it can be. See readPayload: three lists of strings, no other key accepted, and
+ * nothing else can reach the provider. Widening this to objects would widen that.
+ */
 interface TastePayload {
   liked: string[];
   watchedNeutral: string[];
@@ -96,7 +110,8 @@ function readPayload(body: unknown): TastePayload | null {
   return out;
 }
 
-/** The user prompt: the three lists, labelled. Nothing else — see this file's header. */
+/** The user prompt: the three lists, labelled. Nothing else — see this file's header. The dropped
+ * lines arrive already annotated; this function neither composes nor inspects the annotation. */
 function buildUserPrompt(payload: TastePayload): string {
   const section = (label: string, titles: string[]) =>
     titles.length > 0 ? `${label}:\n${titles.map((t) => `- ${t}`).join('\n')}` : `${label}: (none)`;

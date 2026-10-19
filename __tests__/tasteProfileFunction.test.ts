@@ -16,6 +16,16 @@ import { join } from 'path';
 
 const source = readFileSync(join(__dirname, '..', 'supabase', 'functions', 'taste-profile', 'index.ts'), 'utf8');
 
+// The payload builder itself, read for the same reason: step 7 widened what the dropped list
+// carries, and the one field §5 finds genuinely barred is an episode count. Asserting that here as
+// well as in the function covers both ends of the wire — the thing that composes the payload and
+// the thing that forwards it.
+const builder = readFileSync(join(__dirname, '..', 'src', 'domain', 'tasteProfile.ts'), 'utf8');
+
+// Where the ranker lives. q7's answer came with two obligations, and this is the second: a reason
+// reaches the profile and never the scoring.
+const ranker = readFileSync(join(__dirname, '..', 'src', 'domain', 'recommendations.ts'), 'utf8');
+
 describe('taste-profile Edge Function', () => {
   test('never reaches MyAnimeList', () => {
     // The MAL helpers and the API host are the only ways this function could obtain a MAL
@@ -24,6 +34,55 @@ describe('taste-profile Edge Function', () => {
     expect(source).not.toContain('malAuth');
     expect(source).not.toContain('malProxy');
     expect(source).not.toContain('api.myanimelist.net');
+  });
+
+  test('no episode count reaches the payload builder, or the prompt', () => {
+    // PRD §5's one genuine bar. §4(f) is qualified "obtained through the API", which is what puts
+    // a user-typed reason code and a tick-derived drop bucket inside the signed-off payload and an
+    // imported `list_status.num_episodes_watched` outside it. So episode-level progress is barred
+    // by compliance rather than merely expensive, and q7 asked for this assertion by name — the
+    // distinction is far too easy to lose in a later "just make the prompt richer" change.
+    //
+    // Asserted as a *read* of the field rather than as the bare name, for the reason the
+    // taste_profiles test below gives: tasteProfile.ts names the MAL field on purpose, in the
+    // comment that explains why it is barred, and a substring check would be satisfied by deleting
+    // the explanation. A property access or an object key is what actually puts it on the wire.
+    for (const field of ['num_episodes_watched', 'episodesWatched', 'episodeCount', 'num_episodes']) {
+      for (const [where, text] of [
+        ['the function', source],
+        ['the builder', builder],
+      ] as const) {
+        expect({ where, field, read: new RegExp(`[.\\[]\\s*['"]?${field}\\b`).test(text) }).toEqual({
+          where,
+          field,
+          read: false,
+        });
+        expect({ where, field, key: new RegExp(`\\b${field}\\s*:`).test(text) }).toEqual({
+          where,
+          field,
+          key: false,
+        });
+      }
+    }
+  });
+
+  test('the ranker never reads a drop reason', () => {
+    // q7's other obligation (PRD §4, plan 16 item 3). "Repetitive" is a verdict on pacing, and the
+    // only thing a genre scorer can do with one is penalise Shounen — the wipe-out
+    // DROPPED_GENRE_WEIGHT's comment warns about. A sentence can say the useful version, which is
+    // why the reason feeds the profile and the scoring reads progress only.
+    expect(ranker).not.toContain('dropReason');
+    expect(ranker).not.toContain('DROP_REASON');
+  });
+
+  test('the payload stays three lists of plain strings', () => {
+    // Step 7 annotated the dropped entries ("Bravo (Boring, dropped around halfway)") rather than
+    // turning them into objects, specifically so this gate could stay as narrow as it was: three
+    // known keys, each an array of strings, everything else rejected before the key is spent. A
+    // richer wire type would mean loosening the one thing standing between the app and a third
+    // party, so the narrowness is asserted rather than left to the next reader's judgement.
+    expect(source).toContain("const buckets = ['liked', 'watchedNeutral', 'dropped'] as const;");
+    expect(source).toContain("typeof v !== 'string'");
   });
 
   test('re-checks privacy consent server-side', () => {

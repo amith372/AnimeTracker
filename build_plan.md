@@ -34,21 +34,30 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 7** — carrying the
-reason code and a bucketed drop point into `TastePayload.dropped`, the fingerprint (q8) and the
-`taste-profile` prompt. It is the last step in that PRD, and the only one that touches the model,
-so it is also the only one whose check needs a real library with ≥5 verdicts on it. **Nothing
-blocks it.**
+**`prd/7-how-far-and-why.md` is built in full as of 2026-10-20** — all seven steps. **What a
+session told "continue" should build next is one of the five fixes that need no PRD** (plans 11,
+13, 15, 17, 18), with the two groupings in plan 7's item 5 observed; plan 3 (the region move) is
+specified in `prd/8-closer-region.md`, awaiting sign-off, and is deliberately scheduled **last**
+because its §5 bars overlapping PRD 7. Nothing in the file is blocked.
 
-**Step 6 landed 2026-10-20** — `droppedPenaltyWeight` in `src/domain/recommendations.ts`, so a show
-abandoned five seasons in no longer condemns its genres as hard as one abandoned in episode 1. Its
-check (`npx jest`, then reading the new cases' comments) is outstanding and listed below. **Steps
-1–4 landed 2026-10-19 and step 5 on 2026-10-20**: "Mark all" on the Detail header, the
+**One thing is owed to the user before that PRD can be deleted, and it is not code: `taste-profile`
+needs redeploying.** Step 7's prompt change is server-side, and the old prompt tells the model "You
+are given only titles" — which the newly annotated dropped lines contradict. The client half is
+live the moment the app reloads, so until the deploy the two halves disagree.
+`npx supabase functions deploy taste-profile --use-api` then `npx supabase functions list`; this
+machine can read the project but a write to it is the user's.
+
+**Steps 6 and 7 landed 2026-10-20.** Step 6 is `droppedPenaltyWeight` in
+`src/domain/recommendations.ts` — a show abandoned five seasons in no longer condemns its genres as
+hard as one abandoned in episode 1 — **and its check is confirmed** (`npx jest`, 499 tests). Step 7
+carries the reason and a coarse drop bucket into the model payload, the `v2:` fingerprint and the
+prompt; its check is outstanding and needs the deploy above first. **Steps 1–4 landed 2026-10-19
+and step 5 on 2026-10-20**: "Mark all" on the Detail header, the
 two-step Add dialog with the shared `src/components/EntryPicker.tsx`, the drop sheet
 (`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip, `series.drop_reason` with its
 six signed-off codes (`src/domain/dropReason.ts`), and the reason chips
-(`src/components/DropReasonChips.tsx`) in both surfaces. Step 1's check is confirmed; the checks for steps
-2–6 are outstanding and listed below. That PRD was **written and signed off in full on 2026-10-19**
+(`src/components/DropReasonChips.tsx`) in both surfaces. The checks for steps 1 and 6 are
+confirmed; those for steps 2–5 and 7 are outstanding and listed below. That PRD was **written and signed off in full on 2026-10-19**
 (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as specified), so all seven of
 its steps are buildable in order and it covers plans 10, 12, 14 and 16 with plan 15 built into its
 picker.
@@ -1053,7 +1062,7 @@ reassignment above should be agreed before anyone writes it.
 
 ---
 
-# Plan 16 — Why a show was dropped, and how far in · **the "why" half built 2026-10-20 by `prd/7-how-far-and-why.md` step 5, and the "how far" half read by its step 6 the same day; only step 7 (the reason reaching the profile) is left**
+# Plan 16 — Why a show was dropped, and how far in · **built in full 2026-10-20 by `prd/7-how-far-and-why.md` steps 5–7; the step 7 check needs `taste-profile` redeployed first**
 
 Asked for 2026-10-19: *"when someone checks 'Dropped', maybe worth adding a 'where did you drop'
 and a 'why did you drop' with a couple of options like 'boring' 'repetitive' 'didn't like the
@@ -1088,12 +1097,15 @@ that scaling: `1 - resolved/(total + 1)`, a weight in `(0, 1]` that cheapens a d
 ever erasing it. Black Clover, being one unwatched entry, still weighs the full 1 — the app cannot
 see its 60 episodes, which is item 1 and is out of scope by compliance as well as by cost.
 
-**3. The "why" half is the opposite: model-shaped, and nearly useless to the genre scorer.**
-"Boring", "repetitive", "didn't like the characters" are verdicts on pacing and execution, not on
-genre. The only thing a genre scorer can do with "repetitive" is penalise Shounen — the same
-wipe-out, now with a justification attached. A *model* can use it ("bails on long-running battle
-shounen that repeat arcs"), which is precisely what `TasteProfile.avoids` is for. So the reason
-codes should feed the profile and the ranker should not read them directly.
+**3. The "why" half is the opposite: model-shaped, and nearly useless to the genre scorer.** ·
+**built 2026-10-20 (PRD step 7), check outstanding.** "Boring", "repetitive", "didn't like the
+characters" are verdicts on pacing and execution, not on genre. The only thing a genre scorer can
+do with "repetitive" is penalise Shounen — the same wipe-out, now with a justification attached. A
+*model* can use it ("bails on long-running battle shounen that repeat arcs"), which is precisely
+what `TasteProfile.avoids` is for. So the reason codes feed the profile and the ranker does not
+read them directly — the second half of that sentence is now a test
+(`__tests__/tasteProfileFunction.test.ts` reads `src/domain/recommendations.ts` and finds no reason
+in it) rather than a convention.
 
 **4. Model cost of carrying them: effectively nil, with one trap.** `TastePayload` is three lists
 of title strings; "Black Clover — boring, dropped in season 3" is a few tokens on a call that
