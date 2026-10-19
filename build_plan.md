@@ -165,11 +165,11 @@ function is now in step with its source.
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
-**Unscheduled:** plans 2, 3, 10, 11, 12, 13, 14 and 15. Plans 3, 10, 12 and 14 each need a PRD
-first; plans 11, 13 and 15 are small changes to one screen and need none. **Plans 10, 12 and 14
-overlap heavily** — one season picker and one "mark all" between them, and plan 15 is a
-requirement on the picker rather than separate work. Whoever builds the first should read all
-four. **Plans 10 and 12 share one component** and should be
+**Unscheduled:** plans 2, 3, 10, 11, 12, 13, 14, 15 and 16. Plans 3, 10, 12, 14 and 16 each need a
+PRD first; plans 11, 13 and 15 are small changes to one screen and need none. **Plans 10, 12, 14
+and 16 overlap heavily** — one season picker, one "mark all" and one drop dialog between them, and
+plan 15 is a requirement on the picker rather than separate work. Whoever builds the first should
+read all five. **Plans 10 and 12 share one component** and should be
 built together or not at all.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
@@ -1048,3 +1048,67 @@ requirement *on that picker*, to be built in rather than retrofitted.
 
 Both registers. No PRD: this is one screen's touch targets, not a new flow — but the info-popup
 reassignment above should be agreed before anyone writes it.
+
+---
+
+# Plan 16 — Why a show was dropped, and how far in · **not scheduled, needs a PRD; reviewed 2026-10-19**
+
+Asked for 2026-10-19: *"when someone checks 'Dropped', maybe worth adding a 'where did you drop'
+and a 'why did you drop' with a couple of options like 'boring' 'repetitive' 'didn't like the
+story' 'didn't like characters' ... and add that to the algorithm of suggestions. I want to click
+on Black Clover that I dropped it at episode 60, so I somehow want the algorithm to know that I
+gave it 60 episodes out of 170 chance, realized it was boring and moved on."* Asked for a review
+first, on the worry that it is too heavy on the model.
+
+**Reviewed: it is not heavy on the model. The weight is in the data model, and the two halves of
+the request have opposite costs.** Findings, in the order they matter:
+
+**1. "Episode 60 of 170" cannot be stored today.** The app tracks per-*entry* watch state
+(`UNWATCHED` / `WATCHED` / `WONT_WATCH`), never an episode number — `series_entries.episode_count`
+is the season's total, and the only per-episode-ish state in the whole app is One Piece's
+`watched_arc_keys`. So "where did you drop" is either a new column (`episodes_watched`, with every
+write path and the import mapping that implies) or it is answered at **season** granularity
+("dropped during season 3"), which the existing data already expresses for free. This is the
+single biggest cost in the request and it has nothing to do with the model. **The season-level
+version is the one to build first**, and it is nearly free.
+
+**2. The "how far" half needs no model at all, and corrects a weakness the code already warns
+about.** `DROPPED_GENRE_WEIGHT = 1.0` (`src/domain/recommendations.ts`) is flat: every drop
+counts the same, and `DroppedProfileSource` is `{ genres }`. The Black Clover example is exactly
+the case that breaks — 60 episodes is strong evidence *for* the genre and a verdict against the
+show, and today only the verdict registers, as a full -1.0 against Shounen and Action. That
+constant's own comment warns about a "Shounen wipe-out" and says treat 1.0 as a ceiling.
+**Scaling the penalty by how little was watched is arithmetic** — deterministic, unit-testable,
+zero model calls, and it makes an existing number less wrong. Best value in the whole request.
+
+**3. The "why" half is the opposite: model-shaped, and nearly useless to the genre scorer.**
+"Boring", "repetitive", "didn't like the characters" are verdicts on pacing and execution, not on
+genre. The only thing a genre scorer can do with "repetitive" is penalise Shounen — the same
+wipe-out, now with a justification attached. A *model* can use it ("bails on long-running battle
+shounen that repeat arcs"), which is precisely what `TasteProfile.avoids` is for. So the reason
+codes should feed the profile and the ranker should not read them directly.
+
+**4. Model cost of carrying them: effectively nil, with one trap.** `TastePayload` is three lists
+of title strings; "Black Clover — boring, dropped in season 3" is a few tokens on a call that
+already happens and is cached by `source_fingerprint`. The trap is the fingerprint itself:
+`tasteFingerprint` is `rootMalId:bucket` per series, so whatever is added has to go into it, and
+**anything that changes often then costs a model call every time it changes**. A reason code and a
+season number change rarely — fine. A live episode counter would regenerate the profile *and* the
+recommendation list on every episode ticked, which is the "too heavy" the question was about.
+**Keep continuous progress out of the fingerprint, or bucket it** (quartile, say) so ordinary
+watching costs nothing.
+
+**5. One compliance question, to be signed off rather than assumed.** The PRD's position is that
+the model receives title strings read from our own Postgres *and nothing else*, and
+`__tests__/tasteProfileFunction.test.ts` asserts the function imports no MAL helper. An episode
+count is MAL-derived data sitting in our database; the same argument very likely covers it, but it
+widens a payload that was signed off as titles-only. Read the agreement again rather than
+recalling it, per the standing practice.
+
+**6. It shares a dialog with plan 10.** That plan is already "say how far you got, at the moment
+you drop a show" — the "where" half of this request *is* plan 10, and the "why" half is one more
+control in the same place. Build them together.
+
+**A fixed set of reason codes, never free text** — the user proposed options rather than a text
+box, which is also the right call for the payload: an enum is bounded, translatable and carries no
+personal detail, where a free-text box would send whatever someone typed to a third-party model.
