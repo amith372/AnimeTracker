@@ -165,8 +165,9 @@ function is now in step with its source.
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
-**Unscheduled:** plans 2, 3, 10, 11, 12, 13, 14, 15 and 16. Plans 3, 10, 12, 14 and 16 each need a
-PRD first; plans 11, 13 and 15 are small changes to one screen and need none. **Plans 10, 12, 14
+**Unscheduled:** plans 2, 3 and 10-17. Plans 3, 10, 12, 14 and 16 each need a
+PRD first; plans 11, 13, 15 and 17 are small changes to one screen and need none. **Plans 11 and 17
+are the same control** and should be built in one pass. **Plans 10, 12, 14
 and 16 overlap heavily** — one season picker, one "mark all" and one drop dialog between them, and
 plan 15 is a requirement on the picker rather than separate work. Whoever builds the first should
 read all five. **Plans 10 and 12 share one component** and should be
@@ -881,7 +882,12 @@ addition: the exit joins the heart and the trash in `styles.heroActions` and the
 row empties. **The icon is open** — `close`, `arrow-left` or `chevron-left`, whichever reads as
 "leave this screen" beside a heart and a bin; the user explicitly declined to pin it to an x.
 
-**The one thing to settle before writing it: what the single remaining control does.** Today's
+**Settled 2026-10-19 by the report in plan 17:** it stays a *back* control, and the fix there is
+that its label must name where back actually goes. The Library is the destination only when there
+is no history to pop. Build the two together — same control, same pass. The paragraph below is
+kept because it is still the reasoning behind that answer.
+
+**What the single remaining control does.** Today's
 arrow is `router.back()`, which returns you to wherever you came from — Discover, Recommendations,
 Catch up. The request says "pushes you back to the library", which is a different action. Since
 this becomes the *only* on-screen exit, the choice is not cosmetic:
@@ -1112,3 +1118,42 @@ control in the same place. Build them together.
 **A fixed set of reason codes, never free text** — the user proposed options rather than a text
 box, which is also the right call for the payload: an enum is bounded, translatable and carries no
 personal detail, where a free-text box would send whatever someone typed to a third-party model.
+
+---
+
+# Plan 17 — The back link names where it actually goes · **not scheduled, no PRD needed**
+
+Reported 2026-10-19: *"when I'm in 'recommended' and add something to the library that I forgot,
+then click to 'back to library' it keeps me in 'recommended' instead of actually going back to the
+library. It should say back to recommended."*
+
+**The behaviour is right and the label is wrong**, which is worth stating in that order: the
+control calls `router.back()`, so it returns you to whatever screen you came from, which is what a
+back control should do. What is broken is that the words say "library" whatever the destination
+is. Four places, all hardcoded:
+
+- `src/components/web/DetailHeroCard.tsx:53` and `:56` — the wide-web "‹ Back to library" link and
+  its `accessibilityLabel`.
+- `app/series/[id].tsx:121` — `LoadFailure`'s secondary action.
+- `app/series/[id].tsx:133` — the "this show isn't in your library" empty state.
+
+**The phone register has the same control with no words at all** (`app/series/[id].tsx:300`, a bare
+`arrow-left` `IconButton`), so it cannot lie — but it also carries no `accessibilityLabel`, which
+the design critique flagged for the other icon buttons on this screen and which is a one-line fix
+to make in the same pass.
+
+**How to know the origin.** Reading the navigator's previous route (`navigation.getState()`) is the
+recommendation: no caller has to pass anything, and screens added later get it for free. Passing an
+explicit `?from=` param from each caller is the alternative — more predictable, but every entry
+point must remember, and a forgotten one silently reverts to the current bug. Either way the map is
+small: Library, Discover, For you, Catch up.
+
+**The cold-load case decides the fallback.** Opening `/series/<id>` directly — a shared link, a
+web refresh — leaves no history to go back to, so `router.back()` has nothing to do. There the
+label should read "Back to library" *and* actually navigate to the Library, which is both the
+truthful wording and the only working destination.
+
+**This settles plan 11's open question.** That plan moves this control into the top-right corner
+and asked whether it means "back" or "always to the Library". The complaint here is about the
+*label*, not the destination — so: back, with wording that names where back goes, and the Library
+only when there is no back. **Build plan 17 and plan 11 together**; they are the same control.
