@@ -151,7 +151,9 @@ export const MANUAL_STATUS_CHOICES: ManualStatus[] = [
  * What the *Add* pickers (Discover's dialog, the not-yet-tracked preview screen) offer. It's the
  * four manual statuses plus a fifth pseudo-choice, `WATCHED`, which isn't a manual status at all:
  * "Watched" is a *derived* status (CLAUDE.md's status-derivation table), so picking it here means
- * "leave the status on Auto and mark the show's first season as watched" — see applyAddChoice.
+ * "leave the status on Auto and mark the entries the user ticked" — see applyAddChoice. It starts
+ * with every entry ticked, which is what "I've watched this" says; the four real statuses can
+ * carry ticks too, since how far you got and what you call it are two independent statements.
  * Without it there was no way to add a show you'd already started other than adding it and then
  * going into its Detail screen to tick season 1.
  */
@@ -165,8 +167,10 @@ export const ADD_STATUS_CHOICES: AddChoice[] = [
   'WATCHED_FORGOT',
 ];
 
-/** Label for an Add picker row — manualStatusLabel plus the derived-status pseudo-choice, whose
- * text spells out that it only ticks the first season rather than the whole show. */
+/** Label for an Add picker row — manualStatusLabel plus the derived-status pseudo-choice. It read
+ * "Watched (marks season 1)" until prd/7-how-far-and-why.md §7 q4 made it mean every entry: the
+ * parenthetical existed to warn that the choice under-claimed, and nothing under-claims now. The
+ * entry picker that follows is where the exact answer is given. */
 export function addChoiceLabel(choice: AddChoice): string {
-  return choice === 'WATCHED' ? 'Watched (marks season 1)' : manualStatusLabel(choice);
+  return choice === 'WATCHED' ? 'Watched' : manualStatusLabel(choice);
 }

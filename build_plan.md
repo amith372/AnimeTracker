@@ -34,9 +34,11 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 2** — the shared
-entry picker, in the Add dialog. **Step 1 landed 2026-10-19** ("Mark all" on the Detail header,
-both registers); its check is outstanding and listed below. That PRD was **written and signed off
+**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 3** — the drop
+sheet on Detail's **Dropped** chip, progress half only. **Steps 1 and 2 landed 2026-10-19**:
+"Mark all" on the Detail header, and the two-step Add dialog with the shared
+`src/components/EntryPicker.tsx`. Step 1's check is confirmed; step 2's is outstanding and listed
+below. That PRD was **written and signed off
 in full on 2026-10-19** (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as
 specified), so all seven of its steps are buildable in order and it covers plans 10, 12, 14 and 16
 with plan 15 built into its picker.
@@ -118,23 +120,24 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Thirteen checks remain as of 2026-10-19**, the newest being PRD 7 step 1 ("Mark all") — see its
-bullet below.
+**Thirteen checks remain as of 2026-10-19**, the newest being PRD 7 step 2 (the Add dialog's entry
+picker) — see its bullet below. PRD 7 step 1's was confirmed the same day.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
 step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Three of the twelve need the Android emulator:
 
-- **PRD 7 step 1 — "Mark all" on the Detail header.** Open a show with several unwatched seasons
-  **and** at least one entry marked **won't watch**; press **Mark all** once. The counter, the
-  status pill and the meter must all move together in one jump, the films must be included, and
-  the skipped entry must still be struck through and still skipped. Press it a second time: it
-  should say "Nothing left to mark" and make no round trip. Repeat on the phone register — that
-  header is the one that changed shape (label + button, count above the meter). Failure: the skip
-  was overwritten, the films were left behind, the meter and the counter disagree, a 6-season show
-  produced six separate UI jumps, or the label/count/button collide on a 360px screen.
-  `npx tsc --noEmit`, `npx jest` (460) and `npx expo export --platform web` all ran green
+- **PRD 7 step 2 — the entry picker in the Add dialog.** From **Discover**, add a 6-season show as
+  **Watched**: step 2 should open with all six already ticked and the row should read 6/6 with no
+  second visit. Add another as **Dropped** with 3 ticked — the row reads 3/6 and the meter draws
+  it, which is plan 10's whole request. Add a **standalone movie**: there must be **no second step
+  at all**. Tap a row anywhere but the box and it should tick (plan 15). Check **Add** is still on
+  screen without scrolling on the longest show you can find, and that **Back** returns to the
+  status list with the choice intact. Both registers. Failure: the dialog grows past the fold on a
+  phone, a single-entry show shows an empty picker, Add is unreachable, or a show added as PLAN
+  comes out with something ticked. `npx tsc --noEmit`, `npx jest` (471, 17 of them the rewritten
+  `__tests__/addChoice.test.ts`) and `npx expo export` for both platforms all ran green
   in-session, which proves it builds and says nothing about what it does.
 - **Plan 7 step 5's step 5 — the destructive re-import is gone.** The one that needs the push:
   `npx supabase db push`, then `npx supabase migration list` (seventeen, both sides, no drift), and
@@ -272,7 +275,7 @@ order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file. With plan 7 closed, **no `###` heading left in this file is the next thing to build**: the
-next thing is `prd/7-how-far-and-why.md`'s step 2 (plans 10/12/14/16; its step 1 landed
+next thing is `prd/7-how-far-and-why.md`'s step 3 (plans 10/12/14/16; its steps 1 and 2 landed
 2026-10-19), and the alternative is one of the five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two),
 waiting on a PRD (plan 3), or waiting on a check.
 
@@ -792,7 +795,7 @@ costing a rebuild.
 
 ---
 
-# Plan 10 — Say how far you got, at the moment you drop a show · **specified in `prd/7-how-far-and-why.md`, signed off 2026-10-19**
+# Plan 10 — Say how far you got, at the moment you drop a show · **its Add-dialog half built 2026-10-19 by `prd/7-how-far-and-why.md` step 2; the Detail-screen half is that PRD's steps 3 and 5**
 
 Asked for 2026-10-19: *"When I click 'dropped' maybe worth adding instantly the options of what
 you watched instead of going back to the library, clicking on it and then selecting what you
@@ -882,7 +885,7 @@ flagged unlabeled IconButtons here once already.
 
 ---
 
-# Plan 12 — "Watched partially" in the Add dialog · **specified in `prd/7-how-far-and-why.md`, signed off 2026-10-19**
+# Plan 12 — "Watched partially" in the Add dialog · **built 2026-10-19 by `prd/7-how-far-and-why.md` step 2, check outstanding**
 
 Asked for 2026-10-19: *"when adding new show do add another option: something along 'watched
 partially' -> pops up options for which seasons -> then you click on 'save' or 'confirm' and then
@@ -966,7 +969,7 @@ change.
 
 ---
 
-# Plan 14 — "Mark all" · **specified in `prd/7-how-far-and-why.md`; its Detail-screen half built 2026-10-19, check outstanding**
+# Plan 14 — "Mark all" · **specified in `prd/7-how-far-and-why.md`; both halves built 2026-10-19 (Detail checked, Add dialog outstanding)**
 
 Asked for 2026-10-19: *"an option of 'mark all' for what you've watched of the anime on library or
 when you're about to add one"*.
@@ -996,7 +999,7 @@ one rollback — is almost certainly the right unit, and it is a repository chan
 
 ---
 
-# Plan 15 — The row is the tap target, everywhere it isn't yet · **not scheduled, no PRD needed**
+# Plan 15 — The row is the tap target, everywhere it isn't yet · **its Add-flow half built 2026-10-19 (`src/components/EntryPicker.tsx`); the Detail-screen half is still unscheduled and needs no PRD**
 
 Asked for 2026-10-19: *"when you're able to check the box by clicking on the row of it instead of
 only on the actual box"*, on a show in the library and in the Add flow.

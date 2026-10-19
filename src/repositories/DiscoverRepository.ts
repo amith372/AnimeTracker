@@ -118,11 +118,16 @@ function limitNodes(nodes: AnimeBrowseNodeDto[], nodeLimit?: number): AnimeBrows
   return nodeLimit === undefined ? nodes : nodes.slice(0, nodeLimit);
 }
 
-/** Adds one Discover/Recommendations result to the library with the status the user picked, as a
- * whole grouped series. `applyAddChoice` is what handles the "Watched" pick, which marks season 1
- * rather than setting a manual status — see src/domain/addChoice.ts. Returns the new series id. */
-export async function addDiscoveredSeries(series: ReconcileSeries, choice: AddChoice): Promise<string> {
-  return addSeriesToLibrary(applyAddChoice(series, choice));
+/** Adds one Discover/Recommendations result to the library with the status the user picked and the
+ * entries they ticked, as a whole grouped series. `applyAddChoice` is what turns the pair into a
+ * writable series — including the "Watched" pick, which sets no manual status at all — see
+ * src/domain/addChoice.ts. Returns the new series id. */
+export async function addDiscoveredSeries(
+  series: ReconcileSeries,
+  choice: AddChoice,
+  watchedMalIds: readonly number[],
+): Promise<string> {
+  return addSeriesToLibrary(applyAddChoice(series, choice, watchedMalIds));
 }
 
 /** A minimal MAL node reference — just enough to fetch + group into a whole series. */

@@ -2,8 +2,8 @@
 
 **Status:** **SIGNED OFF in full, 2026-10-19**, written the same day. **q1 answered C**; **q2–q8
 answered as recommended**; **§4's `series.drop_reason` approved as specified**, which is the
-explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **step 1 landed
-2026-10-19 and its check is outstanding**, so the next one to build is step 2.
+explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **steps 1 and 2 landed
+2026-10-19** (step 1 confirmed, step 2's check outstanding), so the next one to build is step 3.
 **Step 4 carries the eighteenth migration and only the user can push it** — and it adds a column
 the client immediately selects, so the push and the `SERIES_COLUMNS` change are one deploy.
 **Plan reference:** `build_plan.md` plans **10, 12, 14 and 16**, with **plan 15** a requirement on
@@ -392,7 +392,19 @@ and the skipped entry is **still skipped**. Repeat on the phone register. Failur
 overwritten, the films were left behind, the meter and the counter disagree, or a 6-season show
 produced six separate UI jumps.
 
-**Step 2 — the picker, in the Add dialog.** The shared component (whole-row targets per plan 15),
+**Step 2 — the picker, in the Add dialog.** · **built 2026-10-19, check outstanding.** What it
+settled, for step 3 and anyone reading `src/components/EntryPicker.tsx`: the picker takes a
+**ticked set of MAL ids** rather than a flag per entry, because the Add dialog's ticks exist
+nowhere in the data until Add is pressed — a caller on real rows (step 3) passes the set its
+entries already imply. Its `PickerEntry` is a structural type satisfied by both `ReconcileEntry`
+and `SeriesEntry`, so neither caller converts. `applyAddChoice` now **guards** the arc-tracked
+entry itself rather than trusting the picker to have hidden it. And the dialog's buttons moved out
+of the `ScrollArea` into `Dialog.Actions` — with a radio list that was a distinction without a
+difference, with a 12-season picker above them it is what keeps **Add** on screen. One thing worth
+not rediscovering: a test fixture must not use MAL id **21**, which is One Piece's real id, or the
+arc guard silently leaves that entry unwatched.
+
+The original specification: the shared component (whole-row targets per plan 15),
 the two-step dialog, `applyAddChoice` taking explicit ticks, `WATCHED` meaning all (q4), the
 single-entry and `PLAN` skips, "Mark all" inside the picker via `entriesToMarkWatched`. Rewrites
 `__tests__/addChoice.test.ts`; every expected figure derived on paper. *Check:* from Discover, add a

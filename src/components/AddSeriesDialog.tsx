@@ -1,13 +1,20 @@
-// Shared "Add <series>" status-picker dialog — used by Discover (Phase 4) and Recommendations
-// (Phase 6), both of which need the user to pick a status before a prospective series is written
-// to the library. Offers the four manual statuses plus "Watched", which is a derived status rather
-// than a manual one and so means "Auto, with season 1 ticked" — see ADD_STATUS_CHOICES and
-// applyAddChoice. Still no `NONE` on its own: bare Auto on a brand-new show with nothing watched
-// is indistinguishable from not tracking it.
+// Shared "Add <series>" dialog — used by Discover (Phase 4) to pick a status before a prospective
+// series is written to the library. Offers the four manual statuses plus "Watched", which is a
+// derived status rather than a manual one and so means "Auto, with the entries you ticked" — see
+// ADD_STATUS_CHOICES and applyAddChoice. Still no `NONE` on its own: bare Auto on a brand-new show
+// with nothing watched is indistinguishable from not tracking it.
+//
+// **Two steps since prd/7-how-far-and-why.md §8 step 2**: the status, then how far you got. Step 2
+// *replaces* step 1 rather than appending to it — both the status list and the summary have done
+// their job by then, and a 12-season picker stacked under a 4-line blurb inside a 460px
+// ScrollArea would put the Add button out of reach on a phone. It is skipped entirely for the two
+// cases with nothing to ask (a single-entry series, and PLAN) — see needsEntryPicker.
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View, StyleSheet } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import { ActivityIndicator, Button, Dialog, Portal, RadioButton, Text } from 'react-native-paper';
 import { ADD_STATUS_CHOICES, addChoiceLabel, type AddChoice } from '@/domain/statusLabel';
+import { defaultWatchedMalIds, isTickableOnAdd, needsEntryPicker } from '@/domain/addChoice';
+import { EntryPicker } from '@/components/EntryPicker';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
 import { spacing } from '@/theme/colors';
 import { makeStyles } from '@/theme/useTheme';
@@ -28,11 +35,15 @@ export function AddSeriesDialog({
   onCancel,
 }: {
   series: ReconcileSeries | null;
-  onConfirm: (choice: AddChoice) => void;
+  /** The status picked, and the MAL ids of every entry ticked — `applyAddChoice`'s two inputs. */
+  onConfirm: (choice: AddChoice, watchedMalIds: number[]) => void;
   onCancel: () => void;
 }) {
   const styles = useStyles();
   const [selected, setSelected] = useState<AddChoice>('PLAN');
+  // Null means "showing the status list"; a set means "showing the picker". Not a boolean plus a
+  // separate set, so the step and the ticks cannot disagree about which one is live.
+  const [watchedMalIds, setWatchedMalIds] = useState<ReadonlySet<number> | null>(null);
   const [synopsis, setSynopsis] = useState<string | null>(null);
   const [synopsisLoading, setSynopsisLoading] = useState(false);
   const [synopsisExpanded, setSynopsisExpanded] = useState(false);
@@ -45,6 +56,9 @@ export function AddSeriesDialog({
   useEffect(() => {
     if (series !== null) {
       setSelected('PLAN');
+      // And back to step 1, for the same reason and with more at stake: ticks left over from the
+      // last show would be ticks against *this* one, on entries it may not even have.
+      setWatchedMalIds(null);
       // Collapsed again for each new show, for the same reason the radio resets: the dialog
       // outlives the show it is describing, and an expanded blurb left over from the last one
       // pushes this one's Add button down for no reason the user asked for.
@@ -72,52 +86,99 @@ export function AddSeriesDialog({
     };
   }, [rootMalId]);
 
+  const entries = series?.entries ?? [];
+  const picking = watchedMalIds !== null;
+
+  /**
+   * The primary button on step 1 — "Next" into the picker, or "Add" straight away for the two
+   * cases that skip it. `defaultWatchedMalIds` is the start of the picker *and* the whole answer
+   * when there is no picker, so the two paths cannot drift: "Watched" means every entry either
+   * way, and a standalone movie added as Watched is marked without being asked about.
+   */
+  function onPrimary() {
+    const defaults = defaultWatchedMalIds(selected, entries);
+    if (needsEntryPicker(selected, entries)) setWatchedMalIds(new Set(defaults));
+    else onConfirm(selected, defaults);
+  }
+
+  function toggle(malId: number) {
+    setWatchedMalIds((current) => {
+      const next = new Set(current ?? []);
+      if (!next.delete(malId)) next.add(malId);
+      return next;
+    });
+  }
+
   return (
     <Portal>
       <Dialog visible={series !== null} onDismiss={onCancel} style={dialogStyle}>
-        <Dialog.Title>Add "{series?.title}"</Dialog.Title>
-        {/* Scrolls, because the summary makes this taller than a bare radio list — on a short phone
-            the Add button would otherwise sit below the fold with no way to reach it. */}
+        <Dialog.Title>{picking ? `How far into "${series?.title}"?` : `Add "${series?.title}"`}</Dialog.Title>
+        {/* Scrolls, because the summary — and now a season list — make this taller than a bare
+            radio list; on a short phone the Add button would otherwise sit below the fold with no
+            way to reach it. */}
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView contentContainerStyle={styles.scrollContent}>
-            {synopsisLoading ? (
-              <ActivityIndicator style={styles.synopsisSpinner} />
+            {picking ? (
+              <EntryPicker
+                entries={entries}
+                watchedMalIds={watchedMalIds}
+                onToggle={toggle}
+                // Ticks every entry the picker can reach. Not routed through entriesToMarkWatched
+                // like the Detail header's button: that reads each entry's stored watchState, and
+                // here the only truthful record of what is ticked is this component's own set —
+                // a prospective series' entries are all UNWATCHED until Add is pressed.
+                onMarkAll={() => setWatchedMalIds(new Set(entries.filter(isTickableOnAdd).map((e) => e.malId)))}
+              />
             ) : (
-              // Expands in place rather than linking away: Dialog.ScrollArea above already
-              // scrolls, so the longer text costs nothing but a scroll. Wording matches the Detail
-              // screen and the Preview blurb exactly — one phrase for one job.
-              synopsis !== null && (
-                <Pressable
-                  onPress={() => setSynopsisExpanded((current) => !current)}
-                  accessibilityRole="button"
-                  accessibilityLabel={synopsisExpanded ? 'Collapse the summary' : 'Read the full summary'}
-                >
-                  <Text
-                    variant="bodySmall"
-                    numberOfLines={synopsisExpanded ? undefined : SYNOPSIS_LINES}
-                    style={styles.synopsis}
-                  >
-                    {synopsis}
-                  </Text>
-                  <Text variant="labelSmall" style={styles.synopsisToggle}>
-                    {synopsisExpanded ? 'Show less' : 'Read more'}
-                  </Text>
-                </Pressable>
-              )
+              <>
+                {synopsisLoading ? (
+                  <ActivityIndicator style={styles.synopsisSpinner} />
+                ) : (
+                  // Expands in place rather than linking away: Dialog.ScrollArea above already
+                  // scrolls, so the longer text costs nothing but a scroll. Wording matches the
+                  // Detail screen and the Preview blurb exactly — one phrase for one job.
+                  synopsis !== null && (
+                    <Pressable
+                      onPress={() => setSynopsisExpanded((current) => !current)}
+                      accessibilityRole="button"
+                      accessibilityLabel={synopsisExpanded ? 'Collapse the summary' : 'Read the full summary'}
+                    >
+                      <Text
+                        variant="bodySmall"
+                        numberOfLines={synopsisExpanded ? undefined : SYNOPSIS_LINES}
+                        style={styles.synopsis}
+                      >
+                        {synopsis}
+                      </Text>
+                      <Text variant="labelSmall" style={styles.synopsisToggle}>
+                        {synopsisExpanded ? 'Show less' : 'Read more'}
+                      </Text>
+                    </Pressable>
+                  )
+                )}
+                <RadioButton.Group onValueChange={(v) => setSelected(v as AddChoice)} value={selected}>
+                  {ADD_STATUS_CHOICES.map((choice) => (
+                    <RadioButton.Item key={choice} label={addChoiceLabel(choice)} value={choice} />
+                  ))}
+                </RadioButton.Group>
+              </>
             )}
-            <RadioButton.Group onValueChange={(v) => setSelected(v as AddChoice)} value={selected}>
-              {ADD_STATUS_CHOICES.map((choice) => (
-                <RadioButton.Item key={choice} label={addChoiceLabel(choice)} value={choice} />
-              ))}
-            </RadioButton.Group>
-            <View style={styles.actions}>
-              <Button onPress={onCancel}>Cancel</Button>
-              <Button mode="contained" onPress={() => onConfirm(selected)}>
-                Add
-              </Button>
-            </View>
           </ScrollView>
         </Dialog.ScrollArea>
+        {/* Pinned below the scrolling area, not inside it, which is where these buttons used to
+            sit. With a radio list that was a distinction without a difference; with a 12-season
+            picker above them it is the difference between "Add" being there and being 300px down
+            a list the user has already finished reading. "Back" rather than "Cancel" on step 2:
+            the status is still a decision in progress, and throwing it away is what the dialog's
+            own dismiss already does. */}
+        <Dialog.Actions>
+          <Button onPress={picking ? () => setWatchedMalIds(null) : onCancel}>
+            {picking ? 'Back' : 'Cancel'}
+          </Button>
+          <Button mode="contained" onPress={picking ? () => onConfirm(selected, [...watchedMalIds]) : onPrimary}>
+            {picking || !needsEntryPicker(selected, entries) ? 'Add' : 'Next'}
+          </Button>
+        </Dialog.Actions>
       </Dialog>
     </Portal>
   );
@@ -140,5 +201,4 @@ const useStyles = makeStyles((colors) => ({
     marginBottom: spacing.sm,
   },
   synopsisSpinner: { alignSelf: 'flex-start', marginBottom: spacing.sm },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 8 },
 }));

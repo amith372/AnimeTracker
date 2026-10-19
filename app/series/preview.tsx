@@ -20,6 +20,7 @@ import { ActivityIndicator, Chip, Dialog, IconButton, Portal, Snackbar, Text } f
 import { addDiscoveredSeries } from '@/repositories/DiscoverRepository';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
 import { ADD_STATUS_CHOICES, type AddChoice } from '@/domain/statusLabel';
+import { defaultWatchedMalIds } from '@/domain/addChoice';
 import { entryKindLabel, numberEntriesByKind } from '@/domain/series';
 import { AiringBadge } from '@/components/AiringBadge';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
@@ -107,7 +108,11 @@ export default function SeriesPreviewScreen() {
     if (adding) return;
     setAdding(true);
     try {
-      const newId = await addDiscoveredSeries(series, choice);
+      // No picker on this screen — it is a chip row, not the Add dialog, and giving it the
+      // picker is its own piece of work. `defaultWatchedMalIds` is what keeps the two surfaces
+      // agreeing meanwhile: "Watched" marks every entry here exactly as it does there, it is just
+      // not offered the chance to untick any of them.
+      const newId = await addDiscoveredSeries(series, choice, defaultWatchedMalIds(choice, series.entries));
       router.replace(`/series/${newId}`);
     } catch (e) {
       setAdding(false);

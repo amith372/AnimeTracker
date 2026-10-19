@@ -65,9 +65,9 @@ export default function DiscoverScreen() {
   // that pages through the whole category, so it gets the paginated hook.
   const expandedResults = usePaginatedDiscover(expanded?.query ?? null);
 
-  async function handleAdd(choice: AddChoice) {
+  async function handleAdd(choice: AddChoice, watchedMalIds: number[]) {
     if (!pendingAdd) return;
-    await addDiscoveredSeries(pendingAdd, choice);
+    await addDiscoveredSeries(pendingAdd, choice, watchedMalIds);
     setPendingAdd(null);
   }
 
