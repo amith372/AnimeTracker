@@ -165,8 +165,11 @@ function is now in step with its source.
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
-**Unscheduled:** plans 2, 3, 10, 11, 12 and 13. Plans 3, 10 and 12 each need a PRD first; plans 11
-and 13 are small changes to one screen and need none. **Plans 10 and 12 share one component** and should be
+**Unscheduled:** plans 2, 3, 10, 11, 12, 13, 14 and 15. Plans 3, 10, 12 and 14 each need a PRD
+first; plans 11, 13 and 15 are small changes to one screen and need none. **Plans 10, 12 and 14
+overlap heavily** — one season picker and one "mark all" between them, and plan 15 is a
+requirement on the picker rather than separate work. Whoever builds the first should read all
+four. **Plans 10 and 12 share one component** and should be
 built together or not at all.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
@@ -969,6 +972,10 @@ seasons — the screenshot that prompted this is 6 seasons and no movies, where 
 toggle offers one real choice and one empty screen. `progressPhrase` and `meterTracks` both
 already drop an empty half; this should match them rather than render a dead control.
 
+**Seasons + movies is the default**, decided 2026-10-19 with the request: the toggle opens on
+everything and narrows only when asked, which is `CountScope`'s `ALL` and what the Library's lens
+already defaults to. A screen that opens pre-filtered hides entries the user never asked to hide.
+
 **The one open choice: a toggle, or two headed sub-sections?** The request says toggle, and that
 matches Recommendations' `SegmentedButtons`. But Detail is a short screen with no pagination, and
 two sub-headers ("Seasons", then "Movies") show everything at once with no state to hold and
@@ -979,3 +986,65 @@ multi-film series before picking.
 Both registers, as always — the wide-web section and the phone one are separate blocks in this
 file. No PRD: it is a view over entries already on screen, with no data-model or write-path
 change.
+
+---
+
+# Plan 14 — "Mark all" · **not scheduled, needs a PRD**
+
+Asked for 2026-10-19: *"an option of 'mark all' for what you've watched of the anime on library or
+when you're about to add one"*.
+
+**This is the fourth place the same action has been asked for, and it should be built once.**
+`prd/5-reconcile-at-scale.md` §8 step 4 already specifies a per-show bulk "watched everything" on
+the review surface; plan 12 wants `WATCHED` in the Add dialog to tick every season; plan 10 wants
+the same picker for a dropped show. Four surfaces, one action — a `markAllEntries(seriesId)` that
+each calls. Building it a fourth time by hand is how four screens end up disagreeing about what
+"all" means.
+
+**It is not a UI-only change, which is the thing to know before scoping it.** There is no bulk
+write: `setEntryWatchState(entryId, watchState)` (`src/repositories/AnimeRepository.ts:153`) takes
+one entry, and since the Phase 12 cutover every write is a network round trip with its own
+optimistic update and its own rollback. "Mark all" on a 6-season show is six of those, six
+rollbacks, and six Realtime echoes. A single bulk write — one statement, one optimistic update,
+one rollback — is almost certainly the right unit, and it is a repository change, not a button.
+
+**What "all" means has to be decided, not assumed:**
+
+- **Does it include movies?** The dual count is load-bearing everywhere else in the app; a button
+  that silently ticks the films too would be the one place it is not.
+- **Does it overwrite `WONT_WATCH`?** It must not. A skip is a deliberate decision and already
+  counts as resolved — overwriting it would turn one tap into the destruction of several.
+- **Is there an undo?** One tap replacing six is exactly where a misfire costs most, and the Detail
+  screen already has a `Snackbar` for this kind of thing.
+
+---
+
+# Plan 15 — The row is the tap target, everywhere it isn't yet · **not scheduled, no PRD needed**
+
+Asked for 2026-10-19: *"when you're able to check the box by clicking on the row of it instead of
+only on the actual box"*, on a show in the library and in the Add flow.
+
+**Reconcile already has this** — `prd/5-reconcile-at-scale.md` step 0, landed 2026-10-17 in
+`c81c15e`. The request is to finish the job on the other screens. But the Detail screen is not the
+same situation, and copying the reconcile fix across will not work:
+
+**On Detail the row body is already a press target, and it is taken.** `app/series/[id].tsx`
+line 503: the text block is a `Pressable` that opens the entry's cover-and-summary popup, decided
+2026-10-14 and reasoned in the comment above it. So this is a **reassignment**, not an addition —
+if the row toggles watched, the info popup needs a new home (its own icon, a long-press), and that
+is the actual decision to make.
+
+**And the whole row cannot simply become one button on web.** The same comment records why: the
+row is three sibling controls rather than a `Pressable` wrapping them, because react-native-web
+turns `accessibilityRole="button"` into a real `<button>`, the skip control inside it is a Paper
+`IconButton` that renders another, and HTML forbids a button inside a button — the nested version
+logged a `validateDOMNesting` error on every Detail screen. Reconcile's row had no such child; this
+one does. Whatever shape the fix takes has to keep the skip button out of the tappable region, or
+move it.
+
+**The Add flow half is not separate work.** `AddSeriesDialog` has no entry rows today — it is a
+radio list of statuses. The rows arrive with plans 10 and 12, so "the row is the target" is a
+requirement *on that picker*, to be built in rather than retrofitted.
+
+Both registers. No PRD: this is one screen's touch targets, not a new flow — but the info-popup
+reassignment above should be agreed before anyone writes it.
