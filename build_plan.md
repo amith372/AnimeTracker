@@ -165,8 +165,9 @@ function is now in step with its source.
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
-**Unscheduled:** plans 2, 3, 10 and 11. Plans 3 and 10 each need a PRD first; plan 11 is a small
-move of one control and needs none.
+**Unscheduled:** plans 2, 3, 10, 11 and 12. Plans 3, 10 and 12 each need a PRD first; plan 11 is a
+small move of one control and needs none. **Plans 10 and 12 share one component** and should be
+built together or not at all.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file, and the buildable work is **inside a PRD's §8**, not behind a `###` heading here. Plan 7
@@ -898,3 +899,47 @@ checked twice.
 No PRD: this is a move of an existing control on one screen, not a new flow. Keep the
 `accessibilityLabel` and the hover/long-press caption the other two carry — the design critique
 flagged unlabeled IconButtons here once already.
+
+---
+
+# Plan 12 — "Watched partially" in the Add dialog · **not scheduled, needs a PRD**
+
+Asked for 2026-10-19: *"when adding new show do add another option: something along 'watched
+partially' -> pops up options for which seasons -> then you click on 'save' or 'confirm' and then
+it's in the status of 'watching'. 'watched' -> auto checks all seasons."*
+
+**Build it with plan 10, or not at all.** That plan wants the same component for the same reason —
+a season picker inside `AddSeriesDialog`, shown after a status choice, so the user says how far
+they got at the moment they know it rather than via the Library. Two plans, one picker; whichever
+is built first should build it for both.
+
+**It reverses a decision that is written down and tested, which is the part to sign off.**
+`applyAddChoice` (`src/domain/addChoice.ts`) deliberately marks **season 1 only** for `WATCHED`,
+and its comment gives the reason: "the user is saying 'I've seen this show', and season 1 is the
+only part that's safe to assume from that" — a 6-season show would otherwise falsely claim to be
+finished. The request's own logic answers that: **once there is an explicit "partially" option,
+"Watched" can safely mean the whole thing**, because the user now has a way to say the other
+thing. That is a good argument, but it changes `addChoice.ts`'s comment, its behaviour and
+`__tests__/addChoice.test.ts` together — none of the three is incidental.
+
+**The open question, and it is not small: should the partial choice really set
+`CURRENTLY_WATCHING`?** Setting any manual status costs three things, because manual status wins
+over derivation everywhere:
+
+- The pill reads "Watching" instead of "Watched 3/6 seasons", so the count the user just typed in
+  stops being shown.
+- The show leaves **Catch up** — `getCatchUpEntries` takes only `WATCHED` and `WATCHED_PARTIAL`
+  (`src/domain/recommendations.ts:6`), so "I'm 3 seasons into this" would remove it from the one
+  list whose job is "what to watch next on it".
+- It never enters the **reconcile queue** (plan 7 step 5 excludes every manual status), which is
+  correct here — the user has just told us where they are — and worth stating so the two features
+  are not read as disagreeing.
+
+Leaving `manualStatus` at `NONE` instead gives "Watched 3/6 seasons", keeps Catch up, and is what
+`WATCHED` already does for exactly this reason. The counter-argument is that "Watching" is what the
+user asked for and is a truthful thing to say about a show you are partway through. **The PRD
+decides; it should not be decided in passing while building.**
+
+**Smaller questions:** does the picker list seasons only or movies too (a series can have both, and
+the dual count is load-bearing)? What does a 12-season show look like inside a dialog that already
+carries a synopsis? Is confirm required, or does Add commit whatever is ticked? Both registers.
