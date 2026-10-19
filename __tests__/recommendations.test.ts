@@ -3,6 +3,7 @@ import {
   buildGenreAffinity,
   buildTagAffinity,
   diversifyRanked,
+  droppedPenaltyWeight,
   getCatchUpEntries,
   isExcludedCandidate,
   meetsMinimumEpisodes,
@@ -33,6 +34,22 @@ function makeEntry(overrides: Partial<SeriesEntry>): SeriesEntry {
     ...overrides,
   };
 }
+
+/**
+ * A dropped series as the affinity builders take one: its genres, plus the entries whose resolved
+ * fraction scales the penalty. `bailed('Isekai')` records no entries at all, which
+ * droppedPenaltyWeight weighs at exactly 1 — the flat penalty every figure below it was derived
+ * under, so none of those figures is changed by the scaling, which has its own block. `bailedAt` is for the cases that are about the scaling itself.
+ */
+const bailed = (...genres: string[]) => ({ genres, entries: [] });
+
+/** A dropped series of `total` entries, the first `resolved` of them watched. */
+const bailedAt = (resolved: number, total: number, ...genres: string[]) => ({
+  genres,
+  entries: Array.from({ length: total }, (_, i) =>
+    makeEntry({ watchState: i < resolved ? 'WATCHED' : 'UNWATCHED' }),
+  ),
+});
 
 const PARTIAL = {
   kind: 'WATCHED_PARTIAL',
@@ -639,7 +656,10 @@ describe('buildGenreAffinity with dropped series', () => {
   // Every number below is derived on paper from the two rules in buildGenreAffinity:
   //   positive(tag) = sum of carrying series' weights / number of carrying watched series
   //                   (weight 1, or LIKED_WEIGHT = 3 for a liked series)
-  //   penalty(tag)  = droppedWeight x dropped / (watched + dropped)
+  //   penalty(tag)  = droppedWeight x (sum of dropped series' weights) / (watched + dropped)
+  // Every dropped series here is a `bailed(...)` — no progress recorded, which weighs exactly
+  // 1 — so the penalty sum equals the drop count and these figures read the same as they did
+  // before the weights existed. The describe below varies the weight on purpose.
   // All of these pass droppedWeight explicitly as 1.0 so the expectations stay pinned to a stated
   // value rather than to whatever the production default becomes.
   const watched = (...genres: string[]) => ({ liked: false, genres });
@@ -647,7 +667,7 @@ describe('buildGenreAffinity with dropped series', () => {
   test('a tag only ever dropped is penalised; one only ever watched is untouched', () => {
     // Action: positive 1/1 = 1, never dropped          -> 1
     // Gag Comedy: never watched so positive 0, dropped 1/1 = 1 -> 0 - 1 = -1
-    const affinity = buildGenreAffinity([watched('Action')], [{ genres: ['Gag Comedy'] }], 1.0);
+    const affinity = buildGenreAffinity([watched('Action')], [bailed('Gag Comedy')], 1.0);
     expect(affinity.get('Action')).toBeCloseTo(1);
     expect(affinity.get('Gag Comedy')).toBeCloseTo(-1);
   });
@@ -656,10 +676,10 @@ describe('buildGenreAffinity with dropped series', () => {
     // The distinction this design turns on. A count cannot tell these two libraries apart - both
     // are just "Isekai appears among the dropped series" - yet they mean opposite things.
     const twentyWatched = Array.from({ length: 20 }, () => watched('Isekai'));
-    const twentyDropped = Array.from({ length: 20 }, () => ({ genres: ['Isekai'] }));
+    const twentyDropped = Array.from({ length: 20 }, () => bailed('Isekai'));
 
     // Watched 20, dropped 1: positive 1, rate 1/21 -> 1 - 1/21 = 20/21
-    const mostlyFinished = buildGenreAffinity(twentyWatched, [{ genres: ['Isekai'] }], 1.0);
+    const mostlyFinished = buildGenreAffinity(twentyWatched, [bailed('Isekai')], 1.0);
     expect(mostlyFinished.get('Isekai')).toBeCloseTo(20 / 21);
 
     // Watched 1, dropped 20: positive 1, rate 20/21 -> 1 - 20/21 = 1/21
@@ -673,7 +693,7 @@ describe('buildGenreAffinity with dropped series', () => {
     // Shounen:    positive 9/9 = 1, rate 1/10 = 0.1 -> 0.9
     // Gag Comedy: positive 0,       rate 1/1   = 1   -> -1
     const nine = Array.from({ length: 9 }, () => watched('Shounen'));
-    const affinity = buildGenreAffinity(nine, [{ genres: ['Shounen', 'Gag Comedy'] }], 1.0);
+    const affinity = buildGenreAffinity(nine, [bailed('Shounen', 'Gag Comedy')], 1.0);
     expect(affinity.get('Shounen')).toBeCloseTo(0.9);
     expect(affinity.get('Gag Comedy')).toBeCloseTo(-1);
   });
@@ -682,7 +702,7 @@ describe('buildGenreAffinity with dropped series', () => {
     // The guarantee DROPPED_GENRE_WEIGHT = 1.0 exists to preserve. Dropped 99 times against a
     // single finished series is as lopsided as a real library can get, and it still only
     // neutralises: positive 1, rate 99/100 = 0.99 -> 0.01, above zero rather than below it.
-    const ninetyNine = Array.from({ length: 99 }, () => ({ genres: ['Shounen'] }));
+    const ninetyNine = Array.from({ length: 99 }, () => bailed('Shounen'));
     const affinity = buildGenreAffinity([watched('Shounen')], ninetyNine, 1.0);
     expect(affinity.get('Shounen')).toBeCloseTo(0.01);
     expect(affinity.get('Shounen')!).toBeGreaterThan(0);
@@ -707,11 +727,159 @@ describe('buildGenreAffinity with dropped series', () => {
     // watched would exceed the bound the weight is chosen to guarantee.
     const affinity = buildGenreAffinity(
       [watched('Shounen')],
-      [{ genres: ['Shounen', 'Shounen', 'Shounen'] }],
+      [bailed('Shounen', 'Shounen', 'Shounen')],
       1.0,
     );
     // positive 1, rate 1/2 = 0.5 -> 0.5. Counting the repeat would give 3/4 and 0.25.
     expect(affinity.get('Shounen')).toBeCloseTo(0.5);
+  });
+});
+
+describe('droppedPenaltyWeight', () => {
+  // The formula, and nothing but: weight = 1 - resolved/(total + 1). Each figure below is that
+  // expression evaluated by hand on the stated entry list.
+  const entries = (resolved: number, total: number) => bailedAt(resolved, total).entries;
+
+  test('the weight falls as the user got further in before bailing', () => {
+    // 6 entries, so the denominator is 7 throughout.
+    expect(droppedPenaltyWeight(entries(0, 6))).toBeCloseTo(1); //      1 - 0/7
+    expect(droppedPenaltyWeight(entries(1, 6))).toBeCloseTo(6 / 7); //  1 - 1/7 = 0.857...
+    expect(droppedPenaltyWeight(entries(3, 6))).toBeCloseTo(4 / 7); //  1 - 3/7 = 0.571...
+    expect(droppedPenaltyWeight(entries(5, 6))).toBeCloseTo(2 / 7); //  1 - 5/7 = 0.285...
+    expect(droppedPenaltyWeight(entries(6, 6))).toBeCloseTo(1 / 7); //  1 - 6/7 = 0.142...
+  });
+
+  test('a one-entry series is the PRD\'s own example, and it still reads 1 unwatched', () => {
+    // Black Clover is one MAL entry (the PRD §9: "season 1 of 1"), so "dropped at episode 60 of
+    // 170" reaches us as a single UNWATCHED entry: 1 - 0/2 = 1, the full penalty. Resolving that
+    // one entry and dropping anyway gives 1 - 1/2 = 0.5.
+    expect(droppedPenaltyWeight(entries(0, 1))).toBeCloseTo(1);
+    expect(droppedPenaltyWeight(entries(1, 1))).toBeCloseTo(0.5);
+  });
+
+  test('WONT_WATCH counts as progress, exactly as the meter counted it', () => {
+    // 4 entries: one watched, one skipped, two outstanding. isResolved says 2 of 4 are resolved,
+    // which is what the user's own meter read when they dropped the show: 1 - 2/5 = 0.6.
+    const mixed = [
+      makeEntry({ watchState: 'WATCHED' }),
+      makeEntry({ watchState: 'WONT_WATCH' }),
+      makeEntry({ watchState: 'UNWATCHED' }),
+      makeEntry({ watchState: 'UNWATCHED' }),
+    ];
+    expect(droppedPenaltyWeight(mixed)).toBeCloseTo(0.6);
+    // The same four with nothing resolved: 1 - 0/5 = 1.
+    expect(droppedPenaltyWeight(entries(0, 4))).toBeCloseTo(1);
+  });
+
+  test('the weight stays inside (0, 1] with no clamp — a drop is cheapened, never erased', () => {
+    // The upper end: nothing resolved is exactly 1, which is the flat count this replaced.
+    expect(droppedPenaltyWeight([])).toBeCloseTo(1); // 1 - 0/1, and no division by zero
+    expect(droppedPenaltyWeight(entries(0, 50))).toBeCloseTo(1);
+    // The lower end: every entry resolved, which a manual DROPPED over a fully-ticked show
+    // legitimately is. 1/7 and 1/51 — small, strictly positive, and reached by construction
+    // rather than by a floor.
+    expect(droppedPenaltyWeight(entries(6, 6))).toBeCloseTo(1 / 7);
+    expect(droppedPenaltyWeight(entries(50, 50))).toBeCloseTo(1 / 51);
+    for (const n of [1, 2, 6, 50]) {
+      expect(droppedPenaltyWeight(entries(n, n))).toBeGreaterThan(0);
+      expect(droppedPenaltyWeight(entries(0, n))).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('buildGenreAffinity scales each drop by how far it got', () => {
+  // Same two rules as the describe above, with the weight no longer pinned at 1:
+  //   penalty(tag) = droppedWeight x (sum of dropped weights) / (watched + dropped series)
+  // where each weight is 1 - resolved/(total + 1). Every figure is derived from those two.
+  const watched = (...genres: string[]) => ({ liked: false, genres });
+
+  test('a deep drop costs its tags a fraction of what an early one costs', () => {
+    // No watched series at all, so positive = 0 and the affinity is just minus the rate.
+    //   bailed early:  weight 1,          rate 1/1       -> -1
+    //   bailed at 3/6: weight 1 - 3/7 = 4/7, rate (4/7)/1 -> -0.571...
+    const early = buildGenreAffinity([], [bailedAt(0, 6, 'Gag Comedy')], 1.0);
+    const deep = buildGenreAffinity([], [bailedAt(3, 6, 'Gag Comedy')], 1.0);
+    expect(early.get('Gag Comedy')).toBeCloseTo(-1);
+    expect(deep.get('Gag Comedy')).toBeCloseTo(-4 / 7);
+  });
+
+  test('a drop that resolved every entry still counts against the tag', () => {
+    // The property the (0, 1] range exists for. Six of six resolved weighs 1/7, so the tag sits
+    // at -1/7: cheap, but not neutral — the user did abandon it.
+    const affinity = buildGenreAffinity([], [bailedAt(6, 6, 'Gag Comedy')], 1.0);
+    expect(affinity.get('Gag Comedy')).toBeCloseTo(-1 / 7);
+    expect(affinity.get('Gag Comedy')!).toBeLessThan(0);
+  });
+
+  test('the rate\'s denominator still counts series, not weights', () => {
+    // The two-map split in buildTagAffinity, pinned. Watched 1 Isekai; dropped 1 Isekai at 5 of 6,
+    // which weighs 1 - 5/7 = 2/7.
+    //   positive 1/1 = 1
+    //   rate     (2/7) / (1 watched + 1 dropped) = 1/7
+    //   affinity 1 - 1/7 = 6/7 = 0.857...
+    // Had the weight gone into the denominator too, the rate would be (2/7)/(1 + 2/7) = 2/9 and
+    // the affinity 7/9 = 0.777... — the scaling would compute and then cancel itself.
+    const affinity = buildGenreAffinity([watched('Isekai')], [bailedAt(5, 6, 'Isekai')], 1.0);
+    expect(affinity.get('Isekai')).toBeCloseTo(6 / 7);
+    expect(affinity.get('Isekai')).not.toBeCloseTo(7 / 9);
+  });
+
+  test('two drops of one tag at different depths sum their weights', () => {
+    // Watched 1 Isekai. Dropped two: one untouched (weight 1), one fully resolved (weight 1/7).
+    //   penalty sum 1 + 1/7 = 8/7
+    //   rate        (8/7) / (1 watched + 2 dropped) = 8/21
+    //   affinity    1 - 8/21 = 13/21 = 0.619...
+    // Flat counting would have given 2/3 and an affinity of 1/3 instead.
+    const affinity = buildGenreAffinity(
+      [watched('Isekai')],
+      [bailedAt(0, 6, 'Isekai'), bailedAt(6, 6, 'Isekai')],
+      1.0,
+    );
+    expect(affinity.get('Isekai')).toBeCloseTo(13 / 21);
+  });
+
+  test('scaling can only soften a penalty, never deepen it', () => {
+    // Three drops of Shounen against one finished Shounen, each dropped halfway (2 of 3 resolved,
+    // so weight 1 - 2/4 = 0.5).
+    //   positive 1,  penalty sum 1.5,  rate 1.5/(1 + 3) = 0.375  -> 0.625
+    // The same three drops with nothing resolved: rate 3/4 = 0.75 -> 0.25. Both above zero, and
+    // the scaled one is the higher of the two by construction — the weights can only shrink a
+    // numerator whose denominator is unchanged.
+    const sources = [watched('Shounen')];
+    const scaled = buildGenreAffinity(sources, [0, 1, 2].map(() => bailedAt(2, 3, 'Shounen')), 1.0);
+    const flat = buildGenreAffinity(sources, [0, 1, 2].map(() => bailed('Shounen')), 1.0);
+    expect(scaled.get('Shounen')).toBeCloseTo(0.625);
+    expect(flat.get('Shounen')).toBeCloseTo(0.25);
+    expect(scaled.get('Shounen')!).toBeGreaterThan(flat.get('Shounen')!);
+  });
+
+  test('the ceiling survives: a watched tag is still never inverted', () => {
+    // DROPPED_GENRE_WEIGHT's proof, with weights in play. The harshest case a real library can
+    // reach is 99 drops against one finished series, and the weights only make it gentler:
+    //   untouched drops: rate 99/100       -> 0.01
+    //   half-resolved:   each weighs 1 - 1/3 = 2/3, so rate (99 x 2/3)/100 = 66/100 -> 0.34
+    // Both strictly above zero, which is the guarantee the constant is chosen to preserve.
+    const untouched = Array.from({ length: 99 }, () => bailed('Shounen'));
+    const halfway = Array.from({ length: 99 }, () => bailedAt(1, 2, 'Shounen'));
+    const sources = [watched('Shounen')];
+    expect(buildGenreAffinity(sources, untouched, 1.0).get('Shounen')).toBeCloseTo(0.01);
+    expect(buildGenreAffinity(sources, halfway, 1.0).get('Shounen')).toBeCloseTo(0.34);
+    for (const dropped of [untouched, halfway]) {
+      expect(buildGenreAffinity(sources, dropped, 1.0).get('Shounen')!).toBeGreaterThan(0);
+    }
+  });
+
+  test('a series repeating a tag contributes its weight once, not three times', () => {
+    // The dedupe, now that the numerator is a sum. One drop of Shounen at 3 of 6, weight 4/7,
+    // against one finished Shounen:
+    //   positive 1,  rate (4/7)/(1 + 1) = 2/7  -> 5/7 = 0.714...
+    // Counting the repeat would give a penalty of 12/7 over 1 + 3 series = 3/7, and 4/7 instead.
+    const affinity = buildGenreAffinity(
+      [watched('Shounen')],
+      [bailedAt(3, 6, 'Shounen', 'Shounen', 'Shounen')],
+      1.0,
+    );
+    expect(affinity.get('Shounen')).toBeCloseTo(5 / 7);
   });
 });
 
@@ -721,7 +889,7 @@ describe('rankCandidates with a negative genre profile', () => {
     // one watched tag, so it ranks first on the old profile; it also carries a tag that only ever
     // appears in a dropped series, which is the thing the old profile could not see.
     const watchedSources = [{ liked: false, genres: ['Psychological'] }];
-    const dropped = [{ genres: ['Gag Comedy'] }];
+    const dropped = [bailed('Gag Comedy')];
     const candidates: RecommendationCandidate[] = [
       { id: 1, genres: ['Psychological', 'Gag Comedy'], relatedIds: [] },
       { id: 2, genres: ['Psychological'], relatedIds: [] },
@@ -760,10 +928,10 @@ describe('rankCandidates with a negative genre profile', () => {
     // So the best genre score in the pool is 0.05 while the worst is -1, and raw normalization
     // would divide -1 by 0.05 to get -20. At 0.4 weight that is -8, which buries a MAL score that
     // can only ever reach 0.6 - the exact scale mismatch normalize exists to prevent.
-    const nineteen = Array.from({ length: 19 }, () => ({ genres: ['Mixed'] }));
+    const nineteen = Array.from({ length: 19 }, () => bailed('Mixed'));
     const affinity = buildGenreAffinity(
       [{ liked: false, genres: ['Mixed'] }],
-      [...nineteen, { genres: ['Pure'] }],
+      [...nineteen, bailed('Pure')],
       1.0,
     );
     expect(affinity.get('Mixed')).toBeCloseTo(0.05);
@@ -944,12 +1112,12 @@ describe('buildTagAffinity on the studio and source axes', () => {
       { liked: true, genres: ['Action', 'Comedy'] },
       { liked: false, genres: ['Action'] },
     ];
-    const dropped = [{ genres: ['Comedy'] }];
+    const dropped = [bailed('Comedy')];
     expect(Array.from(buildGenreAffinity(sources, dropped))).toEqual(
       Array.from(
         buildTagAffinity(
           sources.map((s) => ({ liked: s.liked, tags: s.genres })),
-          dropped.map((s) => ({ tags: s.genres })),
+          dropped.map((s) => ({ tags: s.genres, entries: s.entries })),
         ),
       ),
     );

@@ -214,7 +214,10 @@ export async function fetchRecommendations(
   const droppedSeries = allSeries.filter((s) => s.manualStatus === 'DROPPED');
   const genreAffinity = buildGenreAffinity(
     sourceSeries.map((s) => ({ liked: s.liked, genres: s.genres })),
-    droppedSeries.map((s) => ({ genres: s.genres })),
+    // Entries and not just genres, since the penalty is now scaled by how far the user got before
+    // bailing (droppedPenaltyWeight) — a show abandoned in episode 1 says far more about its
+    // genres than one abandoned five seasons in.
+    droppedSeries.map((s) => ({ genres: s.genres, entries: s.entries })),
   );
   // The axes added beyond genre, all built from the detail fetched above and all positive-only —
   // see buildTagAffinity for why the drop signal stays genre-only. A series whose detail call

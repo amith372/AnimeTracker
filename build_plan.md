@@ -34,16 +34,21 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 6** — scaling the
-dropped-series penalty in `buildTagAffinity` by how little was watched. **Nothing blocks it**: it
-is pure domain arithmetic, needs no schema, no migration and no model, and its check is `npx jest`
-plus reading the new cases' comments. Step 7 (reasons into the taste profile) is the last one.
-**Steps 1–4 landed 2026-10-19 and step 5 on 2026-10-20**: "Mark all" on the Detail header, the
+**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 7** — carrying the
+reason code and a bucketed drop point into `TastePayload.dropped`, the fingerprint (q8) and the
+`taste-profile` prompt. It is the last step in that PRD, and the only one that touches the model,
+so it is also the only one whose check needs a real library with ≥5 verdicts on it. **Nothing
+blocks it.**
+
+**Step 6 landed 2026-10-20** — `droppedPenaltyWeight` in `src/domain/recommendations.ts`, so a show
+abandoned five seasons in no longer condemns its genres as hard as one abandoned in episode 1. Its
+check (`npx jest`, then reading the new cases' comments) is outstanding and listed below. **Steps
+1–4 landed 2026-10-19 and step 5 on 2026-10-20**: "Mark all" on the Detail header, the
 two-step Add dialog with the shared `src/components/EntryPicker.tsx`, the drop sheet
 (`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip, `series.drop_reason` with its
 six signed-off codes (`src/domain/dropReason.ts`), and the reason chips
 (`src/components/DropReasonChips.tsx`) in both surfaces. Step 1's check is confirmed; the checks for steps
-2–5 are outstanding and listed below. That PRD was **written and signed off in full on 2026-10-19**
+2–6 are outstanding and listed below. That PRD was **written and signed off in full on 2026-10-19**
 (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as specified), so all seven of
 its steps are buildable in order and it covers plans 10, 12, 14 and 16 with plan 15 built into its
 picker.
@@ -854,9 +859,10 @@ The five open questions this section used to carry are **answered in `prd/7-how-
 survives for the steps still to come: the sheet has to **say in words that the ticks do not move
 the status**, because manual status wins over derivation and a pill that stays "Dropped" after
 three ticks otherwise reads as a bug. Step 3 put that sentence in `src/components/DropSheet.tsx`.
-How far a user got is still **a signal nothing reads** — `DroppedProfileSource` is `{ genres }` —
-which is the PRD's step 6, not this plan. The same is now true of the reason: step 5 records one,
-and step 7 is what carries it to the taste profile.
+How far a user got is **read as of 2026-10-20** — the PRD's step 6 put `droppedPenaltyWeight` on
+`DroppedProfileSource`, so the ticks this plan collects now scale the genre penalty instead of
+sitting there. The reason still waits: step 5 records one, and step 7 is what carries it to the
+taste profile.
 
 ---
 
@@ -1047,7 +1053,7 @@ reassignment above should be agreed before anyone writes it.
 
 ---
 
-# Plan 16 — Why a show was dropped, and how far in · **the "why" half built 2026-10-20 by `prd/7-how-far-and-why.md` step 5; what reads it is that PRD's steps 6 and 7**
+# Plan 16 — Why a show was dropped, and how far in · **the "why" half built 2026-10-20 by `prd/7-how-far-and-why.md` step 5, and the "how far" half read by its step 6 the same day; only step 7 (the reason reaching the profile) is left**
 
 Asked for 2026-10-19: *"when someone checks 'Dropped', maybe worth adding a 'where did you drop'
 and a 'why did you drop' with a couple of options like 'boring' 'repetitive' 'didn't like the
@@ -1069,13 +1075,18 @@ single biggest cost in the request and it has nothing to do with the model. **Th
 version is the one to build first**, and it is nearly free.
 
 **2. The "how far" half needs no model at all, and corrects a weakness the code already warns
-about.** `DROPPED_GENRE_WEIGHT = 1.0` (`src/domain/recommendations.ts`) is flat: every drop
-counts the same, and `DroppedProfileSource` is `{ genres }`. The Black Clover example is exactly
-the case that breaks — 60 episodes is strong evidence *for* the genre and a verdict against the
-show, and today only the verdict registers, as a full -1.0 against Shounen and Action. That
-constant's own comment warns about a "Shounen wipe-out" and says treat 1.0 as a ceiling.
-**Scaling the penalty by how little was watched is arithmetic** — deterministic, unit-testable,
-zero model calls, and it makes an existing number less wrong. Best value in the whole request.
+about.** · **built 2026-10-20 (PRD step 6), check outstanding.** The finding, kept because it is
+the argument for the shape that landed: `DROPPED_GENRE_WEIGHT = 1.0`
+(`src/domain/recommendations.ts`) was flat — every drop counted the same, and
+`DroppedProfileSource` was `{ genres }`. The Black Clover example is exactly the case that broke:
+60 episodes is strong evidence *for* the genre and a verdict against the show, and only the
+verdict registered, as a full -1.0 against Shounen and Action. That constant's own comment warns
+about a "Shounen wipe-out" and says treat 1.0 as a ceiling. **Scaling the penalty by how little
+was watched is arithmetic** — deterministic, unit-testable, zero model calls, and it made an
+existing number less wrong. Best value in the whole request, and `droppedPenaltyWeight` is now
+that scaling: `1 - resolved/(total + 1)`, a weight in `(0, 1]` that cheapens a deep drop without
+ever erasing it. Black Clover, being one unwatched entry, still weighs the full 1 — the app cannot
+see its 60 episodes, which is item 1 and is out of scope by compliance as well as by cost.
 
 **3. The "why" half is the opposite: model-shaped, and nearly useless to the genre scorer.**
 "Boring", "repetitive", "didn't like the characters" are verdicts on pacing and execution, not on

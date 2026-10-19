@@ -524,11 +524,44 @@ one most likely to be silently dropped). Then a **one-season show or a standalon
 Dropped: the sheet opens with the chips and **no** "how far did you get?" list above them. Tap the
 selected chip again and confirm it clears. Both registers.
 
-**Step 6 — scale the dropped penalty.** `buildTagAffinity`'s dropped contribution becomes a weight
-in `(0, 1]` per series instead of a flat count, derived from the resolved fraction, with the §5
-ceiling argument restated in the comment as a proof rather than an assertion. Pure; new tests with
-every figure derived on paper. *Check:* `npx jest` — and read the new cases' comments to confirm
-each expected number comes from the inputs, not from what the implementation returned.
+**Step 6 — scale the dropped penalty.** · **built 2026-10-20, check outstanding.** The weight is
+`droppedPenaltyWeight` in `src/domain/recommendations.ts`: `1 - resolved/(total + 1)`, chosen with
+the user on 2026-10-20 from three candidate curves (linear, concave, convex) over the same range.
+What it settled:
+
+- **The `+ 1` is the drop itself** — the one thing that is never resolved — and it is what makes
+  the `(0, 1]` range hold *by construction* rather than by a clamp. Three things fall out of it
+  with no special case anywhere: a series whose every entry is resolved still weighs `1/(n+1)`, so
+  a drop can be made cheap but **never erased** (and a manual `DROPPED` over a fully-ticked show is
+  legal — q6 ties nothing); a series with nothing resolved weighs exactly 1, which is the flat
+  count this replaced, so the strongest verdict is bit-for-bit unchanged; and the denominator is at
+  least 1, so the unreachable entry-less series divides fine.
+- **The numerator sums weights, the denominator still counts series** — two maps in
+  `buildTagAffinity`, not one, and this is the whole of §5's ceiling argument. Summing the weights
+  into the denominator as well puts a half-watched drop's smaller penalty over a smaller base, so
+  the rate barely moves: the scaling would compute and then cancel itself. `'the rate's denominator
+  still counts series, not weights'` is the test that pins it, and it fails with a figure (7/9
+  against 6/7) rather than by crashing.
+- **The ceiling comment is now the proof in four numbered steps**, because the numerator stopped
+  being a count and the old one-sentence version was no longer checkable. Step 3 (`p <= d`, so
+  `dropRate < 1` whenever `w >= 1`) is the load-bearing one, and it is why the scaling needed no
+  retuning of `DROPPED_GENRE_WEIGHT`.
+- **`entries` is required on both dropped-source interfaces, not optional.** An optional field
+  defaulting to "no progress" would have been the old behaviour returning silently on any caller
+  that forgot it — the same silent-key failure step 5 found in `toSeriesPayload`. Required means
+  `tsc` named the one production call site and every test fixture.
+- **Progress is read through `isResolved`**, so a `WONT_WATCH` season counts as progress here
+  exactly as it counted on the meter the user was looking at when they dropped the show.
+- The existing dropped fixtures became `bailed(...)` (no entries, weight 1), which is why **not
+  one** of the 81 pre-existing figures in that file moved. Both wrong implementations were run to
+  prove the 11 new cases: a flat weight fails all 11 and nothing else; weights in the denominator
+  fails the 7 affinity cases.
+
+*Check:* `npx jest` — 499 tests, 37 suites — and read the new cases' comments in
+`__tests__/recommendations.test.ts` (`describe('droppedPenaltyWeight')` and
+`describe('buildGenreAffinity scales each drop by how far it got')`) to confirm each expected
+number comes from the inputs, not from what the implementation returned. Failure: a figure in a
+comment that does not match the arithmetic beside it.
 
 **Step 7 — reasons into the profile** *(only if q7 is yes)*. `TastePayload.dropped` carries the
 reason and the bucketed drop point; `tasteFingerprint` gains both (q8); `taste-profile`'s prompt

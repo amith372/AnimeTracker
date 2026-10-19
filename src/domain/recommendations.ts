@@ -1,5 +1,6 @@
 import type { ReconcileSeries } from './reconcileSeries';
 import type { Series, SeriesEntry } from './series';
+import { isResolved, type WatchState } from './types';
 
 /** Series eligible to seed recommendations from — CLAUDE.md's "non-dropped watched series". */
 export function isRecommendationSource(series: Series): boolean {
@@ -269,19 +270,79 @@ export interface GenreProfileSource {
 /** A series the user dropped. No `liked` field - CLAUDE.md only lets a *watched* series be liked. */
 export interface DroppedProfileSource {
   genres: string[];
+  /** Every entry of the series, so droppedPenaltyWeight can read how far the user got. */
+  entries: DropProgressInput[];
+}
+
+/**
+ * The minimal shape droppedPenaltyWeight needs from one of a dropped series' entries - satisfied
+ * structurally by `SeriesEntry`, so no caller converts.
+ */
+export interface DropProgressInput {
+  watchState: WatchState;
+}
+
+/**
+ * How hard one dropped series counts against its own tags: `1 - resolved/(total + 1)`, a weight in
+ * (0, 1] that falls as the user got further in before bailing. Dropping a 6-season show having
+ * resolved none of it weighs 1; dropping it at 3 weighs 4/7; dropping it with every season
+ * resolved weighs 1/7.
+ *
+ * *Why scale at all.* A drop is the strongest signal the user gives about what they don't want, but
+ * not every drop says the same thing. Bailing in the first episode is a verdict on the kind of show
+ * it is; bailing after five seasons is a verdict on *that* show - its length, its ending, its sixth
+ * season - and penalising its genres as hard as the first case teaches the ranker the wrong lesson.
+ * The resolved fraction is the only progress signal the app holds (the PRD's §9: episode-level
+ * precision is out, by compliance as much as by cost), and it is read through `isResolved` so the
+ * weight agrees with the meter the user was looking at when they dropped the show - a
+ * `WONT_WATCH` season counted as done there, and counts as done here.
+ *
+ * *Why `total + 1` rather than `total`.* The denominator counts the entries plus the drop itself,
+ * which is the one thing that is never resolved. Three properties fall out of that, none of which
+ * needs a clamp or a special case: the weight is strictly positive even for a series whose every
+ * entry is resolved (a manual `DROPPED` over a fully-ticked show is legal - no constraint ties the
+ * two, per the PRD's q6), so a drop can be made cheap but never erased; it is exactly 1 when
+ * nothing was resolved, which is the flat count this replaced, so the strongest verdict is
+ * unchanged; and the denominator is at least 1, so the (unreachable in practice) entry-less series
+ * divides fine.
+ *
+ * *Why the result can never exceed 1,* which is the part that must hold by construction: see
+ * DROPPED_GENRE_WEIGHT, whose ceiling proof needs each dropped series to contribute at most 1 to a
+ * rate whose denominator still counts series. `resolved >= 0` gives `weight <= 1` with no branch
+ * to get wrong.
+ */
+export function droppedPenaltyWeight(entries: DropProgressInput[]): number {
+  const resolved = entries.filter((e) => isResolved(e.watchState)).length;
+  return 1 - resolved / (entries.length + 1);
 }
 
 // How hard a tag the user reliably bails on counts against a candidate.
 //
-// 1.0 is symmetric - a tag dropped every time it appeared is exactly as repellent (-1) as a tag
-// watched every time is attractive (+1) - but the real reason for it is that 1.0 is the largest
-// value preserving a guarantee worth having: a tag the user has watched *anything* in can be
-// neutralised but never inverted. The proof is short. A watched tag's positive term is at least 1,
-// and its drop rate is strictly below 1 whenever any carrying series was watched, so the result
-// stays strictly above `1 - droppedWeight`; at 1.0 that floor is 0. Above 1.0 a tag the user
-// mostly finishes can be driven negative, which is precisely the `Shounen` wipe-out the PRD's
-// step-0 finding warns about. So treat this as a ceiling, not just a starting value: if drops feel
-// over-weighted against the real library, tune it down, never up.
+// 1.0 is symmetric - a tag dropped every time it appeared, none of it watched, is exactly as
+// repellent (-1) as a tag watched every time is attractive (+1) - but the real reason for it is
+// that 1.0 is the largest value preserving a guarantee worth having: a tag the user has watched
+// *anything* in can be neutralised but never inverted.
+//
+// The proof, in full, because the numerator stopped being a count when droppedPenaltyWeight
+// arrived and an assertion would no longer be checkable. Fix a tag; let `w` be the number of
+// watched series carrying it, `d` the number of dropped ones, and `p` the sum of those dropped
+// series' weights. Then:
+//
+//   1. `positive >= 1` whenever `w >= 1`, since every watched series contributes at least
+//      DEFAULT_WEIGHT = 1 to a numerator divided by `w`.
+//   2. `p <= d`, because droppedPenaltyWeight returns at most 1 per series.
+//   3. so `dropRate = p / (w + d) <= d / (w + d) < 1` whenever `w >= 1` - the denominator still
+//      counts *series*, which is what makes the bound hold however small the weights get.
+//   4. therefore `affinity = positive - droppedWeight * dropRate > 1 - droppedWeight`, which at
+//      1.0 is 0.
+//
+// Step 3 is the load-bearing one, and the reason scaling the numerator needed no retuning here: a
+// weight in (0, 1] can only shrink `p`, never grow it. **Anything that lets one dropped series
+// contribute more than 1 - weighting by recency, say, or counting a repeated tag twice - breaks
+// the proof, not merely the tuning.** Above 1.0 a tag the user mostly finishes can be driven
+// negative, which is precisely the `Shounen` wipe-out the PRD's step-0 finding warns about. So
+// treat this as a ceiling, not just a starting value: if drops feel over-weighted against the real
+// library, tune it down, never up.
 const DROPPED_GENRE_WEIGHT = 1.0;
 
 /**
@@ -302,6 +363,12 @@ const DROPPED_GENRE_WEIGHT = 1.0;
  * dropping 20 out of 21, since both are just "Isekai appears among your dropped series". The rate
  * says the useful thing instead: how often, when you meet this kind of show, do you bail on it.
  *
+ * Each dropped series counts for droppedPenaltyWeight rather than for 1, so the numerator is a
+ * sum of weights in (0, 1] while the denominator still counts series: a show abandoned in episode
+ * 1 costs its tags the full share, one abandoned five seasons in costs a fraction of it. That
+ * asymmetry between the two halves is deliberate, and it is the one DROPPED_GENRE_WEIGHT's proof
+ * depends on.
+ *
  * That shape is also what protects the broad tags. MAL's `genres` is one flat list mixing Genres,
  * Themes and Demographics (settled 2026-10-11 - see the PRD), so `Shounen` and `Award Winning` sit
  * in it carrying almost no taste at all, and a careless negative profile would wipe out `Shounen`
@@ -309,12 +376,13 @@ const DROPPED_GENRE_WEIGHT = 1.0;
  * mostly watch has a low drop rate by construction, so it stays strongly positive, while a tag you
  * *only* ever dropped takes the full penalty.
  *
- * Per-tag values run from `-droppedWeight`, for a tag the user has *only* ever dropped, up to
- * +LIKED_WEIGHT, for one where every carrying series was liked and none dropped. In between, any
- * tag with at least one watched series stays strictly above `1 - droppedWeight` - at the default
- * weight, strictly positive - so a drop can neutralise such a tag but never invert it. See
- * DROPPED_GENRE_WEIGHT for why that bound is the reason the default is what it is. A tag the user
- * has never met at all is absent from the map, which scoreTagOverlap reads as 0.
+ * Per-tag values run from `-droppedWeight`, for a tag the user has *only* ever dropped and made
+ * no progress in at all, up to +LIKED_WEIGHT, for one where every carrying series was liked and
+ * none dropped. In between, any tag with at least one watched series stays strictly above
+ * `1 - droppedWeight` - at the default weight, strictly positive - so a drop can neutralise such
+ * a tag but never invert it. See DROPPED_GENRE_WEIGHT for why that bound is the reason the default
+ * is what it is. A tag the user has never met at all is absent from the map, which
+ * scoreTagOverlap reads as 0.
  *
  * `droppedWeight` is a parameter for the same reason diversifyRanked's lambda is: so a test can
  * state the value its expected numbers were derived from. Production always uses the default.
@@ -326,7 +394,7 @@ export function buildGenreAffinity(
 ): Map<string, number> {
   return buildTagAffinity(
     sources.map((s) => ({ liked: s.liked, tags: s.genres })),
-    dropped.map((s) => ({ tags: s.genres })),
+    dropped.map((s) => ({ tags: s.genres, entries: s.entries })),
     droppedWeight,
   );
 }
@@ -340,6 +408,12 @@ export interface TagProfileSource {
 /** One dropped series' tags. No `liked` — CLAUDE.md only lets a *watched* series be liked. */
 export interface DroppedTagSource {
   tags: string[];
+  /**
+   * Every entry of the series. Required rather than optional, so a caller cannot silently forget
+   * it and get the old flat penalty back with no error anywhere; `[]` is a real answer meaning
+   * "no progress recorded", and weighs 1.
+   */
+  entries: DropProgressInput[];
 }
 
 /**
@@ -370,24 +444,32 @@ export function buildTagAffinity(
     }
   }
 
-  const droppedCount = new Map<string, number>();
+  // Two maps, not one, and the split is the whole of DROPPED_GENRE_WEIGHT's proof: the penalty
+  // sums each series' droppedPenaltyWeight, while the rate's denominator below keeps counting
+  // *series*. Summing the weights into the denominator as well would put a half-watched drop's
+  // smaller penalty over a smaller base, leaving the rate almost where it started - the scaling
+  // would compute and then cancel itself.
+  const droppedSeriesCount = new Map<string, number>();
+  const droppedPenalty = new Map<string, number>();
   for (const source of dropped) {
+    const weight = droppedPenaltyWeight(source.entries);
     // Deduped per series, unlike the positive loop above, which doesn't need it: there `weighted`
     // and `watchedCount` are incremented together, so a repeated tag cancels in the division. A
     // repeat here would inflate the numerator of a rate whose denominator counts series, pushing
     // the penalty past its intended ceiling. MAL doesn't repeat a tag, but the two halves fail
     // differently and only one of them fails safely.
     for (const tag of new Set(source.tags)) {
-      droppedCount.set(tag, (droppedCount.get(tag) ?? 0) + 1);
+      droppedSeriesCount.set(tag, (droppedSeriesCount.get(tag) ?? 0) + 1);
+      droppedPenalty.set(tag, (droppedPenalty.get(tag) ?? 0) + weight);
     }
   }
 
   const affinity = new Map<string, number>();
-  for (const tag of new Set([...weighted.keys(), ...droppedCount.keys()])) {
+  for (const tag of new Set([...weighted.keys(), ...droppedSeriesCount.keys()])) {
     const watched = watchedCount.get(tag) ?? 0;
-    const bailed = droppedCount.get(tag) ?? 0;
+    const bailed = droppedSeriesCount.get(tag) ?? 0;
     const positive = watched === 0 ? 0 : (weighted.get(tag) ?? 0) / watched;
-    const dropRate = bailed === 0 ? 0 : bailed / (watched + bailed);
+    const dropRate = bailed === 0 ? 0 : (droppedPenalty.get(tag) ?? 0) / (watched + bailed);
     affinity.set(tag, positive - droppedWeight * dropRate);
   }
   return affinity;
