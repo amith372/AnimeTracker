@@ -34,14 +34,18 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 1** — "Mark all" on
-the Detail screen's SEASONS & MOVIES header, wiring the `markAllEntriesWatched` that plan 7 step
-5's step 4 already built. No new component, no schema, no model. That PRD was **written and signed
-off in full on 2026-10-19** (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as
+**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 2** — the shared
+entry picker, in the Add dialog. **Step 1 landed 2026-10-19** ("Mark all" on the Detail header,
+both registers); its check is outstanding and listed below. That PRD was **written and signed off
+in full on 2026-10-19** (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as
 specified), so all seven of its steps are buildable in order and it covers plans 10, 12, 14 and 16
-with plan 15 built into its picker. **Note plan 13 touches the same Detail header** as step 1 — so
-whichever of the two lands second inherits the layout the first chose, and they are better built in
-one pass.
+with plan 15 built into its picker.
+
+**Step 1 chose the Detail header's layout, so plan 13 now inherits it rather than negotiating it.**
+The phone register is a two-row block — label and button on one row, the count above the meter on
+the next — because 360px cannot hold "SEASONS & MOVIES", "3/5 seasons, 2/3 movies" and a button on
+one line; the wide-web row keeps all three. Plan 13's Seasons/Movies toggle lands into that block.
+The two no longer need to be built in one pass.
 
 **Its step 4 carries the eighteenth migration**, and unlike the one below it **cannot wait**: it
 adds `series.drop_reason`, which the client immediately selects, so the push and the
@@ -114,14 +118,24 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Twelve checks remain as of 2026-10-19**, the newest being plan 7 step 5's step 5 (the deletion)
-— see its bullet below.
+**Thirteen checks remain as of 2026-10-19**, the newest being PRD 7 step 1 ("Mark all") — see its
+bullet below.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
 step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Three of the twelve need the Android emulator:
 
+- **PRD 7 step 1 — "Mark all" on the Detail header.** Open a show with several unwatched seasons
+  **and** at least one entry marked **won't watch**; press **Mark all** once. The counter, the
+  status pill and the meter must all move together in one jump, the films must be included, and
+  the skipped entry must still be struck through and still skipped. Press it a second time: it
+  should say "Nothing left to mark" and make no round trip. Repeat on the phone register — that
+  header is the one that changed shape (label + button, count above the meter). Failure: the skip
+  was overwritten, the films were left behind, the meter and the counter disagree, a 6-season show
+  produced six separate UI jumps, or the label/count/button collide on a 360px screen.
+  `npx tsc --noEmit`, `npx jest` (460) and `npx expo export --platform web` all ran green
+  in-session, which proves it builds and says nothing about what it does.
 - **Plan 7 step 5's step 5 — the destructive re-import is gone.** The one that needs the push:
   `npx supabase db push`, then `npx supabase migration list` (seventeen, both sides, no drift), and
   the Library still loading afterwards. Then, on an account with shows: mark one entry **won't
@@ -258,8 +272,8 @@ order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file. With plan 7 closed, **no `###` heading left in this file is the next thing to build**: the
-next thing is `prd/7-how-far-and-why.md`'s step 1 (plans 10/12/14/16), and the alternative is one
-of the five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two),
+next thing is `prd/7-how-far-and-why.md`'s step 2 (plans 10/12/14/16; its step 1 landed
+2026-10-19), and the alternative is one of the five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two),
 waiting on a PRD (plan 3), or waiting on a check.
 
 **Done and checked:** plan 1 (recommendation variety), plan 6 (the sidebar greeting) and plan 8
@@ -952,7 +966,7 @@ change.
 
 ---
 
-# Plan 14 — "Mark all" · **specified in `prd/7-how-far-and-why.md`, signed off 2026-10-19**
+# Plan 14 — "Mark all" · **specified in `prd/7-how-far-and-why.md`; its Detail-screen half built 2026-10-19, check outstanding**
 
 Asked for 2026-10-19: *"an option of 'mark all' for what you've watched of the anime on library or
 when you're about to add one"*.

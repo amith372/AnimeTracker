@@ -2,7 +2,8 @@
 
 **Status:** **SIGNED OFF in full, 2026-10-19**, written the same day. **q1 answered C**; **q2–q8
 answered as recommended**; **§4's `series.drop_reason` approved as specified**, which is the
-explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order.
+explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **step 1 landed
+2026-10-19 and its check is outstanding**, so the next one to build is step 2.
 **Step 4 carries the eighteenth migration and only the user can push it** — and it adds a column
 the client immediately selects, so the push and the `SERIES_COLUMNS` change are one deploy.
 **Plan reference:** `build_plan.md` plans **10, 12, 14 and 16**, with **plan 15** a requirement on
@@ -378,9 +379,14 @@ schema, no migration and no model** — the ordering principle in `build_plan.md
 works without a model ships and is verified before any model exists. Numbering restarts per this
 PRD; `build_plan.md` carries the dates.
 
-**Step 1 — "Mark all" on the Detail screen.** Wires the existing `markAllEntriesWatched` to a
-control on the SEASONS & MOVIES header, both registers, with a Snackbar reporting the count (q5).
-No new component, no schema. *Check:* open a show with several unwatched seasons **and** at least
+**Step 1 — "Mark all" on the Detail screen.** · **built 2026-10-19, check outstanding.** Wires the
+existing `markAllEntriesWatched` to a control on the SEASONS & MOVIES header, both registers, with
+a Snackbar reporting the count (q5). No new component, no schema. Two things it settled that the
+next steps inherit: the phone header is now a **two-row block** (label + button, then the count
+above the meter) because a 360px row cannot hold label, count and a button — which is the layout
+plan 13's toggle lands into; and Detail's `errorMessage` state became one `message` channel
+carrying both failures and the count, since two Snackbars are two Portals over one strip of
+screen. *Check:* open a show with several unwatched seasons **and** at least
 one `WONT_WATCH` entry; press it once; the counter, the status pill and the meter all move together
 and the skipped entry is **still skipped**. Repeat on the phone register. Failure: the skip was
 overwritten, the films were left behind, the meter and the counter disagree, or a 6-season show

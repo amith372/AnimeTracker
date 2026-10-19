@@ -20,6 +20,7 @@ import {
   setSeriesLiked,
   setSeriesManualStatus,
   clearNewSeasonAvailable,
+  markAllEntriesWatched,
 } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
@@ -64,8 +65,14 @@ export default function SeriesDetailScreen() {
   const insets = useSafeAreaInsets();
   const isWideWeb = useIsWideWeb();
   const [imagePopupEntry, setImagePopupEntry] = useState<SeriesEntry | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // One Snackbar channel for both halves of what this screen has to say — a write that failed, and
+  // "Mark all"'s count. Two Snackbars would be two Portals racing for the same strip of screen;
+  // app/reconcile.tsx settled on a single `message` for the same pair for the same reason.
+  const [message, setMessage] = useState<string | null>(null);
   const [removeConfirmVisible, setRemoveConfirmVisible] = useState(false);
+  // "Mark all" is the one control here that isn't fire-and-forget: it is a single write standing in
+  // for several, so a second tap while the first is in flight would send a second whole batch.
+  const [markAllBusy, setMarkAllBusy] = useState(false);
   const [synopsis, setSynopsis] = useState<string | null>(null);
   // Collapsed to a few lines by default and expandable on tap: a MAL synopsis regularly runs to
   // several paragraphs, which would push the season list — the thing this screen is actually for —
@@ -92,7 +99,7 @@ export default function SeriesDetailScreen() {
   // so it rolls back on its own, but the user still needs to be told why their tap didn't stick).
   // Wraps the fire-and-forget writes below rather than making every onPress an async handler.
   function runWrite(write: () => Promise<void>) {
-    write().catch((e) => setErrorMessage(userFacingMessage(e, "That didn't save — your change was undone.")));
+    write().catch((e) => setMessage(userFacingMessage(e, "That didn't save — your change was undone.")));
   }
 
   // "New season!" is a nudge to come look, not a persistent status — opening the series it's
@@ -158,6 +165,55 @@ export default function SeriesDetailScreen() {
     router.back();
     deleteSeries(series!.id).catch(() => {});
   }
+
+  /**
+   * "Mark all" — every outstanding season *and* film of this series in one write
+   * (build_plan.md plan 14, prd/7-how-far-and-why.md §8 step 1). The repository call is the same
+   * one the reconcile review surface uses, which is the point: four screens were each asked for
+   * this action, and `entriesToMarkWatched` is the single place that decides what "all" means —
+   * notably that a `WONT_WATCH` mark is left exactly where the user put it.
+   *
+   * No confirmation dialog and no undo (PRD §7 q5), matching reconcile: what makes one tap
+   * replacing six safe is that the entry list stays on screen underneath with every checkbox
+   * live, so a misfire is corrected by unticking rather than by chasing a Snackbar.
+   *
+   * Not routed through `runWrite` above, which is fire-and-forget: this one has a result to report
+   * on success too — including the honest "nothing to do" when the series is already resolved,
+   * which costs no round trip at all.
+   */
+  async function onMarkAll() {
+    setMarkAllBusy(true);
+    try {
+      const marked = await markAllEntriesWatched(series!.id);
+      setMessage(
+        marked === 0
+          ? 'Nothing left to mark — everything here is watched or skipped.'
+          : `Marked ${marked} ${marked === 1 ? 'entry' : 'entries'} watched.`,
+      );
+    } catch (e) {
+      setMessage(userFacingMessage(e, "That didn't save — nothing was marked."));
+    } finally {
+      setMarkAllBusy(false);
+    }
+  }
+
+  // Shared by both layouts — same control, same wording, just placed differently in each header.
+  // Offered even when nothing is outstanding rather than disabled: "everything here is watched or
+  // skipped" is a useful answer, and a greyed-out button makes the user work out why on their own.
+  const markAllButton = series.entries.length > 0 && (
+    <Button
+      mode="outlined"
+      icon="check-all"
+      compact
+      disabled={markAllBusy}
+      onPress={onMarkAll}
+      textColor={colors.green}
+      style={styles.markAllButton}
+      accessibilityLabel="Mark every season and movie watched"
+    >
+      Mark all
+    </Button>
+  );
 
   // Shared by both layouts — same text, same tap-to-expand, just placed differently.
   const synopsisBlock = synopsis && (
@@ -236,7 +292,12 @@ export default function SeriesDetailScreen() {
           {synopsisBlock && <View style={styles.webSynopsisBlock}>{synopsisBlock}</View>}
           <View style={styles.webSectionLabelRow}>
             <Text style={styles.webSectionLabel}>SEASONS &amp; MOVIES</Text>
-            {progressText.length > 0 && <Text style={styles.webSectionCount}>{progressText}</Text>}
+            {/* The wide column has room for all three on one line; the phone register below has
+                to stack them. Same button, two layouts — see markAllButton. */}
+            <View style={styles.webSectionActions}>
+              {progressText.length > 0 && <Text style={styles.webSectionCount}>{progressText}</Text>}
+              {markAllButton}
+            </View>
           </View>
           <ProgressMeter halves={progress} color={statusDotColor(series.status.kind)} style={styles.webSectionMeter} />
           <View style={styles.webEntriesList}>
@@ -280,8 +341,8 @@ export default function SeriesDetailScreen() {
       </DetailHeroCard>
       <EntryImageDialog entry={imagePopupEntry} onDismiss={() => setImagePopupEntry(null)} />
       {removeConfirmDialog}
-      <Snackbar visible={errorMessage !== null} onDismiss={() => setErrorMessage(null)} duration={4000} style={styles.webToast}>
-        {errorMessage}
+      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={4000} style={styles.webToast}>
+        {message}
       </Snackbar>
       </WebShell>
     );
@@ -362,13 +423,23 @@ export default function SeriesDetailScreen() {
           `seasons > 0` gate meant a standalone movie's Detail screen got no header and no count,
           so the one thing it has to track was the one thing with no number attached to it. */}
       {series.entries.length > 0 && (
-        <View style={styles.sectionLabelRow}>
-          <Text variant="labelLarge" style={styles.sectionLabel}>
-            SEASONS &amp; MOVIES
-          </Text>
-          <Text variant="labelLarge" style={styles.sectionCount}>
-            {progressText}
-          </Text>
+        <View style={styles.sectionHeader}>
+          {/* The count moved off the label's baseline and under it when "Mark all" arrived: on a
+              360px phone "SEASONS & MOVIES" and "3/5 seasons, 2/3 movies" already fill the row,
+              so a third item on it would have squeezed one of the two into an ellipsis. Sitting
+              directly above the meter it labels is where DESIGN.md's Progress Meter rules want
+              the counts phrase anyway. */}
+          <View style={styles.sectionLabelRow}>
+            <Text variant="labelLarge" style={styles.sectionLabel}>
+              SEASONS &amp; MOVIES
+            </Text>
+            {markAllButton}
+          </View>
+          {progressText.length > 0 && (
+            <Text variant="labelLarge" style={styles.sectionCount}>
+              {progressText}
+            </Text>
+          )}
         </View>
       )}
       <ProgressMeter halves={progress} color={statusDotColor(series.status.kind)} style={styles.sectionMeter} />
@@ -393,8 +464,8 @@ export default function SeriesDetailScreen() {
           shown, not just on the list screens. The wide-web branch above says the same thing in its
           status column footnote. */}
       <MalAttribution />
-      <Snackbar visible={errorMessage !== null} onDismiss={() => setErrorMessage(null)} duration={4000}>
-        {errorMessage}
+      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={4000}>
+        {message}
       </Snackbar>
     </View>
   );
@@ -656,11 +727,19 @@ const useStyles = makeStyles((colors) => ({
   synopsis: { color: colors.textMuted, lineHeight: 21 },
   // Bold for the same reason as AddSeriesDialog's — see there.
   synopsisToggle: { color: colors.primary, fontFamily: fontFamilies.bodyBold, marginTop: spacing.xs },
-  sectionLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
+  sectionHeader: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.sm },
+  // centre-aligned, not baseline: the row now pairs text with a button, and a button has no text
+  // baseline to align to — on web it would hang below the label by its own padding.
+  sectionLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
   sectionLabel: { color: colors.textFaint, letterSpacing: 1 },
-  sectionCount: { color: colors.textFaint },
-  // Sits under the label row rather than inside it: the row is baseline-aligned text, and a
-  // stacked meter in it would drag the count off that baseline.
+  sectionCount: { color: colors.textFaint, marginTop: spacing.xs },
+  // Paper's outlined Button draws a square-ish 20px corner by default; the pill is what every
+  // other button in the app uses (DESIGN.md, Buttons), and the negative right margin pulls its
+  // own ripple padding back so the label lines up with the count and meter below it.
+  markAllButton: { borderRadius: radii.pill, marginRight: -spacing.xs },
+  // Sits under the whole header block rather than inside it, so the counts phrase and the meter
+  // it labels stay adjacent (DESIGN.md's Progress Meter rules) without the meter stretching the
+  // label row that now also carries a button.
   sectionMeter: { marginHorizontal: spacing.lg, marginBottom: spacing.sm },
   entryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 60, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
   iconButtonTarget: { width: 48, height: 48, margin: 0 },
@@ -677,7 +756,8 @@ const useStyles = makeStyles((colors) => ({
   // --- Wide web ---
   webEntriesColumn: { flex: 1, minWidth: 0 },
   webSynopsisBlock: { marginBottom: 20 },
-  webSectionLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 },
+  webSectionLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md, marginBottom: 12 },
+  webSectionActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   webSectionLabel: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11.5, letterSpacing: 1.4, color: colors.textFaint },
   webSectionCount: { fontFamily: fontFamilies.bodyMedium, fontSize: 12.5, color: colors.textFaint },
   webSectionMeter: { marginBottom: 14 },
