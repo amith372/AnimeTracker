@@ -164,7 +164,14 @@ export function fullyWatchedArcKeys(malId: number): string[] | null {
 }
 
 /** Builds one `add_series` RPC payload item from a not-yet-tracked ReconcileSeries — the JSON
- * shape that Postgres function expects (see its SQL body). */
+ * shape that Postgres function expects (see its SQL body).
+ *
+ * `drop_reason` is the one key here that can be legitimately absent from the domain object, and
+ * `?? null` rather than leaving it off: `add_series` reads `payload->>'drop_reason'`, which is
+ * NULL for a missing key either way, so this is for the reader rather than for Postgres — a
+ * reason chosen in the Add dialog and silently dropped on the floor is exactly the failure this
+ * function and that migration were changed together to prevent, and it would insert cleanly.
+ * `__tests__/seriesPayload.test.ts` is what actually holds the two halves together. */
 export function toSeriesPayload(item: ReconcileSeries) {
   return {
     title: item.title,
@@ -173,6 +180,7 @@ export function toSeriesPayload(item: ReconcileSeries) {
     root_mal_id: item.rootMalId,
     type: item.type,
     manual_status: item.manualStatus,
+    drop_reason: item.dropReason ?? null,
     entries: item.entries.map((entry) => ({
       mal_id: entry.malId,
       kind: entry.kind,

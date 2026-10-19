@@ -2,12 +2,13 @@
 
 **Status:** **SIGNED OFF in full, 2026-10-19**, written the same day. **q1 answered C**; **q2–q8
 answered as recommended**; **§4's `series.drop_reason` approved as specified**, which is the
-explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **steps 1–4 landed
-2026-10-19** (step 1 confirmed, steps 2, 3 and 4's checks outstanding), so the next one to build is step 5.
-**Step 4's migration — the eighteenth — is pushed** (2026-10-19; `migration list` verified
-eighteen on both sides, nothing pending, no drift), so `series.drop_reason` is live and **nothing
-blocks step 5**. What is still owed on step 4 is only the half a terminal cannot answer: open the
-Library and confirm it loads.
+explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order;
+**steps 1–4 landed 2026-10-19 and step 5 on 2026-10-20** (step 1 confirmed, the rest's checks
+outstanding), so the next one to build is **step 6** — scaling the dropped penalty, which is pure
+and needs no schema and no model. **No migration is owed**: the eighteenth is pushed and
+`series.drop_reason` is live, so step 5 needed none and steps 6 and 7 need none either.
+One decision was taken during step 5 that is not in §3/§6 above — a one-entry dropped show gets
+the reason chips — and it is recorded in step 5's own section.
 **Plan reference:** `build_plan.md` plans **10, 12, 14 and 16**, with **plan 15** a requirement on
 the picker rather than separate work — the grouping item 5 of the scheduled order calls for. The
 four plan sections stay in `build_plan.md` until their last step lands; on any conflict this file
@@ -487,11 +488,41 @@ pending, no drift. **Still owed:** open the Library and confirm it loads, with a
 and meter unchanged. Failure: the list erroring on an unknown column — which the push should have
 made impossible, and is why the half a terminal cannot do still matters.
 
-**Step 5 — the reason chips.** The fixed code set rendered in the sheet from step 3 and in the Add
-dialog's Dropped path, written through `add_series` on the Add side. *Check:* drop a show with the
+**Step 5 — the reason chips.** · **built 2026-10-20, check outstanding.** The fixed code set in
+`src/components/DropReasonChips.tsx`, rendered in the sheet from step 3 and in the Add dialog's
+Dropped path, written by `setSeriesDropReason` on the Detail side and through `add_series` on the
+Add side. What it settled:
+
+- **The single-entry rule had to split, and the PRD's own example is why.** §3 and §6 skip step 2
+  and the sheet entirely for a one-entry series, which was right while the only question was how
+  far you got — one row holds no decision — and wrong the moment there is also a *why*, which is a
+  sentence about the whole show. Black Clover, the show plan 16's request was written about, is one
+  entry (§9 says so: "season 1 of 1"), so the literal rule would have denied a reason to the
+  feature's own example. **Decided with the user 2026-10-20: a one-entry dropped show gets the
+  chips with no picker above them.** `needsSecondStep` is the union of `needsEntryPicker` and the
+  new `needsDropReason`; the two halves stay separately callable because both surfaces draw them
+  separately, and the drop sheet's gate moved from the first to the third.
+- **One label per code, not a short form and a long form.** `DROP_REASON_LABELS` is a
+  `Record<DropReason, string>`, so a seventh code cannot compile without one. Plan 18 is the bug
+  report for the two-form split statuses have, and a reason is only ever a chip.
+- **Which choices are *offered* a reason is the dialog's rule, not the domain's.**
+  `applyAddChoice` writes a reason through exactly as handed over, including against a non-Dropped
+  status, because the column carries no such constraint either (q6) and a guard there would be the
+  domain disagreeing with the schema. The dialog's `reasonToSend` is the one place that nulls it,
+  so Back-and-change-status cannot leak a verdict onto the wrong show.
+- **`drop_reason` was missing from `toSeriesPayload`**, which is the silent half this step's check
+  is pointed at: the key is read by `add_series` and was never sent, so a reason would have
+  inserted a perfectly correct row with nothing on it, with no error anywhere.
+  `__tests__/seriesPayload.test.ts` reads the migration and holds every key the builder sends to
+  one the function reads — the direction that is a bug, since three keys the SQL `coalesce`s are
+  deliberately not sent. Proven by sending `dropReason` instead: three of its tests fail.
+
+*Check:* drop a show with the
 reason "boring", relaunch the app, reopen it — the reason is still selected; add a *new* show as
 Dropped with a reason and confirm it survived the insert too (that is the `add_series` half, and the
-one most likely to be silently dropped). Both registers.
+one most likely to be silently dropped). Then a **one-season show or a standalone movie** marked
+Dropped: the sheet opens with the chips and **no** "how far did you get?" list above them. Tap the
+selected chip again and confirm it clears. Both registers.
 
 **Step 6 — scale the dropped penalty.** `buildTagAffinity`'s dropped contribution becomes a weight
 in `(0, 1]` per series instead of a flat count, derived from the resolved fraction, with the §5

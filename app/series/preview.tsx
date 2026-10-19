@@ -112,7 +112,11 @@ export default function SeriesPreviewScreen() {
       // picker is its own piece of work. `defaultWatchedMalIds` is what keeps the two surfaces
       // agreeing meanwhile: "Watched" marks every entry here exactly as it does there, it is just
       // not offered the chance to untick any of them.
-      const newId = await addDiscoveredSeries(series, choice, defaultWatchedMalIds(choice, series.entries));
+      // No reason either, for the same reason there is no picker: this chip row writes the moment
+      // it is tapped, with nothing between the tap and the insert to ask a second question in.
+      // Dropping a show from here and then saying why means the Detail screen's own drop sheet,
+      // which is one tap away on the screen this hands off to.
+      const newId = await addDiscoveredSeries(series, choice, defaultWatchedMalIds(choice, series.entries), null);
       router.replace(`/series/${newId}`);
     } catch (e) {
       setAdding(false);

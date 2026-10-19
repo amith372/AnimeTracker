@@ -19,13 +19,14 @@ import {
   setArcWatched,
   setSeriesLiked,
   setSeriesManualStatus,
+  setSeriesDropReason,
   clearNewSeasonAvailable,
   markAllEntriesWatched,
 } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { MANUAL_STATUS_CHOICES, progressPhrase, statusLabel } from '@/domain/statusLabel';
-import { needsEntryPicker } from '@/domain/addChoice';
+import { needsDropReason } from '@/domain/addChoice';
 import { entryKindLabel, entryProgress, hasVisibleNewSeasonAlert, numberEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
 import { arcsForMalId, type Arc } from '@/domain/arcs';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
@@ -186,10 +187,11 @@ export default function SeriesDetailScreen() {
    */
   function onPickStatus(choice: ManualStatus) {
     runWrite(() => setSeriesManualStatus(series!.id, choice));
-    // needsEntryPicker is the Add dialog's own rule, reused rather than restated: a one-entry
-    // series has nothing to pick, and on this screen that single row is already on display
-    // underneath the chips.
-    if (choice === 'DROPPED' && needsEntryPicker(choice, series!.entries)) setDropSheetVisible(true);
+    // needsDropReason, not needsEntryPicker: the sheet now carries two questions, and only the
+    // "how far" half needs more than one entry to be worth asking. A one-season show or a
+    // standalone movie still has a *why*, which is what step 5 found — Black Clover, the show
+    // plan 16 was written about, is a single entry. The sheet itself drops the picker.
+    if (needsDropReason(choice)) setDropSheetVisible(true);
   }
 
   /**
@@ -273,6 +275,10 @@ export default function SeriesDetailScreen() {
       }
       onMarkAll={onMarkAll}
       markAllBusy={markAllBusy}
+      // Its own write, like each tick: a reason is one column on the series row, independent of
+      // manual_status by design (prd/7-how-far-and-why.md §7 q6), so nothing here has to be
+      // sequenced against the Dropped write that opened the sheet.
+      onPickReason={(reason) => runWrite(() => setSeriesDropReason(series.id, reason))}
     />
   );
 

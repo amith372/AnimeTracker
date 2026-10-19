@@ -24,7 +24,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { DROP_REASONS } from '@/domain/dropReason';
+import { DROP_REASONS, DROP_REASON_LABELS } from '@/domain/dropReason';
 
 const source = readFileSync(
   join(__dirname, '..', 'supabase', 'migrations', '20261019020000_series_drop_reason.sql'),
@@ -70,6 +70,23 @@ describe('series.drop_reason', () => {
   test('the column is added nullable, and only if it is not already there', () => {
     expect(source).toMatch(/add column if not exists drop_reason text/i);
     expect(source).not.toMatch(/drop_reason text[^;]*not null/i);
+  });
+
+  // Step 5 put the codes on screen, so the ordered list and the label map have to cover the same
+  // set. TypeScript already catches a code with no label — DROP_REASON_LABELS is a
+  // Record<DropReason, string>, which is exhaustive — but it cannot catch the other direction:
+  // DROP_REASONS is a plain array, so a seventh code added to the type and labelled would compile
+  // while never appearing as a chip, which looks exactly like the feature working.
+  test('every labelled code is offered, and every offered code is labelled', () => {
+    expect([...DROP_REASONS].sort()).toEqual(Object.keys(DROP_REASON_LABELS).sort());
+  });
+
+  // Six distinct, non-empty strings. A blank label renders a chip the user cannot read and a
+  // duplicate renders two chips that look like the same answer, and neither is a type error.
+  test('the labels are six distinct non-empty strings', () => {
+    const labels = Object.values(DROP_REASON_LABELS);
+    expect(labels.every((l) => l.trim().length > 0)).toBe(true);
+    expect(new Set(labels).size).toBe(6);
   });
 
   // add_series has to carry it in both halves — the column list and the values list. Asserting

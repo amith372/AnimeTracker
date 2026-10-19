@@ -26,6 +26,7 @@ import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
 import type { AddChoice } from '@/domain/statusLabel';
+import type { DropReason } from '@/domain/dropReason';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 
 const PREVIEW_COUNT = 10;
@@ -65,9 +66,9 @@ export default function DiscoverScreen() {
   // that pages through the whole category, so it gets the paginated hook.
   const expandedResults = usePaginatedDiscover(expanded?.query ?? null);
 
-  async function handleAdd(choice: AddChoice, watchedMalIds: number[]) {
+  async function handleAdd(choice: AddChoice, watchedMalIds: number[], dropReason: DropReason | null) {
     if (!pendingAdd) return;
-    await addDiscoveredSeries(pendingAdd, choice, watchedMalIds);
+    await addDiscoveredSeries(pendingAdd, choice, watchedMalIds, dropReason);
     setPendingAdd(null);
   }
 

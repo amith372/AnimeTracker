@@ -9,6 +9,7 @@
 // every entry (§7 q4) and any other choice can carry ticks too (§7 q1 answer C: the status and how
 // far you got are two independent statements, as they already are everywhere else in the model).
 import { arcsForMalId } from './arcs';
+import type { DropReason } from './dropReason';
 import type { AddChoice } from './statusLabel';
 import type { ReconcileEntry, ReconcileSeries } from './reconcileSeries';
 
@@ -47,6 +48,43 @@ export function needsEntryPicker(choice: AddChoice, entries: readonly ReconcileE
 }
 
 /**
+ * Whether this choice has a *why* to ask as well as a how-far — which is `DROPPED` and nothing
+ * else (prd/7-how-far-and-why.md §7 q2, §8 step 5).
+ *
+ * The asymmetry is the point rather than an oversight: "where did you stop" and "why did you
+ * stop" are not questions the other four statuses raise. A show on Plan to watch has no verdict
+ * yet, a show you are watching has not reached one, and Watched / Watched-forgot are not verdicts
+ * against the show at all.
+ *
+ * Takes no entries, unlike `needsEntryPicker` — a reason is a sentence about the whole show, so a
+ * one-season series and a standalone movie have exactly as much to say as a six-season one. That
+ * difference is the whole reason this is a second predicate instead of a clause inside that one:
+ * see `needsSecondStep`.
+ */
+export function needsDropReason(choice: AddChoice): boolean {
+  return choice === 'DROPPED';
+}
+
+/**
+ * Whether a surface has anything at all to ask once the status is picked — the Add dialog's "is
+ * there a step 2", and the gate on the Detail screen's drop sheet opening.
+ *
+ * It is the *union* of the two questions above, and that union is what fixed a gap found while
+ * building step 5: `needsEntryPicker` alone skips every single-entry series, which was right while
+ * the only question was how far you got (one row, no choice in it) and wrong the moment there was
+ * also a why. Black Clover — the show plan 16's request was actually written about — is one entry,
+ * so the literal rule would have denied a reason to the feature's own example. Decided with the
+ * user on 2026-10-20: a one-entry dropped show gets the chips with no picker above them.
+ *
+ * The two halves stay separately callable because each surface renders them separately: the Add
+ * dialog's step 2 and the drop sheet both draw the picker only when `needsEntryPicker` says there
+ * is something to pick, and the chips only when `needsDropReason` says there is something to ask.
+ */
+export function needsSecondStep(choice: AddChoice, entries: readonly ReconcileEntry[]): boolean {
+  return needsEntryPicker(choice, entries) || needsDropReason(choice);
+}
+
+/**
  * Which entries a choice ticks before the user touches anything — the picker's starting state, and
  * the whole answer for the two cases above that never show a picker.
  *
@@ -72,16 +110,25 @@ export function defaultWatchedMalIds(choice: AddChoice, entries: readonly Reconc
  * `watchedMalIds` is the complete statement: an entry not in it is `UNWATCHED`. That is what makes
  * unticking work in the picker, and it is safe here because a prospective series is always freshly
  * grouped from MAL with nothing marked — there is no existing mark for it to overwrite.
+ *
+ * `dropReason` is written through exactly as handed over, including a reason alongside a status
+ * that is not `DROPPED`. Deliberately not guarded the way the arc-tracked tick above is: the
+ * column carries no constraint tying it to `manual_status` either (§7 q6 — a reason survives
+ * un-dropping as a historical verdict), so a guard here would be this file disagreeing with the
+ * schema. Which choices are *offered* a reason is the dialog's rule, stated once in
+ * `needsDropReason` and applied where the chips are drawn.
  */
 export function applyAddChoice(
   series: ReconcileSeries,
   choice: AddChoice,
   watchedMalIds: readonly number[],
+  dropReason: DropReason | null,
 ): ReconcileSeries {
   const watched = new Set(watchedMalIds);
   return {
     ...series,
     manualStatus: choice === 'WATCHED' ? 'NONE' : choice,
+    dropReason,
     entries: series.entries.map((e) => ({
       ...e,
       // isTickableOnAdd guards the write as well as the picker: a caller that passed an

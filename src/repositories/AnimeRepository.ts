@@ -14,6 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAccountSession } from '@/account/accountRepository';
 import { supabase } from '@/account/supabaseClient';
 import type { ManualStatus, WatchState } from '@/domain/types';
+import type { DropReason } from '@/domain/dropReason';
 import { entriesToMarkWatched, type Series } from '@/domain/series';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { libraryKeys, queryClient } from './queryClient';
@@ -337,6 +338,31 @@ export async function setSeriesManualStatus(seriesId: string, manualStatus: Manu
     (current) => current.map((s) => (s.id === seriesId ? reviseSeriesManualStatus(s, manualStatus) : s)),
     async () => {
       const { error } = await supabase.from('series').update({ manual_status: manualStatus }).eq('id', seriesId);
+      if (error) throw error;
+    },
+  );
+}
+
+/**
+ * Records — or clears — why a series was dropped. The reason chips on the Series Detail screen's
+ * drop sheet (`src/components/DropSheet.tsx`, prd/7-how-far-and-why.md §8 step 5); the Add
+ * dialog's own path writes its reason through `add_series` instead, since nothing is in the
+ * library to update yet.
+ *
+ * **Deliberately independent of `manual_status`**, as a separate write and with no constraint
+ * between the two columns (§7 q6): a reason is a historical verdict, re-dropping is common, and
+ * `tasteBucketOf` only reads one for a series currently in the dropped bucket — so a reason left
+ * on an un-dropped show is inert rather than wrong. Clearing it on every status change would mean
+ * a second write path hanging off a control that has none.
+ *
+ * `null` is a real argument rather than an absence: it is how re-tapping the selected chip undoes
+ * a mis-tap, which is the only way back out of a six-way choice.
+ */
+export async function setSeriesDropReason(seriesId: string, dropReason: DropReason | null): Promise<void> {
+  await optimisticLibraryUpdate(
+    (current) => current.map((s) => (s.id === seriesId ? { ...s, dropReason } : s)),
+    async () => {
+      const { error } = await supabase.from('series').update({ drop_reason: dropReason }).eq('id', seriesId);
       if (error) throw error;
     },
   );

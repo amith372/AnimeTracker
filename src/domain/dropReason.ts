@@ -41,3 +41,30 @@ export const DROP_REASONS: DropReason[] = [
   'TOO_LONG',
   'LOST_INTEREST',
 ];
+
+/**
+ * What each code reads as on a chip.
+ *
+ * **One label per code, deliberately — not a short form and a long form.** That split exists for
+ * statuses (`src/theme/statusChipLabels.ts` against `src/domain/statusLabel.ts`), and
+ * `build_plan.md` plan 18 is the bug report for the two having drifted apart. A reason is only
+ * ever offered as a chip, in one place, so one string is the whole vocabulary and there is nothing
+ * to keep in agreement.
+ *
+ * Worded from the request itself (plan 16: *"'boring' 'repetitive' 'didn't like the story' 'didn't
+ * like characters'"*) — the user's own words are the ones a user recognises — with the two added
+ * codes kept in the same register.
+ *
+ * `Record<DropReason, string>` rather than a lookup function: adding a seventh code to the type
+ * then fails to compile until it has a label, which is cheaper than finding a blank chip on a
+ * screen. What the type cannot check is that `DROP_REASONS` above also lists it, since that is an
+ * array rather than a mapped type — `__tests__/dropReason.test.ts` holds the two together.
+ */
+export const DROP_REASON_LABELS: Record<DropReason, string> = {
+  BORING: 'Boring',
+  REPETITIVE: 'Repetitive',
+  STORY: "Didn't like the story",
+  CHARACTERS: "Didn't like the characters",
+  TOO_LONG: 'Too long',
+  LOST_INTEREST: 'Lost interest',
+};

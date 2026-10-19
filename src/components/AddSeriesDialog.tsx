@@ -4,17 +4,27 @@
 // ADD_STATUS_CHOICES and applyAddChoice. Still no `NONE` on its own: bare Auto on a brand-new show
 // with nothing watched is indistinguishable from not tracking it.
 //
-// **Two steps since prd/7-how-far-and-why.md §8 step 2**: the status, then how far you got. Step 2
-// *replaces* step 1 rather than appending to it — both the status list and the summary have done
-// their job by then, and a 12-season picker stacked under a 4-line blurb inside a 460px
-// ScrollArea would put the Add button out of reach on a phone. It is skipped entirely for the two
-// cases with nothing to ask (a single-entry series, and PLAN) — see needsEntryPicker.
+// **Two steps since prd/7-how-far-and-why.md §8 step 2**: the status, then how far you got — and,
+// on the Dropped path, why you stopped (step 5). Step 2 *replaces* step 1 rather than appending to
+// it — both the status list and the summary have done their job by then, and a 12-season picker
+// stacked under a 4-line blurb inside a 460px ScrollArea would put the Add button out of reach on
+// a phone. It is skipped entirely when there is nothing to ask — see needsSecondStep, which is the
+// union of the two questions rather than either one: a one-entry series has nothing to pick but a
+// dropped one still has a reason to give.
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView } from 'react-native';
 import { ActivityIndicator, Button, Dialog, Portal, RadioButton, Text } from 'react-native-paper';
 import { ADD_STATUS_CHOICES, addChoiceLabel, type AddChoice } from '@/domain/statusLabel';
-import { defaultWatchedMalIds, isTickableOnAdd, needsEntryPicker } from '@/domain/addChoice';
+import {
+  defaultWatchedMalIds,
+  isTickableOnAdd,
+  needsDropReason,
+  needsEntryPicker,
+  needsSecondStep,
+} from '@/domain/addChoice';
+import type { DropReason } from '@/domain/dropReason';
 import { EntryPicker } from '@/components/EntryPicker';
+import { DropReasonChips } from '@/components/DropReasonChips';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
 import { spacing } from '@/theme/colors';
 import { makeStyles } from '@/theme/useTheme';
@@ -29,14 +39,25 @@ import type { ReconcileSeries } from '@/domain/reconcileSeries';
 // meant cancelling the dialog they were trying to complete.
 const SYNOPSIS_LINES = 4;
 
+/**
+ * What step 2 calls itself. Two headings rather than one covering both, because the step can draw
+ * either question or both: with the picker up, "how far" is the thing the user is about to do and
+ * the chips below are a labelled extra; with no picker — a one-entry show marked Dropped — the
+ * chips are the whole step and a "how far into X?" heading would name a control that isn't there.
+ */
+function step2Title(title: string, showPicker: boolean): string {
+  return showPicker ? `How far into "${title}"?` : `Why did you drop "${title}"?`;
+}
+
 export function AddSeriesDialog({
   series,
   onConfirm,
   onCancel,
 }: {
   series: ReconcileSeries | null;
-  /** The status picked, and the MAL ids of every entry ticked — `applyAddChoice`'s two inputs. */
-  onConfirm: (choice: AddChoice, watchedMalIds: number[]) => void;
+  /** The status picked, the MAL ids of every entry ticked, and the reason if one was given —
+   * `applyAddChoice`'s three inputs. */
+  onConfirm: (choice: AddChoice, watchedMalIds: number[], dropReason: DropReason | null) => void;
   onCancel: () => void;
 }) {
   const styles = useStyles();
@@ -44,6 +65,10 @@ export function AddSeriesDialog({
   // Null means "showing the status list"; a set means "showing the picker". Not a boolean plus a
   // separate set, so the step and the ticks cannot disagree about which one is live.
   const [watchedMalIds, setWatchedMalIds] = useState<ReadonlySet<number> | null>(null);
+  // Held across a Back-and-change rather than cleared on one: a user who picked Dropped, said
+  // "boring", went back to re-read the summary and returned should find their answer still there.
+  // What stops it being written against the wrong status is `reasonToSend` below, not a reset.
+  const [dropReason, setDropReason] = useState<DropReason | null>(null);
   const [synopsis, setSynopsis] = useState<string | null>(null);
   const [synopsisLoading, setSynopsisLoading] = useState(false);
   const [synopsisExpanded, setSynopsisExpanded] = useState(false);
@@ -59,6 +84,9 @@ export function AddSeriesDialog({
       // And back to step 1, for the same reason and with more at stake: ticks left over from the
       // last show would be ticks against *this* one, on entries it may not even have.
       setWatchedMalIds(null);
+      // And the reason, for the same reason and with the same stakes: "boring" left over from the
+      // last show would be a verdict on this one.
+      setDropReason(null);
       // Collapsed again for each new show, for the same reason the radio resets: the dialog
       // outlives the show it is describing, and an expanded blurb left over from the last one
       // pushes this one's Add button down for no reason the user asked for.
@@ -88,6 +116,21 @@ export function AddSeriesDialog({
 
   const entries = series?.entries ?? [];
   const picking = watchedMalIds !== null;
+  // Step 2 draws whichever of its two questions has something to ask. The picker needs more than
+  // one entry to hold a decision; the chips below need only a Dropped status, since why you
+  // stopped is a sentence about the whole show.
+  const showPicker = needsEntryPicker(selected, entries);
+  /**
+   * The reason this dialog will actually write — null for any status that is not Dropped, however
+   * the state got there.
+   *
+   * One rule in one place, rather than clearing the state on every path that could change the
+   * status: the only way a reason can reach `add_series` is through here, so "a reason belongs to
+   * a dropped show" cannot be true on one path and forgotten on another. `applyAddChoice`
+   * deliberately does not enforce it — the column has no such constraint either (§7 q6), and this
+   * is the dialog's decision to make, not the domain's.
+   */
+  const reasonToSend = needsDropReason(selected) ? dropReason : null;
 
   /**
    * The primary button on step 1 — "Next" into the picker, or "Add" straight away for the two
@@ -97,8 +140,8 @@ export function AddSeriesDialog({
    */
   function onPrimary() {
     const defaults = defaultWatchedMalIds(selected, entries);
-    if (needsEntryPicker(selected, entries)) setWatchedMalIds(new Set(defaults));
-    else onConfirm(selected, defaults);
+    if (needsSecondStep(selected, entries)) setWatchedMalIds(new Set(defaults));
+    else onConfirm(selected, defaults, reasonToSend);
   }
 
   function toggle(malId: number) {
@@ -112,23 +155,37 @@ export function AddSeriesDialog({
   return (
     <Portal>
       <Dialog visible={series !== null} onDismiss={onCancel} style={dialogStyle}>
-        <Dialog.Title>{picking ? `How far into "${series?.title}"?` : `Add "${series?.title}"`}</Dialog.Title>
+        {/* Step 2 is named after the question it is actually asking, which is not always the same
+            one: a dropped one-entry show gets the chips alone, and "How far into X?" over a single
+            chip row would be a heading for a control that isn't there. */}
+        <Dialog.Title>{picking ? step2Title(series?.title ?? '', showPicker) : `Add "${series?.title}"`}</Dialog.Title>
         {/* Scrolls, because the summary — and now a season list — make this taller than a bare
             radio list; on a short phone the Add button would otherwise sit below the fold with no
             way to reach it. */}
         <Dialog.ScrollArea style={styles.scrollArea}>
           <ScrollView contentContainerStyle={styles.scrollContent}>
             {picking ? (
-              <EntryPicker
-                entries={entries}
-                watchedMalIds={watchedMalIds}
-                onToggle={toggle}
-                // Ticks every entry the picker can reach. Not routed through entriesToMarkWatched
-                // like the Detail header's button: that reads each entry's stored watchState, and
-                // here the only truthful record of what is ticked is this component's own set —
-                // a prospective series' entries are all UNWATCHED until Add is pressed.
-                onMarkAll={() => setWatchedMalIds(new Set(entries.filter(isTickableOnAdd).map((e) => e.malId)))}
-              />
+              <>
+                {showPicker && (
+                  <EntryPicker
+                    entries={entries}
+                    watchedMalIds={watchedMalIds}
+                    onToggle={toggle}
+                    // Ticks every entry the picker can reach. Not routed through entriesToMarkWatched
+                    // like the Detail header's button: that reads each entry's stored watchState, and
+                    // here the only truthful record of what is ticked is this component's own set —
+                    // a prospective series' entries are all UNWATCHED until Add is pressed.
+                    onMarkAll={() => setWatchedMalIds(new Set(entries.filter(isTickableOnAdd).map((e) => e.malId)))}
+                  />
+                )}
+                {/* The same chips the Series Detail screen's drop sheet offers, in the same order
+                    and off the same set — a user who answered this once should recognise it. The
+                    difference is where the answer goes: nothing is in the library yet, so this one
+                    is pending state and rides along on `add_series`. */}
+                {needsDropReason(selected) && (
+                  <DropReasonChips selected={dropReason} onSelect={setDropReason} />
+                )}
+              </>
             ) : (
               <>
                 {synopsisLoading ? (
@@ -175,8 +232,11 @@ export function AddSeriesDialog({
           <Button onPress={picking ? () => setWatchedMalIds(null) : onCancel}>
             {picking ? 'Back' : 'Cancel'}
           </Button>
-          <Button mode="contained" onPress={picking ? () => onConfirm(selected, [...watchedMalIds]) : onPrimary}>
-            {picking || !needsEntryPicker(selected, entries) ? 'Add' : 'Next'}
+          <Button
+            mode="contained"
+            onPress={picking ? () => onConfirm(selected, [...watchedMalIds], reasonToSend) : onPrimary}
+          >
+            {picking || !needsSecondStep(selected, entries) ? 'Add' : 'Next'}
           </Button>
         </Dialog.Actions>
       </Dialog>

@@ -32,18 +32,31 @@ never read off what the implementation returned.
 
 ---
 
-## Current state, 2026-10-19
+## Current state, 2026-10-20
 
-**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 5** — the reason
-chips, in the drop sheet and the Add dialog's Dropped path. **Nothing blocks it** — the column it
-writes is live on the remote as of 2026-10-19. **Steps 1–4 landed 2026-10-19**: "Mark all"
-on the Detail header, the two-step Add dialog with the shared `src/components/EntryPicker.tsx`,
-the drop sheet (`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip, and
-`series.drop_reason` with its six signed-off codes (`src/domain/dropReason.ts`). Step 1's check is
-confirmed; steps 2, 3 and 4's are outstanding and listed below. That PRD was **written and signed off
-in full on 2026-10-19** (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as
-specified), so all seven of its steps are buildable in order and it covers plans 10, 12, 14 and 16
-with plan 15 built into its picker.
+**What a session told "continue" should build: `prd/7-how-far-and-why.md` step 6** — scaling the
+dropped-series penalty in `buildTagAffinity` by how little was watched. **Nothing blocks it**: it
+is pure domain arithmetic, needs no schema, no migration and no model, and its check is `npx jest`
+plus reading the new cases' comments. Step 7 (reasons into the taste profile) is the last one.
+**Steps 1–4 landed 2026-10-19 and step 5 on 2026-10-20**: "Mark all" on the Detail header, the
+two-step Add dialog with the shared `src/components/EntryPicker.tsx`, the drop sheet
+(`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip, `series.drop_reason` with its
+six signed-off codes (`src/domain/dropReason.ts`), and the reason chips
+(`src/components/DropReasonChips.tsx`) in both surfaces. Step 1's check is confirmed; steps 2–5'
+are outstanding and listed below. That PRD was **written and signed off in full on 2026-10-19**
+(q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as specified), so all seven of
+its steps are buildable in order and it covers plans 10, 12, 14 and 16 with plan 15 built into its
+picker.
+
+**One rule in that PRD had to split while step 5 was built, and it is worth knowing before the
+next UI step reads §3.** `needsEntryPicker` skipped step 2 and the drop sheet for every
+single-entry series, which was right while the only question was *how far* — one row holds no
+decision — and wrong the moment there was also a *why*, which is a sentence about the whole show.
+Black Clover, the show plan 16's request was actually written about, is one entry, so the literal
+rule would have denied a reason to the feature's own example. **Decided with the user 2026-10-20:
+a one-entry dropped show gets the chips with no picker.** `needsSecondStep` is now the union of
+the two questions; the PRD's step 5 section carries the whole finding, including the
+`toSeriesPayload` key that was missing and would have lost every reason silently.
 
 **Step 1 chose the Detail header's layout, so plan 13 now inherits it rather than negotiating it.**
 The phone register is a two-row block — label and button on one row, the count above the meter on
@@ -108,15 +121,34 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Fifteen checks remain as of 2026-10-19**, the newest being PRD 7 step 4 — whose terminal half
-cleared the same day, leaving only the one thing a terminal cannot answer. PRD 7 step 1's was
-confirmed in full.
+**Sixteen checks remain as of 2026-10-20**, the newest being PRD 7 step 5. PRD 7 step 1's was
+confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
+terminal cannot answer.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
-step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Three of the twelve need the Android emulator:
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Four of the thirteen need the Android emulator:
 
+- **PRD 7 step 5 — the reason chips.** The newest, and two halves that fail differently. On a show
+  with several seasons, tap **Dropped**: the sheet opens with the season list *and* a "WHY DID YOU
+  STOP?" row of six chips under it. Pick **Boring**, close the sheet, **force-close and reopen the
+  app**, tap Dropped again — Boring is still selected, because it is a column on the row rather
+  than anything remembered. Tap it once more and confirm it clears. Then the half that cannot be
+  seen on an existing show: from **Discover**, add a *new* show as **Dropped** with a reason, open
+  it, and confirm the reason came through the insert — that is the `add_series` path, and a lost
+  reason there inserts a perfectly correct row with nothing on it and no error anywhere. Finally a
+  **one-season show or a standalone movie** marked Dropped: the sheet must open with the chips and
+  **no** season list above them (the 2026-10-20 decision above), and in the Add dialog that same
+  show must reach a second step headed "Why did you drop ...?" with no picker. Both registers.
+  Failure: a reason that is gone after a relaunch, a reason lost on a newly-added show, a
+  one-entry show opening no sheet at all or opening one with an empty picker in it, or a chip that
+  cannot be unselected. `npx tsc --noEmit`, `npx jest` (488, 11 of them new — 3 in
+  `__tests__/seriesPayload.test.ts`, 2 in `__tests__/dropReason.test.ts` and 6 in
+  `__tests__/addChoice.test.ts`; the payload ones and the one-entry predicate were proven to fail
+  by sending the camelCase key and by dropping the reason half of `needsSecondStep`) and
+  `npx expo export` for both platforms all ran green in-session, which says nothing about what
+  reaches Postgres.
 - **PRD 7 step 4 — the `drop_reason` column.** **Half cleared 2026-10-19**: the user ran
   `db push`, and `migration list` verified in-session that all eighteen are applied on both sides
   with nothing pending and no drift. **Owed: open the Library and confirm it still loads**, with a
@@ -811,7 +843,7 @@ costing a rebuild.
 
 ---
 
-# Plan 10 — Say how far you got, at the moment you drop a show · **both the Add-dialog and the Detail-screen halves built 2026-10-19 by `prd/7-how-far-and-why.md` steps 2 and 3; the "why" half is that PRD's steps 4 and 5**
+# Plan 10 — Say how far you got, at the moment you drop a show · **built in full 2026-10-19/20 by `prd/7-how-far-and-why.md` steps 2–5; checks outstanding**
 
 Asked for 2026-10-19: *"When I click 'dropped' maybe worth adding instantly the options of what
 you watched instead of going back to the library, clicking on it and then selecting what you
@@ -823,7 +855,8 @@ survives for the steps still to come: the sheet has to **say in words that the t
 the status**, because manual status wins over derivation and a pill that stays "Dropped" after
 three ticks otherwise reads as a bug. Step 3 put that sentence in `src/components/DropSheet.tsx`.
 How far a user got is still **a signal nothing reads** — `DroppedProfileSource` is `{ genres }` —
-which is the PRD's step 6, not this plan.
+which is the PRD's step 6, not this plan. The same is now true of the reason: step 5 records one,
+and step 7 is what carries it to the taste profile.
 
 ---
 
@@ -1014,7 +1047,7 @@ reassignment above should be agreed before anyone writes it.
 
 ---
 
-# Plan 16 — Why a show was dropped, and how far in · **specified in `prd/7-how-far-and-why.md`, signed off 2026-10-19; reviewed the same day**
+# Plan 16 — Why a show was dropped, and how far in · **the "why" half built 2026-10-20 by `prd/7-how-far-and-why.md` step 5; what reads it is that PRD's steps 6 and 7**
 
 Asked for 2026-10-19: *"when someone checks 'Dropped', maybe worth adding a 'where did you drop'
 and a 'why did you drop' with a couple of options like 'boring' 'repetitive' 'didn't like the

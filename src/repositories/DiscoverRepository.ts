@@ -22,6 +22,7 @@ import {
 import { getAnimeDetailCachedMany } from './apiCache';
 import { addSeries as addSeriesToLibrary, useTrackedMalIds } from './AnimeRepository';
 import { applyAddChoice } from '@/domain/addChoice';
+import type { DropReason } from '@/domain/dropReason';
 import type { AddChoice } from '@/domain/statusLabel';
 import { mapAiringStatus, type ReconcileEntry, type ReconcileSeries } from '@/domain/reconcileSeries';
 import { groupIntoSeries, missingSequelPrequelIds, type AnimeRelationInput, type GroupedSeries } from '@/domain/seriesGrouping';
@@ -118,16 +119,23 @@ function limitNodes(nodes: AnimeBrowseNodeDto[], nodeLimit?: number): AnimeBrows
   return nodeLimit === undefined ? nodes : nodes.slice(0, nodeLimit);
 }
 
-/** Adds one Discover/Recommendations result to the library with the status the user picked and the
- * entries they ticked, as a whole grouped series. `applyAddChoice` is what turns the pair into a
- * writable series — including the "Watched" pick, which sets no manual status at all — see
- * src/domain/addChoice.ts. Returns the new series id. */
+/** Adds one Discover/Recommendations result to the library with the status the user picked, the
+ * entries they ticked and — on the Dropped path — why they stopped, as a whole grouped series.
+ * `applyAddChoice` is what turns those into a writable series — including the "Watched" pick,
+ * which sets no manual status at all — see src/domain/addChoice.ts. Returns the new series id.
+ *
+ * `dropReason` is a required argument rather than one defaulting to null, on a function with two
+ * callers that offer different amounts of the question: the Add dialog asks for a reason, the
+ * preview screen's chip row does not and passes null. A reason silently lost on the way to
+ * `add_series` would insert a perfectly good row with nothing on it, so every caller says which
+ * it is. */
 export async function addDiscoveredSeries(
   series: ReconcileSeries,
   choice: AddChoice,
   watchedMalIds: readonly number[],
+  dropReason: DropReason | null,
 ): Promise<string> {
-  return addSeriesToLibrary(applyAddChoice(series, choice, watchedMalIds));
+  return addSeriesToLibrary(applyAddChoice(series, choice, watchedMalIds, dropReason));
 }
 
 /** A minimal MAL node reference — just enough to fetch + group into a whole series. */
