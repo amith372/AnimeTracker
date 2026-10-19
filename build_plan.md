@@ -42,8 +42,8 @@ plus reading the new cases' comments. Step 7 (reasons into the taste profile) is
 two-step Add dialog with the shared `src/components/EntryPicker.tsx`, the drop sheet
 (`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip, `series.drop_reason` with its
 six signed-off codes (`src/domain/dropReason.ts`), and the reason chips
-(`src/components/DropReasonChips.tsx`) in both surfaces. Step 1's check is confirmed; steps 2–5'
-are outstanding and listed below. That PRD was **written and signed off in full on 2026-10-19**
+(`src/components/DropReasonChips.tsx`) in both surfaces. Step 1's check is confirmed; the checks for steps
+2–5 are outstanding and listed below. That PRD was **written and signed off in full on 2026-10-19**
 (q1 answered C, q2–q8 as recommended, `series.drop_reason` approved as specified), so all seven of
 its steps are buildable in order and it covers plans 10, 12, 14 and 16 with plan 15 built into its
 picker.
