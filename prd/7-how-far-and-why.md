@@ -1,7 +1,10 @@
 # PRD 7 — Say how far you got, and why you stopped
 
-**Status:** **draft, awaiting sign-off.** No code until §7 is answered and the data-model change in
-§4 is approved as specified (`CLAUDE.md`'s PRD rule). Written 2026-10-19.
+**Status:** **SIGNED OFF in full, 2026-10-19**, written the same day. **q1 answered C**; **q2–q8
+answered as recommended**; **§4's `series.drop_reason` approved as specified**, which is the
+explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order.
+**Step 4 carries the eighteenth migration and only the user can push it** — and it adds a column
+the client immediately selects, so the push and the `SERIES_COLUMNS` change are one deploy.
 **Plan reference:** `build_plan.md` plans **10, 12, 14 and 16**, with **plan 15** a requirement on
 the picker rather than separate work — the grouping item 5 of the scheduled order calls for. The
 four plan sections stay in `build_plan.md` until their last step lands; on any conflict this file
@@ -266,7 +269,28 @@ the same step as its push, or every library read asks Postgres for a column it d
 | Guest account | Identical. A guest has a real `auth.uid()` and writes like any account. |
 | Offline / failed write | Optimistic update rolls back, per the Phase 12 contract. A rolled-back "Mark all" must restore **all** the prior states, which one `optimisticLibraryUpdate` already does. |
 
-## 7. Open questions — **unanswered; this is the sign-off**
+## 7. Open questions — **all answered 2026-10-19**
+
+| | Question | Answer |
+|---|---|---|
+| q1 | Which status does "watched partially" land on? | **C** — the picker appears on every non-`PLAN` choice and sets no status of its own |
+| q2 | Does Detail's Dropped chip open the sheet? | **Yes, Dropped only**, write-first-then-ask |
+| q3 | Does the picker list movies too? | **Yes**, as two labelled groups |
+| q4 | Does `WATCHED` now mean every entry? | **Yes** — reverses `addChoice.ts` and its test |
+| q5 | Is "Mark all" confirmed? Any undo? | **Neither** — a Snackbar over a live list |
+| q6 | Does a reason survive un-dropping? | **Keep it** — a historical verdict, inert when not dropped |
+| q7 | May reason codes reach the model? | **Yes** — step 7 is in |
+| q8 | What shape is the drop point in the fingerprint? | **A coarse bucket**, never a live count |
+| q9 | Is `series.drop_reason` approved? | **As specified** |
+
+Each question's full reasoning is kept below, because the cost of the answer is the part worth
+re-reading when a step is built — not the answer itself, which the table already gives.
+
+**q1 — ANSWERED: C.** The picker appears on every non-`PLAN` choice and never sets a status of its
+own. So there is no sixth status, no reversal of what the five mean, and plans 10 and 12 are one
+mechanism. The consequence accepted with it: a show the user marks **Currently watching** still
+reads "Watching" rather than "Watched 3/6 seasons" and still sits outside Catch up — pre-existing
+(§1 item 3), recorded in §9, and not fixed here.
 
 **q1 (the lead question). Which existing status does "watched partially" land on?** The request says
 *"then it's in the status of 'watching'"*. Three readings:
@@ -291,34 +315,40 @@ the status and the progress two independent statements — which is what they al
 else in the data model. It accepts A's cost, and §9 records the Catch-up consequence as pre-existing
 rather than pretending this PRD fixes it.
 
-**q2. Does the Detail screen's Dropped chip open the sheet?** Plan 10 asks where the picker appears
+**q2 — ANSWERED as recommended.** Does the Detail screen's Dropped chip open the sheet?** Plan 10 asks where the picker appears
 and notes Detail's chips write immediately, so there may be nothing to fix. But plan 16's request is
 *"when someone checks 'Dropped'"*, which for an existing show **is** that chip — and it is the only
 place a reason can be set on a show already in the library. **Recommendation: yes, Dropped only**,
 under the write-first-then-ask rule in §3; the other four chips keep writing silently. The asymmetry
 is the point: Dropped is the only status with something more to say.
 
-**q3. Does the picker list movies as well as seasons?** **Recommendation: yes, as two labelled
+**q3 — ANSWERED as recommended.** Does the picker list movies as well as seasons?** **Recommendation: yes, as two labelled
 groups.** The dual count is the product's one real idea; a picker that silently covered seasons only
 would be the one place it is not, and a dropped show with an unseen film would read as finished on
 the movies half.
 
-**q4. Does `WATCHED` now mean every entry?** This reverses `addChoice.ts`'s comment, its behaviour
+**q4 — ANSWERED as recommended.** Does `WATCHED` now mean every entry? This reverses `addChoice.ts`'s comment, its behaviour
 and `__tests__/addChoice.test.ts` together. **Recommendation: yes** — the comment's own reasoning
 ("season 1 is the only part that's safe to assume") was a hedge against having no way to say
 anything else, and q1/q3 supply that way. Whichever option q1 takes must still allow q4, or the
 hedge has no replacement.
 
-**q5. Is "Mark all" confirmed, and is there an undo?** `markAllEntriesWatched`'s own comment settled
+**q5 — ANSWERED as recommended.** Is "Mark all" confirmed, and is there an undo?** `markAllEntriesWatched`'s own comment settled
 this for reconcile: no confirmation, because a 48-show pass would be 48 dialogs, and what makes it
 safe is that the live checkboxes stay on screen. **Recommendation: the same answer on Detail** — no
 dialog, a Snackbar reporting "6 marked watched", and the entry list right below it with every box
 live. The Add dialog needs neither, since nothing is written until Add.
 
-**q6. What happens to a reason when the status moves off Dropped?** **Recommendation: keep the row,
+**q6 — ANSWERED as recommended.** What happens to a reason when the status moves off Dropped?** **Recommendation: keep the row,
 do not clear it.** It is a historical verdict, re-dropping is common, and `tasteBucketOf` only reads
 a reason for a series currently in the `dropped` bucket — so a stale one is inert rather than wrong.
 The alternative (clear on status change) is one more write path on a control that has none today.
+
+**q7 — ANSWERED: yes.** Reason codes and a coarse drop bucket may reach the model, on §5's reading
+of §4(f). Step 7 is in. The two obligations that come with the answer: the ranker still never reads
+a reason directly (§4), and `__tests__/tasteProfileFunction.test.ts` gains an assertion that **no
+episode-count field reaches the payload builder** — the imported `num_episodes_watched` is the one
+field §5 finds genuinely barred, so the test is what keeps a later step from reintroducing it.
 
 **q7. May reason codes reach the model?** §5 says §4(f) does not reach a user-authored code, and the
 existing payload already carries dropped *titles*. **Recommendation: yes**, with
@@ -327,15 +357,19 @@ today, and the new assertion is that no field named for an episode count reaches
 **This is the one question where a "no" is cheap**: steps 1–6 are unaffected, and step 7 is simply
 not built.
 
-**q8. Which shape does the drop-point bucket take in the fingerprint?** Options: the resolved season
+**q8 — ANSWERED as recommended.** Which shape does the drop-point bucket take in the fingerprint?** Options: the resolved season
 count as-is (changes when the user re-ticks a dropped show — rare, probably fine), a coarse bucket
 (none / early / halfway / most), or nothing at all. **Recommendation: the coarse bucket** — it is
 what the model can actually use, and it is the version that cannot be made to churn by ordinary
 watching.
 
-**q9. Does `series.drop_reason` get approved as specified?** Nullable `text` + `check`, `add_series`
-replaced in the same migration, `service_role` granted, pushed in the same deploy as its entry into
-`SERIES_COLUMNS`. `CLAUDE.md` requires this said out loud.
+**q9 — ANSWERED: approved as specified.** `series.drop_reason`, nullable `text` + `check`,
+`add_series` replaced in the same migration, `service_role` granted, and pushed in the **same
+deploy** as its entry into `SERIES_COLUMNS`. This is the explicit data-model sign-off `CLAUDE.md`
+requires, so step 4's migration may be written. **It is the eighteenth migration and only the user
+can push it** — and unlike `20261019010000_drop_replace_library.sql`, which removes something
+nothing calls and can therefore wait, this one adds a column the client immediately selects, so the
+push and the `SERIES_COLUMNS` change are one deploy or the Library breaks.
 
 ## 8. Implementation plan
 
