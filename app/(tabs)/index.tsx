@@ -184,8 +184,8 @@ export default function LibraryScreen() {
   }, [seriesList, searchQuery, statusFilter, effectiveScope]);
 
   // How many shows still look like they were never fully marked — the banner's number. Read
-  // through reconcileQueue rather than counted here, so the figure on the banner and the rows
-  // step 4's review surface will list come from the one predicate and cannot drift apart (see
+  // through reconcileQueue rather than counted here, so this figure and the rows the review
+  // surface lists (app/reconcile.tsx) come from the one predicate and cannot drift apart (see
   // src/domain/reconcileQueue.ts).
   const reconcileRemaining = useMemo(() => reconcileQueue(seriesList).remainingCount, [seriesList]);
 
@@ -506,9 +506,12 @@ export default function LibraryScreen() {
           </View>
           <View style={styles.webGrid} onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}>
             {/* Above the grid rather than in the header row: it is a statement about this list,
-                and the control it drives is the STATUS column immediately to its left. The header
-                is already carrying the logo, search, counts and overflow. */}
-            <ReconcileBanner count={reconcileRemaining} onPress={() => setStatusFilter('WATCHED_PARTIAL')} />
+                and the header is already carrying the logo, search, counts and overflow. It now
+                pushes app/reconcile.tsx — the review surface — rather than selecting the
+                Watched X/Y chip beside it, which was the standing-in answer to "which ones?" until
+                that screen existed (prd/5-reconcile-at-scale.md step 3). The chip shows every
+                partial show, including the ones already dismissed; the screen shows the queue. */}
+            <ReconcileBanner count={reconcileRemaining} onPress={() => router.push('/reconcile')} />
             {filteredList.length === 0 ? (
               <LibraryEmptyState
                 libraryIsEmpty={seriesList.length === 0}
@@ -578,9 +581,10 @@ export default function LibraryScreen() {
         onChangeText={setSearchQuery}
         style={styles.searchbar}
       />
-      {/* Under the searchbar and above the chips, so the chip it selects moves visibly on the tap
-          — the cause and its effect are a few pixels apart rather than a screen. */}
-      <ReconcileBanner count={reconcileRemaining} onPress={() => setStatusFilter('WATCHED_PARTIAL')} />
+      {/* Under the searchbar and above the chips, where a statement about this list belongs. Taps
+          through to app/reconcile.tsx — see the wide-web copy above for why that replaced
+          selecting the Watched X/Y chip. */}
+      <ReconcileBanner count={reconcileRemaining} onPress={() => router.push('/reconcile')} />
       {/* Chips, not a dropdown/menu — Paper's anchored Menu measures its position wrong on this
           RN/Fabric version, landing the item list thousands of px off-screen. A plain Chip row has
           no anchor math to get wrong. Horizontal-scrolling rather than wrapping — wrapping pushed

@@ -14,13 +14,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useAccountSession } from '@/account/accountRepository';
 import { supabase } from '@/account/supabaseClient';
 import type { ManualStatus, WatchState } from '@/domain/types';
-import type { Series } from '@/domain/series';
+import { entriesToMarkWatched, type Series } from '@/domain/series';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { libraryKeys, queryClient } from './queryClient';
 import { UserFacingError } from './errorMessage';
 import {
   ENTRY_COLUMNS,
   SERIES_COLUMNS,
+  fullyWatchedArcKeys,
   groupRows,
   nextArcWatchState,
   reviseSeriesEntries,
@@ -204,6 +205,109 @@ export async function setArcWatched(entryId: string, arcKey: string, watched: bo
         .from('series_entries')
         .update({ watched_arc_keys: nextKeys, watch_state: nextWatchState })
         .eq('id', entryId);
+      if (error) throw error;
+    },
+  );
+}
+
+/**
+ * Marks every still-unwatched entry of one series as `WATCHED` in **one** write — the "I've
+ * watched everything" action on the reconcile review surface
+ * (prd/5-reconcile-at-scale.md §8 step 4, criterion 3: finishing a multi-season show costs one
+ * action, not one per season).
+ *
+ * A single statement rather than a loop of `setEntryWatchState` calls, which is the whole point:
+ * since the Phase 12 cutover every write is a network round trip with its own optimistic update,
+ * its own rollback and its own Realtime echo, so a 6-season show was six of each. One update, one
+ * optimistic change, one rollback. build_plan.md plan 14 asked for exactly this, once, because the
+ * same action is wanted on three more screens (the Add dialog, the drop dialog) and four
+ * hand-built copies are four chances for them to disagree about what "all" means.
+ *
+ * *What* it marks is `entriesToMarkWatched`'s decision, not this function's — seasons and movies
+ * both, `WONT_WATCH` never. See that function for why each exclusion matters.
+ *
+ * Deliberately not behind a confirmation dialog: a review pass over 48 shows is 48 dialogs, which
+ * is the friction this whole feature exists to remove. What makes that safe is that the row stays
+ * on the review surface after the action, with its per-entry checkboxes live, so a misfire is
+ * undone by unticking rather than by a snackbar that has already gone.
+ *
+ * Returns how many entries it actually flipped, so a caller can say so; 0 means there was nothing
+ * outstanding and no round trip was made.
+ */
+export async function markAllEntriesWatched(seriesId: string): Promise<number> {
+  const userId = await requireUserId();
+  // Read off the cached library rather than a SELECT: the whole library is already in memory
+  // (useLibrary's single query), same reasoning as setArcWatched above.
+  const cached = queryClient.getQueryData<Series[]>(libraryKeys.library(userId)) ?? [];
+  const series = cached.find((s) => s.id === seriesId);
+  if (!series) return 0;
+  const targets = entriesToMarkWatched(series.entries);
+  if (targets.length === 0) return 0;
+
+  // The entries tracked by arc need their arc set filled in too, or they'd read WATCHED with every
+  // arc unticked — see fullyWatchedArcKeys. They can't go in the bulk `in()` update because each
+  // carries its own key list, so they're split out and written one apiece (in practice at most one
+  // per series).
+  const arcKeysByEntryId = new Map<string, string[]>();
+  for (const e of targets) {
+    const keys = fullyWatchedArcKeys(e.malId);
+    if (keys) arcKeysByEntryId.set(e.id, keys);
+  }
+  const plainIds = targets.filter((e) => !arcKeysByEntryId.has(e.id)).map((e) => e.id);
+  const targetIds = new Set(targets.map((e) => e.id));
+
+  await optimisticLibraryUpdate(
+    (current) =>
+      current.map((s) => {
+        if (s.id !== seriesId) return s;
+        const entries = s.entries.map((e) =>
+          targetIds.has(e.id)
+            ? { ...e, watchState: 'WATCHED' as WatchState, watchedArcKeys: arcKeysByEntryId.get(e.id) ?? e.watchedArcKeys }
+            : e,
+        );
+        return reviseSeriesEntries(s, entries);
+      }),
+    async () => {
+      if (plainIds.length > 0) {
+        const { error } = await supabase.from('series_entries').update({ watch_state: 'WATCHED' }).in('id', plainIds);
+        if (error) throw error;
+      }
+      for (const [entryId, watchedArcKeys] of arcKeysByEntryId) {
+        const { error } = await supabase
+          .from('series_entries')
+          .update({ watch_state: 'WATCHED', watched_arc_keys: watchedArcKeys })
+          .eq('id', entryId);
+        if (error) throw error;
+      }
+    },
+  );
+  return targets.length;
+}
+
+/**
+ * Stamps `series.reconcile_reviewed_at` — the "looks right" dismissal that takes one show out of
+ * the reconcile queue for good (prd/5-reconcile-at-scale.md §3, §7 q2).
+ *
+ * This is the only thing that writes that column, and it is what lets the queue *drain*:
+ * `WATCHED_PARTIAL` is also a perfectly normal steady state (you genuinely are 3 of 5 through
+ * something), so without a dismissal every half-watched show would nag forever and the banner's
+ * number could never reach zero. Nothing clears it again — a season the monthly sync adds to a
+ * dismissed show does not re-queue it (§7 q5: `new_season_available` already carries that message,
+ * and it is a different one).
+ *
+ * A timestamp rather than a boolean so "when did I last confirm this" stays answerable, matching
+ * `initial_import_completed_at`'s shape. Optimistic like every other write here, which matters
+ * because the row leaves the queue the moment this lands.
+ */
+export async function dismissReconcileReview(seriesId: string): Promise<void> {
+  const reviewedAt = new Date().toISOString();
+  await optimisticLibraryUpdate(
+    (current) =>
+      current.map((s) =>
+        s.id === seriesId ? { ...s, reconcileReviewedAtEpochMillis: Date.parse(reviewedAt) } : s,
+      ),
+    async () => {
+      const { error } = await supabase.from('series').update({ reconcile_reviewed_at: reviewedAt }).eq('id', seriesId);
       if (error) throw error;
     },
   );

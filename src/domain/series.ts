@@ -108,6 +108,29 @@ export function entryKindLabel(kind: EntryKind, kindNumber: number): string {
 }
 
 /**
+ * Which of a series' entries a "watched everything" bulk action should flip to `WATCHED` — the
+ * one answer to "what does *all* mean", shared rather than re-decided per screen.
+ *
+ * Three rules, and the two exclusions are the whole point of this existing as a function:
+ *
+ *  - **`UNWATCHED` entries are what it flips.** Seasons *and* movies: the dual count is load-bearing
+ *    everywhere else in the app, so a button offered as "I've watched everything" that quietly left
+ *    the films behind would be the one place it is not, and the series would stay partial after the
+ *    action meant to finish it.
+ *  - **`WONT_WATCH` is left alone.** A skip is a deliberate decision that already counts as
+ *    resolved (see `isResolved`), so overwriting it would turn one tap into the destruction of
+ *    several marks the user set by hand, and claim they watched a recap season they chose not to.
+ *  - **`WATCHED` is left alone** because there is nothing to do — which is also what makes the
+ *    returned length an honest "n entries marked" for the caller to report.
+ *
+ * Generic over the entry type, like `numberEntriesByKind`, so a caller gets its own objects back
+ * and can read whatever else it needs off them (an id to write, a MAL id to expand arcs for).
+ */
+export function entriesToMarkWatched<T extends { watchState: WatchState }>(entries: readonly T[]): T[] {
+  return entries.filter((e) => e.watchState === 'UNWATCHED');
+}
+
+/**
  * Whether every defined arc for an entry is checked — the condition setArcWatched uses to decide
  * the underlying entry's real watchState (WATCHED once true). Pure so it's independently testable.
  */

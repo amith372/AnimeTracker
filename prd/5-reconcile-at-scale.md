@@ -3,8 +3,8 @@
 **Status:** **signed off 2026-10-18.** All five §7 questions answered, each as recommended — the
 answers are recorded there, and the lead one is **B**. The data-model change
 (`series.reconcile_reviewed_at`) is **approved as specified**, which is `CLAUDE.md`'s required
-sign-off. Steps 0–3 landed (2026-10-17, 2026-10-19, 2026-10-19, 2026-10-19); steps 4 and 5 are
-ready to build. Step 2's migration is pushed and verified against the live project (2026-10-19).
+sign-off. Steps 0–4 landed (2026-10-17, then four on 2026-10-19); **step 5 is all that is left**.
+Step 2's migration is pushed and verified against the live project (2026-10-19).
 **Plan reference:** `build_plan.md` plan 7 step 5 — the remaining P0.
 
 ---
@@ -212,10 +212,33 @@ filter, which answers "which ones?" with a screen that already works. *Check:* a
 account imports and lands on a populated Library without a reconcile pass; closing and reopening
 the app does not re-import.
 
-**Step 4 — the review surface.** The queued list with search, per-show bulk "watched everything",
-per-entry ticks, the remaining counter and per-show dismissal. Both registers. *Check:* reconcile a
-multi-season show in one action, dismiss another, close the app, reopen, and confirm the counter and
-the queue survived exactly.
+**Step 4 — the review surface · done 2026-10-19.** `app/reconcile.tsx`, pushed from the Library's
+banner (which until now set the Watched X/Y filter instead): the queued list with search, a
+per-show "Watched everything", per-entry ticks, the remaining counter and a per-show "Looks right"
+dismissal. One register, capped at the new `layout.reviewColumn` (720) — §5 rules out the
+onboarding column, and the screen is shaped like `onboarding/new-shows`, so wide web is the same
+list in a wider gutter rather than a second layout.
+
+Four decisions worth carrying:
+
+- **The bulk write is `markAllEntriesWatched(seriesId)`, one statement**, not a loop of
+  `setEntryWatchState` — `build_plan.md` plan 14 asked for exactly that, once, because the same
+  action is wanted on three more screens. *What* it marks is `entriesToMarkWatched`
+  (`src/domain/series.ts`, 6 new tests): seasons and movies both, `WONT_WATCH` never.
+- **A settled show does not vanish.** It moves to a "Settled just now" group at the bottom with its
+  checkboxes still live, so a mis-tap is undone by unticking rather than by a snackbar that has
+  already gone — which is also why no action here has a confirmation dialog (a 48-show pass would
+  be 48 of them).
+- **Two kinds of entry are shown but not tickable**: a `WONT_WATCH` one (a plain tick would be
+  lossy in one direction — tapping back lands on `UNWATCHED`, not on the skip) and an arc-tracked
+  one (its state is derived from its arcs, so a direct write is overwritten by the next arc tick —
+  Detail drops the box on those rows for the same reason). `markAllEntriesWatched` handles the arc
+  case properly, filling the arc set via the new `fullyWatchedArcKeys`.
+- **The counter counts the queue, not the screen**, so a search narrows the list without moving the
+  number, and the number falls as shows are settled even though the list only grows.
+
+*Check:* reconcile a multi-season show in one action, dismiss another, close the app, reopen, and
+confirm the counter and the queue survived exactly.
 
 **Step 5 — retire the destructive re-import** (pending §7 q4). *Check:* confirm no path in the app
 deletes the library, and that a `WONT_WATCH` mark, a manual status and a `liked` flag all survive a

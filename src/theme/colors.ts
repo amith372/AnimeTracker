@@ -159,7 +159,16 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
  * $impeccable run, 2026-10-14 — the form and the prose share one number because the prose is set
  * at 14px, where a wider column would overrun the measure rather than improve it.
  *
+ * `reviewColumn` is the reconcile review surface's (app/reconcile.tsx). Deliberately **not**
+ * `onboardingColumn`: prd/5-reconcile-at-scale.md §5 says a surface that lives in the app
+ * permanently is not onboarding and should follow the Library's width rules instead. But the
+ * Library's wide-web rule is a poster grid, and this screen is a list of rows whose checkbox has to
+ * stay beside the title it belongs to rather than a monitor's width from it — the exact bug the
+ * onboarding column was introduced to fix. So it is capped, one step wider at 720: a row here
+ * carries cover art, a title, a status line, a drawn meter and a two-button action row, which 448
+ * of content cannot hold without wrapping the buttons under each other on every show.
+ *
  * Not gated on `useIsWideWeb`: the same style is already correct on a phone, where the cap simply
  * never binds, so there is no second layout to keep in step.
  */
-export const layout = { onboardingColumn: 480 } as const;
+export const layout = { onboardingColumn: 480, reviewColumn: 720 } as const;

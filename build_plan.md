@@ -34,18 +34,17 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: `prd/5-reconcile-at-scale.md`'s step 4** — the
-review surface: the queued list with search, a per-show "watched everything", per-entry ticks, the
-remaining counter and per-show dismissal, on both registers. Its steps 0–3 landed (2026-10-17,
-then three on 2026-10-19). Build that one step, end with the check it names, and stop.
+**What a session told "continue" should build: `prd/5-reconcile-at-scale.md`'s step 5** — retire
+the destructive re-import: delete `replaceAllSeries` and the `replace_library` RPC, which nothing
+has called since step 3, and confirm no path in the app can delete a library. Its steps 0–4 landed
+(2026-10-17, then four on 2026-10-19). Build that one step, end with the check it names, and stop.
 
-**Asked and answered 2026-10-19: finish plan 7 step 5 before writing any of the new PRDs.** Steps
-4 and 5 of `prd/5-reconcile-at-scale.md` are what is left of it, and until step 4 lands there is a
-`reconcile_reviewed_at` column nothing writes — so the queue can be counted but never drained,
-which is the state most likely to be half-reverted by a session that does not know why it is
-there. **Once step 5 lands, the next thing to write is the PRD for plans 10, 12, 14 and 16**, which
-are one season picker, one "mark all" and one drop dialog between them (see item 5 of the
-scheduled order).
+**Asked and answered 2026-10-19: finish plan 7 step 5 before writing any of the new PRDs.** Step 5
+of `prd/5-reconcile-at-scale.md` is all that is left of it. **Once it lands, the next thing to
+write is the PRD for plans 10, 12, 14 and 16**, which are one season picker, one "mark all" and one
+drop dialog between them (see item 5 of the scheduled order) — note that plan 14's bulk write now
+**exists**: step 4 built `markAllEntriesWatched` and `entriesToMarkWatched` for exactly that
+reason, so those plans are a picker calling it, not a fourth hand-built copy.
 
 **`20261019000000_reconcile_reviewed_at.sql` is pushed** (2026-10-19) and `npx supabase migration
 list` shows all sixteen applied with no drift, so the live project is back in step with the code.
@@ -62,12 +61,12 @@ section below for what its checks still owe and for the deletion it is now due.
 Both PRDs were signed off 2026-10-18 — every one of their ten open questions answered as
 recommended, each recorded in that PRD's own §7 — so for the first time since plan 4 closed there
 is code to write that needs nothing from the user first. `prd/5-reconcile-at-scale.md` §8 holds the
-remaining ordered step list.
+remaining ordered step list — one entry long now.
 
 Not buildable yet: plan 2, which is unscheduled, and plan 3, which is scheduled **last** as of
 2026-10-19 and needs a PRD before any of it is touched. The nine fixes asked for that day
 (plans 10-18) sit between plan 7 and plan 3; five of them need no PRD and are buildable the moment
-plan 7's step 5 is done. Everything else left in this file is a check waiting on the user.
+plan 7's step 5's own last step is done. Everything else left in this file is a check waiting on the user.
 
 **How to find the next blocked-but-not-really step: read the PRD, not just this file.** This
 section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open questions,
@@ -76,11 +75,20 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
+**Eleven checks remain as of 2026-10-19**, the newest being plan 7 step 5's step 4 (the review
+surface) — see its bullet below.
+
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
 step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. **Ten checks remain**, and three of them need the Android emulator:
 
+- **Plan 7 step 5's step 4 — the review surface.** The one with the most to look at, and the one
+  that finally lets the queue drain. Open the banner, settle a show two different ways, and
+  relaunch. The step's own section has the full **Check:** block. `npx tsc --noEmit`, `npx jest`
+  (456, 6 of them new in `__tests__/markAllWatched.test.ts`) and `npx expo export` for both
+  platforms all ran green in-session, which proves the screen builds and says nothing about what it
+  does.
 - **Plan 7 step 5's step 1 — the queue predicate.** Terminal, one minute: `npx jest`. It ran green
   in-session (450 tests, 21 of them new in `__tests__/reconcileQueue.test.ts`), so what is owed is
   the human half — run it, and read the new file's comments to confirm each expected figure is
@@ -171,10 +179,10 @@ function is now in step with its source.
 2. **Plan 7** — execute what the design critique found. **This is where the buildable work is**:
    steps 2 and 5 were both signed off 2026-10-18 and their PRDs (`prd/6-draw-the-rollup.md`,
    `prd/5-reconcile-at-scale.md`) hold the ordered steps — **step 2 is finished (all five of its
-   PRD steps landed 2026-10-18) and step 5's step 4, the review surface, is the next thing
-   to write**. Steps 1 and 4 landed 2026-10-15, step 3 on 2026-10-17, step 5's step 0
-   the same day and its steps 1, 2 and 3 on 2026-10-19; step 1 is checked, and 4 and 5's step 0 are checked on web with the phone register
-   still owed. Read its section before any UI work anyway — it carries a map of every dialog and
+   PRD steps landed 2026-10-18) and step 5's step 5, retiring the destructive re-import, is the
+   last thing left to write in the whole plan**. Steps 1 and 4 landed 2026-10-15, step 3 on
+   2026-10-17, step 5's step 0 the same day and its steps 1, 2, 3 and 4 on 2026-10-19; step 1 is
+   checked, and 4 and 5's step 0 are checked on web with the phone register still owed. Read its section before any UI work anyway — it carries a map of every dialog and
    transient state the critique could not see.
 3. **Plan 9** — make "For you" fast. **All three steps built and checked 2026-10-18**, nothing left
    to write, and its migration is applied. Changed nothing about what the list contains. Plan 3
@@ -666,16 +674,15 @@ Failure: an empty Library still offering nothing, "Clear filters" leaving the li
 reset the search box and the Watched X/Y lens too, not just the chip), or a dialog claiming zero
 shows for a library that has some.
 
-### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (web checked 2026-10-18, phone register outstanding), steps 1, 2 and 3 done 2026-10-19**
-`prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — steps 0–3 landed, so
-start at its step 4 (the review surface). Step 1 put the queue predicate in
+### Step 5 — Reconcile at real scale · **PRD signed off 2026-10-18; step 0 done 2026-10-17 (web checked 2026-10-18, phone register outstanding), steps 1-4 done 2026-10-19**
+`prd/5-reconcile-at-scale.md` holds it, and its §8 is the step order — steps 0–4 landed, so what is
+left is its step 5 (retire the destructive re-import). Step 1 put the queue predicate in
 `src/domain/reconcileQueue.ts`: `WATCHED_PARTIAL`, never reviewed, more than one entry, ordered
 most-entries-first. Step 2 gave it the column it reads — `series.reconcile_reviewed_at`, on
 `Series` as `reconcileReviewedAtEpochMillis`. Its migration is **pushed and
 verified** (2026-10-19); only the "does the Library still load" half of its check is outstanding.
-Step 3 stopped the import gating and put the count on the Library, so that column is now the one
-piece nothing writes — **step 4 is what lets the queue drain**, and until it lands a dismissed
-show is not a thing that can exist. All five open questions were answered
+Step 3 stopped the import gating and put the count on the Library, and step 4 built the screen that
+drains it, so the feature is now whole and its last step is a deletion. All five open questions were answered
 2026-10-18, each as recommended and each recorded in its §7. **The lead answer is B:** reconcile
 stops being an onboarding gate and becomes a persisted, resumable queue over the real library —
 import saves what MAL says immediately and lands the user on a working Library, with a banner
@@ -748,6 +755,32 @@ used to be lost are gone, but a first run force-closed **mid-fetch** still re-fe
 nothing is saved until the walk finishes. The refetch is cheap (`api_cache` is warm from the first
 attempt) and lands the same rows, so it costs time rather than data — but it is not "re-fetches
 nothing", and a session that wants that has to make the import save incrementally.
+
+**Step 4 — the review surface · done 2026-10-19, check outstanding.** `app/reconcile.tsx`: the
+queued list with search, a per-show "Watched everything", per-entry ticks, the remaining counter
+and a per-show "Looks right" dismissal. The Library's banner now pushes it instead of selecting the
+Watched X/Y chip. The PRD's §8 step 4 carries the four decisions worth keeping; the two that will
+be asked about elsewhere are that **plan 14's bulk write now exists** —
+`markAllEntriesWatched(seriesId)`, one statement, with `entriesToMarkWatched`
+(`src/domain/series.ts`, 6 new tests) owning what "all" means: seasons and movies both,
+`WONT_WATCH` never — and that a settled show moves to a "Settled just now" group with its
+checkboxes live rather than vanishing, which is why nothing here has a confirmation dialog. New
+width token: `layout.reviewColumn` (720), since §5 rules out the onboarding column.
+
+**Check:** with a library that has half-watched multi-season shows, tap the amber banner on the
+Library. The screen should list those shows, longest first, each with its status, its meter and two
+buttons. On one show press **Watched everything** — its entries should all tick, its status should
+read Watched, the row should move under a "SETTLED JUST NOW" heading with a green tick, and the
+counter at the top should drop by one. On a second show expand it and tick one season by tapping
+the row anywhere (not just the box) — it should stay in the list, since it is still partial. On a
+third press **Looks right** — it should move to the settled group reading "Looks right · Watched
+X/Y", and the counter should drop again. Type a show's name in the search box and confirm the list
+narrows but the counter does **not**. Then **force-close and reopen the app**, tap the banner
+again: every show you settled must still be gone from the queue and the counter must still read
+what it read before. Do it in both registers. Failure: the banner still only selecting a chip; a
+row vanishing the moment you settle it; the counter moving when you search; a "Watched everything"
+that ticks a won't-watch entry or leaves a film unticked; anything you settled being back in the
+queue after the relaunch.
 
 **Trailing housekeeping, not a step:** `.impeccable/design.json` (generated 2026-08-12) still
 describes the pre-warm palette and a "Borders-Not-Shadows Rule" that 10 call sites now contradict,

@@ -137,6 +137,24 @@ export function nextArcWatchState(malId: number, watchedArcKeys: string[]): Watc
   return allArcsWatched(arcsForMalId(malId) ?? [], watchedArcKeys) ? 'WATCHED' : 'UNWATCHED';
 }
 
+/**
+ * Every arc key for an entry that has arcs, or null for the entries that don't — what a bulk
+ * "watched everything" has to write alongside `watch_state` for the one entry tracked by arc
+ * (domain/arcs.ts; One Piece, which reaches the reconcile queue because its films make the series
+ * multi-entry).
+ *
+ * Without it that entry would read `WATCHED` with an empty `watched_arc_keys`, so its Detail
+ * screen would show twelve unticked arcs under a season the rollup counts as done — and ticking
+ * any one of them would recompute the entry straight back to `UNWATCHED` (see nextArcWatchState,
+ * which is the rule this is the inverse of). Lives here beside that function, for the same reason
+ * it does: this file is the one place that already knows about arcs, so AnimeRepository doesn't
+ * have to.
+ */
+export function fullyWatchedArcKeys(malId: number): string[] | null {
+  const arcs = arcsForMalId(malId);
+  return arcs ? arcs.map((a) => a.key) : null;
+}
+
 /** Builds one `add_series`/`replace_library` RPC payload item from a not-yet-tracked
  * ReconcileSeries — the JSON shape both Postgres functions expect (see their SQL bodies). */
 export function toSeriesPayload(item: ReconcileSeries) {

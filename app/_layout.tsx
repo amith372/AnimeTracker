@@ -105,6 +105,11 @@ export default function RootLayout() {
                   on its own is one tap away from an account with half an import. */}
               <Stack.Screen name="onboarding/import" options={{ headerShown: false }} />
               <Stack.Screen name="onboarding/new-shows" options={{ title: 'New shows on MyAnimeList' }} />
+              {/* The reconcile review surface (app/reconcile.tsx). Outside onboarding/ because it
+                  is not onboarding — it is reached from the Library's banner, whenever the user
+                  feels like it, and keeps the native header's back arrow precisely because there
+                  is always something behind it to go back to. */}
+              <Stack.Screen name="reconcile" options={{ title: 'Unfinished shows' }} />
               {/* Plan 4's public page. headerShown:false because a viewer has no app around this
                   screen — a native header would offer a back button to nothing and label the page
                   as part of an app they don't have. It draws its own heading instead. Outside

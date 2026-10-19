@@ -3,8 +3,9 @@
 // Replaces the onboarding gate that used to stand between a MAL-linked account and its library
 // (prd/5-reconcile-at-scale.md §7 q1/q3): the pass stops being a wall you clear once and becomes a
 // number you can work down whenever, so it has to live on the Library rather than before it. The
-// count comes from src/domain/reconcileQueue.ts, which is also what step 4's review surface will
-// list — one predicate, so the banner's number and that screen's rows can never disagree.
+// count comes from src/domain/reconcileQueue.ts, which is also what the review surface it opens
+// lists (app/reconcile.tsx) — one predicate, so this number and that screen's rows can never
+// disagree.
 //
 // Both registers render this rather than keeping two copies of the same sentence, same reasoning
 // as the Library's own LibraryEmptyState: the wide-web grid and the phone list differ in layout,
@@ -31,7 +32,7 @@ export function ReconcileBanner({ count, onPress }: { count: number; onPress: ()
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${count} ${count === 1 ? 'show looks' : 'shows look'} unfinished`}
-      accessibilityHint="Filters your library to the shows that may be missing watched seasons."
+      accessibilityHint="Opens the list of shows that may be missing watched seasons."
     >
       <MaterialCommunityIcons name="progress-question" size={22} color={colors.amber} />
       <View style={styles.text}>
