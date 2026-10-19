@@ -34,13 +34,23 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-19
 
-**What a session told "continue" should build: the PRD for plans 10, 12, 14 and 16** — one season
-picker, one "mark all" and one drop dialog between them (see item 5 of the scheduled order), with
-plan 15 a requirement on that picker. Write it, get it signed off, and stop: `CLAUDE.md` is
-explicit that no code comes before a signed-off PRD, and these four are one feature pretending to
-be four. **Plan 14's bulk write already exists** — plan 7 step 5's step 4 built
-`markAllEntriesWatched` and `entriesToMarkWatched` for exactly this reason — so the PRD is
-designing a picker that calls it, not a fourth hand-built copy of it.
+**`prd/7-how-far-and-why.md` is written and awaiting sign-off** (2026-10-19) — the PRD for plans
+10, 12, 14 and 16, with plan 15 a requirement on its picker. **Do not rewrite it; answer its §7.**
+Nine open questions, each with a recommendation, and its §4 data-model change
+(`series.drop_reason`) needs the explicit approval `CLAUDE.md` asks for. Until §7 is answered no
+code may be written for any of those four plans. A session told "continue" with the sign-off still
+outstanding should take one of the five fixes that need no PRD (11, 13, 15, 17, 18) instead, with
+the two groupings in item 5 observed — and note **plan 13 touches the same Detail header** as that
+PRD's step 1, so whichever lands second inherits the layout the first chose.
+
+Three things it found that change what those four plans cost, worth knowing even before sign-off:
+**"where did you drop" needs no new column** at season granularity (the ticks already say it, so
+the reason code is the only new column in the whole feature); **plan 14's bulk write exists twice
+over** and both halves are needed (`markAllEntriesWatched` reads the cached library so it cannot
+serve the Add dialog, whose entries have no ids yet — the pure `entriesToMarkWatched` is already
+generic enough to); and **`isRecommendationSource` is one predicate doing two jobs**, so a show
+manually marked "Currently watching" is in neither Catch up nor the For-you seed pool, and the
+one-line "fix" would silently change what seeds For-you.
 
 **Plan 7 is finished.** Its last step landed 2026-10-19, so for the first time since this file was
 written there is no part-built plan in flight. The five fixes that need no PRD (11, 13, 15, 17, 18)
@@ -224,9 +234,9 @@ order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file. With plan 7 closed, **no `###` heading left in this file is the next thing to build**: the
-next thing is a PRD that does not exist yet (plans 10/12/14/16), and the alternative is one of the
-five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two), waiting on
-a PRD (plan 3), or waiting on a check.
+next thing is `prd/7-how-far-and-why.md`'s sign-off (plans 10/12/14/16), and the alternative is one
+of the five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two),
+waiting on a PRD (plan 3), or waiting on a check.
 
 **Done and checked:** plan 1 (recommendation variety), plan 6 (the sidebar greeting) and plan 8
 (MAL sign-in on a localhost dev server, which unblocked every check touching sign-in, linking,
@@ -753,7 +763,7 @@ costing a rebuild.
 
 ---
 
-# Plan 10 — Say how far you got, at the moment you drop a show · **not scheduled, needs a PRD**
+# Plan 10 — Say how far you got, at the moment you drop a show · **specified in `prd/7-how-far-and-why.md`, awaiting sign-off**
 
 Asked for 2026-10-19: *"When I click 'dropped' maybe worth adding instantly the options of what
 you watched instead of going back to the library, clicking on it and then selecting what you
@@ -843,7 +853,7 @@ flagged unlabeled IconButtons here once already.
 
 ---
 
-# Plan 12 — "Watched partially" in the Add dialog · **not scheduled, needs a PRD**
+# Plan 12 — "Watched partially" in the Add dialog · **specified in `prd/7-how-far-and-why.md`, awaiting sign-off**
 
 Asked for 2026-10-19: *"when adding new show do add another option: something along 'watched
 partially' -> pops up options for which seasons -> then you click on 'save' or 'confirm' and then
@@ -927,7 +937,7 @@ change.
 
 ---
 
-# Plan 14 — "Mark all" · **not scheduled, needs a PRD**
+# Plan 14 — "Mark all" · **specified in `prd/7-how-far-and-why.md`, awaiting sign-off**
 
 Asked for 2026-10-19: *"an option of 'mark all' for what you've watched of the anime on library or
 when you're about to add one"*.
@@ -989,7 +999,7 @@ reassignment above should be agreed before anyone writes it.
 
 ---
 
-# Plan 16 — Why a show was dropped, and how far in · **not scheduled, needs a PRD; reviewed 2026-10-19**
+# Plan 16 — Why a show was dropped, and how far in · **specified in `prd/7-how-far-and-why.md`, awaiting sign-off; reviewed 2026-10-19**
 
 Asked for 2026-10-19: *"when someone checks 'Dropped', maybe worth adding a 'where did you drop'
 and a 'why did you drop' with a couple of options like 'boring' 'repetitive' 'didn't like the

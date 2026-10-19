@@ -1,0 +1,413 @@
+# PRD 7 — Say how far you got, and why you stopped
+
+**Status:** **draft, awaiting sign-off.** No code until §7 is answered and the data-model change in
+§4 is approved as specified (`CLAUDE.md`'s PRD rule). Written 2026-10-19.
+**Plan reference:** `build_plan.md` plans **10, 12, 14 and 16**, with **plan 15** a requirement on
+the picker rather than separate work — the grouping item 5 of the scheduled order calls for. The
+four plan sections stay in `build_plan.md` until their last step lands; on any conflict this file
+wins and that file is corrected.
+
+---
+
+## 1. Problem
+
+Four requests from 2026-10-19, and one missing control behind all of them: **the app has no way to
+say how far through a show you got, except by hand, one entry at a time, from the Detail screen.**
+
+- **Plan 10 — the drop round trip.** `AddSeriesDialog` offers five statuses. Picking **Dropped**
+  writes `manualStatus = 'DROPPED'` and nothing else: `applyAddChoice` (`src/domain/addChoice.ts`)
+  only touches entries for the `WATCHED` pseudo-choice. So a show you dropped three seasons in
+  records zero watched seasons, and recording them costs five navigations — leave the dialog, open
+  the Library, find the show, open Detail, tick — to say something the user knew at the moment they
+  pressed the button.
+- **Plan 12 — no way to say "partly".** `WATCHED` deliberately marks **season 1 only**, and
+  `addChoice.ts`'s comment gives the reason: season 1 is all that is safe to assume from "I've seen
+  this show". That reasoning is sound *only while there is no other way to say it* — which is what
+  the request supplies.
+- **Plan 14 — "mark all" asked for in a fourth place.** `prd/5-reconcile-at-scale.md` §8 step 4
+  already built the bulk write for the review surface; plan 12 wants it for `WATCHED`; plan 10
+  wants it for a dropped show; the request asks for it on the Library and in the Add flow.
+- **Plan 16 — the verdict is recorded as one bit.** `DroppedProfileSource` is `{ genres }` and
+  `DROPPED_GENRE_WEIGHT` is flat at 1.0, so bailing after one episode and bailing after three
+  seasons are the same row. Black Clover at episode 60 of 170 is strong evidence *for* the genre and
+  a verdict against the show, and today only the verdict registers — as a full −1.0 against Shounen
+  and Action, which is the "Shounen wipe-out" that constant's own comment warns about.
+
+### Three things found while writing this, which change what it costs
+
+1. **"Where did you drop" needs no new column.** At *season* granularity the answer is already in
+   the data: tick seasons 1–3, set Dropped, and "bailed during season 4" is the first unresolved
+   entry. `entryProgress` and the Progress Meter read entries rather than status, so a dropped show
+   would draw its real progress on the Library row, the Detail counter and the public share page
+   the moment the ticks exist. The only genuinely new column in this whole PRD is the **reason
+   code**. Plan 16's item 1 priced "where" as the single biggest cost in the request; at season
+   granularity it is free.
+2. **Plan 14's bulk write exists twice over, and the two halves are both needed.**
+   `markAllEntriesWatched(seriesId)` (`AnimeRepository.ts:237`) is one statement with one
+   optimistic update, and it reads the *cached library* — so it cannot serve the Add dialog, whose
+   series is not in the library and whose entries have no ids yet. The pure half,
+   `entriesToMarkWatched` (`src/domain/series.ts:129`), is already generic
+   (`<T extends { watchState: WatchState }>`) and takes `ReconcileEntry[]` unchanged. So plan 14 is
+   wiring two existing functions to two new buttons, not a fifth hand-built copy.
+3. **`isRecommendationSource` is one predicate doing two jobs**, which is a trap for §7 q1.
+   `getCatchUpEntries` (`recommendations.ts:36`) and the For-you seed pool
+   (`RecommendationRepository.ts:111`) both filter on it, and it takes only `WATCHED` and
+   `WATCHED_PARTIAL`. So a show manually marked **Currently watching** is in neither list — it
+   never appears in Catch up, which is arguably wrong today for every such show, and "fix it by
+   adding `CURRENTLY_WATCHING`" would silently change what seeds For-you. Two predicates, or
+   neither. Out of scope here; recorded in §9.
+
+## 2. Success criteria
+
+1. Adding a show you are partway through records **how far** in the same dialog, with no Library
+   round trip and no second visit to the Detail screen.
+2. **Dropping** a show — in the Add dialog *or* on the Detail screen — offers the same two things
+   in the same component: how far you got, and why you stopped.
+3. Marking a multi-season show fully watched costs **one action**, from every surface that offers
+   it, and the four surfaces share one definition of "all".
+4. "All" **never overwrites a `WONT_WATCH` mark**, and never silently leaves the films behind.
+5. A dropped show's **row tells the truth**: its meter and counter show the seasons actually seen.
+6. The ranker's penalty for a dropped show **scales with how little was watched**, and the
+   existing guarantee that a tag the user has watched anything in can be neutralised but never
+   inverted **still holds by construction**, not by luck.
+7. A reason code is a **fixed enum, never free text**, and nothing that changes during ordinary
+   watching enters the taste fingerprint.
+8. Every new expected test figure is **derived on paper from the inputs**, per `CLAUDE.md`.
+
+## 3. Proposed direction
+
+**One component, four callers.** A shared entry picker — the list of a series' seasons and movies
+with a tick per row and a "Mark all" at the top — used by:
+
+| Surface | Picker | Reason chips |
+|---|---|---|
+| `AddSeriesDialog` step 2 (Discover, Recommendations, Preview) | yes | Dropped only |
+| Detail's **Dropped** status chip | yes | yes |
+| Detail's SEASONS & MOVIES header | "Mark all" only | no |
+| `app/reconcile.tsx` | **already has its own** — not retrofitted (§4) | no |
+
+**The ask-then-write rule, which differs by surface and is the one thing to get right:**
+
+- **In the Add dialog, ask then write.** Nothing is in the library until Add, so the picker is a
+  genuine second step and the write is one `add_series` call carrying the ticks.
+- **On Detail, write first then ask.** Tapping **Dropped** sets the status immediately, exactly as
+  today, and *then* opens the sheet. Dismissing it leaves the status set. This is what keeps the
+  sheet additive: a dialog that could swallow a status change the user already made would be a
+  regression on a control that works.
+
+**Two steps in the Add dialog, replacing rather than appending.** Step 2 takes the dialog over —
+the status list and the synopsis go away, since both decisions are made by then — so a 12-season
+show does not stack a 12-row list under a 4-line blurb inside a 460px `Dialog.ScrollArea`.
+
+**Two rules that keep step 2 off the screen when it has nothing to say:**
+
+- **A single-entry series skips it entirely**, for every choice. A standalone movie or a
+  one-season show has nothing to pick, and a great many Discover adds are exactly that.
+- **`PLAN` never shows it.** Plan-to-watch means nothing watched by definition; a picker there is a
+  contradiction, not a convenience.
+
+**No new status choice.** `ADD_STATUS_CHOICES` stays five. "Watched partially" is not a sixth
+status — it is **an existing choice plus ticks**, and which existing choice is §7 q1. This is the
+single biggest scoping decision in the PRD: a sixth choice would be a sixth thing for
+`statusLabel.ts`, `statusChipLabels.ts`, the Detail chip row (already five chips wide on a phone),
+the share page and the push targets to agree about, in exchange for a state the other five can
+already express.
+
+**Plan 15 is built in, not retrofitted.** The picker's rows follow `app/reconcile.tsx`'s `EntryRow`
+— a single `Pressable` with a presentational `SquareCheckbox` inside it — and **not** Detail's
+three-sibling shape. The reason is recorded in Detail's own comment (`[id].tsx:490`): a
+`Pressable` with `accessibilityRole` wrapping a Paper `IconButton` renders a `<button>` inside a
+`<button>` on react-native-web and logged a `validateDOMNesting` error on every Detail screen. The
+picker row has no skip control inside it, so reconcile's shape is available here and Detail's is
+not. That also makes it one checkbox to a screen reader rather than two announcing the same entry.
+
+## 4. Scope
+
+**In:**
+
+- A shared entry-picker component under `src/components/`, whole-row targets, with "Mark all".
+- `AddSeriesDialog` becomes two-step; `applyAddChoice` takes explicit ticks instead of inventing
+  them; `WATCHED` means every entry (§7 q4).
+- "Mark all" on the Detail screen's SEASONS & MOVIES header, calling the existing
+  `markAllEntriesWatched`.
+- A drop sheet on Detail's **Dropped** chip: the picker plus reason chips.
+- **One data-model change, which needs explicit approval per `CLAUDE.md`:** `series.drop_reason`,
+  nullable `text` with a `check` constraint listing the codes — matching `manual_status`'s own
+  shape (`20260807000000_series_schema.sql:24`) rather than a Postgres enum, which would need a
+  migration per added value. Its migration must also `create or replace` **`add_series`**, which
+  enumerates its columns by name (`20260812000000_direct_postgres.sql:127`) and would otherwise
+  drop a reason set at add time on the floor. `service_role` granted alongside `authenticated`, the
+  gap that silently broke the monthly sync for three phases
+  (`20261015020000_service_role_library_grants.sql`).
+- Scaling the dropped-series penalty in `buildTagAffinity` by how little was watched.
+- Carrying the reason code and a *bucketed* drop point into `TastePayload` and `tasteFingerprint`.
+
+**Explicitly out:**
+
+- **Episode-level granularity.** No `episodes_watched` column, and nothing in the app stores an
+  episode number. This is plan 16's biggest cost, it is avoidable at season granularity (§1),
+  **and it is the one field with a compliance problem** (§5). Black Clover records as "dropped
+  during season 1 of 1" rather than "episode 60 of 170" — less precise, and the whole of what the
+  ranker can act on.
+- **Free-text reasons.** A fixed enum is bounded, carries no personal detail, and is what was
+  asked for.
+- **The ranker reading reason codes directly.** Plan 16's item 3 is right: "boring" and
+  "repetitive" are verdicts on pacing, and the only thing a genre scorer can do with them is
+  penalise Shounen — the same wipe-out with a justification attached. Reasons feed the *profile*;
+  the deterministic ranker never sees them.
+- **Backfilling a drop point from MAL** (`list_status.num_episodes_watched`). See §5.
+- **Making `DroppedProfileSource` contribute *positively*** for a show watched 5/6 of and then
+  dropped. Defensible, a bigger change than scaling a penalty down, and its own step.
+- **Fixing `isRecommendationSource`'s two jobs** (§1 item 3) — recorded in §9.
+- Plans 11, 13, 15 (as separate work), 17 and 18. **Plan 13 overlaps one surface**: it adds a
+  Seasons/Movies toggle to the same SEASONS & MOVIES header this PRD puts "Mark all" on. Build them
+  in one pass, or agree that header's layout once and build in either order.
+- Retrofitting `app/reconcile.tsx` onto the new picker. Its rows already do the right thing, it has
+  two non-tickable cases this picker does not need (`WONT_WATCH`, arc-tracked), and five
+  outstanding checks sit on it.
+
+## 5. Constraints
+
+**MAL compliance, read off the agreement rather than recalled** (the standing practice;
+https://myanimelist.net/static/apiagreement.html, last modified 2019-08-08). Quoted so the user can
+check the reasoning rather than trust it. **Every clause `CLAUDE.md` already cites was re-read and
+holds** — §3(e) really is a 24-hour duty, §3(a)(ii) really restricts the API rather than MAL
+Content, §2(b) really does anticipate public pages, and §4(f) really is about people — so nothing
+below corrects the project's existing position. Three clauses decide this PRD:
+
+- **§4(f)** — *"...you agree that you will not sell, transfer or otherwise make available to any
+  third parties any user personal information obtained through the API without the Company's
+  express written authorization."* This is the clause that decides the payload, and the qualifier
+  **"obtained through the API"** is what does the work:
+  - A **reason code** is typed by the user into this app and exists nowhere on MAL. Not obtained
+    through the API. Not reached by §4(f).
+  - A **season-level drop point** is derived from the user's own ticks in our Postgres. Not
+    obtained through the API.
+  - **An imported `list_status.num_episodes_watched` would be** user personal information obtained
+    through the API, and sending it to Groq would be making it available to a third party. **This
+    is the reason episode-level progress is out of scope, not merely the cost.** It is also why a
+    user-entered episode count would be fine and a backfilled one would not — a distinction too
+    easy to lose later, hence the scope line.
+  - §4(f) also requires a privacy policy shown and consented to before sign-up. Already satisfied:
+    `app/onboarding/privacy.tsx`, `user_library_meta.privacy_consented_at`, and
+    `buildTastePayload` throws rather than returning an empty payload without it.
+- **§3(a)(vii)** — *"combine or integrate the API with any software, applications, technology,
+  services, or materials not expressly authorized by Company in writing"*. Plan 16's review cites
+  this for the existing position and the citation holds, though the clause is about integrating
+  **the API**, not about MAL Content: we do not hand Groq the API, we hand it strings from our own
+  database. Unchanged by this PRD.
+- **§3(c)** — *"You may not maintain, store or process any MyAnimeList Content that consists of
+  personal information of MyAnimeList users or content generated by such users... on the
+  server-side of Your Applications"*. Anime metadata is neither, so `drop_reason` on `series` is
+  outside it. Flagged because it is the clause that would bite an episode count hardest, and
+  because it is a standing question about the whole Supabase backend rather than anything this PRD
+  introduces.
+- **Two things the agreement does *not* say, worth recording so they are not re-derived.** There is
+  **no clause about machine learning, AI, training or analytics** — the words "machine learning",
+  "AI", "artificial intelligence", "training" and "analytics" do not appear in it at all, and
+  "data analysis" appears only in the §1(h)/1(i) examples of what counts as commercial. And there
+  is **no clause naming subcontractors or processors**: "service provider" appears once, in §4(h),
+  about advertising data. So the third-party question is governed by §4(f)'s "user personal
+  information obtained through the API" and nothing narrower — which is exactly why the
+  user-entered / API-obtained distinction above carries the whole argument.
+- **What restricts use of MAL Content, for the record,** since §3(a)(vii) is often read as doing it
+  and does not: §3(a)(xii) (no deleting, translating, editing or altering MAL Content without
+  written authorisation) and §4(i) (no scraping; obtain MAL Content only through the API — this
+  app's guardrail #3). Neither is touched here.
+
+**The taste fingerprint.** `tasteFingerprint` is `rootMalId:bucket` per contributing series, and its
+comment states the rule this PRD must not break: progress short of completion is deliberately out,
+*because a tick from 3/5 to 4/5 must not cost a model call*. A reason code and a bucketed drop
+point change rarely and may go in. **A continuous drop point may not** — it would regenerate the
+profile *and* the recommendation list on every tick, which is exactly the "too heavy on the model"
+the review was asked about. Bucket it, or leave it out.
+
+**The dropped-weight ceiling, which must survive by construction.** `DROPPED_GENRE_WEIGHT = 1.0`
+carries a short proof in its comment: a watched tag's positive term is at least 1 and its drop rate
+is strictly below 1, so the result stays strictly above `1 − droppedWeight`, which at 1.0 is 0 —
+hence "treat this as a ceiling, tune it down, never up". **Scaling each dropped series' contribution
+to at most 1 preserves this automatically**, since it can only shrink the numerator of a rate whose
+denominator still counts series. Any formula that can exceed 1 per series breaks the proof.
+
+**`DESIGN.md`.** Reason chips are Chips as specified (md radius, hairline border, Control Blue when
+selected). Any status shown in the sheet uses the Status Dot paired with its label, not a new
+indicator. **Nothing new may sum the seasons and movies halves** — the picker shows them as the two
+groups they are, and "Mark all" reports a count, not a percentage.
+
+**No library wipe.** `__tests__/noLibraryWipe.test.ts` walks every `.ts`/`.tsx` under `src/` and
+`app/` and fails on a `.delete()` against `series`/`series_entries` filtered by anything but a
+single `id`. Nothing here deletes, but the picker's "untick everything" must be an update, never a
+delete-and-reinsert.
+
+**Both registers,** per plan 7 — the phone dialog and the wide-web one are different layouts, and
+the Detail screen has two separate blocks for its hero. Every check names both.
+
+**The migration lesson, stated in `build_plan.md` on 2026-10-19:** a migration that adds a column
+the client immediately selects is **one deploy, not two**. `drop_reason` enters `SERIES_COLUMNS` in
+the same step as its push, or every library read asks Postgres for a column it does not have.
+
+## 6. Edge cases
+
+| Case | Expected |
+|---|---|
+| Series with one entry | No step 2, any choice. Nothing to pick. |
+| `PLAN` chosen | No step 2. |
+| `WATCHED` chosen on a 6-season show | Step 2 opens with all six ticked; Add is one more tap. |
+| Standalone movie added as `WATCHED` | One entry, so no picker; the movie is marked, which is what `markFirstSeasonWatched` already does for exactly this case. |
+| Series with seasons **and** movies | Both groups shown, both tickable, "Mark all" covers both — the dual count is load-bearing. |
+| An arc-tracked entry (One Piece) in the picker | Not tickable, labelled why, same as reconcile's row. A direct write is overwritten by the next arc tick. `markAllEntriesWatched` fills the arc set via `fullyWatchedArcKeys`; the Add path has no arc state to fill, so the entry is added `UNWATCHED`. |
+| A `WONT_WATCH` entry and "Mark all" on Detail | Untouched. `entriesToMarkWatched` filters to `UNWATCHED` only. |
+| "Mark all" with nothing outstanding | Returns 0, makes no round trip, says so. |
+| Dropped with **zero** ticks | Valid and must stay valid: "I bailed in the first episode" is the strongest verdict there is, and the sheet must not require a tick to be dismissible. |
+| Reason chosen, then status changed away from Dropped | The reason is stale. Clear it, or keep it against a future re-drop? → §7 q6. |
+| Reason set on a show with no genres | The profile carries the reason, the ranker has no tag to scale. Harmless. |
+| Fewer than `MIN_TASTE_VERDICTS` (5) verdicts | No model call at all, reasons stored and unused. Unchanged. |
+| No privacy consent | `buildTastePayload` throws, as today. Reasons never leave. |
+| Guest account | Identical. A guest has a real `auth.uid()` and writes like any account. |
+| Offline / failed write | Optimistic update rolls back, per the Phase 12 contract. A rolled-back "Mark all" must restore **all** the prior states, which one `optimisticLibraryUpdate` already does. |
+
+## 7. Open questions — **unanswered; this is the sign-off**
+
+**q1 (the lead question). Which existing status does "watched partially" land on?** The request says
+*"then it's in the status of 'watching'"*. Three readings:
+
+- **A — `CURRENTLY_WATCHING`, no new choice.** Literally what was asked. Cost, all from manual
+  status winning over derivation: the pill reads "Watching" instead of "Watched 3/6 seasons", so the
+  count the user just entered stops being shown; and the show leaves **Catch up**, the one list
+  whose job is "what to watch next on it" (§1 item 3 — and note the show is *already* absent from
+  Catch up today for anyone who picks Watching, so this is not a new defect, just a newly visible
+  one).
+- **B — leave `manualStatus` at `NONE`, ticks only.** The pill reads "Watched 3/6 seasons", the
+  meter draws it, Catch up keeps it. This is precisely what `WATCHED` already does and for the same
+  reason, and it needs no new choice either — but the user never sees the word "watching".
+- **C — the picker on *every* non-`PLAN` choice, status untouched.** The user picks whichever status
+  is true (Watching, Dropped, Watched-forgot, Watched) and the picker says how far, independently.
+  "Watching + 3 of 6 ticked" is the partial state; no sixth status, no reversal, and plans 10 and 12
+  become one mechanism rather than two.
+
+**Recommendation: C.** It is the only one of the three that answers plan 10 and plan 12 with the
+same control, it honours the request's literal wording (you do end up on "Watching"), and it makes
+the status and the progress two independent statements — which is what they already are everywhere
+else in the data model. It accepts A's cost, and §9 records the Catch-up consequence as pre-existing
+rather than pretending this PRD fixes it.
+
+**q2. Does the Detail screen's Dropped chip open the sheet?** Plan 10 asks where the picker appears
+and notes Detail's chips write immediately, so there may be nothing to fix. But plan 16's request is
+*"when someone checks 'Dropped'"*, which for an existing show **is** that chip — and it is the only
+place a reason can be set on a show already in the library. **Recommendation: yes, Dropped only**,
+under the write-first-then-ask rule in §3; the other four chips keep writing silently. The asymmetry
+is the point: Dropped is the only status with something more to say.
+
+**q3. Does the picker list movies as well as seasons?** **Recommendation: yes, as two labelled
+groups.** The dual count is the product's one real idea; a picker that silently covered seasons only
+would be the one place it is not, and a dropped show with an unseen film would read as finished on
+the movies half.
+
+**q4. Does `WATCHED` now mean every entry?** This reverses `addChoice.ts`'s comment, its behaviour
+and `__tests__/addChoice.test.ts` together. **Recommendation: yes** — the comment's own reasoning
+("season 1 is the only part that's safe to assume") was a hedge against having no way to say
+anything else, and q1/q3 supply that way. Whichever option q1 takes must still allow q4, or the
+hedge has no replacement.
+
+**q5. Is "Mark all" confirmed, and is there an undo?** `markAllEntriesWatched`'s own comment settled
+this for reconcile: no confirmation, because a 48-show pass would be 48 dialogs, and what makes it
+safe is that the live checkboxes stay on screen. **Recommendation: the same answer on Detail** — no
+dialog, a Snackbar reporting "6 marked watched", and the entry list right below it with every box
+live. The Add dialog needs neither, since nothing is written until Add.
+
+**q6. What happens to a reason when the status moves off Dropped?** **Recommendation: keep the row,
+do not clear it.** It is a historical verdict, re-dropping is common, and `tasteBucketOf` only reads
+a reason for a series currently in the `dropped` bucket — so a stale one is inert rather than wrong.
+The alternative (clear on status change) is one more write path on a control that has none today.
+
+**q7. May reason codes reach the model?** §5 says §4(f) does not reach a user-authored code, and the
+existing payload already carries dropped *titles*. **Recommendation: yes**, with
+`__tests__/tasteProfileFunction.test.ts` extended — it asserts `taste-profile` imports no MAL helper
+today, and the new assertion is that no field named for an episode count reaches the payload builder.
+**This is the one question where a "no" is cheap**: steps 1–6 are unaffected, and step 7 is simply
+not built.
+
+**q8. Which shape does the drop-point bucket take in the fingerprint?** Options: the resolved season
+count as-is (changes when the user re-ticks a dropped show — rare, probably fine), a coarse bucket
+(none / early / halfway / most), or nothing at all. **Recommendation: the coarse bucket** — it is
+what the model can actually use, and it is the version that cannot be made to churn by ordinary
+watching.
+
+**q9. Does `series.drop_reason` get approved as specified?** Nullable `text` + `check`, `add_series`
+replaced in the same migration, `service_role` granted, pushed in the same deploy as its entry into
+`SERIES_COLUMNS`. `CLAUDE.md` requires this said out loud.
+
+## 8. Implementation plan
+
+Each step ends with a check the user runs, and each is independently shippable. **Steps 1–3 need no
+schema, no migration and no model** — the ordering principle in `build_plan.md`: everything that
+works without a model ships and is verified before any model exists. Numbering restarts per this
+PRD; `build_plan.md` carries the dates.
+
+**Step 1 — "Mark all" on the Detail screen.** Wires the existing `markAllEntriesWatched` to a
+control on the SEASONS & MOVIES header, both registers, with a Snackbar reporting the count (q5).
+No new component, no schema. *Check:* open a show with several unwatched seasons **and** at least
+one `WONT_WATCH` entry; press it once; the counter, the status pill and the meter all move together
+and the skipped entry is **still skipped**. Repeat on the phone register. Failure: the skip was
+overwritten, the films were left behind, the meter and the counter disagree, or a 6-season show
+produced six separate UI jumps.
+
+**Step 2 — the picker, in the Add dialog.** The shared component (whole-row targets per plan 15),
+the two-step dialog, `applyAddChoice` taking explicit ticks, `WATCHED` meaning all (q4), the
+single-entry and `PLAN` skips, "Mark all" inside the picker via `entriesToMarkWatched`. Rewrites
+`__tests__/addChoice.test.ts`; every expected figure derived on paper. *Check:* from Discover, add a
+6-season show as **Watched** → it reads 6/6 with no second visit; add another with whichever status
+q1 picks and 3 seasons ticked → the row reads 3/6 and the meter draws it; add a standalone movie →
+**no second step at all**; tap a row anywhere but the box and it ticks. Both registers. Failure: the
+dialog grows past the fold on a phone, a single-entry show shows an empty picker, or the Add button
+becomes unreachable.
+
+**Step 3 — the drop sheet on Detail, progress half only.** Detail's **Dropped** chip writes the
+status, then opens the picker (q2). Dismiss leaves the status set. *Check:* on a show with 6
+seasons, tap **Dropped**, tick 3, dismiss; the pill stays **Dropped** and the meter reads 3/6.
+Then tap Dropped and dismiss immediately — the status is still set and nothing is lost. Failure:
+dismissing reverts the status, or the ticks move the pill off Dropped.
+
+**Step 4 — the reason column.** Migration adding `series.drop_reason` (nullable `text` + `check`),
+`create or replace function add_series` carrying it, `service_role` granted; `SERIES_COLUMNS`,
+`seriesMapping.ts` and the `Series` type in the **same** step as the push. *Check:*
+`npx supabase migration list` shows it applied on both sides with no drift, **then** the Library
+loads with a show's status pill and meter unchanged. Failure: the list erroring on an unknown
+column — which the one-deploy rule should make impossible, and is why the half a terminal cannot do
+still matters.
+
+**Step 5 — the reason chips.** The fixed code set rendered in the sheet from step 3 and in the Add
+dialog's Dropped path, written through `add_series` on the Add side. *Check:* drop a show with the
+reason "boring", relaunch the app, reopen it — the reason is still selected; add a *new* show as
+Dropped with a reason and confirm it survived the insert too (that is the `add_series` half, and the
+one most likely to be silently dropped). Both registers.
+
+**Step 6 — scale the dropped penalty.** `buildTagAffinity`'s dropped contribution becomes a weight
+in `(0, 1]` per series instead of a flat count, derived from the resolved fraction, with the §5
+ceiling argument restated in the comment as a proof rather than an assertion. Pure; new tests with
+every figure derived on paper. *Check:* `npx jest` — and read the new cases' comments to confirm
+each expected number comes from the inputs, not from what the implementation returned.
+
+**Step 7 — reasons into the profile** *(only if q7 is yes)*. `TastePayload.dropped` carries the
+reason and the bucketed drop point; `tasteFingerprint` gains both (q8); `taste-profile`'s prompt
+names them; `__tests__/tasteProfileFunction.test.ts` extended. *Check:* with ≥5 verdicts and a
+couple of reasons set, regenerate the profile and confirm `avoids` reflects them; then tick one
+entry on an unrelated show and confirm the profile is **not** regenerated — that second half is the
+whole "too heavy on the model" question, and it is the one a screen can answer.
+
+## 9. What this does not solve
+
+- **Episode-level precision.** "Dropped during season 1 of 1" is what Black Clover records, not
+  "episode 60 of 170". Out by cost *and* by §5's reading of §4(f). Revisiting it means a
+  user-entered count — never an imported one.
+- **`isRecommendationSource` doing two jobs** (§1 item 3): a manually-marked **Currently watching**
+  show appears in neither Catch up nor the For-you seed pool. Pre-existing, made more visible by q1
+  option A or C, and a one-line "fix" would change what seeds For-you. Two predicates, its own
+  piece of work.
+- **A heavily-watched drop contributing positively** to its genres rather than merely weakly
+  negatively. Step 6 only shrinks a penalty.
+- **`buildGenreAffinity`'s positive half still cancels tag frequency** rather than correcting for
+  it (already in `build_plan.md`'s "What is still owed"). Untouched.
+- **`groupIntoSeries` dropping `ova`/`ona`/`special`/`music`** means some entries never reach the
+  picker at all. Untouched.
+- **Plan 13's toggle** on the same Detail header (§4). Coordination, not a blocker.
