@@ -56,8 +56,10 @@ recommended, each recorded in that PRD's own §7 — so for the first time since
 is code to write that needs nothing from the user first. `prd/5-reconcile-at-scale.md` §8 holds the
 remaining ordered step list.
 
-Still not buildable: plan 2 and plan 3, both unscheduled, and plan 3 needs a PRD before any of it
-is touched. Everything else left in this file is a check waiting on the user.
+Not buildable yet: plan 2, which is unscheduled, and plan 3, which is scheduled **last** as of
+2026-10-19 and needs a PRD before any of it is touched. The nine fixes asked for that day
+(plans 10-18) sit between plan 7 and plan 3; five of them need no PRD and are buildable the moment
+plan 7's step 5 is done. Everything else left in this file is a check waiting on the user.
 
 **How to find the next blocked-but-not-really step: read the PRD, not just this file.** This
 section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open questions,
@@ -164,14 +166,24 @@ function is now in step with its source.
    to write, and its migration is applied. Changed nothing about what the list contains. Plan 3
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
+5. **Plans 10-18 — the fixes asked for 2026-10-19.** Nine of them, all on screens that already
+   exist. **Scheduled before plan 3 on the user's instruction, 2026-10-19**: they are small, they
+   are what the app is wrong about today, and not one of them is made easier by a faster region.
+   Four need a PRD first (10, 12, 14, 16) and five do not (11, 13, 15, 17, 18), so the five can
+   land while the PRDs are being written. Two groupings are not optional: **plans 11 and 17 are
+   the same control**, and **plans 10, 12, 14 and 16 are one season picker, one "mark all" and one
+   drop dialog between them**, with plan 15 a requirement on that picker rather than separate
+   work. Build each group in one pass, or the screens end up disagreeing with each other.
+6. **Plan 3** — move the Supabase project to a closer region. **Last, by the same instruction.**
+   It is the largest change left and the only one that moves where the data lives. It multiplies
+   plan 9's gains rather than replacing them and nothing above waits on it, so it loses nothing by
+   going last. Needs a PRD before any of it is touched.
 
-**Unscheduled:** plans 2, 3 and 10-18. Plans 3, 10, 12, 14 and 16 each need a
-PRD first; plans 11, 13, 15, 17 and 18 are small changes to one screen and need none. **Plans 11 and 17
-are the same control** and should be built in one pass. **Plans 10, 12, 14
-and 16 overlap heavily** — one season picker, one "mark all" and one drop dialog between them, and
-plan 15 is a requirement on the picker rather than separate work. Whoever builds the first should
-read all five. **Plans 10 and 12 share one component** and should be
-built together or not at all.
+**Unscheduled:** plan 2 alone.
+
+**The order was changed 2026-10-19 on the user's instruction**: the nine fixes asked for that day
+(plans 10-18) go before plan 3's region move, which is now last. The numbered list above is the
+order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
 file, and the buildable work is **inside a PRD's §8**, not behind a `###` heading here. Plan 7
@@ -308,7 +320,7 @@ is in "What is still owed" above.
 
 ---
 
-# Plan 3 — Move the Supabase project to a closer region · **not scheduled, needs a PRD**
+# Plan 3 — Move the Supabase project to a closer region · **scheduled last, after the 2026-10-19 fixes; needs a PRD**
 
 Asked for 2026-10-11: loading is slow, and the suspicion is that the Postgres region is far away.
 
