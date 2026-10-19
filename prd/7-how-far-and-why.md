@@ -559,9 +559,11 @@ What it settled:
 
 *Check:* ran and confirmed 2026-10-20 — `npx jest`, 499 tests, 37 suites.
 
-**Step 7 — reasons into the profile.** · **built 2026-10-20, check outstanding — and this is the
-one step in the PRD whose check needs the `taste-profile` function redeployed first, because half
-of it is a prompt.** What it settled:
+**Step 7 — reasons into the profile.** · **built and deployed 2026-10-20, check outstanding.** It
+is the one step in the PRD half of which is a prompt, so it needed the `taste-profile` function
+redeployed before it could be checked at all; that was done the same day
+(`functions deploy taste-profile --use-api`, version confirmed moved in `functions list`). What it
+settled:
 
 - **The dropped list stayed `string[]`.** A line is now `"Black Clover (Too long)"` or `"Zulu
   (Boring, dropped early on)"`, composed client-side by `droppedLine`, rather than `dropped`
@@ -603,10 +605,10 @@ of it is a prompt.** What it settled:
   the tick-costs-nothing case among them; annotating every bucket rather than only `dropped` fails
   q6's inertness case; widening the payload gate fails the narrowness case.
 
-*Check:* **deploy `taste-profile` first** (`npx supabase functions deploy taste-profile --use-api`,
-then `npx supabase functions list` to confirm the version moved) — the payload change is
-client-side and live immediately, but the prompt that reads it is server-side, and the old prompt
-says "You are given only titles", which the annotated lines now contradict. Then: with ≥5 verdicts
+*Check:* the deploy half is **done** — `functions deploy taste-profile --use-api`, version
+confirmed moved, 2026-10-20. It had to come first because the payload change is client-side and
+live immediately while the prompt that reads it is server-side, and the old prompt said "You are
+given only titles", which the annotated lines contradict. What remains: with ≥5 verdicts
 and a couple of reasons set, regenerate the profile and confirm `avoids` reflects them — it should
 name the *shape* of what gets bailed on ("long-running series that repeat themselves") rather than
 the genre it sat in. Then tick one entry on an unrelated, undropped show and confirm the card does

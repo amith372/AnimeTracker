@@ -40,18 +40,17 @@ session told "continue" should build next is one of the five fixes that need no 
 specified in `prd/8-closer-region.md`, awaiting sign-off, and is deliberately scheduled **last**
 because its §5 bars overlapping PRD 7. Nothing in the file is blocked.
 
-**One thing is owed to the user before that PRD can be deleted, and it is not code: `taste-profile`
-needs redeploying.** Step 7's prompt change is server-side, and the old prompt tells the model "You
-are given only titles" — which the newly annotated dropped lines contradict. The client half is
-live the moment the app reloads, so until the deploy the two halves disagree.
-`npx supabase functions deploy taste-profile --use-api` then `npx supabase functions list`; this
-machine can read the project but a write to it is the user's.
+**`taste-profile` was redeployed 2026-10-20** and the user confirmed the version moved in
+`functions list`, so the two halves of step 7 are in step: the annotated dropped lines are read by
+the prompt that knows about them. Nothing server-side is owed for this PRD any more — only its
+checks. (The deploy needed `--use-api`, as always on this machine: without it the default path
+wants Docker and fails quietly.)
 
 **Steps 6 and 7 landed 2026-10-20.** Step 6 is `droppedPenaltyWeight` in
 `src/domain/recommendations.ts` — a show abandoned five seasons in no longer condemns its genres as
 hard as one abandoned in episode 1 — **and its check is confirmed** (`npx jest`, 499 tests). Step 7
 carries the reason and a coarse drop bucket into the model payload, the `v2:` fingerprint and the
-prompt; its check is outstanding and needs the deploy above first. **Steps 1–4 landed 2026-10-19
+prompt; its deploy landed and its check is outstanding. **Steps 1–4 landed 2026-10-19
 and step 5 on 2026-10-20**: "Mark all" on the Detail header, the
 two-step Add dialog with the shared `src/components/EntryPicker.tsx`, the drop sheet
 (`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip, `series.drop_reason` with its
