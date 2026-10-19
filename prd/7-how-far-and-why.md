@@ -4,11 +4,10 @@
 answered as recommended**; **§4's `series.drop_reason` approved as specified**, which is the
 explicit data-model sign-off `CLAUDE.md` requires. All seven steps in §8 are buildable, in order; **steps 1–4 landed
 2026-10-19** (step 1 confirmed, steps 2, 3 and 4's checks outstanding), so the next one to build is step 5.
-**Step 4's migration — the eighteenth — is written and not yet pushed, and only the user can push
-it.** It adds a column the client already selects, so until `npx supabase db push` runs, the
-Library errors on an unknown column: that is the one-deploy rule working as designed, not a defect.
-**Step 5 is buildable before the push but not checkable until after it**, since the column it
-writes does not exist on the remote yet.
+**Step 4's migration — the eighteenth — is pushed** (2026-10-19; `migration list` verified
+eighteen on both sides, nothing pending, no drift), so `series.drop_reason` is live and **nothing
+blocks step 5**. What is still owed on step 4 is only the half a terminal cannot answer: open the
+Library and confirm it loads.
 **Plan reference:** `build_plan.md` plans **10, 12, 14 and 16**, with **plan 15** a requirement on
 the picker rather than separate work — the grouping item 5 of the scheduled order calls for. The
 four plan sections stay in `build_plan.md` until their last step lands; on any conflict this file
@@ -450,7 +449,8 @@ seasons, tap **Dropped**, tick 3, dismiss; the pill stays **Dropped** and the me
 Then tap Dropped and dismiss immediately — the status is still set and nothing is lost. Failure:
 dismissing reverts the status, or the ticks move the pill off Dropped.
 
-**Step 4 — the reason column.** · **built 2026-10-19, push and check outstanding.** Migration
+**Step 4 — the reason column.** · **built and pushed 2026-10-19; the Library half of its check
+outstanding.** Migration
 adding `series.drop_reason` (nullable `text` + `check`), `create or replace function add_series`
 carrying it, `service_role` granted; `SERIES_COLUMNS`, `seriesMapping.ts` and the `Series` type in
 the **same** step as the push. What it settled, for step 5 and anyone reading
@@ -482,11 +482,10 @@ the **same** step as the push. What it settled, for step 5 and anyone reading
   loud: this is the first `series` column that is a verdict the user typed rather than tracking
   data, and widening that select is a one-line change that looks harmless.
 
-*Check:* **`npx supabase db push` first** — then
-`npx supabase migration list` shows it applied on both sides with no drift, **then** the Library
-loads with a show's status pill and meter unchanged. Failure: the list erroring on an unknown
-column — which the one-deploy rule should make impossible, and is why the half a terminal cannot do
-still matters.
+*Check:* `db push` and `migration list` both ran 2026-10-19 — eighteen on both sides, nothing
+pending, no drift. **Still owed:** open the Library and confirm it loads, with a show's status pill
+and meter unchanged. Failure: the list erroring on an unknown column — which the push should have
+made impossible, and is why the half a terminal cannot do still matters.
 
 **Step 5 — the reason chips.** The fixed code set rendered in the sheet from step 3 and in the Add
 dialog's Dropped path, written through `add_series` on the Add side. *Check:* drop a show with the

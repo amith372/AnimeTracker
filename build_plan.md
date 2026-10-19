@@ -35,9 +35,8 @@ never read off what the implementation returned.
 ## Current state, 2026-10-19
 
 **What a session told "continue" should build: `prd/7-how-far-and-why.md` step 5** — the reason
-chips, in the drop sheet and the Add dialog's Dropped path. **It is buildable now but not
-checkable until `20261019020000_series_drop_reason.sql` is pushed** (see "One push is owed" below):
-the column it writes does not exist on the remote yet. **Steps 1–4 landed 2026-10-19**: "Mark all"
+chips, in the drop sheet and the Add dialog's Dropped path. **Nothing blocks it** — the column it
+writes is live on the remote as of 2026-10-19. **Steps 1–4 landed 2026-10-19**: "Mark all"
 on the Detail header, the two-step Add dialog with the shared `src/components/EntryPicker.tsx`,
 the drop sheet (`src/components/DropSheet.tsx`) behind Detail's **Dropped** chip, and
 `series.drop_reason` with its six signed-off codes (`src/domain/dropReason.ts`). Step 1's check is
@@ -74,22 +73,13 @@ written there is no part-built plan in flight. The five fixes that need no PRD (
 are buildable the moment a session wants them, with the two groupings in item 5 observed; a
 session that would rather write than design can take those first and come back to the PRD.
 
-**One push is owed, and this one is the kind that cannot wait:**
-`20261019020000_series_drop_reason.sql`, the eighteenth. It adds `series.drop_reason`, and PRD 7
-step 4 put that column into `SERIES_COLUMNS` in the same commit — so **until it is pushed, every
-library read asks Postgres for a column it does not have and the Library errors.** One command,
-and only the user can run it from here:
+**No push is owed. The remote is in step with the code** — `npx supabase migration list` on
+2026-10-19 shows **eighteen applied on both sides, nothing pending, no drift**, verified after the
+user ran `db push` for `20261019020000_series_drop_reason.sql`. That run also settled the other
+one this section had listed as owed: `20261019010000_drop_replace_library.sql` had already landed,
+which clears the terminal half of plan 7 step 5's step-5 check along with it.
 
-```
-npx supabase db push
-```
-
-**`20261019010000_drop_replace_library.sql` is applied** — `npx supabase migration list` on
-2026-10-19 showed **seventeen on both sides with no drift**, so the push this section listed as
-owed had in fact already landed, and the terminal half of plan 7 step 5's step-5 check is cleared
-with it. Nothing else is outstanding against the remote.
-
-**The lesson both of those migrations taught, stated once:** a migration that *removes* something
+**The lesson those migrations taught, stated once:** a migration that *removes* something
 nothing calls can wait in either order, and the seventeenth did. A migration that *adds a column
 the client immediately selects* cannot — it and the `SERIES_COLUMNS` change are **one deploy**.
 That was learned on `20261019000000_reconcile_reviewed_at.sql`, where every library read between
@@ -118,20 +108,21 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Fifteen checks remain as of 2026-10-19**, the newest being PRD 7 step 4 (the `drop_reason`
-column, which is also the one blocking push) — see its bullet below. PRD 7 step 1's was confirmed
-the same day.
+**Fifteen checks remain as of 2026-10-19**, the newest being PRD 7 step 4 — whose terminal half
+cleared the same day, leaving only the one thing a terminal cannot answer. PRD 7 step 1's was
+confirmed in full.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
 step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Three of the twelve need the Android emulator:
 
-- **PRD 7 step 4 — the `drop_reason` column.** The one that needs the push, and the one to run
-  **first**: `npx supabase db push`, then `npx supabase migration list` (eighteen on both sides, no
-  drift). **Then open the Library** — it must load, with a show's status pill and meter unchanged.
-  Failure is the list erroring on an unknown column, which is what happens if the push is skipped
-  and the reason the two go together. Nothing in the app reads or writes a reason yet; step 5 is
+- **PRD 7 step 4 — the `drop_reason` column.** **Half cleared 2026-10-19**: the user ran
+  `db push`, and `migration list` verified in-session that all eighteen are applied on both sides
+  with nothing pending and no drift. **Owed: open the Library and confirm it still loads**, with a
+  show's status pill and meter unchanged. Failure is the list erroring on an unknown column —
+  which the push should have made impossible, and is exactly why the half a terminal cannot do is
+  still worth doing. Nothing in the app reads or writes a reason yet; step 5 is
   what puts the chips on screen. `npx tsc --noEmit`, `npx jest` (477, 6 of them new — 5 in
   `__tests__/dropReason.test.ts`, which holds the TypeScript code list and the SQL `check`
   constraint to each other and was proven to fail by breaking the migration, plus one in
@@ -244,11 +235,11 @@ fixes it and is pushed. **The button completed cleanly on 2026-10-18** — no "p
 which is as far as a check can get on demand. A new season actually appearing is the only way to
 know the walk itself is right, so that half is waiting on the world rather than on anyone.
 
-**The live project is in step with the code, and nothing is owed on it.**
-`20261015010000_shared_libraries.sql` was pushed 2026-10-15 and `npx supabase migration list` shows
-every migration applied with no drift. `delete-account` was deployed the same day (`--use-api`,
-version 3), which cleared the one deploy that had been outstanding and picked up both
-`recommendation_lists` and `shared_libraries` in its sweep.
+**The live project is in step with the code, and nothing is owed on it** — re-verified
+2026-10-19 after the eighteenth migration's push: eighteen applied on both sides, nothing pending,
+no drift. `delete-account` was deployed 2026-10-15 (`--use-api`, version 3), which cleared the one
+deploy that had been outstanding and picked up both `recommendation_lists` and `shared_libraries`
+in its sweep.
 
 **Five functions had been running pre-2026-08-12 bundles, and no longer are** (found and cleared
 2026-10-17 by comparing each function's deployed `updated_at` against its own source history —
@@ -470,8 +461,8 @@ re-derived:
   extensions and both `pg_cron` schedules are all in `supabase/migrations/`, so re-pushing restores
   them. A real dividend of schema-as-code.
 
-**Sequence it after PRD 7 entirely**, never alongside: that PRD's step 4 landed the eighteenth
-migration on 2026-10-19 and it is still waiting to be pushed, and a half-applied schema across two
+**Sequence it after PRD 7 entirely**, never alongside: that PRD landed and pushed the eighteenth
+migration on 2026-10-19 and its step 7 may yet want another, and a half-applied schema across two
 live projects is how the two diverge silently.
 
 ---
