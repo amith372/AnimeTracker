@@ -165,8 +165,8 @@ function is now in step with its source.
    would multiply its gains rather than replace them.
 4. **Plan 4** — the public share link. **Done and checked 2026-10-16.**
 
-**Unscheduled:** plans 2, 3 and 10-17. Plans 3, 10, 12, 14 and 16 each need a
-PRD first; plans 11, 13, 15 and 17 are small changes to one screen and need none. **Plans 11 and 17
+**Unscheduled:** plans 2, 3 and 10-18. Plans 3, 10, 12, 14 and 16 each need a
+PRD first; plans 11, 13, 15, 17 and 18 are small changes to one screen and need none. **Plans 11 and 17
 are the same control** and should be built in one pass. **Plans 10, 12, 14
 and 16 overlap heavily** — one season picker, one "mark all" and one drop dialog between them, and
 plan 15 is a requirement on the picker rather than separate work. Whoever builds the first should
@@ -1157,3 +1157,34 @@ truthful wording and the only working destination.
 and asked whether it means "back" or "always to the Library". The complaint here is about the
 *label*, not the destination — so: back, with wording that names where back goes, and the Library
 only when there is no back. **Build plan 17 and plan 11 together**; they are the same control.
+
+---
+
+# Plan 18 — "Auto" does not say what it does · **not scheduled, no PRD needed**
+
+Asked for 2026-10-19: *"instead of 'auto' inside the card of series, it should show 'track by
+list' or better wording to be clearer of its behavior"* — the fifth status chip on the Series
+Detail screen.
+
+**Two labels, both for `NONE`, and they are not consistent with each other today:**
+
+- `src/theme/statusChipLabels.ts:8` — `NONE: 'Auto'`, the chip in the status column. This is the
+  one the request is about.
+- `src/domain/statusLabel.ts:133` — `'Auto — from watched seasons'`, the long form written for a
+  dialog list.
+
+**The long form is also now wrong, and should be fixed in the same pass.** Status derives from
+*both* halves — seasons and movies — since the dual count landed, and a standalone movie derives
+from its single movie entry (`CLAUDE.md`'s status-derivation table). "From watched seasons" names
+one half. Something like "from what you've ticked" covers both without getting longer.
+
+**The constraint on the short one is width, not meaning.** The chip row is five chips on a phone
+("Plan · Watching · Dropped · Forgot · Auto") where the wide-web register has five full-width
+buttons with room to spare. "Track by list" is three times the length of "Auto" and the phone row
+is where it has to survive — check that register first, not the one in the screenshot. Candidates
+worth seeing side by side at phone width: **Track by list**, **From seasons**, **From my ticks**,
+**Follow list**. The word to avoid is "Auto" alone, which names the mechanism and not the
+behaviour.
+
+Whatever is chosen, the two constants above should agree — the chip being the short form of the
+same sentence, not a different one. No PRD: wording, in two string constants.
