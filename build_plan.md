@@ -65,12 +65,15 @@ could be reviewed before the region move. Read them where they live, not here:
   landed after a screen is checked invalidates that check.
 - **Plan 21** — forgot password, which does not exist anywhere in the app. Needs a PRD.
 
-**The working tree is dirty on purpose and nothing is committed.** Uncommitted as of 2026-10-20:
-the "Track marks" reword (`src/theme/statusChipLabels.ts` + two comment updates in
-`src/domain/`), plus three new files — `prd/9-faster-loading.md` and the two review records under
-`.impeccable/critique/`. `npx tsc --noEmit` clean and `npx jest` green (537) at that point. Ask
-before committing; **git push permission is spent** and was granted for a backlog that no longer
-exists.
+**The working tree is dirty on purpose.** Plan 27 step 0 was committed (`49c4beb`) and nothing
+else has been. Still uncommitted as of 2026-10-20: the **"Track marks" reword**
+(`src/theme/statusChipLabels.ts` + two comment updates in `src/domain/`), plus three new files —
+`prd/9-faster-loading.md` and the two review records under `.impeccable/critique/`. Note what that
+means for **gate line 20**: `HEAD` still holds `NONE: 'From watch marks'` while the working tree
+holds `'Track marks'`, so that check passes against the working tree and against no commit — do
+not "fix" the committed wording, and do not commit the reword without asking. `npx tsc --noEmit`
+clean and `npx jest` green (537). Ask before committing; **git push permission is spent** and was
+granted for a backlog that no longer exists.
 
 **A second session (`animetracker-46`) was working in this file the same day** and may still be.
 It wrote plan 25 and verified plan 26a independently. Every write by both sessions was guarded on
