@@ -12,6 +12,7 @@ import { radii, shadows, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { fontFamilies } from '@/theme/fonts';
 import { useHover } from '@/hooks/useHover';
+import type { BackDestination } from '@/domain/backDestination';
 
 export function DetailHeroCard({
   coverUrl,
@@ -21,7 +22,7 @@ export function DetailHeroCard({
   genres,
   summary,
   topRight,
-  onBack,
+  back,
   children,
 }: {
   coverUrl: string | null | undefined;
@@ -37,7 +38,16 @@ export function DetailHeroCard({
   summary?: ReactNode;
   /** Heart (Detail) or info (Preview) button, rendered top-right of the gradient header. */
   topRight?: ReactNode;
-  onBack: () => void;
+  /**
+   * The "‹ Back to …" text link above the card, from `useBackDestination()` so its words name
+   * where back actually goes rather than always saying "library" (build_plan.md plan 17).
+   *
+   * Optional because Series Detail no longer passes one: its exit moved into the gradient header's
+   * corner alongside the heart and the bin, icon-only, with the destination in that button's
+   * caption (plan 11). The Preview screen still uses the link — it has no corner action row to
+   * join, and it is the only words on that screen.
+   */
+  back?: BackDestination;
   /** The two-column body (entries list + status/action column) rendered below the header. */
   children: ReactNode;
 }) {
@@ -46,15 +56,17 @@ export function DetailHeroCard({
   const [backHovered, backHoverHandlers] = useHover();
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
-      <Pressable
-        onPress={onBack}
-        {...backHoverHandlers}
-        accessibilityRole="button"
-        accessibilityLabel="Back to library"
-        style={styles.backLink}
-      >
-        <Text style={[styles.backLinkText, backHovered && styles.backLinkTextHovered]}>‹ Back to library</Text>
-      </Pressable>
+      {back && (
+        <Pressable
+          onPress={back.onPress}
+          {...backHoverHandlers}
+          accessibilityRole="button"
+          accessibilityLabel={back.label}
+          style={styles.backLink}
+        >
+          <Text style={[styles.backLinkText, backHovered && styles.backLinkTextHovered]}>‹ {back.label}</Text>
+        </Pressable>
+      )}
       <View style={styles.card}>
         <LinearGradient colors={[colors.heroGradientStart, colors.heroGradientEnd]} style={styles.header}>
           <View style={styles.headerTopRow}>{topRight}</View>

@@ -5,7 +5,7 @@
 // state holds the "source of truth," same principle as the old Compose screen watching Room's Flow.
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -47,6 +47,7 @@ import { MANUAL_STATUS_CHIP_LABELS } from '@/theme/statusChipLabels';
 import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
 import { useHover } from '@/hooks/useHover';
+import { useBackDestination } from '@/hooks/useBackDestination';
 import type { ManualStatus } from '@/domain/types';
 
 // "Liked" only makes sense once there's something to have an opinion on — shown for any status
@@ -64,7 +65,11 @@ export default function SeriesDetailScreen() {
   const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { series, isLoading: libraryLoading, error: libraryError } = useSeries(id);
-  const router = useRouter();
+  // The one way off this screen, and the words for it. Every exit below — the corner button in
+  // both registers, the load-failure escape hatch, the not-in-library empty state, and leaving
+  // after a remove — goes through this, so they cannot disagree about where "back" is or dead-end
+  // on a cold load (build_plan.md plans 11 and 17).
+  const back = useBackDestination();
   const insets = useSafeAreaInsets();
   const isWideWeb = useIsWideWeb();
   const [imagePopupEntry, setImagePopupEntry] = useState<SeriesEntry | null>(null);
@@ -130,8 +135,8 @@ export default function SeriesDetailScreen() {
       <LoadFailure
         message={userFacingMessage(libraryError, "Couldn't load this show.")}
         onRetry={() => refetchLibrary()}
-        secondaryLabel="Back to library"
-        onSecondary={() => router.back()}
+        secondaryLabel={back.label}
+        onSecondary={back.onPress}
       />
     );
   }
@@ -141,8 +146,8 @@ export default function SeriesDetailScreen() {
         <Text variant="bodyLarge" style={styles.emptyText}>
           This show isn&apos;t in your library.
         </Text>
-        <Button mode="contained" buttonColor={colors.primary} onPress={() => router.back()}>
-          Back to library
+        <Button mode="contained" buttonColor={colors.primary} onPress={back.onPress}>
+          {back.label}
         </Button>
       </View>
     );
@@ -167,7 +172,10 @@ export default function SeriesDetailScreen() {
   // list, which is itself the visible feedback.
   function confirmRemove() {
     setRemoveConfirmVisible(false);
-    router.back();
+    // The same exit the corner button uses, not a bare router.back(): on a cold load of
+    // /series/<id> there is nothing to pop, which would have left the user looking at the Detail
+    // screen of a series that no longer exists.
+    back.onPress();
     deleteSeries(series!.id).catch(() => {});
   }
 
@@ -311,11 +319,18 @@ export default function SeriesDetailScreen() {
         statusText={statusLabel(series.status)}
         statusColor={statusDotColor(series.status.kind)}
         genres={series.genres.join(' · ')}
-        onBack={() => router.back()}
-        // Both buttons say what they do on hover (and on long-press, which is what Paper's
-        // Tooltip does on a phone). They are icon-only and one is destructive — the critique
-        // flagged unlabeled IconButtons, and the heart had no accessibilityLabel at all, so it
-        // was unreadable to a screen reader as well as ambiguous to everyone else.
+        // No `back` link above the card: the exit is the `close` button in the corner below,
+        // same as the phone register (build_plan.md plan 11). The text link that used to sit here
+        // was the only visible words on the screen, and they were the ones plan 17 reported as
+        // wrong — removing them removes the lie rather than correcting it, and the destination is
+        // now carried by the button's hover caption and its accessibilityLabel.
+        // Every button says what it does on hover — on web only, since the caption rides
+        // useHover and touch has no hover (see HeroActionButton; the parenthetical that used to
+        // claim a long-press here was left over from the Paper Tooltip that was removed). They
+        // are icon-only and one is destructive, so `accessibilityLabel` carries the same words on
+        // both registers: the critique flagged unlabeled IconButtons, and the heart had no
+        // accessibilityLabel at all, so it was unreadable to a screen reader as well as ambiguous
+        // to everyone else.
         topRight={
           <View style={styles.heroActions}>
             {canLike && (
@@ -335,6 +350,15 @@ export default function SeriesDetailScreen() {
               caption="Remove from library"
               accessibilityLabel="Remove from library"
               onPress={() => setRemoveConfirmVisible(true)}
+            />
+            {/* Last, so the exit is the corner itself — and so the destructive bin is no longer
+                the button at the very edge. */}
+            <HeroActionButton
+              icon="close"
+              iconColor="#fff"
+              caption={back.label}
+              accessibilityLabel={back.label}
+              onPress={back.onPress}
             />
           </View>
         }
@@ -402,16 +426,17 @@ export default function SeriesDetailScreen() {
 
   return (
     <View style={styles.container}>
-      {/* The gradient banner draws its own back button — see app/_layout.tsx, which sets
+      {/* The gradient banner draws its own exit — see app/_layout.tsx, which sets
           headerShown:false for this route so there's no native header underneath it. */}
       <StatusBar style="light" />
       {/* The gradient itself extends behind the status bar (an intentional edge-to-edge look),
-          but the back/heart buttons need to sit below it — paddingTop: insets.top pushes just the
+          but the action buttons need to sit below it — paddingTop: insets.top pushes just the
           interactive content down without adding a visible seam in the gradient. */}
       <LinearGradient colors={[colors.heroGradientStart, colors.heroGradientEnd]} style={[styles.banner, { paddingTop: insets.top }]}>
         <View style={styles.bannerTopRow}>
-          <IconButton icon="arrow-left" iconColor="#fff" onPress={() => router.back()} />
-          {/* Same pair as the wide-web hero above, same tooltips and same red fill — see there. */}
+          {/* Same trio as the wide-web hero above, same captions and same red fill — see there.
+              The left of this row used to hold a bare arrow-left; it moved into this group so
+              both registers exit from the same corner (build_plan.md plan 11). */}
           <View style={styles.heroActions}>
             {canLike && (
               <HeroActionButton
@@ -428,6 +453,13 @@ export default function SeriesDetailScreen() {
               caption="Remove from library"
               accessibilityLabel="Remove from library"
               onPress={() => setRemoveConfirmVisible(true)}
+            />
+            <HeroActionButton
+              icon="close"
+              iconColor="rgba(255,255,255,0.85)"
+              caption={back.label}
+              accessibilityLabel={back.label}
+              onPress={back.onPress}
             />
           </View>
         </View>
@@ -741,7 +773,10 @@ function WebStatusChip({ label, active, onPress }: { label: string; active: bool
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   banner: { paddingBottom: spacing.xl, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
-  bannerTopRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  // flex-end, not space-between: the row holds one group now that the exit joined the heart and
+  // the bin, and space-between with a single child pushes it to the *left* — the opposite corner
+  // from the one it is meant to live in.
+  bannerTopRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   heroActions: { flexDirection: 'row', alignItems: 'center' },
   heroAction: { alignItems: 'center' },
   // Absolute so showing it never shifts the buttons beside it. `top` clears the 40px IconButton

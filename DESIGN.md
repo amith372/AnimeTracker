@@ -255,6 +255,7 @@ Chosen direction: **tactile and responsive** — components should give visible 
 ### Navigation
 - **Native / narrow web:** bottom tab bar, three items (Library / Discover / For you), active tab tinted Control Blue, inactive tinted Slate.
 - **Wide web:** fixed left sidebar — logo mark + wordmark, three nav rows each with a small status dot (filled Control Blue when active, Pale Sand when not) and a `#EEF3F8` background wash on the active row, MAL attribution pinned to the bottom.
+- **Leaving a screen that has no tab bar** (today only Series Detail) is one `close` button in the **top-right corner of the gradient hero**, last in the same action row as the heart and the bin, in both registers. Icon-only: an × in a corner already reads as "leave this screen", and the *destination* — which is wherever you came from, not always the Library — is carried by the button's hover caption and its `accessibilityLabel` instead of by visible words. **Never hardcode that destination's name.** It comes from `useBackDestination()`, over `src/domain/backDestination.ts`, because a control that says "Back to library" while going back to For you is the exact defect this replaced. Surfaces that are full sentences anyway — a load failure, a "not in your library" empty state, the Preview screen's text link — keep visible words and take their wording from the same hook.
 
 ### Progress — two forms, and which is which
 The system has exactly two progress shapes, and they are not interchangeable.

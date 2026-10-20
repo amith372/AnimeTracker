@@ -34,14 +34,45 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-**What a session told "continue" should build: plans 11 and 17 together, as one step.** Chosen
-with the user on 2026-10-20 — the remaining work is the five fixes that need no PRD, they are being
-taken **in plan-number order**, and 11 and 17 are the same control so they were always one pass
-(plan 17 says so itself). **Both of its open questions were settled the same day and are written
-into the two sections below, so there is nothing left to ask:** the icon is **`close`**, and the
-control is **icon-only on both registers** with the destination carried by the hover/long-press
-caption and the `accessibilityLabel` rather than by visible words. After that, in order: 13 (with
-15's Detail half, same screen), then 18.
+**What a session told "continue" should build: plan 13, together with plan 15's Detail half** —
+they are the same screen and the same entry list, and plan 15's own section says its Add-flow half
+is already built. After that, 18. Both need no PRD. The remaining work is those fixes, taken **in
+plan-number order**, then plan 3 last.
+
+**Plans 11 and 17 landed 2026-10-20 as one step, and its check is outstanding** (listed below).
+The Detail screen's exit is now a single `close` button in the hero's top-right corner on both
+registers, last in the action row after the heart and the bin, with the destination in its caption
+and `accessibilityLabel` rather than in visible words. `src/domain/backDestination.ts` is the map
+from "which route is under this one" to what to call it, `src/hooks/useBackDestination()` is the
+navigator half, and every exit on the screen — the corner button, `LoadFailure`'s secondary action,
+the not-in-library empty state, and leaving after a remove — goes through it.
+
+**Three things that step found, each of which would otherwise be rediscovered:**
+
+- **The nesting is the whole difficulty, and plan 17's table understated it.** The root Stack holds
+  the entire bottom-tab group as one `(tabs)` route, so the previous route's *name* is only ever
+  `(tabs)` and says nothing about which tab. `routePathBelow` descends into that route's own nested
+  state to reach `(tabs)/index` or `(tabs)/recommend`; without the descent six of the thirteen new
+  tests fail, which is how it was verified.
+- **Plan 17's Discover case does not exist.** Discover never pushes to Series Detail by any route —
+  `router` is declared and unused in `app/(tabs)/discover.tsx`, and `series/preview` is pushed only
+  from `app/(tabs)/recommend.tsx:223`. So the "add a show from Discover through the preview screen"
+  leg of its check is unreachable and is left out of the check below. Only two routes can sit under
+  Detail today, and only those two are in the label map; an unmapped route reads a vague-but-true
+  "Back" rather than a confident wrong name.
+- **There is no long-press caption on a phone, and plan 11 assumed there was.** `HeroActionButton`'s
+  caption rides `useHover`, which is a no-op off-web — its own header comment says so and says the
+  `accessibilityLabel` is what carries the meaning on touch. So on the phone register the × reads
+  as "leave this screen" from the icon and its destination is available to a screen reader only.
+  That matches what the heart and the bin have always done, so nothing regressed; **giving
+  `HeroActionButton` a real long-press caption is a change to all three controls on two screens and
+  was deliberately not made without asking.** Worth a minute's decision before plan 13 touches this
+  screen.
+
+**One deliberate extension beyond the two plans' wording:** `DetailHeroCard` is shared with
+`app/series/preview.tsx`, which carried the same hardcoded "Back to library" and is reached only
+from "For you". Deleting the link outright would have left that screen with no wide-web exit, so
+`back` became an optional `{label, onPress}` prop — Detail passes none, Preview passes the hook's.
 
 **`prd/7-how-far-and-why.md` is built in full as of 2026-10-20** — all seven steps. Plan 3 (the
 region move) is specified in `prd/8-closer-region.md`, awaiting sign-off, and is deliberately
@@ -141,16 +172,38 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Sixteen checks remain as of 2026-10-20**, the newest being PRD 7 step 5. PRD 7 step 1's was
+**Seventeen checks remain as of 2026-10-20**, the newest being plans 11 + 17. PRD 7 step 1's was
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
-plan 9's steps, plan 11's (it completes — see the monthly-sync paragraph below), plan 7 step 2's
-step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Four of the thirteen need the Android emulator:
+plan 9's steps, the monthly-sync button's (it completes — see the paragraph below; the plan number
+this line used to carry was wrong and now collides with the corner-exit plan), plan 7 step 2's
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Five of the seventeen need the Android emulator:
 
-- **PRD 7 step 5 — the reason chips.** The newest, and two halves that fail differently. On a show
+- **Plans 11 + 17 — the corner exit and what it calls itself.** The newest. From the **Library**,
+  open a show: the top-left arrow is gone and there is an **×** at the right of the hero beside the
+  heart and the bin. On web, hover it — the caption reads **Back to library** — then press it and
+  you land on the Library. From **For you**, open a show and hover the ×: the caption must read
+  **Back to recommended**, and pressing it must land you back on For you, not the Library. Same
+  from **Catch up** (one route, so the same words — deliberate). Then open a show from For you,
+  *add* nothing and just leave, to confirm the plain case; and separately, from For you tap a card
+  that is **not** in your library — the preview screen's wide-web link above the card should also
+  now read "‹ Back to recommended". Finally paste `/series/<id>` into a **new browser tab** (a cold
+  load, no history): the × must read "Back to library" and actually take you there rather than
+  doing nothing. Check the **Remove** flow too — remove a show from that cold-loaded tab and you
+  should land on the Library, not sit on a Detail screen for a show that is gone. Both registers;
+  on the phone there is **no caption to long-press** (see the finding above), so there the check is
+  that the × sits in the corner, the left of the banner is empty, and every one of those exits
+  lands on the right screen. Failure: a caption naming a screen you did not come from, an × that
+  does nothing on a cold load, an arrow still on the left of the phone banner, the heart or the bin
+  having moved out of the corner, or the preview screen losing its link entirely.
+  `npx tsc --noEmit`, `npx jest` (532, 13 of them new in `__tests__/backDestination.test.ts` — the
+  nesting descent was proven to fail by stopping it at the first segment, 6 of 13 red, and the
+  focused-index read by taking the second-to-last route instead, 1 of 13 red) and `npx expo export`
+  for both platforms all ran green in-session, which says nothing about where a button goes.
+- **PRD 7 step 5 — the reason chips.** Two halves that fail differently. On a show
   with several seasons, tap **Dropped**: the sheet opens with the season list *and* a "WHY DID YOU
   STOP?" row of six chips under it. Pick **Boring**, close the sheet, **force-close and reopen the
   app**, tap Dropped again — Boring is still selected, because it is a column on the row rather
@@ -322,12 +375,14 @@ function is now in step with its source.
 5. **Plans 10-18 — the fixes asked for 2026-10-19.** Nine of them, all on screens that already
    exist. **Scheduled before plan 3 on the user's instruction, 2026-10-19**: they are small, they
    are what the app is wrong about today, and not one of them is made easier by a faster region.
-   Four are now specified and signed off by `prd/7-how-far-and-why.md` (10, 12, 14, 16 — seven
-   steps, buildable in order) and five need no PRD at all (11, 13, 15, 17, 18), so either can be
-   taken next. Two groupings are not optional: **plans 11 and 17 are
-   the same control**, and **plans 10, 12, 14 and 16 are one season picker, one "mark all" and one
-   drop dialog between them**, with plan 15 a requirement on that picker rather than separate
-   work. Build each group in one pass, or the screens end up disagreeing with each other.
+   Four were specified and signed off by `prd/7-how-far-and-why.md` (10, 12, 14, 16 — seven steps,
+   all landed) and five needed no PRD at all (11, 13, 15, 17, 18), of which **11 and 17 landed
+   together on 2026-10-20**. **What is left to build is 13 with 15's Detail half, then 18** — the
+   grouping is not optional, they are the same screen and the same entry list; the rest of plan 5
+   is checks. The groupings that mattered, kept as the reason: **plans 11 and 17 were the same
+   control**, and **plans 10, 12, 14 and 16 were one season picker, one "mark all" and one drop
+   dialog between them**, with plan 15 a requirement on that picker rather than separate work.
+   Build each group in one pass, or the screens end up disagreeing with each other.
 6. **Plan 3** — move the Supabase project to a closer region. **Last, by the same instruction**, and
    now specified in `prd/8-closer-region.md` (awaiting sign-off).
    It is the largest change left and the only one that moves where the data lives. It multiplies
@@ -341,10 +396,9 @@ function is now in step with its source.
 order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
-file. With plan 7 closed, **no `###` heading left in this file is the next thing to build**: the
-next thing is `prd/7-how-far-and-why.md`'s step 5 (plans 10/12/14/16; its steps 1–4 landed
-2026-10-19), and the alternative is one of the five fixes needing no PRD. Every remaining `###` heading is unscheduled (plan 2's two),
-waiting on a PRD (plan 3), or waiting on a check.
+file. The next thing to build is **plan 13's `#` section, with plan 15's Detail half folded into
+it**, and after that plan 18's. Every other remaining heading is unscheduled (plan 2's two),
+waiting on a PRD (plan 3), or waiting only on a check.
 
 **Done and checked:** plan 1 (recommendation variety), plan 6 (the sidebar greeting) and plan 8
 (MAL sign-in on a localhost dev server, which unblocked every check touching sign-in, linking,
@@ -881,67 +935,7 @@ taste profile.
 
 ---
 
-# Plan 11 — One corner for every Detail control · **next, with plan 17, as one step; both open questions settled 2026-10-20**
-
-Asked for 2026-10-19: *"in the right top corner where there's 'trash' and 'heart', add an 'x' that
-pushes you back to the library"*, then *"or back button doesn't have to be x"*.
-
-**Decided the same day: the top-left back arrow is replaced, not duplicated.** The exit joins the
-heart and the trash in `styles.heroActions` and the left side of the row empties.
-
-**The icon is `close`, settled 2026-10-20 as a recommendation the user accepted** (they had
-declined to pin it to an x when they first asked, which is why it was put to them again rather than
-assumed). The reasoning, so it is not relitigated: an x in a corner reads as "leave this screen",
-which is true of the *action*; plan 17 settled that the *destination* is wherever you came from,
-and that is what the caption names. `arrow-left` is the honest icon for a back control but points
-away from the corner it would sit in, and `chevron-left` has the same problem more quietly.
-
-**The two registers are not symmetric today, and that is the thing to read before starting:**
-
-- **Phone** (`app/series/[id].tsx:413`): `bannerTopRow` holds a bare `arrow-left` `IconButton` on
-  the left and `heroActions` (heart, bin) on the right. The move empties the left side. Already
-  icon-only, so nothing visible is lost.
-- **Wide web** (`src/components/web/DetailHeroCard.tsx:48-58`): the back control is a **text link
-  above the card** ("‹ Back to library"), while `topRight` holds the heart and bin *inside* the
-  gradient header. So the move deletes the only visible words on the screen — which are precisely
-  the words plan 17 exists to correct. That collision is real and neither plan had noticed it.
-
-**Settled 2026-10-20: icon-only in the corner on both registers.** The destination lives in the
-hover/long-press caption and the `accessibilityLabel` — the `HeroActionButton` mechanism the design
-critique already built for the heart and the bin, so there is nothing new to invent — and in the two
-places that are full sentences anyway (`LoadFailure` and the not-in-library empty state), which keep
-visible words. Removing the words removes the lie rather than correcting it; the alternatives (a
-labelled text button in the action row, whose width would change with the destination name, and
-moving only the phone arrow, which would leave the two registers exiting from different corners)
-were both put to the user and declined.
-
-**Settled 2026-10-19 by the report in plan 17:** it stays a *back* control, and the fix there is
-that its label must name where back actually goes. The Library is the destination only when there
-is no history to pop. Build the two together — same control, same pass. The paragraph below is
-kept because it is still the reasoning behind that answer, and the third bullet in it is the
-fallback plan 17 now depends on.
-
-**What the single remaining control does.** Today's
-arrow is `router.back()`, which returns you to wherever you came from — Discover, Recommendations,
-Catch up. The request says "pushes you back to the library", which is a different action. Since
-this becomes the *only* on-screen exit, the choice is not cosmetic:
-
-- **To the Library** does what was asked, and is the more robust of the two: a cold load straight
-  into `/series/<id>` (a refreshed or shared web URL) has no history to pop, and `router.back()`
-  has nothing to do there. Worth confirming that is what actually happens before leaning on it.
-- **Cost:** arriving from Discover and pressing it lands you on the Library rather than back in
-  the grid you were browsing. The Android hardware back and the browser's own back still return
-  there, so nothing is unreachable — but it is one fewer on-screen way home.
-- A hybrid (`canGoBack()` ? back : Library) is the third option and is what most apps do, at the
-  price of one control meaning two things.
-
-**Both registers**, as always — the phone banner and the wide-web hero are the same pair of
-buttons in different layouts, and `heroActions` is shared, so the move has to be made twice and
-checked twice.
-
-No PRD: this is a move of an existing control on one screen, not a new flow. Keep the
-`accessibilityLabel` and the hover/long-press caption the other two carry — the design critique
-flagged unlabeled IconButtons here once already.
+# Plan 11 — One corner for every Detail control · **done 2026-10-20, with plan 17; check outstanding**
 
 ---
 
@@ -989,10 +983,10 @@ carries a synopsis? Is confirm required, or does Add commit whatever is ticked? 
 
 ---
 
-# Plan 13 — Split seasons from movies on the Detail screen · **not scheduled, no PRD needed**
+# Plan 13 — Split seasons from movies on the Detail screen · **next, with plan 15's Detail half; no PRD needed**
 
 Asked for 2026-10-19: *"make a toggle here to separate the movies and the series"* — the
-"SEASONS & MOVIES" section on `app/series/[id].tsx` (line 238 on wide web, line 367 on the phone),
+"SEASONS & MOVIES" section on `app/series/[id].tsx` (line 366 on wide web, line 515 on the phone),
 which lists every entry of both kinds in one `orderIndex` run.
 
 **The vocabulary already exists; this is a third user of it, not a new idea.** `CountScope`
@@ -1059,7 +1053,7 @@ one rollback — is almost certainly the right unit, and it is a repository chan
 
 ---
 
-# Plan 15 — The row is the tap target, everywhere it isn't yet · **its Add-flow half built 2026-10-19 (`src/components/EntryPicker.tsx`); the Detail-screen half is still unscheduled and needs no PRD**
+# Plan 15 — The row is the tap target, everywhere it isn't yet · **its Add-flow half built 2026-10-19 (`src/components/EntryPicker.tsx`); the Detail-screen half is next, with plan 13, and needs no PRD**
 
 Asked for 2026-10-19: *"when you're able to check the box by clicking on the row of it instead of
 only on the actual box"*, on a show in the library and in the Add flow.
@@ -1069,7 +1063,7 @@ only on the actual box"*, on a show in the library and in the Add flow.
 same situation, and copying the reconcile fix across will not work:
 
 **On Detail the row body is already a press target, and it is taken.** `app/series/[id].tsx`
-line 503: the text block is a `Pressable` that opens the entry's cover-and-summary popup, decided
+line 657: the text block is a `Pressable` that opens the entry's cover-and-summary popup, decided
 2026-10-14 and reasoned in the comment above it. So this is a **reassignment**, not an addition —
 if the row toggles watched, the info popup needs a new home (its own icon, a long-press), and that
 is the actual decision to make.
@@ -1163,82 +1157,11 @@ personal detail, where a free-text box would send whatever someone typed to a th
 
 ---
 
-# Plan 17 — The back link names where it actually goes · **next, with plan 11, as one step**
-
-Reported 2026-10-19: *"when I'm in 'recommended' and add something to the library that I forgot,
-then click to 'back to library' it keeps me in 'recommended' instead of actually going back to the
-library. It should say back to recommended."*
-
-**The behaviour is right and the label is wrong**, which is worth stating in that order: the
-control calls `router.back()`, so it returns you to whatever screen you came from, which is what a
-back control should do. What is broken is that the words say "library" whatever the destination
-is. Four places, all hardcoded:
-
-- `src/components/web/DetailHeroCard.tsx:53` and `:56` — the wide-web "‹ Back to library" link and
-  its `accessibilityLabel`.
-- `app/series/[id].tsx:121` — `LoadFailure`'s secondary action.
-- `app/series/[id].tsx:133` — the "this show isn't in your library" empty state.
-
-**The phone register has the same control with no words at all** (`app/series/[id].tsx:300`, a bare
-`arrow-left` `IconButton`), so it cannot lie — but it also carries no `accessibilityLabel`, which
-the design critique flagged for the other icon buttons on this screen and which is a one-line fix
-to make in the same pass.
-
-**How to know the origin.** Reading the navigator's previous route (`navigation.getState()`) is the
-recommendation: no caller has to pass anything, and screens added later get it for free. Passing an
-explicit `?from=` param from each caller is the alternative — more predictable, but every entry
-point must remember, and a forgotten one silently reverts to the current bug.
-
-**The map is four entry points over three routes, read off the code 2026-10-20 rather than
-guessed** — so a session building this does not have to go looking:
-
-| Pushes to `/series/<id>` | Route the navigator will report | Words |
-|---|---|---|
-| `app/(tabs)/index.tsx:536`, `:655` | `(tabs)/index` | Back to library |
-| `app/(tabs)/recommend.tsx:498` (For you) | `(tabs)/recommend` | Back to recommended |
-| `app/(tabs)/recommend.tsx:513` (Catch up) | `(tabs)/recommend` | Back to recommended |
-| nothing to pop (cold load, shared link, refresh) | — | Back to library, *and* go there |
-
-**Two findings in that table worth not rediscovering.** **For you and Catch up are tabs of one
-route**, so the navigator cannot tell them apart and both read "Back to recommended" — which is the
-user's own wording, so nothing is lost, but it does mean the four-item list this section used to
-carry was really three. And **Discover never pushes here directly**: it goes through
-`app/series/preview.tsx`, which `router.replace`s to `/series/<newId>` once a show is added
-(`preview.tsx:120`). A replace drops the preview from the stack, so back lands on whatever came
-*before* the preview — which is exactly the reported case ("I'm in 'recommended' and add something I
-forgot") and exactly why `router.back()` is already behaving correctly. The label is the whole bug.
-
-**Where the words actually go, now that plan 11 settled the control is icon-only.** Not the four
-hardcoded strings above as-is: the corner button has no visible label at all, so the destination is
-carried by its `caption` (hover on web, long-press on phone) and its `accessibilityLabel` on both
-registers. `DetailHeroCard`'s text link is deleted along with its `accessibilityLabel`;
-`LoadFailure`'s action and the empty state's button keep visible words and take the same mapping.
-
-**The cold-load case decides the fallback.** Opening `/series/<id>` directly — a shared link, a
-web refresh — leaves no history to go back to, so `router.back()` has nothing to do. There the
-label should read "Back to library" *and* actually navigate to the Library, which is both the
-truthful wording and the only working destination.
-
-**This settles plan 11's first open question.** That plan moves this control into the top-right
-corner and asked whether it means "back" or "always to the Library". The complaint here is about the
-*label*, not the destination — so: back, with wording that names where back goes, and the Library
-only when there is no back. **Build plan 17 and plan 11 together**; they are the same control, and
-plan 11's section now carries the icon and the icon-only decision that this one depends on.
-
-**The check, for whoever builds it.** From the Library, open a show and leave by the corner control
-— you land on the Library, and the caption said so. From **For you**, open a show and leave — you
-land back on For you, and the caption read "Back to recommended", not "library". From Discover,
-**add** a show through the preview screen and then leave the Detail it lands you on — you return to
-Discover, not to the Library, because the preview replaced itself out of the stack. Then open
-`/series/<id>` cold in a browser (paste the URL into a new tab) and leave — with no history to pop
-you land on the Library, which is both the truthful wording and the only working destination. Both
-registers, and check the phone caption by long-pressing. Failure: any caption naming a screen you
-did not come from, a corner control that does nothing on a cold load, or the left side of the phone
-banner still holding an arrow.
+# Plan 17 — The back link names where it actually goes · **done 2026-10-20, with plan 11; check outstanding**
 
 ---
 
-# Plan 18 — "Auto" does not say what it does · **not scheduled, no PRD needed**
+# Plan 18 — "Auto" does not say what it does · **scheduled after plans 13 + 15; no PRD needed**
 
 Asked for 2026-10-19: *"instead of 'auto' inside the card of series, it should show 'track by
 list' or better wording to be clearer of its behavior"* — the fifth status chip on the Series

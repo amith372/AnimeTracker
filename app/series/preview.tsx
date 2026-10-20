@@ -33,6 +33,7 @@ import { ADD_CHOICE_CHIP_LABELS } from '@/theme/statusChipLabels';
 import { dialogStyle } from '@/theme/dialog';
 import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
+import { useBackDestination } from '@/hooks/useBackDestination';
 import type { ReconcileEntry, ReconcileSeries } from '@/domain/reconcileSeries';
 
 export default function SeriesPreviewScreen() {
@@ -40,6 +41,10 @@ export default function SeriesPreviewScreen() {
   const colors = useThemeColors();
   const { data } = useLocalSearchParams<{ data: string }>();
   const router = useRouter();
+  // This screen keeps its wide-web text link (it has no corner action row to fold an exit into),
+  // but it had the same hardcoded "Back to library" the Detail screen did — and it is reached
+  // only from "For you", so those words were always wrong here. See src/domain/backDestination.ts.
+  const back = useBackDestination();
   const insets = useSafeAreaInsets();
   const isWideWeb = useIsWideWeb();
   // Handed the whole already-fetched ReconcileSeries as a route param rather than re-fetching by
@@ -133,7 +138,7 @@ export default function SeriesPreviewScreen() {
         statusText={series.rating != null ? `★ ${series.rating.toFixed(2)}` : undefined}
         genres={series.genres.join(' · ')}
         summary={<SummaryBlurb />}
-        onBack={() => router.back()}
+        back={back}
       >
         <View style={styles.webEntriesColumn}>
           {series.entries.length > 0 && <Text style={styles.webSectionLabel}>SEASONS &amp; MOVIES</Text>}
