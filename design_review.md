@@ -103,6 +103,38 @@ synthesis. The `security-review` is likewise still owed.
 
 ---
 
+## The captures — plan 27 step 1, 2026-10-20
+
+37 PNGs with a matching DOM dump each, in `.design-review/capture/`; **read its `README.md`
+first** — it names every screen, the library behind them, and what the walk cost. Nine screens ×
+two registers (390 phone, 1440 wide) × two themes, plus one labelled frame of the deployed site.
+
+Captured from the **local working tree**, which is the only build that matches the code a lens
+will be asked to anchor findings to. Driven by our own CDP client over headless Chrome; elements
+located by measured DOM bounds, never by eyeballed coordinates; nothing from the vendored skills
+executed. The guest account and its share link were deleted at the end, verified against the
+server (`403 User from sub claim in JWT does not exist`), so **the captures cannot be re-taken
+against this data** — a re-run builds a different library.
+
+### Three things the capture pass noticed, as evidence and not as findings
+
+Recorded here because each was reproduced against the running app while capturing, and because a
+lens is likely to trip over the first two. They are **not** a take, carry no verdict, and none has
+been fixed — step 3 decides whether they are already owned by plans 22/23/26.
+
+1. **The Recommend tab reads "Recommended" while the route and sidebar read "For you."** One
+   destination, two names. This is not cosmetic trivia: it sent the first capture run to the wrong
+   tab four times over, because clicking "For you" hits the sidebar nav item, not the tab.
+   Anchored to `recommend-foryou__*` and `app/(tabs)/recommend.tsx`.
+2. **The segmented control is not exposed as tabs.** Both halves are `role="button"` with
+   `aria-selected` absent, so a screen reader is told "button", not "tab 2 of 2, selected".
+   Anchored to the DOM dumps beside any `recommend-*` frame.
+3. **After the account is deleted, the client keeps a dead session token** in `localStorage` and
+   the next load routes to `/onboarding/privacy` rather than the login screen — the gate trusts
+   the stored token before the server rejects it. Reproduced immediately after the step-1 cleanup.
+
+---
+
 ## Reconciliation
 
 *Written in step 3, after all five takes — where they agree, where they contradict each other (each

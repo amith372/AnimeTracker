@@ -1817,7 +1817,7 @@ non-inversion bound · the "Track marks" working-tree change is internally consi
 
 ---
 
-# Plan 27 — The design review · **asked for 2026-10-20; step 0 done and checked, step 1 next and needs sign-off**
+# Plan 27 — The design review · **step 0 done and checked; step 1 built 2026-10-20, check outstanding; step 2 next and needs sign-off**
 
 Five external design skills, each reading the same accumulating file and the same browser
 captures, each appending its own take **and its disagreement with the takes already there**. The
@@ -1886,25 +1886,34 @@ off. Nor does it replace the `security-review`, which is also still owed.
 
 ### Step 0 — Vendor the five lenses, pinned · **done 2026-10-20, checked 2026-10-20**
 
-### Step 1 — Capture the running app, guest session, both registers · **needs sign-off: it writes a real row and spends real MAL calls**
-**Capture the local build, not the deployed site.** The working tree is dirty on purpose and
-nothing is committed, so https://animetracker-btpk.onrender.com is the last deploy rather than
-master — reviewing it would critique code that no longer exists. Capture `npx expo start --web`
-(or a local export served statically), and take **one** capture of the deployed site alongside it,
-labelled as such, because that is what a user actually has today.
+### Step 1 — Capture the running app, guest session, both registers · **built 2026-10-20, check outstanding**
+37 PNGs with a matching DOM dump each in `.design-review/capture/`, whose `README.md` names every
+screen, the seven-show library behind them and what the walk cost. Nine screens × two registers ×
+two themes, from the **local** tree, plus one labelled frame of the deployed site.
 
-**Headless Chrome is proven**, 2026-10-20: `--headless=new --window-size=1440,900 --screenshot`
-against the deployed site returned a 44KB PNG of the login screen. No Playwright or Puppeteer is
-installed and none is needed.
+**The step's own premise needed correcting.** "Headless Chrome is proven" rested on a one-shot
+`--screenshot`, which cannot click — and this walk is a guest sign-in, six adds, a tab switch and
+a theme toggle. Still no Playwright: `cdp.mjs` drives Chrome over CDP on Node 24's global
+`WebSocket`, ~150 lines, our own code, nothing vendored executed. Elements are found by measured
+DOM bounds and clicked with real input events, never by eyeballed coordinates.
 
-The walk: guest sign-in → Discover → add ~6 shows spread across statuses → Library → Series Detail
-→ Recommend, both tabs → Account → the share page. Two widths (390 phone, 1440 wide) × two
-themes, PNG plus a DOM dump per screen, into `.design-review/capture/`.
+**The library was built to put every status on screen at once**, which the walk as written does
+not reach: no add path produces **Watched X/Y**, so a season was unticked on Series Detail to make
+one, and a standalone movie was added for the single-track meter. Seven shows, six statuses, the
+reconcile banner live.
 
-**It costs something, deliberately.** Anonymous sign-in writes a real `auth.users` row on the live
-project and the adds spend real MAL calls through the shared cache (guardrail #3 — keep the adds
-few and let the cache serve the repeats). **End the walk with Account → delete everything**, so no
-second orphan joins `178e75f9…` in `auth.users`, which only the dashboard can clear.
+**Cleanup done and verified, not assumed.** Account → "Leave guest mode and delete this list";
+`GET /auth/v1/user` with that session's own JWT returns `403 User from sub claim in JWT does not
+exist` and `/s/<slug>` reads "This list isn't being shared". No second orphan joined `178e75f9…`.
+**The captures therefore cannot be re-taken against this data** — a re-run builds a different
+library against a moved-on Discover.
+
+**Three reproductions this pass produced**, written into `design_review.md` as evidence rather
+than as findings, none fixed: the Recommend tab reads "Recommended" while the route and sidebar
+read "For you" (which sent the first capture run to the wrong tab four times); the segmented
+control is `role="button"` with no `aria-selected`, so it is not announced as tabs; and after
+account deletion the client keeps a dead token and routes to `/onboarding/privacy` instead of
+login. Step 3 decides whether plans 22/23/26 already own them.
 
 **Check (you run it):** open `.design-review/capture/` and page through the PNGs. Failure: a white
 or blank frame, a screen missing from the set, a signed-in screen that shows the login page, or a
