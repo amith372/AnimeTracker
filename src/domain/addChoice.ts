@@ -103,9 +103,10 @@ export function defaultWatchedMalIds(choice: AddChoice, entries: readonly Reconc
  *
  * `WATCHED` deliberately does *not* set a manual status: "Watched" is derived from which entries
  * are resolved, so a manual override would be a one-way door that stops the count ever moving.
- * It leaves manualStatus on `NONE` (Auto) and lets the ticks speak. The other four are real manual
- * statuses and are set as picked, with their ticks applied alongside — a show dropped three seasons
- * in reads "Dropped" *and* draws 3/6 on its meter, which is the whole point of plan 10.
+ * It leaves manualStatus on `NONE` ("From watch marks") and lets the ticks speak. The other four
+ * are real manual statuses and are set as picked, with their ticks applied alongside — a show
+ * dropped three seasons in reads "Dropped" *and* draws 3/6 on its meter, which is the whole point
+ * of plan 10.
  *
  * `watchedMalIds` is the complete statement: an entry not in it is `UNWATCHED`. That is what makes
  * unticking work in the picker, and it is safe here because a prospective series is always freshly

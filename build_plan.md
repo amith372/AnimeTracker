@@ -34,9 +34,32 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-**What a session told "continue" should build: plan 18** — the last of the five fixes that need no
-PRD, and the only buildable plan left in this file. After it, nothing is built: the check gate
-above is emptied, and then plan 3 (the region move) is the end of the file's work.
+**What a session told "continue" should build: nothing.** Plan 18 landed 2026-10-20 and was the
+last buildable step in this file. What remains is the check gate above — nineteen checks, every one
+of them waiting on the user — and then plan 3 (the region move), which does not start until that
+list is empty.
+
+**Plan 18 landed 2026-10-20: the `NONE` chip reads "From watch marks"** (its check is line 20 of
+the gate). Three things it settled:
+
+- **The width constraint the plan stated does not exist.** The phone chip row is a horizontal
+  `ScrollView`, so a longer label does not clip. Measured against the real font — advance widths
+  read out of `PlusJakartaSans_600SemiBold.ttf` at 14px rather than estimated — the five chips need
+  **469px of a 360px screen before any rename**: "Forgot" is already cut at the edge and the fifth
+  chip already starts ~26px past it. So length costs **scroll distance, not visibility**, which is
+  what made the longest of the four candidates affordable. The wide-web register is a 240px
+  vertical column where every candidate fit, "From watch marks" with 87px spare.
+- **The app's own vocabulary chose the wording** (decided with the user 2026-10-20 from four
+  candidates measured side by side). "Watch marks" is already on this screen — the status column's
+  own footnote and "Mark all" above the entry list — while "ticks" appears in no user-facing string
+  anywhere, and "list" is the word this app uses for the *MAL* list it imports from and pushes to
+  (§2, §8), so "Track by list" and "Follow list" would both have read as "track this from
+  MyAnimeList", the opposite of what the chip means. The plan's fourth candidate, "From seasons",
+  was dropped outright: naming one half is the exact defect being fixed in the long form.
+- **The long form was never reachable.** `ADD_STATUS_CHOICES` excludes `NONE`, so nothing renders
+  `manualStatusLabel('NONE')` at all — "Auto — from watched seasons" was corrected to "Auto — from
+  your watch marks" on principle, not because a user could read it. Three comments that used "Auto"
+  as though it were the visible label were corrected alongside it.
 
 **Plans 13 and 15's Detail half landed 2026-10-20 as one step, and its check is outstanding**
 (listed first in the gate above). The Detail screen's entry list is now two headed halves —
@@ -168,8 +191,8 @@ compliance, not merely by cost, and a *user-entered* episode count would be fine
 one would not. Every clause `CLAUDE.md` already cites was re-read against the live agreement and
 holds.
 
-**Plan 7 is finished**, and so are four of the five fixes that need no PRD (11, 13, 15, 17 — all
-landed 2026-10-19/20). **Plan 18 is the only one left**, and nothing it touches is part-built.
+**Plan 7 is finished**, and so are all five of the fixes that need no PRD — 11, 13, 15 and 17 on
+2026-10-19/20, and 18 on 2026-10-20. **Nothing in this file is left to build.**
 
 **No push is owed. The remote is in step with the code** — `npx supabase migration list` on
 2026-10-19 shows **eighteen applied on both sides, nothing pending, no drift**, verified after the
@@ -196,7 +219,7 @@ the reasoning outlives the PRD) or accept that they point into git history.
 Not buildable yet: plan 2, which is unscheduled, and plan 3, which is scheduled **last** and is
 now specified in `prd/8-closer-region.md` awaiting sign-off. **No plan in this file still needs a
 PRD written** — plans 10/12/14/16 have `prd/7`, signed off, and plan 3 has `prd/8`, drafted.
-Everything left here is plan 18, or a check waiting on the user.
+Everything left here is a check waiting on the user, and then plan 3.
 
 **How to find the next blocked-but-not-really step: read the PRD, not just this file.** This
 section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open questions,
@@ -205,11 +228,11 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Eighteen checks remain as of 2026-10-20**, the newest being plans 11 + 17. PRD 7 step 1's was
+**Nineteen checks remain as of 2026-10-20**, the newest being plan 18. PRD 7 step 1's was
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all eighteen clear before plan 3 starts
+## The check gate — all nineteen clear before plan 3 starts
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -229,9 +252,10 @@ here. Six sittings, ordered so each setup is paid for once.
 - [ ] 8. Meter: a standalone movie (one track), a plan-to-watch show (the empty 0/N — does it read as noise?), and the Library's `COUNT` lens
 - [ ] 9. `/s/<slug>` beside your own Library — one show draws the same tracks in both, and the page still renders
 - [ ] 10. Detail's entry list: Seasons/Movies headings only on a show that has both, every row ticks from anywhere, ⓘ opens the popup
+- [ ] 20. The fifth status chip reads **From watch marks**, not "Auto", and still sits on one line
 
 **Android emulator, light appearance**
-- [ ] 11. The phone register of 4–10 above, plus the emulator half of the Paper-icon fix
+- [ ] 11. The phone register of 4–10 and 20 above, plus the emulator half of the Paper-icon fix
 - [ ] 12. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
 - [ ] 13. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it
 - [ ] 14. The four onboarding screens full width, nothing clipped, no margins that were not there before
@@ -247,12 +271,12 @@ here. Six sittings, ordered so each setup is paid for once.
 **Its own sitting, last** — `GROQ_API_KEY=invalid`, redeploy both model functions with `--use-api`
 - [ ] 19. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards**
 
-Nineteen lines for eighteen checks: line 3 clears two migrations in one look, and line 11 is the
-second register of seven. When a line clears, strike it here and compress its bullet below.
+Twenty lines for nineteen checks: line 3 clears two migrations in one look, and line 11 is the
+second register of eight. When a line clears, strike it here and compress its bullet below.
 
-**Anything built between now and plan 3 adds its own line to this list** — plan 18 is the last one
-still to build, and the gate is "everything is checked", not "these eighteen are". The build order
-is unchanged: build 18, then empty this list, then move the region.
+**Anything built between now and plan 3 adds its own line to this list** — plan 18 was the last one
+still to build (it landed 2026-10-20 and added line 20), and the gate is "everything is checked",
+not "these nineteen are". The build order is unchanged: empty this list, then move the region.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
@@ -260,6 +284,16 @@ plan 9's steps, the monthly-sync button's (it completes — see the paragraph be
 this line used to carry was wrong and now collides with the corner-exit plan), plan 7 step 2's
 step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Five of the eighteen need the Android emulator:
 
+- **Plan 18 — the fifth status chip.** The smallest look in the list, and the one to take while
+  any Detail screen is already open. The status row's last chip must read **From watch marks**
+  rather than "Auto". On **web** it is the bottom of the five full-width chips in the 240px STATUS
+  column: it must sit on **one line** with room to spare, and pressing it must still put a series
+  back on derived status (pick **Dropped** first, then it, and watch the pill above go back to
+  "Watched 3/5 seasons"). On the **phone**, the row scrolls horizontally and this chip has always
+  started past the right edge — so scroll the row to its end and confirm the label is whole, not
+  ellipsised, and that the other four chips did not move. Failure: a clipped or wrapped chip, a
+  chip that no longer clears a manual status, or the word "Auto" surviving anywhere on screen.
+  `npx tsc --noEmit` and `npx jest` (537) ran green in-session; neither can see a pixel.
 - **Plans 13 + 15 — two headings, and the row as the tick.** The newest, and the one with the most
   to look at on one screen. Open a show that has **both seasons and films**: the list now carries a
   **Seasons** heading and a **Movies** heading, seasons first, the films numbered **Movie 1**,
@@ -1200,31 +1234,4 @@ personal detail, where a free-text box would send whatever someone typed to a th
 
 ---
 
-# Plan 18 — "Auto" does not say what it does · **next, and the last plan here that is built rather than checked; no PRD needed**
-
-Asked for 2026-10-19: *"instead of 'auto' inside the card of series, it should show 'track by
-list' or better wording to be clearer of its behavior"* — the fifth status chip on the Series
-Detail screen.
-
-**Two labels, both for `NONE`, and they are not consistent with each other today:**
-
-- `src/theme/statusChipLabels.ts:8` — `NONE: 'Auto'`, the chip in the status column. This is the
-  one the request is about.
-- `src/domain/statusLabel.ts:133` — `'Auto — from watched seasons'`, the long form written for a
-  dialog list.
-
-**The long form is also now wrong, and should be fixed in the same pass.** Status derives from
-*both* halves — seasons and movies — since the dual count landed, and a standalone movie derives
-from its single movie entry (`CLAUDE.md`'s status-derivation table). "From watched seasons" names
-one half. Something like "from what you've ticked" covers both without getting longer.
-
-**The constraint on the short one is width, not meaning.** The chip row is five chips on a phone
-("Plan · Watching · Dropped · Forgot · Auto") where the wide-web register has five full-width
-buttons with room to spare. "Track by list" is three times the length of "Auto" and the phone row
-is where it has to survive — check that register first, not the one in the screenshot. Candidates
-worth seeing side by side at phone width: **Track by list**, **From seasons**, **From my ticks**,
-**Follow list**. The word to avoid is "Auto" alone, which names the mechanism and not the
-behaviour.
-
-Whatever is chosen, the two constants above should agree — the chip being the short form of the
-same sentence, not a different one. No PRD: wording, in two string constants.
+# Plan 18 — "Auto" does not say what it does · **done 2026-10-20; check outstanding**

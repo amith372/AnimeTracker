@@ -1,8 +1,9 @@
 // Shared "Add <series>" dialog — used by Discover (Phase 4) to pick a status before a prospective
 // series is written to the library. Offers the four manual statuses plus "Watched", which is a
-// derived status rather than a manual one and so means "Auto, with the entries you ticked" — see
-// ADD_STATUS_CHOICES and applyAddChoice. Still no `NONE` on its own: bare Auto on a brand-new show
-// with nothing watched is indistinguishable from not tracking it.
+// derived status rather than a manual one and so means "derive it, with the entries you ticked" —
+// see ADD_STATUS_CHOICES and applyAddChoice. Still no `NONE` on its own: its chip reads "From
+// watch marks", and on a brand-new show with nothing watched that is indistinguishable from not
+// tracking it.
 //
 // **Two steps since prd/7-how-far-and-why.md §8 step 2**: the status, then how far you got — and,
 // on the Dropped path, why you stopped (step 5). Step 2 *replaces* step 1 rather than appending to

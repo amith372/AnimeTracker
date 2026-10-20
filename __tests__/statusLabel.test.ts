@@ -44,7 +44,7 @@ describe('statusKindLabel', () => {
 
 describe('manualStatusLabel', () => {
   test('NONE reads as auto-derived rather than as a status of its own', () => {
-    expect(manualStatusLabel('NONE')).toBe('Auto — from watched seasons');
+    expect(manualStatusLabel('NONE')).toBe('Auto — from your watch marks');
   });
 
   test('every manual choice has a non-empty label', () => {

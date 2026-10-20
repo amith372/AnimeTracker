@@ -117,7 +117,7 @@ export const STATUS_FILTER_KINDS: SeriesStatus['kind'][] = [
 /**
  * Label for a *manual* status — what the user explicitly picked, rather than the derived status
  * above. The two differ in one important way: `NONE` isn't a status the user sees on a series,
- * it means "I haven't overridden anything, work it out from which seasons I've watched."
+ * it means "I haven't overridden anything, work it out from what I've marked watched."
  */
 export function manualStatusLabel(status: ManualStatus): string {
   switch (status) {
@@ -130,7 +130,11 @@ export function manualStatusLabel(status: ManualStatus): string {
     case 'WATCHED_FORGOT':
       return 'Watched (forgot details)';
     case 'NONE':
-      return 'Auto — from watched seasons';
+      // Both halves, not one: status derives from every entry — seasons *and* movies, and a
+      // standalone movie from its single movie entry — so the old "from watched seasons" named
+      // one of the two counts. The chip row's short form of this sentence is
+      // MANUAL_STATUS_CHIP_LABELS.NONE, which drops the mechanism word and keeps the behaviour.
+      return 'Auto — from your watch marks';
   }
 }
 
@@ -151,7 +155,7 @@ export const MANUAL_STATUS_CHOICES: ManualStatus[] = [
  * What the *Add* pickers (Discover's dialog, the not-yet-tracked preview screen) offer. It's the
  * four manual statuses plus a fifth pseudo-choice, `WATCHED`, which isn't a manual status at all:
  * "Watched" is a *derived* status (CLAUDE.md's status-derivation table), so picking it here means
- * "leave the status on Auto and mark the entries the user ticked" — see applyAddChoice. It starts
+ * "leave the status deriving and mark the entries the user ticked" — see applyAddChoice. It starts
  * with every entry ticked, which is what "I've watched this" says; the four real statuses can
  * carry ticks too, since how far you got and what you call it are two independent statements.
  * Without it there was no way to add a show you'd already started other than adding it and then
