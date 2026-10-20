@@ -34,11 +34,18 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-**`prd/7-how-far-and-why.md` is built in full as of 2026-10-20** — all seven steps. **What a
-session told "continue" should build next is one of the five fixes that need no PRD** (plans 11,
-13, 15, 17, 18), with the two groupings in plan 7's item 5 observed; plan 3 (the region move) is
-specified in `prd/8-closer-region.md`, awaiting sign-off, and is deliberately scheduled **last**
-because its §5 bars overlapping PRD 7. Nothing in the file is blocked.
+**What a session told "continue" should build: plans 11 and 17 together, as one step.** Chosen
+with the user on 2026-10-20 — the remaining work is the five fixes that need no PRD, they are being
+taken **in plan-number order**, and 11 and 17 are the same control so they were always one pass
+(plan 17 says so itself). **Both of its open questions were settled the same day and are written
+into the two sections below, so there is nothing left to ask:** the icon is **`close`**, and the
+control is **icon-only on both registers** with the destination carried by the hover/long-press
+caption and the `accessibilityLabel` rather than by visible words. After that, in order: 13 (with
+15's Detail half, same screen), then 18.
+
+**`prd/7-how-far-and-why.md` is built in full as of 2026-10-20** — all seven steps. Plan 3 (the
+region move) is specified in `prd/8-closer-region.md`, awaiting sign-off, and is deliberately
+scheduled **last** because its §5 bars overlapping PRD 7. Nothing in the file is blocked.
 
 **`taste-profile` was redeployed 2026-10-20** and the user confirmed the version moved in
 `functions list`, so the two halves of step 7 are in step: the annotated dropped lines are read by
@@ -874,22 +881,45 @@ taste profile.
 
 ---
 
-# Plan 11 — One corner for every Detail control · **not scheduled, no PRD needed**
+# Plan 11 — One corner for every Detail control · **next, with plan 17, as one step; both open questions settled 2026-10-20**
 
 Asked for 2026-10-19: *"in the right top corner where there's 'trash' and 'heart', add an 'x' that
 pushes you back to the library"*, then *"or back button doesn't have to be x"*.
 
-**Decided the same day: the top-left back arrow is replaced, not duplicated.** `app/series/[id].tsx`
-already draws an `arrow-left` top-left on both registers — the phone banner's `IconButton`
-(line 300) and the wide-web `DetailHeroCard`'s `onBack` (line 207) — so this is a move, not an
-addition: the exit joins the heart and the trash in `styles.heroActions` and the left side of the
-row empties. **The icon is open** — `close`, `arrow-left` or `chevron-left`, whichever reads as
-"leave this screen" beside a heart and a bin; the user explicitly declined to pin it to an x.
+**Decided the same day: the top-left back arrow is replaced, not duplicated.** The exit joins the
+heart and the trash in `styles.heroActions` and the left side of the row empties.
+
+**The icon is `close`, settled 2026-10-20 as a recommendation the user accepted** (they had
+declined to pin it to an x when they first asked, which is why it was put to them again rather than
+assumed). The reasoning, so it is not relitigated: an x in a corner reads as "leave this screen",
+which is true of the *action*; plan 17 settled that the *destination* is wherever you came from,
+and that is what the caption names. `arrow-left` is the honest icon for a back control but points
+away from the corner it would sit in, and `chevron-left` has the same problem more quietly.
+
+**The two registers are not symmetric today, and that is the thing to read before starting:**
+
+- **Phone** (`app/series/[id].tsx:413`): `bannerTopRow` holds a bare `arrow-left` `IconButton` on
+  the left and `heroActions` (heart, bin) on the right. The move empties the left side. Already
+  icon-only, so nothing visible is lost.
+- **Wide web** (`src/components/web/DetailHeroCard.tsx:48-58`): the back control is a **text link
+  above the card** ("‹ Back to library"), while `topRight` holds the heart and bin *inside* the
+  gradient header. So the move deletes the only visible words on the screen — which are precisely
+  the words plan 17 exists to correct. That collision is real and neither plan had noticed it.
+
+**Settled 2026-10-20: icon-only in the corner on both registers.** The destination lives in the
+hover/long-press caption and the `accessibilityLabel` — the `HeroActionButton` mechanism the design
+critique already built for the heart and the bin, so there is nothing new to invent — and in the two
+places that are full sentences anyway (`LoadFailure` and the not-in-library empty state), which keep
+visible words. Removing the words removes the lie rather than correcting it; the alternatives (a
+labelled text button in the action row, whose width would change with the destination name, and
+moving only the phone arrow, which would leave the two registers exiting from different corners)
+were both put to the user and declined.
 
 **Settled 2026-10-19 by the report in plan 17:** it stays a *back* control, and the fix there is
 that its label must name where back actually goes. The Library is the destination only when there
 is no history to pop. Build the two together — same control, same pass. The paragraph below is
-kept because it is still the reasoning behind that answer.
+kept because it is still the reasoning behind that answer, and the third bullet in it is the
+fallback plan 17 now depends on.
 
 **What the single remaining control does.** Today's
 arrow is `router.back()`, which returns you to wherever you came from — Discover, Recommendations,
@@ -1133,7 +1163,7 @@ personal detail, where a free-text box would send whatever someone typed to a th
 
 ---
 
-# Plan 17 — The back link names where it actually goes · **not scheduled, no PRD needed**
+# Plan 17 — The back link names where it actually goes · **next, with plan 11, as one step**
 
 Reported 2026-10-19: *"when I'm in 'recommended' and add something to the library that I forgot,
 then click to 'back to library' it keeps me in 'recommended' instead of actually going back to the
@@ -1157,18 +1187,54 @@ to make in the same pass.
 **How to know the origin.** Reading the navigator's previous route (`navigation.getState()`) is the
 recommendation: no caller has to pass anything, and screens added later get it for free. Passing an
 explicit `?from=` param from each caller is the alternative — more predictable, but every entry
-point must remember, and a forgotten one silently reverts to the current bug. Either way the map is
-small: Library, Discover, For you, Catch up.
+point must remember, and a forgotten one silently reverts to the current bug.
+
+**The map is four entry points over three routes, read off the code 2026-10-20 rather than
+guessed** — so a session building this does not have to go looking:
+
+| Pushes to `/series/<id>` | Route the navigator will report | Words |
+|---|---|---|
+| `app/(tabs)/index.tsx:536`, `:655` | `(tabs)/index` | Back to library |
+| `app/(tabs)/recommend.tsx:498` (For you) | `(tabs)/recommend` | Back to recommended |
+| `app/(tabs)/recommend.tsx:513` (Catch up) | `(tabs)/recommend` | Back to recommended |
+| nothing to pop (cold load, shared link, refresh) | — | Back to library, *and* go there |
+
+**Two findings in that table worth not rediscovering.** **For you and Catch up are tabs of one
+route**, so the navigator cannot tell them apart and both read "Back to recommended" — which is the
+user's own wording, so nothing is lost, but it does mean the four-item list this section used to
+carry was really three. And **Discover never pushes here directly**: it goes through
+`app/series/preview.tsx`, which `router.replace`s to `/series/<newId>` once a show is added
+(`preview.tsx:120`). A replace drops the preview from the stack, so back lands on whatever came
+*before* the preview — which is exactly the reported case ("I'm in 'recommended' and add something I
+forgot") and exactly why `router.back()` is already behaving correctly. The label is the whole bug.
+
+**Where the words actually go, now that plan 11 settled the control is icon-only.** Not the four
+hardcoded strings above as-is: the corner button has no visible label at all, so the destination is
+carried by its `caption` (hover on web, long-press on phone) and its `accessibilityLabel` on both
+registers. `DetailHeroCard`'s text link is deleted along with its `accessibilityLabel`;
+`LoadFailure`'s action and the empty state's button keep visible words and take the same mapping.
 
 **The cold-load case decides the fallback.** Opening `/series/<id>` directly — a shared link, a
 web refresh — leaves no history to go back to, so `router.back()` has nothing to do. There the
 label should read "Back to library" *and* actually navigate to the Library, which is both the
 truthful wording and the only working destination.
 
-**This settles plan 11's open question.** That plan moves this control into the top-right corner
-and asked whether it means "back" or "always to the Library". The complaint here is about the
+**This settles plan 11's first open question.** That plan moves this control into the top-right
+corner and asked whether it means "back" or "always to the Library". The complaint here is about the
 *label*, not the destination — so: back, with wording that names where back goes, and the Library
-only when there is no back. **Build plan 17 and plan 11 together**; they are the same control.
+only when there is no back. **Build plan 17 and plan 11 together**; they are the same control, and
+plan 11's section now carries the icon and the icon-only decision that this one depends on.
+
+**The check, for whoever builds it.** From the Library, open a show and leave by the corner control
+— you land on the Library, and the caption said so. From **For you**, open a show and leave — you
+land back on For you, and the caption read "Back to recommended", not "library". From Discover,
+**add** a show through the preview screen and then leave the Detail it lands you on — you return to
+Discover, not to the Library, because the preview replaced itself out of the stack. Then open
+`/series/<id>` cold in a browser (paste the URL into a new tab) and leave — with no history to pop
+you land on the Library, which is both the truthful wording and the only working destination. Both
+registers, and check the phone caption by long-pressing. Failure: any caption naming a screen you
+did not come from, a corner control that does nothing on a cold load, or the left side of the phone
+banner still holding an arrow.
 
 ---
 
