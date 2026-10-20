@@ -176,6 +176,50 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
+## The check gate — all seventeen clear before plan 3 starts
+
+**Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
+A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
+them here; **what to look for and what failure looks like is in the bullets below**, one per line
+here. Six sittings, ordered so each setup is paid for once.
+
+**Terminal — 10 minutes**
+- [ ] 1. `npx jest`, then read `__tests__/reconcileQueue.test.ts`'s comments: every figure derived from the inputs, not read off the implementation
+- [ ] 2. `git diff 45f0c62~1 -- __tests__/` — no existing `watched`/`total` figure moved
+
+**Browser, signed in, wide window — one sitting, clears the most**
+- [ ] 3. Library loads with both new columns (`reconcile_reviewed_at`, `drop_reason`) — pill and meter unchanged. One look clears two checks
+- [ ] 4. The × corner exit and its caption: Library, For you, Catch up, the preview link, a cold `/series/<id>` tab, and Remove from that tab
+- [ ] 5. Drop sheet: ticks stick, dismiss is not a cancel, no sheet on a one-entry show, Mark all leaves a won't-watch skipped
+- [ ] 6. Drop reasons: six chips, survives a relaunch, unselects; a *new* show added Dropped-with-reason keeps it; one-entry show gets chips and no picker
+- [ ] 7. Add dialog: Watched ticks all six, Dropped 3/6 draws, a movie has no step 2, a row taps anywhere, Add stays on screen, Back keeps the choice
+- [ ] 8. Meter: a standalone movie (one track), a plan-to-watch show (the empty 0/N — does it read as noise?), and the Library's `COUNT` lens
+- [ ] 9. `/s/<slug>` beside your own Library — one show draws the same tracks in both, and the page still renders
+
+**Android emulator, light appearance**
+- [ ] 10. The phone register of 4–9 above, plus the emulator half of the Paper-icon fix
+- [ ] 11. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
+- [ ] 12. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it
+- [ ] 13. The four onboarding screens full width, nothing clipped, no margins that were not there before
+
+**Android emulator, dark appearance** — `adb shell cmd uimode night yes`, reload Metro, then `night no`
+- [ ] 14. Library → Series Detail (hardest look at the hero) → Discover → For you, in both appearances
+
+**A fresh MAL-linked account** — the only sitting needing a clean account
+- [ ] 15. Import runs behind a progress bar to a populated Library, no checklist, banner names a real N, and a relaunch does not re-import
+- [ ] 16. The review surface: settle a show two ways, search narrows the list but not the counter, and a relaunch holds every settlement
+- [ ] 17. A won't-watch, a manual status and a like all survive "Check for new shows", and nothing anywhere offers to *replace* a library
+
+**Its own sitting, last** — `GROQ_API_KEY=invalid`, redeploy both model functions with `--use-api`
+- [ ] 18. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards**
+
+Eighteen lines for seventeen checks: line 3 clears two migrations in one look, and line 10 is the
+second register of six. When a line clears, strike it here and compress its bullet below.
+
+**Anything built between now and plan 3 adds its own line to this list** — plans 13 + 15 and then
+18 are still to build, and the gate is "everything is checked", not "these seventeen are". The
+build order is unchanged: build 13 + 15, build 18, then empty this list, then move the region.
+
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, the monthly-sync button's (it completes — see the paragraph below; the plan number
@@ -384,7 +428,10 @@ function is now in step with its source.
    dialog between them**, with plan 15 a requirement on that picker rather than separate work.
    Build each group in one pass, or the screens end up disagreeing with each other.
 6. **Plan 3** — move the Supabase project to a closer region. **Last, by the same instruction**, and
-   now specified in `prd/8-closer-region.md` (awaiting sign-off).
+   now specified in `prd/8-closer-region.md` (awaiting sign-off). **Gated on "The check gate"
+   above being empty** — the user's instruction, 2026-10-20: everything gets checked before the
+   server moves, because a defect found afterwards across two live projects is a defect nobody can
+   attribute.
    It is the largest change left and the only one that moves where the data lives. It multiplies
    plan 9's gains rather than replacing them and nothing above waits on it, so it loses nothing by
    going last. **Sequence it after PRD 7 is finished, not alongside it** — PRD 8 §5 says why.
