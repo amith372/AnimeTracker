@@ -257,6 +257,27 @@ Chosen direction: **tactile and responsive** — components should give visible 
 - **Wide web:** fixed left sidebar — logo mark + wordmark, three nav rows each with a small status dot (filled Control Blue when active, Pale Sand when not) and a `#EEF3F8` background wash on the active row, MAL attribution pinned to the bottom.
 - **Leaving a screen that has no tab bar** (today only Series Detail) is one `close` button in the **top-right corner of the gradient hero**, last in the same action row as the heart and the bin, in both registers. Icon-only: an × in a corner already reads as "leave this screen", and the *destination* — which is wherever you came from, not always the Library — is carried by the button's hover caption and its `accessibilityLabel` instead of by visible words. **Never hardcode that destination's name.** It comes from `useBackDestination()`, over `src/domain/backDestination.ts`, because a control that says "Back to library" while going back to For you is the exact defect this replaced. Surfaces that are full sentences anyway — a load failure, a "not in your library" empty state, the Preview screen's text link — keep visible words and take their wording from the same hook.
 
+### Entry rows — the list of a show's seasons and films
+Four screens draw this list (Series Detail, the not-yet-tracked Preview, Reconcile, and the shared
+`EntryPicker` used by the Add dialog and the drop sheet), and they share three rules.
+
+- **The row is the tick target, not the 24px box.** The box is a visual spec; ticking is the app's
+  primary verb and the thing a reconcile pass does hundreds of times, so the press area is the row —
+  including the padding beside the box. `SquareCheckbox` is presentational whenever the row owns the
+  gesture (pass no `onPress`): two nested responders risk a tap that visibly does nothing, and two
+  checkbox roles announce the same entry twice.
+- **A row with another control in it stays a row of siblings, never one `Pressable` wrapping them.**
+  react-native-web turns `accessibilityRole="button"` into a real `<button>` and a Paper
+  `IconButton` renders another; nesting them logs `validateDOMNesting` on every render. So Detail's
+  rows — which carry ⓘ and × buttons — give the tick `Pressable` the row's left and vertical padding
+  and leave the buttons outside it, with `accessibilityRole="checkbox"` (not in that role map, so it
+  renders a `div`). Rows with no inner control use the single-`Pressable` shape outright.
+- **Seasons and films are two headed halves, seasons first, and a half with nothing in it gets no
+  heading** — the same rule the counts phrase and the Progress Meter follow. `groupEntriesByKind`
+  (`src/domain/series.ts`) is the one place that decides this, so a film reads "Movie 1" under its
+  own heading on every one of those screens. A show with only one kind — most of them — renders with
+  no headings at all rather than a lone label over a list it excludes nothing from.
+
 ### Progress — two forms, and which is which
 The system has exactly two progress shapes, and they are not interchangeable.
 

@@ -34,10 +34,46 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-**What a session told "continue" should build: plan 13, together with plan 15's Detail half** —
-they are the same screen and the same entry list, and plan 15's own section says its Add-flow half
-is already built. After that, 18. Both need no PRD. The remaining work is those fixes, taken **in
-plan-number order**, then plan 3 last.
+**What a session told "continue" should build: plan 18** — the last of the five fixes that need no
+PRD, and the only buildable plan left in this file. After it, nothing is built: the check gate
+above is emptied, and then plan 3 (the region move) is the end of the file's work.
+
+**Plans 13 and 15's Detail half landed 2026-10-20 as one step, and its check is outstanding**
+(listed first in the gate above). The Detail screen's entry list is now two headed halves —
+**Seasons** then **Movies**, through the new pure `groupEntriesByKind` (`src/domain/series.ts`) —
+and the row, not the 24px box, is what ticks an entry, with the cover-and-summary popup moved to
+its own ⓘ button.
+
+**Four things that step settled or found, each of which would otherwise be re-argued:**
+
+- **Sub-sections, not the toggle the request worded** (decided with the user 2026-10-20). This
+  screen has no pagination, so headings show everything at once with no state to hold and nothing
+  hidden — which is what `src/components/EntryPicker.tsx` already does in the Add dialog and the
+  drop sheet. **The consequence is that plan 13's `CountScope` paragraph does not apply**: nothing
+  is narrowed, so there is no lens, and the counter and meter still speak for the whole series.
+  `scopedProgressHalves` is untouched.
+- **A lone heading is the sub-section form of a dead control.** `groupEntriesByKind` drops an empty
+  half, so `groups.length > 1` is the whole test for "the headings mean something" — a seasons-only
+  show (most of them, including the screenshot this was asked about) renders exactly as it did
+  before. Same rule `progressPhrase` and `meterTracks` already follow.
+- **The info popup got its own ⓘ button rather than a long-press** (decided with the user
+  2026-10-20), because a long-press is invisible on both registers — the same discoverability
+  problem plans 11/17 hit with the hero's hover captions.
+- **Two trailing buttons would not fit beside the airing badge, and that is what moved the badge.**
+  A fixed 111px "Currently airing" between a flexing title and 2×48px of buttons left the title
+  ~49px on a 360px phone. The badge is information, not a control, so it moved under the subtitle
+  inside the text block, where it competes with nothing; an airing row's title is now *wider* than
+  before this step. The alternative — the `compact` dot-only badge, which nothing in the app uses —
+  was rejected because it makes colour the only channel, which `AiringBadge`'s own comment forbids.
+
+**The nesting constraint plan 15 warned about held, and the shape that satisfies it is worth
+knowing.** The row is still a plain `View` of siblings, not one `Pressable` wrapping the buttons:
+react-native-web turns `accessibilityRole="button"` into a real `<button>` and Paper's two
+`IconButton`s render two more. What is new is that the tick `Pressable` carries the row's own left
+and vertical padding (so the gutter beside the box ticks too) and that its `accessibilityRole` is
+`checkbox`, which is **not** in react-native-web's `roleComponents` map and so renders a `div` —
+which is also why the two buttons must stay outside it rather than ride along inside the press
+area. Arc rows, having no other control, use reconcile's single-`Pressable` shape outright.
 
 **Plans 11 and 17 landed 2026-10-20 as one step, and its check is outstanding** (listed below).
 The Detail screen's exit is now a single `close` button in the hero's top-right corner on both
@@ -64,10 +100,10 @@ the not-in-library empty state, and leaving after a remove — goes through it.
   caption rides `useHover`, which is a no-op off-web — its own header comment says so and says the
   `accessibilityLabel` is what carries the meaning on touch. So on the phone register the × reads
   as "leave this screen" from the icon and its destination is available to a screen reader only.
-  That matches what the heart and the bin have always done, so nothing regressed; **giving
-  `HeroActionButton` a real long-press caption is a change to all three controls on two screens and
-  was deliberately not made without asking.** Worth a minute's decision before plan 13 touches this
-  screen.
+  **Decided with the user 2026-10-20: leave it.** The icons are conventional, the heart and the bin
+  have always behaved this way, and a real long-press caption is a change to all three controls on
+  two screens — its own small piece of work if the phone register ever makes it feel wrong, not a
+  rider on a plan about something else.
 
 **One deliberate extension beyond the two plans' wording:** `DetailHeroCard` is shared with
 `app/series/preview.tsx`, which carried the same hardcoded "Back to library" and is reached only
@@ -109,11 +145,11 @@ a one-entry dropped show gets the chips with no picker.** `needsSecondStep` is n
 the two questions; the PRD's step 5 section carries the whole finding, including the
 `toSeriesPayload` key that was missing and would have lost every reason silently.
 
-**Step 1 chose the Detail header's layout, so plan 13 now inherits it rather than negotiating it.**
-The phone register is a two-row block — label and button on one row, the count above the meter on
-the next — because 360px cannot hold "SEASONS & MOVIES", "3/5 seasons, 2/3 movies" and a button on
-one line; the wide-web row keeps all three. Plan 13's Seasons/Movies toggle lands into that block.
-The two no longer need to be built in one pass.
+**Step 1 chose the Detail header's layout, and plan 13 inherited it unchanged.** The phone register
+is a two-row block — label and button on one row, the count above the meter on the next — because
+360px cannot hold "SEASONS & MOVIES", "3/5 seasons, 2/3 movies" and a button on one line; the
+wide-web row keeps all three. Plan 13 added nothing to it: the headings went *below* the meter,
+with the rows they label, which is the only reason that block survived a second control.
 
 Three things it found that change what those four plans cost: **"where did you drop" needs no new
 column** at season granularity (the ticks already say it, so the reason code is the only new column
@@ -132,10 +168,8 @@ compliance, not merely by cost, and a *user-entered* episode count would be fine
 one would not. Every clause `CLAUDE.md` already cites was re-read against the live agreement and
 holds.
 
-**Plan 7 is finished.** Its last step landed 2026-10-19, so for the first time since this file was
-written there is no part-built plan in flight. The five fixes that need no PRD (11, 13, 15, 17, 18)
-are buildable the moment a session wants them, with the two groupings in item 5 observed; a
-session that would rather write than design can take those first and come back to the PRD.
+**Plan 7 is finished**, and so are four of the five fixes that need no PRD (11, 13, 15, 17 — all
+landed 2026-10-19/20). **Plan 18 is the only one left**, and nothing it touches is part-built.
 
 **No push is owed. The remote is in step with the code** — `npx supabase migration list` on
 2026-10-19 shows **eighteen applied on both sides, nothing pending, no drift**, verified after the
@@ -162,8 +196,7 @@ the reasoning outlives the PRD) or accept that they point into git history.
 Not buildable yet: plan 2, which is unscheduled, and plan 3, which is scheduled **last** and is
 now specified in `prd/8-closer-region.md` awaiting sign-off. **No plan in this file still needs a
 PRD written** — plans 10/12/14/16 have `prd/7`, signed off, and plan 3 has `prd/8`, drafted.
-Everything else left here is one of the five fixes that need no PRD, a step of PRD 7, or a check
-waiting on the user.
+Everything left here is plan 18, or a check waiting on the user.
 
 **How to find the next blocked-but-not-really step: read the PRD, not just this file.** This
 section claimed on 2026-10-17 that plan 7 step 5 was blocked outright by its five open questions,
@@ -172,11 +205,11 @@ PRD wins, per `CLAUDE.md`, so step 0 was buildable all along and this file was s
 landed the same day. **When this file says a step is blocked, check whether its PRD blocks all of it
 or only the part that depends on the open question.**
 
-**Seventeen checks remain as of 2026-10-20**, the newest being plans 11 + 17. PRD 7 step 1's was
+**Eighteen checks remain as of 2026-10-20**, the newest being plans 11 + 17. PRD 7 step 1's was
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all seventeen clear before plan 3 starts
+## The check gate — all eighteen clear before plan 3 starts
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -195,37 +228,60 @@ here. Six sittings, ordered so each setup is paid for once.
 - [ ] 7. Add dialog: Watched ticks all six, Dropped 3/6 draws, a movie has no step 2, a row taps anywhere, Add stays on screen, Back keeps the choice
 - [ ] 8. Meter: a standalone movie (one track), a plan-to-watch show (the empty 0/N — does it read as noise?), and the Library's `COUNT` lens
 - [ ] 9. `/s/<slug>` beside your own Library — one show draws the same tracks in both, and the page still renders
+- [ ] 10. Detail's entry list: Seasons/Movies headings only on a show that has both, every row ticks from anywhere, ⓘ opens the popup
 
 **Android emulator, light appearance**
-- [ ] 10. The phone register of 4–9 above, plus the emulator half of the Paper-icon fix
-- [ ] 11. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
-- [ ] 12. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it
-- [ ] 13. The four onboarding screens full width, nothing clipped, no margins that were not there before
+- [ ] 11. The phone register of 4–10 above, plus the emulator half of the Paper-icon fix
+- [ ] 12. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
+- [ ] 13. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it
+- [ ] 14. The four onboarding screens full width, nothing clipped, no margins that were not there before
 
 **Android emulator, dark appearance** — `adb shell cmd uimode night yes`, reload Metro, then `night no`
-- [ ] 14. Library → Series Detail (hardest look at the hero) → Discover → For you, in both appearances
+- [ ] 15. Library → Series Detail (hardest look at the hero) → Discover → For you, in both appearances
 
 **A fresh MAL-linked account** — the only sitting needing a clean account
-- [ ] 15. Import runs behind a progress bar to a populated Library, no checklist, banner names a real N, and a relaunch does not re-import
-- [ ] 16. The review surface: settle a show two ways, search narrows the list but not the counter, and a relaunch holds every settlement
-- [ ] 17. A won't-watch, a manual status and a like all survive "Check for new shows", and nothing anywhere offers to *replace* a library
+- [ ] 16. Import runs behind a progress bar to a populated Library, no checklist, banner names a real N, and a relaunch does not re-import
+- [ ] 17. The review surface: settle a show two ways, search narrows the list but not the counter, and a relaunch holds every settlement
+- [ ] 18. A won't-watch, a manual status and a like all survive "Check for new shows", and nothing anywhere offers to *replace* a library
 
 **Its own sitting, last** — `GROQ_API_KEY=invalid`, redeploy both model functions with `--use-api`
-- [ ] 18. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards**
+- [ ] 19. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards**
 
-Eighteen lines for seventeen checks: line 3 clears two migrations in one look, and line 10 is the
-second register of six. When a line clears, strike it here and compress its bullet below.
+Nineteen lines for eighteen checks: line 3 clears two migrations in one look, and line 11 is the
+second register of seven. When a line clears, strike it here and compress its bullet below.
 
-**Anything built between now and plan 3 adds its own line to this list** — plans 13 + 15 and then
-18 are still to build, and the gate is "everything is checked", not "these seventeen are". The
-build order is unchanged: build 13 + 15, build 18, then empty this list, then move the region.
+**Anything built between now and plan 3 adds its own line to this list** — plan 18 is the last one
+still to build, and the gate is "everything is checked", not "these eighteen are". The build order
+is unchanged: build 18, then empty this list, then move the region.
 
 **The web register was checked 2026-10-18, and what is left is the phone one.** Cleared that day,
 on web: plan 7 steps 1 and 4, plan 7 step 5's step 0, plan 5's onboarding column, all three of
 plan 9's steps, the monthly-sync button's (it completes — see the paragraph below; the plan number
 this line used to carry was wrong and now collides with the corner-exit plan), plan 7 step 2's
-step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Five of the seventeen need the Android emulator:
+step 2 (its two-track and skipped cases; see its bullet), and the two fixes that session produced. Five of the eighteen need the Android emulator:
 
+- **Plans 13 + 15 — two headings, and the row as the tick.** The newest, and the one with the most
+  to look at on one screen. Open a show that has **both seasons and films**: the list now carries a
+  **Seasons** heading and a **Movies** heading, seasons first, the films numbered **Movie 1**,
+  **Movie 2** under their own heading — and the counter and meter above are *unchanged*, still
+  speaking for the whole series. Open a **seasons-only** show (the six-season one this was asked
+  about): there must be **no heading at all**, not a lone "Seasons". Open a **standalone movie**:
+  one row, no heading. Then the tick. Tap a row **anywhere but its two buttons** — on the title, on
+  the subtitle, in the gutter left of the box — and it should tick; tap again and it unticks. Press
+  the **ⓘ** on the right: the cover-art-and-summary popup opens, which is where tapping the title
+  used to lead. Press the **×** beside it: the row reads "Won't watch", and neither button may also
+  toggle watched. On **One Piece**, every arc row ticks from anywhere in the row, and its header has
+  no tick target — only the ⓘ. On a **currently-airing** season, the green "Currently airing" badge
+  now sits *under* the subtitle, and the title above it should be **wider** than it was before, not
+  narrower. Both registers; on web, open the console and confirm this screen logs **no
+  `validateDOMNesting` error** (the shape that caused one is exactly what this step rearranged).
+  Failure: a lone "Seasons" heading, a film numbered as a season, a row whose middle does nothing,
+  a popup with no way in, ⓘ or × toggling watched as well, a title squeezed to a few characters on
+  an airing row, or the counter and meter disagreeing with what the two lists hold.
+  `npx tsc --noEmit`, `npx jest` (537, 5 of them new in `__tests__/numberEntriesByKind.test.ts` —
+  proven to fail by keeping the empty half, 2 red, and by numbering the whole list once and
+  slicing it movies-first, 3 red) and `npx expo export --platform web` all ran green in-session,
+  which says nothing about where a tap lands.
 - **Plans 11 + 17 — the corner exit and what it calls itself.** The newest. From the **Library**,
   open a show: the top-left arrow is gone and there is an **×** at the right of the hero beside the
   heart and the bin. On web, hover it — the caption reads **Back to library** — then press it and
@@ -421,10 +477,10 @@ function is now in step with its source.
    are what the app is wrong about today, and not one of them is made easier by a faster region.
    Four were specified and signed off by `prd/7-how-far-and-why.md` (10, 12, 14, 16 — seven steps,
    all landed) and five needed no PRD at all (11, 13, 15, 17, 18), of which **11 and 17 landed
-   together on 2026-10-20**. **What is left to build is 13 with 15's Detail half, then 18** — the
-   grouping is not optional, they are the same screen and the same entry list; the rest of plan 5
-   is checks. The groupings that mattered, kept as the reason: **plans 11 and 17 were the same
-   control**, and **plans 10, 12, 14 and 16 were one season picker, one "mark all" and one drop
+   together on 2026-10-20** and **13 with 15's Detail half the same day**. **What is left to build
+   is 18**; everything else here is checks. The groupings that mattered, kept as the reason:
+   **plans 11 and 17 were the same control**, **plans 13 and 15 were the same entry list on the
+   same screen**, and **plans 10, 12, 14 and 16 were one season picker, one "mark all" and one drop
    dialog between them**, with plan 15 a requirement on that picker rather than separate work.
    Build each group in one pass, or the screens end up disagreeing with each other.
 6. **Plan 3** — move the Supabase project to a closer region. **Last, by the same instruction**, and
@@ -443,9 +499,9 @@ function is now in step with its source.
 order; the plan numbers are only the order they were written down in.
 
 **Do not take "the first step not marked done" by file order** — this list is the order, not the
-file. The next thing to build is **plan 13's `#` section, with plan 15's Detail half folded into
-it**, and after that plan 18's. Every other remaining heading is unscheduled (plan 2's two),
-waiting on a PRD (plan 3), or waiting only on a check.
+file. The next thing to build is **plan 18's `#` section**, and it is the only one. Every other
+remaining heading is unscheduled (plan 2's two), waiting on a PRD (plan 3), or waiting only on a
+check.
 
 **Done and checked:** plan 1 (recommendation variety), plan 6 (the sidebar greeting) and plan 8
 (MAL sign-in on a localhost dev server, which unblocked every check touching sign-in, linking,
@@ -1030,43 +1086,7 @@ carries a synopsis? Is confirm required, or does Add commit whatever is ticked? 
 
 ---
 
-# Plan 13 — Split seasons from movies on the Detail screen · **next, with plan 15's Detail half; no PRD needed**
-
-Asked for 2026-10-19: *"make a toggle here to separate the movies and the series"* — the
-"SEASONS & MOVIES" section on `app/series/[id].tsx` (line 366 on wide web, line 515 on the phone),
-which lists every entry of both kinds in one `orderIndex` run.
-
-**The vocabulary already exists; this is a third user of it, not a new idea.** `CountScope`
-(`'ALL' | 'SEASONS' | 'MOVIES'`) with `deriveScopedSeriesStatus` and `scopedProgressHalves` is the
-Library's count lens, and Recommendations already splits both of its tabs into Seasons/Movies
-sections for the same stated reason — a long list of one kind buries a couple of the other. Reuse
-the existing scope rather than inventing a second one, or the Detail screen and the Library can
-disagree about what "seasons only" means.
-
-**The counter beside the header has to move with the list.** It is `entryProgress` →
-`progressPhrase` (lines 148-149), and `scopedProgressHalves` exists precisely to be used in pairs
-with a narrowed view — `src/domain/progressMeter.ts` says so: whatever scope narrows the status
-has to narrow the halves too, or the header counts entries the list below is not showing.
-
-**Hide the toggle when a half is empty.** Most series have no films and a standalone movie has no
-seasons — the screenshot that prompted this is 6 seasons and no movies, where a Seasons/Movies
-toggle offers one real choice and one empty screen. `progressPhrase` and `meterTracks` both
-already drop an empty half; this should match them rather than render a dead control.
-
-**Seasons + movies is the default**, decided 2026-10-19 with the request: the toggle opens on
-everything and narrows only when asked, which is `CountScope`'s `ALL` and what the Library's lens
-already defaults to. A screen that opens pre-filtered hides entries the user never asked to hide.
-
-**The one open choice: a toggle, or two headed sub-sections?** The request says toggle, and that
-matches Recommendations' `SegmentedButtons`. But Detail is a short screen with no pagination, and
-two sub-headers ("Seasons", then "Movies") show everything at once with no state to hold and
-nothing hidden — which is what Recommendations does *inside* each of its tabs. A toggle is the
-better answer if the entry list can be long; sub-sections if it cannot. Worth a minute on a real
-multi-film series before picking.
-
-Both registers, as always — the wide-web section and the phone one are separate blocks in this
-file. No PRD: it is a view over entries already on screen, with no data-model or write-path
-change.
+# Plan 13 — Split seasons from movies on the Detail screen · **done 2026-10-20, with plan 15's Detail half; check outstanding**
 
 ---
 
@@ -1100,35 +1120,7 @@ one rollback — is almost certainly the right unit, and it is a repository chan
 
 ---
 
-# Plan 15 — The row is the tap target, everywhere it isn't yet · **its Add-flow half built 2026-10-19 (`src/components/EntryPicker.tsx`); the Detail-screen half is next, with plan 13, and needs no PRD**
-
-Asked for 2026-10-19: *"when you're able to check the box by clicking on the row of it instead of
-only on the actual box"*, on a show in the library and in the Add flow.
-
-**Reconcile already has this** — `prd/5-reconcile-at-scale.md` step 0, landed 2026-10-17 in
-`c81c15e`. The request is to finish the job on the other screens. But the Detail screen is not the
-same situation, and copying the reconcile fix across will not work:
-
-**On Detail the row body is already a press target, and it is taken.** `app/series/[id].tsx`
-line 657: the text block is a `Pressable` that opens the entry's cover-and-summary popup, decided
-2026-10-14 and reasoned in the comment above it. So this is a **reassignment**, not an addition —
-if the row toggles watched, the info popup needs a new home (its own icon, a long-press), and that
-is the actual decision to make.
-
-**And the whole row cannot simply become one button on web.** The same comment records why: the
-row is three sibling controls rather than a `Pressable` wrapping them, because react-native-web
-turns `accessibilityRole="button"` into a real `<button>`, the skip control inside it is a Paper
-`IconButton` that renders another, and HTML forbids a button inside a button — the nested version
-logged a `validateDOMNesting` error on every Detail screen. Reconcile's row had no such child; this
-one does. Whatever shape the fix takes has to keep the skip button out of the tappable region, or
-move it.
-
-**The Add flow half is not separate work.** `AddSeriesDialog` has no entry rows today — it is a
-radio list of statuses. The rows arrive with plans 10 and 12, so "the row is the target" is a
-requirement *on that picker*, to be built in rather than retrofitted.
-
-Both registers. No PRD: this is one screen's touch targets, not a new flow — but the info-popup
-reassignment above should be agreed before anyone writes it.
+# Plan 15 — The row is the tap target, everywhere it isn't yet · **done: the Add-flow half 2026-10-19, the Detail half 2026-10-20 with plan 13; check outstanding**
 
 ---
 
@@ -1208,7 +1200,7 @@ personal detail, where a free-text box would send whatever someone typed to a th
 
 ---
 
-# Plan 18 — "Auto" does not say what it does · **scheduled after plans 13 + 15; no PRD needed**
+# Plan 18 — "Auto" does not say what it does · **next, and the last plan here that is built rather than checked; no PRD needed**
 
 Asked for 2026-10-19: *"instead of 'auto' inside the card of series, it should show 'track by
 list' or better wording to be clearer of its behavior"* — the fifth status chip on the Series

@@ -102,6 +102,55 @@ export function numberEntriesByKind<T extends { kind: EntryKind }>(entries: T[])
 }
 
 /**
+ * One labelled half of a series' entry list, already numbered within its own kind — what a screen
+ * that lists seasons and films under separate headings renders (build_plan.md plan 13).
+ *
+ * The `half` key and its two values are deliberately the same pair, in the same order, as
+ * `MeterHalfKind` in src/domain/progressMeter.ts: the headings below the meter name the same two
+ * halves the meter draws tracks for, so a reader can line the two up without translating.
+ */
+export interface EntryKindGroup<T> {
+  half: 'seasons' | 'movies';
+  /** "Seasons" / "Movies" — sentence case, matching src/components/EntryPicker.tsx's group labels. */
+  label: string;
+  items: { entry: T; kindNumber: number }[];
+}
+
+/**
+ * Splits a series' entries into its seasons half and its films half, **dropping a half that has
+ * nothing in it** (build_plan.md plan 13: "make a toggle here to separate the movies and the
+ * series", settled 2026-10-20 as two headed sub-sections rather than a toggle, because a short
+ * screen with no pagination has nothing to gain from hiding half its rows behind a control).
+ *
+ * Seasons first, the same order `progressPhrase` words the counts and `meterTracks` draws them —
+ * three places naming the same two halves, so none of them may disagree about which comes first.
+ *
+ * **An empty half returns no group at all**, which is what lets a caller use `groups.length > 1`
+ * as "this series actually has both kinds, so the headings mean something". That matches
+ * `progressPhrase` and `meterTracks`, which already drop an empty half rather than wording
+ * "0/0 movies" or drawing a flat track: most series have no films and a standalone movie has no
+ * seasons, so a lone heading would label a list it excludes nothing from.
+ *
+ * Numbering runs through `numberEntriesByKind` per group, which is equivalent to numbering the
+ * whole list — it counts the two kinds independently either way — so a film still reads "Movie 1"
+ * under its own heading rather than restarting at the series' season count. Generic over the entry
+ * type for the same reason as its neighbours here: the Detail screen's `SeriesEntry` and the
+ * preview screen's `ReconcileEntry` share the wording.
+ */
+export function groupEntriesByKind<T extends { kind: EntryKind }>(entries: T[]): EntryKindGroup<T>[] {
+  const groups: EntryKindGroup<T>[] = [];
+  const halves = [
+    { half: 'seasons' as const, label: 'Seasons', entries: entries.filter((e) => e.kind !== 'MOVIE') },
+    { half: 'movies' as const, label: 'Movies', entries: entries.filter((e) => e.kind === 'MOVIE') },
+  ];
+  for (const { half, label, entries: inHalf } of halves) {
+    if (inHalf.length === 0) continue;
+    groups.push({ half, label, items: numberEntriesByKind(inHalf) });
+  }
+  return groups;
+}
+
+/**
  * The one wording of a numbered entry — "Season 2" / "Movie 1" — for the three screens that list
  * entries (Detail, the not-yet-tracked Preview, Reconcile). It lives here with
  * numberEntriesByKind, which produces the number it takes, for the same reason progressPhrase is

@@ -8,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
 import {
@@ -27,7 +27,7 @@ import { userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { MANUAL_STATUS_CHOICES, progressPhrase, statusLabel } from '@/domain/statusLabel';
 import { needsDropReason } from '@/domain/addChoice';
-import { entryKindLabel, entryProgress, hasVisibleNewSeasonAlert, numberEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
+import { entryKindLabel, entryProgress, groupEntriesByKind, hasVisibleNewSeasonAlert, type Series, type SeriesEntry } from '@/domain/series';
 import { arcsForMalId, type Arc } from '@/domain/arcs';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
 import { AiringBadge } from '@/components/AiringBadge';
@@ -164,6 +164,49 @@ export default function SeriesDetailScreen() {
   // tested — not a disagreement to be "fixed".
   const progress = entryProgress(series.entries);
   const progressText = progressPhrase(progress);
+
+  // Seasons and films as two headed halves rather than one orderIndex run (build_plan.md plan 13,
+  // asked for 2026-10-19 as "separate the movies and the series"). Settled 2026-10-20 as
+  // sub-sections rather than the toggle the request worded: this screen has no pagination, so
+  // headings show everything at once with no state to hold and nothing hidden — which is what
+  // src/components/EntryPicker.tsx already does in the Add dialog and the drop sheet, and what
+  // Recommendations does inside each of its two tabs.
+  //
+  // No `CountScope` lens here, deliberately: nothing is narrowed, so the counts phrase and the
+  // meter above still speak for the whole series and cannot drift from the list below them
+  // (src/domain/progressMeter.ts's rule is about a scope that *hides* a half).
+  const entryGroups = groupEntriesByKind(series.entries);
+  // The headings only earn their place when there are two of them. A seasons-only show — most of
+  // them, including the six-season screenshot this was asked about — would otherwise get a lone
+  // "Seasons" label over a list it excludes nothing from, directly under a section header that
+  // already says SEASONS & MOVIES. Same rule as progressPhrase and meterTracks dropping an empty
+  // half; groupEntriesByKind returns no group for one, which is what makes this one comparison.
+  const showGroupLabels = entryGroups.length > 1;
+
+  // One row renderer for both registers: the arc-tracked entry (One Piece) gets a different row,
+  // and that choice was previously written out twice — once per layout — which is one place for
+  // the two to disagree about it.
+  function renderEntry(item: { entry: SeriesEntry; kindNumber: number }) {
+    const arcs = arcsForMalId(item.entry.malId);
+    return arcs ? (
+      <ArcListRow
+        key={item.entry.id}
+        entry={item.entry}
+        arcs={arcs}
+        kindNumber={item.kindNumber}
+        onOpenInfo={() => setImagePopupEntry(item.entry)}
+        runWrite={runWrite}
+      />
+    ) : (
+      <EntryRow
+        key={item.entry.id}
+        entry={item.entry}
+        kindNumber={item.kindNumber}
+        onOpenInfo={() => setImagePopupEntry(item.entry)}
+        runWrite={runWrite}
+      />
+    );
+  }
 
   // Navigates away first, then commits: the delete is optimistic, so staying here would leave the
   // screen rendering a series that's already gone from the cache ("Not found") for a beat. Errors
@@ -375,28 +418,15 @@ export default function SeriesDetailScreen() {
             </View>
           </View>
           <ProgressMeter halves={progress} color={statusDotColor(series.status.kind)} style={styles.webSectionMeter} />
-          <View style={styles.webEntriesList}>
-            {numberEntriesByKind(series.entries).map((item) => {
-              const arcs = arcsForMalId(item.entry.malId);
-              return arcs ? (
-                <ArcListRow
-                  key={item.entry.id}
-                  entry={item.entry}
-                  arcs={arcs}
-                  kindNumber={item.kindNumber}
-                  onOpenInfo={() => setImagePopupEntry(item.entry)}
-                  runWrite={runWrite}
-                />
-              ) : (
-                <EntryRow
-                  key={item.entry.id}
-                  entry={item.entry}
-                  kindNumber={item.kindNumber}
-                  onOpenInfo={() => setImagePopupEntry(item.entry)}
-                  runWrite={runWrite}
-                />
-              );
-            })}
+          {/* One bordered card per half, each under its own label — see entryGroups above for why
+              this is two sections rather than the toggle the request worded. */}
+          <View style={styles.webEntriesGroups}>
+            {entryGroups.map((group) => (
+              <View key={group.half}>
+                {showGroupLabels && <Text style={styles.webGroupLabel}>{group.label}</Text>}
+                <View style={styles.webEntriesList}>{group.items.map(renderEntry)}</View>
+              </View>
+            ))}
           </View>
         </View>
         <View style={styles.webStatusColumn}>
@@ -528,18 +558,22 @@ export default function SeriesDetailScreen() {
       )}
       <ProgressMeter halves={progress} color={statusDotColor(series.status.kind)} style={styles.sectionMeter} />
 
-      <FlatList
+      {/* A SectionList rather than the FlatList this was, so the two halves carry their own
+          headings (see entryGroups above). Headers deliberately don't stick: the list is a handful
+          of rows with no pagination, so a pinned "Movies" would only ever be covering a row. */}
+      <SectionList
         style={styles.entryList}
-        data={numberEntriesByKind(series.entries)}
+        sections={entryGroups.map((group) => ({ half: group.half, label: group.label, data: group.items }))}
         keyExtractor={({ entry }) => String(entry.id)}
-        renderItem={({ item }) => {
-          const arcs = arcsForMalId(item.entry.malId);
-          return arcs ? (
-            <ArcListRow entry={item.entry} arcs={arcs} kindNumber={item.kindNumber} onOpenInfo={() => setImagePopupEntry(item.entry)} runWrite={runWrite} />
-          ) : (
-            <EntryRow entry={item.entry} kindNumber={item.kindNumber} onOpenInfo={() => setImagePopupEntry(item.entry)} runWrite={runWrite} />
-          );
-        }}
+        stickySectionHeadersEnabled={false}
+        renderSectionHeader={({ section }) =>
+          showGroupLabels ? (
+            <Text variant="labelSmall" style={styles.groupLabel}>
+              {section.label}
+            </Text>
+          ) : null
+        }
+        renderItem={({ item }) => renderEntry(item)}
       />
       <EntryImageDialog entry={imagePopupEntry} onDismiss={() => setImagePopupEntry(null)} />
       {removeConfirmDialog}
@@ -557,10 +591,17 @@ export default function SeriesDetailScreen() {
 }
 
 /**
- * One season/movie, with each decision kept as its own control: the checkbox toggles watched, the
- * X button toggles "won't watch", and — new — tapping the title opens the full-title/cover-art
- * popup instead of toggling anything. Three separate gestures rather than one that cycles through
- * or conflates them.
+ * One season/movie, with each decision kept as its own control: **the row toggles watched**, the
+ * ⓘ button opens the full-title/cover-art/summary popup, and the × button toggles "won't watch".
+ * Three separate gestures rather than one that cycles through or conflates them.
+ *
+ * The row body used to open the popup and only the 24px box ticked the entry (build_plan.md plan
+ * 15, asked for 2026-10-19: "check the box by clicking on the row of it instead of only on the
+ * actual box"). That is a *reassignment* rather than an addition — the big target now belongs to
+ * the action taken hundreds of times instead of the one taken occasionally — so the popup needed
+ * somewhere to go, and it got its own icon (decided 2026-10-20, over a long-press, which is
+ * invisible on a phone and on web: the same discoverability problem plan 11 hit with the hero's
+ * hover captions).
  */
 /**
  * A hero icon button that names itself on hover.
@@ -642,55 +683,82 @@ function EntryRow({
   const detail = entry.kind === 'MOVIE' ? null : `${entry.episodeCount} episode${entry.episodeCount === 1 ? '' : 's'}`;
   const trailing = wontWatch ? "Won't watch" : detail;
   const subtitle = trailing === null ? kindLabel : `${kindLabel} · ${trailing}`;
+  const airing = entry.airingStatus === 'AIRING';
 
-  // The row is a plain View with three sibling controls, not a Pressable wrapping two more.
+  // The row is still a plain View with sibling controls, not one Pressable wrapping the others.
   // react-native-web turns accessibilityRole="button" into a real <button> (see
-  // propsToAccessibilityComponent's roleComponents map), and Paper's IconButton below renders
-  // another — HTML forbids interactive content inside a button, so the nested version logged a
+  // propsToAccessibilityComponent's roleComponents map), and Paper's IconButtons below render two
+  // more — HTML forbids interactive content inside a button, so the nested version logged a
   // validateDOMNesting error on every Detail screen. Siblings are also what a screen reader and
   // the tab key want here: three independent actions, not one button hiding two.
   //
-  // The press target is the text block rather than the whole row. It is already flex: 1, so it
-  // fills everything between the checkbox and the skip button; what is given up is the row's
-  // horizontal padding and the gaps, which you would have to aim at to hit. Decided 2026-10-14.
+  // What *is* new is where the big target starts: the tick Pressable carries the row's own left
+  // padding and vertical padding, so the gutter left of the checkbox toggles too, and the box
+  // inside it is presentational (no onPress — see SquareCheckbox: two nested responders risk a
+  // double toggle, and two checkbox roles announce the same entry twice). "checkbox" is not in
+  // react-native-web's roleComponents map, so this one renders a div, which is also why the two
+  // buttons have to stay outside it rather than ride along inside the row's press area.
   return (
     <View style={styles.entryRow}>
-      <SquareCheckbox checked={watched} onPress={toggleWatched} accessibilityLabel={`Mark ${entry.title} as watched`} />
       <Pressable
-        style={styles.entryText}
-        onPress={onOpenInfo}
-        accessibilityRole="button"
-        accessibilityLabel={`${entry.title}, ${subtitle}`}
-        accessibilityHint="Opens the full title, cover art and summary"
+        style={styles.entryToggle}
+        onPress={toggleWatched}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: watched }}
+        accessibilityLabel={airing ? `${entry.title}, ${subtitle}, currently airing` : `${entry.title}, ${subtitle}`}
       >
-        <Text variant="bodyLarge" style={wontWatch ? styles.wontWatchTitle : styles.entryTitle} numberOfLines={1}>
-          {entry.title}
-        </Text>
-        <Text variant="bodySmall" style={styles.entrySubtitle}>
-          {subtitle}
-        </Text>
+        <SquareCheckbox checked={watched} />
+        <View style={styles.entryText}>
+          <Text variant="bodyLarge" style={wontWatch ? styles.wontWatchTitle : styles.entryTitle} numberOfLines={1}>
+            {entry.title}
+          </Text>
+          <Text variant="bodySmall" style={styles.entrySubtitle}>
+            {subtitle}
+          </Text>
+          {/* Under the subtitle rather than at the end of the row, where it used to sit. It is
+              information, not a control, and the row now ends with two 48px buttons — a fixed
+              111px badge between them and a flexing title left that title ~49px on a 360px phone.
+              In the text block it competes with nothing, and an airing row's title is now wider
+              than it was before this change rather than narrower. The words stay: a bare green dot
+              would make colour the only channel (see AiringBadge). */}
+          {airing && (
+            <View style={styles.entryBadgeRow}>
+              <AiringBadge />
+            </View>
+          )}
+        </View>
       </Pressable>
-      {entry.airingStatus === 'AIRING' && <AiringBadge />}
-      <IconButton
-        icon={wontWatch ? 'close-circle' : 'close-circle-outline'}
-        iconColor={wontWatch ? colors.red : colors.textFaint}
-        size={22}
-        // Paper sizes an IconButton's container from its icon, which at 22 lands well under the
-        // 44pt/48dp minimum. The glyph stays 22; the tappable area doesn't.
-        style={styles.iconButtonTarget}
-        onPress={toggleWontWatch}
-        accessibilityLabel={wontWatch ? `Un-skip ${entry.title}` : `Mark ${entry.title} as won't watch`}
-      />
+      <View style={styles.entryActions}>
+        <IconButton
+          icon="information-outline"
+          iconColor={colors.textFaint}
+          size={22}
+          style={styles.iconButtonTarget}
+          onPress={onOpenInfo}
+          accessibilityLabel={`Cover art and summary for ${entry.title}`}
+        />
+        <IconButton
+          icon={wontWatch ? 'close-circle' : 'close-circle-outline'}
+          iconColor={wontWatch ? colors.red : colors.textFaint}
+          size={22}
+          // Paper sizes an IconButton's container from its icon, which at 22 lands well under the
+          // 44pt/48dp minimum. The glyph stays 22; the tappable area doesn't.
+          style={styles.iconButtonTarget}
+          onPress={toggleWontWatch}
+          accessibilityLabel={wontWatch ? `Un-skip ${entry.title}` : `Mark ${entry.title} as won't watch`}
+        />
+      </View>
     </View>
   );
 }
 
 /**
  * Arc-level version of EntryRow, used for the one entry that has arcs defined (see domain/arcs.ts
- * — currently only One Piece). Same header shape (title, tap-for-info) as EntryRow, followed by
- * one plain watched checkbox per arc — no won't-watch control here, an arc is either watched or
+ * — currently only One Piece). Same header shape as EntryRow, with the ⓘ button for the popup,
+ * followed by one watched row per arc — no won't-watch control here, an arc is either watched or
  * not. The header's own watched/won't-watch controls are dropped: this entry's watchState is
- * derived entirely from the arc checkboxes (see setArcWatched), not set directly.
+ * derived entirely from the arc checkboxes (see setArcWatched), not set directly, which is why
+ * the header carries no tick target of its own while every arc row below it is one (plan 15).
  */
 function ArcListRow({
   entry,
@@ -706,45 +774,58 @@ function ArcListRow({
   runWrite: (write: () => Promise<void>) => void;
 }) {
   const styles = useStyles();
+  const colors = useThemeColors();
   const watchedKeys = new Set(entry.watchedArcKeys ?? []);
 
   return (
     <View>
-      {/* Same shape as EntryRow above, and for the same reason: the press target is the text
-          block, the row itself is a plain container. This header holds no other control today, but
-          keeping the two structurally identical is what stops one of them growing a nested button
-          again the next time either is touched. */}
+      {/* Same shape as EntryRow above, and for the same reason: sibling controls in a plain
+          container. The header has nothing to tick — its state is the arcs' — so its text is a
+          plain View now that the popup has moved to the ⓘ button, rather than a press target
+          that would be the one row on this screen where tapping the text does something. */}
       <View style={styles.entryRow}>
-        <Pressable
-          style={styles.entryText}
-          onPress={onOpenInfo}
-          accessibilityRole="button"
-          accessibilityLabel={`${entry.title}, season ${kindNumber}, ${watchedKeys.size} of ${arcs.length} arcs watched`}
-          accessibilityHint="Opens the full title, cover art and summary"
-        >
-          <Text variant="bodyLarge" style={styles.entryTitle} numberOfLines={1}>
-            {entry.title}
-          </Text>
-          <Text variant="bodySmall" style={styles.entrySubtitle}>
-            Season {kindNumber} · {watchedKeys.size} of {arcs.length} arcs
-          </Text>
-        </Pressable>
+        <View style={styles.entryToggle}>
+          <View style={styles.entryText}>
+            <Text variant="bodyLarge" style={styles.entryTitle} numberOfLines={1}>
+              {entry.title}
+            </Text>
+            <Text variant="bodySmall" style={styles.entrySubtitle}>
+              Season {kindNumber} · {watchedKeys.size} of {arcs.length} arcs
+            </Text>
+          </View>
+        </View>
+        <View style={styles.entryActions}>
+          <IconButton
+            icon="information-outline"
+            iconColor={colors.textFaint}
+            size={22}
+            style={styles.iconButtonTarget}
+            onPress={onOpenInfo}
+            accessibilityLabel={`Cover art and summary for ${entry.title}`}
+          />
+        </View>
       </View>
       {arcs.map((arc) => {
         const watched = watchedKeys.has(arc.key);
+        // The whole arc row is the target (plan 15), which it can be outright here: unlike an
+        // entry row it holds no other control, so this is reconcile's and EntryPicker's single
+        // Pressable shape rather than Detail's sibling one, with the box presentational inside it.
         return (
-          <View key={arc.key} style={[styles.entryRow, styles.arcRow]}>
-            <SquareCheckbox
-              checked={watched}
-              onPress={() => runWrite(() => setArcWatched(entry.id, arc.key, !watched))}
-              accessibilityLabel={`Mark ${arc.title} as watched`}
-            />
+          <Pressable
+            key={arc.key}
+            style={[styles.entryRow, styles.arcRow]}
+            onPress={() => runWrite(() => setArcWatched(entry.id, arc.key, !watched))}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: watched }}
+            accessibilityLabel={arc.title}
+          >
+            <SquareCheckbox checked={watched} />
             <View style={styles.entryText}>
               <Text variant="bodyMedium" style={styles.entryTitle}>
                 {arc.title}
               </Text>
             </View>
-          </View>
+          </Pressable>
         );
       })}
     </View>
@@ -829,10 +910,26 @@ const useStyles = makeStyles((colors) => ({
   // it labels stay adjacent (DESIGN.md's Progress Meter rules) without the meter stretching the
   // label row that now also carries a button.
   sectionMeter: { marginHorizontal: spacing.lg, marginBottom: spacing.sm },
-  entryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 60, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
+  // The row's own padding moved into the two children below it (plan 15): the tick Pressable owns
+  // the left and vertical padding so the gutter beside the checkbox is tappable, and the button
+  // group owns the right. A row that kept its own padding would have an untappable frame around
+  // the target the request was about.
+  entryRow: { flexDirection: 'row', alignItems: 'center', minHeight: 60, borderBottomWidth: 1, borderBottomColor: colors.border },
+  // alignSelf stretch, not the row's `center`: the press area has to be the full height of the
+  // row, while its contents stay vertically centred inside it.
+  entryToggle: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingLeft: spacing.lg, paddingVertical: spacing.sm },
+  entryActions: { flexDirection: 'row', alignItems: 'center', paddingRight: spacing.lg },
   iconButtonTarget: { width: 48, height: 48, margin: 0 },
-  arcRow: { paddingLeft: spacing.xl },
+  // Its own line under the subtitle, in a row so the badge sizes to its content instead of
+  // stretching the width of the text block — see the comment at its call site.
+  entryBadgeRow: { flexDirection: 'row', marginTop: 6 },
+  // Supplies its own padding on both sides now that entryRow carries none, and the gap the row
+  // used to hold — an arc row is a single Pressable, not a row of siblings.
+  arcRow: { gap: spacing.md, paddingLeft: spacing.xl, paddingRight: spacing.lg, paddingVertical: spacing.sm },
   entryText: { flex: 1 },
+  // The phone register's section heading, between the SEASONS & MOVIES header and the rows it
+  // labels. Indented to the rows' own left padding so the two line up.
+  groupLabel: { color: colors.textFaint, letterSpacing: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs },
   entryTitle: { color: colors.textPrimary },
   entrySubtitle: { color: colors.textFaint, marginTop: 2 },
   // Struck through rather than hidden — a skipped season still belongs in the list, it just
@@ -849,6 +946,10 @@ const useStyles = makeStyles((colors) => ({
   webSectionLabel: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11.5, letterSpacing: 1.4, color: colors.textFaint },
   webSectionCount: { fontFamily: fontFamilies.bodyMedium, fontSize: 12.5, color: colors.textFaint },
   webSectionMeter: { marginBottom: 14 },
+  // One card per half, so the two halves read as two lists rather than one list with a label
+  // dropped into the middle of it.
+  webEntriesGroups: { gap: spacing.lg },
+  webGroupLabel: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11.5, letterSpacing: 1.2, color: colors.textFaint, marginBottom: 6 },
   webEntriesList: { borderWidth: 1, borderColor: colors.border, borderRadius: radii.lg, overflow: 'hidden' },
   webStatusColumn: { width: 240, flexShrink: 0 },
   webStatusChipList: { gap: 7, marginTop: 12 },
