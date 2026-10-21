@@ -18,7 +18,7 @@ import {
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
 } from '@expo-google-fonts/plus-jakarta-sans';
-import { ShipporiMincho_700Bold, ShipporiMincho_800ExtraBold } from '@expo-google-fonts/shippori-mincho';
+import { ShipporiMincho_700Bold } from '@expo-google-fonts/shippori-mincho';
 
 /** Passed straight to expo-font's useFonts() in app/_layout.tsx. */
 export const fontsToLoad = {
@@ -31,7 +31,7 @@ export const fontsToLoad = {
   PlusJakartaSans_700Bold,
   // Web-only — keeps this out of the native bundle, matching "reskin web, don't touch the phone
   // app" (see useWebLayout.ts).
-  ...(Platform.OS === 'web' ? { ShipporiMincho_700Bold, ShipporiMincho_800ExtraBold } : {}),
+  ...(Platform.OS === 'web' ? { ShipporiMincho_700Bold } : {}),
 };
 
 // Once loaded, a Google Font's family name (usable in a fontFamily style) is exactly its export
@@ -44,9 +44,13 @@ export const fontFamilies = {
   bodyMedium: 'PlusJakartaSans_500Medium',
   bodySemiBold: 'PlusJakartaSans_600SemiBold',
   bodyBold: 'PlusJakartaSans_700Bold',
-  // Web-only chrome headlines (see the import comment above) — do not use on native.
+  // Web-only chrome headlines (see the import comment above) — do not use on native. There was a
+  // `webSerifExtraBold` (ShipporiMincho_800ExtraBold) here until 2026-10-21, declared and
+  // registered but named by no style anywhere in the app; a weight nothing draws is a weight to
+  // delete, not to keep in case. Note deleting it saved no bytes on its own: the barrel it is
+  // imported from `require()`s all five weights unconditionally, so the whole 42 MB family is in
+  // the asset graph while any one weight is imported from it.
   webSerifBold: 'ShipporiMincho_700Bold',
-  webSerifExtraBold: 'ShipporiMincho_800ExtraBold',
 } as const;
 
 /** react-native-paper's configureFonts({ config }) shape — one entry per MD3 typescale variant. */

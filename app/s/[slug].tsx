@@ -134,17 +134,26 @@ export default function SharedListScreen() {
     // How many shows have a seasons half and how many have a films half. A show with both is in
     // both, which is the honest answer — Demon Slayer genuinely is five seasons and two films.
     const kinds: Record<string, number> = { SEASONS: 0, MOVIES: 0 };
-    let watchedEntries = 0;
-    let totalEntries = 0;
+    // The whole library's two backlogs, accumulated **within** each half and never across them.
+    // This line read "7 of 18 seasons and films watched" until 2026-10-21 — one fraction over both
+    // halves, which is the collapse DESIGN.md:309 bans and the meter below it was fixed for on
+    // 2026-10-18. A stranger reading a summed figure cannot tell five finished seasons with three
+    // outstanding films from a show abandoned half way, and this page is the one surface a
+    // stranger sees. Worded by `progressPhrase`, the same function every other rollup in the app
+    // uses, so the page and the rows beneath it can never drift apart in wording or in which half
+    // they drop.
+    const totals = { seasons: { watched: 0, total: 0 }, movies: { watched: 0, total: 0 } };
     for (const series of all) {
       const key = bucketOf(series.status);
       counts[key] = (counts[key] ?? 0) + 1;
       if (series.progress.seasons.total > 0) kinds.SEASONS += 1;
       if (series.progress.movies.total > 0) kinds.MOVIES += 1;
-      watchedEntries += series.progress.seasons.watched + series.progress.movies.watched;
-      totalEntries += series.progress.seasons.total + series.progress.movies.total;
+      for (const half of ['seasons', 'movies'] as const) {
+        totals[half].watched += series.progress[half].watched;
+        totals[half].total += series.progress[half].total;
+      }
     }
-    return { counts, kinds, watchedEntries, totalEntries };
+    return { counts, kinds, totals };
   }, [all]);
 
   // Status, then kind, then genre. The order is what the counts are read against: status and kind
@@ -235,9 +244,9 @@ export default function SharedListScreen() {
       </Text>
       <Text variant="bodyMedium" style={styles.subheading}>
         {all.length === 1 ? '1 show' : `${all.length} shows`}
-        {summary.totalEntries > 0
-          ? ` · ${summary.watchedEntries} of ${summary.totalEntries} seasons and films watched`
-          : ''}
+        {/* "12/18 seasons, 2/4 movies" — two counts, or one when the library has only one kind,
+            or nothing at all when it has neither. progressPhrase drops an empty half itself. */}
+        {progressPhrase(summary.totals) ? ` · ${progressPhrase(summary.totals)} watched` : ''}
       </Text>
     </View>
   );

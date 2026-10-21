@@ -66,7 +66,11 @@ could be reviewed before the region move. Read them where they live, not here:
 - **Plan 21** — forgot password, which does not exist anywhere in the app. Needs a PRD.
 
 **The working tree is dirty on purpose.** Plan 27 step 0 was committed (`49c4beb`) and nothing
-else has been. Still uncommitted as of 2026-10-20: the **"Track marks" reword**
+else has been. **Plan 27 step 2's wave A added four more uncommitted files on 2026-10-21** —
+`design_review.md` (both takes appended; `.design-review/` is gitignored, so this file is the only
+thing preserving them), this file, and the two same-day fixes `app/s/[slug].tsx` and
+`src/theme/fonts.ts`. They are a separate change from the reword below and should be committed
+separately from it. Still uncommitted from before that: the **"Track marks" reword**
 (`src/theme/statusChipLabels.ts` + two comment updates in `src/domain/`), plus three new files —
 `prd/9-faster-loading.md` and the two review records under `.impeccable/critique/`. Note what that
 means for **gate line 20**: `HEAD` still holds `NONE: 'From watch marks'` while the working tree
@@ -309,7 +313,7 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all nineteen clear before plan 3 starts
+## The check gate — all twenty clear before plan 3 starts
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -327,9 +331,10 @@ here. Six sittings, ordered so each setup is paid for once.
 - [ ] 6. Drop reasons: six chips, survives a relaunch, unselects; a *new* show added Dropped-with-reason keeps it; one-entry show gets chips and no picker
 - [ ] 7. Add dialog: Watched ticks all six, Dropped 3/6 draws, a movie has no step 2, a row taps anywhere, Add stays on screen, Back keeps the choice
 - [ ] 8. Meter: a standalone movie (one track), a plan-to-watch show (the empty 0/N — does it read as noise?), and the Library's `COUNT` lens
-- [ ] 9. `/s/<slug>` beside your own Library — one show draws the same tracks in both, and the page still renders
+- [ ] 9. `/s/<slug>` beside your own Library — one show draws the same tracks in both, the page still renders, and the subheading reads **two counts** ("12/18 seasons, 2/4 movies"), never one summed fraction
 - [ ] 10. Detail's entry list: Seasons/Movies headings only on a show that has both, every row ticks from anywhere, ⓘ opens the popup
 - [ ] 20. The fifth status chip reads **Track marks**, not "Auto" or "From watch marks", and still sits on one line
+- [ ] 21. Wide-web chrome headlines (sidebar wordmark, page titles, Detail hero title) still draw in Shippori Mincho, not a fallback serif — the unused 800ExtraBold weight was deleted 2026-10-21 and 700Bold is the one that draws
 
 **Android emulator, light appearance**
 - [ ] 11. The phone register of 4–10 and 20 above, plus the emulator half of the Paper-icon fix
@@ -348,8 +353,9 @@ here. Six sittings, ordered so each setup is paid for once.
 **Its own sitting, last** — `GROQ_API_KEY=invalid`, redeploy both model functions with `--use-api`
 - [ ] 19. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards**
 
-Twenty lines for nineteen checks: line 3 clears two migrations in one look, and line 11 is the
-second register of eight. When a line clears, strike it here and compress its bullet below.
+Twenty-one lines for twenty checks: line 3 clears two migrations in one look, and line 11 is the
+second register of eight. Line 21 was added 2026-10-21 by plan 27 step 2's two fixes; line 9 grew
+a clause the same day rather than becoming a line of its own, since it sends you to the same page. When a line clears, strike it here and compress its bullet below.
 
 **Anything built between now and plan 3 adds its own line to this list** — plan 18 was the last one
 still to build (it landed 2026-10-20 and added line 20), and the gate is "everything is checked",
@@ -651,6 +657,17 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 Carried forward from finished work. None of these is a defect, and none is scheduled.
 
+- **The `@expo-google-fonts` barrels bundle every weight of every family.** Each package's
+  `index.js` `require()`s all its weights unconditionally, so one named import pulls the lot:
+  42 MB of Shippori Mincho (five weights, one drawn), 11 MB of Zen Kaku Gothic New (five, three
+  drawn), 1.4 MB of Plus Jakarta Sans (fourteen, four drawn) — ~54 MB in the asset graph against
+  ~15 MB actually drawn, all behind `_layout.tsx`'s blocking spinner, including for the stranger
+  on the share page. Measured 2026-10-21, not estimated. The fix is a subpath require per weight
+  (`@expo-google-fonts/<family>/<weight>/<Family>_<Weight>.ttf` — no `exports` field blocks it),
+  worth ~39 MB. Not taken here because it changes font loading across three families on both
+  native and web and needs its own check on both registers. Found by `vercel-react-best-practices`
+  (plan 27 wave A); the dead `800ExtraBold` *weight* was deleted the same day, which saved nothing
+  on its own and is why this entry exists.
 - **`groupIntoSeries` drops `ova`/`ona`/`special`/`music` entirely** rather than grouping them.
   Fine for the library today, but it means an ONA recommendation silently produces no row — which
   will quietly lower step 7's yield. Its own piece of work if it ever matters.
@@ -1817,7 +1834,7 @@ non-inversion bound · the "Track marks" working-tree change is internally consi
 
 ---
 
-# Plan 27 — The design review · **step 0 done and checked; step 1 built 2026-10-20, check outstanding; step 2 next and needs sign-off**
+# Plan 27 — The design review · **steps 0-2 done 2026-10-21 (all five takes in `design_review.md`); step 3 next and needs sign-off**
 
 Five external design skills, each reading the same accumulating file and the same browser
 captures, each appending its own take **and its disagreement with the takes already there**. The
@@ -1886,7 +1903,7 @@ off. Nor does it replace the `security-review`, which is also still owed.
 
 ### Step 0 — Vendor the five lenses, pinned · **done 2026-10-20, checked 2026-10-20**
 
-### Step 1 — Capture the running app, guest session, both registers · **built 2026-10-20, check outstanding**
+### Step 1 — Capture the running app, guest session, both registers · **done 2026-10-20, checked 2026-10-20**
 37 PNGs with a matching DOM dump each in `.design-review/capture/`, whose `README.md` names every
 screen, the seven-show library behind them and what the walk cost. Nine screens × two registers ×
 two themes, from the **local** tree, plus one labelled frame of the deployed site.
@@ -1919,7 +1936,15 @@ login. Step 3 decides whether plans 22/23/26 already own them.
 or blank frame, a screen missing from the set, a signed-in screen that shows the login page, or a
 dark-theme capture that is visibly the light one.
 
-### Step 2 — Five takes, in waves of two · **needs sign-off**
+### Step 2 — Five takes, in waves of two · **signed off 2026-10-20; run one wave per sitting, wave A first**
+**Three things the sign-off settled.** Step 1's check is cleared, so the captures are evidence a
+lens may be pointed at. **One wave per sitting, not all three** — the step's own check is "read
+each wave's sections as they land", and a thin wave A means a brief to fix rather than three more
+agents spent on it. And **each lens writes `.design-review/takes/<install name>.md`, which this
+session appends verbatim** into the takes section below — two concurrent agents appending to one
+tracked file can interleave or lose a section, and a crashed agent must not leave half a take in
+`design_review.md`. Later waves still read the full file with the earlier takes already in it, so
+the output contract's "disagree with every take above you" is unchanged.
 Each lens runs as an isolated sub-agent that reads its own vendored skill, `design_review.md` as
 it stands, and the captures — so ~250KB of skill text never enters the session holding the plan.
 **Waves of two, from plan 20's lesson**: five heavy agents launched at once exhausted the account
@@ -1952,6 +1977,127 @@ file and no capture has produced nothing.
 **Check (you run it):** read each wave's sections as they land. Failure: a take that restates the
 30/40 critique instead of its own lens, a finding with no anchor, or a later wave that ignores the
 takes above it rather than agreeing or disagreeing with them.
+
+**Wave A landed 2026-10-21 — 26 anchored findings, both takes appended to `design_review.md`.**
+`frontend-design`: 14 findings, 10 declines; drift from `DESIGN.md` concentrated in the wide-web
+register, dark mode and the copy. `vercel-react-best-practices`: 12 findings, 29 of 70 rules
+declined individually; "a carefully-reasoned codebase with an unreasoned performance surface", and
+it measured a `tsc`-clean / 537-test baseline before writing. **Appending is what preserves a take
+at all** — `.design-review/` is gitignored, so a take left only in `takes/` dies with the folder.
+
+**Two of wave A's findings were fixed the same day**, under the triage rule's clause (a) — both
+touch a screen already due a gate check, so one sitting covers the fix and the check:
+- **The share page summed the two halves into one fraction** (`app/s/[slug].tsx`), the exact shape
+  `DESIGN.md:309` bans, on the one surface a stranger sees. The *meter* there was fixed 2026-10-18;
+  the sentence above it was missed. Now worded by `progressPhrase`, the same helper every other
+  rollup uses. Gate line 9 grew a clause.
+- **`ShipporiMincho_800ExtraBold` was registered and drawn by nothing** — deleted from
+  `src/theme/fonts.ts`. **It saved no bytes**, and the real finding survives it: the
+  `@expo-google-fonts` barrels `require()` every weight unconditionally, so importing one weight
+  pulls the family — 42 MB of Shippori, 11 MB of Zen Kaku, 1.4 MB of Jakarta, against ~15 MB
+  actually drawn. Subpath imports would cut ~39 MB; that is a change across three font families
+  needing its own check on both registers, so it is **owed, not done** — see "What is still owed".
+
+**A sixth section exists that no contract asked for.** The user asked, after `frontend-design`'s
+take was written and frozen, whether the Library's Progress Meter lines earn their place — five of
+six rows draw a bar that is entirely empty or entirely full beside a label already saying so. The
+lens answered in `### Follow-up: the Progress Meter's information value`: **narrow, don't remove**
+— draw the meter only for a series that is *part-way through*, and when it draws, draw every half
+it has (the per-series gate is what keeps the 5/5-seasons-over-0/3-films row, which a per-half rule
+would delete). It measured away both counter-arguments: conditional absence already ships
+(`ProgressMeter.tsx:37`), no `getItemLayout` exists, the phone row's height is cover-driven so the
+change costs zero pixels there, and the grid card is 184px with no `numberOfLines` on its status
+label, so nothing truncates. It narrows `DESIGN.md:285` and **needs sign-off**, so it goes to step
+4's PRD rather than being built here. Half of its finding #10 survives it: the share page states
+"Watched (forgot details)" over "0/2 seasons" as *text*, which no meter rule reaches.
+
+**Wave B landed 2026-10-21, one lens at a time, and it is the half that paid for running five.**
+`design-taste-frontend` (703 lines, 10 findings, 13 declines) ran its own audit *and* the retired
+`redesign-existing-projects` route folded into it, stopping at that route's step 2 where a review
+is meant to stop. Its verdict: a strong app-screen set by its own chapter's measure, failing in one
+repeated way — the wide register. Its sharpest finding is that **`statusLabel.ts:22` ships the
+literal template `"Watched X/Y"` as a live Library filter label**, while `app/s/[slug].tsx:72`
+already labels the identical bucket "Part-way through" — the share page is kinder to a stranger
+than the app is to its owner, and the fix is already written and defended in the repo.
+
+`ui-ux-pro-max` (823 lines, 11 findings, 12 declines) is **the only lens of the five with a React
+Native rule set**, and its verdict is why that mattered: *designed for the web register and shipped
+to the native one* — three lenses had read the app through headless Chrome, and the half that runs
+on a phone had never been reviewed by a native lens. Four of its findings were verified here and
+all four hold: **zero `headerStyle`/`headerTintColor` anywhere** (so four screens draw a white
+header over a `#17130F` dark page), **33 `Pressable`s with zero `android_ripple` and zero
+`({pressed})`** (no touch feedback at all on native, while `DESIGN.md:306` asserts a native story
+the code does not have), **zero error boundaries** against `CLAUDE.md` guardrail #5, and bottom tab
+labels clipped mid-glyph in every phone capture.
+
+**Two cross-lens rulings came out of wave B, both of which change what the PRD should say.**
+- **The meter narrowing is now 3-for-3** — but on three different warrants, and the lenses rejected
+  each other's. `ui-ux-pro-max` showed `frontend-design`'s contrast figure is *self-defeating*:
+  `DESIGN.md:130` chose Track Sand by maximising fill-vs-track contrast, so "1.33:1 against the
+  page" argues for darkening it, not deleting it. The warrant to carry into the PRD is that
+  **`DESIGN.md:294` + `ProgressMeter.tsx:46-47` already certify the meter is fully redundant with
+  the text beside it** — which is why it is hidden from screen readers — and the one case where
+  that certification is false is exactly the part-way-through set. The app's own documents argue
+  for the change.
+- **The wide register: symptom right 4/4, diagnosis wrong on 2/4.** "Phone-shaped blocks at desktop
+  width" is a web diagnosis and RN has no CSS Grid; the ragged surfaces are the ones using
+  `flexWrap` rather than a measured `numColumns` — the primitive `index.tsx:1022-1025` already
+  ruled against in writing. Four of `design-taste-frontend`'s findings collapse into **one edit**,
+  and it is the same edit `vercel-react-best-practices`' finding 4 asks for.
+
+**Lenses correcting each other is the output, not a mishap.** `ui-ux-pro-max` disputed both wave A
+lenses' "motion policy is already consistent" (absent on two of three platforms) and corrected
+`design-taste-frontend`'s claim that no "Welcome back" greeting exists (`WebSidebar.tsx:53` renders
+it, in the frame that lens measured); `design-taste-frontend` found a second Signal Green misuse
+`frontend-design` missed (`[id].tsx:289`) and took its *fallback* fix over its primary one. All
+four independently declined the single-progress-bar trap before anyone proposed it — ~76 declines
+across four takes, which is the mechanism that stops step 3 re-litigating settled ground.
+
+**Launch one lens at a time, not two at once.** Two of the five (`vercel-react-best-practices`,
+`high-end-visual-design`) exhausted the account's session limit on their final hand-back; both had
+already written their file, and both were verified section by section before being appended.
+
+**Wave C landed 2026-10-21 and step 2 is complete — five takes, 3,964 lines, ~58 findings.**
+`high-end-visual-design` (823 lines) was the direction rather than an audit, and it opens by
+refusing its own catalogue: its `SKILL.md` is a Tailwind/DOM agency brief whose `backdrop-filter`,
+`IntersectionObserver`, CSS noise and magnetic-hover craft do not exist on two of three targets,
+and whose ALL-CAPS tracked eyebrow is the one treatment `frontend-design` F9 is *removing* from
+nine sites. It says so at the top rather than smuggling three quarters of it in as findings.
+
+**Its verdict is the sentence the other four were circling:** *a one-register, one-appearance
+system with a second of each bolted on* — and three things a design system owes were never written
+for the second pair. **There is no measure** (eight content right edges across six wide screens,
+spread over 499px; the Library's reconcile banner and the grid beneath it end 162px apart).
+**Depth is light-only and in dark points the wrong way** — verified here: `shadows` is a
+module-level const at `colors.ts:100` with `#3A2A1C` hardcoded three times, outside the `Palette`
+type, so the warm shadow is *lighter than its own ground* and a card's page goes −9 levels in light
+but **+2 in dark**. **The one saturated surface has no dark decision at all** — `logoGradient`
+(`colors.ts:129`) is a const too, so Discover's hero is a full-chroma slab on near-black.
+
+**The direction it actually gives: write three missing paragraphs in `DESIGN.md` and change *less*
+of the app than the four takes above propose.** The premium register its skill is built for answers
+a product with nothing to look at; this one has a wall of professional cover art, so the high-end
+move is "a frame disciplined enough that the artwork is the only loud thing in the room", not a
+voice of its own. Three rules, each retiring findings rather than adding them: **a measure**
+(one layout token + one rule, which retires `design-taste-frontend` f2/f4/f8, `frontend-design` F8
+and the layout half of `ui-ux-pro-max` f5); **a dark depth story** (`shadows` moves into `Palette`,
+under the one-sentence rule *anything with a colour in it lives in `Palette`; nothing that draws
+lives in a module const beside it* — which fixes three bugs at once); and **a cover-art shape
+rule** (13 `expo-image` sites, four radii, no size relationship). ~150 lines plus three document
+paragraphs, and it names the order to take them in if the check gate is the binding constraint:
+**2 → 3 → 1**, since the measure touches every wide screen at once and wants its own PRD.
+
+**The finding that matters most for step 3: the five takes do not contradict each other.** It
+looked for incompatible directions and did not find them — three genuine disagreements (the chip
+row's fix, the font gate, the meter warrant), each with a 3-1 or 2-1 majority and each already
+ruled on; one contested diagnosis, settled with a new measurement; one pair of competing good
+fixes that compose. Everything else is five lenses describing **one** defect — *the first register
+was designed and the second was shipped* — from five vantage points. It also declined a redesign
+"harder than any of them, because my skill is the one that would have produced it", and corrected
+`ignore.md:37-39`, whose stated premise it measured as false in this build. `vercel-react-best-practices`
+exhausted the account's session limit on its final hand-back and had to be resumed; its file was
+already complete and was verified section by section before being appended. Wave B's two are the
+heaviest of the five.
 
 ### Step 3 — Reconcile · **needs sign-off**
 One section at the top of the file, written after all five: where the lenses **agree** (the
