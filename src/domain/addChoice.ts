@@ -103,7 +103,7 @@ export function defaultWatchedMalIds(choice: AddChoice, entries: readonly Reconc
  *
  * `WATCHED` deliberately does *not* set a manual status: "Watched" is derived from which entries
  * are resolved, so a manual override would be a one-way door that stops the count ever moving.
- * It leaves manualStatus on `NONE` ("From watch marks") and lets the ticks speak. The other four
+ * It leaves manualStatus on `NONE` ("Track marks") and lets the ticks speak. The other four
  * are real manual statuses and are set as picked, with their ticks applied alongside — a show
  * dropped three seasons in reads "Dropped" *and* draws 3/6 on its meter, which is the whole point
  * of plan 10.

@@ -132,8 +132,9 @@ export function manualStatusLabel(status: ManualStatus): string {
     case 'NONE':
       // Both halves, not one: status derives from every entry — seasons *and* movies, and a
       // standalone movie from its single movie entry — so the old "from watched seasons" named
-      // one of the two counts. The chip row's short form of this sentence is
-      // MANUAL_STATUS_CHIP_LABELS.NONE, which drops the mechanism word and keeps the behaviour.
+      // one of the two counts. This long form is written for a dialog list; the chip row uses the
+      // short MANUAL_STATUS_CHIP_LABELS.NONE ("Track marks"), which names what drives the status
+      // rather than naming a state, since this choice is "stop overriding" and not a fifth status.
       return 'Auto — from your watch marks';
   }
 }
