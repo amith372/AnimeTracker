@@ -65,19 +65,16 @@ could be reviewed before the region move. Read them where they live, not here:
   landed after a screen is checked invalidates that check.
 - **Plan 21** — forgot password, which does not exist anywhere in the app. Needs a PRD.
 
-**The working tree is dirty on purpose.** Plan 27 step 0 was committed (`49c4beb`) and nothing
-else has been. **Plan 27 step 2's wave A added four more uncommitted files on 2026-10-21** —
-`design_review.md` (both takes appended; `.design-review/` is gitignored, so this file is the only
-thing preserving them), this file, and the two same-day fixes `app/s/[slug].tsx` and
-`src/theme/fonts.ts`. They are a separate change from the reword below and should be committed
-separately from it. Still uncommitted from before that: the **"Track marks" reword**
-(`src/theme/statusChipLabels.ts` + two comment updates in `src/domain/`), plus three new files —
-`prd/9-faster-loading.md` and the two review records under `.impeccable/critique/`. Note what that
-means for **gate line 20**: `HEAD` still holds `NONE: 'From watch marks'` while the working tree
-holds `'Track marks'`, so that check passes against the working tree and against no commit — do
-not "fix" the committed wording, and do not commit the reword without asking. `npx tsc --noEmit`
-clean and `npx jest` green (537). Ask before committing; **git push permission is spent** and was
-granted for a backlog that no longer exists.
+**The working tree was committed on 2026-10-21, with the user's say-so, in three commits** — the
+"Track marks" reword and the comment recording who settled it (`40c5000`); the three records of
+2026-10-20, each saying what it is *not* (`428141e` — `prd/9-faster-loading.md` is awaiting
+sign-off, the app-tabs critique is Assessment A only, the over-engineering audit is not an
+`impeccable` artifact); and plan 27 wave A's file plus its two same-day fixes (`68e2192`). Each ran
+the pre-commit hook: `tsc` clean, 537 tests green. **Gate line 20's earlier caveat is therefore
+spent** — `HEAD` now holds `NONE: 'Track marks'`, so that check reads the same string in the tree
+and in the commit. Still uncommitted as of this writing: plan 27 **step 3**'s reconciliation
+(`design_review.md`) and this file. Ask before committing anything further; **git push permission
+is spent** and was granted for a backlog that no longer exists.
 
 **A second session (`animetracker-46`) was working in this file the same day** and may still be.
 It wrote plan 25 and verified plan 26a independently. Every write by both sessions was guarded on
@@ -1834,7 +1831,7 @@ non-inversion bound · the "Track marks" working-tree change is internally consi
 
 ---
 
-# Plan 27 — The design review · **steps 0-2 done 2026-10-21 (all five takes in `design_review.md`); step 3 next and needs sign-off**
+# Plan 27 — The design review · **steps 0-3 built 2026-10-21 (five takes + the reconciliation in `design_review.md`); step 3's check and step 4's nine decisions are both outstanding**
 
 Five external design skills, each reading the same accumulating file and the same browser
 captures, each appending its own take **and its disagreement with the takes already there**. The
@@ -2099,15 +2096,42 @@ exhausted the account's session limit on its final hand-back and had to be resum
 already complete and was verified section by section before being appended. Wave B's two are the
 heaviest of the five.
 
-### Step 3 — Reconcile · **needs sign-off**
-One section at the top of the file, written after all five: where the lenses **agree** (the
-strongest signal in the whole exercise), where they **contradict** each other — each contradiction
-stated as a decision for the user, not resolved silently — what **duplicates** plans 22, 23 and 26
-or the impeccable critique and is therefore already owned, and what is left. Deduping against the
-existing plans is the step that stops this adding forty lines the file already has.
+### Step 3 — Reconcile · **built 2026-10-21, check outstanding**
+`design_review.md`'s `## Reconciliation` section, written after all five takes: six numbered
+sub-sections holding **54 findings and ~76 declines, every one of them given exactly one
+disposition** — fixed, owned by an existing plan, fix now, into step 4's PRD, owed, or declined.
+That completeness is not tidiness: step 6 may only delete this file once every item in it is built,
+carried or declined, so a disposition per item *is* the condition for deleting it.
 
-**Check (you run it):** read the reconciliation. Failure: a contradiction recorded without a
-decision asked of you, or an item that is already plan 22/23/26's and does not say so.
+**The reconciliation's own three results, which are what step 4 is built on:**
+- **The five takes do not contradict each other.** Nine decisions are left for the user (§2), and
+  every one is a majority the lenses reached themselves or a binding amendment, never a fork in the
+  direction. `high-end-visual-design` looked for an incompatible direction and did not find one.
+- **Five declines are unanimous** and are recorded as closed to future reviews — a single progress
+  figure (five of five, in advance), a fourth typeface, entrance animations, a redesign, and
+  everything in `ignore.md`.
+- **Deduping found the review is smaller than it looks.** Ten findings are already owned (plan 19
+  step 1 holds `vercel` F6 verbatim; plan 22b holds the dark chip; plan 22f and 22g each hold one
+  instance of a larger finding; the font barrels are already in "What is still owed"), and four
+  more collapse into a single edit under decision **D7**.
+
+**Two corrections this step produced to work the design review does not own**, both verified in the
+source rather than taken from a lens:
+- **Plan 22a's premise is half false.** `app/series/[id].tsx`'s status chips genuinely render at
+  44dp — `statusChipRow` sets `minHeight: 44` and `statusChipRowContent` sets **no `alignItems`**,
+  so the chips stretch to it. The Detail screen is correct and its comment is true. What cancels
+  the stretch is `alignItems: 'center'` on the content container (`preview.tsx:324` over a 34 row,
+  `index.tsx:933` over a 42 row), so 22a is right about Preview, the Library row and
+  `DropReasonChips` and wrong about Detail — and its one-wrapper `AppChip` fix wants re-deriving
+  from that mechanism.
+- **`.impeccable/critique/ignore.md:37-39` rests on the same false premise** and should be
+  rewritten. Touch targets stay explicitly in scope; it is only that paragraph's evidence that is
+  wrong, and leaving it there costs the next review a slot.
+
+**Check (you run it):** read `design_review.md`'s `## Reconciliation` — §2 is the part that needs
+you, nine decisions, each with a recommendation. Failure: a contradiction recorded without a
+decision asked of you; an item that is already plan 19/22/23/26's and does not say so; or any
+finding in the five takes below that §5 does not give a disposition.
 
 ### Step 4 — The PRD · **needs sign-off, by definition**
 `prd/10-<name>.md` from the reconciled findings, in the house shape: problem, success criteria,

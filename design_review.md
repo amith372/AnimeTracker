@@ -137,9 +137,479 @@ been fixed — step 3 decides whether they are already owned by plans 22/23/26.
 
 ## Reconciliation
 
-*Written in step 3, after all five takes — where they agree, where they contradict each other (each
-contradiction stated as a decision for the user, never resolved silently), what plans 22, 23 and 26
-or the impeccable critique already own, and what is left.*
+*Written 2026-10-21, after all five takes, as plan 27 step 3. Read this section and nothing else
+if you are deciding what to build; the takes below are the evidence it was drawn from.*
+
+**What it covers.** 54 numbered findings across the five takes (14 / 12 / 10 / 11 / 7), plus
+`frontend-design`'s Progress Meter follow-up and the three capture-pass evidence items, and ~76
+declines. Every item appears exactly once below, in exactly one of six dispositions:
+**fixed** (already done), **owned** (an existing plan has it), **fix now** (clause (a) of the
+triage rule — cheap, settled, and on a screen already due a gate check), **PRD** (goes to step 4),
+**owed** (clause (b), into "What is still owed" with its reason), or **declined** (clause (c)).
+Nothing is left without one, which is what lets step 6 delete this file.
+
+**How the dedupe was done.** Each candidate was read against the live text of plans 19, 21, 22, 23,
+24 and 26 and against `.impeccable/critique/ignore.md` — not against a memory of them. Where a lens
+disputed an existing plan's premise, the premise was re-read in the source here before the dispute
+was recorded. That turned up two corrections to work this file does not own, in §4.
+
+---
+
+### 1. What all five lenses agree on
+
+**One defect, described five times.** Every take lands on the same sentence from a different
+vantage: *the first register was designed and the second was shipped.* `frontend-design` named the
+drift (wide web, dark, the words); `vercel-react-best-practices` found the same shape in render and
+byte cost ("a carefully-reasoned codebase with an unreasoned performance surface");
+`design-taste-frontend` measured it as leftover space; `ui-ux-pro-max` found the half nobody had
+looked at (*designed for the web register and shipped to the native one* — four lenses had read the
+app through headless Chrome); `high-end-visual-design` found the structural reason underneath it
+(*a one-register, one-appearance system with a second of each bolted on* — and three things a
+design system owes that were never written). `high-end-visual-design` looked specifically for
+incompatible directions between the takes and did not find any. **There is no direction to choose
+between.** That is the single most useful output of the exercise, and it is why step 4 is one PRD
+rather than a fork.
+
+**Five unanimous declines, which no future review may re-propose.** Each was declined independently
+by every lens that could have proposed it, which is a stronger result than any finding:
+
+1. **One progress figure / a single completion bar / a percentage / a ring.** Declined five times
+   out of five, in advance, by skills that all pull toward it. `DESIGN.md:309` holds. The trap is
+   real and the product's one genuine idea is that there are two counts.
+2. **A fourth typeface.** Declined four times. Three families with three written roles and the
+   Title Font Rule beat anything a lens would have dealt — and `high-end-visual-design` notes that
+   one of its own skill's named premium faces (Plus Jakarta Sans) is already the body font here.
+3. **Entrance animations, staggered reveals, scroll-driven motion.** Declined five times, two of
+   them by skills whose own house rules ban it ("nothing on the screen performs an entrance") and
+   two by skills that prescribe it and conceded. The only motion anyone asked for is *feedback* —
+   a press state and a cover crossfade — neither of which needs a dependency (verified: zero
+   `Animated`, zero reanimated in the tree).
+4. **A full redesign, a dealt style, a new palette, a restructured IA.** Declined five times,
+   including by the one lens built to produce exactly that, which declined it hardest.
+5. **Everything in `.impeccable/critique/ignore.md`.** Raised by nobody. Three lenses said out loud
+   which ignored items they had touched and deliberately not claimed.
+
+**And one agreement that is itself a finding:** four lenses state, unprompted, that **`DESIGN.md`
+is better than the implementation**, and three say they would have reported the Discover hero as a
+violation reading `DESIGN.md:310` alone. The document is the asset; the gap is the work.
+
+---
+
+### 2. Decisions only you can make
+
+Each is a real contradiction or a binding amendment. The lenses' own rulings are recorded; where
+they settled it among themselves by majority I say so and give the resulting recommendation, but
+**nothing here was resolved silently and nothing is built until you pick.**
+
+**D1 — The phone Detail status chip row: reorder, or scroll the active chip into view?**
+`frontend-design` F2 proposes putting `NONE` first in `EDITABLE_STATUS_CHOICES`; its own fallback
+is to scroll the active chip into view on mount and show the scroll indicator. The other three
+lenses all sided against the primary fix, on three separate grounds: it re-opens the decision
+`statusChipLabels.ts:9-14` argues at length (`design-taste-frontend`); it moves the control the
+user has learned (`ui-ux-pro-max`); and **it changes both registers to fix one** — on wide web all
+five choices render as a stacked column with nothing clipped, where the order is a reading order
+(`high-end-visual-design`). **3–1 for the fallback. Recommended: take the fallback** — scroll to
+the active chip, drop `showsHorizontalScrollIndicator={false}` on this row, with
+`app/(tabs)/index.tsx:603-607` as the in-repo precedent. Same edit at `app/series/preview.tsx:223`.
+Gate lines 10 and 11.
+
+**D2 — The font gate: keep blocking, or split it?**
+`vercel-react-best-practices` F1's first three sub-steps (delete the dead weight — done 2026-10-21;
+deep asset paths; Latin subsets on web) are supported by every lens with a view and need no
+decision beyond the sign-off the subset step already carries. **The fourth — stop blocking first
+paint on fonts — is contested.** `design-taste-frontend` argues the gate must stay, because a first
+paint in the fallback face renders the Title Font Rule *invisible*; `high-end-visual-design`
+sharpens that to *false* (both halves collapse to one face, so "what show is this" and "what the
+app is saying" become the same thing on screen); `ui-ux-pro-max` reads `_layout.tsx:73-79` as FOIT
+taken to its limit — not invisible text but an invisible *application*, behind ~23.8 MB on web.
+**All three converge on the same compromise: block on the title face (Zen Kaku Gothic New), let
+Plus Jakarta and Shippori swap in.** Recommended: take the compromise, with `ui-ux-pro-max`'s
+implementation note that `useFonts` is all-or-nothing per call, so this means two `useFonts` calls
+rather than a flag. Needs sign-off as a major change; pairs with the owed subpath-import work.
+
+**D3 — Narrow the Progress Meter (amends `DESIGN.md:285`).**
+Three lenses independently land on *narrow it, do not remove it*: draw the meter only on a series
+that is part-way through, and when it draws, draw every half it has. The second clause is
+load-bearing — a per-half rule deletes the flagship 5/5-seasons-over-0/3-films case. **The three
+agree on the rule and rejected each other's reasons for it**, and the warrant matters because it is
+what the PRD has to defend:
+
+- `frontend-design`'s contrast warrant (the empty track is too quiet to be a baseline) was **ruled
+  out twice**: darkening Track Sand is arithmetically self-defeating against `DESIGN.md:130`'s own
+  sign-off, which chose that token by *maximising fill-against-track* contrast (`ui-ux-pro-max`);
+  and the 1.33:1 figure is measured against Warm Paper while five of the six dead bars sit on a
+  Pure White card, where the same token is 1.50:1 (`high-end-visual-design`, pixel-scanned).
+- `design-taste-frontend`'s §7.9 warrant survives but leaves "thin and grey on every row" on the
+  table as a live alternative a PRD would then have to close.
+- **`ui-ux-pro-max`'s redundancy warrant is the one to carry** (ruled by `high-end-visual-design`,
+  and I agree): `DESIGN.md:294` and `ProgressMeter.tsx:46-47` have already certified, in writing
+  and in code, that the meter is redundant with the sentence beside it — and `progressMeter.ts`
+  shows the one case where that certification is false (the label counts the consecutive run while
+  the track draws the plain tally, so they can only disagree part-way through). The predicate is
+  *derived* rather than asserted, and it closes the thin-and-grey alternative for free. Add one
+  sentence to answer the baseline defence: in `library__390__light.png` the three dead tracks read
+  as a continuous beige rule as each card's last element — a mark being read as a divider, not as a
+  baseline.
+
+**Recommended: approve the narrowing with the redundancy warrant**, take `frontend-design`'s
+concrete build plan as written (one `isPartWayThrough` predicate gated inside `ProgressMeter`'s
+existing `tracks.length === 0` early return, so all four call sites inherit it; four test cases;
+a two-line amendment to `DESIGN.md:285`/`:289`), and keep the contrast figure out of the PRD
+entirely. Gate line 8 was written to ask this very question ("the empty 0/N — does it read as
+noise?").
+
+**D4 — The share page: one decision, not two.** `design-taste-frontend` f8 would close the
+330–450px void between a show's genres and its figures by dropping `MAX_WIDTH` from 1180 to ~900;
+`high-end-visual-design` f5 would spend part of that slack on the artwork, because the 44×62 thumb
+is the smallest cover in the app on the one page that is nothing but covers. **Both fixes are good
+and they compete for the same pixels.** The joint answer both lenses endorse: a measure around
+**900–960** *and* a **64×90** thumb — which is not a new size, it is `recommend.tsx:1020`'s
+existing row cover, so the page gains no literal and the app gains no fifth cover size. Either at
+full amplitude is defensible; both at full amplitude is not, and taking them in separate sittings
+means doing the row twice. Gate line 9.
+
+**D5 — `WATCHED_FORGOT`: suppress the counts phrase as well as the meter?** The meter half falls
+out of D3 automatically (a `WATCHED_FORGOT` series has nothing resolved, so it fails the gate). The
+*written* half survives it: `app/s/[slug].tsx` renders "Watched (forgot details)" over "**0/2
+seasons**" as text, which is a contradiction no meter rule reaches. Three lenses endorse
+suppressing it, on `design-taste-frontend`'s reason — an *unknown* printed as a zero, where the
+convention is a dash or nothing. `DROPPED` keeps its meter and its counts, which are informative
+("you dropped it at once") rather than contradictory. **Recommended: suppress both, for
+`WATCHED_FORGOT` only.** It amends the same `DESIGN.md` rules as D3, so decide them together. Gate
+lines 8 and 9.
+
+**D6 — Does the Discover hero get a dark-register value?** `logoGradient` (`colors.ts:129`,
+verified here) is a module const outside the `Palette` type, so the hero is byte-identical in both
+appearances *by construction, not by choice* — a full-chroma coral→violet→sky band on a `#17130F`
+page, by a wide margin the brightest area in the 37-frame capture set. Options: **(a)** a
+`heroGradient` entry in `Palette` with a damped dark variant (better, more work); **(b)** an
+`rgba(0,0,0,0.28)`-ish scrim in dark only (one `View`, no token); **(c)** leave it loud — a
+defensible reading of `DESIGN.md:151`, and the lens says so itself. Two constraints on (a) and (b):
+the "AT" logo mark must not change (it is the app icon, `DESIGN.md:146` use 1), and
+`design-taste-frontend` f3's `onGradient` prop should land in the same sitting either way — it just
+pins the search input to whatever the hero's dark ground turns out to be. Gate line 15.
+
+**D7 — A measure for the wide register.** `high-end-visual-design` f1 is the finding it would spend
+the whole review's budget on, and it is the **common cause** beneath four others: six wide screens
+reach eight content right edges spread over **499px**, and on the Library the reconcile banner and
+the grid beneath it end **162px apart** with nothing between them (pixel scans, with the arithmetic
+re-derived from `ReconcileBanner.tsx:67`'s inset of 16 against `index.tsx:1021`'s 28, and
+`gridCardFlexible`'s `maxWidth: 184` cap stopping four cards from absorbing 134px of slack). It also
+**corrects `ui-ux-pro-max` f5's claim that the `flexWrap`-versus-measured-`numColumns` correlation
+is complete**: the Library uses the measured primitive and still fails, so converting For you and
+Catch up to `numColumns` removes their raggedness and *leaves the void*. The decision: **one
+`layout.contentMeasure` token plus one rule — at ≥900px every block begins and ends on the
+measure** — which retires `design-taste-frontend` f2/f4/f8, `frontend-design` F8 and the layout half
+of `ui-ux-pro-max` f5. **This is a major change: it touches every wide screen at once and will
+invalidate gate lines.** Recommended: approve it **as its own PRD, sequenced last**, and take the
+lens's own cheap first slice now if you want a down payment — make the banner and the grid share
+one inset, one line, checkable on the Library alone.
+
+**D8 — "Watched X/Y": one vocabulary or two?** `statusLabel.ts:22` still returns the literal string
+`'Watched X/Y'` (verified in the working tree) as a **live Library filter label**, while
+`app/s/[slug].tsx:72` labels the identical bucket "Part-way through" with the reason written out:
+*"The app's label is shorthand its owner learned; to a stranger it is a puzzle."* Two lenses call
+the app's version a template with its variables unfilled, shipped on the home screen in both
+registers. The counter-position is that the divergence is deliberate — two audiences, two
+vocabularies. **Recommended: adopt "Part-way through" in the app.** One line; the per-series label
+("Watched 2/3 seasons") is untouched and must stay — that one has its numbers, which is the whole
+difference. If you hold the two-vocabulary position instead, `statusLabel.ts:5-7` should say so as a
+decision, because today it reads as an apology. Gate lines 3 and 8.
+
+**D9 — React Compiler, or hand-written `memo()`?** `vercel-react-best-practices` F5: `memo()`
+appears zero times in `app/` and `src/`, React Compiler is off, and `babel-plugin-react-compiler` is
+already on disk at 1.0.0 with the Expo preset already reading the flag. It recommends turning the
+compiler on (`experiments: { reactCompiler: true }`) over a dozen hand-edits, and flags it as a
+major change needing a real Android run plus `npx expo export` for both platforms. `ui-ux-pro-max`
+adds where to look during that run: `_layout.tsx:33-45`'s hand-managed Paper icon callback and
+hoisted context value, and `useTheme.ts`'s `makeStyles` building `StyleSheet` objects inside hooks.
+Two lenses note that **none of their own findings is affected either way** — every layout, token and
+copy finding survives the choice. **Recommended: decide it before any hand memoization**, since the
+compiler would make that work moot.
+
+---
+
+### 3. Settled among the lenses — recorded, no decision needed
+
+These were contested and are now closed. Recorded so step 4 does not re-litigate them.
+
+- **`DESIGN.md:310` is the stale line, not the Discover hero** (`frontend-design` F14a, confirmed
+  independently by two more lenses, each saying it would have reported the hero as a violation
+  reading `:310` alone). A one-line document correction naming all four sanctioned uses. No app
+  change.
+- **`error: palette.red` keeps the Dropped hue** (F14b) — destructive-means-red is worth more than
+  the rule here, and one lens's own rule set *requires* it. Record the exclusion at `DESIGN.md:137`
+  beside the ratings badge; do not mint a second red.
+- **The airing badge gives the hue back; "Mark all" keeps it** (`design-taste-frontend`'s split of
+  F11, endorsed twice). The badge is chrome and already carries the words "Currently airing";
+  `[id].tsx:289`'s green "Mark all" is the colour of the state it produces. Record both exclusions
+  so the next reader does not re-raise the button.
+- **The `onPrimary` collision in `ignore.md:44-46` is already resolved in the dark palette** —
+  `useTheme.ts:43` makes dark `onPrimary` `#17130F`, not `#FFFFFF`, so F3's fix (fill `primary`,
+  ink `onPrimary`, in dark) is safe. Checked by one lens, re-confirmed by another.
+- **The `index.tsx:473`/`:572` "N entries watched" tally stays.** All four lenses with a view agree
+  it is inside `DESIGN.md:309`'s letter and outside its harm — a bare tally with no denominator
+  hides no unfinished half.
+- **The Recommend tab keeps its name; the *sort* gets renamed** (F6). `recommend.tsx:358-359`
+  defends the tab in writing and no lens reopened it; "Recommended" naming both a tab and a sort
+  chip 60px below it is the defect. `'Best match'`, one string. **This closes capture-pass evidence
+  item 1.**
+- **`ui-ux-pro-max`'s "no Welcome back greeting" claim is wrong** — `WebSidebar.tsx:53` renders it,
+  in the frame that lens measured. Corrected by two lenses. Whether "Welcome Guest" (no comma, so it
+  reads as a verb phrase) is wanted is a separate, pre-existing question that plan 6 owns.
+- **The 38px Discover hero title stays** — `DESIGN.md:151` earns it; declined by the lens whose own
+  study says 18–32px.
+- **The warm dark ground stays** — declined by the lens whose rule set wants true neutrals, on the
+  grounds that a deliberately warm dark is the opposite failure mode from an unconsidered navy.
+- **Capture-pass evidence item 2** (the segmented control not exposed as tabs) is `ignore.md`'s ARIA
+  role nesting. Out of scope, raised by nobody. Closed.
+- **Capture-pass evidence item 3** (a dead session token routes to `/onboarding/privacy`) is a
+  correctness defect, not a design one; no lens claimed it, and it belongs with the correctness work
+  rather than with this PRD. `vercel-react-best-practices` F7 is the structural half of it — five
+  independent session readers, each with its own `getSession()` and its own `loading` flag.
+  **It is not in plan 26 and nothing else owns it, so it needs a home.** Recommended: add it to
+  plan 22 as a fix, since what the gate needs is to tell "403 user does not exist" from "dropped
+  connection", which `useLibraryMetaFlag` deliberately cannot do today.
+
+---
+
+### 4. Already owned — and two things this review corrects
+
+**Owned, with the plan that has it.** None of these needs a new line anywhere.
+
+| Finding | Already owned by |
+|---|---|
+| `vercel` F6 — Discover's three list calls never touch `apiCache` | **Plan 19 step 1**, verbatim, including "leave `SEARCH` uncached". Buildable now, no sign-off. |
+| `vercel` F1 — the font barrels pull every weight | **"What is still owed"**, added 2026-10-21 from wave A, with the ~39 MB figure and the subpath fix. D2 is the part that is new. |
+| `frontend-design` F3 — the dark selected filter chip | **Plan 22b**, second half, which already asks for a palette value and a figure in `__tests__/themeContrast.test.ts`. Three lenses now agree on the fix. |
+| `vercel` F7 — five `useAccountSession` instances on one screen | **Plan 22g**'s "five inline `getSession()` repeats"; also the structural half of evidence item 3. |
+| `ui-ux-pro-max` f10 — `SquareCheckbox`'s dead `onPress`/`hitSlop` branch | **Plan 22g** (dead code, verified by reference sweep). Five call sites read; none passes `onPress`. |
+| `ui-ux-pro-max` f2 — no press feedback on 33 `Pressable`s | **Plan 22f** owns one instance (the Detail hero's hover-only captions, and the `hovered \|\| Platform.OS !== 'web'` one-liner). The other 32 sites are new — item 13. |
+| `design-taste-frontend` f1 — "Watched X/Y" | **D8**; the replacement string is already written and argued at `s/[slug].tsx:59-72`. |
+| `vercel` F4 + `ui-ux` f5 + `design-taste` f2/f4 + `frontend-design` F8 | **One edit, under D7.** Both lenses say so explicitly: `numColumns` is simultaneously the virtualization primitive and the measured-columns primitive. |
+| `frontend-design` F7's Detail-row half (`entryKindLabel` on the entry list) | **Plan 23** (one `EntryList` for the four screens) is where that row belongs. The Catch up card half is new and cheap — item 1 of the PRD list. |
+| `high-end-visual-design` f2 — `shadows` is light-only | Interacts with **"What is still owed"**'s `shadow*`-deprecation entry: same file, same block, one sitting. Not the same finding — item 10. |
+
+**Correction 1 — plan 22a's premise is half false, and the half that is true has a different
+mechanism.** Plan 22a says `minHeight: 44` sits on the parent `ScrollView` while the chip sets no
+height, so Paper sizes it to ~32dp, and calls the gap between that comment and the code "the
+finding". **Verified in the source here:** on Series Detail, `statusChipRow` carries `minHeight: 44`
+and `statusChipRowContent` carries **no `alignItems`** — so the chips stretch on the cross axis and
+genuinely render at 44dp (`ui-ux-pro-max` f8 measured 88 device px at 2× DPR;
+`high-end-visual-design` re-measured it independently). **The Detail screen is correct and its
+comment is true.** What breaks the stretch is `alignItems: 'center'` on the content container, and
+that is present at `preview.tsx:324` (over a `minHeight: 34` row) and at `index.tsx:933`
+(`filterRowContent`, over a `minHeight: 42` row) — both verified — and absent-but-moot in
+`DropReasonChips.tsx:82`, which is a `flexWrap` row with no `minHeight` at all. So plan 22a is right
+about `preview.tsx`, `index.tsx` and `DropReasonChips`, **wrong about `[id].tsx`**, and its
+one-wrapper `AppChip` fix should be re-derived from the real mechanism: at three of those sites the
+fix is to stop cancelling the stretch (and raise 42 → 44), not to re-implement the chip.
+`s/[slug].tsx:624` and `discover.tsx:218-220` still want checking against the same mechanism.
+
+**Correction 2 — `.impeccable/critique/ignore.md:37-39` states a premise that is false in this
+build.** Its "Deliberately NOT ignored" entry says `app/series/[id].tsx` "already carries a comment
+claiming this was fixed to 44 while the `minHeight` sits on the parent `ScrollView` instead of the
+chip". Two lenses measured the chip at 44dp and the style blocks are confirmed above. Touch targets
+stay in scope — that part is unchanged, and three findings rely on it — but **that paragraph should
+be rewritten**, so the next review does not spend a slot re-deriving it and so plan 22a's text is
+not re-justified from it.
+
+---
+
+### 5. What is left, with a recommended disposition
+
+**Fix now — clause (a): settled, one-line-ish, and on a screen already due a gate check.** Each
+joins a gate line rather than inventing a sitting.
+
+1. **`frontend-design` F6 — rename the sort to "Best match"** (`recommend.tsx:380`). One string.
+2. **`frontend-design` F12 — guard the third "Data from MyAnimeList"** on wide Detail
+   (`[id].tsx:585`), matching the two screens that already do. Counted in the DOM dumps by two
+   lenses, not judged. The status-column footnote is the better of the two; keep that one. Gate
+   line 4's screen.
+3. **`frontend-design` F4 — suppress the "Describe your taste above" notice when the profile is
+   unavailable for lack of data**, and drop "deterministic ranking" from user-facing copy. The card
+   above already explains that case, and one explanation is enough. Gate line 19's screen.
+4. **`design-taste-frontend` f6 — stop printing "0 episodes"** at `[id].tsx:683` and
+   `preview.tsx:287`. MAL omits `num_episodes` for an unfinished season, `seriesGrouping.ts` turns
+   that into `?? 0`, and the row then says "Season 3 · 0 episodes" beside a badge saying it is
+   airing. The comment above the render site already argues the fix for the movie case. Gate lines
+   10 and 13.
+5. **`ui-ux-pro-max` f1 — theme the native header bar.** Four screens draw `#FFFFFF` over a
+   `#17130F` page; nothing in the tree hands React Navigation a theme (zero `headerStyle`,
+   `headerTintColor` or `DarkTheme` hits). One `screenOptions` object in `_layout.tsx:89`, using the
+   `useThemeColors` the file already imports and never uses; light stays byte-identical. **Gate line
+   15 is the dark sitting, and this is the cheapest item in the review.**
+6. **`ui-ux-pro-max` f3 — give the tab-bar label an explicit `lineHeight: 14`.** Three labels
+   clipped mid-glyph on every phone capture in both themes, measured at 1:1; the descender of the
+   "y" is gone in two of three words. Do **not** hardcode `tabBarStyle.height` — `getTabBarHeight`
+   returns a literal height verbatim and drops `insets.bottom`. Gate line 11.
+7. **`ui-ux-pro-max` f8 + Correction 1 — `preview.tsx:325` → `minHeight: 44` *and* delete
+   `alignItems: 'center'` from `:324`.** Without the second edit the first does nothing; that is the
+   trap worth naming. Gate line 7's flow.
+8. **`vercel` F12, `design-taste-frontend` f10, `ui-ux-pro-max` f10's comment half — three stale
+   comments that will mislead the next reader.** `recommend.tsx:249-254` justifies a guard against a
+   condition `RecommendationRepository.ts:97` fixed; four comments in `recommend.tsx` call both wide
+   lists horizontal when neither has been for some time (and f2's conversion argument is quoted
+   *from* one of them, so a reader checking the precedent is told it is narrower than it is);
+   `SquareCheckbox.tsx:18-20` names a screen that uses a branch no screen uses. Comment-only, and
+   `CLAUDE.md`'s own convention is the warrant.
+
+**Into step 4's PRD.** These carry a design decision, touch several surfaces, or depend on a D
+above. Listed in the order `high-end-visual-design` recommends if the gate is the binding
+constraint (**tokens → component → measure**):
+
+9. **The token sweep (and the rule under it).** `frontend-design` F5 — `secondaryContainer` is
+   unthemed MD3 lavender, the largest non-palette colour field in the captures, in an app that bans
+   cool greys; `hoverWash` / `textPrimary` are the system's own answer. Plus `ui-ux-pro-max`'s
+   arithmetic for the dialog backdrop, solved on all three channels from a capture: Paper's default
+   `rgba(51,47,55,0.4)` → `rgba(58,42,28,0.4)`, the shadow token at 40% — which matters because an
+   open dialog's scrim is the largest single colour field in the app. Plus the remaining unset MD3
+   tokens (`secondary`, `tertiary`, `surfaceVariant`, `primaryContainer`, `backdrop`). **One rule
+   covers all of it and it is the one `high-end-visual-design` wants written:** *anything with a
+   colour in it lives in `Palette`; nothing that draws lives in a module const beside it.* That one
+   sentence is also the fix for item 10, D6 and item 5's root cause.
+10. **`high-end-visual-design` f2 — the dark depth story.** Measured both ways: compositing
+    `#3A2A1C` at `lg`'s 0.16 over `#17130F` gives `#1D1711`, *lighter than the page*, and a column
+    scan puts a card's ground at −9 levels in light and **+2 in dark**, so the three-step scale
+    `DESIGN.md` calls a Key Characteristic collapses to one halo. `shadows` moves into `Palette`
+    (verified: it is a module const at `colors.ts:100`, and `darkColors` is a `Palette` spread, so
+    it was never a candidate for the dark re-check). Either give dark true-near-black steps measured
+    the way light's were, or make them surface steps as MD3 does and say so. Do it in the same
+    sitting as the owed `shadow*`-vs-`boxShadow` platform split.
+11. **`high-end-visual-design` f4 + f6 and `ui-ux-pro-max` f11 — one `CoverImage` component.**
+    Thirteen `expo-image` sites, four corner radii with no relationship to size and one raw literal
+    `8`; no `transition` at any of them, so every cover hard-cuts from the deliberate warm
+    placeholder to artwork; and the For-you card's cover is 12 where concentricity wants 6 (16 outer
+    − 10 inset). One component carries the radius-by-width rule, `transition={180}`, and the
+    `coverPlaceholder` token `DESIGN.md:155` already minted. Pairs with D4's thumb size.
+12. **`frontend-design` F9 — one `SectionLabel`, sentence case.** Nine hardcoded ALL-CAPS eyebrows
+    at four sizes and three letter-spacings, in a system whose Typography section never mentions
+    uppercase. Three rule sets independently read the tracked-caps eyebrow as a template tell, and
+    the lens whose own skill *prescribes* it endorsed the removal. Two refinements both other lenses
+    added: set it at **12px**, not the current 11/11.5, and take `letterSpacing` to 0 — tracking
+    exists to rescue caps. The labels themselves are useful structure; it is the treatment that is
+    borrowed.
+13. **`ui-ux-pro-max` f2 — press feedback at the 32 sites plan 22f does not cover.**
+    `DESIGN.md:306` already specifies the behaviour *and* the tokens (`hoverWash` for row-shaped
+    pressables, 0.92 for cards, both with dark values), and the implementation reaches only web, so
+    the document asserts a native story the code does not have. The tick row is the sharp case: it
+    navigates nowhere, so between the finger landing and the optimistic repaint the app is
+    indistinguishable from one that did not receive the tap — on the control `DESIGN.md:264` calls
+    the primary verb. This *implements* a documented rule rather than changing one. Two notes to
+    carry: prefer the `({ pressed })` style-callback form over `android_ripple`, which interacts
+    badly with `removeClippedSubviews`; and a ~120ms ease-out on *release* only is the whole of the
+    refinement anyone asked for.
+14. **`ui-ux-pro-max` f4 — two error boundaries.** Zero in the tree, against `CLAUDE.md` guardrail
+    #5 asking for exactly this in the app's own words. A root one wrapping the `<Stack>` with a
+    retry, and one on `app/s/[slug].tsx`, whose visitor has no session, no app around the page and
+    no retry but a reload. The exposure is not hypothetical: three other findings in this review are
+    render-body reads of values the domain does not guarantee.
+15. **`design-taste-frontend` f7 — the status dot on the two surfaces that drop it.** The phone
+    Library filter chip (one control, two encodings 900px apart, against `DESIGN.md:104`'s "one
+    system wearing two layouts") and the Add dialog's five rows — which is the one moment a user is
+    asked to *learn* the six statuses and the only status surface that teaches them with no colour
+    attached. **Explicitly not** the Detail chip row: its fifth choice has no hue, and four dots
+    beside a blank fifth chip is worse than none. Composes with **`frontend-design` F13** (the Add
+    dialog never asks its question — a group label matching `preview.tsx:157`, and drop the ASCII
+    quotes from the title) in the same block.
+16. **`design-taste-frontend` f3 — `onGradient` on `AppSearchbar`.** The one control the Discover
+    hero exists for is the only element on it that follows the theme, so in dark it is a void
+    punched in a coral field while every other element is pinned to white by an explicit written
+    decision (`discover.tsx:321-322`). The component already has the shape for it (an `onSurface`
+    boolean). The value depends on D6; neither blocks the other.
+17. **`design-taste-frontend` f5 — the wide Detail hero's unfilled slot.** ~70% empty because
+    `[id].tsx` never passes `summary` while `preview.tsx:140` does — and the comment justifying that
+    ("on the real Detail screen a plot summary is filler") describes a decision the screen reversed:
+    it renders the synopsis 40px lower, in a narrower column, clipped to three lines. **The comment
+    must be corrected either way.** Two caveats: filling the slot moves body copy onto the gradient,
+    where `heroMutedText` is out of scope per `ignore.md`; and an enclosure 70% empty reads as a
+    frame around nothing, so the alternative is to shrink the hero rather than fill it.
+18. **`design-taste-frontend` f9 + `ui-ux-pro-max` f6 — the Account screen, one sitting.** Two dead
+    controls at rest with nothing saying why — on the guest-conversion surface, where both paths out
+    read as unavailable while the destructive one reads as available — and a password field with no
+    `autoComplete`/`textContentType` and no visibility toggle, so a guest who converts has no stored
+    credential for the account they just created, on a screen whose own copy warns that a guest list
+    "can't be reached again". **This is also plan 21's screen** (forgot password), so sequence the
+    three together or the screen gets opened three times.
+19. **`vercel` F2 — the 60-second library refetch.** `PERIODIC_MS = 60_000` (verified) invalidates
+    the whole library every minute, forever, per open tab, with no visibility or foreground guard —
+    contradicting `queryClient.ts:6-8`'s own stated design, and carrying over a cadence from a
+    *watermark* poll against a deleted local mirror while dropping the cheapness that made the
+    cadence affordable. `refetchOnWindowFocus` and the AppState listener already cover the case it
+    exists for. Gate the interval on `active`, raise it to ~10 minutes, or invalidate with
+    `refetchType: 'none'`. **Plan 19's family, not the design PRD's.**
+20. **`vercel` F8 — the first-run import writes series one at a time.** Sequential `add_series`
+    round trips at the codebase's own ~350ms figure is ~90 seconds of silence for a 250-show
+    library, and `mapWithConcurrency` is already on disk and already used for this shape. Thread a
+    progress callback so the save stage has the bar the fetch stage has. Gate line 16's sitting.
+    **Plan 19's family.**
+21. **`vercel` F9 / F10 / F11 — three smaller performance items.** `removeClippedSubviews` +
+    `initialNumToRender` on the phone Library list, which its wide-web sibling and `reconcile.tsx`
+    both carry (carry `ui-ux-pro-max`'s interaction warning with press feedback, and plan 26g's
+    warning about that flag on rows that grow when expanded); `useMalLinkStatus` onto TanStack
+    Query, which also replaces the hand-rolled `useFocusEffect` and gives the import gate something
+    better than `false` to read on a failed request; and the whole `ReconcileSeries` JSON-serialised
+    into a route param, which on a Render static site is a real URL-length risk — fix the transport,
+    not the intent, with a module-level handoff keyed by `rootMalId`. **Plan 19's family**, and
+    F10's second half (a transient failure sending a MAL-linked account past the import gate) is a
+    correctness edge for plan 22.
+
+**Owed — clause (b), into "What is still owed" with the reason.**
+
+22. **`high-end-visual-design` f7 — the login screen as the app's least-designed arrival surface.**
+    The lens raises it as a question and attaches its own answer: do **not** add a fifth gradient
+    use. The two things it would do are free, and recommended as copy fixes inside item 18's
+    sitting: give the two text links different weights, since they are different-consequence choices
+    rendered identically; and fix "Or create/log into an account", the one label in the app with a
+    slash doing a conjunction's work. Defer the rest — "let the mark be large" (96px on a 390px
+    screen is a favicon) is a real option and wants your signature, not a lens's.
+23. **The tablet register.** `ui-ux-pro-max` declines it with a note: `app.json:11` declares
+    `supportsTablet: true` while `DESIGN.md:185` says native never crosses into the desktop
+    register, so an iPad gets a stretched phone layout and the dev environment cannot check it. One
+    line in `DESIGN.md` recording that a tablet deliberately gets the phone register. No app change;
+    goes with the document work.
+
+**Declined — clause (c), with the reason, so no future review spends a slot on it.** The five
+unanimous declines in §1, plus: `content-visibility` in its CSS form (no DOM on two of three
+targets — the applicable form is list virtualization, which is D7's edit); haptics on tick (a new
+native dependency; item 13 is the right version of it, and if a device still feels unacknowledged
+afterwards, haptics is the follow-on); skeleton screens (the app's loading states are tagged unions
+carrying progress *messages*, which is strictly more informative, and the one place a skeleton would
+win is better fixed by D2); `prefers-reduced-motion` (nothing to reduce — and still nothing after
+item 13, since an opacity dip on press is feedback, not motion); labels above fields instead of
+Paper's floating label (two independent rule sets agree it does not apply on this stack); landscape
+(`app.json:6` is `portrait`, deliberately); `cachePolicy='memory-disk'` on covers (below the noise
+floor, and the lens that owns that judgement did not raise it); a call to action on the share page
+(`CLAUDE.md` §9's stance is deliberate and is also the compliance posture); a KPI strip or any chart
+on a seven-show library (the lens's own chapter says to draw no chart when there are only a few
+numbers); and every mechanic in `high-end-visual-design`'s own catalogue that needs
+`backdrop-filter`, `IntersectionObserver`, CSS noise or magnetic hover physics — declined by that
+lens itself, at the top of its take, rather than smuggled in as findings.
+
+---
+
+### 6. What step 4's PRD should say, and what it should not
+
+**It should carry:** D3's narrowing with the **redundancy** warrant only; D5; the token rule from
+item 9 (*anything with a colour in it lives in `Palette`*) with items 9 and 10 and D6 under it; the
+`CoverImage` component (item 11) with D4's thumb; `SectionLabel` (item 12); press feedback (item 13)
+and error boundaries (item 14); the status-dot and Add-dialog block (item 15 with F13); `onGradient`
+(item 16); the Detail hero slot (item 17); the Account/login sitting (item 18 with item 22's two
+copy fixes); and the document work — three missing paragraphs (a measure, a dark depth story, a
+cover-art shape rule) plus the four one-line corrections from §3 and §4 and item 23's tablet line.
+
+**It should not carry:** D7's measure, which wants its own PRD and will invalidate gate lines (take
+only the one-line banner/grid inset slice if you want a down payment this cycle); plan 19's family
+(items 19, 20, 21, and `vercel` F6, which plan 19 step 1 already owns verbatim); plan 22's family
+(§4's table, plus the correctness halves of evidence item 3 and F10); plan 23's family (the Detail
+entry row); and everything in §5's decline list.
+
+**Sequencing, and why.** `high-end-visual-design`'s order — token work, then the component, then the
+measure — because the first two check cheaply on one screen each while the measure touches every
+wide screen at once. The review runs **before** the gate is emptied for the reason plan 20 recorded
+and this plan inherited: a fix landed after a screen is checked invalidates that check. Eight of the
+items above land on screens gate lines 4, 7, 8, 9, 10, 11, 15 and 16 already send you to, which is
+the whole point of having run it now.
 
 ---
 
