@@ -3,15 +3,16 @@
 // edge-to-edge gradient banner. Shared by app/series/[id].tsx and app/series/preview.tsx, which
 // both already have this exact shape (cover + title + status pill + genres + a right-side action
 // button) on mobile — this is a pure layout/visual wrapper, it owns no data or write logic itself.
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import { radii, shadows, spacing } from '@/theme/colors';
+import { CoverImage } from '../CoverImage';
+import { depth, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { fontFamilies } from '@/theme/fonts';
 import { useHover } from '@/hooks/useHover';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 import type { BackDestination } from '@/domain/backDestination';
 
 export function DetailHeroCard({
@@ -21,6 +22,7 @@ export function DetailHeroCard({
   statusColor,
   genres,
   summary,
+  figures,
   topRight,
   back,
   children,
@@ -33,9 +35,27 @@ export function DetailHeroCard({
    * MAL rating rather than a watch-status, so there is no status for a dot to mean. */
   statusColor?: string;
   genres: string;
-  /** Optional blurb rendered under the genres line. Only the Preview screen passes one: on the real
-   * Detail screen you already know the show, so a plot summary there is filler. */
+  /**
+   * Optional blurb rendered under the genres line. **Only the Preview screen passes one** — and the
+   * reason given here until 2026-10-22 ("on the real Detail screen you already know the show, so a
+   * plot summary there is filler") described a decision that screen had reversed: `[id].tsx` does
+   * render the synopsis, 40px lower, in a narrower column, clipped to three lines. It is left out
+   * of the hero there because the hero is not where that screen's question is, not because the
+   * screen has no synopsis — see `figures` below for what fills the slot instead.
+   */
   summary?: ReactNode;
+  /**
+   * The rollup — the counts phrase and the progress meter — rendered under the genres line, where
+   * Detail passes it and Preview does not (a show not in the library has no progress to report).
+   *
+   * This slot was ~70% empty on wide Detail: a 1040x273 card spending its height on a title, a
+   * pill and three genre words while the screen's actual question (how far along the series is,
+   * and which entry is next) sat below the fold at y ~460. Filled with the figures rather than
+   * with the synopsis deliberately, on prd/10-the-second-register.md q2: the synopsis is body copy
+   * and would have to be drawn in `heroMutedText`, which measures 3.53-4.05:1 and is out of scope
+   * per `ignore.md` — the figures are white and are what the screen is about.
+   */
+  figures?: ReactNode;
   /** Heart (Detail) or info (Preview) button, rendered top-right of the gradient header. */
   topRight?: ReactNode;
   /**
@@ -54,6 +74,7 @@ export function DetailHeroCard({
   const styles = useStyles();
   const colors = useThemeColors();
   const [backHovered, backHoverHandlers] = useHover();
+  const press = usePressFeedback('card');
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.pageContent}>
       {back && (
@@ -62,7 +83,7 @@ export function DetailHeroCard({
           {...backHoverHandlers}
           accessibilityRole="button"
           accessibilityLabel={back.label}
-          style={styles.backLink}
+          style={({ pressed }) => [styles.backLink, pressed && press]}
         >
           <Text style={[styles.backLinkText, backHovered && styles.backLinkTextHovered]}>‹ {back.label}</Text>
         </Pressable>
@@ -71,7 +92,7 @@ export function DetailHeroCard({
         <LinearGradient colors={[colors.heroGradientStart, colors.heroGradientEnd]} style={styles.header}>
           <View style={styles.headerTopRow}>{topRight}</View>
           <View style={styles.headerContent}>
-            <Image source={coverUrl ?? undefined} style={styles.cover} contentFit="cover" />
+            <CoverImage url={coverUrl} width={150} height={214} placeholder="rgba(255,255,255,0.15)" />
             <View style={styles.headerText}>
               <Text style={styles.title} numberOfLines={3}>
                 {title}
@@ -89,6 +110,7 @@ export function DetailHeroCard({
               )}
               {genres.length > 0 && <Text style={styles.genres}>{genres}</Text>}
               {summary}
+              {figures}
             </View>
           </View>
         </LinearGradient>
@@ -106,7 +128,7 @@ const useStyles = makeStyles((colors) => ({
   backLink: { alignSelf: 'flex-start', width: '100%', maxWidth: CARD_MAX_WIDTH, marginBottom: spacing.md },
   backLinkText: { fontFamily: fontFamilies.bodySemiBold, fontSize: 13.5, color: colors.primary },
   backLinkTextHovered: { color: colors.heroGradientEnd },
-  card: { width: '100%', maxWidth: CARD_MAX_WIDTH, borderRadius: radii.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, ...shadows.lg },
+  card: { width: '100%', maxWidth: CARD_MAX_WIDTH, borderRadius: radii.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.shadows.lg.ground, ...depth(colors.shadows.lg) },
   header: { flexDirection: 'row', gap: 26, padding: 30 },
   // zIndex is load-bearing, not decoration. react-native-web gives every View `position: relative`,
   // which makes the sibling headerContent below a *positioned* element too — so with both at
@@ -118,7 +140,6 @@ const useStyles = makeStyles((colors) => ({
   // `liked` signal at all.
   headerTopRow: { position: 'absolute', top: 14, right: 14, flexDirection: 'row', zIndex: 1 },
   headerContent: { flexDirection: 'row', gap: 26, flex: 1 },
-  cover: { width: 150, height: 214, borderRadius: radii.lg, backgroundColor: 'rgba(255,255,255,0.15)' },
   headerText: { flex: 1, minWidth: 0, paddingTop: 6, gap: 12 },
   title: { fontFamily: fontFamilies.webSerifBold, fontSize: 28, lineHeight: 34, color: '#fff' },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: 9, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: radii.sm, paddingHorizontal: 14, paddingVertical: 8 },

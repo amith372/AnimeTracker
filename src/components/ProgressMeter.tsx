@@ -11,7 +11,7 @@
 // See prd/6-draw-the-rollup.md for the rest of the reasoning, and src/domain/progressMeter.ts for
 // the arithmetic this only draws.
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { meterTracks } from '@/domain/progressMeter';
+import { isPartWayThrough, meterTracks } from '@/domain/progressMeter';
 import type { ProgressHalves } from '@/domain/statusLabel';
 import { meterSkippedOpacity, radii } from '@/theme/colors';
 import { makeStyles } from '@/theme/useTheme';
@@ -22,6 +22,19 @@ interface Props {
   /** The series' status hue, from `statusDotColor` — the same colour as the dot beside it, so a
    * row reads as one statement about one show rather than two unrelated marks. */
   color: string;
+  /**
+   * The unfilled remainder's colour. Defaults to `meterTrack`, which is the right answer on every
+   * themed surface in the app.
+   *
+   * It exists for the one surface that is **not** themed: the wide Series Detail hero draws this
+   * on the blue hero gradient, which is deliberately appearance-invariant (`heroGradientStart` is
+   * the same hex in both appearances, and every piece of text on it is a literal `#fff`). A themed
+   * track there would be the plan-28 defect in miniature — content that changes register inside a
+   * ground that does not — and in dark `meterTrack`'s `#4A4034` reads as a dark slot punched in a
+   * blue field. The hero passes a white wash instead, the same family as the status pill's
+   * `rgba(255,255,255,0.16)` sitting 20px above it.
+   */
+  trackColor?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -30,11 +43,18 @@ function widthPercent(fraction: number): `${number}%` {
   return `${fraction * 100}%`;
 }
 
-export function ProgressMeter({ halves, color, style }: Props) {
+export function ProgressMeter({ halves, color, trackColor, style }: Props) {
   const styles = useStyles();
   const tracks = meterTracks(halves);
-  // No entries at all — a series with nothing to track gets no empty track to look at.
-  if (tracks.length === 0) return null;
+  // Both gates for drawing anything live here rather than at the four call sites (the Library's
+  // row and grid card, Series Detail's section counter, the public share page), so every surface
+  // inherits the same rule with no per-screen branch and none can drift from the others.
+  //
+  // No entries at all — a series with nothing to track gets no empty track to look at. And not
+  // part-way through: on a finished or an unstarted series the track can only restate the sentence
+  // beside it, so the mark is paid for and buys nothing (see isPartWayThrough for the full
+  // warrant, and plan 28 step 3 for the review that narrowed it).
+  if (tracks.length === 0 || !isPartWayThrough(halves)) return null;
 
   return (
     // Hidden from assistive tech on purpose: every surface that draws this already spells the same
@@ -47,7 +67,7 @@ export function ProgressMeter({ halves, color, style }: Props) {
       importantForAccessibility="no-hide-descendants"
     >
       {tracks.map((track) => (
-        <View key={track.half} style={styles.track}>
+        <View key={track.half} style={[styles.track, trackColor != null && { backgroundColor: trackColor }]}>
           {track.seen > 0 && <View style={[styles.fill, { width: widthPercent(track.seen), backgroundColor: color }]} />}
           {/* Skipped (`WONT_WATCH`) entries: counted as done — which is why they fill the track at
               all — but never watched, so they are drawn in the same hue at reduced opacity. Each

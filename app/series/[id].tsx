@@ -3,11 +3,10 @@
 // full name and that entry's own cover art. Tapping a status chip applies it immediately. All
 // writes go straight to SQLite, which useSeries() picks back up reactively — no local component
 // state holds the "source of truth," same principle as the old Compose screen watching Room's Flow.
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
@@ -25,11 +24,15 @@ import {
 } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
-import { MANUAL_STATUS_CHOICES, progressPhrase, statusLabel } from '@/domain/statusLabel';
+import { MANUAL_STATUS_CHOICES, progressPhrase, statusKindLabel, statusLabel } from '@/domain/statusLabel';
 import { needsDropReason } from '@/domain/addChoice';
 import { entryKindLabel, entryProgress, groupEntriesByKind, hasVisibleNewSeasonAlert, type Series, type SeriesEntry } from '@/domain/series';
+import { isPartWayThrough } from '@/domain/progressMeter';
 import { arcsForMalId, type Arc } from '@/domain/arcs';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
+import { CoverImage } from '@/components/CoverImage';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
+import { SectionLabel } from '@/components/SectionLabel';
 import { AiringBadge } from '@/components/AiringBadge';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { SquareCheckbox } from '@/components/SquareCheckbox';
@@ -63,6 +66,7 @@ const EDITABLE_STATUS_CHOICES: ManualStatus[] = [...MANUAL_STATUS_CHOICES, 'NONE
 export default function SeriesDetailScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
+  const synopsisPress = usePressFeedback('card');
   const { id } = useLocalSearchParams<{ id: string }>();
   const { series, isLoading: libraryLoading, error: libraryError } = useSeries(id);
   // The one way off this screen, and the words for it. Every exit below — the corner button in
@@ -73,6 +77,19 @@ export default function SeriesDetailScreen() {
   const insets = useSafeAreaInsets();
   const isWideWeb = useIsWideWeb();
   const [imagePopupEntry, setImagePopupEntry] = useState<SeriesEntry | null>(null);
+  // The phone status chip row scrolls, and the active chip can be off-screen to the right — see
+  // the row itself for why reordering the chips was rejected as the fix. The active chip reports
+  // its own x through onLayout (there is no measuring a Paper Chip from outside it), and this
+  // effect scrolls to it. Unanimated deliberately: this is where the row *starts*, not a motion
+  // the user should watch happen.
+  const statusChipScrollRef = useRef<ScrollView>(null);
+  const [activeChipX, setActiveChipX] = useState<number | null>(null);
+  useEffect(() => {
+    if (activeChipX === null) return;
+    // Back off by one gutter so the chip lands inset rather than flush against the edge, where a
+    // chip reads as cut off rather than as the first thing in the row.
+    statusChipScrollRef.current?.scrollTo({ x: Math.max(0, activeChipX - spacing.lg), animated: false });
+  }, [activeChipX]);
   // One Snackbar channel for both halves of what this screen has to say — a write that failed, and
   // "Mark all"'s count. Two Snackbars would be two Portals racing for the same strip of screen;
   // app/reconcile.tsx settled on a single `message` for the same pair for the same reason.
@@ -163,7 +180,13 @@ export default function SeriesDetailScreen() {
   // beside a two-thirds-full track down here. Documented in src/domain/progressMeter.ts and
   // tested — not a disagreement to be "fixed".
   const progress = entryProgress(series.entries);
-  const progressText = progressPhrase(progress);
+  // Suppressed for `WATCHED_FORGOT` only, and keyed on the status rather than on the numbers so a
+  // stray resolved entry cannot defeat it: that status says the per-entry marks are *unknown*, and
+  // "0/2 seasons" prints an unknown as a zero directly under a hero pill reading "Watched (forgot
+  // details)". Same rule, same warrant and the same one exception as the share page's figures
+  // (prd/10-the-second-register.md D5) — `DROPPED` keeps its count, which is informative. The tick
+  // list below still shows every entry unticked, so nothing about the show becomes unknowable here.
+  const progressText = series.status.kind === 'WATCHED_FORGOT' ? '' : progressPhrase(progress);
 
   // Seasons and films as two headed halves rather than one orderIndex run (build_plan.md plan 13,
   // asked for 2026-10-19 as "separate the movies and the series"). Settled 2026-10-20 as
@@ -296,7 +319,10 @@ export default function SeriesDetailScreen() {
 
   // Shared by both layouts — same text, same tap-to-expand, just placed differently.
   const synopsisBlock = synopsis && (
-    <Pressable onPress={() => setSynopsisExpanded((current) => !current)}>
+    <Pressable
+      style={({ pressed }) => pressed && synopsisPress}
+      onPress={() => setSynopsisExpanded((current) => !current)}
+    >
       <Text
         variant="bodyMedium"
         numberOfLines={synopsisExpanded ? undefined : 3}
@@ -359,9 +385,37 @@ export default function SeriesDetailScreen() {
       <DetailHeroCard
         coverUrl={series.coverUrl}
         title={series.title}
-        statusText={statusLabel(series.status)}
+        // The *kind*, not `statusLabel` — on this register the figures moved into the hero's own
+        // rollup line below (`figures`), and a pill reading "Watched 3/5 seasons" directly above a
+        // line reading "4/5 seasons, 2/3 movies" states the same thing twice and, part-way through
+        // a series with a gap in it, states it in two different numbers: the status label counts
+        // the consecutive run from season 1, the rollup counts the plain tally. One figure, one
+        // place. The phone register keeps `statusLabel` in its pill because its rollup sits ~300px
+        // lower, beside the list it labels, where nothing reads the two as one sentence.
+        statusText={statusKindLabel(series.status.kind)}
         statusColor={statusDotColor(series.status.kind)}
         genres={series.genres.join(' · ')}
+        // What fills the hero's content slot — see DetailHeroCard's `figures` prop for why it is
+        // the figures and not the synopsis. Both halves are drawn in white on the appearance-
+        // invariant gradient: the hue is already carried by the pill's dot a line above, and
+        // `blueAccent` (the Watched X/Y hue, which is the status the meter draws for most of the
+        // time it draws at all) on a blue gradient would be a fill that cannot be seen.
+        figures={
+          // Nothing to show rather than an empty row: a series with no entries has no rollup, and a
+          // "Watched (forgot details)" one has its counts deliberately suppressed (plan 28 step 3)
+          // and may still have a meter to draw, so the gate is the union of the two halves.
+          progressText.length > 0 || isPartWayThrough(progress) ? (
+            <View style={styles.heroFigures}>
+              {progressText.length > 0 && <Text style={styles.heroFiguresText}>{progressText}</Text>}
+              <ProgressMeter
+                halves={progress}
+                color="#fff"
+                trackColor="rgba(255,255,255,0.28)"
+                style={styles.heroFiguresMeter}
+              />
+            </View>
+          ) : undefined
+        }
         // No `back` link above the card: the exit is the `close` button in the corner below,
         // same as the phone register (build_plan.md plan 11). The text link that used to sit here
         // was the only visible words on the screen, and they were the ones plan 17 reported as
@@ -408,29 +462,27 @@ export default function SeriesDetailScreen() {
       >
         <View style={styles.webEntriesColumn}>
           {synopsisBlock && <View style={styles.webSynopsisBlock}>{synopsisBlock}</View>}
+          {/* The label and the button only. The counts phrase and the meter that used to sit here
+              are in the hero now (see `figures` above) — they are the screen's headline figure,
+              and below the fold at y ~460 was the one place they could not act as one. The phone
+              register still carries both here, where its hero has no room for them. */}
           <View style={styles.webSectionLabelRow}>
-            <Text style={styles.webSectionLabel}>SEASONS &amp; MOVIES</Text>
-            {/* The wide column has room for all three on one line; the phone register below has
-                to stack them. Same button, two layouts — see markAllButton. */}
-            <View style={styles.webSectionActions}>
-              {progressText.length > 0 && <Text style={styles.webSectionCount}>{progressText}</Text>}
-              {markAllButton}
-            </View>
+            <SectionLabel>Seasons &amp; movies</SectionLabel>
+            <View style={styles.webSectionActions}>{markAllButton}</View>
           </View>
-          <ProgressMeter halves={progress} color={statusDotColor(series.status.kind)} style={styles.webSectionMeter} />
           {/* One bordered card per half, each under its own label — see entryGroups above for why
               this is two sections rather than the toggle the request worded. */}
           <View style={styles.webEntriesGroups}>
             {entryGroups.map((group) => (
               <View key={group.half}>
-                {showGroupLabels && <Text style={styles.webGroupLabel}>{group.label}</Text>}
+                {showGroupLabels && <SectionLabel style={styles.webGroupLabel}>{group.label}</SectionLabel>}
                 <View style={styles.webEntriesList}>{group.items.map(renderEntry)}</View>
               </View>
             ))}
           </View>
         </View>
         <View style={styles.webStatusColumn}>
-          <Text style={styles.webSectionLabel}>STATUS</Text>
+          <SectionLabel>Status</SectionLabel>
           <View style={styles.webStatusChipList}>
             {EDITABLE_STATUS_CHOICES.map((choice) => (
               <WebStatusChip
@@ -441,7 +493,13 @@ export default function SeriesDetailScreen() {
               />
             ))}
           </View>
-          <Text style={styles.webStatusFootnote}>Data from MyAnimeList · watch marks stay in your account</Text>
+          {/* Attribution is deliberately NOT repeated here. On the wide layout WebSidebar's footer
+              already carries "Data from MyAnimeList" for the whole shell — which is exactly why
+              discover.tsx and recommend.tsx guard theirs — so saying it again 400px to the right
+              put the same sentence on screen twice. What is left is the half the sidebar does not
+              say. The phone branch below keeps its own <MalAttribution />: it has no sidebar, and
+              guardrail #4 is not satisfied by a line on a layout this device never renders. */}
+          <Text style={styles.webStatusFootnote}>Watch marks stay in your account</Text>
         </View>
       </DetailHeroCard>
       <EntryImageDialog entry={imagePopupEntry} onDismiss={() => setImagePopupEntry(null)} />
@@ -494,7 +552,7 @@ export default function SeriesDetailScreen() {
           </View>
         </View>
         <View style={styles.bannerContent}>
-          <Image source={series.coverUrl ?? undefined} style={styles.cover} contentFit="cover" />
+          <CoverImage url={series.coverUrl} width={104} height={148} placeholder="rgba(255,255,255,0.15)" />
           <View style={styles.bannerText}>
             <SeriesTitleText variant="headlineSmall" style={styles.bannerTitle} numberOfLines={3}>
               {series.title}
@@ -514,7 +572,24 @@ export default function SeriesDetailScreen() {
         </View>
       </LinearGradient>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.statusChipRow} contentContainerStyle={styles.statusChipRowContent}>
+      {/* The five choices need ~469px of a 360px screen, so the row scrolls and the active chip
+          can start past the right edge — on a show set to "Track marks" (last in the row) the
+          control that says what the screen is currently doing was simply off-screen, with the
+          indicator hidden on top of that.
+          Two fixes, deliberately not a third: scroll the active chip into view on mount, and show
+          the scroll indicator (`persistentScrollbar` matches the Library's filter row, which
+          solved the same problem at app/(tabs)/index.tsx:602-607). **Not** reordering the choices
+          to put the active one first — that re-opens what statusChipLabels.ts argues, moves a
+          control the user has learned, and would change the wide register too, where all five
+          render as a stacked column with nothing clipped and the order is a reading order. */}
+      <ScrollView
+        ref={statusChipScrollRef}
+        horizontal
+        showsHorizontalScrollIndicator
+        persistentScrollbar
+        style={styles.statusChipRow}
+        contentContainerStyle={styles.statusChipRowContent}
+      >
         {EDITABLE_STATUS_CHOICES.map((choice) => {
           const active = series.manualStatus === choice;
           return (
@@ -522,6 +597,7 @@ export default function SeriesDetailScreen() {
               key={choice}
               selected={active}
               onPress={() => onPickStatus(choice)}
+              onLayout={active ? (e) => setActiveChipX(e.nativeEvent.layout.x) : undefined}
               style={[styles.statusChip, active && styles.statusChipActive]}
               textStyle={active ? styles.statusChipTextActive : styles.statusChipText}
             >
@@ -544,9 +620,7 @@ export default function SeriesDetailScreen() {
               directly above the meter it labels is where DESIGN.md's Progress Meter rules want
               the counts phrase anyway. */}
           <View style={styles.sectionLabelRow}>
-            <Text variant="labelLarge" style={styles.sectionLabel}>
-              SEASONS &amp; MOVIES
-            </Text>
+            <SectionLabel>Seasons &amp; movies</SectionLabel>
             {markAllButton}
           </View>
           {progressText.length > 0 && (
@@ -568,9 +642,7 @@ export default function SeriesDetailScreen() {
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) =>
           showGroupLabels ? (
-            <Text variant="labelSmall" style={styles.groupLabel}>
-              {section.label}
-            </Text>
+            <SectionLabel style={styles.groupLabel}>{section.label}</SectionLabel>
           ) : null
         }
         renderItem={({ item }) => renderEntry(item)}
@@ -665,6 +737,7 @@ function EntryRow({
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const press = usePressFeedback('row');
   const watched = entry.watchState === 'WATCHED';
   const wontWatch = entry.watchState === 'WONT_WATCH';
   const toggleWatched = () => runWrite(() => setEntryWatchState(entry.id, watched ? 'UNWATCHED' : 'WATCHED'));
@@ -680,7 +753,15 @@ function EntryRow({
   // resolved), so the row was flatly contradicting the counter above it. There's no runtime or
   // release year on a SeriesEntry to put there instead, so "Movie 1" alone is what's left, and it
   // is the part that was carrying the meaning anyway.
-  const detail = entry.kind === 'MOVIE' ? null : `${entry.episodeCount} episode${entry.episodeCount === 1 ? '' : 's'}`;
+  // A zero count means "MAL did not say", not "this season has no episodes": MAL omits
+  // num_episodes for a season that has not finished airing, and seriesGrouping.ts turns the
+  // missing field into `?? 0`. Printing it gave "Season 3 · 0 episodes" beside a badge reading
+  // Currently airing — two claims about the same row that cannot both hold. Nothing is the honest
+  // rendering of an unknown, and the kind label alone is what the movie case already falls back to.
+  const detail =
+    entry.kind === 'MOVIE' || entry.episodeCount <= 0
+      ? null
+      : `${entry.episodeCount} episode${entry.episodeCount === 1 ? '' : 's'}`;
   const trailing = wontWatch ? "Won't watch" : detail;
   const subtitle = trailing === null ? kindLabel : `${kindLabel} · ${trailing}`;
   const airing = entry.airingStatus === 'AIRING';
@@ -701,7 +782,7 @@ function EntryRow({
   return (
     <View style={styles.entryRow}>
       <Pressable
-        style={styles.entryToggle}
+        style={({ pressed }) => [styles.entryToggle, pressed && press]}
         onPress={toggleWatched}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: watched }}
@@ -775,6 +856,7 @@ function ArcListRow({
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const press = usePressFeedback('row');
   const watchedKeys = new Set(entry.watchedArcKeys ?? []);
 
   return (
@@ -813,7 +895,7 @@ function ArcListRow({
         return (
           <Pressable
             key={arc.key}
-            style={[styles.entryRow, styles.arcRow]}
+            style={({ pressed }) => [styles.entryRow, styles.arcRow, pressed && press]}
             onPress={() => runWrite(() => setArcWatched(entry.id, arc.key, !watched))}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: watched }}
@@ -837,6 +919,7 @@ function ArcListRow({
 function WebStatusChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   const styles = useStyles();
   const [hovered, hoverHandlers] = useHover();
+  const press = usePressFeedback('row');
   return (
     <Pressable
       onPress={onPress}
@@ -844,7 +927,7 @@ function WebStatusChip({ label, active, onPress }: { label: string; active: bool
       accessibilityRole="radio"
       accessibilityState={{ selected: active, checked: active }}
       accessibilityLabel={label}
-      style={[styles.webStatusChip, active && styles.webStatusChipActive, !active && hovered && styles.webStatusChipHovered]}
+      style={({ pressed }) => [styles.webStatusChip, active && styles.webStatusChipActive, !active && hovered && styles.webStatusChipHovered, !active && pressed && press]}
     >
       <Text style={[styles.webStatusChipText, active && styles.webStatusChipTextActive]}>{label}</Text>
     </Pressable>
@@ -876,7 +959,6 @@ const useStyles = makeStyles((colors) => ({
     fontSize: 11,
   },
   bannerContent: { flexDirection: 'row', gap: spacing.lg, paddingHorizontal: spacing.lg },
-  cover: { width: 104, height: 148, borderRadius: radii.lg, backgroundColor: 'rgba(255,255,255,0.15)' },
   bannerText: { flex: 1, gap: spacing.sm, paddingTop: spacing.xs },
   bannerTitle: { color: '#fff' },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: radii.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
@@ -900,7 +982,6 @@ const useStyles = makeStyles((colors) => ({
   // centre-aligned, not baseline: the row now pairs text with a button, and a button has no text
   // baseline to align to — on web it would hang below the label by its own padding.
   sectionLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  sectionLabel: { color: colors.textFaint, letterSpacing: 1 },
   sectionCount: { color: colors.textFaint, marginTop: spacing.xs },
   // Paper's outlined Button draws a square-ish 20px corner by default; the pill is what every
   // other button in the app uses (DESIGN.md, Buttons), and the negative right margin pulls its
@@ -929,7 +1010,7 @@ const useStyles = makeStyles((colors) => ({
   entryText: { flex: 1 },
   // The phone register's section heading, between the SEASONS & MOVIES header and the rows it
   // labels. Indented to the rows' own left padding so the two line up.
-  groupLabel: { color: colors.textFaint, letterSpacing: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs },
+  groupLabel: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs },
   entryTitle: { color: colors.textPrimary },
   entrySubtitle: { color: colors.textFaint, marginTop: 2 },
   // Struck through rather than hidden — a skipped season still belongs in the list, it just
@@ -943,13 +1024,18 @@ const useStyles = makeStyles((colors) => ({
   webSynopsisBlock: { marginBottom: 20 },
   webSectionLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md, marginBottom: 12 },
   webSectionActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  webSectionLabel: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11.5, letterSpacing: 1.4, color: colors.textFaint },
-  webSectionCount: { fontFamily: fontFamilies.bodyMedium, fontSize: 12.5, color: colors.textFaint },
-  webSectionMeter: { marginBottom: 14 },
+  // The hero's rollup line. White and literal, like every other mark inside this gradient: the
+  // header is appearance-invariant by design (see theme/colors.ts's heroGradientStart), so a themed
+  // token here would be the one thing in it that changes register.
+  heroFigures: { gap: 8, marginTop: 2 },
+  heroFiguresText: { fontFamily: fontFamilies.bodySemiBold, fontSize: 13, color: '#fff' },
+  // Capped: at the hero's full ~670px the 5px track reads as a rule across the card rather than as
+  // a measure of something, and the phone register's meter is ~330px.
+  heroFiguresMeter: { maxWidth: 420 },
   // One card per half, so the two halves read as two lists rather than one list with a label
   // dropped into the middle of it.
   webEntriesGroups: { gap: spacing.lg },
-  webGroupLabel: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11.5, letterSpacing: 1.2, color: colors.textFaint, marginBottom: 6 },
+  webGroupLabel: { marginBottom: 6 },
   webEntriesList: { borderWidth: 1, borderColor: colors.border, borderRadius: radii.lg, overflow: 'hidden' },
   webStatusColumn: { width: 240, flexShrink: 0 },
   webStatusChipList: { gap: 7, marginTop: 12 },
