@@ -29,9 +29,12 @@
 // 390px phone leaves nothing for the content.
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Image } from 'expo-image';
 import { FlatList, Platform, Pressable, ScrollView, View } from 'react-native';
 import { ActivityIndicator, Text } from 'react-native-paper';
+import { CoverImage } from '@/components/CoverImage';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
+import { SectionLabel } from '@/components/SectionLabel';
 import { AtLogoMark } from '@/components/AtLogoMark';
 import { LoadFailure } from '@/components/LoadFailure';
 import { MalAttribution } from '@/components/MalAttribution';
@@ -49,18 +52,24 @@ import { statusDotColor } from '@/theme/statusColors';
 import { makeStyles } from '@/theme/useTheme';
 
 /** The reading width for the whole page. Wider than the onboarding column because this is a
- * sidebar plus a list of rows, not prose. */
-const MAX_WIDTH = 1180;
+ * sidebar plus a list of rows, not prose — but narrower than the 1180 it was until 2026-10-22,
+ * which left 330-450px of a 1440px window empty between a show's genres and its figures. The row
+ * is a title, a genre line and a status column; past ~920 the gap between them stops reading as
+ * one row. The slack the narrowing frees is partly spent on the cover below. */
+const MAX_WIDTH = 920;
 const SIDEBAR_WIDTH = 232;
 
 /**
  * The buckets a viewer filters by, and the words for them.
  *
- * Two deliberate differences from the app's own `statusKindLabel`, both because the audience here
- * has never used the app:
+ * One deliberate difference from the app's own `statusKindLabel` — it used to be two, and the
+ * reason the other one closed is worth keeping:
  *
- *  - **"Part-way through"**, not "Watched X/Y". The app's label is shorthand its owner learned;
- *    to a stranger it is a puzzle. The row still shows the real figures.
+ *  - **"Part-way through" is no longer a difference.** This page reached those words first, on the
+ *    grounds that the app's "Watched X/Y" was shorthand its owner had learned and a puzzle to a
+ *    stranger. Four design lenses then read the same label on the *home* screen as a template with
+ *    its variables unfilled, and `statusKindLabel` adopted this wording in 2026-10-22's plan 28a.
+ *    Both surfaces now say the same thing; the per-series row still shows the real figures.
  *  - **`WATCHED_FORGOT` sits inside "Watched"**. It means "seen it, don't remember the details",
  *    which is a distinction that matters to the person tracking and to nobody else — and a bucket
  *    labelled "Watched (forgot details)" would publish something slightly embarrassing for no
@@ -107,7 +116,24 @@ function useNoIndex() {
   }, []);
 }
 
+/**
+ * The route itself: nothing but the boundary and the page.
+ *
+ * The visitor here has no session, no app around the page and nowhere to navigate, so a thrown
+ * render is a dead end for them in a way it is not for a signed-in user — hence `recovery="reload"`,
+ * whose message names reloading rather than offering a retry that re-runs the same render. The
+ * root boundary in `app/_layout.tsx` would also catch this, but it would replace the whole window
+ * with the app's own in-app wording and lose the one instruction that works here.
+ */
 export default function SharedListScreen() {
+  return (
+    <ErrorBoundary context="shared-list" recovery="reload">
+      <SharedListPage />
+    </ErrorBoundary>
+  );
+}
+
+function SharedListPage() {
   const styles = useStyles();
   useNoIndex();
   const isWide = useIsWideWeb();
@@ -349,6 +375,7 @@ function StatusFilters({
   wide: boolean;
 }) {
   const styles = useStyles();
+  const press = usePressFeedback('row');
 
   // A bucket nobody's library uses is left out entirely: offering a filter that matches nothing is
   // worse than offering fewer, and on a small library most of these are empty.
@@ -373,7 +400,7 @@ function StatusFilters({
         onPress={() => onSelect(option.key)}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        style={[wide ? styles.sideRow : styles.chip, selected && (wide ? styles.sideRowActive : styles.chipActive)]}
+        style={({ pressed }) => [wide ? styles.sideRow : styles.chip, selected && (wide ? styles.sideRowActive : styles.chipActive), !selected && pressed && press]}
       >
         {option.dot && <View style={[styles.dot, { backgroundColor: option.dot }]} />}
         <Text variant="bodySmall" style={selected ? styles.filterTextActive : styles.filterText}>
@@ -412,7 +439,7 @@ function StatusFilters({
         onPress={() => onSelectKind(k.key)}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        style={[wide ? styles.sideRow : styles.chip, selected && (wide ? styles.sideRowActive : styles.chipActive)]}
+        style={({ pressed }) => [wide ? styles.sideRow : styles.chip, selected && (wide ? styles.sideRowActive : styles.chipActive), !selected && pressed && press]}
       >
         <Text variant="bodySmall" style={selected ? styles.filterTextActive : styles.filterText}>
           {k.label}
@@ -433,7 +460,7 @@ function StatusFilters({
         onPress={() => onSelectGenre(g)}
         accessibilityRole="button"
         accessibilityState={{ selected }}
-        style={[styles.genreChip, selected && styles.chipActive]}
+        style={({ pressed }) => [styles.genreChip, selected && styles.chipActive, !selected && pressed && press]}
       >
         <Text variant="bodySmall" style={selected ? styles.filterTextActive : styles.filterText}>
           {g}
@@ -445,23 +472,17 @@ function StatusFilters({
   if (wide) {
     return (
       <>
-        <Text variant="labelSmall" style={styles.sideHeading}>
-          STATUS
-        </Text>
+        <SectionLabel style={styles.sideHeading}>Status</SectionLabel>
         <View style={styles.sideGroup}>{statusList}</View>
         {kindsShown.length > 1 && (
           <>
-            <Text variant="labelSmall" style={styles.sideHeading}>
-              KIND
-            </Text>
+            <SectionLabel style={styles.sideHeading}>Kind</SectionLabel>
             <View style={styles.sideGroup}>{kindList}</View>
           </>
         )}
         {genres.length > 1 && (
           <>
-            <Text variant="labelSmall" style={styles.sideHeading}>
-              GENRE
-            </Text>
+            <SectionLabel style={styles.sideHeading}>Genre</SectionLabel>
             <View style={styles.chipWrap}>{genreList}</View>
           </>
         )}
@@ -543,7 +564,14 @@ function SeriesRow({
   const halves: ProgressHalves = scopedProgressHalves(series.progress, scope ?? 'ALL');
   const label = statusLabel(status);
   const colour = statusDotColor(status.kind);
-  const counts = progressPhrase(halves);
+  // The counts phrase, suppressed for `WATCHED_FORGOT` only. That status asserts the per-entry
+  // marks are *unknown*, so "0/2 seasons" prints an unknown as a zero and sits under a pill saying
+  // the show was watched — the one place in the system where the status label and the figures
+  // beneath it say opposite things about the same show, and visible here to a stranger
+  // (prd/10-the-second-register.md D5). Keyed on the **status**, not on the numbers, so a stray
+  // resolved entry cannot defeat it. `DROPPED` is untouched: "0/4 seasons" there says you dropped
+  // it at once, which is information rather than a contradiction.
+  const counts = status.kind === 'WATCHED_FORGOT' ? '' : progressPhrase(halves);
 
   const statusBlock = (
     <View style={wide ? styles.statusColumn : styles.statusStacked}>
@@ -572,7 +600,7 @@ function SeriesRow({
 
   return (
     <View style={styles.row}>
-      <Image source={series.coverUrl ?? undefined} style={styles.thumb} contentFit="cover" />
+      <CoverImage url={series.coverUrl} width={64} height={90} />
       <View style={styles.rowText}>
         <SeriesTitleText variant="titleSmall" numberOfLines={2} style={styles.rowTitle}>
           {series.title}
@@ -605,7 +633,7 @@ const useStyles = makeStyles((colors) => ({
   listContent: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
   narrowFilters: { gap: spacing.xs, marginBottom: spacing.sm },
 
-  sideHeading: { color: colors.textFaint, letterSpacing: 1, marginTop: spacing.md, marginBottom: spacing.xs },
+  sideHeading: { marginTop: spacing.md, marginBottom: spacing.xs },
   sideGroup: { gap: 2 },
   sideRow: {
     flexDirection: 'row',
@@ -654,7 +682,6 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: radii.md,
     padding: spacing.sm,
   },
-  thumb: { width: 44, height: 62, borderRadius: radii.sm, backgroundColor: colors.coverPlaceholder },
   rowText: { flex: 1, minWidth: 0, gap: 3 },
   rowTitle: { color: colors.textPrimary },
   rowGenres: { color: colors.textMuted },

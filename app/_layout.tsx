@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { PaperProvider, Text } from 'react-native-paper';
 import { isSupabaseConfigured } from '@/account/supabaseClient';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { queryClient } from '@/repositories/queryClient';
 import { startLibraryRealtime } from '@/repositories/realtime';
 import { usePaperTheme } from '@/theme/theme';
@@ -49,6 +50,10 @@ export default function RootLayout() {
   // never showing the app at all if a font fails to load.
   const [fontsLoaded, fontError] = useFonts(fontsToLoad);
   const theme = usePaperTheme();
+  // For the native header's screenOptions below. Called up here with the other hooks because the
+  // two early returns underneath (backend unconfigured, fonts still loading) must not sit between
+  // a hook and its component.
+  const colors = useThemeColors();
 
   // Realtime -> query-invalidation wiring (src/repositories/realtime.ts) replaces the old
   // Phase 9/10 outbox/pull sync engine entirely — there's no local mirror to reconcile anymore,
@@ -86,37 +91,60 @@ export default function RootLayout() {
             {/* "auto" rather than a hardcoded "dark": the bar's icons have to invert with the
                 appearance, or they vanish into whichever background they're sitting on. */}
             <StatusBar style="auto" />
-            <Stack screenOptions={{ headerTitleAlign: 'center' }}>
-              {/* The bottom-tab group (Library/Discover/For you) is its own nested navigator with
-                  its own header handling — headerShown false here so it doesn't get a second,
-                  redundant native header on top of the tab bar. */}
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              {/* headerShown:false — the screen draws its own gradient banner with a back button,
-                  see app/series/[id].tsx. */}
-              <Stack.Screen name="series/[id]" options={{ headerShown: false }} />
-              {/* Same reasoning as series/[id] — see app/series/preview.tsx. */}
-              <Stack.Screen name="series/preview" options={{ headerShown: false }} />
-              <Stack.Screen name="onboarding/login" options={{ title: 'Log in', headerShown: false }} />
-              <Stack.Screen name="onboarding/account" options={{ title: 'Account' }} />
-              <Stack.Screen name="onboarding/privacy" options={{ title: 'Your data' }} />
-              <Stack.Screen name="auth" options={{ headerShown: false }} />
-              {/* No header: it is reached by a Redirect from the Library gate, so there is nothing
-                  behind it to go back to, and a back arrow on a screen that writes and then leaves
-                  on its own is one tap away from an account with half an import. */}
-              <Stack.Screen name="onboarding/import" options={{ headerShown: false }} />
-              <Stack.Screen name="onboarding/new-shows" options={{ title: 'New shows on MyAnimeList' }} />
-              {/* The reconcile review surface (app/reconcile.tsx). Outside onboarding/ because it
-                  is not onboarding — it is reached from the Library's banner, whenever the user
-                  feels like it, and keeps the native header's back arrow precisely because there
-                  is always something behind it to go back to. */}
-              <Stack.Screen name="reconcile" options={{ title: 'Unfinished shows' }} />
-              {/* Plan 4's public page. headerShown:false because a viewer has no app around this
-                  screen — a native header would offer a back button to nothing and label the page
-                  as part of an app they don't have. It draws its own heading instead. Outside
-                  (tabs) deliberately: the login-and-consent gate lives there, and a stranger must
-                  reach this with no session and no redirect. */}
-              <Stack.Screen name="s/[slug]" options={{ headerShown: false }} />
-            </Stack>
+            {/* Guardrail #5's "without crashing", at the root: a render body that throws anywhere
+                under the navigator used to unmount the entire tree and leave a white screen. This
+                catches it inside PaperProvider, so the fallback renders with the real theme, and
+                offers a Try again that re-mounts the Stack. See src/components/ErrorBoundary.tsx.
+                It sits around the Stack rather than around the providers because a crash that
+                took the QueryClient or the theme with it would have nothing left to draw with. */}
+            <ErrorBoundary context="root" recovery="retry">
+              {/* The native header had no theme at all — React Navigation drew its own default
+                  #FFFFFF bar with near-black text over a #17130F page in dark, on all four screens
+                  that show one (Account, Your data, New shows, Unfinished shows). Nothing else in
+                  the tree handed the navigator a theme: no headerStyle, no headerTintColor, no
+                  DarkTheme.
+                  `surface` rather than `background` so the bar reads as a bar — MD3's top app bar
+                  sits on a surface, and flush against the page the title would float with no edge.
+                  In light this resolves to #FFFFFF, which is what the default already drew. */}
+              <Stack
+                screenOptions={{
+                  headerTitleAlign: 'center',
+                  headerStyle: { backgroundColor: colors.surface },
+                  headerTintColor: colors.textPrimary,
+                  headerTitleStyle: { color: colors.textPrimary },
+                }}
+              >
+                {/* The bottom-tab group (Library/Discover/For you) is its own nested navigator with
+                    its own header handling — headerShown false here so it doesn't get a second,
+                    redundant native header on top of the tab bar. */}
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                {/* headerShown:false — the screen draws its own gradient banner with a back button,
+                    see app/series/[id].tsx. */}
+                <Stack.Screen name="series/[id]" options={{ headerShown: false }} />
+                {/* Same reasoning as series/[id] — see app/series/preview.tsx. */}
+                <Stack.Screen name="series/preview" options={{ headerShown: false }} />
+                <Stack.Screen name="onboarding/login" options={{ title: 'Log in', headerShown: false }} />
+                <Stack.Screen name="onboarding/account" options={{ title: 'Account' }} />
+                <Stack.Screen name="onboarding/privacy" options={{ title: 'Your data' }} />
+                <Stack.Screen name="auth" options={{ headerShown: false }} />
+                {/* No header: it is reached by a Redirect from the Library gate, so there is nothing
+                    behind it to go back to, and a back arrow on a screen that writes and then leaves
+                    on its own is one tap away from an account with half an import. */}
+                <Stack.Screen name="onboarding/import" options={{ headerShown: false }} />
+                <Stack.Screen name="onboarding/new-shows" options={{ title: 'New shows on MyAnimeList' }} />
+                {/* The reconcile review surface (app/reconcile.tsx). Outside onboarding/ because it
+                    is not onboarding — it is reached from the Library's banner, whenever the user
+                    feels like it, and keeps the native header's back arrow precisely because there
+                    is always something behind it to go back to. */}
+                <Stack.Screen name="reconcile" options={{ title: 'Unfinished shows' }} />
+                {/* Plan 4's public page. headerShown:false because a viewer has no app around this
+                    screen — a native header would offer a back button to nothing and label the page
+                    as part of an app they don't have. It draws its own heading instead. Outside
+                    (tabs) deliberately: the login-and-consent gate lives there, and a stranger must
+                    reach this with no session and no redirect. */}
+                <Stack.Screen name="s/[slug]" options={{ headerShown: false }} />
+              </Stack>
+            </ErrorBoundary>
           </PaperProvider>
         </SafeAreaView>
       </SafeAreaProvider>
