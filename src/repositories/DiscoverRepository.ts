@@ -17,9 +17,10 @@ import {
   getSeasonal,
   searchAnime,
   type AnimeBrowseNodeDto,
+  type AnimeBrowseResponseDto,
   type AnimeDetailDto,
 } from '@/api/malDataApi';
-import { getAnimeDetailCachedMany } from './apiCache';
+import { getAnimeDetailCachedMany, getBrowsePageCached, type CacheableBrowseQuery } from './apiCache';
 import { addSeries as addSeriesToLibrary, useTrackedMalIds } from './AnimeRepository';
 import { applyAddChoice } from '@/domain/addChoice';
 import type { DropReason } from '@/domain/dropReason';
@@ -40,19 +41,31 @@ const MAX_CLOSURE_PASSES = 5;
 // total-time / concurrency, while staying well short of "hammering" MAL's servers.
 const DETAIL_FETCH_CONCURRENCY = 6;
 
+/** The envelope MAL wraps every list response in, unwrapped to the one thing any caller here uses. */
+const toNodes = (r: AnimeBrowseResponseDto): AnimeBrowseNodeDto[] => r.data.map((e) => e.node);
+
 /**
  * One page of raw browse/search results. The three MAL list endpoints differ only in URL and
  * params — everything after this point (detail fetch, closure expansion, grouping, filtering) is
  * identical — so they're dispatched here rather than in three near-identical exported functions.
+ *
+ * Two of the three go through `apiCache` (plan 19 step 1); search does not, and cannot, because
+ * `getBrowsePageCached` takes `CacheableBrowseQuery`, which has no search member. A cached search
+ * would be wrong rather than cheap — it is per-submission and the user retypes it to change it.
+ * The cached pair are the compliance half of guardrail #3's "cache results": `api_cache` is
+ * server-side and shared across every account, so a hit survives a reload, a force-close, a second
+ * device and a different user, none of which an in-memory query cache does.
  */
 function fetchBrowseNodes(query: DiscoverQuery, offset: number): Promise<AnimeBrowseNodeDto[]> {
   switch (query.kind) {
     case 'RANKING':
-      return getRanking(query.rankingType, offset).then((r) => r.data.map((e) => e.node));
+      return getBrowsePageCached(query, offset, () => getRanking(query.rankingType, offset).then(toNodes));
     case 'SEASON':
-      return getSeasonal(query.year, query.season, offset).then((r) => r.data.map((e) => e.node));
+      return getBrowsePageCached(query, offset, () =>
+        getSeasonal(query.year, query.season, offset).then(toNodes),
+      );
     case 'SEARCH':
-      return searchAnime(query.query, offset).then((r) => r.data.map((e) => e.node));
+      return searchAnime(query.query, offset).then(toNodes);
   }
 }
 
@@ -273,10 +286,10 @@ function toReconcileSeries(grouped: GroupedSeries, detailById: Map<number, Anime
 }
 
 /** What to load — lets one hook back both the sectioned home screen and the "View All" grid. */
-export type DiscoverQuery =
-  | { kind: 'RANKING'; rankingType: string }
-  | { kind: 'SEASON'; year: number; season: string }
-  | { kind: 'SEARCH'; query: string };
+// The cacheable kinds are declared in apiCache.ts, which owns their key space, and search is added
+// here — so "search is the one kind that is never cached" is a fact the compiler holds rather than
+// a convention two files have to keep agreeing on.
+export type DiscoverQuery = CacheableBrowseQuery | { kind: 'SEARCH'; query: string };
 
 export type DiscoverState =
   | { kind: 'LOADING'; message: string }

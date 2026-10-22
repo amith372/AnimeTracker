@@ -19,6 +19,7 @@ import { mapWithConcurrency } from '@/api/concurrency';
 import {
   getAnimeDetail,
   getAnimeRecommendations,
+  type AnimeBrowseNodeDto,
   type AnimeDetailDto,
   type AnimeRecommendationsDto,
 } from '@/api/malDataApi';
@@ -220,6 +221,66 @@ export function getAnimeRecommendationsCachedMany(
   opts: BulkCacheOptions,
 ): Promise<Map<number, AnimeRecommendationsDto>> {
   return cachedManyByMalId(ids, recsKey, getAnimeRecommendations, opts);
+}
+
+// ── Discover's three list calls ─────────────────────────────────────────────────────────────────
+// The third key space, added by plan 19 step 1. `fetchBrowseNodes` called the three MAL list
+// endpoints with no cache wrapper at all while the per-anime detail calls under it were cached —
+// a gap rather than a policy, and the Discover home screen renders three sections, so **every
+// mount asked MAL three questions it had answered a minute earlier**. Guardrail #3 ("cache
+// results … never hammer endpoints") is the reason this is a fix and not an optimisation.
+//
+// What is cached is the *nodes array*, not the raw response: that is what `fetchBrowseNodes`
+// returns, and `hasMore` is derived from its length against `BROWSE_PAGE_SIZE`, so nothing else of
+// the envelope is ever read.
+//
+// The key deliberately carries **no node limit**. `limitNodes` trims after the fetch, so the home
+// row (which asks for ~10) and the "View all" grid (which asks for all 25) read the same row —
+// expanding a section a user has already seen costs nothing.
+const BROWSE_CACHE_VERSION = 'v1';
+
+// Two TTLs, not one (prd/9-faster-loading.md q1, answered 2026-10-23 as recommended), because the
+// two cacheable kinds age at genuinely different rates and a single number would have to serve the
+// faster one. `ranking_type=all` is a lifetime ranking over tens of thousands of shows — a week
+// does not move it. A seasonal list does move: shows get added, dates firm up, and "Coming next
+// season" fills in through the season before it. Six hours is well inside a day, which is the
+// fastest the PRD claims those lists change.
+//
+// **Search is cached at no TTL because it is not cached at all** — it is per-submission and
+// user-specific, the one Discover query where a hit would be wrong rather than cheap. That is a
+// type-level fact here, not a runtime branch: `CacheableBrowseQuery` has no `SEARCH` member, so
+// there is no way to ask this function for one, and the database constraint refuses the key shape
+// as well (20261023000000_api_cache_browse_key_shape.sql).
+const RANKING_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const SEASON_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+/**
+ * The Discover queries that may be cached — every kind except search.
+ *
+ * Declared here rather than in `DiscoverRepository.ts` so that `DiscoverQuery` can be defined as
+ * this plus `SEARCH`: the exclusion then lives in one place and is checked by the compiler, where
+ * a `if (query.kind !== 'SEARCH')` in the repository would be a comment with runtime syntax.
+ */
+export type CacheableBrowseQuery =
+  | { kind: 'RANKING'; rankingType: string }
+  | { kind: 'SEASON'; year: number; season: string };
+
+/**
+ * Cache-first read of one page of a Discover list query.
+ *
+ * `offset` is part of the key because MAL pages are stable slices, so page 2 of the all-time
+ * ranking is its own answer rather than a window onto a cached page 1.
+ */
+export function getBrowsePageCached(
+  query: CacheableBrowseQuery,
+  offset: number,
+  fetcher: () => Promise<AnimeBrowseNodeDto[]>,
+): Promise<AnimeBrowseNodeDto[]> {
+  const subject =
+    query.kind === 'RANKING' ? `ranking:${query.rankingType}` : `season:${query.year}:${query.season}`;
+  return cached(`browse:${BROWSE_CACHE_VERSION}:${subject}:${offset}`, fetcher, {
+    ttlMs: query.kind === 'RANKING' ? RANKING_TTL_MS : SEASON_TTL_MS,
+  });
 }
 
 const RESOLVE_CACHE_VERSION = 'v1';

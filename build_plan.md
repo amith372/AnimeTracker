@@ -39,9 +39,13 @@ never read off what the implementation returned.
    (`20261021000000_api_cache_resolve_key_shape.sql`); nothing left to build. What remains is the
    user's `npx supabase db push` and the one-query check — see plan 26a below. It still has to be
    pushed *before* plan 3, for the reason recorded there.
-2. **Plan 19 step 1 — cache Discover's three uncached MAL list calls.** Also a guardrail #3
-   obligation, also needs no sign-off, but it adds a missing cache rather than repairing a broken
-   one.
+2. ~~**Plan 19 step 1 — cache Discover's three uncached MAL list calls.**~~ **Built 2026-10-23.**
+   It turned out to need a migration of its own (`20261023000000_api_cache_browse_key_shape.sql`,
+   the twentieth), so what it owes the user is the same as 26a's and in the same push: **both
+   migration files together, in filename order**, then its own Network-tab check. See plan 19
+   step 1 below.
+3. **Plan 25 step 2 — a `GLOSSARY.md`, written with `domain-modeling`.** The next thing buildable
+   with no sign-off at all, and it touches no schema.
 
 Everything else needs either a sign-off (plan 19 steps 2-3, plans 21 and 23, plan 3) or is a check
 waiting on the user. The check gate above is nineteen checks; plan 3 does not start until it is
@@ -1388,14 +1392,31 @@ guessed at. Three wins **independent of the region**, so none of them waits on p
 are multiplied by it. `prd/9-faster-loading.md` holds the evidence, the constraints, the edge cases
 and the four open questions; read it rather than re-deriving. What matters here is the order:
 
-### Step 1 — Cache Discover's three list calls · **buildable now, no sign-off needed**
-`fetchBrowseNodes` (`src/repositories/DiscoverRepository.ts:48-57`) calls `getRanking` /
-`getSeasonal` / `searchAnime` with **no `apiCache` wrapper**, while the per-anime detail calls
-below it are cached — a gap, not a policy. Three sections on the Discover home screen means
-**three real MAL calls on every mount** for data that changes weekly at most. This is a **fix and a
-guardrail #3 obligation** ("cache results ... never hammer endpoints"), so it needs no PRD
-sign-off. Decide q1 (one TTL or three) while building; leave `SEARCH` uncached. **Check:** in
-`prd/9-faster-loading.md`'s step 1.
+### Step 1 — Cache Discover's three list calls · **done 2026-10-23 — `tsc --noEmit` clean, 613 tests pass (607 + 6 new), `npx expo export --platform web` clean. Its check is in `prd/9-faster-loading.md` step 1 and is NOT yet run: it needs a Network tab**
+`getBrowsePageCached` in `apiCache.ts` owns the third key space (`browse:v1:ranking:all:0`,
+`browse:v1:season:2026:fall:25`), and **q1 is answered as recommended — two TTLs, not one**: 7 days
+for `ranking_type=all` (a lifetime ranking over tens of thousands of shows) and 6 hours for a
+seasonal list (which really does move as shows are added and "Coming next season" fills in).
+**Search is uncached, and now unaskable:** the cacheable kinds are a type in `apiCache.ts`
+(`CacheableBrowseQuery`) and `DiscoverQuery` is that plus `SEARCH`, so the exclusion is the
+compiler's rather than a convention two files keep agreeing on. **The key carries no node limit** —
+`limitNodes` trims after the fetch, so the home row and the "View all" grid read one row and
+expanding a section already seen costs nothing.
+
+**It needed a twentieth migration, and that is the finding worth carrying forward.**
+`20261023000000_api_cache_browse_key_shape.sql` widens `api_cache_key_shape` for the browse space.
+Without it every browse write 23514s into the discarded promise and the cache never holds a row —
+**plan 26a's bug exactly, for plan 26a's exact reason**, which is that the fire-and-forget write is
+deliberate (an `anon` guest cannot write the table and Discover must survive it). Its branch is
+*structural* where 26a's is charset-plus-cap, and deliberately so: every component is ours and
+closed (MAL's ranking enum, `currentSeason()`'s four literals, a four-digit year, a page cursor),
+and the structure makes **"a search is never cached" a database invariant** rather than only a
+type-level one. **It must be pushed with 26a's, in order** — both rewrite the same constraint and
+the newest definition wins, so the newest carries all three branches.
+`__tests__/apiCacheKeyShape.test.ts` is the test plan 26a should have had: it reads the key
+templates out of `apiCache.ts` and the live constraint out of the newest migration that defines it,
+and fails if a key space is added without a branch, if 26a's `resolve` branch is ever dropped on
+the way past, or if a search key becomes spellable.
 
 ### Step 2 — `useDiscoverResults` onto TanStack Query · **needs sign-off**
 The only reactive read in the app still on raw `useState`/`useEffect`, with a hand-rolled
