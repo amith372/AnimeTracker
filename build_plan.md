@@ -59,7 +59,7 @@ could be reviewed before the region move. Read them where they live, not here:
   Until B lands the design critique is formally incomplete and its snapshot says so. Read plan 24's
   sequencing argument before running them: reviews go **before** the gate is emptied, because a fix
   landed after a screen is checked invalidates that check.
-- **Plan 21** — forgot password, which does not exist anywhere in the app. Needs a PRD.
+- **Plan 21** — forgot password, which does not exist anywhere in the app. PRD written 2026-10-22 (`prd/11-forgot-password.md`); needs sign-off on its three questions.
 
 **The working tree was committed on 2026-10-21, with the user's say-so, in three commits** — the
 "Track marks" reword and the comment recording who settled it (`40c5000`); the three records of
@@ -1465,7 +1465,8 @@ unused exports bar three, no speculative abstraction, no reinvented stdlib.
 
 ---
 
-# Plan 21 — Forgot password · **asked for 2026-10-20; needs a PRD**
+# Plan 21 — Forgot password · **PRD written 2026-10-22 (`prd/11-forgot-password.md`); needs sign-off on its three questions, then four steps**
+Its step 2 is deliberately the same sitting as plan 28 step 10, which is what that step's sequencing note asks for. Two facts the PRD establishes that the summary below predates: `supabase-js` runs the **implicit** flow with `detectSessionInUrl: false`, so a recovery link's tokens arrive in the URL **fragment** and nothing reads them unless we write it; and `oauthOrigin.ts`'s allowlist does **not** bind here — Supabase's own dashboard Redirect URLs list is what guards `redirect_to`, so the user owes that list two entries before step 3 can be checked.
 
 Found by the design review: **there is no password reset anywhere in the app.** Verified — zero
 hits for `resetPasswordForEmail`, "forgot password" or any equivalent across `src/` and `app/`.

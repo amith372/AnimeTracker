@@ -1,0 +1,194 @@
+# prd/11-forgot-password.md — the path back into an account
+
+**Plan 21.** Asked for 2026-10-20, found by the design review. **Not signed off yet — no code until
+it is**, because this touches the auth flow, which `CLAUDE.md` names as a flag-before-you-change
+area.
+
+---
+
+## The problem
+
+There is no password reset anywhere in the app. Verified again while writing this: zero hits for
+`resetPasswordForEmail`, "forgot", or any equivalent across `src/` and `app/`.
+`app/onboarding/account.tsx` offers Log in and Create account and nothing else, on both the
+signed-out branch and the guest branch.
+
+So an email/password account with a forgotten password is **unrecoverable**, and because every row
+in the library is scoped by RLS to that `auth.uid()`, the library goes with the password. There is
+no support channel and no admin surface — the only recovery available today is "create another
+account and import again", which a user who never linked MyAnimeList cannot do at all.
+
+This is not a defect in something that was built; it is a path that was never built.
+
+## Success criteria
+
+1. A user who has forgotten their password can set a new one and log in with it, without help.
+2. The app never reveals whether an email address has an account. Supabase deliberately does not
+   distinguish, and neither do we — the same sentence is shown either way.
+3. It works for the web deploy **and** for a phone, with one code path and no platform-split
+   redirect to maintain (see D2).
+4. A guest and a MAL-only account are told what to do instead, without being told whether the
+   address they typed exists.
+5. A reset link that is expired, already used, or forged lands on a readable screen with a way to
+   ask for another — never a white screen, never a half-signed-in state.
+6. Nothing new is stored. No reset tokens, no attempt counters, no record of who asked: Supabase
+   Auth owns the whole mechanism, and this app adds no table and no Edge Function.
+
+## Out of scope, explicitly
+
+- **Changing a password while signed in.** That is `updateUser` from a settings surface, and a
+  different screen's worth of decisions.
+- **Changing or adding an email address**, including giving a MAL-only account a real one. Both are
+  real gaps; both are their own plan.
+- **Magic links / OTP sign-in** as an alternative to passwords at all.
+- **Account recovery for a guest.** An anonymous session has no credential by construction; the
+  honest answer is the conversion path that already exists, and this PRD only has to *say* so.
+- **Any rate limiting of our own.** Supabase's email limits are the limit; we surface the 429.
+
+## Constraints the design has to live inside
+
+- **`supabase-js` 2.112.2 runs `flowType: 'implicit'`** (its default, read out of
+  `auth-js/dist/main/lib/constants.js`, not recalled) and this app sets **`detectSessionInUrl:
+  false`** (`src/account/supabaseClient.ts`). So a recovery link arrives with its tokens in the URL
+  **fragment** — `#access_token=…&refresh_token=…&type=recovery` — and nothing consumes it unless we
+  write that code. A fragment is also invisible to `useLocalSearchParams`, which reads the query
+  string only.
+- **A reset link is a credential.** Everything `supabase/functions/_shared/oauthOrigin.ts` argues
+  about never handing a handoff code to a routable host applies here with the same force. The
+  mechanism differs — Supabase's own **Redirect URLs allowlist**, a dashboard setting, is what
+  guards `redirect_to`, not our allowlist — so the rule becomes: that list gets `SITE_URL` and
+  loopback, and never a wildcard host.
+- **A MAL-created account's email is synthetic.** `mal-oauth-callback:137` mints
+  `mal-<malUserId>@mal-users.animetracker.app`, because MAL's API never exposes an email. A real
+  address will therefore never match such an account, and no mail can reach that domain.
+- **The landing screen is reached with no session**, like `app/s/[slug].tsx`: it must sit outside
+  `app/(tabs)/`, or the Library's login gate bounces the user to the screen they cannot get past.
+  Step 7's root error boundary already covers it.
+- **No new secret and no new Edge Function.** `resetPasswordForEmail` is a client call against the
+  anon key the client already holds.
+
+## Decisions
+
+### D1 — Where the entry point sits
+
+**Recommended: on the email/password form, both places it renders** — the signed-out branch and the
+guest branch of `app/onboarding/account.tsx` — as a text link under the password field, through one
+shared piece so the two cannot drift. **Not** on `app/onboarding/login.tsx`: that screen has no
+email field at all, and its job is the three ways *in*. It already routes to the account screen,
+which is where the password lives.
+
+The guest branch gets it for the same reason it already carries "Log in to an existing account": a
+guest who owns an account and has forgotten its password is exactly the person stuck there.
+
+### D2 — What the redirect target is, per platform
+
+**Recommended: one target for every platform — `SITE_URL` + `/reset-password`**, the web app's own
+origin. That is the pattern `mal-oauth-callback` already established (redirect to a page we own
+rather than execute anything on Supabase's domain) and what the `SITE_URL` /
+`EXPO_PUBLIC_SITE_URL` pair exists for. On a phone the link opens in the device browser, the new
+password is set there, and the user returns to the app and logs in with it.
+
+The alternative — `animetracker://reset-password` on native, mirroring §1's OAuth split — costs a
+second code path, and under the implicit flow it means parsing a URL *fragment* out of a deep link
+by hand (`Linking.useURL()`, not the router's params) on the one flow where getting it wrong means a
+half-applied credential change. The web page is the same number of taps for the user and one code
+path for us.
+
+**What this needs from you, once:** the Supabase dashboard's **Auth → URL Configuration → Redirect
+URLs** must list `https://animetracker-btpk.onrender.com/reset-password` and, for development,
+`http://localhost:8081/reset-password`. Without it Supabase refuses the `redirect_to` and falls back
+to the site URL, landing the user on the Library's login gate with a fragment nothing reads.
+
+### D3 — What a guest, and a MAL-only account, sees
+
+**Recommended: the same neutral sentence as everyone else, plus one standing line of help that is
+true regardless of what was typed.** Under the form: *"Signed in with MyAnimeList? Use Continue with
+MyAnimeList — those accounts have no password."* Shown always, so it reveals nothing about the
+address in the field.
+
+A guest gets the conversion copy already on that branch; this PRD adds nothing for them.
+
+### D4 — What it says when the email is not registered
+
+**Recommended: never distinguish.** One sentence on success, whatever the server did: *"If that
+email has an account, a reset link is on its way. Check your spam folder too."* Supabase's
+`resetPasswordForEmail` returns success for an unknown address by design, and telling the user
+otherwise would turn this screen into an account-existence oracle — the app's own posture (an
+unguessable share slug, RLS everywhere, a share page that cannot say whether a slug was ever real)
+is built on not having one of those.
+
+The one error we *do* surface is the rate limit (HTTP 429), because "wait a minute and try again" is
+actionable, where silence there reads as a broken button.
+
+### D5 — What the landing screen does, step by step
+
+1. Reads the fragment off `window.location.hash` — `access_token`, `refresh_token`, `type`, and
+   Supabase's own `error_description` when the link is dead.
+2. A `type` that is not `recovery`, a missing token, or an `error_description` → the dead-link
+   state: one sentence, and a way back to the form to ask for another.
+3. `supabase.auth.setSession({ access_token, refresh_token })`. This is a real session, which is
+   why step 5 matters.
+4. One password field — with the visibility toggle step 10 is adding, and
+   `autoComplete="new-password"` — then `supabase.auth.updateUser({ password })`.
+5. On success: **sign out**, then one sentence and a link to the login screen. Leaving the recovery
+   session signed in would drop the user into the Library straight from a link in an email, which is
+   not what they asked for and not a state they can tell apart from a normal login.
+
+### D6 — Password rules
+
+**Recommended: state the rule, and let Supabase enforce it.** The project's minimum is Supabase's
+default of 6 characters; the screen says so under the field rather than failing after submit. No
+second "confirm password" field — that is the visibility toggle's job, and the toggle lands in step
+10 anyway.
+
+## Edge cases to check at the step, not after
+
+- **A link opened twice.** The second use is dead; that state must read as "ask for another", not as
+  a failure the user caused.
+- **A link opened on a different device from the one that asked.** Fine under the implicit flow —
+  there is no code verifier to be missing. Worth writing down because it is exactly what *would*
+  break under PKCE, so a later flow change would break it silently.
+- **A reset asked for while signed in as someone else, or as a guest.** D5's sign-out is what keeps
+  those from colliding — and the guest case ends a session that cannot be returned to, so that
+  branch's existing warning has to be in front of them before the email is sent.
+- **The web deploy and `SITE_URL` disagreeing** (a renamed Render site). The mail still sends and
+  the link lands nowhere useful. Nothing in the app can detect it; it goes in `CLAUDE.md`'s
+  Setup/secrets beside the existing `SITE_URL` paragraph.
+- **A native user with no reachable web deploy.** Then there is no reset at all — one more reason
+  the web origin is a configured secret rather than a guess.
+
+## Open questions for sign-off
+
+1. **D2 — one web target for every platform, or the native deep-link split?** Recommended: one web
+   target. It is the shape of the whole feature, so this is the question that matters.
+2. **Does the Redirect URLs list get `http://localhost:8081/reset-password` too?** It makes a dev
+   machine's origin a valid destination for a live credential link. Recommended: yes — loopback
+   only, never a wildcard, which is the line `oauthOrigin.ts` already holds.
+3. **D5 step 5 — sign out after a successful change, or land the user in the Library?**
+   Recommended: sign out. Say so if you would rather it logged them straight in.
+
+## Implementation plan
+
+**Step 1 — the ask.** `requestPasswordReset(email)` in `src/account/accountRepository.ts`:
+`resetPasswordForEmail(email, { redirectTo: resetRedirectUrl() })`, where `resetRedirectUrl()` reads
+`EXPO_PUBLIC_SITE_URL` with `window.location.origin` as the web fallback — the same two-source rule
+`ShareRepository.ts`'s `siteOrigin()` already uses, shared rather than re-invented. Returns D4's
+neutral sentence for everything but a 429. Unit-tested as the pure URL builder it is.
+
+**Step 2 — the entry point.** The shared text link under the password field on both branches of
+`app/onboarding/account.tsx`, D3's help line, and D4's confirmation. Lands **in the same sitting as
+plan 28 step 10**, which is already opening both of these screens — that is what step 10's
+"sequence with plan 21" note is for.
+
+**Step 3 — the landing screen.** `app/reset-password.tsx`, outside `(tabs)/`, registered in
+`app/_layout.tsx`'s `Stack` with `headerShown: false`, doing D5's five steps. One screen, four
+states: working, dead link, the form, done.
+
+**Step 4 — the words and the wiring.** `CLAUDE.md`'s Setup/secrets gains the Redirect URLs
+requirement beside the existing `SITE_URL` paragraph; its §1 auth bullet gains one sentence naming
+the reset path, so the account model stays described in one place.
+
+**Each step ends with a check you run.** Step 3's is the real one: ask for a reset on the deployed
+web app, follow the link from the email, set a new password, and log in with it on the phone.
+Failure: a white screen, a link that lands on the login gate, a password that does not take, or a
+session left signed in afterwards.
