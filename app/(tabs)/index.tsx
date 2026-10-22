@@ -20,12 +20,13 @@
 // poster-card grid + a vertical status-filter column, both driven by the exact same
 // filteredList/filterCounts/statusFilter/searchQuery state and handlers as the mobile branch below
 // — see LibraryScreen's isWideWeb branch near the bottom of the render.
-import { Image } from 'expo-image';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
+import { CoverImage } from '@/components/CoverImage';
+import { SectionLabel } from '@/components/SectionLabel';
 import { AppSearchbar } from '@/components/AppSearchbar';
 import { useIsGuest } from '@/account/guestMode';
 import { useAccountSession } from '@/account/accountRepository';
@@ -45,12 +46,13 @@ import { entryProgress, hasVisibleNewSeasonAlert, type Series } from '@/domain/s
 import { reconcileQueue } from '@/domain/reconcileQueue';
 import { buildPushTargets } from '@/domain/malPush';
 import { statusDotColor } from '@/theme/statusColors';
-import { layout, radii, shadows, spacing } from '@/theme/colors';
+import { depth, layout, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { dialogStyle } from '@/theme/dialog';
 import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
 import { useHover } from '@/hooks/useHover';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
 import { scopedProgressHalves } from '@/domain/progressMeter';
 import { ProgressMeter } from '@/components/ProgressMeter';
@@ -86,6 +88,7 @@ const GRID_SCROLLBAR_ALLOWANCE = 16;
 export default function LibraryScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
+  const menuPress = usePressFeedback('row');
   const { session, loading: sessionLoading } = useAccountSession();
   const isGuest = useIsGuest();
   const [malLinked, refreshMalLinked] = useMalLinkStatus();
@@ -324,7 +327,7 @@ export default function LibraryScreen() {
               "Export to MyAnimeList" there's nothing here to undo. */}
           {malLinked && (
             <Pressable
-              style={styles.moreMenuRow}
+              style={({ pressed }) => [styles.moreMenuRow, pressed && menuPress]}
               accessibilityRole="menuitem"
               onPress={() => {
                 setMoreMenuVisible(false);
@@ -338,7 +341,7 @@ export default function LibraryScreen() {
           {/* Nothing to sync without MyAnimeList linked, so the refresh action is meaningless
               (and runMonthlySync itself is a no-op) otherwise — hidden rather than shown-but-dead. */}
           {malLinked && (
-            <Pressable style={styles.moreMenuRow} accessibilityRole="menuitem" onPress={handleSync}>
+            <Pressable style={({ pressed }) => [styles.moreMenuRow, pressed && menuPress]} accessibilityRole="menuitem" onPress={handleSync}>
               <MaterialCommunityIcons name="refresh" size={22} color={colors.textPrimary} />
               {/* "Check for new seasons", not "Sync now" — it sits next to "Check for new shows"
                   above, and a name like "Sync now" gave no way to tell the two apart, even though
@@ -352,7 +355,7 @@ export default function LibraryScreen() {
               direct tap: this edits the user's real MyAnimeList list. */}
           {malLinked && (
             <Pressable
-              style={styles.moreMenuRow}
+              style={({ pressed }) => [styles.moreMenuRow, pressed && menuPress]}
               accessibilityRole="menuitem"
               onPress={() => {
                 setMoreMenuVisible(false);
@@ -369,7 +372,7 @@ export default function LibraryScreen() {
               Postgres and never touches MAL, so an account that imported nothing and added shows
               by hand can still share. */}
           <Pressable
-            style={styles.moreMenuRow}
+            style={({ pressed }) => [styles.moreMenuRow, pressed && menuPress]}
             accessibilityRole="menuitem"
             onPress={() => {
               setMoreMenuVisible(false);
@@ -385,7 +388,7 @@ export default function LibraryScreen() {
               always signed in now (anonymous auth, see guestMode.ts), so there's no separate
               "Log in" item to show only when signed out; Account itself branches on isGuest. */}
           <Pressable
-            style={styles.moreMenuRow}
+            style={({ pressed }) => [styles.moreMenuRow, pressed && menuPress]}
             accessibilityRole="menuitem"
             onPress={() => {
               setMoreMenuVisible(false);
@@ -477,7 +480,7 @@ export default function LibraryScreen() {
         <View style={styles.webBody}>
           <View style={styles.webFilterColumn}>
             <View style={styles.webFilterColumnContent}>
-              <Text style={styles.webFilterHeading}>STATUS</Text>
+              <SectionLabel style={styles.webFilterHeading}>Status</SectionLabel>
               {STATUS_FILTERS.map((f) => (
                 <WebFilterRow
                   key={f.value}
@@ -490,7 +493,7 @@ export default function LibraryScreen() {
               ))}
               {statusFilter === 'WATCHED_PARTIAL' && (
                 <View style={styles.webScopeBlock}>
-                  <Text style={styles.webFilterHeading}>COUNT</Text>
+                  <SectionLabel style={styles.webFilterHeading}>Count</SectionLabel>
                   {COUNT_SCOPES.map((scope) => (
                     <WebFilterRow
                       key={scope.value}
@@ -511,7 +514,11 @@ export default function LibraryScreen() {
                 Watched X/Y chip beside it, which was the standing-in answer to "which ones?" until
                 that screen existed (prd/5-reconcile-at-scale.md step 3). The chip shows every
                 partial show, including the ones already dismissed; the screen shows the queue. */}
-            <ReconcileBanner count={reconcileRemaining} onPress={() => router.push('/reconcile')} />
+            <ReconcileBanner
+              count={reconcileRemaining}
+              onPress={() => router.push('/reconcile')}
+              style={styles.webBanner}
+            />
             {filteredList.length === 0 ? (
               <LibraryEmptyState
                 libraryIsEmpty={seriesList.length === 0}
@@ -613,6 +620,31 @@ export default function LibraryScreen() {
             onPress={() => setStatusFilter(f.value)}
             style={[styles.filterChip, statusFilter === f.value && styles.filterChipActive]}
             textStyle={statusFilter === f.value ? styles.filterChipTextActive : styles.filterChipText}
+            // The same dot the wide layout's filter column carries, on the same control. This is
+            // one control with two layouts, and it was encoding its statuses two different ways
+            // 900px apart — colour on a monitor, words alone on a phone — against DESIGN.md:104's
+            // "one system wearing two layouts". `All` takes the unchecked grey the wide column
+            // gives it, since "everything" is not a status with a hue.
+            //
+            // A function source rather than an icon name: Paper's Icon calls it and renders what
+            // comes back, so the dot is the app's own 7px View and not a glyph approximating one.
+            // (PaperProvider's `settings.icon` callback only ever sees string names, so this does
+            // not go near it.)
+            icon={() => (
+              <View style={styles.filterChipDotBox}>
+                <View
+                  style={[
+                    styles.filterChipDot,
+                    {
+                      backgroundColor:
+                        f.value === 'ALL'
+                          ? colors.checkboxUnchecked
+                          : statusDotColor(f.value as SeriesStatus['kind']),
+                    },
+                  ]}
+                />
+              </View>
+            )}
           >
             {f.label} ({filterCounts[f.value] ?? 0})
           </Chip>
@@ -627,9 +659,7 @@ export default function LibraryScreen() {
           style={styles.scopeRow}
           contentContainerStyle={styles.filterRowContent}
         >
-          <Text variant="labelMedium" style={styles.scopeLabel}>
-            COUNT
-          </Text>
+          <SectionLabel style={styles.scopeLabel}>Count</SectionLabel>
           {COUNT_SCOPES.map((scope) => (
             <Chip
               key={scope.value}
@@ -772,6 +802,7 @@ function SeriesRow({
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const press = usePressFeedback('row');
   const isNew = hasVisibleNewSeasonAlert(series);
   // The meter's own numbers. Not read off `series.status`: that counts seasons as the consecutive
   // run from season 1, while the track draws the plain tally, which is the split
@@ -779,7 +810,7 @@ function SeriesRow({
   const halves = scopedProgressHalves(entryProgress(series.entries), scope);
   return (
     <Pressable
-      style={styles.card}
+      style={({ pressed }) => [styles.card, pressed && press]}
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={500}
@@ -789,7 +820,7 @@ function SeriesRow({
         .join(', ')}
       accessibilityHint="Opens the series. Long press to remove it from your library."
     >
-      <Image source={series.coverUrl ?? undefined} style={styles.cover} contentFit="cover" />
+      <CoverImage url={series.coverUrl} width={56} height={80} />
       <View style={styles.cardText}>
         <SeriesTitleText variant="titleMedium" numberOfLines={1}>
           {series.title}
@@ -838,10 +869,11 @@ function LibraryGridCard({
   const styles = useStyles();
   const isNew = hasVisibleNewSeasonAlert(series);
   const [hovered, hoverHandlers] = useHover();
+  const press = usePressFeedback('card');
   const halves = scopedProgressHalves(entryProgress(series.entries), scope);
   return (
     <Pressable
-      style={[flexible ? styles.gridCardFlexible : styles.gridCard, hovered && styles.gridCardHovered]}
+      style={({ pressed }) => [flexible ? styles.gridCardFlexible : styles.gridCard, hovered && styles.gridCardHovered, pressed && press]}
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={500}
@@ -855,7 +887,7 @@ function LibraryGridCard({
       {...hoverHandlers}
     >
       <View style={styles.gridCoverWrap}>
-        <Image source={series.coverUrl ?? undefined} style={styles.gridCover} contentFit="cover" />
+        <CoverImage url={series.coverUrl} width="100%" height="100%" radius={0} />
         {isNew && (
           <View style={styles.gridNewBadge}>
             <Text style={styles.gridNewBadgeText} maxFontSizeMultiplier={1.3}>
@@ -896,6 +928,7 @@ function WebFilterRow({
   const styles = useStyles();
   const colors = useThemeColors();
   const [hovered, hoverHandlers] = useHover();
+  const press = usePressFeedback('row');
   return (
     <Pressable
       onPress={onPress}
@@ -905,7 +938,7 @@ function WebFilterRow({
       // Without the count folded in, the screen reader announces "Watching 3" as one flat string
       // with no hint that the 3 is a tally rather than part of the name.
       accessibilityLabel={count === undefined ? label : `${label}, ${count} series`}
-      style={[styles.webFilterRow, active && styles.webFilterRowActive, !active && hovered && styles.webFilterRowHovered]}
+      style={({ pressed }) => [styles.webFilterRow, active && styles.webFilterRowActive, !active && hovered && styles.webFilterRowHovered, !active && pressed && press]}
     >
       <View style={[styles.webFilterDot, { backgroundColor: dotColor }]} />
       <Text style={[styles.webFilterLabel, { color: active ? colors.textPrimary : colors.textMuted }]}>{label}</Text>
@@ -929,9 +962,14 @@ const useStyles = makeStyles((colors) => ({
   // Same flexGrow/flexShrink/minHeight guards as filterRow above — a horizontal ScrollView next to
   // a long FlatList gets squeezed to a sliver without them (see filterRow's comment).
   scopeRow: { flexGrow: 0, flexShrink: 0, minHeight: 42 },
-  scopeLabel: { color: colors.textFaint, letterSpacing: 1, marginRight: spacing.xs },
+  scopeLabel: { marginRight: spacing.xs },
   filterRowContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: spacing.sm, alignItems: 'center' },
   filterChip: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  // Paper sizes a Chip's icon slot at 18 and does not centre a function source inside it, so the
+  // box does that — without it a 7px dot sits at the slot's top-left and reads as misaligned.
+  filterChipDotBox: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
+  // The same 7px as webFilterDot below, and as every other status dot in the app.
+  filterChipDot: { width: 7, height: 7, borderRadius: 4 },
   filterChipActive: { backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
   filterChipText: { fontFamily: fontFamilies.bodySemiBold, color: colors.textMuted },
   filterChipTextActive: { fontFamily: fontFamilies.bodySemiBold, color: '#fff' },
@@ -948,13 +986,12 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.shadows.sm.ground,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.lg,
-    ...shadows.sm,
+    ...depth(colors.shadows.sm),
   },
-  cover: { width: 56, height: 80, borderRadius: radii.sm, backgroundColor: colors.border },
   cardText: { flex: 1, gap: spacing.xs },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
@@ -996,7 +1033,7 @@ const useStyles = makeStyles((colors) => ({
   webFilterColumn: { width: 200, flexShrink: 0, flexDirection: 'column', borderRightWidth: 1, borderRightColor: colors.border },
   webFilterColumnContent: { padding: spacing.lg, gap: 2 },
   webScopeBlock: { marginTop: spacing.lg },
-  webFilterHeading: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11, letterSpacing: 1.4, color: colors.textFaint, marginBottom: spacing.sm },
+  webFilterHeading: { marginBottom: spacing.sm },
   // 44 rather than 36: this is a real control, and the row is as small as a touch target gets on
   // the layout that also runs on a narrow-web touch device.
   webFilterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 10, borderRadius: radii.sm },
@@ -1019,6 +1056,9 @@ const useStyles = makeStyles((colors) => ({
   // cover art. It also covers the one-column case, which has no column wrapper at all. Matched to
   // the horizontal gutter so the grid breathes the same amount in both directions.
   webGridContent: { padding: GRID_PADDING, width: '100%', rowGap: GRID_GAP },
+  // GRID_PADDING, not a 28 typed again: the banner's whole job here is to end on the same edge as
+  // the grid below it, so the two have to read one number. See ReconcileBanner's `style` prop.
+  webBanner: { marginHorizontal: GRID_PADDING },
   // Deliberately *not* flexWrap. It used to be, and that is what let a column count one too high
   // render as a plausible-looking ragged grid — six cards, then a seventh alone on a line of its
   // own — rather than as something obviously wrong. A single non-wrapping row of shrinkable cards
@@ -1038,8 +1078,7 @@ const useStyles = makeStyles((colors) => ({
   // The shadow goes on the cover wrapper, not the card: the card is a transparent column with the
   // title below it, so a shadow there would outline the text block too. Shadowing the artwork is
   // what makes a poster grid read as objects on a surface.
-  gridCoverWrap: { aspectRatio: 3 / 4, borderRadius: radii.lg, backgroundColor: colors.coverPlaceholder, overflow: 'hidden', ...shadows.md },
-  gridCover: { width: '100%', height: '100%' },
+  gridCoverWrap: { aspectRatio: 3 / 4, borderRadius: radii.lg, backgroundColor: colors.coverPlaceholder, overflow: 'hidden', ...depth(colors.shadows.md) },
   gridNewBadge: { position: 'absolute', top: 10, left: 10, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6, backgroundColor: colors.primary },
   // 10px is already at the platform floor, so this one caps its scaling rather than growing: it's a
   // short overlay badge sitting on cover art, and it has nowhere to grow into. The card's

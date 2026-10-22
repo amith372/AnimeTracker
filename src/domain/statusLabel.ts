@@ -3,8 +3,13 @@ import type { ManualStatus } from './types';
 
 /**
  * Generic name for a status *category*, with no series attached — used by the Library's filter
- * chips, which describe a whole bucket rather than one show. Note `WATCHED_PARTIAL` reads as the
- * literal "Watched X/Y" here, since there are no real season counts to fill in.
+ * chips, which describe a whole bucket rather than one show.
+ *
+ * `WATCHED_PARTIAL` reads "Part-way through", not the literal "Watched X/Y" it used to: with no
+ * series attached there are no counts to fill in, so "X/Y" shipped a template with its variables
+ * still in it on the home screen. The words come from `app/s/[slug].tsx`, which had already
+ * reached them for the share page's strangers — and a bucket name needs no numbers, which is
+ * exactly what distinguishes it from `statusLabel` below. One vocabulary, two surfaces.
  */
 export function statusKindLabel(kind: SeriesStatus['kind']): string {
   switch (kind) {
@@ -19,7 +24,7 @@ export function statusKindLabel(kind: SeriesStatus['kind']): string {
     case 'WATCHED':
       return 'Watched';
     case 'WATCHED_PARTIAL':
-      return 'Watched X/Y';
+      return 'Part-way through';
   }
 }
 
@@ -89,8 +94,11 @@ export function progressPhrase(halves: { seasons: CountedHalf; movies: CountedHa
 
 /**
  * Turns one series' SeriesStatus into the exact text shown in the UI (Library rows, Detail
- * header). Identical to statusKindLabel except for WATCHED_PARTIAL, where the real counts replace
- * the generic "X/Y" — "Watched 3/5 seasons, 2/3 movies", worded by progressPhrase above.
+ * header). Identical to statusKindLabel except for WATCHED_PARTIAL, where this one has a series to
+ * read and so prints the real counts — "Watched 3/5 seasons, 2/3 movies", worded by progressPhrase
+ * above — where the bucket name can only say "Part-way through". **This half keeps its numbers**:
+ * they are the whole reason a per-series label exists, and the one thing the generic name cannot
+ * carry.
  */
 export function statusLabel(status: SeriesStatus): string {
   if (status.kind !== 'WATCHED_PARTIAL') return statusKindLabel(status.kind);
@@ -164,7 +172,18 @@ export const MANUAL_STATUS_CHOICES: ManualStatus[] = [
  */
 export type AddChoice = ManualStatus | 'WATCHED';
 
-export const ADD_STATUS_CHOICES: AddChoice[] = [
+/**
+ * The five rows the Add pickers draw, in order.
+ *
+ * Typed `Exclude<AddChoice, 'NONE'>` rather than `AddChoice`: the list never offers `NONE` (its
+ * chip would read "From watch marks", which on a brand-new show with nothing watched is
+ * indistinguishable from not tracking it), and saying so in the type is what lets a caller map a
+ * row straight to its status hue — `statusDotColor` has no case for `NONE`, because `NONE` is not
+ * a status anyone is in.
+ */
+export type AddStatusChoice = Exclude<AddChoice, 'NONE'>;
+
+export const ADD_STATUS_CHOICES: AddStatusChoice[] = [
   'PLAN',
   'CURRENTLY_WATCHING',
   'WATCHED',

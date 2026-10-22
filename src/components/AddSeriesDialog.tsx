@@ -13,9 +13,10 @@
 // union of the two questions rather than either one: a one-entry series has nothing to pick but a
 // dropped one still has a reason to give.
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Dialog, Portal, RadioButton, Text } from 'react-native-paper';
-import { ADD_STATUS_CHOICES, addChoiceLabel, type AddChoice } from '@/domain/statusLabel';
+import { SectionLabel } from '@/components/SectionLabel';
+import { ADD_STATUS_CHOICES, addChoiceLabel, type AddChoice, type AddStatusChoice } from '@/domain/statusLabel';
 import {
   defaultWatchedMalIds,
   isTickableOnAdd,
@@ -27,8 +28,10 @@ import type { DropReason } from '@/domain/dropReason';
 import { EntryPicker } from '@/components/EntryPicker';
 import { DropReasonChips } from '@/components/DropReasonChips';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
-import { spacing } from '@/theme/colors';
+import { radii, spacing } from '@/theme/colors';
+import { statusDotColor } from '@/theme/statusColors';
 import { makeStyles } from '@/theme/useTheme';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { fontFamilies } from '@/theme/fonts';
 import { dialogStyle } from '@/theme/dialog';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
@@ -47,7 +50,7 @@ const SYNOPSIS_LINES = 4;
  * chips are the whole step and a "how far into X?" heading would name a control that isn't there.
  */
 function step2Title(title: string, showPicker: boolean): string {
-  return showPicker ? `How far into "${title}"?` : `Why did you drop "${title}"?`;
+  return showPicker ? `How far into ${title}?` : `Why did you drop ${title}?`;
 }
 
 export function AddSeriesDialog({
@@ -62,6 +65,7 @@ export function AddSeriesDialog({
   onCancel: () => void;
 }) {
   const styles = useStyles();
+  const press = usePressFeedback('card');
   const [selected, setSelected] = useState<AddChoice>('PLAN');
   // Null means "showing the status list"; a set means "showing the picker". Not a boolean plus a
   // separate set, so the step and the ticks cannot disagree about which one is live.
@@ -159,7 +163,12 @@ export function AddSeriesDialog({
         {/* Step 2 is named after the question it is actually asking, which is not always the same
             one: a dropped one-entry show gets the chips alone, and "How far into X?" over a single
             chip row would be a heading for a control that isn't there. */}
-        <Dialog.Title>{picking ? step2Title(series?.title ?? '', showPicker) : `Add "${series?.title}"`}</Dialog.Title>
+        {/* No quotation marks around the title, on either step. The show's name is already set
+            in the display face, which is the job the quotes were doing, and they made this the one
+            place in the app that renders a title as a quoted string. The title also stopped
+            standing in for the missing question — see the "Add as" label over the radio group
+            below, which is where the question now actually gets asked. */}
+        <Dialog.Title>{picking ? step2Title(series?.title ?? '', showPicker) : `Add ${series?.title}`}</Dialog.Title>
         {/* Scrolls, because the summary — and now a season list — make this taller than a bare
             radio list; on a short phone the Add button would otherwise sit below the fold with no
             way to reach it. */}
@@ -197,6 +206,7 @@ export function AddSeriesDialog({
                   // Detail screen and the Preview blurb exactly — one phrase for one job.
                   synopsis !== null && (
                     <Pressable
+                      style={({ pressed }) => pressed && press}
                       onPress={() => setSynopsisExpanded((current) => !current)}
                       accessibilityRole="button"
                       accessibilityLabel={synopsisExpanded ? 'Collapse the summary' : 'Read the full summary'}
@@ -214,9 +224,20 @@ export function AddSeriesDialog({
                     </Pressable>
                   )
                 )}
+                {/* The label the list never had. The same words the wide Preview screen already
+                    puts over the same five choices (app/series/preview.tsx), so the two ways into
+                    the same decision say the same thing — and without it the dialog went from a
+                    plot summary straight into five bare statuses with nothing saying what the
+                    choice was for. */}
+                <SectionLabel style={styles.addAsLabel}>Add as</SectionLabel>
                 <RadioButton.Group onValueChange={(v) => setSelected(v as AddChoice)} value={selected}>
                   {ADD_STATUS_CHOICES.map((choice) => (
-                    <RadioButton.Item key={choice} label={addChoiceLabel(choice)} value={choice} />
+                    <AddStatusRow
+                      key={choice}
+                      choice={choice}
+                      selected={selected === choice}
+                      onPress={() => setSelected(choice)}
+                    />
                   ))}
                 </RadioButton.Group>
               </>
@@ -245,6 +266,53 @@ export function AddSeriesDialog({
   );
 }
 
+/**
+ * One status row on step 1 — the radio, the status's own dot, the label.
+ *
+ * Hand-rolled rather than `RadioButton.Item`, which has no slot for anything but a label, and the
+ * dot is the point: this dialog is the one moment a user is asked to *learn* the six statuses, and
+ * it was the only status surface in the app teaching them with no colour attached. Everywhere they
+ * are later recognised — the Library rows, the wide filter column, the Detail pill, the share page
+ * — carries the hue, so learning them here without it meant learning them twice.
+ *
+ * Deliberately not the Detail screen's chip row (prd/10-the-second-register.md step 8): its fifth
+ * choice is "From watch marks", which is not a status and has no hue, and four dots beside a blank
+ * fifth chip reads worse than none.
+ */
+function AddStatusRow({
+  choice,
+  selected,
+  onPress,
+}: {
+  /** Never `NONE` — see ADD_STATUS_CHOICES, whose type says so, which is what lets the dot below
+   * read the hue straight off the choice. */
+  choice: AddStatusChoice;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const styles = useStyles();
+  const press = usePressFeedback('row');
+  return (
+    <Pressable
+      onPress={onPress}
+      // The whole row, not just the radio: a 20px target inside a 48px row is the control the user
+      // can see and not the one they can hit.
+      style={({ pressed }) => [styles.statusRow, pressed && press]}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={addChoiceLabel(choice)}
+    >
+      {/* `status` passed explicitly rather than left to RadioButton.Group's context: the press
+          handler is on the row above, so this is a drawing of the state, not a control. */}
+      <RadioButton value={choice} status={selected ? 'checked' : 'unchecked'} onPress={onPress} />
+      <View style={[styles.statusDot, { backgroundColor: statusDotColor(choice) }]} />
+      <Text variant="bodyLarge" style={styles.statusLabel}>
+        {addChoiceLabel(choice)}
+      </Text>
+    </Pressable>
+  );
+}
+
 const useStyles = makeStyles((colors) => ({
   scrollArea: { maxHeight: 460, paddingHorizontal: spacing.lg },
   scrollContent: { paddingVertical: spacing.sm },
@@ -262,4 +330,13 @@ const useStyles = makeStyles((colors) => ({
     marginBottom: spacing.sm,
   },
   synopsisSpinner: { alignSelf: 'flex-start', marginBottom: spacing.sm },
+  addAsLabel: { marginBottom: spacing.xs },
+  // 48 rather than 44: these five rows are the whole of step 1's decision, and RadioButton brings
+  // its own 40px touchable, so the row only has to be the larger of the two.
+  statusRow: { flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: radii.sm },
+  // The 7px the rest of the app uses for a status dot (the Library rows, the wide filter column,
+  // the Detail pill, the share page), so the thing being learned here is the thing recognised
+  // there.
+  statusDot: { width: 7, height: 7, borderRadius: 4, flexShrink: 0 },
+  statusLabel: { flex: 1, color: colors.textPrimary, marginLeft: spacing.sm },
 }));
