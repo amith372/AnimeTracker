@@ -19,7 +19,7 @@
 // the one that deletes.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { Button, Dialog, Portal, Text, TextInput } from 'react-native-paper';
 import { isSupabaseConfigured } from '@/account/supabaseClient';
 import { deleteAccountAndData, logInWithEmail, logOutAccount, signUpWithEmail, useAccountSession } from '@/account/accountRepository';
@@ -64,6 +64,76 @@ const GUEST_DELETE_WORDING: DeleteWording = {
   confirm: 'Delete this list',
 };
 
+/**
+ * The password field, drawn the same way on both branches that have one.
+ *
+ * One component rather than two copies because of what it carries: `autoComplete` /
+ * `textContentType` are what let a password manager offer to *save* the credential — without them
+ * a guest who converts walks away with an account whose password the device never recorded — and
+ * a visibility toggle is the only way to check a password you cannot retrieve. Two copies of four
+ * such lines is two chances for one of them to be missing.
+ *
+ * `"password"`, not `new-password`/`current-password`: one field serves both "Create account" and
+ * "Log in to an existing account" on this screen, so it cannot honestly claim to be either. The
+ * generic value is what both managers accept.
+ */
+function PasswordField({
+  value,
+  onChangeText,
+  visible,
+  onToggleVisible,
+  style,
+}: {
+  value: string;
+  onChangeText: (next: string) => void;
+  visible: boolean;
+  onToggleVisible: () => void;
+  style?: StyleProp<TextStyle>;
+}) {
+  return (
+    <TextInput
+      mode="outlined"
+      label="Password"
+      value={value}
+      onChangeText={onChangeText}
+      secureTextEntry={!visible}
+      autoCapitalize="none"
+      autoComplete="password"
+      textContentType="password"
+      style={style}
+      right={
+        <TextInput.Icon
+          icon={visible ? 'eye-off' : 'eye'}
+          onPress={onToggleVisible}
+          // Icon-only, so it carries the words itself — and they name the *action*, not the state,
+          // which is the distinction a screen reader has no other way to get.
+          accessibilityLabel={visible ? 'Hide password' : 'Show password'}
+        />
+      }
+    />
+  );
+}
+
+/**
+ * Why the two buttons under the form are disabled, said in words beside them.
+ *
+ * On arrival both fields are empty, so "Create account" and "Log in to an existing account" both
+ * render disabled with nothing explaining the condition — and on the guest branch that means both
+ * paths *out* of guest mode read as unavailable while the one that deletes the list reads as
+ * available. `app-screens.md:835`: a disabled control stays legible and says why it is disabled.
+ *
+ * Shown only while it is true, and in the same slot the server's own `message` uses, so the form
+ * gains no permanent line of instruction for a condition that lasts until the first keystroke.
+ */
+function CredentialsHint({ email, password, style }: { email: string; password: string; style?: StyleProp<TextStyle> }) {
+  if (email.length > 0 && password.length > 0) return null;
+  return (
+    <Text variant="bodySmall" style={style}>
+      Enter an email and a password to create an account or log in.
+    </Text>
+  );
+}
+
 export default function AccountScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -74,6 +144,10 @@ export default function AccountScreen() {
   const { series: librarySeries, isLoading: libraryLoading, error: libraryError } = useLibrary();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // The visibility toggle's state. It exists because this screen is the guest-conversion surface:
+  // the one path that makes a guest list permanent used to end with a password nobody could read
+  // back, on a screen whose own copy warns that a guest list "can't be reached again".
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   // Behind a confirmation dialog for the same reason the MAL push is (CLAUDE.md §8): this is
@@ -262,13 +336,11 @@ export default function AccountScreen() {
           keyboardType="email-address"
           style={styles.input}
         />
-        <TextInput
-          mode="outlined"
-          label="Password"
+        <PasswordField
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
-          autoCapitalize="none"
+          visible={passwordVisible}
+          onToggleVisible={() => setPasswordVisible((shown) => !shown)}
           style={styles.input}
         />
         {message && (
@@ -276,6 +348,7 @@ export default function AccountScreen() {
             {message}
           </Text>
         )}
+        <CredentialsHint email={email} password={password} style={styles.hint} />
         <Button
           mode="contained"
           onPress={handleSignUp}
@@ -367,13 +440,11 @@ export default function AccountScreen() {
         keyboardType="email-address"
         style={styles.input}
       />
-      <TextInput
-        mode="outlined"
-        label="Password"
+      <PasswordField
         value={password}
         onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
+        visible={passwordVisible}
+        onToggleVisible={() => setPasswordVisible((shown) => !shown)}
         style={styles.input}
       />
       {message && (
@@ -381,6 +452,7 @@ export default function AccountScreen() {
           {message}
         </Text>
       )}
+      <CredentialsHint email={email} password={password} style={styles.hint} />
       <Button
         mode="contained"
         onPress={handleLogIn}

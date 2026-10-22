@@ -86,7 +86,11 @@ export default function LoginScreen() {
       >
         Continue with MyAnimeList
       </Button>
-      <Button mode="text" onPress={handleContinueAsGuest} disabled={loading}>
+      {/* Regular weight, where the account link below is semibold. The two were rendered
+          identically — same mode, same size, same weight — and they are not the same kind of
+          choice: this one makes a list that cannot be signed back into, and the one below reaches
+          a permanent account. Drawn alike they read as one control offered twice. */}
+      <Button mode="text" onPress={handleContinueAsGuest} disabled={loading} labelStyle={styles.guestLink}>
         Continue without an account
       </Button>
       {/* Disclosed here, where the risk is actually taken, rather than only at the exit where it
@@ -101,8 +105,16 @@ export default function LoginScreen() {
       </Text>
       {/* Separate from MAL sign-in above — see app/onboarding/account.tsx. Doesn't require or
           import a MAL list; MyAnimeList can be linked to it later from that screen. */}
-      <Button mode="text" onPress={() => router.push('/onboarding/account')} disabled={loading}>
-        Or create/log into an account
+      {/* "Or create/log into an account" until 2026-10-22 — the one label in the app with a slash
+          doing a conjunction's work, which also made it the only label a reader had to parse
+          rather than read. The words now say both things in one sentence. */}
+      <Button
+        mode="text"
+        onPress={() => router.push('/onboarding/account')}
+        disabled={loading}
+        labelStyle={styles.accountLink}
+      >
+        Create an account or log in
       </Button>
       <View style={styles.attribution}>
         <MalAttribution />
@@ -123,5 +135,10 @@ const useStyles = makeStyles((colors) => ({
   // Capped and pulled up tight under the guest button it qualifies — the container's 16px gap
   // would otherwise read it as a fourth, unrelated choice rather than a note on the third.
   guestNote: { textAlign: 'center', color: colors.textMuted, maxWidth: layout.onboardingColumn, marginTop: -12 },
+  // The two text links, deliberately different weights — see their call sites. The guest one keeps
+  // Paper's own label weight; the account one is set in the body semibold the app uses wherever a
+  // text link is the more consequential of two.
+  guestLink: { fontFamily: fontFamilies.bodyRegular },
+  accountLink: { fontFamily: fontFamilies.bodySemiBold },
   attribution: { position: 'absolute', bottom: 24 },
 }));
