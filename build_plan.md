@@ -35,15 +35,19 @@ never read off what the implementation returned.
 ## Current state, 2026-10-20
 
 **What a session told "continue" should build, in this order:**
-1. ~~**Plan 26a — widen `api_cache`'s check constraint.**~~ **Migration written 2026-10-21**
-   (`20261021000000_api_cache_resolve_key_shape.sql`); nothing left to build. What remains is the
-   user's `npx supabase db push` and the one-query check — see plan 26a below. It still has to be
-   pushed *before* plan 3, for the reason recorded there.
-2. ~~**Plan 19 step 1 — cache Discover's three uncached MAL list calls.**~~ **Built 2026-10-23.**
-   It turned out to need a migration of its own (`20261023000000_api_cache_browse_key_shape.sql`,
-   the twentieth), so what it owes the user is the same as 26a's and in the same push: **both
-   migration files together, in filename order**, then its own Network-tab check. See plan 19
-   step 1 below.
+1. ~~**Plan 26a — widen `api_cache`'s check constraint.**~~ **Built, and pushed 2026-10-23**
+   (`20261021000000_api_cache_resolve_key_shape.sql`), together with plan 19 step 1's
+   `20261023000000` and in that order. `npx supabase migration list` shows all twenty local and
+   remote with no drift, which is the available evidence that both `ALTER`s committed — `db push`
+   records a migration only on success, and the constraint text itself cannot be read back here
+   (`db dump` needs Docker). **What remains is only the one-query check**: refresh "For you" once,
+   then `select count(*) from api_cache where key like 'resolve:%'` — invariably zero before,
+   non-zero after.
+2. ~~**Plan 19 step 1 — cache Discover's three uncached MAL list calls.**~~ **Built 2026-10-23**,
+   and its migration (`20261023000000_api_cache_browse_key_shape.sql`, the twentieth) **pushed the
+   same day** with 26a's. **What remains is its check**: the Network-tab look, plus
+   `select key from api_cache where key like 'browse:%' order by key` — three rows after one
+   Discover visit. See plan 19 step 1 below.
 3. **Plan 25 step 2 — a `GLOSSARY.md`, written with `domain-modeling`.** The next thing buildable
    with no sign-off at all, and it touches no schema.
 
@@ -1411,8 +1415,9 @@ deliberate (an `anon` guest cannot write the table and Discover must survive it)
 *structural* where 26a's is charset-plus-cap, and deliberately so: every component is ours and
 closed (MAL's ranking enum, `currentSeason()`'s four literals, a four-digit year, a page cursor),
 and the structure makes **"a search is never cached" a database invariant** rather than only a
-type-level one. **It must be pushed with 26a's, in order** — both rewrite the same constraint and
-the newest definition wins, so the newest carries all three branches.
+type-level one. **Both were pushed 2026-10-23, in order** — they rewrite the same constraint and the newest
+definition wins, so the newest had to carry all three branches, which is why the order mattered.
+`supabase migration list` shows twenty local and twenty remote with no drift.
 `__tests__/apiCacheKeyShape.test.ts` is the test plan 26a should have had: it reads the key
 templates out of `apiCache.ts` and the live constraint out of the newest migration that defines it,
 and fails if a key space is added without a branch, if 26a's `resolve` branch is ever dropped on
@@ -1744,7 +1749,7 @@ The third of the four reviews (`code-review`, effort high, over `origin/master..
 taken from the report. Ordered by severity. The review also verified a long list as *clean*, which
 is recorded at the end because knowing what was checked is worth as much as knowing what failed.
 
-### 26a — `api_cache`'s check constraint rejects every title-resolution write · **migration written 2026-10-21; needs the user's `db push`, then the check**
+### 26a — `api_cache`'s check constraint rejects every title-resolution write · **migration written 2026-10-21, **pushed 2026-10-23** alongside plan 19 step 1's; `supabase migration list` shows all twenty local and remote with no drift. Only the check is outstanding**
 
 `supabase/migrations/20261021000000_api_cache_resolve_key_shape.sql` widens
 `api_cache_key_shape` to admit `resolve:v<n>:<normalized title>`, and corrects the stale comment
