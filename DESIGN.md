@@ -20,6 +20,7 @@ colors:
   hover-wash: "#E9EDF3"
   cover-placeholder: "rgba(87,66,45,.08)"
   shadow: "#3A2A1C"
+  shadow-dark: "#080604"
   brand-mark-start: "#FF6F61"
   brand-mark-mid: "#C58FC0"
   brand-mark-end: "#4FA3F7"
@@ -104,11 +105,11 @@ It must never look like, or read as, the official MyAnimeList app — that's a c
 The system runs on two visual registers from one shared token set. Native (and web under 900px) is a single-column, bottom-tab mobile app. Web at 900px and above becomes a genuine desktop layout — a fixed sidebar, poster-card grids, a two-column Series Detail — using the exact same colors, type, and component shapes, just rearranged for the wider canvas. It's one system wearing two layouts, not two systems.
 
 **Key Characteristics:**
-- Warm, bordered surfaces with real depth — a hairline border defines every surface's edge, and a three-step shadow scale says how high it sits.
+- Warm, bordered surfaces with real depth — a hairline border defines every surface's edge, and a three-step scale says how high it sits: cast light in the light appearance, raised ground in the dark one.
 - One hue per watch-status, used nowhere else in the UI.
 - Two typefaces doing distinct jobs (a third, reserved one on web only) — see Typography.
 - A hard 900px layout swap on web, not a fluid responsive gradient.
-- The brand-mark gradient is a signature, used exactly once (the "AT" mark) and nowhere else.
+- The brand-mark gradient is a signature with exactly four sanctioned uses — the "AT" mark, the sidebar wordmark beside it, the Discover hero, and the Catch up band's top edge — and nowhere else. Two of those draw it as a *field* rather than a mark, through a second token that is damped in dark; see Signature Gradient.
 
 ## Colors
 
@@ -121,7 +122,7 @@ Cool and restrained at rest — blue, slate, off-white — with color spent almo
 The neutrals are **warm** — paper and ink, not fog and slate. This is where the system's whole temperature comes from, and it's deliberately the only place: warm neutrals cost nothing semantically, because a neutral carries no meaning, while re-tinting an interactive or status color would change what the app *says*.
 
 - **Warm Paper** (`#F5F1EA`): page background, everywhere.
-- **Pure White** (`#FFFFFF`): card/surface background, sits on top of Warm Paper. Deliberately *not* warmed — on a warm ground a white card reads as a lit surface rather than another shade of the same beige, and it's what gives the shadow scale something to lift off.
+- **Pure White** (`#FFFFFF`): card/surface background, sits on top of Warm Paper. Deliberately *not* warmed — on a warm ground a white card reads as a lit surface rather than another shade of the same beige, and it's what gives the depth scale something to lift off. It is also all three of light's grounds, which is why the scale costs light nothing.
 - **Warm Hairline** (`#E6DDCF`): the one border color used for every card, chip, and input outline in the system.
 - **Warm Ink** (`#1F1A16`): primary text.
 - **Muted Ink** (`#6E6259`): secondary text (subtitles, descriptions, genre lines).
@@ -142,12 +143,19 @@ The six colors below are the system's real semantic core (`src/theme/statusColor
 - **Slate** (`#64748B`) — Watched, details forgotten. Note: this exact hex doubles as the app's default muted-text color (`textMuted`) elsewhere — an intentional reuse, not a collision, but a reason not to introduce a separate "muted grey" token.
 - **Sky Blue** (`#4FA3F7`) — Watched, partial ("3/5 seasons"). Also the terminal stop of the brand-mark gradient below.
 
+**Three places reuse a status hue for something that is not a status, and that list is closed.** Each was looked at on 2026-10-22 and kept; none of them is a precedent, and each is recorded here so the next reader does not re-raise it.
+
+- **`error: palette.red`** (`src/theme/theme.ts`) — Paper's MD3 `error` slot takes the Dropped hue. The alternative is a second terracotta a few degrees away, for the handful of places Paper draws an error, and two near-identical reds in one app reads worse than one red doing two jobs. **Do not mint a second red.**
+- **The "Currently airing" badge** (`src/components/AiringBadge.tsx`) — a Signal Green dot and label on a 12% green wash. Green here is "live right now", which is the convention everywhere outside this app, and the badge spells the words out beside the dot, so the hue is never the only channel. It replaced an all-caps "AIRING" chip in the row's own blue, which read as one more badge among many and said nothing.
+- **"Mark all"** (`app/series/[id].tsx`) — an outlined button with Signal Green text, because the button's entire meaning is *make all of this watched*, and watched is green.
+
 ### Signature Gradient (brand mark)
 - **Brand Mark Gradient** (`#FF6F61` → `#C58FC0` → `#4FA3F7`): coral → pink → sky blue. The system's one saturated, expressive color. It has exactly four sanctioned uses, and that list is the whole list:
   1. The "AT" logo mark, everywhere.
   2. The wide-web sidebar wordmark, as a gradient-clipped text fill beside the mark.
   3. **The Discover hero** — the full banner fill (see Layout).
   4. **The Catch up band's 3px top edge** on wide web — a rule, never a fill, because the cards sitting on that band need a calm ground.
+- **Two tokens, one gradient.** `brandGradient` is the mark and the wordmark (uses 1 and 2); `brandHeroGradient` is the same three hues drawn as a *field* (uses 3 and 4). They are separate tokens because they part company in the dark appearance: a 36px mark can be full-chroma anywhere and is **pinned in both appearances** — an icon that changes with the system appearance is a different icon — while a 200px band of the same hues on a `#17130F` page was by a wide margin the brightest area in the app, so the field variant is **damped in dark** to `#6E322C → #55394F → #23506F`. White hero copy still clears AA on all three damped stops (9.7 / 10.1 / 8.6:1); the arithmetic lives in `__tests__/themeContrast.test.ts` rather than in this file's prose.
 - **Why Discover gets a hero and no other screen does.** Discover is the only surface a user arrives at without already knowing what they want; every other screen opens onto their own data. The hero is built around the search input rather than decorating a title, so the gradient marks the one place the app asks a question instead of answering one. A matching hero was built for "For you" and removed: that screen opens onto a list you already own, and a full-bleed gradient in front of it is ceremony between the user and their own library.
 
 ### Interaction Wash
@@ -155,9 +163,11 @@ The six colors below are the system's real semantic core (`src/theme/statusColor
 - **Cover Placeholder** (`rgba(87,66,45,.08)`): a soft warm wash standing in for a missing/loading cover image on surfaces sitting directly on Warm Paper/Pure White (poster tiles, grid cards, recommendation cards). Also the fill of the wide-web Catch up band. The gradient hero banners keep their own translucent-white placeholder instead; they already sit on color.
 
 ### Named Rules
-**The One Status, One Color Rule.** Each of the six status colors means exactly one watch-status, everywhere in the app. Never reuse Signal Green, Warm Amber, Queue Violet, Muted Clay Red, Slate, or Sky Blue for anything that isn't that status — including charts, badges, or one-off accents.
+**The One Status, One Color Rule.** Each of the six status colors means exactly one watch-status, everywhere in the app. Never reuse Signal Green, Warm Amber, Queue Violet, Muted Clay Red, Slate, or Sky Blue for anything that isn't that status — including charts, badges, or one-off accents. The three exceptions are named and closed under Status Palette above (`error`, the airing badge, "Mark all"); anything not on that list is a violation, and the list does not grow by precedent.
 
 **The Borrowed-Blue Ban.** Never introduce a blue closer to MyAnimeList's own brand blue than Control Blue already is, and never pair blue-on-white in a way that could be mistaken for MAL's own UI chrome (contractual — see `PRODUCT.md`).
+
+**The Token Rule.** Anything with a colour in it lives in `Palette` (`src/theme/colors.ts`); nothing that draws lives in a module const beside it. This is structural, not tidiness: `useTheme.ts` builds the dark appearance as a spread of `Palette` with the moving keys overridden, so a colour declared *outside* that type cannot be overridden, cannot be re-measured when a second appearance is added, and is therefore light-only **by construction rather than by choice**. That is the one shape of bug the file can have, and it is how the brand gradient came to paint the brightest field in the app onto a near-black page, and how the depth scale went its whole life without dark steps. A palette entry may still be *deliberately* appearance-invariant — `brandGradient` and `heroGradientStart` both are — but it has to say so, by being left out of `useTheme.ts`'s override list on purpose. Pinned is a decision; unreachable is an accident.
 
 ## Typography
 
@@ -178,11 +188,17 @@ The six colors below are the system's real semantic core (`src/theme/statusColor
 ### Named Rules
 **The Title Font Rule.** Any text that names an actual anime, show, or season always renders through `SeriesTitleText` (Zen Kaku Gothic New, Bold or Medium) — never the plain body font, regardless of which screen or component it's in. This is what visually separates "what show is this" from all surrounding UI chrome.
 
+**The Section Label Rule.** Every label that names a *section* — the group above a list, a column, a chip row or a dialog's choices — renders through `SectionLabel` (`src/components/SectionLabel.tsx`): **sentence case, 12px, `letterSpacing: 0`, Faint Ink**, at all ten sites. Never uppercase and never tracked. There were nine of these hand-rolled before it, as literal upper-case strings (not `textTransform`, so there was no one switch to throw) across four sizes and three letter-spacing values; a tenth upper-cased at render and so was invisible to the grep that counted nine. Tracking exists to rescue caps, so with the caps gone it goes too, and the size and Faint Ink are what make these recede. `__tests__/sectionLabel.test.ts` reads the source tree and fails if a tracked or shouted heading comes back. **One deliberate consequence:** the reconcile screen's heading was `textMuted` and is now `textFaint` like the other nine — a real contrast drop on that one surface, taken rather than carved out, since an exception is how the nine became nine.
+
 **The Web Serif Exception.** Shippori Mincho appears in exactly three places, only on web at ≥900px: the sidebar wordmark ("AnimeTracker"), the page-level headline titles (Library / Discover / For you), and the Series Detail hero title on wide web. It never appears on native, never below the 900px breakpoint, and never substitutes for the Title Font Rule above — an anime title on the wide-web Series Detail hero still reads as a headline moment, not a `SeriesTitleText` title, so this is the one place Zen Kaku Gothic New is deliberately not used for a show's name.
 
 ## Layout
 
 Two registers, one hard breakpoint (900px, `useIsWideWeb`), no in-between state — below it, mobile; at or above it, desktop. Native never crosses into the desktop register regardless of screen size.
+
+**A tablet therefore gets the phone register, deliberately.** `app.json:11` declares `supportsTablet: true`, and the rule above admits no exception for size, so an iPad runs the single-column bottom-tab layout at full tablet width rather than the sidebar. That is a decision, not an oversight — but it is an **unchecked** one: this dev environment has no Mac, no iPad and no simulator for one, so nothing in this document has been looked at above phone width on native.
+
+**Owed: the measure.** There is no rule here yet for where a wide block's content *ends*, because the code has no single number for it — six wide screens currently reach eight different content right edges, spread over 499px. A `layout.contentMeasure`, and the rule that goes with it ("at ≥900px every block begins and ends on the measure"), belong in this section and are deliberately **not written yet**: writing the rule first would make this document assert something the app does not do, which is the exact failure the 2026-10-22 documentation pass existed to close. It has its own PRD, sequenced after plan 28. This line is the placeholder, and it comes out when that lands.
 
 **Mobile / narrow web:** single-column, edge-to-edge screens, bottom-tab navigation between Library / Discover / For you, safe-area-aware headers, horizontal-scrolling chip rows for filters, vertical lists for content. Gutters and padding follow the spacing scale (4 / 8 / 12 / 16 / 24px), with screen-edge padding typically 16px (`spacing.lg`).
 
@@ -197,40 +213,72 @@ Two registers, one hard breakpoint (900px, `useIsWideWeb`), no in-between state 
 
 ## Elevation & Depth
 
-Depth is real, and it comes from a three-step shadow scale (`shadows` in `src/theme/colors.ts`) working *with* the hairline border and the Warm Paper / Pure White contrast — not instead of them. A surface still gets its border; the shadow says how far off the page it sits.
+Depth is real, and it comes from a three-step scale (`shadows` in `src/theme/colors.ts`, spread through `depth()`) working *with* the hairline border and the background/surface contrast — not instead of them. A surface still gets its border; the step says how far off the page it sits.
 
 - **`sm`** — resting surfaces that separate from the page without announcing themselves: mobile Library rows, the Catch up band.
 - **`md`** — things you can pick up: poster art (Library grid covers, poster tiles), recommendation cards.
-- **`lg`** — the one or two things per screen sitting above everything else: the wide-web Detail hero card, the Discover hero.
+- **`lg`** — the one or two things per screen sitting above everything else: the wide-web Detail hero card, the Discover hero, and every Paper dialog and menu.
 
-Two rules make the scale work rather than look like smudge:
+Each step is two halves — a **cast shadow** and a **ground**, the surface a card at that step draws. Two rules make the cast read as light rather than as smudge:
 
 - **Every step carries a vertical offset and a soft blur.** Light comes from above, so a shadow falls below. A zero-offset shadow is a glow — decoration pretending to be depth.
-- **The shadow color is warm near-black (`#3A2A1C`), never grey or pure black.** On a warm ground a neutral-grey shadow reads as dirt. Tinting the shadow toward the surface it falls on is what keeps depth looking like light.
+- **The cast color is a warm near-black, never grey or pure black.** On a warm ground a neutral-grey shadow reads as dirt. Tinting the shadow toward the surface it falls on is what keeps depth looking like light. It is `#3A2A1C` in light and `#080604` in dark — see below for why that is not the same hex twice.
 
-`elevation` rides along in each step for Android, which ignores the iOS/web shadow props entirely.
+`elevation` rides along in each step for Android, which ignores the other props entirely, and `depth()` is what picks between them: `shadow*` on native, `boxShadow` on web, built from the same four numbers so the two cannot drift. Do not hand-write either — a step is spread, never retyped.
 
-Gradients are the other depth cue, and they are separate from this scale: the brand mark, the Discover hero, and the Series Detail / Preview hero banner (Control Blue → `heroGradientEnd`).
+### The dark depth story
 
-React Native Paper's own components (Dialog, Snackbar) may carry a small native platform default elevation that isn't explicitly stripped — treat that as a known minor exception, not a pattern to extend.
+**In light the scale is cast light. In dark it is raised ground.** That is one scale measured twice, not two designs, and the reason is arithmetic rather than taste.
+
+A shadow can only darken what is behind it, and the dark page is already Warm Near-Black `#17130F`. The darkest a *fully opaque* true-black cast can take it is **1.09:1** — shallower than light's *shallowest* step, `sm`, at 1.13:1. Three distinguishable levels cannot be cut out of a 1.00–1.09 band; the attempt lands them about three levels of 8-bit apart, which banding on a cheap panel erases. Raising the ground has the whole range instead, which is what MD3 does in dark and why.
+
+So dark's three steps are grounds climbing off the page:
+
+| step | dark ground | vs. the page | vs. the step below |
+|---|---|---|---|
+| `sm` | `#221C16` | 1.10:1 | 1.10:1 |
+| `md` | `#2C241C` | 1.21:1 | 1.10:1 |
+| `lg` | `#382E24` | 1.39:1 | 1.15:1 |
+
+`lg`'s 1.39:1 is light `lg`'s 1.35:1 matched, so the top of the scale reads the same height in both appearances. `sm` is dark's own `surface`, `#221C16`, unchanged — so the scale is anchored on a value already signed off, and only `md` and `lg` are new. In light all three grounds are Pure White `#FFFFFF` — the hex `surface` already drew at every one of these call sites, so **light did not move when this landed**.
+
+The cast does not go away in dark; it still draws a surface's *edge*, at light's own offsets, blurs and opacities. It only stops being a glow. `#3A2A1C` is below Warm Paper but *above* a `#17130F` page, so compositing it at `lg`'s 0.16 gave `#1D1711` — a halo lighter than the page, around every card in the app. `#080604` is the same warm hue taken below the page, so the cast darkens in dark exactly as it does in light. **This is what "a card's ground is never lighter than the page" means: the halo, not the card.** A card's ground is lighter than its page in dark on purpose — that is the scale.
+
+The grounds are also Paper's `elevation.level1/2/3` (`src/theme/theme.ts`), so a Paper dialog and a hand-rolled card cannot land on different steps. `level4`/`level5` resolve to `lg` rather than to Paper's own defaults, which in dark are a cool violet-grey: the scale has three steps on purpose, so a component asking for a fourth gets the highest one we have rather than another designer's color.
+
+Gradients are the other depth cue, and they are separate from this scale: the brand mark, the Discover hero, and the Series Detail / Preview hero banner (Control Blue → `heroGradientEnd`). A gradient surface takes a cast but no ground — it draws its own.
+
+Paper's own components may still carry a small native platform default *elevation* that isn't explicitly stripped — Snackbar is the remaining one, since Dialog and Menu now draw their ground from the scale. Treat it as a known minor exception, not a pattern to extend.
 
 ### Named Rules
-**The Depth-With-Borders Rule.** A new surface gets a 1px Warm Hairline border *and* the shadow step matching its role — never a shadow alone. The border is what defines the surface's edge at rest; the shadow only says how high it sits. Reach for `shadows.sm`/`md`/`lg` rather than hand-rolling shadow props, so a surface can't quietly invent a fourth elevation.
+**The Depth-With-Borders Rule.** A new surface gets a 1px Warm Hairline border *and* the step matching its role — never a shadow alone. The border is what defines the surface's edge at rest; the step only says how high it sits. Reach for `shadows.sm`/`md`/`lg` rather than hand-rolling shadow props, so a surface can't quietly invent a fourth elevation.
+
+**Take both halves of a step, or say why not.** A real surface draws `backgroundColor: colors.shadows.<step>.ground` *and* spreads `depth(colors.shadows.<step>)`. The ground is read explicitly rather than arriving inside the spread, because six of the ten call sites are a gradient, a cover wrapper or Paper's Searchbar, all of which bring their own ground — and a key that silently overrode theirs in one appearance only is the shape of bug this section exists to prevent. Taking the cast alone is correct for those six and wrong for a card: a card with no ground is on the page in dark, however deep its shadow says it is.
 
 **Shadow the artwork, not the column.** Where a card is a transparent column with a title underneath (Library grid cards, poster tiles), the shadow belongs on the cover wrapper, not the outer card — otherwise it outlines the text block too. This is what makes a poster grid read as objects lying on a surface.
 
 ## Shapes
 
-Radius scale: `sm` 8px, `md` 12px, `lg` 16px, `xl` 22px, `pill` 999px (fully round). Cards and cover art lean on `lg`; search inputs and status/filter chips lean on `pill` or near it (`md`-adjacent, 10–11px, for the sidebar's nav rows). Borders are always 1px Warm Hairline; no double borders or inset strokes.
+Radius scale: `sm` 8px, `md` 12px, `lg` 16px, `xl` 22px, `pill` 999px (fully round). Cards lean on `lg`, and cover art is derived from its drawn width (see The Cover-Art Shape Rule below); search inputs and status/filter chips lean on `pill` or near it (`md`-adjacent, 10–11px, for the sidebar's nav rows). Borders are always 1px Warm Hairline; no double borders or inset strokes.
 
 Two observed one-offs sit outside the scale: the mobile Series Detail/Preview banner's 30px bottom corners (a deliberate "big media moment" exception, larger than any token) and the wide-web `DetailHeroCard`'s 20px card radius (close to but not literally `xl`/22px — should just become `radii.xl` rather than staying its own magic number).
 
 ### Named Rules
 **The Scale-First Rule.** Before hardcoding a new corner radius, check whether `sm`/`md`/`lg`/`xl`/`pill` already covers it, or extend the scale in `src/theme/colors.ts` — don't add a one-off literal.
 
+**The Cover-Art Shape Rule.** A cover's corner radius is a function of how wide the cover is drawn, and of nothing else. `coverRadius(width)` (`src/theme/colors.ts`) is the only place that decides it — `sm` below 72px, `md` from 72 to 140, `lg` above 140 — and `src/components/CoverImage.tsx` is the only thing that applies it, at all thirteen cover sites. The bands are the existing scale, not three new numbers. Before this, those sites carried four radii with no relationship to size: a 104px hero cover took 16 while a 158px card cover took 12 and the 200px entry popup took 12 as well, and one site wrote a raw `8` instead of naming a token. **The same object drawn at three roundnesses reads as three objects** — that is the whole reason, and it is why a call site does not get to choose. Two exceptions, both of them places the width rule cannot speak: a cover clipped by its own parent passes radius 0, and a cover inset inside a rounded container takes the **concentric** radius (outer − inset), which is what the For-you card's 6px is — not a fourth band.
+
 ## Components
 
-Chosen direction: **tactile and responsive** — components should give visible feedback on interaction, not sit dead until pressed. Implemented via a shared `useHover` hook (web-only; a no-op on native touch) on every plain hand-rolled `Pressable` in the wide-web layer — sidebar nav rows, Library's grid cards and status filter rows, poster tiles, the Series Detail status chips and back-link. Row-shaped elements get the Hover Wash background; poster/grid cards (which can't take padding for a wash without shifting their exact cover-art size) get a 0.92 opacity dip instead, a precedent carried directly from the design doc. Paper-managed components (`Card`, `Button`, `Chip` used as-is) rely on Paper's own built-in state layer and are out of scope for this rule — only components this codebase built the interaction primitive for.
+Chosen direction: **tactile and responsive** — components should give visible feedback on interaction, not sit dead until touched. Two treatments, two hooks, one rule.
+
+The two **treatments** are the whole vocabulary: a row-shaped element takes the Hover Wash as a background, and a poster/grid card takes a **0.92 opacity dip** instead — a card cannot take the padding a wash needs without shifting its cover art off its exact size. A bare text link (a "View all", a "Read more", a back link) takes the card treatment for the same reason: there is no box to wash.
+
+The two **hooks** are the same treatments on the two input devices. `useHover` (`src/hooks/useHover.ts`) is hover, and is a deliberate no-op off web. `usePressFeedback` (`src/hooks/usePressFeedback.ts`) is the finger, applied through `Pressable`'s `({ pressed })` style callback at all 32 reachable hand-rolled `Pressable`s — which works identically on native and on web. **Press-in and release are both instant**: a ~120ms ease-out on release was specified and dropped on 2026-10-22, because RN 0.86 has no typed CSS-transition style props and this tree carries neither `Animated` nor Reanimated. **Never `android_ripple`** — a ripple drawn into a view `removeClippedSubviews` has detached is the known bad pairing, and the style callback has no such problem.
+
+At a site with a selected state, follow `!active && pressed && pressStyle`: washing over an already-active row reads as the selection being taken away rather than as a press.
+
+Paper-managed components (`Card`, `Button`, `Chip` used as-is) rely on Paper's own state layer and are out of scope — this rule covers only the pressables this codebase built the primitive for. **An earlier version of this section said native got "Paper's built-in ripple/press-opacity", which was true of Paper's components and of nothing else:** React Native's own `Pressable` has no default feedback at all, so until `usePressFeedback` landed every one of the 33 hand-rolled pressables was silent under a finger while this document said otherwise.
 
 ### Buttons
 - **Shape:** fully round (`pill`, 999px).
@@ -242,14 +290,14 @@ Chosen direction: **tactile and responsive** — components should give visible 
 - **Selected/active state:** Control Blue fill, white text, border matches fill. On the mobile Library screen specifically, the selected filter chip uses Deep Ink instead of Control Blue — a deliberate one-off for that single control, not a general rule.
 
 ### Cards / Containers
-- **Corner style:** `lg` (16px) for poster/cover cards; `xl`-equivalent (~20–22px) for the Series Detail hero card.
+- **Corner style:** `lg` (16px) for a card's own outer shape; `xl`-equivalent (~20–22px) for the Series Detail hero card. The **cover art inside** a card is not a fixed `lg` — it takes `coverRadius(width)`, so a 110px poster tile's cover is 12 where a 158px grid card's is 16 (see The Cover-Art Shape Rule).
 - **Background:** Pure White on Warm Paper.
-- **Shadow strategy:** the step matching the card's role — `sm` for resting rows, `md` for poster cards, `lg` for a screen's hero card. See Elevation & Depth.
+- **Depth strategy:** both halves of the step matching the card's role — ground *and* cast — `sm` for resting rows, `md` for poster cards, `lg` for a screen's hero card. See Elevation & Depth.
 - **Border:** 1px Warm Hairline.
 - **Internal padding:** follows the spacing scale, typically `md`–`lg` (12–16px).
 
 ### Inputs / Search
-- **Style:** `pill` radius, Pure White (or Warm Paper on the wide-web Library header) background, 1px Warm Hairline border. The Discover hero's search input is the one exception: it sits on the gradient with no border and `shadows.md` instead, because a hairline disappears against a saturated fill.
+- **Style:** `pill` radius, Pure White (or Warm Paper on the wide-web Library header) background, 1px Warm Hairline border. The Discover hero's search input is the one exception: it sits on the gradient with no border and `md`'s cast instead (no ground — it draws `onGradient`), because a hairline disappears against a saturated fill.
 - **Focus:** relies on the platform's native text-input focus affordance; no custom focus ring implemented today.
 
 ### Navigation
@@ -282,11 +330,13 @@ Four screens draw this list (Series Detail, the not-yet-tracked Preview, Reconci
 The system has exactly two progress shapes, and they are not interchangeable.
 
 - **Gradient Progress Bar** (`src/components/GradientProgressBar.tsx`): one Control-Blue→Signal-Green bar, 5px, for a **determinate task in flight** — today only the import screen's fetch. It is the only sanctioned use of a gradient outside the brand mark's four, because a task in progress is the one place a moving blend reads as motion rather than decoration.
-- **Progress Meter** (`src/components/ProgressMeter.tsx`): **how far through a show you are**, drawn wherever a tracked series' status appears — Library list row and grid card, Series Detail's section counter, the public share page. Flat fills in the series' own status hue, so the meter and the status dot beside it are the same colour and the row reads as one statement.
+- **Progress Meter** (`src/components/ProgressMeter.tsx`): **how far through a show you are**, drawn on every surface a tracked series' status appears on — Library list row and grid card, Series Detail, the public share page — but **only on a series that is part-way through**, some entries resolved and some not (`isPartWayThrough`, gated inside the component so no call site can differ). Narrowed from "wherever a status appears" on 2026-10-22: on a finished or an unstarted series the label and the track *cannot* disagree, so the bar restates the sentence beside it by construction rather than by taste. The counter-argument — that the empty track is the baseline the fill is read against — was declined on this file's own measurement: at the 1.33:1 recorded on the line about Track Sand it is a divider under five rows in six, not a baseline, and a baseline too quiet to read as one pays a mark's cost without buying the comparison. Flat fills in the series' own status hue, so the meter and the status dot beside it are the same colour and the row reads as one statement.
 
 The Meter's rules, each of which is a thing that could have gone the other way:
 - **One track per half, stacked — seasons above movies — and never one track for both.** Summing them is the collapse the dual count exists to prevent: 5/5 seasons and 0/3 films is a finished show with three films outstanding, not a 62%-full bar. The share page drew exactly that until 2026-10-18.
-- **A 0/0 half draws nothing at all**, matching the label, which already drops an empty half rather than writing "0/0 seasons".
+- **A 0/0 half draws nothing at all**, matching the label, which already drops an empty half rather than writing "0/0 seasons". The part-way gate above it is **per series, never per half**: 5/5 seasons over 0/3 films has neither half individually in progress, so a per-half rule would delete the one case this component exists for — and when the gate passes, every half the series has is drawn.
+- **A `WATCHED_FORGOT` series draws no meter and no counts phrase.** The status asserts the per-entry marks are *unknown*, so "0/2 seasons" prints an unknown as a zero under a label saying the show was watched — the only place two of these components contradict each other about the same show. The meter half falls out of the part-way gate; the phrase is suppressed on the **status**, not on the counts, so a stray resolved entry cannot defeat it. **`DROPPED` keeps both** — "dropped 0/4 seasons in" is informative, not contradictory.
+- **On Series Detail the two registers put it in different places, on purpose.** On a phone the counts phrase and the meter sit beside the entry list they count. On wide web they are the hero card's `figures` slot, because that slot was ~70% empty and the screen's headline figure was sitting below the fold at y ~460 — the enclosure reads as a frame around nothing otherwise. Two things follow, and both were decisions: the wide status **pill drops to the status *kind*** ("Part-way through") rather than the full `statusLabel`, since a pill reading "Watched 3/5 seasons" above a line reading "3/5 seasons" says it twice — and on a series with a gap says it in *two different numbers*, the label counting the consecutive run where the rollup counts the plain tally; and the meter there is drawn **white on a white wash** rather than in the status hue, because the hero gradient is appearance-invariant and Sky Blue — the hue of the status the meter draws for most of the time it draws at all — is a blue fill on a blue field. No body copy went onto the gradient either way.
 - **Equal-width tracks, never proportional.** The common case is many seasons and one film; a proportional film track would be a stub reading as "the film hardly matters", when the two halves are meant to be comparable *as progress*.
 - **Skipped ("won't watch") entries are drawn in the same hue at 40% opacity**, after the watched slice, with a 1px channel of Track Sand between them. They count as resolved — that is what the mark means — so they fill the track; they were never watched, so they do not fill it in the same tone.
 - **Flat fills, no gradient and no SVG.** The Library is one list over the whole library; a gradient per half per row is a native view per 5px stripe.
@@ -294,21 +344,25 @@ The Meter's rules, each of which is a thing that could have gone the other way:
 - **It says nothing to a screen reader.** Every surface that draws it already spells the same counts into the text next to it.
 
 ### The Status Dot (signature component)
-The single most repeated pattern in the system: a small (7–8px) filled circle in one of the six status colors, always paired with the status's text label immediately beside it. It appears on every Library row/grid card, every Series Detail hero and status editor, and every recommendation surface that shows a tracked show's status. Any new surface that shows a show's watch-status should reuse this exact pairing rather than inventing a new status indicator.
+The single most repeated pattern in the system: a small (7–8px) filled circle in one of the six status colors, always paired with the status's text label immediately beside it. Any new surface that shows a show's watch-status reuses this exact pairing rather than inventing a second status indicator — and the dot is never the only channel, which is what the adjacent label is for.
+
+Where it draws, as of 2026-10-22: every Library list row and grid card; the Series Detail hero's status pill; **the Library's status filter chips in both registers**, where the dot is what teaches the six hues in the one place all six are listed together; **the Add dialog's five status rows**, for the same reason one level down — the dialog is where a status is chosen for the first time. On a phone those filter chips carry the dot through Paper's `icon` **function** source, so the circle is the app's own `View` and `PaperProvider`'s icon setting never sees it; note that with an `icon` present Paper stops drawing its own selected checkmark, so selection reads off the filled chip and its white text alone, exactly as it already did in the wide column.
+
+**The Series Detail status editor's chip row deliberately has no dot**, and `__tests__/statusDotSurfaces.test.ts` fails if one appears there. Five chips, one of them selected, each already spelling its own status: a dot per chip is six hues competing on one row of a screen that has already said which status this show is, in the pill above it.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** reserve each of the six status colors for its one meaning — never repurpose Signal Green, Warm Amber, Queue Violet, Muted Clay Red, Slate, or Sky Blue for anything else.
+- **Do** reserve each of the six status colors for its one meaning — never repurpose Signal Green, Warm Amber, Queue Violet, Muted Clay Red, Slate, or Sky Blue for anything else, outside the three exceptions named and closed under Status Palette (The One Status, One Color Rule).
 - **Do** render every real anime/show/season title through `SeriesTitleText` (Zen Kaku Gothic New) — see The Title Font Rule.
 - **Do** keep the wide-web layout gated behind the hard 900px breakpoint (`useIsWideWeb`) rather than a fluid responsive gradient.
-- **Do** use `radii.pill` for inputs and chips, `radii.lg` for cards/covers, and extend the scale in `src/theme/colors.ts` before hardcoding a new radius value (The Scale-First Rule).
-- **Do** give new interactive elements visible feedback on interaction — the Hover Wash background for row-shaped pressables, a 0.92 opacity dip for poster/grid cards, Paper's built-in ripple/press-opacity on native — using the shared `useHover` hook, not a one-off implementation per component.
+- **Do** use `radii.pill` for inputs and chips, `radii.lg` for a card's own shape, and `coverRadius(width)` via `CoverImage` for every piece of cover art — and extend the scale in `src/theme/colors.ts` before hardcoding a new radius value (The Scale-First Rule, The Cover-Art Shape Rule).
+- **Do** give new interactive elements visible feedback on *both* inputs — the Hover Wash for row-shaped pressables, a 0.92 opacity dip for poster/grid cards and bare text links — through the shared `useHover` (pointer) and `usePressFeedback` (finger) hooks, never a one-off per component and never `android_ripple`. A hand-rolled `Pressable` with no `({ pressed })` style is a control that does nothing visible when touched.
 
 ### Don't:
 - **Don't** add any new surface that sums the seasons and movies halves into one number or one bar — the dual count is the product's one real idea, and a single fraction hides whichever half is unfinished. Draw a Progress Meter, which cannot sum them.
-- **Don't** use the brand-mark gradient (coral → pink → sky blue) anywhere except the "AT" logo mark and, on the wide-web sidebar, its adjacent wordmark — never as a background fill, button, or decorative accent elsewhere.
-- **Don't** hand-roll shadow props on a surface — use `shadows.sm`/`md`/`lg`, and keep the border (see The Depth-With-Borders Rule). A shadow without a border, or a fourth improvised elevation, both break the scale.
+- **Don't** use the brand-mark gradient (coral → pink → sky blue) outside the **four** uses named under Signature Gradient — the "AT" mark, the wide-web sidebar wordmark beside it, the Discover hero, and the Catch up band's 3px top edge. Never a button, a card fill, or a decorative accent anywhere else, and never a *fill* beneath content that needs a calm ground. (An earlier version of this line named only the first two, which made the Discover hero look like a violation of a rule it was never outside; the stale line was the defect, not the hero.) Two further gradients are sanctioned and are not this one: the Series Detail / Preview hero banner (Control Blue → `heroGradientEnd`) and the import screen's `GradientProgressBar` (Control Blue → Signal Green).
+- **Don't** hand-roll shadow props on a surface — spread `depth(colors.shadows.sm`/`md`/`lg)`, take the step's `ground` with it, and keep the border (see The Depth-With-Borders Rule). A shadow without a border, a card with no ground, or a fourth improvised elevation all break the scale.
 - **Don't** use Shippori Mincho outside the three confirmed wide-web chrome spots, and never for an actual show/season title (see The Web Serif Exception).
 - **Don't** introduce a blue closer to MyAnimeList's own brand identity than Control Blue, or otherwise make the UI read as MAL's own app — this is contractual, not a style call (see `PRODUCT.md`).
-- **Don't** add a new near-duplicate neutral (there are already three close neighbors — Warm Hairline, Faint Ink, Pale Sand — each with a specific job); reuse one of these before minting a fourth. And don't reach for a *cool* grey: the neutrals are warm on purpose, and one cool grey in the middle of them reads as a bug.
+- **Don't** add a new near-duplicate neutral (there are already **four** close neighbours — Warm Hairline, Faint Ink, Pale Sand and Track Sand — each with a specific job, and Track Sand was itself the one sanctioned addition, signed off rather than slipped in); reuse one of those four before minting a fifth, and if you do mint one, say on its line why none of the four could do the job. And don't reach for a *cool* grey: the neutrals are warm on purpose, and one cool grey in the middle of them reads as a bug.

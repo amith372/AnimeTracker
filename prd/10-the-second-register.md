@@ -299,7 +299,14 @@ cheapest (**tokens → component → measure**):
 
 ## Open questions
 
-1. **Does `DESIGN.md`'s missing *measure* paragraph (step 11) wait for D7's PRD?** §6 assigns the
+1. ~~**Does `DESIGN.md`'s missing *measure* paragraph (step 11) wait for D7's PRD?**~~ **Answered
+   2026-10-23: it waits, as recommended.** `DESIGN.md`'s Layout section carries an **"Owed: the
+   measure"** paragraph instead — the number that does not exist yet (`layout.contentMeasure`), the
+   rule that will go with it, the measured defect it answers (six wide screens, eight content right
+   edges, 499px of spread), and the explicit statement that it is deliberately not written. The
+   placeholder comes out when D7's PRD lands. Original text follows.
+
+   **Does `DESIGN.md`'s missing *measure* paragraph (step 11) wait for D7's PRD?** §6 assigns the
    paragraph here while D7 assigns the implementation to its own PRD. Writing the rule first means
    the document asserts a measure the code does not have — the exact failure mode this whole PRD
    exists to close. **Recommended: step 11 writes the dark-depth and cover-art-shape paragraphs

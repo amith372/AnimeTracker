@@ -98,13 +98,14 @@ shas, 37 captures, five takes, and the `## Reconciliation` section giving each o
 ~76 declines exactly one disposition), step 4 produced `prd/10-the-second-register.md` (signed off
 2026-10-22, all nine of its decisions answered), and step 5 turned that into **plan 28**. Only
 step 6 is left, and it is a *condition* — delete the file once plan 28 has built and checked.
-**This changes what "continue" means:** plan 28 is specified by a signed-off PRD, so its fix-now
-block (28a) and steps 1, 3–8 and 10 were buildable without further sign-off — **28a and step 1 both
-landed 2026-10-22**, and steps 3–8 and 10 remain, alongside plan 19 step 1 and plan 25 step 2.
-Steps 2, 9 and 11 are blocked on one PRD question each, and steps 1 and 2 are the two major changes
-in it. Read plan 27's sequencing note before starting plan 28 — like plans 20 and 24, it goes
-**before** the gate is emptied, which is why plan 28 amended nine gate lines rather than adding
-nine.
+**Plan 28 is fully built as of 2026-10-23** — 28a plus all eleven steps, with the PRD's q1, q2 and
+q3 answered as each came up (q1 on 2026-10-23, the other two on 2026-10-22). **What "continue" now
+means:** plan 19 step 1 and plan 25 step 2, both buildable with no sign-off. Everything else wants
+either a signature (plan 19 steps 2–3, plans 21 and 23, plan 3) or the user at a device — plan 28
+ends with **ten of its own gate lines unrun**, and plan 27 step 6's condition (delete
+`design_review.md` and `.design-review/`) is still unmet for exactly that reason: built is not
+checked. Read plan 27's sequencing note before emptying the gate — like plans 20 and 24, plan 28
+went **before** it, which is why it amended nine gate lines rather than adding nine.
 
 **Plan 18 landed 2026-10-20, and was reworded the same day: the `NONE` chip reads "Track marks"** (its check is line 20 of
 the gate). Four things it settled:
@@ -2486,30 +2487,7 @@ visibility toggle works, and no control is disabled without a reason beside it. 
 screen aloud — no slash, and the two links are visibly different choices. Failure: a disabled control
 with no explanation, a credential the manager did not catch, or a new gradient. Line 25.
 
-### Step 11 — The document work · **blocked on PRD q1 for one of the three paragraphs**
-The paragraphs `DESIGN.md` is missing: ~~a dark depth story~~ (**written 2026-10-22, in step 2's own
-sitting** — moved there so the choice and its record landed together. It is `DESIGN.md`'s "The dark
-depth story" section plus a second named rule; **this step must not write it twice**) and **a
-cover-art shape rule** (recording step 4's radius-by-width rule), plus the **measure** paragraph or
-its placeholder per q1 — writing that rule before the measure exists would make the document assert
-something the code does not have, which is the exact failure this whole plan closes. Write step 1's
-token rule in as well, or it will be re-violated. Step 2 also made five smaller `DESIGN.md` edits in
-passing — `:107`, `:124`, the card Depth strategy, the searchbar exception and the Don't-hand-roll
-line — so read those before correcting anything near them. Then the four one-line corrections: `DESIGN.md:310`
-names **all four** sanctioned gradient uses (the stale line, not the hero, was the defect — three
-lenses said they would have reported the hero reading `:310` alone); record the `error: palette.red`
-exclusion at `DESIGN.md:137` beside the ratings badge and **do not mint a second red**; record the
-airing-badge and "Mark all" exclusions so the next reader does not re-raise the button; and rewrite
-`.impeccable/critique/ignore.md:37-39`, whose premise is false in this build — the Detail chip
-measures 44dp (88 device px at 2× DPR, measured twice) — **without narrowing touch-target scope**,
-which three findings rely on. Finally one line for the tablet register: a tablet deliberately gets
-the **phone** register, since `app.json:11` declares `supportsTablet: true` while `DESIGN.md:185`
-says native never crosses into the desktop register, and this dev environment cannot check an iPad.
-
-**Check.** Read `DESIGN.md` top to bottom against the app in both registers and both appearances:
-**no claim the code contradicts, and no rule the code implements that the document omits.** Failure:
-a paragraph describing something not built (q1's exact risk), a second red, or a narrowed
-touch-target scope. Line 26.
+### Step 11 — The document work · **done 2026-10-23 — 607 tests pass (no code changed; the suite is the bookkeeping, not the check). q1 answered the same day as recommended: the measure is an explicit "Owed" placeholder in `DESIGN.md`'s Layout section, not a rule, so the document asserts nothing the app does not do.** Written: the Token Rule (step 1's), the Cover-Art Shape Rule (step 4's `coverRadius(width)`), the Section Label Rule (step 5's), the tablet-register line, and the three closed status-hue exclusions (`error: palette.red`, the airing badge, "Mark all") with **no second red minted**. Corrected: the stale gradient `Don't` now names all four sanctioned uses plus the two gradients that are *not* this one, and Overview's "used exactly once" with it; the `brandGradient`/`brandHeroGradient` split and dark damping; the Status Dot's real surfaces including the Detail chip row that deliberately has none; the interaction section, which claimed native got "Paper's built-in ripple/press-opacity" when `Pressable` has no default feedback at all; the meter's two Series Detail placements by register; and the stale "three close neighbours" neutral count, which Track Sand had already made four. `.impeccable/critique/ignore.md` keeps every sub-44 target in scope and drops only the one false example — the Detail chip's `minHeight: 44` does reach the chip, measured twice at 88 device px on a 2× DPR screen. **Two debts this step found and did not pay:** plan 22a's own premise still cites that same corrected example as its headline (its other six call sites stand, so the item survives — but its first two lines want rewriting before anyone builds it); and `prd/10` is deliberately **not deleted** despite step 11 being its last step, because 25 gate checks are unrun and the PRD is the record they are read against. Its check is gate line 26, and is NOT yet run: the user reading `DESIGN.md` against the app is the check.
 
 ### Not in this plan, and where each went instead
 - **D7's measure** (`layout.contentMeasure`, and "at ≥900px every block begins and ends on the

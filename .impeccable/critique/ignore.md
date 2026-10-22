@@ -33,10 +33,20 @@ Ignore:
 Called out so the scope above isn't read wider than it is. Each of these reads as an
 accessibility finding but fails for every user, so it stays in review:
 
-- **Touch targets under 44pt / 48dp.** A ~32dp status chip is a mis-tap for an average thumb, not
-  only an assistive-technology concern — and `app/series/[id].tsx` already carries a comment
-  claiming this was fixed to 44 while the `minHeight` sits on the parent `ScrollView` instead of
-  the chip. That gap between comment and code is a correctness problem.
+- **Touch targets under 44pt / 48dp.** A ~32dp control is a mis-tap for an average thumb, not only
+  an assistive-technology concern, so **every** sub-44 target stays in review wherever it is: a
+  Paper `Chip` that sizes from its own label, `discover.tsx`'s ≈18dp "View all" (the only way into
+  a full category), the ≈28dp chip on the share page strangers read, and any hand-rolled
+  `Pressable` that lands under the minimum. A comment claiming a target was fixed while the code
+  does not make it is the same finding, not a lesser one.
+
+  **One example corrected, 2026-10-22 — the scope above is unchanged.** These lines used to cite
+  `app/series/[id].tsx`'s status chips as *the* case: a comment claiming 44 over a `minHeight`
+  sitting on the parent `ScrollView` rather than on the chip. That premise is false in this build.
+  The row's `minHeight: 44` does reach the chip — measured twice, at 88 device px on a 2× DPR
+  screen — because the chips are the `ScrollView`'s only children and stretch to its cross axis.
+  Reporting that screen on the strength of these three lines alone would be reporting something
+  the app does correctly, which is why the example is gone and nothing else here is.
 - **`accessibilityLabel` missing on icon-only controls** (6 unlabeled `IconButton`s, including two
   `dots-vertical` overflow menus and two `arrow-left` backs). An unlabeled glyph with no text is
   undiscoverable to a sighted first-timer too — it is a copy/affordance problem that happens to
