@@ -27,6 +27,25 @@ export function isTickableOnAdd(entry: Pick<ReconcileEntry, 'malId'>): boolean {
 }
 
 /**
+ * Whether the entry picker draws a tickable row for this entry — the rule above, plus the one it
+ * does not cover: an entry already marked **won't watch**. A skip is a deliberate decision that
+ * already counts as resolved (CLAUDE.md's status derivation treats it exactly like `WATCHED`), and
+ * the picker draws it as its own non-tickable row with the reason in the subtitle, because a plain
+ * tick would be lossy in one direction — tapping back would land on `UNWATCHED` rather than on the
+ * skip. Changing a skip belongs on the Detail screen's entry list.
+ *
+ * It is one predicate rather than a rule stated twice because `EntryPicker` asks the question
+ * twice: once per row, and once in aggregate for whether "Mark all" would do anything. Those two
+ * had drifted — the row excluded a skip and the count did not, so a series of one watched season
+ * and one skipped one offered an enabled "Mark all" that marked nothing and said so in a Snackbar
+ * (build_plan.md 26e). `entriesToMarkWatched`, which is what that button actually writes, only
+ * ever touches `UNWATCHED`, so the count was the half that was wrong.
+ */
+export function isTickableInPicker(entry: Pick<ReconcileEntry, 'malId' | 'watchState'>): boolean {
+  return entry.watchState !== 'WONT_WATCH' && isTickableOnAdd(entry);
+}
+
+/**
  * Whether a surface should show the entry picker at all for this choice, or write straight away.
  *
  * Two callers ask the same question: the Add dialog, deciding whether it has a second step, and

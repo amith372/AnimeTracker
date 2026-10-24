@@ -349,7 +349,7 @@ check.
 **Browser, signed in, wide window — one sitting, clears the most**
 - [ ] 3. Library loads with both new columns (`reconcile_reviewed_at`, `drop_reason`) — pill and meter unchanged **by the migrations** (plan 28 changes both deliberately: the filter label reads **"Part-way through"**, not `Watched X/Y`, and a finished show draws no meter). One look clears two checks. Plus plan 28: the reconcile banner and the grid end on the **same edge**, covers **fade in** from the warm placeholder on a cold cache, and light is **byte-identical** to the pre-step-1 capture
 - [ ] 4. The × corner exit and its caption: Library, For you, Catch up, the preview link, a cold `/series/<id>` tab, and Remove from that tab
-- [ ] 5. Drop sheet: ticks stick, dismiss is not a cancel, no sheet on a one-entry show, Mark all leaves a won't-watch skipped
+- [ ] 5. Drop sheet: ticks stick, dismiss is not a cancel, no sheet on a one-entry show, Mark all leaves a won't-watch skipped. Plus plan 26e: on a show whose only unticked row **is** that skip (mark one season watched and one won't-watch, two-entry show), **Mark all must render greyed out** — the pre-fix behaviour is an enabled button that marks nothing and Snackbars "Nothing left to mark"
 - [ ] 6. Drop reasons: six chips, survives a relaunch, unselects; a *new* show added Dropped-with-reason keeps it; one-entry show gets chips and no picker
 - [ ] 7. Add dialog: Watched ticks all six, Dropped 3/6 draws, a movie has no step 2, a row taps anywhere, Add stays on screen, Back keeps the choice. Plus plan 28: the dialog **asks its question** (a group label, no straight quotes), its five rows carry **status dots**, and `preview.tsx`'s chips are a real 44dp — both edits, since `minHeight` alone does nothing while `alignItems: 'center'` cancels the stretch
 - [ ] 8. Meter, **after plan 28 step 3 answered this line's own question**: a standalone movie (one track), a plan-to-watch show now draws **no** meter (the empty 0/N read as a divider, not a baseline), a finished show draws none either, a part-way show draws one, and **5/5 seasons over 0/3 movies draws both halves** — the case a per-half rule would have deleted. Plus the Library's `COUNT` lens, and the filter label reading "Part-way through"
@@ -1692,7 +1692,7 @@ like a new search, or an answer with no file behind it.
 
 ---
 
-# Plan 26 — What the correctness review found · **triaged 2026-10-20. 26a-26d are built — both migrations pushed (all twenty-one local and remote, no drift), 26c and 26d needed none — and only their checks are outstanding. 26e-26g are next, and are fixes**
+# Plan 26 — What the correctness review found · **triaged 2026-10-20. 26a-26e are built — both migrations pushed (all twenty-one local and remote, no drift), 26c-26e needed none — and only their checks are outstanding. 26f and 26g are next: 26f is a one-line latent fix, 26g needs the emulator**
 
 The third of the four reviews (`code-review`, effort high, over `origin/master..master` — 73 files,
 +8,083 −719). **Every item below was re-verified against the code before being written here**, not
@@ -1780,16 +1780,30 @@ that could not tell an explanation from a call would fail on the documentation o
 
 **Its check is gate line 31** (new), and is two refreshes in a browser.
 
-### 26e — `EntryPicker`'s "Mark all" is enabled when the only unticked rows are skips
-**Verified.** `outstanding` (`src/components/EntryPicker.tsx:68`) counts `isTickableOnAdd(e) &&
-!watchedMalIds.has(e.malId)`; `isTickableOnAdd` excludes only arc-tracked ids, so a `WONT_WATCH`
-entry passes, and `DropSheet` builds `watchedMalIds` from `WATCHED` only (`:65-67`). Two-entry
-series, S1 `WATCHED` + S2 `WONT_WATCH` → `outstanding = 1` → the button renders enabled → tapping
-it marks nothing and Snackbars "Nothing left to mark". **The comment directly above line 68 states
-the exact rule it then breaks** — the count is taken off tickable entries "so a number that
-included it would promise something the button does not do". `WONT_WATCH` is the same class and was
-missed. (Detail's own Mark all deliberately stays always-enabled and says so; this is the one place
-that computes a disabled rule, and the computation is wrong.)
+### 26e — `EntryPicker`'s "Mark all" is enabled when the only unticked rows are skips · **done 2026-10-24** — `tsc --noEmit` clean, 698 tests pass (694 + 4 new), `npx expo export --platform web` clean. No migration, no deploy.
+
+The rule was stated twice and the two copies had drifted: `PickerRow` already excluded a
+`WONT_WATCH` entry (drawing it as a non-tickable row with the reason in its subtitle) while the
+header's `outstanding` count knew only about arc-tracked ids. So the fix is **one predicate both
+call** — `isTickableInPicker` in `src/domain/addChoice.ts`, which is `isTickableOnAdd` plus "not
+already a skip" — rather than a second clause added to the count, since a second clause is how it
+got here. `entriesToMarkWatched`, which is what the button actually writes, only ever touches
+`UNWATCHED`, so the count was the half that was wrong.
+
+**A third caller went the same way:** `AddSeriesDialog`'s own `onMarkAll` ticked
+`entries.filter(isTickableOnAdd)`, which would have ticked a skip the picker drew no box for. Inert
+on that path — a prospective series' entries are all `UNWATCHED` until Add is pressed — but it is
+now the same predicate, so the three places cannot come apart again.
+
+`__tests__/addChoice.test.ts` grows four cases, including the invariant 26e broke: the count and
+`entriesToMarkWatched` must agree over the same rows (both 1 on a four-row sheet of watched +
+skipped + outstanding + One Piece), and both must read zero on the reported S1-watched +
+S2-skipped series. A watched entry is deliberately still *tickable* — it is excluded by being in
+`watchedMalIds`, which is what lets it be unticked — and that distinction is pinned too.
+
+**Its check is gate line 5**, which already sends you to the drop sheet and already says "Mark all
+leaves a won't-watch skipped"; it now also wants the button **greyed out** on a show where the only
+unticked row is a skip. Amended rather than added, per the standing rule.
 
 ### 26f — `optimisticLibraryUpdate`'s rollback is a silent no-op with no cached library · **mechanism confirmed, no reachable path**
 `src/repositories/AnimeRepository.ts:149` calls `setQueryData(key, previous)`. The reviewer read

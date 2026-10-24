@@ -12,11 +12,13 @@
 import {
   applyAddChoice,
   defaultWatchedMalIds,
+  isTickableInPicker,
   isTickableOnAdd,
   needsDropReason,
   needsEntryPicker,
   needsSecondStep,
 } from '@/domain/addChoice';
+import { entriesToMarkWatched } from '@/domain/series';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import { ONE_PIECE_MAL_ID } from '@/domain/arcs';
 import type { ReconcileEntry, ReconcileSeries } from '@/domain/reconcileSeries';
@@ -49,6 +51,56 @@ describe('isTickableOnAdd', () => {
   it('excludes the one arc-tracked entry and nothing else', () => {
     expect(isTickableOnAdd(entry(10, 0))).toBe(true);
     expect(isTickableOnAdd(entry(ONE_PIECE_MAL_ID, 0))).toBe(false);
+  });
+});
+
+describe('isTickableInPicker', () => {
+  // 26e. The picker's rule is isTickableOnAdd *plus* "not already a skip", and the bug was the
+  // header's count knowing only the first half.
+  const skipped = (malId: number): ReconcileEntry => ({ ...entry(malId, 0), watchState: 'WONT_WATCH' });
+
+  it('excludes a skip as well as the arc-tracked entry', () => {
+    expect(isTickableInPicker(entry(10, 0))).toBe(true);
+    expect(isTickableInPicker(skipped(10))).toBe(false);
+    expect(isTickableInPicker(entry(ONE_PIECE_MAL_ID, 0))).toBe(false);
+  });
+
+  it('still admits a watched entry, which is tickable and merely already ticked', () => {
+    // The distinction the count depends on: a WATCHED entry is excluded by being in
+    // `watchedMalIds`, not by this predicate, so unticking it is possible. A skip is excluded here,
+    // which is why its row draws no box at all.
+    expect(isTickableInPicker({ ...entry(10, 0), watchState: 'WATCHED' })).toBe(true);
+  });
+
+  it("agrees with what Mark all actually writes, which is the invariant 26e broke", () => {
+    // A drop sheet's picker over four real rows: S1 watched, S2 skipped, S3 outstanding, and One
+    // Piece. `watchedMalIds` is the WATCHED set (DropSheet.tsx), so by hand the tickable-and-
+    // unticked rows are S3 alone — one. `entriesToMarkWatched` keeps only UNWATCHED, which is S3
+    // and One Piece; of those, one is tickable. So both sides read 1, and the button is enabled.
+    const rows: ReconcileEntry[] = [
+      { ...entry(10, 0), watchState: 'WATCHED' },
+      { ...entry(11, 1), watchState: 'WONT_WATCH' },
+      { ...entry(12, 2), watchState: 'UNWATCHED' },
+      { ...entry(ONE_PIECE_MAL_ID, 3), watchState: 'UNWATCHED' },
+    ];
+    const watchedMalIds = new Set(rows.filter((e) => e.watchState === 'WATCHED').map((e) => e.malId));
+    const outstanding = rows.filter((e) => isTickableInPicker(e) && !watchedMalIds.has(e.malId)).length;
+
+    expect(outstanding).toBe(1);
+    expect(entriesToMarkWatched(rows).filter(isTickableInPicker).length).toBe(1);
+  });
+
+  it('reads zero on the series that used to offer an enabled button that marked nothing', () => {
+    // The reported case: two entries, S1 watched and S2 skipped. Nothing is UNWATCHED, so Mark all
+    // would write no rows; the old count said 1, because the skip was not in the WATCHED set.
+    const rows: ReconcileEntry[] = [
+      { ...entry(10, 0), watchState: 'WATCHED' },
+      { ...entry(11, 1), watchState: 'WONT_WATCH' },
+    ];
+    const watchedMalIds = new Set([10]);
+
+    expect(rows.filter((e) => isTickableInPicker(e) && !watchedMalIds.has(e.malId)).length).toBe(0);
+    expect(entriesToMarkWatched(rows)).toEqual([]);
   });
 });
 

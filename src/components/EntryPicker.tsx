@@ -14,11 +14,13 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
+import { SectionLabel } from '@/components/SectionLabel';
 import { SquareCheckbox } from '@/components/SquareCheckbox';
-import { entryKindLabel, numberEntriesByKind } from '@/domain/series';
-import { isTickableOnAdd } from '@/domain/addChoice';
+import { entryKindLabel, groupEntriesByKind } from '@/domain/series';
+import { isTickableInPicker, isTickableOnAdd } from '@/domain/addChoice';
 import { radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 import type { EntryKind, WatchState } from '@/domain/types';
 
 /**
@@ -61,18 +63,28 @@ export function EntryPicker({
   // Seasons and films are two counts everywhere else in the app, so they are two groups here — a
   // picker that lumped them would be the one surface that disagrees, and a dropped show with an
   // unseen film would read as finished on the half nobody could see (§7 q3).
-  const seasons = entries.filter((e) => e.kind !== 'MOVIE');
-  const movies = entries.filter((e) => e.kind === 'MOVIE');
-  // Counted off the tickable entries only: "Mark all" cannot reach an arc-tracked one, so a number
-  // that included it would promise something the button does not do.
-  const outstanding = entries.filter((e) => isTickableOnAdd(e) && !watchedMalIds.has(e.malId)).length;
+  //
+  // Through the shared `groupEntriesByKind` rather than the two `filter` calls this re-implemented
+  // (build_plan.md 22c): the split was the same, but the *heading* rule was not — this list
+  // labelled "Seasons" on a seasons-only show where the Detail screen next door suppressed it,
+  // which is the defect plan 13 fixed surviving one component over.
+  const groups = groupEntriesByKind(entries);
+  // Two headings earn their place; one does not label a list it excludes nothing from. The same
+  // `groups.length > 1` comparison the Detail screen makes, for the same reason, and it works
+  // because an empty half comes back as no group at all.
+  const showGroupLabels = groups.length > 1;
+  // Counted off the entries this list draws a tickable row for, through the same predicate the row
+  // itself uses (domain/addChoice.ts): "Mark all" can reach neither an arc-tracked entry nor one
+  // already marked won't watch, so a number that included either would promise something the
+  // button does not do. Stating the rule a second time here is exactly how it came to disagree
+  // with the row — a skip counted as outstanding, and the button rendered enabled on a series with
+  // nothing left to mark (26e).
+  const outstanding = entries.filter((e) => isTickableInPicker(e) && !watchedMalIds.has(e.malId)).length;
 
   return (
     <View>
       <View style={styles.header}>
-        <Text variant="labelLarge" style={styles.headerLabel}>
-          HOW FAR DID YOU GET?
-        </Text>
+        <SectionLabel>How far did you get?</SectionLabel>
         {/* Marks, never clears — the same one-way action as the Detail header's and reconcile's,
             and the rows below stay live, so an over-reach is corrected by unticking rather than by
             a second button nobody would find. Disabled only when it would do nothing at all. */}
@@ -89,48 +101,21 @@ export function EntryPicker({
         </Button>
       </View>
       <View style={styles.list}>
-        <PickerGroup label="Seasons" entries={seasons} watchedMalIds={watchedMalIds} onToggle={onToggle} />
-        <PickerGroup label="Movies" entries={movies} watchedMalIds={watchedMalIds} onToggle={onToggle} />
+        {groups.map((group) => (
+          <View key={group.half}>
+            {showGroupLabels && <SectionLabel style={styles.groupLabel}>{group.label}</SectionLabel>}
+            {group.items.map((item) => (
+              <PickerRow
+                key={item.entry.malId}
+                entry={item.entry}
+                kindNumber={item.kindNumber}
+                checked={watchedMalIds.has(item.entry.malId)}
+                onPress={() => onToggle(item.entry.malId)}
+              />
+            ))}
+          </View>
+        ))}
       </View>
-    </View>
-  );
-}
-
-/**
- * One labelled half of the list. Renders nothing at all when its half is empty — most series are
- * seasons only, and a "Movies" heading over a gap is the same noise as the "0/0 movies" the status
- * label already drops.
- *
- * Numbering restarts per group, through the shared `numberEntriesByKind`, so a film reads
- * "Movie 1" and not "Season 4" — the same wording the Detail, Preview and Reconcile lists use.
- */
-function PickerGroup({
-  label,
-  entries,
-  watchedMalIds,
-  onToggle,
-}: {
-  label: string;
-  entries: PickerEntry[];
-  watchedMalIds: ReadonlySet<number>;
-  onToggle: (malId: number) => void;
-}) {
-  const styles = useStyles();
-  if (entries.length === 0) return null;
-  return (
-    <View>
-      <Text variant="labelSmall" style={styles.groupLabel}>
-        {label}
-      </Text>
-      {numberEntriesByKind(entries).map((item) => (
-        <PickerRow
-          key={item.entry.malId}
-          entry={item.entry}
-          kindNumber={item.kindNumber}
-          checked={watchedMalIds.has(item.entry.malId)}
-          onPress={() => onToggle(item.entry.malId)}
-        />
-      ))}
     </View>
   );
 }
@@ -157,6 +142,10 @@ function PickerRow({
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const press = usePressFeedback('row');
+  // The two halves of isTickableInPicker, separately, because the row needs to know *which* one
+  // applies: they draw a different icon and a different subtitle. The predicate is what keeps the
+  // header's count and this rule the same rule.
   const wontWatch = entry.watchState === 'WONT_WATCH';
   const arcTracked = !isTickableOnAdd(entry);
   const kindLabel = entryKindLabel(entry.kind, kindNumber);
@@ -188,7 +177,7 @@ function PickerRow({
 
   return (
     <Pressable
-      style={styles.row}
+      style={({ pressed }) => [styles.row, pressed && press]}
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
@@ -209,10 +198,9 @@ function PickerRow({
 
 const useStyles = makeStyles((colors) => ({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
-  headerLabel: { color: colors.textFaint, letterSpacing: 1 },
   markAllButton: { borderRadius: radii.pill },
   list: { marginTop: spacing.xs },
-  groupLabel: { color: colors.textFaint, letterSpacing: 1, marginTop: spacing.sm },
+  groupLabel: { marginTop: spacing.sm },
   // 48 rather than reconcile's 52: this list sits inside a 460px-capped dialog, where four pixels
   // a row is most of a season on a six-season show. Still at Material's 48dp minimum target.
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48, paddingVertical: spacing.xs },

@@ -19,7 +19,7 @@ import { SectionLabel } from '@/components/SectionLabel';
 import { ADD_STATUS_CHOICES, addChoiceLabel, type AddChoice, type AddStatusChoice } from '@/domain/statusLabel';
 import {
   defaultWatchedMalIds,
-  isTickableOnAdd,
+  isTickableInPicker,
   needsDropReason,
   needsEntryPicker,
   needsSecondStep,
@@ -181,11 +181,15 @@ export function AddSeriesDialog({
                     entries={entries}
                     watchedMalIds={watchedMalIds}
                     onToggle={toggle}
-                    // Ticks every entry the picker can reach. Not routed through entriesToMarkWatched
-                    // like the Detail header's button: that reads each entry's stored watchState, and
-                    // here the only truthful record of what is ticked is this component's own set —
-                    // a prospective series' entries are all UNWATCHED until Add is pressed.
-                    onMarkAll={() => setWatchedMalIds(new Set(entries.filter(isTickableOnAdd).map((e) => e.malId)))}
+                    // Ticks every entry the picker can reach — through the same predicate the
+                    // picker's own rows and its outstanding count use, so no surface can disagree
+                    // about which entries this button reaches (26e). Not routed through
+                    // entriesToMarkWatched like the Detail header's button: that reads each entry's
+                    // stored watchState, and here the only truthful record of what is ticked is
+                    // this component's own set — a prospective series' entries are all UNWATCHED
+                    // until Add is pressed, which is also why the skip clause is inert on this path
+                    // rather than wrong to apply.
+                    onMarkAll={() => setWatchedMalIds(new Set(entries.filter(isTickableInPicker).map((e) => e.malId)))}
                   />
                 )}
                 {/* The same chips the Series Detail screen's drop sheet offers, in the same order
