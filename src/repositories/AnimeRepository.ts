@@ -13,6 +13,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAccountSession } from '@/account/accountRepository';
 import { supabase } from '@/account/supabaseClient';
+import { currentUserId, requireUserId } from '@/account/session';
 import type { ManualStatus, WatchState } from '@/domain/types';
 import type { DropReason } from '@/domain/dropReason';
 import { entriesToMarkWatched, type Series } from '@/domain/series';
@@ -32,28 +33,19 @@ import {
   type SeriesRow,
 } from './seriesMapping';
 
-/** The signed-in user's id, or null for a guest/signed-out session — every read/write below is
- * scoped to this. */
-async function currentUserId(): Promise<string | null> {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  return session?.user.id ?? null;
-}
-
-/** Same as currentUserId, but throws a message fit to show the user — every write goes through
- * this rather than currentUserId, since a write with no signed-in owner is a real error, not a
- * guest's normal "nothing to show" state. Defense-in-depth behind the UI's own sign-in gates. */
-async function requireUserId(): Promise<string> {
-  const userId = await currentUserId();
-  if (!userId) throw new UserFacingError('Sign in to track shows.');
-  return userId;
-}
+/** Every write below goes through this rather than currentUserId: a write with no signed-in owner
+ * is a real error, not a guest's normal "nothing to show" state. Both live in
+ * `src/account/session.ts` now — this file and ShareRepository had grown their own copies. */
+const requireLibraryUserId = (): Promise<string> => requireUserId('Sign in to track shows.');
 
 async function fetchLibrary(userId: string): Promise<Series[]> {
   const [seriesRes, entryRes] = await Promise.all([
-    supabase.from('series').select(SERIES_COLUMNS).eq('user_id', userId).is('deleted_at', null).order('title'),
-    supabase.from('series_entries').select(ENTRY_COLUMNS).eq('user_id', userId).is('deleted_at', null),
+    // Neither filters on the deleted_at column: deletes here are hard deletes and nothing in the
+    // app has ever written that column (CLAUDE.md's Data model says so of the whole group of
+    // sync-engine leftovers). A filter on a column that is null in every row is a clause the
+    // planner carries for nothing, and worse, it reads as if soft deletes were a thing here.
+    supabase.from('series').select(SERIES_COLUMNS).eq('user_id', userId).order('title'),
+    supabase.from('series_entries').select(ENTRY_COLUMNS).eq('user_id', userId),
   ]);
   if (seriesRes.error) throw seriesRes.error;
   if (entryRes.error) throw entryRes.error;
@@ -138,7 +130,7 @@ async function optimisticLibraryUpdate(
   apply: (current: Series[]) => Series[],
   commit: (userId: string) => Promise<void>,
 ): Promise<void> {
-  const userId = await requireUserId();
+  const userId = await requireLibraryUserId();
   const key = libraryKeys.library(userId);
   await queryClient.cancelQueries({ queryKey: key });
   const previous = queryClient.getQueryData<Series[]>(key);
@@ -146,9 +138,32 @@ async function optimisticLibraryUpdate(
   try {
     await commit(userId);
   } catch (e) {
-    queryClient.setQueryData(key, previous);
+    rollbackLibrary(key, previous);
     throw e;
   }
+}
+
+/**
+ * Puts the cached library back the way it was before an optimistic update that then failed.
+ *
+ * The `undefined` branch is the whole reason this is a function (build_plan.md 26f).
+ * `setQueryData` returns early on an `undefined` value rather than clearing the entry — read in
+ * `@tanstack/query-core@5.101.4`'s `queryClient.js`, `if (data === void 0) return void 0` — so
+ * rolling back with a bare `setQueryData(key, previous)` is a **silent no-op** exactly when there
+ * was no cached library to begin with, leaving the optimistic value in place as though the write
+ * had succeeded. Removing the entry restores what "no cached library" means, and the next read
+ * fetches from Postgres; writing `[]` instead would trade a wrong library for an empty one, which
+ * is a different lie, not a fix. `Series[]` has no value that means "unknown", which is why
+ * ShareRepository's rollbacks can get away with `?? null` and this one cannot.
+ *
+ * No reachable path hits that branch today — every write renders behind `useLibrary`, and
+ * `getAllSeriesOnce` goes through `fetchQuery`, so the entry exists by the time anything can fail.
+ * It is fixed as a latent class rather than a live bug: the next screen that writes before reading
+ * would inherit it, and nothing in the file said so.
+ */
+function rollbackLibrary(key: readonly unknown[], previous: Series[] | undefined): void {
+  if (previous === undefined) queryClient.removeQueries({ queryKey: key, exact: true });
+  else queryClient.setQueryData<Series[]>(key, previous);
 }
 
 /** Sets one entry's watch state — what tap-to-mark and the "won't watch" toggle both write. */
@@ -175,7 +190,7 @@ export async function setEntryWatchState(entryId: string, watchState: WatchState
  * SQLite version which had to query for it).
  */
 export async function setArcWatched(entryId: string, arcKey: string, watched: boolean): Promise<void> {
-  const userId = await requireUserId();
+  const userId = await requireLibraryUserId();
   const cached = queryClient.getQueryData<Series[]>(libraryKeys.library(userId)) ?? [];
   let malId: number | null = null;
   let nextKeys: string[] = [];
@@ -232,11 +247,13 @@ export async function setArcWatched(entryId: string, arcKey: string, watched: bo
  * on the review surface after the action, with its per-entry checkboxes live, so a misfire is
  * undone by unticking rather than by a snackbar that has already gone.
  *
- * Returns how many entries it actually flipped, so a caller can say so; 0 means there was nothing
- * outstanding and no round trip was made.
+ * Returns how many entries it actually flipped, so a caller can say so. 0 is usually "nothing was
+ * outstanding", in which case no round trip is made at all — and since plan 26b it can also mean
+ * the server found none of the rows still there, which a caller wording it as "nothing left to
+ * mark" reads correctly either way.
  */
 export async function markAllEntriesWatched(seriesId: string): Promise<number> {
-  const userId = await requireUserId();
+  const userId = await requireLibraryUserId();
   // Read off the cached library rather than a SELECT: the whole library is already in memory
   // (useLibrary's single query), same reasoning as setArcWatched above.
   const cached = queryClient.getQueryData<Series[]>(libraryKeys.library(userId)) ?? [];
@@ -246,9 +263,9 @@ export async function markAllEntriesWatched(seriesId: string): Promise<number> {
   if (targets.length === 0) return 0;
 
   // The entries tracked by arc need their arc set filled in too, or they'd read WATCHED with every
-  // arc unticked — see fullyWatchedArcKeys. They can't go in the bulk `in()` update because each
-  // carries its own key list, so they're split out and written one apiece (in practice at most one
-  // per series).
+  // arc unticked — see fullyWatchedArcKeys. They cannot share the bulk update, because each
+  // carries its own key list and one statement can only set one value (in practice there is at
+  // most one such entry per series — One Piece is the only arc-tracked id).
   const arcKeysByEntryId = new Map<string, string[]>();
   for (const e of targets) {
     const keys = fullyWatchedArcKeys(e.malId);
@@ -257,6 +274,10 @@ export async function markAllEntriesWatched(seriesId: string): Promise<number> {
   const plainIds = targets.filter((e) => !arcKeysByEntryId.has(e.id)).map((e) => e.id);
   const targetIds = new Set(targets.map((e) => e.id));
 
+  // What the server says it changed, read back out of the commit closure. Reported instead of
+  // `targets.length` so the count can never claim more than happened — a row deleted on another
+  // device between the cache read above and this call simply is not there to update.
+  let updated = 0;
   await optimisticLibraryUpdate(
     (current) =>
       current.map((s) => {
@@ -268,21 +289,22 @@ export async function markAllEntriesWatched(seriesId: string): Promise<number> {
         );
         return reviseSeriesEntries(s, entries);
       }),
+    // One RPC, one transaction — plan 26b. This was two statements issued back to back, and
+    // because optimisticLibraryUpdate rolls the whole library back on any throw, a failure of the
+    // second after the first had committed redrew every row unwatched and told the user nothing
+    // had saved, while the first write's rows really were watched on the server. Either both land
+    // or neither does, which is a transaction, which is the database's job and not the client's.
+    // See supabase/migrations/20261023010000_mark_entries_watched.sql for the whole reasoning.
     async () => {
-      if (plainIds.length > 0) {
-        const { error } = await supabase.from('series_entries').update({ watch_state: 'WATCHED' }).in('id', plainIds);
-        if (error) throw error;
-      }
-      for (const [entryId, watchedArcKeys] of arcKeysByEntryId) {
-        const { error } = await supabase
-          .from('series_entries')
-          .update({ watch_state: 'WATCHED', watched_arc_keys: watchedArcKeys })
-          .eq('id', entryId);
-        if (error) throw error;
-      }
+      const { data, error } = await supabase.rpc('mark_entries_watched', {
+        p_plain_ids: plainIds,
+        p_arc: [...arcKeysByEntryId].map(([id, keys]) => ({ id, keys })),
+      });
+      if (error) throw error;
+      updated = typeof data === 'number' ? data : 0;
     },
   );
-  return targets.length;
+  return updated;
 }
 
 /**
@@ -416,7 +438,7 @@ export async function deleteSeries(seriesId: string): Promise<void> {
  * not-yet-tracked preview into the real Detail screen knows which id to push to.
  */
 export async function addSeries(item: ReconcileSeries): Promise<string> {
-  const userId = await requireUserId();
+  const userId = await requireLibraryUserId();
   const { data, error } = await supabase.rpc('add_series', { payload: toSeriesPayload(item) });
   if (error) {
     // unique(user_id, root_mal_id) — the show is already tracked. Surface a message worth showing
@@ -442,7 +464,7 @@ export async function addSeries(item: ReconcileSeries): Promise<string> {
  * the desired end state, not an error worth reporting.
  */
 export async function addImportedSeries(items: ReconcileSeries[]): Promise<{ added: number; failed: number }> {
-  const userId = await requireUserId();
+  const userId = await requireLibraryUserId();
   let added = 0;
   let failed = 0;
   for (const item of items) {
@@ -481,7 +503,7 @@ interface LibraryMeta {
  * user_library_meta table, the server-side (per-account, not per-device) replacement for the old
  * local-only sync_meta. Also stamps last_sync_at, matching what the old recordSyncRun did. */
 export async function markInitialImportComplete(): Promise<void> {
-  const userId = await requireUserId();
+  const userId = await requireLibraryUserId();
   const now = new Date().toISOString();
   const { error } = await supabase
     .from('user_library_meta')
@@ -517,7 +539,7 @@ export async function markInitialImportComplete(): Promise<void> {
  * send the user back to the notice they just accepted.
  */
 export async function markPrivacyConsent(): Promise<void> {
-  const userId = await requireUserId();
+  const userId = await requireLibraryUserId();
   const now = new Date().toISOString();
   const { error } = await supabase
     .from('user_library_meta')

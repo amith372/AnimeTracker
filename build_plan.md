@@ -1692,7 +1692,7 @@ like a new search, or an answer with no file behind it.
 
 ---
 
-# Plan 26 — What the correctness review found · **triaged 2026-10-20. 26a-26e are built — both migrations pushed (all twenty-one local and remote, no drift), 26c-26e needed none — and only their checks are outstanding. 26f and 26g are next: 26f is a one-line latent fix, 26g needs the emulator**
+# Plan 26 — What the correctness review found · **triaged 2026-10-20. 26a-26f are built — both migrations pushed (all twenty-one local and remote, no drift), 26c-26f needed none — and only their checks are outstanding (26f has none to run, by its own finding). 26g is all that is left, and it is not statically confirmable: it is checked on the emulator during gate line 17**
 
 The third of the four reviews (`code-review`, effort high, over `origin/master..master` — 73 files,
 +8,083 −719). **Every item below was re-verified against the code before being written here**, not
@@ -1805,13 +1805,31 @@ S2-skipped series. A watched entry is deliberately still *tickable* — it is ex
 leaves a won't-watch skipped"; it now also wants the button **greyed out** on a show where the only
 unticked row is a skip. Amended rather than added, per the standing rule.
 
-### 26f — `optimisticLibraryUpdate`'s rollback is a silent no-op with no cached library · **mechanism confirmed, no reachable path**
-`src/repositories/AnimeRepository.ts:149` calls `setQueryData(key, previous)`. The reviewer read
-`@tanstack/query-core@5.101.4` and confirmed that passing `undefined` **skips the write** rather
-than clearing the entry, so a failed commit would leave the optimistic value in cache. No reachable
-path exists in the current screens (every write renders behind `useLibrary`, and `getAllSeriesOnce`
-uses `fetchQuery`, which populates), so this is a latent class rather than a live bug. One-line fix
-(`previous ?? []`, or `removeQueries` when undefined) retires it.
+### 26f — `optimisticLibraryUpdate`'s rollback is a silent no-op with no cached library · **done 2026-10-24** — `tsc --noEmit` clean, 704 tests pass (698 + 6 new), `npx expo export --platform web` clean. No migration, no deploy.
+
+The upstream fact was **re-read rather than taken from the report**: `queryClient.js:99` in
+`@tanstack/query-core@5.101.4` is `if (data === void 0) return void 0`, so the write is skipped
+entirely and the optimistic value survives the rollback.
+
+Fixed with `removeQueries`, **not** the `previous ?? []` the item offered first: `Series[]` has no
+value meaning "unknown", so writing `[]` would trade a wrong library for an empty one — a different
+lie, and one a screen would render. Removing the entry restores what "nothing is cached" means and
+the next read fetches from Postgres. (`ShareRepository`'s two rollbacks were checked and are
+already safe for the mirror-image reason: `ShareLink | null` *has* such a value, they use `?? null`,
+and `null` is not `undefined`, so it writes.) The branch lives in a named `rollbackLibrary` helper
+rather than inline, so there is somewhere for the explanation to live.
+
+`__tests__/libraryRollback.test.ts` is new and tests the **dependency** in its first block, with a
+real `QueryClient`: an upgrade that makes `setQueryData(key, undefined)` clear the entry will fail
+these tests and the branch can then be deleted, which is a signal a version number in a comment
+cannot give. (It clears each client in `afterEach` — the gc timer `setQueryData` schedules is
+otherwise an open handle, and Jest hangs after the last assertion passes.)
+
+**No gate line, and deliberately none.** The item's own finding is that no reachable path exists —
+every write renders behind `useLibrary`, and `getAllSeriesOnce` goes through `fetchQuery`, which
+populates — so there is no screen state a user could put the app into to observe this, and a check
+written anyway would be theatre. The suite is the verification; the standing rule is noted as
+knowingly unmet here rather than satisfied on paper. The gate stays at 31 lines / 30 checks.
 
 ### 26g — `removeClippedSubviews` on rows that grow when expanded · **plausible, needs a device**
 `app/reconcile.tsx:294`. On Android the flag clips children against previously-measured cell frames,
