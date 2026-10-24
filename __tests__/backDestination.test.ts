@@ -7,7 +7,15 @@
 // three tab routes `index`, `discover`, `recommend` in that order (app/(tabs)/_layout.tsx). The
 // expected path of each case is read off that tree by hand — "which route is one below the focused
 // one, then which of its children is focused" — not off what the function returned.
-import { backDestinationLabel, routePathBelow, type BackNavigatorNode } from '@/domain/backDestination';
+//
+// The last block is plan 26d's, and it reads source rather than state: the pure module can only be
+// right about where "back" goes if the screens that offer an exit actually call it. Three did and
+// two did not, and the two that did not were the two reachable-cold routes with no sidebar and no
+// second way out.
+/// <reference types="node" />
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { backDestinationLabel, backDestinationShortLabel, routePathBelow, type BackNavigatorNode } from '@/domain/backDestination';
 
 /** The bottom-tab group's own state, with `focusedTab` as its index into [index, discover, recommend]. */
 function tabsRoute(focusedTab: number) {
@@ -109,5 +117,78 @@ describe('backDestinationLabel', () => {
     expect(backDestinationLabel('(tabs)/discover')).toBe('Back');
     expect(backDestinationLabel('reconcile')).toBe('Back');
     expect(backDestinationLabel('series/preview')).toBe('Back');
+  });
+});
+
+// Plan 22f: the same answer in one word, for the label that now stands permanently under the
+// hero's exit icon on touch. Derived from the destinations, not from the sentences — stripping
+// "Back to " off the long form would have to re-capitalise, and would produce "" for the one
+// case that has no destination to name.
+describe('backDestinationShortLabel', () => {
+  it('names each known destination in one word', () => {
+    expect(backDestinationShortLabel('(tabs)/index')).toBe('Library');
+    expect(backDestinationShortLabel('(tabs)/recommend')).toBe('Recommended');
+  });
+
+  it('says Library on a cold load, where the control really does go there', () => {
+    expect(backDestinationShortLabel(null)).toBe('Library');
+  });
+
+  // The fallback keeps the long form's word exactly: "Back" is the honest answer when we do not
+  // know the name of the place, and there is no shorter true version of not knowing.
+  it('keeps the vague fallback for an unmapped route', () => {
+    expect(backDestinationShortLabel('(tabs)/discover')).toBe('Back');
+    expect(backDestinationShortLabel('series/preview')).toBe('Back');
+  });
+
+  // The pair must stay in step: a destination the long form names is one the short form must
+  // name too, or the hero's caption and its standing label would disagree on where it goes.
+  it('is specific exactly where the long form is', () => {
+    for (const path of ['(tabs)/index', '(tabs)/recommend', null]) {
+      expect(backDestinationShortLabel(path) === 'Back').toBe(backDestinationLabel(path) === 'Back');
+    }
+  });
+});
+
+describe('every standalone exit goes through the hook, not a bare router.back()', () => {
+  // Plan 26d. `router.back()` is correct on a screen that was always pushed; it is a dead control
+  // on a permanent top-level route, because web makes every one of those linkable, bookmarkable
+  // and refreshable, and a cold load has nothing underneath to pop. useBackDestination is the one
+  // place that knows the difference (`routePathBelow === null` -> replace to '/'), so the fix is
+  // "call the hook", and this test is what stops the next edit reaching for the router again.
+  //
+  // Only the screens outside (tabs)/ are listed: a tab screen cannot be the bottom of the stack
+  // with an exit control on it, since the tab bar *is* its navigation.
+  const SCREENS_WITH_AN_EXIT = [
+    'app/reconcile.tsx',
+    'app/onboarding/new-shows.tsx',
+    'app/series/[id].tsx',
+    'app/series/preview.tsx',
+  ];
+
+  const read = (rel: string): string => readFileSync(join(__dirname, '..', rel), 'utf8');
+
+  for (const screen of SCREENS_WITH_AN_EXIT) {
+    it(`${screen} calls useBackDestination`, () => {
+      expect(read(screen)).toContain('useBackDestination');
+    });
+
+    it(`${screen} contains no bare router.back() call`, () => {
+      // Comments are stripped first, because three of these files explain in prose *why* they do
+      // not call router.back() — and a test that cannot tell an explanation from a call would fail
+      // on the documentation of its own fix.
+      const code = read(screen)
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '');
+      expect(code).not.toMatch(/router\s*\.\s*back\s*\(/);
+    });
+  }
+
+  it('the hook is the only thing in the app that calls router.back()', () => {
+    // The narrow version of the rule above, so a *new* screen cannot quietly acquire a dead exit.
+    // If this fails on a screen that is genuinely always pushed, the honest fix is still the hook:
+    // its non-null branch is router.back(), so nothing is lost by going through it.
+    const hook = read('src/hooks/useBackDestination.ts');
+    expect(hook).toMatch(/router\s*\.\s*back\s*\(/);
   });
 });

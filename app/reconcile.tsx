@@ -35,12 +35,14 @@
 // the critique's point was that a screen you *browse from* must not lose the app's navigation;
 // this is a task you finish and leave, and it is the one screen where a sidebar's three
 // destinations are a way to abandon a pass halfway.
-import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Button, Snackbar, Text } from 'react-native-paper';
+import { CoverImage } from '@/components/CoverImage';
+import { useBackDestination } from '@/hooks/useBackDestination';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
+import { SectionLabel } from '@/components/SectionLabel';
 import { AppSearchbar } from '@/components/AppSearchbar';
 import { LoadFailure } from '@/components/LoadFailure';
 import { ProgressMeter } from '@/components/ProgressMeter';
@@ -56,7 +58,7 @@ import {
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { arcsForMalId } from '@/domain/arcs';
 import { reconcileQueue } from '@/domain/reconcileQueue';
-import { entryKindLabel, entryProgress, numberEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
+import { entryKindLabel, entryProgress, groupEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
 import { statusLabel } from '@/domain/statusLabel';
 import { statusDotColor } from '@/theme/statusColors';
 import { layout, radii, spacing } from '@/theme/colors';
@@ -73,7 +75,17 @@ type Row =
 export default function ReconcileReviewScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
-  const router = useRouter();
+  // The drained state's one exit, via the same hook Series Detail uses (plan 26d). `reconcile` is
+  // a permanent top-level route, so on web it is linkable, bookmarkable and refreshable — and a
+  // cold load has nothing underneath it to pop, which made a bare router.back() a button that did
+  // nothing on every tap, on the one screen that offers no other way out by design. The hook's
+  // null case replaces to '/' instead.
+  //
+  // Its `label` is taken for the accessibility label, which is what that string is for, while the
+  // visible copy stays this screen's own: the only route that pushes here is the Library (its
+  // banner and its wide-web row), so both wordings name the same place, and "your library" is the
+  // deliberate copy of a primary button rather than an under-icon caption.
+  const back = useBackDestination();
   const { series: library, isLoading, error } = useLibrary();
   const [searchQuery, setSearchQuery] = useState('');
   // Which shows have their season list open, by series id. Collapsed by default and held here
@@ -224,7 +236,12 @@ export default function ReconcileReviewScreen() {
           Every show in your library reads the way you marked it. We&apos;ll ask again if a show
           starts looking half-marked.
         </Text>
-        <Button mode="contained" buttonColor={colors.primary} onPress={() => router.back()}>
+        <Button
+          mode="contained"
+          buttonColor={colors.primary}
+          onPress={back.onPress}
+          accessibilityLabel={back.label}
+        >
           Back to your library
         </Button>
       </View>
@@ -262,9 +279,7 @@ export default function ReconcileReviewScreen() {
           contentContainerStyle={styles.listContent}
           renderItem={({ item }) =>
             item.kind === 'HEADING' ? (
-              <Text variant="labelMedium" style={styles.heading}>
-                {item.label.toUpperCase()}
-              </Text>
+              <SectionLabel style={styles.heading}>{item.label}</SectionLabel>
             ) : (
               <QueuedShow
                 series={item.series}
@@ -334,18 +349,19 @@ function QueuedShow({
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const press = usePressFeedback('row');
   const dismissed = series.reconcileReviewedAtEpochMillis !== null;
   return (
     <View style={styles.show}>
       <Pressable
-        style={styles.showHeader}
+        style={({ pressed }) => [styles.showHeader, pressed && press]}
         onPress={onToggleExpanded}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
         accessibilityLabel={`${series.title}, ${statusLabel(series.status)}`}
         accessibilityHint="Shows the seasons and films you can tick"
       >
-        <Image source={series.coverUrl ?? undefined} style={styles.cover} contentFit="cover" />
+        <CoverImage url={series.coverUrl} width={48} height={68} />
         <View style={styles.showHeaderText}>
           <SeriesTitleText variant="titleMedium" numberOfLines={2}>
             {series.title}
@@ -403,14 +419,24 @@ function QueuedShow({
         )}
         {busy && <ActivityIndicator size={16} style={styles.actionSpinner} />}
       </View>
-      {expanded && numberEntriesByKind(series.entries).map((item) => (
-        <EntryRow
-          key={item.entry.id}
-          entry={item.entry}
-          kindNumber={item.kindNumber}
-          onPress={() => onToggleEntry(item.entry)}
-        />
-      ))}
+      {/* The two headed halves, through the shared `groupEntriesByKind` (build_plan.md 22c). This
+          list was flat, so a film sat between two seasons on the one screen whose whole job is
+          "how far did you get" - and the question is asked twice over, once per half. A heading
+          only when there are two of them, the same comparison the Detail screen makes. */}
+      {expanded &&
+        groupEntriesByKind(series.entries).map((group, _i, groups) => (
+          <View key={group.half}>
+            {groups.length > 1 && <SectionLabel style={styles.groupLabel}>{group.label}</SectionLabel>}
+            {group.items.map((item) => (
+              <EntryRow
+                key={item.entry.id}
+                entry={item.entry}
+                kindNumber={item.kindNumber}
+                onPress={() => onToggleEntry(item.entry)}
+              />
+            ))}
+          </View>
+        ))}
     </View>
   );
 }
@@ -446,6 +472,7 @@ function EntryRow({
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const entryPress = usePressFeedback('row');
   const watched = entry.watchState === 'WATCHED';
   const wontWatch = entry.watchState === 'WONT_WATCH';
   const arcTracked = arcsForMalId(entry.malId) !== undefined;
@@ -478,7 +505,7 @@ function EntryRow({
 
   return (
     <Pressable
-      style={styles.entryRow}
+      style={({ pressed }) => [styles.entryRow, pressed && entryPress]}
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: watched }}
@@ -515,8 +542,6 @@ const useStyles = makeStyles((colors) => ({
   searchbar: { marginHorizontal: spacing.lg, marginVertical: spacing.md },
   listContent: { paddingBottom: spacing.xl },
   heading: {
-    color: colors.textMuted,
-    letterSpacing: 1,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: spacing.xs,
@@ -531,7 +556,6 @@ const useStyles = makeStyles((colors) => ({
     paddingTop: spacing.md,
   },
   showHeaderText: { flex: 1, gap: 2 },
-  cover: { width: 48, height: 68, borderRadius: radii.sm, backgroundColor: colors.border },
   meter: { marginTop: spacing.xs },
   actions: {
     flexDirection: 'row',
@@ -542,6 +566,9 @@ const useStyles = makeStyles((colors) => ({
   },
   actionButton: { borderRadius: radii.pill },
   actionSpinner: { marginLeft: spacing.xs },
+  // Aligned with entryRow's own paddingHorizontal below, not with the show header's: the heading
+  // labels the rows, so it sits at their indent rather than at the card's.
+  groupLabel: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: 2 },
   entryRow: {
     flexDirection: 'row',
     alignItems: 'center',

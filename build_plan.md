@@ -326,7 +326,7 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all twenty-nine clear before plan 3 starts
+## The check gate — all thirty clear before plan 3 starts
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -393,14 +393,17 @@ check.
 - [ ] 29. **Mark all is one transaction** (plan 26b). Its 21st migration was pushed 2026-10-24 and `supabase migration list` shows no drift, so the function is live and the missing-function failure below should no longer be reachable — if you see it, the push did not take. Series Detail → **Mark all** on a part-way show with at least one film, and the reconcile screen → **Watched everything** on another — each reports a count matching what was outstanding and leaves every row ticked. Then the same on **One Piece**, the one arc-tracked entry and the whole reason there were two statements: open it afterwards and every arc checkbox must be ticked, not just the entry. Failure looks like the missing-function error, a count that disagrees with what was outstanding, or One Piece reading watched with its arcs empty.
 
 - [ ] 30. **An optional chip tap costs nothing** (plan 26c), in a browser, on an account that has a taste profile. Open Recommended and let "For you" settle. Then Detail → **Dropped** on a finished show, pick a reason, change it to a different one, and tick a season or two in the picker — then come back to Recommended: the list must render **instantly, with no "Fetching…" line at all**. Then press **Regenerate** on the taste card and come back once more: that one *must* recompute. Failure looks like a recompute after the chip taps (the decoupling did not take), no recompute after the regenerate (the profile stamp is not being read), or a recompute on **every** visit including the first (the profile row is being compared before it has loaded).
+- [ ] 31. **Neither reachable-cold screen has a dead exit** (plan 26d), browser only — the bug cannot occur on a phone. Work the reconcile queue to zero (or open `/reconcile` on an account with nothing unfinished), then **refresh the page**: the drained state must appear and **"Back to your library" must land you on the Library**, not sit there doing nothing. Then open **`/onboarding/new-shows`** directly in the address bar on a MAL-linked account, let it report "You're up to date", and press **Done** — same thing. Failure is either button being inert after a refresh; the pre-fix behaviour is a tap with no response at all, so check twice before calling it slow.
 
-Thirty lines for twenty-nine checks: line 3 clears two migrations in one look, and line 11 is
+Thirty-one lines for thirty checks: line 3 clears two migrations in one look, and line 11 is
 the second register of eight. Lines 27 and 28 were added 2026-10-23, under the standing rule
 below — 27 by plan 22e, whose three screens this list already visits but never with an *empty*
 list on them, 28 by plan 22g, which is the first step to change what the native build is made
 of, and 29 by plan 26b, whose migration was pushed 2026-10-24. Line 30 was added 2026-10-24 by
 plan 26c — the only line on this list that passes by checking that **nothing happens**, which is
-why it names the progress line to watch for rather than a thing to read. Line 21 was added 2026-10-21 by plan 27 step 2's two fixes; line 9
+why it names the progress line to watch for rather than a thing to read. Line 31 was added the
+same day by plan 26d, and is browser-only: the bug it checks cannot occur on a phone, where no
+route is linkable. Line 21 was added 2026-10-21 by plan 27 step 2's two fixes; line 9
 grew a clause the same day rather than becoming a line of its own, since it sends you to the same
 page, and grew a second on 2026-10-22 for the same reason. Lines 22–26 were added 2026-10-22 by
 plan 28. When a line clears, strike it here and compress its bullet below.
@@ -1689,7 +1692,7 @@ like a new search, or an answer with no file behind it.
 
 ---
 
-# Plan 26 — What the correctness review found · **triaged 2026-10-20. 26a, 26b and 26c are built — both migrations pushed (all twenty-one local and remote, no drift), 26c needed none — and only their checks are outstanding. 26d-26g are next, and are fixes**
+# Plan 26 — What the correctness review found · **triaged 2026-10-20. 26a-26d are built — both migrations pushed (all twenty-one local and remote, no drift), 26c and 26d needed none — and only their checks are outstanding. 26e-26g are next, and are fixes**
 
 The third of the four reviews (`code-review`, effort high, over `origin/master..master` — 73 files,
 +8,083 −719). **Every item below was re-verified against the code before being written here**, not
@@ -1750,14 +1753,32 @@ Failure looks like a recompute after the chip taps (the decoupling did not take)
 after a regenerate (the stamp is not being read), or a recompute on every single visit (the
 profile row is being compared before it has loaded).
 
-### 26d — The reconcile drained state exits with a bare `router.back()`
-**Verified.** `app/reconcile.tsx:227`. `reconcile` is a permanent top-level route
-(`app/_layout.tsx:112`), so on web `/reconcile` is linkable, bookmarkable and refreshable.
-`useBackDestination()` handles exactly the no-history case (`router.replace('/')` when
-`routePathBelow` is null) and `app/series/[id].tsx` was converted to it **in this same range** —
-this screen was not. Load `/reconcile` cold with an empty queue, or work the queue to zero and
-refresh: the root Stack holds one route, `router.back()` has nothing to pop, and **"Back to your
-library" does nothing on every tap**, with no other exit (no sidebar on this route by design).
+### 26d — The reconcile drained state exits with a bare `router.back()` · **done 2026-10-24** — `tsc --noEmit` clean, 694 tests pass (685 + 9 new), `npx expo export --platform web` clean. No migration, no deploy.
+
+Both screens, not one. `app/reconcile.tsx`'s drained-state button now calls
+`useBackDestination()`'s `onPress`, whose null branch replaces to `/` — and **the same defect was
+sitting in `app/onboarding/new-shows.tsx`**, which the item had not named: it is just as permanent
+and just as linkable, and a cold `/onboarding/new-shows` runs the sync, finds nothing, and draws
+"You're up to date" over a **Done** button with nothing to pop (its post-save return had it too).
+Fixed in the same pass because it is the identical bug on the identical kind of route, and leaving
+it would have had the next review re-find it.
+
+The hook's `label` is taken for reconcile's `accessibilityLabel` and not for its visible copy: the
+only route that pushes there is the Library, so both wordings name the same place, and "Back to
+your library" is a deliberate primary-button sentence rather than an under-icon caption. new-shows
+takes no label at all — "Done" names no destination.
+
+`app/_layout.tsx`'s own comment claimed `/reconcile` "keeps the native header's back arrow
+precisely because there is **always** something behind it to go back to", which is the premise this
+item disproves; it now says *almost* always and names the case.
+
+`__tests__/backDestination.test.ts` grows a source-reading block: each of the four screens outside
+`(tabs)/` that offers an exit must mention `useBackDestination` and must contain no bare
+`router.back()` call, and the hook must still be the one place that calls it. Comments are stripped
+before the match, because three of those files explain in prose why they do not call it — a test
+that could not tell an explanation from a call would fail on the documentation of its own fix.
+
+**Its check is gate line 31** (new), and is two refreshes in a browser.
 
 ### 26e — `EntryPicker`'s "Mark all" is enabled when the only unticked rows are skips
 **Verified.** `outstanding` (`src/components/EntryPicker.tsx:68`) counts `isTickableOnAdd(e) &&

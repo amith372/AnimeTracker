@@ -12,18 +12,20 @@
 // React has no ViewModel layer of its own, so this screen's useState plays that role directly,
 // same pattern as the rest of this app (screens call repository functions/hooks, no separate
 // state-holder class).
-import { Image } from 'expo-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Button, Snackbar, Text } from 'react-native-paper';
 import { addImportedSeries, markLastSync } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { runAdditiveSync } from '@/repositories/ImportRepository';
-import { entryKindLabel, numberEntriesByKind } from '@/domain/series';
+import { entriesToMarkWatched, entryKindLabel, groupEntriesByKind } from '@/domain/series';
+import { SectionLabel } from '@/components/SectionLabel';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import { statusLabel } from '@/domain/statusLabel';
+import { CoverImage } from '@/components/CoverImage';
+import { useBackDestination } from '@/hooks/useBackDestination';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { SquareCheckbox } from '@/components/SquareCheckbox';
 import { GradientProgressBar } from '@/components/GradientProgressBar';
@@ -43,7 +45,13 @@ export default function NewShowsScreen() {
   const colors = useThemeColors();
   const [state, setState] = useState<ScreenState>({ kind: 'FETCHING_LIST' });
   const [saveError, setSaveError] = useState<string | null>(null);
-  const router = useRouter();
+  // Both of this screen's exits, via the same hook (plan 26d). `onboarding/new-shows` is a
+  // permanent top-level route, so on web it is linkable and refreshable: loaded cold it runs the
+  // sync, finds nothing, and draws "You're up to date" over a Done button with nothing underneath
+  // it to pop. The hook's null case replaces to '/' instead of doing nothing. Its label is not
+  // used — neither of these buttons names a destination ("Done", and a silent return after a
+  // save), so there is no wording to keep true.
+  const back = useBackDestination();
   // Which shows have their season list open. The list is a scan-and-correct task, not a
   // tick-everything one: a real library runs to hundreds of shows, and rendering every season of
   // every one at once buried the show titles in a wall of rows. Collapsed by default, keyed by
@@ -114,6 +122,42 @@ export default function NewShowsScreen() {
   }
 
   /**
+   * "Mark all" for one show — plan 14's fourth place, which plan 14 predicted and build_plan.md
+   * 22d collected: this was the only tick surface in the app without one, and it is the surface a
+   * returning user meets **every month**, so twelve newly-finished shows cost twelve expands and
+   * every season ticked by hand.
+   *
+   * Local state, not `markAllEntriesWatched`. The repository function writes rows by `series.id`,
+   * and nothing on this screen has one: these are prospective series that exist only in this
+   * component until Add to library is pressed, exactly like the Add dialog's own Mark all (see
+   * AddSeriesDialog). What *is* shared is the rule — `entriesToMarkWatched` is the one answer to
+   * "what does all mean", so a `WONT_WATCH` entry is left alone here for the same reason it is
+   * everywhere else, even though the additive sync cannot currently produce one (MAL has no such
+   * status) and the question is therefore about the next mapping, not this one.
+   *
+   * Reaches exactly what the rows reach, which on this screen includes an arc-tracked entry: the
+   * EntryPicker excludes those from both its rows and its count, and these rows have never done
+   * so. A button that silently stopped short of a row the user can tick by hand would be the
+   * worse of the two inconsistencies.
+   */
+  function markAllEntries(seriesRootMalId: number) {
+    setState((current) => {
+      if (current.kind !== 'READY') return current;
+      return {
+        kind: 'READY',
+        series: current.series.map((s) => {
+          if (s.rootMalId !== seriesRootMalId) return s;
+          const toMark = new Set(entriesToMarkWatched(s.entries).map((e) => e.malId));
+          return {
+            ...s,
+            entries: s.entries.map((e) => (toMark.has(e.malId) ? { ...e, watchState: 'WATCHED' } : e)),
+          };
+        }),
+      };
+    });
+  }
+
+  /**
    * Writes the ticked shows and leaves. Insert-only, and back to wherever the user came from — the
    * library they already had is still there, so there is nothing to redirect them to. markLastSync
    * deliberately does not touch initial_import_completed_at (see AnimeRepository).
@@ -134,7 +178,7 @@ export default function NewShowsScreen() {
         setSaveError(`${failed} of ${imported.length} shows could not be added. Try again.`);
         return;
       }
-      router.back();
+      back.onPress();
     } catch (e) {
       // Without this the screen sat on "Saving..." forever with no way out, and the only copy of
       // the fetched list was this component's state. Going back to READY with the same list keeps
@@ -180,7 +224,7 @@ export default function NewShowsScreen() {
         <Text variant="bodyMedium" style={styles.mutedText}>
           No new shows on your MyAnimeList.
         </Text>
-        <Button mode="contained" onPress={() => router.back()} buttonColor={colors.primary}>
+        <Button mode="contained" onPress={back.onPress} buttonColor={colors.primary}>
           Done
         </Button>
       </View>
@@ -210,6 +254,7 @@ export default function NewShowsScreen() {
               expanded={expandedRoots.has(item.rootMalId)}
               onToggleExpanded={() => toggleExpanded(item.rootMalId)}
               onToggleEntry={toggleEntry}
+              onMarkAll={() => markAllEntries(item.rootMalId)}
             />
           )}
         />
@@ -249,26 +294,32 @@ function SeriesGroup({
   expanded,
   onToggleExpanded,
   onToggleEntry,
+  onMarkAll,
 }: {
   series: ReconcileSeries;
   expanded: boolean;
   onToggleExpanded: () => void;
   onToggleEntry: (seriesRootMalId: number, entryMalId: number) => void;
+  onMarkAll: () => void;
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const press = usePressFeedback('row');
   const status = deriveSeriesStatus(series.manualStatus, series.entries);
   const entryCount = series.entries.length;
+  // Off the shared rule, so the number and the button agree about what "all" means: disabled only
+  // when the press would do nothing at all, which is the same predicate EntryPicker's uses.
+  const outstanding = entriesToMarkWatched(series.entries).length;
   return (
-    <View>
+    <View style={styles.show}>
       <Pressable
-        style={styles.seriesHeader}
+        style={({ pressed }) => [styles.seriesHeader, pressed && press]}
         onPress={onToggleExpanded}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
         accessibilityLabel={series.title}
       >
-        <Image source={series.coverUrl ?? undefined} style={styles.cover} contentFit="cover" />
+        <CoverImage url={series.coverUrl} width={48} height={68} />
         <View style={styles.seriesHeaderText}>
           <SeriesTitleText variant="titleMedium">{series.title}</SeriesTitleText>
           <Text variant="bodyMedium" style={styles.mutedText}>
@@ -284,17 +335,46 @@ function SeriesGroup({
           color={colors.textMuted}
         />
       </Pressable>
-      {/* Numbered by kind, the same way Detail and Preview number theirs — numberEntriesByKind is
-          documented as generic over any entry with a `kind` precisely so this screen can share it,
-          and until now this was the one of the three that didn't. */}
+      {/* Deliberately outside the header Pressable and visible while the show is **collapsed**,
+          which is the whole point of it: the pain 22d records is twelve expands, so a button that
+          needed the row open first would not pay for itself. Outside because react-native-web
+          turns an accessibilityRole="button" Pressable into a real <button> and Paper's Button is
+          another — nesting them logs validateDOMNesting, the same constraint written down on the
+          entry rows here and on the Detail screen's.
+          Marks, never clears, like the other three: the rows stay live, so an over-reach is
+          corrected by unticking rather than by a second control nobody would look for. No
+          confirmation and no count reported back — the header's own status line ("Watched 5/5
+          seasons") is above it and updates on the press, including while collapsed. */}
+      <View style={styles.actions}>
+        <Button
+          mode="text"
+          icon="check-all"
+          compact
+          disabled={outstanding === 0}
+          onPress={onMarkAll}
+          style={styles.markAllButton}
+          accessibilityLabel={`Tick every season and movie of ${series.title}`}
+        >
+          Mark all
+        </Button>
+      </View>
+      {/* Numbered *and grouped* by kind, the same way Detail and Preview do it, through the same
+          shared helper (build_plan.md 22c). The numbering was already shared; the Seasons/Movies
+          split was not, so a newly-found film sat between two seasons on the one screen a returning
+          user meets every month. A heading only when both halves exist. */}
       {expanded &&
-        numberEntriesByKind(series.entries).map((item) => (
-          <EntryRow
-            key={item.entry.malId}
-            entry={item.entry}
-            kindNumber={item.kindNumber}
-            onPress={() => onToggleEntry(series.rootMalId, item.entry.malId)}
-          />
+        groupEntriesByKind(series.entries).map((group, _i, groups) => (
+          <View key={group.half}>
+            {groups.length > 1 && <SectionLabel style={styles.groupLabel}>{group.label}</SectionLabel>}
+            {group.items.map((item) => (
+              <EntryRow
+                key={item.entry.malId}
+                entry={item.entry}
+                kindNumber={item.kindNumber}
+                onPress={() => onToggleEntry(series.rootMalId, item.entry.malId)}
+              />
+            ))}
+          </View>
         ))}
     </View>
   );
@@ -310,9 +390,10 @@ function SeriesGroup({
 function EntryRow({ entry, kindNumber, onPress }: { entry: ReconcileEntry; kindNumber: number; onPress: () => void }) {
   const styles = useStyles();
   const checked = entry.watchState === 'WATCHED';
+  const press = usePressFeedback('row');
   return (
     <Pressable
-      style={styles.entryRow}
+      style={({ pressed }) => [styles.entryRow, pressed && press]}
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
@@ -340,17 +421,22 @@ const useStyles = makeStyles((colors) => ({
   confirmButton: { margin: 16, borderRadius: radii.pill },
   mutedText: { color: colors.textMuted },
   countRow: { paddingHorizontal: 16, paddingVertical: 8, gap: 2 },
+  // The divider moved from the header onto the card when "Mark all" landed (build_plan.md 22d),
+  // the same shape app/reconcile.tsx already has: with the border on the header, the button sat
+  // *below* the line and read as belonging to the next show rather than to this one.
+  show: { borderBottomWidth: 1, borderBottomColor: colors.border },
   seriesHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
     paddingBottom: 12,
     gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
+  actions: { flexDirection: 'row', paddingHorizontal: 16, paddingBottom: spacing.xs },
+  markAllButton: { borderRadius: radii.pill },
   seriesHeaderText: { flex: 1 },
-  cover: { width: 48, height: 68, borderRadius: radii.sm, backgroundColor: colors.border },
+  // At the entry rows' own 20px indent, not the series header's 16 — the heading labels the rows.
+  groupLabel: { paddingHorizontal: 20, paddingTop: spacing.sm, paddingBottom: 2 },
   entryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: 20, paddingVertical: spacing.xs },
   entryText: { flex: 1 },
 }));

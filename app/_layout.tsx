@@ -134,8 +134,13 @@ export default function RootLayout() {
                 <Stack.Screen name="onboarding/new-shows" options={{ title: 'New shows on MyAnimeList' }} />
                 {/* The reconcile review surface (app/reconcile.tsx). Outside onboarding/ because it
                     is not onboarding — it is reached from the Library's banner, whenever the user
-                    feels like it, and keeps the native header's back arrow precisely because there
-                    is always something behind it to go back to. */}
+                    feels like it, and keeps the native header's back arrow because there is almost
+                    always something behind it to go back to. **Almost**: being a permanent route
+                    makes /reconcile linkable and refreshable on web, and that case used to leave
+                    the drained state's only button doing nothing on every tap (plan 26d). The
+                    screen's exit goes through useBackDestination now, whose null case replaces to
+                    the Library; the native arrow is React Navigation's own and hides itself when
+                    there is nothing to pop. */}
                 <Stack.Screen name="reconcile" options={{ title: 'Unfinished shows' }} />
                 {/* Plan 4's public page. headerShown:false because a viewer has no app around this
                     screen — a native header would offer a back button to nothing and label the page
