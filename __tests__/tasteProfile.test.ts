@@ -18,6 +18,7 @@ import {
   MIN_TASTE_VERDICTS,
   parseTasteProfile,
   tasteBucketOf,
+  tasteBucketDigest,
   tasteFingerprint,
 } from '@/domain/tasteProfile';
 import { DROP_REASON_LABELS, type DropReason } from '@/domain/dropReason';
@@ -381,6 +382,36 @@ describe('tasteFingerprint', () => {
     // Adding to the backlog is not a verdict, and must not cost a model call.
     const plusPlan = [...LIBRARY, makeSeries({ rootMalId: 3001, manualStatus: 'PLAN', status: { kind: 'PLAN' } })];
     expect(tasteFingerprint(plusPlan)).toBe(LIBRARY_FINGERPRINT);
+  });
+});
+
+describe('tasteBucketDigest', () => {
+  // Plan 26c's split. The profile reads the reason and the drop point; the stored "For you" list
+  // reads neither, and filing the list under the full fingerprint made a chip tap discard it. This
+  // is the narrower digest the list is filed under instead, so these two tests are what stop the
+  // two notions of change being collapsed back into one.
+  const bravoWith = (over: Partial<Series>) =>
+    LIBRARY.map((s) => (s.title === 'Bravo' ? { ...s, ...over } : s));
+
+  test('is the full fingerprint without its version prefix or its dropped annotations', () => {
+    // The same five series in the same sorted order, each as `rootMalId:bucket` and nothing more.
+    expect(tasteBucketDigest(LIBRARY)).toBe(
+      '1001:liked|1002:dropped|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+    );
+  });
+
+  test('a reason and a drop point leave it alone, where they move the fingerprint', () => {
+    // Both of these change tasteFingerprint (the two tests below assert exactly that), and both
+    // must be invisible here. Bravo is the dropped series; six entries with two resolved is
+    // 'early'.
+    const annotated = bravoWith({ dropReason: 'BORING', entries: entries(2, 6, 10020) });
+    expect(tasteBucketDigest(annotated)).toBe(tasteBucketDigest(LIBRARY));
+    expect(tasteFingerprint(annotated)).not.toBe(tasteFingerprint(LIBRARY));
+  });
+
+  test('un-dropping a series does move it, because that is a bucket change', () => {
+    const unDropped = bravoWith({ manualStatus: 'NONE', status: { kind: 'WATCHED' } });
+    expect(tasteBucketDigest(unDropped)).not.toBe(tasteBucketDigest(LIBRARY));
   });
 });
 

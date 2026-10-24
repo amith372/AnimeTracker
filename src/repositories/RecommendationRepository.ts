@@ -34,6 +34,7 @@ import { fetchDetailsAndGroup, type DiscoverProgress } from './DiscoverRepositor
 import { fetchGeneratedCandidates } from './GeneratedCandidateRepository';
 import { saveRecommendations } from './RecommendationCacheRepository';
 import { recommendationListFingerprint } from '@/domain/recommendationCache';
+import { getStoredTasteProfileOnce } from './TasteProfileRepository';
 import { useMemo } from 'react';
 import { getAllSeriesOnce, useLibrary } from './AnimeRepository';
 
@@ -123,7 +124,13 @@ export async function fetchRecommendations(
   // the screen, and a cache write that couldn't happen costs one slow visit (see
   // saveRecommendations). The fingerprint is computed here rather than inside it so the snapshot,
   // not the repository's own later read, is what it describes.
-  const fingerprint = recommendationListFingerprint(allSeries);
+  //
+  // The profile stamp (plan 26c) is read from the same cache entry fetchGeneratedCandidates reads
+  // the profile from, so the list is filed under the identity of the profile it actually drew its
+  // model picks from — not a profile regenerated while this pipeline was running. Null when the
+  // account has no profile, which is a state the run is perfectly happy in.
+  const profileStamp = (await getStoredTasteProfileOnce())?.sourceFingerprint ?? null;
+  const fingerprint = recommendationListFingerprint(allSeries, profileStamp);
   const finish = (series: ReconcileSeries[], generatorNotice: string | null) => {
     void saveRecommendations(series, generatorNotice, fingerprint);
     onProgress({ kind: 'READY', series, generatorNotice });

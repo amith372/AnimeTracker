@@ -141,6 +141,12 @@ client-generated integers (a real, app-wide type change from the pre-cutover loc
   (When `NONE`, the effective status is derived from entries — see below.)
 - `liked: boolean` — user-set on watched series (Watched / Watched X/Y / Watched-forgot) via a
   toggle on the Detail screen; feeds into recommendation scoring (see Recommendations below).
+- `drop_reason` — one of six codes (`src/domain/dropReason.ts`, pinned to the migration's `check`
+  by `__tests__/dropReason.test.ts`), set from the chips on the Dropped path and deliberately
+  **not** cleared when the status moves off Dropped: it survives as a historical verdict, and
+  nothing reads it while the series is liked or finished. Feeds the taste profile only.
+- `reconcile_reviewed_at: timestamptz` — when the user last settled this show in the reconcile
+  queue. Null is what puts a `WATCHED_PARTIAL` multi-entry series in the queue (§2).
 - `new_season_available: boolean`, `new_season_aired_at: timestamptz` — set by the monthly sync.
 - `version`/`updated_at`/`updated_by_device_id`/`deleted_at` — bookkeeping columns from the old
   sync-engine design; kept (dropping them is a pointless migration) but no longer read by anything
@@ -167,18 +173,28 @@ browser) skip straight to the Library instead of re-running onboarding.
 **`taste_profiles`** — one row per account (`user_id` PK), holding the model-generated taste
 description: `profile jsonb`, `generated_at`, `source_fingerprint`. RLS is owner-only
 (`auth.uid() = user_id`) — it is a description of the reader, not of a show, and the most personal
-thing the app stores. The fingerprint is `src/domain/tasteProfile.ts`'s digest of which series are
-liked / finished / dropped, which is what makes a profile stale: comparing it against the live
-library means a like, a drop or a *finishing* episode tick costs one model call and every other
-tick costs none. Must never live in `api_cache` — that table is `anon`-readable.
+thing the app stores. The fingerprint is `src/domain/tasteProfile.ts`'s `tasteFingerprint` —
+which series are liked / finished / dropped, plus, for a dropped one, *why* and roughly how far in
+(`drop_reason` and a coarse three-way drop point) — and comparing it against the live library is
+what makes a profile stale. So a like, a drop, a *finishing* episode tick, a drop-reason chip, or a
+tick that crosses a third on a show already dropped each cost one model call, and every other tick
+costs none. The **"For you" list is filed under a narrower digest** and is deliberately not
+invalidated by those last two — see `recommendation_lists` below. Must never live in `api_cache` —
+that table is `anon`-readable.
 
 **`recommendation_lists`** — one row per account holding the finished "For you" list, so a mount or
 a page reload renders it instead of re-running the whole MAL pipeline: `series jsonb` (the
 `ReconcileSeries[]` the screen renders), `generator_notice`, `generated_at`, `source_fingerprint`.
 RLS is owner-only, same as `taste_profiles` and for the same reason — it is derived from which
 shows one person finished, liked and dropped. The fingerprint is `src/domain/recommendationCache.ts`'s
-row-shape version plus `tasteFingerprint`, so a like, a drop or a *finishing* tick rebuilds the
-list and every other tick costs nothing; the screen still filters whatever list it holds against
+row-shape version plus `tasteBucketDigest` (the bucket half of the taste state, *without* the drop
+reason or drop point) plus **the `source_fingerprint` of the `taste_profiles` row the list drew its
+model picks from**. So a like, a drop or a *finishing* tick rebuilds the list, a regenerated profile
+rebuilds it, and everything else — including an optional drop-reason chip and a tick on an
+already-dropped show — costs nothing. Those last two are excluded because the pipeline reads the
+*stored* profile and never regenerates it, so they change no input the list consumed; folding the
+full `tasteFingerprint` in here made a chip tap discard the list and re-run the whole MAL walk
+(plan 26c). The screen still filters whatever list it holds against
 the live tracked-id set on every render, which is what makes a newly-tracked show disappear from a
 restored list with no recompute. Must never live in `api_cache` — that table is `anon`-readable.
 
@@ -222,7 +238,7 @@ Statuses live **per series**. There are 6:
 - **Guest (anonymous Supabase auth):** `src/account/guestMode.ts`'s `continueAsGuest()` calls `supabase.auth.signInAnonymously()` — this is a **real, temporary account** (a real `auth.uid()`, full RLS-scoped read/write), not a read-only demo mode. It persists in AsyncStorage exactly like a real session, across app restarts, until the user explicitly leaves guest mode (signs out) or converts it. Converting is in-place, not a fresh signup: `accountRepository.ts`'s `signUpWithEmail` calls `supabase.auth.updateUser({email,password})` instead of `supabase.auth.signUp(...)` when the current session `is_anonymous`, keeping the same `auth.uid()` (and every row already written under it); linking MAL works unmodified either way, since it just attaches to whatever's currently signed in. `app/onboarding/account.tsx` has a dedicated render branch for this. **Requires "Allow anonymous sign-ins" enabled in the Supabase project's Auth settings** — a dashboard-only toggle, not something a migration can turn on.
 - **MAL link (per account, optional if the account wasn't created via MAL sign-in):** `linkMalAccount()` (native: `src/account/malLinkRepository.ts`; web: `malLinkRepository.web.ts`) — same OAuth dance as sign-in, but attaches to the already-known signed-in account (guest or not) instead of resolving one.
 - **The MAL OAuth mechanics themselves** (every variant shares this): Authorize at `https://myanimelist.net/v1/oauth2/authorize` with `response_type=code`, `client_id`, `code_challenge`, `code_challenge_method=plain`, `state`, `redirect_uri` — the redirect URI is always the `mal-oauth-callback` Edge Function's own URL, **not** a client scheme/URL directly, for every platform (this is what lets web work with no custom URL scheme). MAL redirects there; the function exchanges the code (`https://myanimelist.net/v1/oauth2/token`), stores the token pair in Postgres (`mal_accounts`, RLS deny-all + column-restricted, see guardrail #2), then finishes differently per platform: **native** redirects the device to `animetracker://auth` (`?linked=1` or `?handoff=<code>`, caught by `app/auth.tsx`'s Linking listener); **web** 302-redirects the popup to this app's own `/oauth-complete` route (`app/oauth-complete.tsx`, built from a `SITE_URL` Edge Function secret — see Setup/secrets), which `postMessage`s the same payload to `window.opener` and closes itself (caught by `malLinkRepository.web.ts`'s listener), falling back to a same-tab redirect to `/onboarding/account` if the popup has no opener. **Not** inline HTML returned directly from `mal-oauth-callback` itself — that was the original design, but Supabase's Edge Function gateway silently downgrades the `Content-Type` of any HTML-ish function response to `text/plain` and injects a `sandbox` Content-Security-Policy (verified via a raw request against the deployed function; a JSON response from another function passes through untouched), so a `<script>` served from `*.supabase.co` can never execute — redirecting to a page on our own origin instead is the fix, mirroring how the mobile variant already redirects to a URL it owns rather than trying to execute anything on Supabase's domain. Either way, a `handoff` code is traded for a real Supabase session by `mal-session-exchange` — MAL tokens never travel through the redirect itself, only an opaque one-time code.
-- **MAL PKCE quirk:** MAL supports only the **`plain`** method — `code_challenge` must **equal** `code_verifier` (43–128 chars). Do not SHA256 it. (`supabase/functions/_shared/pkce.ts`, a Deno port of the same logic `src/domain/pkce.ts` had client-side originally.)
+- **MAL PKCE quirk:** MAL supports only the **`plain`** method — `code_challenge` must **equal** `code_verifier` (43–128 chars). Do not SHA256 it. (`supabase/functions/_shared/pkce.ts`, which is now the only copy — it began as a Deno port of a client-side `src/domain/pkce.ts`, stranded by this same Phase 8 move and deleted 2026-10-23.)
 - Access token lasts ~31 days; refresh token longer. **Every MAL-proxying Edge Function calls `getValidMalAccessToken(userId)`** (`supabase/functions/_shared/malAuth.ts`), which runs the `mal_refresh_token_if_needed` Postgres function — refreshes when within 5 minutes of expiry, inside a `SELECT ... FOR UPDATE` transaction that also makes the MAL HTTP call (via the `http` extension), so the row lock genuinely spans the network round trip. This is what lets exactly one place in the whole system ever hold/rotate a given user's MAL refresh token, coordinating a phone and a browser tab refreshing at the same moment. A refresh MAL rejects with 400/401 deletes the `mal_accounts` row (the link is genuinely dead, user must re-link); a 5xx or network error deliberately does not.
 
 ### 2. Initial import (onboarding)

@@ -14,6 +14,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { supabase } from '@/account/supabaseClient';
+import { currentUserId } from '@/account/session';
 import { useAccountSession } from '@/account/accountRepository';
 import {
   isRecommendationListStale,
@@ -21,6 +22,7 @@ import {
 } from '@/domain/recommendationCache';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { useLibrary } from './AnimeRepository';
+import { useTasteProfile } from './TasteProfileRepository';
 import { libraryKeys, queryClient } from './queryClient';
 
 /** The stored row as the screen needs it: the list, the notice that described it, and the digest
@@ -62,10 +64,10 @@ async function fetchStoredRecommendations(userId: string): Promise<StoredRecomme
  * query is already reactive through Realtime and this rides it, the same way useTasteProfile does. */
 export interface StoredRecommendationsView {
   stored: StoredRecommendations | null;
-  /** True until both the row and the library it must be compared against have been read. The
-   * screen must not decide anything while this is true: a fingerprint taken against a library
-   * that hasn't loaded yet looks stale for every account and would recompute on every visit,
-   * which is the whole bug this step exists to fix. */
+  /** True until the row and both things it must be compared against -- the library and the stored
+   * taste profile -- have been read. The screen must not decide anything while this is true: a
+   * fingerprint taken against a library or a profile that hasn't loaded yet looks stale for every
+   * account and would recompute on every visit, which is the whole bug this step exists to fix. */
   isLoading: boolean;
   isStale: boolean;
 }
@@ -74,6 +76,14 @@ export function useStoredRecommendations(): StoredRecommendationsView {
   const { session, loading: sessionLoading } = useAccountSession();
   const userId = session?.user.id ?? null;
   const { series: library, isLoading: libraryLoading } = useLibrary();
+  // Plan 26c: the stored list is filed under the profile it was built from as well as the library,
+  // so deciding staleness needs the profile row too -- and `profileLoading` has to reach
+  // `isLoading` below for the same reason `libraryLoading` does. Comparing against a profile that
+  // hasn't been read yet reads as "no profile", which is a different stamp, which would recompute
+  // on every visit for every account that has one. This shares the taste card's query entry, so it
+  // is not a second read.
+  const { stored: profile, isLoading: profileLoading } = useTasteProfile();
+  const profileStamp = profile?.sourceFingerprint ?? null;
 
   const query = useQuery({
     queryKey: libraryKeys.recommendations(userId ?? 'anonymous'),
@@ -82,18 +92,18 @@ export function useStoredRecommendations(): StoredRecommendationsView {
   });
 
   const stored = query.data ?? null;
-  // Memoized on the fingerprint string and the library identity, which TanStack keeps stable
+  // Memoized on the fingerprint strings and the library identity, which TanStack keeps stable
   // between renders through structural sharing -- same reasoning as useTasteProfile's memo, and
   // the same hazard avoided: a fresh comparison every render would make `isStale` a new value each
   // pass and defeat the mount effect that reads it.
   const isStale = useMemo(
-    () => isRecommendationListStale(stored?.sourceFingerprint ?? null, library),
-    [stored?.sourceFingerprint, library],
+    () => isRecommendationListStale(stored?.sourceFingerprint ?? null, library, profileStamp),
+    [stored?.sourceFingerprint, library, profileStamp],
   );
 
   return {
     stored,
-    isLoading: sessionLoading || libraryLoading || (!!userId && query.isPending),
+    isLoading: sessionLoading || libraryLoading || profileLoading || (!!userId && query.isPending),
     isStale,
   };
 }
@@ -113,8 +123,7 @@ export async function saveRecommendations(
   generatorNotice: string | null,
   sourceFingerprint: string,
 ): Promise<void> {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const userId = sessionData.session?.user.id;
+  const userId = await currentUserId();
   if (!userId) return;
 
   const generatedAt = new Date().toISOString();

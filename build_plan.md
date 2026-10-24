@@ -48,18 +48,23 @@ never read off what the implementation returned.
    same day** with 26a's. **What remains is its check**: the Network-tab look, plus
    `select key from api_cache where key like 'browse:%' order by key` — three rows after one
    Discover visit. See plan 19 step 1 below.
-3. **Plan 25 step 2 — a `GLOSSARY.md`, written with `domain-modeling`.** The next thing buildable
-   with no sign-off at all, and it touches no schema.
+3. ~~**Plan 25 step 2 — a `GLOSSARY.md`, written with `domain-modeling`.**~~ **Built 2026-10-23**
+   (`GLOSSARY.md`, repo root). **What remains is its check**: read it against `CLAUDE.md`'s Data
+   model and status-derivation table.
+4. **Plan 22's seven items, then plan 26's six fixes.** With plan 28 finished, these are what a
+   session told "continue" takes next: both plans were triaged 2026-10-20 and are **fixes and
+   deletions, needing no PRD and no sign-off**. Plan 22 is ordered first within itself so the items
+   on screens the gate already covers land before those screens are checked.
 
-Everything else needs either a sign-off (plan 19 steps 2-3, plans 21 and 23, plan 3) or is a check
-waiting on the user. The check gate above is nineteen checks; plan 3 does not start until it is
-empty.
+Everything *else* needs a sign-off (plan 19 steps 2-3, plan 25 step 3, plans 21, 23 and 3) or is a
+check waiting on the user. The check gate above is twenty-five checks over twenty-six lines; plan 3
+does not start until it is empty.
 
 **Four things were added 2026-10-20** by a session asking what else could be made faster and what
 could be reviewed before the region move. Read them where they live, not here:
 
 - **Plan 19** (`prd/9-faster-loading.md`, drafted, awaiting sign-off) — three region-independent
-  speed wins found by reading the code. Step 1 is buildable now.
+  speed wins found by reading the code. Step 1 was built 2026-10-23; steps 2-3 need sign-off.
 - **Plans 22, 23 and 26** — the findings of the three reviews that **did** complete that day. The
   two long-form reports are persisted under `.impeccable/critique/`; plan 26 is self-contained and
   is the whole record of the correctness review, including what it verified as *clean*.
@@ -94,10 +99,9 @@ active**, and claim a plan number by message before appending rather than assumi
 **Plan 25 was added the same day**, from a session that asked whether the `mattpocock-skills`
 plugin needed updating. It does not: `1.3.1` is the only release, and upstream `main` is one
 commit ahead of it inside an `in-progress/` skill the plugin does not ship. Three places the
-already-installed set fits work this file owes were written up instead. **This qualifies the
-paragraph above:** plan 19 step 1 is still what a session told "continue" takes, but it is no
-longer the only step here needing no sign-off — plan 25 step 2 (a `GLOSSARY.md`) needs none
-either. It is documentation, it touches no app code, and it is deliberately second.
+already-installed set fits work this file owes were written up instead. Both the steps that needed no
+sign-off have since been built — plan 19 step 1 and plan 25 step 2 (a `GLOSSARY.md`), both on
+2026-10-23 — so what is left of this plan is its other two steps, each awaiting one.
 
 **Plan 27 — the design review — is done through step 5 as of 2026-10-22, and its output is plan
 28.** Five external design skills each read the same accumulating file and the same browser
@@ -322,7 +326,7 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all twenty-five clear before plan 3 starts
+## The check gate — all twenty-nine clear before plan 3 starts
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -333,8 +337,7 @@ here. Eight sittings, ordered so each setup is paid for once.
 **26 lines / 25 checks**. Nine existing lines were *amended* rather than duplicated, because eight
 of that plan's items land on screens this list already sends you to — which is the whole reason the
 design review ran before the gate was emptied. **Five lines are new** (22, 23, 24, 25, 26) and two
-of them are their own sittings. **None of the plan 28 clauses can be ticked until plan 28 is
-built**, and a line amended for it reads against the *post-plan-28* state, not the state captured
+of them are their own sittings. **Plan 28 finished building 2026-10-23, so every clause on this list is now tickable**, and a line amended for it reads against the *post-plan-28* state, not the state captured
 2026-10-20 — so plan 3 is five checks and one plan further away than it was. That is the cost of
 the sequencing rule, taken deliberately: a fix landed after its screen is checked invalidates the
 check.
@@ -385,9 +388,19 @@ check.
 **Plan 28's own two sittings, both last** — one needs code thrown away afterwards, one is a read
 - [ ] 24. Temporarily `throw` in a render body: the root boundary gives a **readable screen with a working retry**, not a white one, and a throw inside `/s/<slug>` gives a message that names **reloading**. **Remove the throws afterwards**, and check the log carries no PII
 - [ ] 26. Read `DESIGN.md` top to bottom against the app in both registers and both appearances: **no claim the code contradicts, and no rule the code implements that the document omits.** Failure includes a paragraph describing something not built, a second red, or a narrowed touch-target scope
+- [ ] 27. **Empty lists name what emptied them** (plan 22e), one sitting in a browser. Discover: search nonsense ("zzzxqq") and read the sentence, then search a show you already track in full and read it again — the two must differ, and only the second may mention your library. Recommended: set **Movies only** and **50+ episodes** until the list empties; the sentence must quote both of those and **not** the genre chip, and "Clear filters" below it must restore the list in one press without touching the sort chip. Catch up: the same with a genre picked. Failure looks like a nonsense search claiming everything is already in your library, a sentence naming a chip sitting at its default, or a Clear filters that leaves the list empty.
+- [ ] 28. **A clean native build after the dead-code deletions** (plan 22g), its own sitting because nothing else on this list rebuilds the native project: `npm ci`, `npx expo prebuild --clean`, `npx expo run:android`. Then **sign in with MyAnimeList** — the one flow the three removed packages were ever near. Failure looks like a build that cannot resolve a module, or a MAL sign-in that no longer completes.
+- [ ] 29. **Mark all is one transaction** (plan 26b). Its 21st migration was pushed 2026-10-24 and `supabase migration list` shows no drift, so the function is live and the missing-function failure below should no longer be reachable — if you see it, the push did not take. Series Detail → **Mark all** on a part-way show with at least one film, and the reconcile screen → **Watched everything** on another — each reports a count matching what was outstanding and leaves every row ticked. Then the same on **One Piece**, the one arc-tracked entry and the whole reason there were two statements: open it afterwards and every arc checkbox must be ticked, not just the entry. Failure looks like the missing-function error, a count that disagrees with what was outstanding, or One Piece reading watched with its arcs empty.
 
-Twenty-six lines for twenty-five checks: line 3 clears two migrations in one look, and line 11 is
-the second register of eight. Line 21 was added 2026-10-21 by plan 27 step 2's two fixes; line 9
+- [ ] 30. **An optional chip tap costs nothing** (plan 26c), in a browser, on an account that has a taste profile. Open Recommended and let "For you" settle. Then Detail → **Dropped** on a finished show, pick a reason, change it to a different one, and tick a season or two in the picker — then come back to Recommended: the list must render **instantly, with no "Fetching…" line at all**. Then press **Regenerate** on the taste card and come back once more: that one *must* recompute. Failure looks like a recompute after the chip taps (the decoupling did not take), no recompute after the regenerate (the profile stamp is not being read), or a recompute on **every** visit including the first (the profile row is being compared before it has loaded).
+
+Thirty lines for twenty-nine checks: line 3 clears two migrations in one look, and line 11 is
+the second register of eight. Lines 27 and 28 were added 2026-10-23, under the standing rule
+below — 27 by plan 22e, whose three screens this list already visits but never with an *empty*
+list on them, 28 by plan 22g, which is the first step to change what the native build is made
+of, and 29 by plan 26b, whose migration was pushed 2026-10-24. Line 30 was added 2026-10-24 by
+plan 26c — the only line on this list that passes by checking that **nothing happens**, which is
+why it names the progress line to watch for rather than a thing to read. Line 21 was added 2026-10-21 by plan 27 step 2's two fixes; line 9
 grew a clause the same day rather than becoming a line of its own, since it sends you to the same
 page, and grew a second on 2026-10-22 for the same reason. Lines 22–26 were added 2026-10-22 by
 plan 28. When a line clears, strike it here and compress its bullet below.
@@ -1389,7 +1402,7 @@ one objection that was raised and overruled.
 
 ---
 
-# Plan 19 — Faster loading, without waiting for the region move · **specified in `prd/9-faster-loading.md`; step 1 buildable now**
+# Plan 19 — Faster loading, without waiting for the region move · **specified in `prd/9-faster-loading.md`; step 1 built 2026-10-23, its check outstanding; steps 2-3 need sign-off**
 
 Asked for 2026-10-20: are there other ways to speed up loading? Found by reading the code, not
 guessed at. Three wins **independent of the region**, so none of them waits on plan 3 and all three
@@ -1517,81 +1530,32 @@ neither should we).
 
 ---
 
-# Plan 22 — What the two reviews found, worth building · **triaged 2026-10-20; no PRD needed**
+# Plan 22 — What the two reviews found, worth building · **triaged 2026-10-20; no PRD needed. All seven items built 2026-10-23; every check is the user's and all are unrun (gate lines 4-11, 13, 15, 17, 27, 28)**
 
 Fixes and deletions, not features — none changes what the app does. **Every item was verified
 against the code before being written down**, not taken from a report. Ordered so the ones touching
 screens the gate already covers come first: a fix landing *after* its screen is checked invalidates
 that check, which is the whole reason the reviews ran before the gate.
 
-### 22a — Touch targets: the chip fix was applied to the wrong node · **inside gate lines 4-11**
-`minHeight: 44` sits on the parent `ScrollView` (`app/series/[id].tsx:888`) while the chip itself
-(`:891`) sets no height, and Paper's MD3 Chip sizes from its label to ~32dp. **The comment at
-`:886-887` claims the fix the code does not make** — that gap is the finding, and
-`.impeccable/critique/ignore.md` keeps sub-44 targets explicitly in scope because a 32dp chip is a
-mis-tap for a thumb, not an assistive-technology concern. Same shape at `index.tsx:928/934`,
-`preview.tsx:325/328` (worst: these commit an add *and* navigate away), `DropReasonChips.tsx:83`,
-`s/[slug].tsx:624` (≈28dp, on the page strangers read) and `discover.tsx:218-220` ("View all"
-≈18dp, the only way into a full category). Every hand-rolled Pressable already gets this right;
-only the Paper `Chip` call sites missed. Six call sites, so wrap once as `AppChip` beside
-`AppSearchbar` rather than patching each. Then correct the comment.
+### 22a — Touch targets: three controls under 44dp · **done 2026-10-23** — `tsc --noEmit` clean, 619 tests pass (613 + 6 new), `npx expo export --platform web` clean. The three the 2026-10-23 re-triage left standing, and each by a different mechanism, which is why the item was mis-stated twice: `DropReasonChips`'s Paper Chip sits in a **wrapping View**, so it has no cross-axis stretch to carry a container `minHeight` down to the `TouchableRipple` - a `minHeight` there paints 44 and taps at 32 - and is grown from the inside instead, by a `chipLabel` style of `marginVertical: 12` over `labelLarge`'s lineHeight of 20; `app/s/[slug].tsx`'s `genreChip` and Discover's "View all" are bare `Pressable`s, where `minHeight: 44` plus `justifyContent: 'center'` is the whole fix. **One layout decision:** Discover's `sectionHeader` lost its `paddingVertical: 8`, because 44 is taller than the 36 that row was, so the target now sets the row height rather than adding 24 to every section header. `__tests__/touchTargets.test.ts` fails if the height moves onto the chip's own style, if the 6px padding comes back, or if the header pads on top of the target again. Its check is gate lines 4-11, and is NOT yet run: the user's finger on a device is the check - tap the six drop-reason chips in the Dropped path near their top and bottom edges, the genre chips on a share page, and "View all" on each Discover row. Failure looks like a tap that lands and does nothing, or a Discover header whose spacing reads wrong.
 
-### 22b — Dark mode: the Catch-up band vanishes · **inside gate line 15**
-`app/(tabs)/recommend.tsx:1066` hardcodes `backgroundColor: 'rgba(87,66,45,0.05)'` where the
-`coverPlaceholder` token exists precisely to invert (`useTheme.ts:57`). On a `#17130F` page it
-renders as **nothing**, taking with it the one structural device that groups Catch up on wide web
-and the anchor for the brand-gradient top edge. One-line fix. Also in dark: a selected chip's
-`primaryDark` fill is ≈1.35:1 against `surface`, so selection is carried by the label flipping
-white — on the Library's primary control and on the share page. That half wants a palette value and
-a figure in `__tests__/themeContrast.test.ts`, like the meter arithmetic.
+**Two things it did not change, both deliberate.** `app/(tabs)/index.tsx`'s `filterRow`/`scopeRow` at 42 stay 42 - the comment at `:598-608` records the clipping bug and the uiautomator measurement behind the number, and raising them to match `webFilterRow`'s 44 is a 2dp consistency call for the user, not a fix. And `app/s/[slug].tsx`'s **`chip`** style (the status filter pills, one style above `genreChip`) is `paddingVertical: spacing.sm` around one text line, about 34dp - the same defect as its neighbour, on the same page, missed by the re-triage, which named only `genreChip` at `:463`. Left for the user to add rather than taken on: it is one more two-line edit with the mechanism now written down beside it.
 
-### 22c — `groupEntriesByKind` has one caller; `DESIGN.md` says four · **inside gate lines 10, 13, 17**
-Verified: the only caller is `app/series/[id].tsx:178`, while `DESIGN.md:260-279` states the
-Seasons/Movies rule for four screens. `EntryPicker` re-implements the split inline and labels
-groups unconditionally, so a seasons-only show gets a lone "Seasons" heading there and none on
-Detail — the exact defect plan 13 fixed, surviving next door. `preview.tsx` passes the list flat,
-so **a film renders as "Movie 1" between Season 2 and Season 3**. `reconcile.tsx` flat.
-`new-shows.tsx` flat. Route all four through `groupEntriesByKind` + the `groups.length > 1` rule
-already at `[id].tsx:184`, then re-check `DESIGN.md` against what ships.
+### 22b — Dark mode: the Catch-up band vanishes · **done 2026-10-23** — `tsc --noEmit` clean, 622 tests pass (619 + 3 new), `npx expo export --platform web` clean. Both halves, and both as palette values, which is what the item asked for. The band's hand-typed `rgba(87,66,45,0.05)` is now `bandTint`, overridden in dark as `rgba(255,255,255,0.05)` — flattened onto each page that is 1.07:1 in light and 1.12:1 in dark, against **1.02:1** for the light wash left on the dark page, which is the band that was in the stylesheet and not on the screen. The dark fill is a hair stronger on purpose: the band's depth step is a `#080604` shadow on a near-black page and does almost nothing there, so the fill carries more of the separation. And dark's `primaryDark` is raised from `#3B322A` to **`#7A6A58`**, because the old value was the token's own comment written down but not carried out: 1.35:1 against `surface` meant a selected chip's selection was present only in its label flipping white — one cue doing the work of two, on the Library's primary control and on the one page strangers read. The new value is 3.24:1 against `surface` and 3.55:1 against `background`, clearing 1.4.11's 3:1 for a non-text control, while white on it still computes 5.21:1. **The two bounds pull against each other and are both asserted**, since raising the fill until it reads against the surface is the same move as pushing white off it: white-at-4.5 caps the fill's luminance at 0.18333, fill-on-surface-at-3 floors it at 0.13687, and `#7A6A58` sits at 0.15152. `__tests__/themeContrast.test.ts` carries every figure derived from the hexes, plus a `flatten()` helper (a wash has no contrast of its own, only the composite does) anchored at both ends and the midpoint. Its check is gate line 15, and is NOT yet run: switch the device to dark and look at two things — the wide-web Catch up band is a visible tinted field with its gradient top edge, and a selected Library filter chip reads as filled, not merely as white text. Failure looks like either one still disappearing into the page.
 
-### 22d — `new-shows` is the only tick surface with no "Mark all" · **inside gate line 13**
-Verified: zero occurrences in `app/onboarding/new-shows.tsx`. Detail, reconcile and `EntryPicker`
-all have one. This is the surface a returning user meets **every month**, so twelve newly-finished
-shows is twelve expands and every season ticked by hand. `markAllEntriesWatched` already exists and
-three surfaces already call it — this is plan 14's fourth place, which plan 14 predicted.
+**One thing it did not change.** `primaryDark` also grounds the three `webToast`s and the share page's `sideRowActive`, so those lift with it — intended (same selection/inversion role, and white on the new value still clears AA), but they are the other surfaces to glance at in dark while the check is open. The hardcoded `'#fff'`/`'#FFFFFF'` *label* colours on those chips (`index.tsx:975`, `[slug].tsx:669`) are deliberately still literals, and the test says why.
 
-### 22e — Empty states that name the wrong cause
-`discover.tsx:142` says "everything's already in your library" for **every** zero-result search,
-including a nonsense one, because `useDiscoverResults` returns an empty array both when MAL found
-nothing and when the tracked filter removed everything. `recommend.tsx:940/965` blames a genre when
-*type* or *length* emptied the list, and its four filters have **no clear-all** while three persist
-across tab switches. `errorMessage.ts:51` says "Sign in again" inside `LoadFailure`, whose only
-buttons are Try again and Back — and the Library's error branch returns *instead of* its header,
-removing the ⋯ menu, the app's only route to Account. The Library already solves this class
-correctly with the reasoning written down at `index.tsx:153-161`; carry it across.
+### 22c — `groupEntriesByKind` has one caller; `DESIGN.md` says four · **done 2026-10-23** — `tsc --noEmit` clean, 635 tests pass (622 + 13 new), `npx expo export --platform web` clean. All five sites now route through the helper, not four: the re-check the item asked for found `DESIGN.md` itself undercounting, because `app/onboarding/new-shows.tsx` draws the list too and was named nowhere — the surface a returning user meets every month. `EntryPicker`'s two `filter` calls and its `PickerGroup` are **deleted** (both of that component's jobs — drop an empty half, number within the kind — were already inside `groupEntriesByKind`), and it now suppresses a lone heading like the Detail screen beside it. `preview.tsx`'s phone list became a `SectionList` in the same shape as Detail's, with non-sticky headers for the same reason, and its web column puts each half in its own bordered list with the gap on a wrapper so the "Seasons & movies" label keeps its spacing. `reconcile.tsx` and `new-shows.tsx` map the groups inline, with the heading indented to their entry rows rather than to their cards. `__tests__/entryKindGroups.test.ts` holds all five: each imports the helper, each writes the `length > 1` comparison, none calls `numberEntriesByKind` directly any more, none partitions on `kind` itself, and none hand-types a half's name. **Two documents were corrected, which is what the re-check was for**: `DESIGN.md`'s "four screens" became five and its grouping bullet now says the rule was true of exactly one of them until this step, and `src/domain/series.ts`'s `entryKindLabel` header said "three screens" and named two of the five. Its check is gate lines 10, 13 and 17, and is NOT yet run: open a show **with at least one film** (Demon Slayer) on all five surfaces — Series Detail, Discover → a not-yet-tracked show, the reconcile queue, Check for new seasons, and the Add dialog's second step — and then any seasons-only show on the same five. Failure looks like a film sitting between two seasons, a "Seasons" heading on a show that has only seasons, or a heading missing where both halves exist.
 
-### 22f — The Detail hero on a phone has no visible words
-Captions render only on `hovered`, and `useHover` is a no-op off web — so three white glyphs sit on
-the gradient, one of which deletes the show, with nothing naming them. **This was decided and left
-2026-10-20** (see plan 11/17's bullet) on the grounds that a real long-press caption is its own
-piece of work; the review's contribution is that `hovered || Platform.OS !== 'web'` makes the
-existing, already-correct captions visible on touch for one line. Reconsider on that basis. Three
-controls additionally have **no label at all**: `index.tsx:475` and `:576` (both ⋯) and
-`preview.tsx:195` — and that last also calls bare `router.back()` where the file's web register
-uses `useBackDestination`, so mobile Preview can dead-end on a cold load, the exact defect
-`backDestination.ts` exists to remove.
+### 22d — `new-shows` is the only tick surface with no "Mark all" · **done 2026-10-23** — `tsc --noEmit` clean, 644 tests pass (635 + 9 new), `npx expo export --platform web` clean. Plan 14's fourth place, as predicted. **One correction to the item's own premise:** `markAllEntriesWatched` is *not* what this surface could call — it writes rows by `series.id`, and nothing here has one, because these are prospective series that exist only in the component until "Add to library" is pressed. So the button is local state over the pending rows, exactly like the Add dialog's, and what is shared is the **rule**: `entriesToMarkWatched`, the one answer to what "all" means, which is also what the disabled predicate counts. One button per show, `mode="text"` with the `check-all` icon, and **visible while the show is collapsed** — that is the whole point, since the pain recorded is twelve expands. It sits outside the header `Pressable` because react-native-web turns both that and Paper's `Button` into real `<button>`s, the same `validateDOMNesting` constraint already written down on this file's entry rows. **One layout change that follows:** the card's bottom divider moved from the header onto an outer `show` wrapper — the shape `app/reconcile.tsx` already has — because with the border on the header the button sat *below* the line and read as belonging to the next show. No confirmation and no count reported back: the header's own status line ("Watched 5/5 seasons") is directly above it and updates on the press, collapsed or not. `__tests__/markAllWatched.test.ts` grows a second block holding all four surfaces, and its header no longer says the other three "want it next". Its check is gate line 13, and is NOT yet run: Library → ⋯ → Check for new shows, with at least one new show found. Press "Mark all" on a collapsed row and its status line should go to "Watched n/n"; expand it and every row should be ticked; the button should then be disabled. Failure looks like a button that needs the row open first, a row left unticked, or the divider reading as attached to the wrong show.
 
-### 22g — Dead code, verified · ~250 lines, −3 dependencies
-Each confirmed by reference sweep, not taken on trust: **`src/domain/pkce.ts`** (only its own test
-imports it — stranded by the Phase 8 server-side custody move; deleting it also strands
-**`expo-crypto`**, a native module, and **`expo-auth-session`**, which survives only in a comment);
-**`getAnimeRecommendationsCached`** singular (`apiCache.ts:208`, only the `...Many` form is live);
-**`getEntryImageUrl`** (`EntryImageRepository.ts:8`, referenced only by a comment);
-**`expo-constants`** (declared, zero imports — `react-dom` and `react-native-screens` also show no
-direct imports but are genuine peers, so leave them). Plus the duplicate-shape items: two
-`requireUserId` copies and five inline `getSession()` repeats, `tally()` duplicating
-`entryProgress`'s `half()` in a file whose own header says it derives nothing of its own, and
-`.is('deleted_at', null)` filtering a column nothing writes.
+**One divergence left alone, and written down rather than resolved.** These rows tick an arc-tracked entry (One Piece); `EntryPicker` excludes those from its rows *and* its count. "Mark all" here therefore reaches that entry, because a button that stopped short of a row the user can tick by hand is the worse of the two inconsistencies. The real question — whether this screen should show an arc-tracked entry as tickable at all — is plan 23's, where the four lists become one.
+
+### 22e — Empty states that name the wrong cause · **done 2026-10-23** — `tsc --noEmit` clean, 659 tests pass (644 + 15 new), `npx expo export --platform web` clean. All three halves, and the Library's own reasoning (`index.tsx:153-161`) is what they were carried across from: an emptiness caused by filters names them and offers the one control that undoes it; an emptiness on its own merits says so and offers nothing, because a button that reveals no rows reads as the app having nothing to give. **Discover**: `DiscoverState`'s READY variant now carries `allTracked`, set in both hooks from the *unfiltered* array (`state.series.length > 0 && shown.length === 0`) — the only place the distinction still exists, since after the filter runs both cases are `[]`. `ResultsGrid` takes two messages instead of one, so a mistyped search reads `No results for "x" — check the spelling, or try the English title.` and the old sentence is said only when it is true. **Recommendations**: the decision moved out of the screens into `src/domain/emptyReason.ts`'s `emptyListState`, which quotes each active filter back by **its own on-screen label** (`Nothing here matches "Action" and "24+ episodes".`) so the sentence points at the chip the user can press; the four hand-written empty branches became one `EmptyList` component across both registers and both tabs. `clearFilters` resets genre, type and length and **deliberately not the sort** — sorting reorders, it never shortens, so clearing it would undo a choice unrelated to the empty screen the button is pressed from, the same rule the Library's own `clearFilters` follows. **The session message**: `isAuthError` is exported as `isSessionError`, so the instruction ("Sign in again") and the control that carries it out are chosen by one predicate rather than drifting; the Library's and Catch up's `LoadFailure` gain a "Go to Account" secondary when and only when it fires. Try again stays primary on purpose — a Supabase session can refresh itself underneath that screen. `__tests__/emptyReason.test.ts` derives all six sentences on paper; `__tests__/emptyStateCause.test.ts` reads the three sources and fails if a single-cause string comes back, if a fourth copy of the empty state appears, if the sort joins `clearFilters`, or if either screen stops routing a session failure to Account. Its check is **gate line 27**, added by this step because no existing line looks at an *empty* list, and is NOT yet run: **(1)** Discover → search nonsense ("zzzxqq") and read the message, then search a show you already track in full and read it again — the two must differ; **(2)** Recommended → set "Movies only" and "50+ episodes" until the list empties, and the sentence must name both of those and not the genre chip, with "Clear filters" below it restoring the list in one press; **(3)** the same on Catch up with a genre picked. Failure looks like a nonsense search claiming everything is already in your library, a sentence naming a chip that is at its default, or a "Clear filters" that leaves the list empty.
+
+### 22f — The Detail hero on a phone has no visible words · **done 2026-10-23** — `tsc --noEmit` clean, 668 tests pass (659 + 9 new), `npx expo export --platform web` clean. **The review's one-liner was unsound and was not applied.** `hovered || Platform.OS !== 'web'` would render all three captions at once, and they are `position: absolute, top: 40, right: 0` inside their own 40px wrapper — written on the premise the style's own comment states, "only one is ever visible at a time, so the two cannot collide." Three at once overlap into one unreadable line. Decided with the user instead: a **separate standing label in normal flow**, one word under its own icon, on touch only (`Like` / `Liked`, `Remove`, and the destination) — so each label is sized by its own slot and the long sentence stays the web register's, where hover can afford it. The heart's label is state rather than an action, alone among the three, because under a filled red heart "Liked" says what is true and the undo is obvious; the other two icons say nothing about what has happened. `back.shortLabel` is new on `BackDestination` (`backDestinationShortLabel`, "Library" / "Recommended" / the honest "Back"), kept beside `LABELS` rather than derived from it — stripping "Back to " would have to re-capitalise and would produce `""` for the one case with no destination to name. The three unlabelled controls are labelled: both Library ⋯ menus take `accessibilityLabel="More options"` (icon-only, and the app's only route to Account, the share link, both syncs and the export), and **Preview's back arrow now uses `back.onPress`/`back.label`** instead of a bare `router.back()` — its own web register 60 lines above was already using `useBackDestination`, so a cold load dead-ended on the phone one, the exact defect that module exists to remove. `__tests__/backDestination.test.ts` grows a block asserting the short form is specific exactly where the long one is; `__tests__/heroLabels.test.ts` fails if the standing label is folded back onto the absolute caption, if a hero button loses its word, if either ⋯ menu goes unlabelled, or if the bare `router.back()` returns. Its check is gate lines 4 and 11, and is NOT yet run: on the **phone**, open a Series Detail and read the hero's top-right — three icons with a word under each, nothing overlapping, and the third word naming where it actually goes (open Detail from the Library and it reads "Library"; from For you, "Recommended"). Then open a show from Discover (Preview) and press the back arrow. Failure looks like two labels sitting on top of each other, a label clipped by the gradient's edge, a row that grew enough to push the cover art down, or a Preview back arrow that does nothing on a cold load.
+
+### 22g — Dead code, verified · **done 2026-10-23** — `tsc --noEmit` clean, 673 tests pass (668 + 11 new, − the 3 that went with `pkce.test.ts`), `npx expo export --platform web` clean. **Every claim was re-verified against the tree before anything was deleted**, and all seven held. Deleted: `src/domain/pkce.ts` and its test (59 + 42 lines — imported by nothing but each other since Phase 8 moved verifier minting into `supabase/functions/_shared/pkce.ts`, which `CLAUDE.md`'s MAL-PKCE-quirk line now names as the only copy); `getAnimeRecommendationsCached` singular (plan 9 step 2 replaced the per-anime loop with the bulk form and left it); `getEntryImageUrl` (survived as nothing but the name inside `getEntryPreview`'s own comment); and the two `.is(deleted_at, null)` filters, on a column nothing writes — a clause the planner carries for nothing that also reads as if soft deletes were a thing here. **Three dependencies left `package.json`**: `expo-crypto` (pkce.ts's RNG and nothing else's), `expo-auth-session` (alive only inside one of its comments) and `expo-constants` (declared, zero imports). All three stay installed transitively — `npm ls` puts `expo-constants` under `expo-router`, `expo-linking` and `expo` itself — so this removes what the app *declares*, and the lockfile was refreshed with `npm install --package-lock-only` rather than a prune, so this machine's `node_modules` is untouched. The duplicate-shape half became **`src/account/session.ts`**: the two private `requireUserId` copies (identical but for the sentence they throw — now a `message` argument) and four of the inline `getSession()` unwraps route through one `currentUserId`. The two that are **deliberately left alone** are the two that need the session rather than the id: `accountRepository.ts` reads `is_anonymous`, which is what makes a guest conversion an `updateUser` rather than a `signUp`, and `realtime.ts` resubscribes on the object itself. And `entryProgress` is now generic over `{ kind, watchState }`, so `sharedLibraryMapping.ts`'s verbatim `tally()` is gone — that file's own header says it derives nothing of its own, and a viewer and the owner reading a half-watched show differently is the one failure it exists to prevent. `__tests__/deadCode.test.ts` fails if a client-side pkce module returns, if any of the three packages is re-declared, if a second `requireUserId` is defined anywhere, if the share page starts counting for itself, or if a query filters on `deleted_at` again. Its check is **gate line 28**, added by this step because nothing on the list rebuilds the native project, and is NOT yet run: `npm ci` then `npx expo prebuild --clean` then `npx expo run:android`, and once it is up, **sign in with MyAnimeList** — that is the one flow the deleted packages were ever near. Failure looks like a build that cannot resolve a module, or a MAL sign-in that no longer completes.
 
 ### Declined, with the reason, so it is not re-proposed
 **Deleting `src/domain/backDestination.ts`** (~180 lines). The audit raised it as its own
@@ -1649,7 +1613,7 @@ icon-only IconButtons" in the same pass — the review found three remain, not s
 
 ---
 
-# Plan 25 — Three places the installed skill set fits work this file already owes · **nothing signed off; step 2 is the only one buildable as it stands**
+# Plan 25 — Three places the installed skill set fits work this file already owes · **step 2 built 2026-10-23, its check outstanding; steps 1 and 3 need sign-off**
 
 Asked for 2026-10-20: is the `mattpocock-skills` plugin out of date, and is there anything in it
 worth using here. **There is no update** — installed `1.3.1` (sha `49dd158`) is the only released
@@ -1689,24 +1653,7 @@ exit having touched nothing — no `.env` write, no `supabase` invocation, no pr
 Failure looks like any mutation landing before a confirmation gate, or the script assuming the
 region instead of making you pick it.
 
-### Step 2 — A `GLOSSARY.md`, written with `domain-modeling` · **buildable now, no sign-off needed**
-This repo has no glossary and a lot of invented vocabulary: series against entry, `WONT_WATCH`
-against `WATCHED_FORGOT`, manual against derived status, "Watched X/Y", the reconcile queue, catch
-up, the taste fingerprint, the root MAL id, and the design words (track, meter, rollup) that
-arrived with plan 7. Each is defined *somewhere* — `CLAUDE.md`'s Data model, `prd/5`, `prd/7`,
-`DESIGN.md` — and that spread is this file's own economy working as intended, except for one
-category: a term's definition is the thing **every** one of those readers needs first. Writing it
-down once is also what sharpens the sibling skills, since `tdd`, `diagnosing-bugs`,
-`codebase-design` and `pr` all read `GLOSSARY.md` when it exists and skip it when it doesn't.
-- **On any conflict `CLAUDE.md`'s Data model wins and the glossary is corrected**, the same way the
-  PRD wins over this file. The glossary is a lookup, never a second opinion.
-- **Nothing to migrate.** Version 1.3.0 renamed that convention from `CONTEXT.md`; this repo never
-  had one, so there is no `git mv` owed.
-
-**Check:** read it term by term against `CLAUDE.md`'s Data model and status-derivation table. Every
-status name, every `watch_state` value and every derived label appears exactly once, and nothing in
-it contradicts that table. Failure looks like a second definition of "Watched X/Y", or a term the
-code no longer uses.
+### Step 2 — A `GLOSSARY.md`, written with `domain-modeling` · **done 2026-10-23 — `tsc --noEmit` clean, 613 tests pass (no code changed; the suite is bookkeeping, not the check). 53 terms in seven clusters. Two things the writing settled: `WATCHED` is one word in **two namespaces** (a mark on an entry, a status on a series), so it has two headwords qualified "of an entry" / "of a series" rather than one definition pretending to cover both; and **"Part-way through" and "Watched X/Y" are separate terms** — the bucket name and the per-series wording — which is what keeps the second from being a second definition of the first. It adds no gate line (documentation, no app code), so **its check lives here and is NOT yet run**: read it term by term against `CLAUDE.md`'s Data model and status-derivation table — every status name, every `watch_state` value and every derived label appears exactly once, and nothing contradicts that table. Failure looks like a second definition of "Watched X/Y", or a term the code no longer uses**
 
 ### Step 3 — Vendor facts get a home, read with `research` · **needs sign-off on where the files live**
 The `research` skill puts a background agent on a question, makes it follow every claim back to the
@@ -1742,7 +1689,7 @@ like a new search, or an answer with no file behind it.
 
 ---
 
-# Plan 26 — What the correctness review found · **triaged 2026-10-20; 26a needs a migration, the rest are fixes**
+# Plan 26 — What the correctness review found · **triaged 2026-10-20. 26a, 26b and 26c are built — both migrations pushed (all twenty-one local and remote, no drift), 26c needed none — and only their checks are outstanding. 26d-26g are next, and are fixes**
 
 The third of the four reviews (`code-review`, effort high, over `origin/master..master` — 73 files,
 +8,083 −719). **Every item below was re-verified against the code before being written here**, not
@@ -1766,38 +1713,42 @@ after. **It must land before plan 3**: `create table if not exists` means a fres
 the original constraint, and verifying a new region against a constraint already known to be wrong
 is not verification.
 
-### 26b — `markAllEntriesWatched` can roll the cache back over data that already landed, then tell the user nothing was saved
-**Verified.** `src/repositories/AnimeRepository.ts:271-283`: the commit callback does a bulk
-`.update(...).in('id', plainIds)` **first**, then a *separate* per-entry
-`.update(...).eq('id', entryId)` for each arc-tracked entry, each throwing on error.
-`optimisticLibraryUpdate` treats the whole callback as one unit — any throw restores `previous` for
-the entire library (`:149`) and rethrows.
+### 26b — `markAllEntriesWatched` can roll the cache back over data that already landed · **done 2026-10-23** — `tsc --noEmit` clean, 678 tests pass (673 + 5 new), `npx expo export --platform web` clean. **Fixed as the item prescribed and as the user chose: one RPC, one transaction.** `supabase/migrations/20261023010000_mark_entries_watched.sql` adds `mark_entries_watched(p_plain_ids uuid[], p_arc jsonb)` — the bulk update and the per-arc-entry updates in a single `plpgsql` body, so either both land or neither does. The other two options were weighed and rejected: making `watch_state = 'WATCHED'` imply "all arcs watched" would have been one statement with no migration, but it mints a new invariant that `setArcWatched` then has to materialise against; and refetching instead of rolling back would have stopped the *lie* without making the write atomic. `entriesToMarkWatched` stays client-side, so this is **not** an exception to CLAUDE.md's "domain logic lives in `src/domain/`" — the caller still decides which rows, and the function only commits that decision. `security invoker`, so RLS is what scopes it (the `user_id = auth.uid()` predicate on each statement is defence in depth, not the protection); granted to `authenticated` only, since the function raises on a caller with no `auth.uid()` and that is exactly what `service_role` is. **The client now reports the server's row count** rather than its own `targets.length`, so the message can never claim more than happened. `__tests__/markAllWatched.test.ts` grows a fifth block: it fails if either replaced statement comes back into that function, if the two files stop agreeing on the argument names or the `{id, keys}` arc shape, if `security invoker` or the grant goes, or if the count reverts to the client's.
 
-**Failure:** One Piece (the one arc-tracked id) plus films, all unwatched. Tap Mark all. The bulk
-write commits the films to Postgres; the arc write then fails. The cache is restored to pre-tap, so
-the UI redraws everything unwatched and says **"That didn't save — nothing was marked."**
-(`app/series/[id].tsx:273`; reconcile's equivalent at `app/reconcile.tsx:157`). Both messages are
-false — the films *are* watched on the server. The screen self-corrects only when Realtime echoes
-the committed rows, so the user sees a lie and then watches it silently reverse.
+**Pushed 2026-10-24.** `supabase migration list` shows all **twenty-one** local and remote with no drift, so `mark_entries_watched` exists on the live project and the one-deploy-not-two window (the client calling a function that was not there yet) is closed. That is all the push proves — that the function exists, not that the button does the right thing; the behaviour is the check below.
 
-`entriesToMarkWatched` itself is correct and fully covered by `__tests__/markAllWatched.test.ts`.
-**The defect is the transaction boundary, not the predicate** — the two writes want to be one
-statement or one RPC.
+Its check is **gate line 29**, and is NOT yet run (its push prerequisite cleared 2026-10-24): **Series Detail → Mark all** on a part-way show with at least one film, and **the reconcile screen → Watched everything** on another. Both should report a count that matches the rows that were outstanding, and every row should be ticked. Then do it on **One Piece** specifically — the one arc-tracked entry, which is the whole reason there were two statements — and open it: every arc checkbox must be ticked, not just the entry. Failure looks like "function does not exist" (the push did not land), a count that disagrees with what was outstanding, or One Piece reading watched with its arcs empty.
 
-### 26c — The v2 taste fingerprint makes an optional chip tap discard the cached "For you" list
-**Verified mechanism.** `tasteFingerprint` is now `v2:` and folds in `dropReason` and
-`dropPointBucket` per dropped series (`src/domain/tasteProfile.ts:263-270`);
-`recommendationListFingerprint` is built on it (`src/domain/recommendationCache.ts:33`); and
-`app/(tabs)/recommend.tsx:206` runs `if (storedRecommendations.isStale) load(...)` on mount.
+### 26c — The v2 taste fingerprint makes an optional chip tap discard the cached "For you" list · **done 2026-10-24** — `tsc --noEmit` clean, 685 tests pass (678 + 7 new), `npx expo export --platform web` clean. No migration, no deploy.
 
-So: tap **Dropped**, pick `BORING`, reconsider and pick `TOO_LONG`, then tick three seasons in the
-picker above — each is a fingerprint change, and the next Recommendations visit discards the stored
-list and re-runs the whole MAL walk plus a Groq call. **`tasteFingerprint`'s own comment argues
-this is safe** because a drop bucket "only" moves on a show already marked Dropped, "which is not a
-show anyone is ticking their way through" — **but `DropSheet.tsx`, shipped in the same range, is
-precisely a surface for ticking your way through a dropped show.** The premise the comment rests on
-was invalidated by a sibling commit. `taste-profile` carries no quota guard of its own (only
-`taste-candidates` references `model_call_quota`).
+Fixed as the user chose: **decouple, and stamp the profile**. The item's mechanism was right and
+its premise was incomplete — the list is computed from the *stored* profile (`GeneratedCandidateRepository` reads the row and never regenerates it), so a drop-reason chip moved the list's
+fingerprint while every input the list actually consumed stood still, **and** regenerating the
+profile over an unchanged library moved nothing, so the list kept being served from the profile
+before it. The coupling was wrong in both directions. `tasteBucketDigest` (new, in
+`src/domain/tasteProfile.ts`) is the bucket half alone; `recommendationListFingerprint` is now
+`r2:<bucket digest>:profile=<the `taste_profiles` row's own `source_fingerprint`>`, which is the
+pair the list genuinely depends on. `tasteFingerprint` keeps `v2:` and its two annotations —
+the profile really does read them, so that half was never the bug. The two alternatives were
+weighed and rejected: dropping the reason/point from the list digest *only* would have left the
+regenerate direction broken, and narrowing `tasteFingerprint` itself would have contradicted
+`prd/7-how-far-and-why.md` q8 and stopped the profile reading a drop point at all.
+
+`recommendationCache.test.ts` grows four blocks (a reason change and a drop-point third costing
+nothing, a regenerated profile costing a rebuild, and "no profile" being its own state rather than
+a missing comparison); `tasteProfile.test.ts` grows a `tasteBucketDigest` block that fails if the
+two digests are ever collapsed back into one. **`useStoredRecommendations` now waits on the
+profile row as well as the library** — comparing against a profile that has not loaded reads as
+"no profile", which is a different stamp, which would recompute on every visit for every account
+that has one.
+
+**Its check is gate line 30** (new): open Recommendations and let the list settle. Then Detail →
+**Dropped** on a finished show, pick a reason, change it, tick a season or two in the picker, and
+come back to Recommendations — the list must render **instantly, with no "Fetching..." progress
+line at all**. Then press **Regenerate** on the taste card and come back: that one *must* recompute.
+Failure looks like a recompute after the chip taps (the decoupling did not take), no recompute
+after a regenerate (the stamp is not being read), or a recompute on every single visit (the
+profile row is being compared before it has loaded).
 
 ### 26d — The reconcile drained state exits with a bare `router.back()`
 **Verified.** `app/reconcile.tsx:227`. `reconcile` is a permanent top-level route
@@ -1834,12 +1785,9 @@ and tapping a `QueuedShow` header mounts its whole entry list *inside* an alread
 dead-touch symptom. The Library's lists use the flag safely because their cells are fixed height;
 these are not. **Not statically confirmable** — check it on the emulator during gate line 17.
 
-### Doc fixes this review produced
-`CLAUDE.md`'s Data model still enumerates `series` columns **without `drop_reason` or
-`reconcile_reviewed_at`**, and its `taste_profiles` paragraph still says "a like, a drop or a
-*finishing* episode tick costs one model call and every other tick costs none" — which 26c has
-made wrong in two ways. `CLAUDE.md` is the spec every review is run against, so **this is the one
-doc fix worth doing before the region move.** Separately, `DESIGN.md`'s new "Every surface that
+### Doc fixes this review produced · **the `CLAUDE.md` half done 2026-10-24 with 26c**
+Its Data model now carries `drop_reason` and `reconcile_reviewed_at`, and both fingerprint
+paragraphs say what the two digests actually are. **Still owed:** `DESIGN.md`'s "Every surface that
 draws it already spells the same counts into the text next to it" is factually wrong for
 `app/(tabs)/index.tsx:802`/`:871` (`statusLabel` emits counts only for `WATCHED_PARTIAL`).
 
@@ -1856,7 +1804,7 @@ non-inversion bound · the "Track marks" working-tree change is internally consi
 
 ---
 
-# Plan 27 — The design review · **steps 0-5 built (0-3 on 2026-10-21: five takes + the reconciliation in `design_review.md`; step 4 on 2026-10-22: `prd/10-the-second-register.md`, signed off; step 5 the same day: plan 28 + the gate growth). Step 3's check is still outstanding. Step 6 deletes the file, and cannot run until plan 28 has built**
+# Plan 27 — The design review · **steps 0-5 built (0-3 on 2026-10-21: five takes + the reconciliation in `design_review.md`; step 4 on 2026-10-22: `prd/10-the-second-register.md`, signed off; step 5 the same day: plan 28 + the gate growth). Step 3's check is still outstanding. Step 6 deletes the file; plan 28 finished building 2026-10-23, so its condition now reduces to the gate lines clearing**
 
 Five external design skills, each reading the same accumulating file and the same browser
 captures, each appending its own take **and its disagreement with the takes already there**. The
@@ -2194,13 +2142,14 @@ taken from is deleted and verified gone, so a re-run builds a different library 
 Discover) and the takes exist verbatim nowhere else, since `.design-review/takes/` is gitignored.
 ---
 
-# Plan 28 — The second register, built · **specified in `prd/10-the-second-register.md` (signed off 2026-10-22). 28a and steps 1-6 are built (all 2026-10-22). Step 7 is next. Steps 9 and 11 are blocked on one PRD question each**
+# Plan 28 — The second register, built · **specified in `prd/10-the-second-register.md` (signed off 2026-10-22). **Fully built**: 28a and steps 1-10 on 2026-10-22, step 11 on 2026-10-23. Both blocking PRD questions were answered the same day they were reached (q2 on step 9, q1 on step 11). **Nothing here is left to build; all twelve of its checks are the user's and are unrun**
 
-**Told "continue" with no other steer, this plan's step 7 is the work** — not plan 19 step 1.
-28a's and steps 1-6's edits are **in the working tree, uncommitted**, alongside plan 26a's two
-migration files. **None of the six steps' checks has been run yet** — they are the user's, and
-they are gate lines 1, 3, 8, 9, 11, 15 and 23. Nothing is pushed until those are confirmed, which
-is why the tree is one unbroken WIP rather than six commits.
+**Told "continue" with no other steer, this plan is no longer the work** — every step of it has
+landed. 28a's and the eleven steps' edits are **in the working tree, uncommitted**. **None of
+their checks has been run** — they are the user's, and they are gate lines 1, 3, 7, 8, 9, 10, 11,
+15, 23, 24, 25 and 26. Nothing is pushed until those are confirmed, which is why the tree is one
+unbroken WIP rather than twelve commits. **Plan 27 step 6 (delete `design_review.md` and
+`.design-review/`) is now waiting on exactly one thing: those twelve lines clearing.**
 
 Plan 27 step 5: every item that PRD carries, as steps with checks. **The PRD holds the reasoning
 and wins on any conflict with this block** — what is here is the work and its check, not the
@@ -2215,10 +2164,11 @@ invalidates that check. **Eight of these items land on screens the gate already 
 which is the whole point of having run the review now, and why the amended lines carry them instead
 of new ones.
 
-**Two steps are blocked on an answer**, each a question written into the PRD rather than guessed
-at here: **step 9** on q2 (the wide Detail hero — fill the slot, or shrink it?) and **step 11** on
-q1 (does `DESIGN.md`'s missing *measure* paragraph wait for the measure's own PRD, or get written
-now?). Everything else is specified enough to build. **Steps 1 and 2 were the two major changes**
+**Two steps were blocked on an answer**, each a question written into the PRD rather than guessed
+at: **step 9** on q2 (the wide Detail hero — fill the slot, or shrink it? *Filled, with the
+figures*) and **step 11** on q1 (does `DESIGN.md`'s missing *measure* paragraph wait for the
+measure's own PRD, or get written now? *It waits; the placeholder stands in*). Both were put to
+the user when the step was reached. **Steps 1 and 2 were the two major changes**
 and carried the sign-off `CLAUDE.md` asks for — step 1 took three rulings on the way through (see
 28a); both are built, and the rest are fixes, or implement rules `DESIGN.md` already states.
 
@@ -2513,7 +2463,7 @@ visibility toggle works, and no control is disabled without a reason beside it. 
 screen aloud — no slash, and the two links are visibly different choices. Failure: a disabled control
 with no explanation, a credential the manager did not catch, or a new gradient. Line 25.
 
-### Step 11 — The document work · **done 2026-10-23 — 607 tests pass (no code changed; the suite is the bookkeeping, not the check). q1 answered the same day as recommended: the measure is an explicit "Owed" placeholder in `DESIGN.md`'s Layout section, not a rule, so the document asserts nothing the app does not do.** Written: the Token Rule (step 1's), the Cover-Art Shape Rule (step 4's `coverRadius(width)`), the Section Label Rule (step 5's), the tablet-register line, and the three closed status-hue exclusions (`error: palette.red`, the airing badge, "Mark all") with **no second red minted**. Corrected: the stale gradient `Don't` now names all four sanctioned uses plus the two gradients that are *not* this one, and Overview's "used exactly once" with it; the `brandGradient`/`brandHeroGradient` split and dark damping; the Status Dot's real surfaces including the Detail chip row that deliberately has none; the interaction section, which claimed native got "Paper's built-in ripple/press-opacity" when `Pressable` has no default feedback at all; the meter's two Series Detail placements by register; and the stale "three close neighbours" neutral count, which Track Sand had already made four. `.impeccable/critique/ignore.md` keeps every sub-44 target in scope and drops only the one false example — the Detail chip's `minHeight: 44` does reach the chip, measured twice at 88 device px on a 2× DPR screen. **Two debts this step found and did not pay:** plan 22a's own premise still cites that same corrected example as its headline (its other six call sites stand, so the item survives — but its first two lines want rewriting before anyone builds it); and `prd/10` is deliberately **not deleted** despite step 11 being its last step, because 25 gate checks are unrun and the PRD is the record they are read against. Its check is gate line 26, and is NOT yet run: the user reading `DESIGN.md` against the app is the check.
+### Step 11 — The document work · **done 2026-10-23 — 607 tests pass (no code changed; the suite is the bookkeeping, not the check). q1 answered the same day as recommended: the measure is an explicit "Owed" placeholder in `DESIGN.md`'s Layout section, not a rule, so the document asserts nothing the app does not do.** Written: the Token Rule (step 1's), the Cover-Art Shape Rule (step 4's `coverRadius(width)`), the Section Label Rule (step 5's), the tablet-register line, and the three closed status-hue exclusions (`error: palette.red`, the airing badge, "Mark all") with **no second red minted**. Corrected: the stale gradient `Don't` now names all four sanctioned uses plus the two gradients that are *not* this one, and Overview's "used exactly once" with it; the `brandGradient`/`brandHeroGradient` split and dark damping; the Status Dot's real surfaces including the Detail chip row that deliberately has none; the interaction section, which claimed native got "Paper's built-in ripple/press-opacity" when `Pressable` has no default feedback at all; the meter's two Series Detail placements by register; and the stale "three close neighbours" neutral count, which Track Sand had already made four. `.impeccable/critique/ignore.md` keeps every sub-44 target in scope and drops only the one false example — the Detail chip's `minHeight: 44` does reach the chip, measured twice at 88 device px on a 2× DPR screen. **Two debts this step found and did not pay:** plan 22a's own premise cited that same corrected example as its headline — **paid 2026-10-23**: 22a was re-verified against the tree, two of its seven sites turned out to be void or already fixed, three stand, and its shared-wrapper recommendation was withdrawn; and `prd/10` is deliberately **not deleted** despite step 11 being its last step, because 25 gate checks are unrun and the PRD is the record they are read against. Its check is gate line 26, and is NOT yet run: the user reading `DESIGN.md` against the app is the check.
 
 ### Not in this plan, and where each went instead
 - **D7's measure** (`layout.contentMeasure`, and "at ≥900px every block begins and ends on the

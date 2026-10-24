@@ -15,6 +15,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/account/supabaseClient';
+import { currentUserId, requireUserId } from '@/account/session';
 import { useAccountSession } from '@/account/accountRepository';
 import { callTasteProfile } from '@/api/edgeFunctions';
 import {
@@ -114,14 +115,27 @@ export function useTasteProfile(): TasteProfileView {
  * user's to ask for (the regenerate button), never something a screen load fires on its own.
  */
 export async function getTasteProfileOnce(): Promise<TasteProfile | null> {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const userId = sessionData.session?.user.id;
+  return (await getStoredTasteProfileOnce())?.profile ?? null;
+}
+
+/**
+ * The same one-shot read, but the whole stored row rather than just the profile text — for plan
+ * 26c, which files the stored "For you" list under the stamp of the profile it was built from
+ * (src/domain/recommendationCache.ts). The pipeline needs the row's `source_fingerprint`, not the
+ * profile itself, so it has something that moves when and only when the profile is regenerated.
+ *
+ * Shares the hook's cache entry through ensureQueryData for the reason the function above does:
+ * the recommendation run reads the profile once for its model picks and once for this stamp, and
+ * on this backend a second read of the same row is a real round trip the user waits for.
+ */
+export async function getStoredTasteProfileOnce(): Promise<StoredTasteProfile | null> {
+  const userId = await currentUserId();
   if (!userId) return null;
   const stored = await queryClient.ensureQueryData({
     queryKey: libraryKeys.taste(userId),
     queryFn: () => fetchTasteProfile(userId),
   });
-  return stored?.profile ?? null;
+  return stored ?? null;
 }
 
 /**
@@ -156,9 +170,7 @@ export async function generateTasteProfile(): Promise<TasteProfile> {
   const profile = parseTasteProfile(raw);
   if (!profile) throw new Error('The model didn’t return a usable profile. Try again.');
 
-  const { data: sessionData } = await supabase.auth.getSession();
-  const ownerId = sessionData.session?.user.id;
-  if (!ownerId) throw new Error('You’re not signed in.');
+  const ownerId = await requireUserId('You’re not signed in.');
 
   const generatedAt = new Date().toISOString();
   const { error } = await supabase.from('taste_profiles').upsert({

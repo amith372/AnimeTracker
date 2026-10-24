@@ -229,6 +229,29 @@ export function buildTastePayload(library: Series[], privacyConsentedAt: string 
 }
 
 /**
+ * The bucket half of the taste state, on its own: which contributing series are liked, finished or
+ * dropped, and nothing about *why* a dropped one was dropped or how far in.
+ *
+ * It exists because two different things ask "has taste moved" and they are not the same question.
+ * The profile is written from the reason and the drop point, so `tasteFingerprint` below folds
+ * them in. The "For you" list is not: it is computed from whichever profile is *stored* (see
+ * GeneratedCandidateRepository, which reads the row and never regenerates it), so a reason chip
+ * changes nothing the list consumed, and filing the list under the full fingerprint made an
+ * optional chip tap throw away a list and re-run the whole MAL walk. `recommendationCache.ts`
+ * pairs this with the stored profile's own stamp instead, which is the pair the list genuinely
+ * depends on.
+ *
+ * Unversioned on purpose — the callers own their version prefixes, because a change to what counts
+ * as a bucket has to invalidate stored profiles and stored lists on their own terms.
+ */
+export function tasteBucketDigest(library: Series[]): string {
+  return bucketedSeries(library)
+    .map(({ series, bucket }) => `${series.rootMalId}:${bucket}`)
+    .sort()
+    .join('|');
+}
+
+/**
  * A stable digest of everything about the library that could change the profile, and nothing that
  * couldn't. Comparing this against the stored `source_fingerprint` is what decides whether a
  * profile is stale — the alternative, a timestamp TTL, would fire model calls on a library nobody
