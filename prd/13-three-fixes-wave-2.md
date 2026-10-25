@@ -109,7 +109,7 @@ Three things make the fix's shape clear rather than a judgement call:
 - **The row exclusion is correct on both callers and must not change.** Verified, not assumed: the
   drop sheet's per-row tick goes `onToggle` → `DropSheet:93-96` → `[id].tsx:351` →
   `setEntryWatchState`, and `AnimeRepository.ts:170-183` writes `watch_state` **and nothing else**
-  — no arc fill. A hand tick there genuinely would produce a `WATCHED` One Piece with 0 of 13 arcs
+  — no arc fill. A hand tick there genuinely would produce a `WATCHED` One Piece with 0 of 12 arcs
   checked. Only `markAllEntriesWatched` is arc-aware. **The asymmetry is real**: on the drop sheet
   the button reaches one row the rows themselves cannot, and the hand path for that row is the arc
   checkboxes on the screen underneath.
@@ -134,7 +134,7 @@ last unresolved one.
    app's own language (not PostgREST's), and does not lose the status and ticks they just chose.
 2. No `SAVE_ERROR` state on `app/onboarding/import.tsx` has Retry as its only action.
 3. On a series whose only unresolved entry is arc-tracked, the drop sheet's "Mark all" is
-   **enabled**, and pressing it marks that entry with all 13 arcs filled.
+   **enabled**, and pressing it marks that entry with all 12 arcs filled.
 4. On the Add dialog, the same series' "Mark all" stays **disabled** — unchanged, because that
    caller still cannot fill an arc set.
 5. Each of the three is pinned by a test that fails if the surface restates the rule again.
@@ -294,7 +294,18 @@ own comment for why, and for the `state.message` read it deliberately leaves alo
   "JWT", "row-level security", "PGRST" or "Failed to fetch"; or the dialog closing and losing the
   picker.
 
-### Step 2 — The outstanding count comes from the surface that knows *(q3)*
+### Step 2 — The outstanding count comes from the surface that knows *(q3)* · **done 2026-10-25, check outstanding**
+
+Landed as specified, as `isMarkableWithArcWrite` + a `marksArcs` flag. `tsc --noEmit` clean,
+**725 tests** (717 + 8 new), `npx expo export --platform web` clean. Both source-scan assertions
+were proved red against the committed pre-fix `EntryPicker.tsx`/`DropSheet.tsx` first.
+
+**One figure in this file was wrong and is corrected above: One Piece has 12 arcs, not 13.** It was
+read off a `grep -c "key:"` over `src/domain/arcs.ts`, which counts the `Arc` type's own
+declaration as a thirteenth. Caught by the test failing, which is the convention working — the
+figure was asserted before the implementation was consulted. The test now names all twelve rather
+than carrying the number alone.
+
 
 - Add the arc-aware predicate beside `isTickableInPicker` in `src/domain/addChoice.ts`, commented
   with *why* two exist: one caller's "Mark all" fills `watched_arc_keys` and the other has no row
@@ -314,7 +325,7 @@ own comment for why, and for the `state.message` read it deliberately leaves alo
 - **Check (user, phone or browser, signed in):** on a library containing One Piece, mark every
   entry of it watched or skipped **except** its one arc-tracked season, then open Series Detail →
   **Dropped**. Expect **"Mark all" enabled**; press it, expect the Snackbar to say 1 entry marked,
-  and expect the arc checkboxes on the screen underneath to come back **all 13 ticked** — not a
+  and expect the arc checkboxes on the screen underneath to come back **all 12 ticked** — not a
   watched season over an empty arc list. Then, in Discover, open the Add dialog for an untracked One
   Piece: its "Mark all" must still be **greyed out** on the same series shape.
   **Failure looks like:** the drop sheet's button still greyed (the fix did not land); or "Marked 1
@@ -357,7 +368,7 @@ Shape below assumes **q1 A**; B/C/D change it.
   succeeded, which the check would catch.
 - **Step 2** can only turn a disabled button on. Its real risk is §1c's premise — if
   `markAllEntriesWatched` does *not* fill arcs the way `AnimeRepository.ts:262-273` reads, the fix
-  enables a button that writes a lie. That is why the check inspects the 13 arc boxes and not the
+  enables a button that writes a lie. That is why the check inspects the 12 arc boxes and not the
   Snackbar.
 - **Step 3 is the one with a cost.** Under q1 A a user can leave with an incomplete library and a
   stamp saying otherwise. The whole defence is that "Check for new shows" reports exactly the

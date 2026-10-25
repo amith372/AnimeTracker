@@ -2745,7 +2745,7 @@ is the escape**, not the rule: a second action on that branch, or a bound on how
 is the only answer. Worth settling with the user before building, since "go to my library anyway"
 and "re-import next launch" are different promises.
 
-### 29c — "Mark all" is disabled on the one show it would actually help · **not built**
+### 29c — "Mark all" is disabled on the one show it would actually help · **built 2026-10-25 (`prd/13-three-fixes-wave-2.md` step 2), check outstanding**
 
 `src/components/EntryPicker.tsx:62` counts `outstanding` through `isTickableInPicker`, which
 excludes an arc-tracked entry, and `:74` disables the button when that count is zero. That is

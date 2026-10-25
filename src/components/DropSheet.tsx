@@ -96,6 +96,15 @@ export function DropSheet({
                 }}
                 onMarkAll={onMarkAll}
                 markAllBusy={markAllBusy}
+                // This sheet's "Mark all" is app/series/[id].tsx's, which goes to
+                // markAllEntriesWatched and fills an arc-tracked entry's watched_arc_keys — so it
+                // reaches one row more than the Add dialog's does, and the count that disables it
+                // has to know (29c). Without this, dropping One Piece — whose only unresolved
+                // entry *is* its arc-tracked season — greyed the button out over a press that
+                // would have worked. The rows above stay non-tickable for that entry either way:
+                // onToggleEntry writes watch_state alone, and the arc checkboxes on the screen
+                // underneath are its hand path.
+                marksArcs
               />
             )}
             {/* Read off the live row, like the ticks above — so a reason set here survives a

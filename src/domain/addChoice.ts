@@ -40,9 +40,47 @@ export function isTickableOnAdd(entry: Pick<ReconcileEntry, 'malId'>): boolean {
  * and one skipped one offered an enabled "Mark all" that marked nothing and said so in a Snackbar
  * (build_plan.md 26e). `entriesToMarkWatched`, which is what that button actually writes, only
  * ever touches `UNWATCHED`, so the count was the half that was wrong.
+ *
+ * **This is still the rule for every row, and for a "Mark all" that cannot write arcs.** The one
+ * that can has its own predicate below.
  */
 export function isTickableInPicker(entry: Pick<ReconcileEntry, 'malId' | 'watchState'>): boolean {
   return entry.watchState !== 'WONT_WATCH' && isTickableOnAdd(entry);
+}
+
+/**
+ * Whether a **"Mark all" that fills an arc set** should count this entry as still outstanding —
+ * the rule above minus its arc clause.
+ *
+ * It exists because `EntryPicker`'s two callers differ in exactly one capability, and the
+ * difference is real rather than cosmetic:
+ *
+ *  - **`AddSeriesDialog`'s "Mark all" sets its own local ticked set.** There is no `series.id` and
+ *    no row to write, so reaching an arc-tracked entry would mean a `WATCHED` One Piece with none
+ *    of its 12 arcs checked — the lie `isTickableOnAdd` exists to prevent. That caller keeps
+ *    `isTickableInPicker`.
+ *  - **`DropSheet`'s goes to `markAllEntriesWatched`**, which fills `watched_arc_keys` through
+ *    `fullyWatchedArcKeys`. It genuinely can mark that entry, properly. That caller gets this one.
+ *
+ * Counting with the stricter rule on the drop sheet rendered **"Mark all" greyed out over a button
+ * that would have worked** — on One Piece, whose only unresolved entry *is* its arc-tracked season
+ * (build_plan.md 29c, prd/13-three-fixes-wave-2.md step 2). The mirror image of 26e above: there
+ * the count promised more than the button did, here it promised less.
+ *
+ * **The rows keep the stricter rule on both surfaces, which is not an oversight.** The drop
+ * sheet's per-row tick goes to `setEntryWatchState`, which writes `watch_state` and nothing else,
+ * so a hand tick there really would produce the empty-arc lie; the hand path for that one row is
+ * the arc checkboxes on the Detail screen underneath. So on that sheet the button reaches one row
+ * the rows themselves cannot, deliberately.
+ *
+ * Takes only `watchState`, where `isTickableInPicker` needs `malId` too — the narrower type is the
+ * point rather than an economy: this predicate cannot consult the arc table even by accident.
+ *
+ * The narrowing belongs to the surface, not to the rule — the same thing `prd/12-one-entry-row.md`
+ * step 3 settled for `new-shows`, which computes its own count for the same reason.
+ */
+export function isMarkableWithArcWrite(entry: Pick<ReconcileEntry, 'watchState'>): boolean {
+  return entry.watchState !== 'WONT_WATCH';
 }
 
 /**

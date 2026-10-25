@@ -201,6 +201,12 @@ export function AddSeriesDialog({
                     // this component's own set — a prospective series' entries are all UNWATCHED
                     // until Add is pressed, which is also why the skip clause is inert on this path
                     // rather than wrong to apply.
+                    //
+                    // **And this is the surface that opts out of `marksArcs`** (29c): that flag is
+                    // for a caller whose Mark all can fill an arc-tracked entry's watched_arc_keys,
+                    // and this one has no series.id, no row and no arc write — reaching such an
+                    // entry here would add a watched One Piece with none of its 12 arcs checked.
+                    // The drop sheet passes it because markAllEntriesWatched genuinely can.
                     onMarkAll={() => setWatchedMalIds(new Set(entries.filter(isTickableInPicker).map((e) => e.malId)))}
                   />
                 )}
