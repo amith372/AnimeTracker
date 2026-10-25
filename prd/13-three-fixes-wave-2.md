@@ -2,8 +2,17 @@
 
 **Status:** **SIGNED OFF in full, 2026-10-25**, written the same day. **All three §6 questions
 answered as recommended** — q1 **A** (the escape stamps the import complete and leaves), q2 **A**
-(the failure appears inside the dialog), q3 **A** (a `marksArcs` boolean on `EntryPicker`). So all
-three steps in §8 are buildable, in order.
+(the failure appears inside the dialog), q3 **A** (a `marksArcs` boolean on `EntryPicker`).
+
+**All three steps landed 2026-10-25** (`734ed3b`, `d574d91`, `ee1750a`): `tsc --noEmit` clean,
+**732 tests** (714 + 18 new), `npx expo export --platform web` clean. **Nothing here is left to
+build.** All three checks are outstanding and are the user's — see §8. **Nothing is pushed.**
+Delete this file once those three clear.
+
+Two things the writing of it got wrong, both corrected in place rather than quietly: **One Piece has
+12 arcs, not 13** (step 2), and **the escape needs to catch its own write** (step 3, now §7 edge
+case 8). Both were found by the work rather than by a reader, which is the argument for the two
+conventions that found them — derive every figure on paper, and let the user run the check.
 
 **Plan reference:** `build_plan.md` plan 29 (triaged 2026-10-25), findings 29a, 29b and 29c.
 
@@ -260,6 +269,11 @@ word the type system can check.
    made 0 also mean "the server found none of the rows", and the Snackbar wording covers both.
 7. **A series with an arc entry *and* unresolved seasons** is enabled today and must stay enabled —
    step 2 can only ever turn a disabled button on, never the reverse.
+8. **The escape's own write can fail.** *Added during step 3, not foreseen here.*
+   `markInitialImportComplete` is a network write, so on the failure most likely to have produced
+   the save error — no connection — an escape that did not catch would do nothing and say nothing.
+   That is 29a one screen over, in the fix for 29b. It reports through `userFacingMessage` and
+   leaves the user on the branch to try again.
 
 ---
 
@@ -333,7 +347,17 @@ than carrying the number alone.
   which stops this step rather than being worked around); or the Add dialog's button now enabled
   (the narrowing leaked to the wrong caller).
 
-### Step 3 — The escape from the import screen *(q1 — not buildable until answered)*
+### Step 3 — The escape from the import screen *(q1)* · **done 2026-10-25, check outstanding**
+
+Landed as specified, as a `mode="text"` **"Go to my library anyway"** beside the unchanged primary
+Retry. `tsc --noEmit` clean, **732 tests** (725 + 7 new), `npx expo export --platform web` clean.
+Four of the five escape assertions were proved red against the committed pre-fix screen first.
+
+**One thing this PRD did not ask for and the implementation needed: the escape catches its own
+failure.** `markInitialImportComplete` is itself a network write, so on the failure most likely to
+have caused the save error — no connection — an uncaught escape would do nothing and say nothing,
+which is 29a's defect rebuilt one screen over. That is now in §7 as edge case 8, and the check below
+gained a clause for it.
 
 Shape below assumes **q1 A**; B/C/D change it.
 
@@ -353,10 +377,12 @@ Shape below assumes **q1 A**; B/C/D change it.
   account whose import has **not** run, go offline mid-save (DevTools → Offline while the progress
   bar is up, or airplane mode). Expect the error branch with **two** actions. Press the second:
   expect to land on the Library and **stay there** — reload the page and you must still be on the
-  Library, not back on the import screen.
+  Library, not back on the import screen. While still offline the escape should **say it could not
+  reach the server** rather than doing nothing (edge case 8); come back online and press it again.
   **Failure looks like:** one button (not landed); or landing on the Library and being redirected
   back to import on reload (the stamp did not commit, which is q1 B's problem arriving in q1 A's
-  clothes); or the primary action having moved off Retry.
+  clothes); or the escape doing nothing at all while offline; or the primary action having moved
+  off Retry.
 
 **Terminal, after all three:** `npx tsc --noEmit`, `npx jest`, `npx expo export --platform web`.
 

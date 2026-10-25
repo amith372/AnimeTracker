@@ -2696,7 +2696,7 @@ not exist" from "dropped connection", which `useLibraryMetaFlag` deliberately ca
 
 ---
 
-# Plan 29 — What the correctness review found, wave 2 · **specified in `prd/13-three-fixes-wave-2.md` (written and signed off 2026-10-25, all three questions answered as recommended), so all three steps are buildable in order**
+# Plan 29 — What the correctness review found, wave 2 · **fully built 2026-10-25 (`prd/13-three-fixes-wave-2.md`, all three steps; PRD written and signed off the same day, all three questions answered as recommended). Nothing here is left to build, and three checks are outstanding — two in one browser-or-phone sitting, one needing a library with One Piece in it**
 
 The second wave of plan 24, run 2026-10-25 at effort **high**, over the **working tree against
 `origin/master`** rather than `origin/master..master` as plan 24 words it — decided with the user
@@ -2729,7 +2729,7 @@ The likeliest trigger is not exotic: `add_series` raising anything other than `2
 connection on a phone. (A `23505` is the already-in-your-library case, which `addImportedSeries`
 tolerates deliberately — see 29b.)
 
-### 29b — One unsaveable show locks the account on the import screen, permanently · **not built**
+### 29b — One unsaveable show locks the account on the import screen, permanently · **built 2026-10-25 (`prd/13-three-fixes-wave-2.md` step 3), check outstanding**
 
 `app/onboarding/import.tsx:61-83`: `save` stamps `markInitialImportComplete()` **only** when
 `failed === 0`, and `addImportedSeries` (`AnimeRepository.ts:466-477`) counts every per-series error
