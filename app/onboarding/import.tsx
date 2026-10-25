@@ -48,6 +48,11 @@ type ScreenState =
 export default function ImportScreen() {
   const styles = useStyles();
   const [state, setState] = useState<ScreenState>({ kind: 'FETCHING_LIST' });
+  // The escape's own two bits of state, kept beside `state` rather than folded into the union: it
+  // is an action taken *from* SAVE_ERROR, not a sixth thing the screen can be, and widening the
+  // union would make every other branch carry fields that mean nothing to it. See leaveForLibrary.
+  const [leaveBusy, setLeaveBusy] = useState(false);
+  const [leaveError, setLeaveError] = useState<string | null>(null);
   const router = useRouter();
 
   /**
@@ -57,6 +62,15 @@ export default function ImportScreen() {
    * markInitialImportComplete is what closes the gate on app/(tabs)/index.tsx; it is stamped only
    * after a clean save, so an interrupted first run re-imports rather than stranding the user on
    * a half-filled Library with no way to finish.
+   *
+   * **That rule is kept, and `leaveForLibrary` below is the escape it was missing** (build_plan.md
+   * 29b, prd/13-three-fixes-wave-2.md step 3). The reasoning above holds for an *interrupted* run;
+   * it does not hold for one that will never succeed. A single series whose `add_series` fails
+   * repeatably — a constraint the payload keeps violating rather than a blip — counts as `failed`
+   * here forever, which left the stamp null forever, and app/(tabs)/index.tsx redirects any
+   * MAL-linked account with a null stamp straight back to this screen. With Retry as the only
+   * action on a headerless route, that was an account with no way to the Library, to Account, or
+   * out at all. What was missing was the way out, not the rule.
    */
   const save = useCallback(
     async (series: ReconcileSeries[]) => {
@@ -83,6 +97,41 @@ export default function ImportScreen() {
     },
     [router],
   );
+
+  /**
+   * The way out of a save that will not succeed — the second action on SAVE_ERROR, and the whole
+   * of 29b (PRD 13 §6 q1 A). Stamps the gate and leaves, so the Library stops redirecting back
+   * here.
+   *
+   * **What makes stamping an incomplete import honest is that the missing shows are recoverable
+   * from where it sends you.** "Check for new shows" off the Library's ⋯ menu runs
+   * ImportRepository.runAdditiveSync, which reports series with *no overlap at all* with the
+   * existing library — and a series whose `add_series` failed is wholly absent, so it has no
+   * overlap and is exactly what that screen finds. The escape costs the user one menu item, not
+   * their list. The button's own note says so, because a remedy nobody can find is not one.
+   *
+   * Deliberately not the primary action, and deliberately not gated behind a Retry count: Retry
+   * stays first for the blip case, and a user reading "N of 400 could not be saved" after a second
+   * attempt is better served by a visible choice than by one that appears on a schedule.
+   *
+   * **It catches its own failure**, which the PRD did not call for and the implementation did: the
+   * stamp is itself a network write, so on the failure most likely to have caused the save error
+   * in the first place — no connection — an uncaught version of this would do nothing at all and
+   * say nothing, which is 29a's defect rebuilt one screen over.
+   */
+  const leaveForLibrary = useCallback(async () => {
+    setLeaveBusy(true);
+    setLeaveError(null);
+    try {
+      await markInitialImportComplete();
+      // No setLeaveBusy(false) on this path on purpose: the screen is being replaced, and clearing
+      // it would flash the button live again underneath the navigation.
+      router.replace('/');
+    } catch (e) {
+      setLeaveBusy(false);
+      setLeaveError(userFacingMessage(e, 'Could not open your library just yet. Try again in a moment.'));
+    }
+  }, [router]);
 
   const startImport = useCallback(() => {
     setState({ kind: 'FETCHING_LIST' });
@@ -128,9 +177,32 @@ export default function ImportScreen() {
         <Button
           mode="contained"
           onPress={state.kind === 'SAVE_ERROR' ? () => void save(state.series) : startImport}
+          disabled={leaveBusy}
         >
           Retry
         </Button>
+        {/* SAVE_ERROR only, and the asymmetry is the point (PRD 13 §7 edge case 4): a save error is
+            the one that strands the user, because the gate on app/(tabs)/index.tsx reads a stamp
+            this screen is the only thing that can set. A FETCH_ERROR has nothing saved to leave
+            with and no reason to mark the import done, so it keeps Retry alone. */}
+        {state.kind === 'SAVE_ERROR' && (
+          <>
+            <Button mode="text" onPress={() => void leaveForLibrary()} loading={leaveBusy} disabled={leaveBusy}>
+              Go to my library anyway
+            </Button>
+            {/* Names the remedy, because the honesty of stamping an incomplete import rests
+                entirely on the user being able to find it — see leaveForLibrary. */}
+            <Text variant="bodySmall" style={styles.note}>
+              The shows that didn&apos;t save aren&apos;t lost. &ldquo;Check for new shows&rdquo; in your
+              library&apos;s ⋯ menu will find them again.
+            </Text>
+            {leaveError !== null && (
+              <Text variant="bodyMedium" style={styles.leaveError}>
+                {leaveError}
+              </Text>
+            )}
+          </>
+        )}
       </View>
     );
   }
@@ -190,5 +262,10 @@ const useStyles = makeStyles((colors) => ({
   message: { color: colors.textPrimary, textAlign: 'center' },
   note: { color: colors.textMuted, textAlign: 'center', maxWidth: 320 },
   error: { color: colors.textPrimary, textAlign: 'center' },
+  // `colors.red`, unlike `error` above: that one is the screen's own account of what happened and
+  // sits under a Retry that addresses it, where this is the escape itself failing and needs to
+  // read as a second, different problem. The palette's one error voice — the same token
+  // app/onboarding/login.tsx and privacy.tsx use.
+  leaveError: { color: colors.red, textAlign: 'center', maxWidth: 320 },
   progressBarWrap: { width: 200 },
 }));
