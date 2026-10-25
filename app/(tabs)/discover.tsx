@@ -10,6 +10,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 import { AppSearchbar } from '@/components/AppSearchbar';
 import { useHover } from '@/hooks/useHover';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { AddSeriesDialog } from '@/components/AddSeriesDialog';
 import { MalAttribution } from '@/components/MalAttribution';
 import { PosterTile } from '@/components/PosterTile';
@@ -20,8 +21,9 @@ import {
   type DiscoverQuery,
   type DiscoverState,
 } from '@/repositories/DiscoverRepository';
+import { userFacingMessage } from '@/repositories/errorMessage';
 import { currentSeason, nextSeason } from '@/domain/seasonTiming';
-import { logoGradient, radii, shadows, spacing } from '@/theme/colors';
+import { depth, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
@@ -40,12 +42,21 @@ type Section = { key: string; label: string; query: DiscoverQuery };
 
 export default function DiscoverScreen() {
   const styles = useStyles();
+  // For the hero's gradient stops, which are a palette entry rather than a module const now — see
+  // the token rule at the head of src/theme/colors.ts.
+  const colors = useThemeColors();
   const router = useRouter();
   const isWideWeb = useIsWideWeb();
   const [searchText, setSearchText] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [expanded, setExpanded] = useState<Section | null>(null);
   const [pendingAdd, setPendingAdd] = useState<ReconcileSeries | null>(null);
+  // What a failed Add says. Every write in this app is a network round trip to Postgres (see
+  // CLAUDE.md's "What this is"), so a rejection here is an ordinary outcome rather than an
+  // exceptional one — and until prd/13-three-fixes-wave-2.md step 1 this was the one write in the
+  // app that reported nothing at all: no catch in handleAdd and no error surface anywhere in the
+  // file, so an offline tap left the dialog open, the show unadded and the screen unchanged.
+  const [addError, setAddError] = useState<string | null>(null);
 
   const sections = useMemo<Section[]>(() => {
     const thisSeason = currentSeason();
@@ -66,10 +77,30 @@ export default function DiscoverScreen() {
   // that pages through the whole category, so it gets the paginated hook.
   const expandedResults = usePaginatedDiscover(expanded?.query ?? null);
 
+  /**
+   * Writes the prospective series the Add dialog has finished asking about, and says so if it
+   * cannot.
+   *
+   * **`pendingAdd` is kept on failure**, which is the whole shape of the fix (PRD 13 §6 q2 A): the
+   * dialog stays open still holding the status and the ticks the user just chose, so the **Add**
+   * button already on screen *is* the retry and a twelve-season picker is not re-done to repeat one
+   * offline tap. It is cleared only on success, which is also what closes the dialog.
+   *
+   * The message comes from `userFacingMessage`, not `e.message` — so "new row violates row-level
+   * security policy for table series" never reaches a user. See src/repositories/errorMessage.ts
+   * for why reading `message` directly was worth stopping everywhere.
+   */
   async function handleAdd(choice: AddChoice, watchedMalIds: number[], dropReason: DropReason | null) {
     if (!pendingAdd) return;
-    await addDiscoveredSeries(pendingAdd, choice, watchedMalIds, dropReason);
-    setPendingAdd(null);
+    // Cleared as the attempt starts, not when the dialog closes: a sentence left over from the
+    // failed tap would otherwise sit above a retry that is succeeding.
+    setAddError(null);
+    try {
+      await addDiscoveredSeries(pendingAdd, choice, watchedMalIds, dropReason);
+      setPendingAdd(null);
+    } catch (e) {
+      setAddError(userFacingMessage(e, 'Could not add this show. Please try again.'));
+    }
   }
 
   const showingSearch = submittedQuery.length > 0;
@@ -103,7 +134,7 @@ export default function DiscoverScreen() {
           one, and the hero needs something to be made of. Search lives *inside* it, so the screen
           opens on the thing you came to do rather than on a title bar above a thin input. */}
       <LinearGradient
-        colors={[...logoGradient]}
+        colors={colors.brandHeroGradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[styles.hero, isWideWeb && styles.webHero]}
@@ -118,6 +149,7 @@ export default function DiscoverScreen() {
           onChangeText={setSearchText}
           onSubmitEditing={() => setSubmittedQuery(searchText.trim())}
           onClearIconPress={() => setSubmittedQuery('')}
+          onGradient
           style={[styles.searchbar, isWideWeb && styles.webSearchbar]}
         />
       </LinearGradient>
@@ -139,7 +171,8 @@ export default function DiscoverScreen() {
             state={searchState}
             onAdd={setPendingAdd}
             onRetry={retrySearch}
-            emptyMessage="Nothing new here — everything's already in your library"
+            emptyMessage={`No results for "${submittedQuery}" — check the spelling, or try the English title.`}
+            allTrackedMessage="Every match is already in your library."
           />
         </>
       ) : expanded ? (
@@ -149,7 +182,8 @@ export default function DiscoverScreen() {
             state={expandedResults.state}
             onAdd={setPendingAdd}
             onRetry={expandedResults.retry}
-            emptyMessage="Nothing new here"
+            emptyMessage="MyAnimeList has nothing in this list right now."
+            allTrackedMessage="Everything in this list is already in your library."
             onEndReached={expandedResults.loadMore}
             loadingMore={expandedResults.loadingMore}
           />
@@ -166,7 +200,19 @@ export default function DiscoverScreen() {
       {/* WebSidebar already shows this line on wide web (it's the "left bar" the sidebar owns) —
           rendering it here too would duplicate it on every wide-web screen. */}
       {!isWideWeb && <MalAttribution />}
-      <AddSeriesDialog series={pendingAdd} onConfirm={handleAdd} onCancel={() => setPendingAdd(null)} />
+      {/* `error` rather than a Snackbar of this screen's own: a Paper Snackbar is a Portal and so
+          is the dialog, and which one wins is the kind of thing that looks right on a wide browser
+          and is invisible behind the dialog on a phone. Inside the dialog it also sits next to the
+          Add button it is asking the user to press again. */}
+      <AddSeriesDialog
+        series={pendingAdd}
+        error={addError}
+        onConfirm={handleAdd}
+        onCancel={() => {
+          setPendingAdd(null);
+          setAddError(null);
+        }}
+      />
     </View>
   );
 }
@@ -184,13 +230,14 @@ function SubHeader({ label, onBack, style }: { label: string; onBack: () => void
   const styles = useStyles();
   const colors = useThemeColors();
   const [hovered, hoverHandlers] = useHover();
+  const press = usePressFeedback('row');
   return (
     <View style={[styles.subHeader, style]}>
       <Pressable
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel="Back to browsing"
-        style={[styles.subHeaderBack, hovered && styles.subHeaderBackHovered]}
+        style={({ pressed }) => [styles.subHeaderBack, hovered && styles.subHeaderBackHovered, pressed && press]}
         {...hoverHandlers}
       >
         <MaterialCommunityIcons name="chevron-left" size={18} color={colors.primary} />
@@ -205,6 +252,7 @@ function SubHeader({ label, onBack, style }: { label: string; onBack: () => void
 
 function SectionRow({ section, onViewAll, onAdd }: { section: Section; onViewAll: () => void; onAdd: (s: ReconcileSeries) => void }) {
   const styles = useStyles();
+  const press = usePressFeedback('card');
   const isWideWeb = useIsWideWeb();
   const [state, retry] = useDiscoverResults(section.query, PREVIEW_FETCH_COUNT);
   const preview = state.kind === 'READY' ? state.series.slice(0, PREVIEW_COUNT) : [];
@@ -215,7 +263,12 @@ function SectionRow({ section, onViewAll, onAdd }: { section: Section; onViewAll
         {/* One section-heading treatment, not Paper's variant on mobile and a custom style on web
             — same role, same voice, only the size steps up on the wider canvas. */}
         <Text style={[styles.sectionTitle, isWideWeb && styles.webSectionTitle]}>{section.label}</Text>
-        <Pressable onPress={onViewAll} accessibilityRole="button" accessibilityLabel={`View all ${section.label}`}>
+        <Pressable
+          onPress={onViewAll}
+          style={({ pressed }) => [styles.viewAllTarget, pressed && press]}
+          accessibilityRole="button"
+          accessibilityLabel={`View all ${section.label}`}
+        >
           <Text style={styles.viewAll}>View all</Text>
         </Pressable>
       </View>
@@ -244,13 +297,19 @@ function ResultsGrid({
   onAdd,
   onRetry,
   emptyMessage,
+  allTrackedMessage,
   onEndReached,
   loadingMore = false,
 }: {
   state: DiscoverState;
   onAdd: (s: ReconcileSeries) => void;
   onRetry: () => void;
+  /** Said when MyAnimeList itself returned nothing — a mistyped search, an empty category. */
   emptyMessage: string;
+  /** Said when it returned results and the already-in-your-library filter removed every one of
+   * them. Two messages rather than one because the grid cannot tell them apart from `series`
+   * alone, and the single message it used to show named the wrong cause for half of its uses. */
+  allTrackedMessage: string;
   /** Only the paginated "View All" grid passes these; search renders a single page. */
   onEndReached?: () => void;
   loadingMore?: boolean;
@@ -280,7 +339,9 @@ function ResultsGrid({
   if (state.series.length === 0) {
     return (
       <View style={styles.center}>
-        <Text variant="bodyLarge">{emptyMessage}</Text>
+        <Text variant="bodyLarge" style={styles.emptyMessage}>
+          {state.allTracked ? allTrackedMessage : emptyMessage}
+        </Text>
       </View>
     );
   }
@@ -307,6 +368,10 @@ function ResultsGrid({
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
+  // The empty messages name a cause and sometimes a thing to try, so they run longer than the one
+  // line they replaced; centred and measure-capped so they read as a sentence rather than as a
+  // label stretched across a six-column grid.
+  emptyMessage: { textAlign: 'center', maxWidth: 340, color: colors.textMuted },
   // EXPERIMENT — the hero. Rounded only at the bottom on mobile, matching the Series Detail
   // banner's existing 30px "big media moment" exception rather than inventing a second treatment.
   hero: {
@@ -315,7 +380,7 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: spacing.lg,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
-    ...shadows.md,
+    ...depth(colors.shadows.md),
   },
   heroTitle: { fontFamily: fontFamilies.displayBold, fontSize: 30, color: '#fff' },
   // White at 88% rather than a grey: on a saturated gradient a neutral grey goes muddy, while
@@ -324,7 +389,7 @@ const useStyles = makeStyles((colors) => ({
   // Only what's specific to this screen — the shared shape (radius, surface, and the load-bearing
   // minHeight:0 on the input) lives in AppSearchbar now. No border, because this one sits inside
   // the gradient hero where an outline reads as a seam.
-  searchbar: { marginTop: spacing.lg, borderWidth: 0, ...shadows.md },
+  searchbar: { marginTop: spacing.lg, borderWidth: 0, ...depth(colors.shadows.md) },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   error: { textAlign: 'center' },
   subHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
@@ -337,12 +402,18 @@ const useStyles = makeStyles((colors) => ({
   // searchbar margin between the two.
   sectionListContent: { paddingTop: spacing.lg },
   section: { paddingBottom: 12 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8 },
+  // No paddingVertical any more: `viewAllTarget`'s 44 is taller than the 36 this row used to be
+  // (a 15px title inside 2x8 of padding), so the touch target sets the row's height and the
+  // header keeps its vertical rhythm instead of growing by the difference.
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16 },
   sectionList: { paddingHorizontal: 12, gap: 12 },
   sectionLoading: { paddingVertical: 24 },
   sectionError: { alignItems: 'center', paddingVertical: 12, gap: 4 },
   sectionTitle: { fontFamily: fontFamilies.bodyBold, fontSize: 15, color: colors.textPrimary },
   viewAll: { fontFamily: fontFamilies.bodySemiBold, fontSize: 13.5, color: colors.primary },
+  // The only way into a full category, and it was a bare Pressable around a Text with no height
+  // at all. 44dp on the Pressable itself, centred, since the element *is* the target.
+  viewAllTarget: { minHeight: 44, justifyContent: 'center' },
   grid: { padding: 8 },
   footerLoading: { paddingVertical: 16 },
 
@@ -357,7 +428,7 @@ const useStyles = makeStyles((colors) => ({
     paddingHorizontal: 40,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
-    ...shadows.lg,
+    ...depth(colors.shadows.lg),
   },
   webHeroTitle: { fontFamily: fontFamilies.webSerifBold, fontSize: 38 },
   webHeroSubtitle: { fontSize: 15 },

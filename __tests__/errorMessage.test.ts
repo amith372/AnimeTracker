@@ -102,3 +102,95 @@ describe('the Edge Functions’ half of the convention', () => {
     }
   });
 });
+
+// prd/13-three-fixes-wave-2.md step 1, which is the third half of the same convention: unwrapping
+// an error and wording it well is worth nothing if the screen never catches it.
+//
+// `app/(tabs)/discover.tsx` awaited `addDiscoveredSeries` with no try/catch and held no error
+// surface at all — `AddSeriesDialog` types `onConfirm` as returning `void` and calls it unawaited,
+// so a rejected write was an unhandled rejection and the only visible effect was that nothing
+// happened: dialog still open, show not added. `app/series/preview.tsx` caught the identical call
+// one screen over, which is what made it an omission rather than a decision.
+//
+// **This is a bounded window, not a parse.** It reads the ADD_WINDOW lines ending at the call and
+// the ADD_WINDOW after it, which is enough to tell "inside a try" from "no try in this function"
+// and is deliberately not a brace walk — JSX, template literals and braces inside string literals
+// make that unreliable on these two files for no gain. It cannot catch a try that swallows the
+// error silently; the `userFacingMessage` assertion below is what covers the one screen this PRD
+// put in scope.
+describe('the screens’ half: a failed Add is caught and said out loud', () => {
+  const appDir = join(__dirname, '..', 'app');
+
+  /** Every `.tsx` under `app/`, recursively, as [path-relative-to-app, body] pairs — the same
+   * shape __tests__/entryRowShape.test.ts walks `src/` and `app/` with. */
+  function appScreens(): Array<[string, string]> {
+    const out: Array<[string, string]> = [];
+    const walk = (dir: string, prefix: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) walk(full, `${prefix}${entry.name}/`);
+        else if (entry.name.endsWith('.tsx')) out.push([`${prefix}${entry.name}`, readFileSync(full, 'utf8')]);
+      }
+    };
+    walk(appDir, '');
+    return out;
+  }
+
+  /** Lines above and below the call the assertion reads. 15 covers both call sites with room: the
+   * `try {` is 1 line above discover's call and 7 above preview's, and the `catch` is 3 and 1
+   * below. A window this size cannot be passed by accident and cannot be tripped by reformatting. */
+  const ADD_WINDOW = 15;
+
+  /** The files holding an `await addDiscoveredSeries(` call, keyed by path. Import lines are
+   * excluded by requiring the `await`, which is also what makes the call the statement a try can
+   * wrap. */
+  function addCallSites(): Array<[string, string[], number]> {
+    const out: Array<[string, string[], number]> = [];
+    for (const [path, body] of appScreens()) {
+      const lines = body.split('\n');
+      lines.forEach((line, i) => {
+        if (line.includes('await addDiscoveredSeries(')) out.push([path, lines, i]);
+      });
+    }
+    return out;
+  }
+
+  test('both of the two call sites are the ones expected, so the scan is not vacuous', () => {
+    // Two, counted off the tree on 2026-10-25: Discover's Add dialog and the not-yet-tracked
+    // preview screen's chip row. A third surface added later fails here on purpose — that is the
+    // moment to give it a catch, not the moment to widen this list.
+    expect(addCallSites().map(([path]) => path).sort()).toEqual(['(tabs)/discover.tsx', 'series/preview.tsx']);
+  });
+
+  test('every screen that adds a Discover result catches the failure', () => {
+    const offenders: string[] = [];
+    for (const [path, lines, i] of addCallSites()) {
+      const before = lines.slice(Math.max(0, i - ADD_WINDOW), i).join('\n');
+      const after = lines.slice(i + 1, i + 1 + ADD_WINDOW).join('\n');
+      if (!/\btry\s*\{/.test(before)) offenders.push(`${path}:${i + 1} is not inside a try`);
+      if (!/\bcatch\s*\(/.test(after)) offenders.push(`${path}:${i + 1} has no catch after it`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  test('Discover words the failure with userFacingMessage rather than the backend’s own text', () => {
+    const body = readFileSync(join(appDir, '(tabs)', 'discover.tsx'), 'utf8');
+    expect(body).toContain('userFacingMessage(e,');
+    // The point of the helper: a PostgREST or GoTrue `message` must not be what the user reads.
+    //
+    // Comment lines are dropped first, because this file's own prose explains that the message
+    // comes from userFacingMessage and *not* from `e.message` — a scan that read comments would
+    // fail on the sentence describing the fix. `\b` then keeps `state.message` out of it, which is
+    // a different and legitimate read: DiscoverRepository's own describeError for a failed *list*
+    // fetch, which this screen displays on purpose and which PRD 13 does not touch.
+    //
+    // Asserted on this one screen rather than on both, because `preview.tsx`'s raw `e.message` is
+    // PRD 13 §4's deliberate exclusion (a third screen and a fourth check) and is owed, not fixed
+    // — widening this would fail for a reason that PRD declined.
+    const code = body
+      .split('\n')
+      .filter((line) => !/^\s*(\/\/|\/?\*)/.test(line))
+      .join('\n');
+    expect(code).not.toMatch(/\be\.message\b/);
+  });
+});

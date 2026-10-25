@@ -55,10 +55,22 @@ function step2Title(title: string, showPicker: boolean): string {
 
 export function AddSeriesDialog({
   series,
+  error,
   onConfirm,
   onCancel,
 }: {
   series: ReconcileSeries | null;
+  /**
+   * Why the last Add did not go through, already in the app's own language — the caller runs it
+   * through `userFacingMessage` (prd/13-three-fixes-wave-2.md step 1).
+   *
+   * It lives here rather than in a Snackbar on the calling screen because the caller keeps this
+   * dialog *open* on a failure, holding the status and the ticks the user chose, so the retry is
+   * the **Add** button below and the sentence belongs beside it. A Paper `Snackbar` would also be
+   * a second Portal competing with this one, which reads correctly on a wide browser and can sit
+   * behind the dialog on a phone.
+   */
+  error?: string | null;
   /** The status picked, the MAL ids of every entry ticked, and the reason if one was given —
    * `applyAddChoice`'s three inputs. */
   onConfirm: (choice: AddChoice, watchedMalIds: number[], dropReason: DropReason | null) => void;
@@ -248,6 +260,16 @@ export function AddSeriesDialog({
             )}
           </ScrollView>
         </Dialog.ScrollArea>
+        {/* Outside the ScrollArea for the same reason the buttons below are: a failure the user is
+            being asked to retry must not be 300px down a picker they have already scrolled past.
+            `colors.red`, the palette's one error voice (app/onboarding/login.tsx and privacy.tsx
+            style their own error lines with it, and __tests__/themeContrast.test.ts pins it
+            byte-identical across the two appearances). */}
+        {error != null && (
+          <Text variant="bodyMedium" style={styles.error}>
+            {error}
+          </Text>
+        )}
         {/* Pinned below the scrolling area, not inside it, which is where these buttons used to
             sit. With a radio list that was a distinction without a difference; with a 12-season
             picker above them it is the difference between "Add" being there and being 300px down
@@ -279,7 +301,7 @@ export function AddSeriesDialog({
  * are later recognised — the Library rows, the wide filter column, the Detail pill, the share page
  * — carries the hue, so learning them here without it meant learning them twice.
  *
- * Deliberately not the Detail screen's chip row (prd/10-the-second-register.md step 8): its fifth
+ * Deliberately not the Detail screen's chip row (DESIGN.md § "The Status Dot"): its fifth
  * choice is "From watch marks", which is not a status and has no hue, and four dots beside a blank
  * fifth chip reads worse than none.
  */
@@ -343,4 +365,7 @@ const useStyles = makeStyles((colors) => ({
   // there.
   statusDot: { width: 7, height: 7, borderRadius: 4, flexShrink: 0 },
   statusLabel: { flex: 1, color: colors.textPrimary, marginLeft: spacing.sm },
+  // Matching the ScrollArea's own horizontal padding, so the sentence lines up with the picker it
+  // is reporting on rather than running to the dialog's edge.
+  error: { color: colors.red, paddingHorizontal: spacing.lg, marginTop: spacing.sm },
 }));

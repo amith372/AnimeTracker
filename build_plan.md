@@ -34,16 +34,39 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-> ### Read this first, 2026-10-25: **there is nothing left that a session can build unasked.**
+> ### Read this first: **two fixes are buildable, and they are plan 29's 29a and 29c.**
+>
+> **Added 2026-10-25**, at the end of the same day, by plan 24's correctness review — the second of
+> the four reviews approved 2026-10-20, run over the working tree against `origin/master` rather
+> than the committed range (see plan 24 for why). Three findings, all three re-verified in the tree,
+> triaged into **plan 29**: **29a** (a failed Add in Discover reports nothing) and **29c** ("Mark
+> all" disabled on the one show it would help) are fixes needing no PRD and no sign-off, in that
+> order. **29b is not** — one unsaveable show locks an account on the import screen for good, and
+> the escape it needs is a promise to the user ("go to my library anyway" against "re-import next
+> launch"), so it wants a decision before code.
+>
+> **Still owed on plan 24:** `security-review` over the same scope, and the critique's Assessment B.
+> Neither needs the user while it runs.
+>
+> The banner below is what this said before that review, and it is still true of everything else.
+>
+> ### Everything that is not plan 29: **nothing is buildable. Say so and stop.**
+>
+> This said "one thing is buildable" for the length of 2026-10-25, which is how long plan 23 took:
+> its PRD (`prd/12-one-entry-row.md`) was written and signed off that morning with all three
+> questions answered as recommended, and **all four steps landed the same day**. Step 4 was the last
+> of them — a pinning test plus two document corrections, nothing a user can see. **Plan 23's four
+> checks are the user's** and are under plan 23 below; three are one browser sitting and the fourth
+> rides on gate line 1.
 >
 > Plan 26 finished on 2026-10-24 except **26g**, which the review itself marked *not statically
 > confirmable* — it is a `removeClippedSubviews` suspicion that is answered on the Android emulator
-> during gate line 17, not by editing code. Everything after it in this file is one of:
+> during gate line 17, not by editing code. Everything else in this file is one of:
 > **blocked on the gate clearing** (plan 27 step 6, plan 3), or **waiting on sign-off**
-> (plan 19 steps 2-3, plan 21, plan 23's PRD, plan 24's wave 2, plan 25 steps 1 and 3, plan 2).
+> (plan 19 steps 2-3, plan 21, plan 24's wave 2, plan 25 steps 1 and 3, plan 2).
 >
-> So a session told a bare "continue" should **say so and stop**, not pick the next heading and
-> start. The useful work is the user's: the **31-line gate below, all thirty checks unrun**, and a
+> So a session told a bare "continue" **says so and stops**, rather than picking the next heading and
+> starting. The useful work is the user's: the **31-line gate below, all thirty checks unrun**, and a
 > sign-off on whichever PRD comes next. Offer to draft one; do not draft and build it in one go.
 >
 > ### Also unresolved, and not a code task: **`HEAD` does not stand on its own.**
@@ -77,14 +100,20 @@ never read off what the implementation returned.
 3. ~~**Plan 25 step 2 — a `GLOSSARY.md`, written with `domain-modeling`.**~~ **Built 2026-10-23**
    (`GLOSSARY.md`, repo root). **What remains is its check**: read it against `CLAUDE.md`'s Data
    model and status-derivation table.
-4. **Plan 22's seven items, then plan 26's six fixes.** With plan 28 finished, these are what a
-   session told "continue" takes next: both plans were triaged 2026-10-20 and are **fixes and
-   deletions, needing no PRD and no sign-off**. Plan 22 is ordered first within itself so the items
-   on screens the gate already covers land before those screens are checked.
+4. ~~**Plan 22's seven items, then plan 26's six fixes.**~~ **Built 2026-10-23 and 2026-10-24**,
+   needing no PRD and no sign-off, as the triage said. **What remains are their checks**, which are
+   gate lines 4-11, 13, 15, 17, 27-31 — and **26g**, which is not a code task: it is answered on the
+   emulator during gate line 17.
+5. ~~**Plan 23 — one entry row.**~~ **PRD'd, signed off and built in full on 2026-10-25.** Its four
+   checks are under plan 23 below.
 
-Everything *else* needs a sign-off (plan 19 steps 2-3, plan 25 step 3, plans 21, 23 and 3) or is a
-check waiting on the user. The check gate above is twenty-five checks over twenty-six lines; plan 3
-does not start until it is empty.
+6. **Plan 29's 29a, then 29c** — the correctness review's two plain fixes, added at the end of
+   2026-10-25. No PRD and no sign-off, as with plans 22 and 26. **29b is not on this list**: it
+   needs a decision about what the escape promises, not just code.
+
+Everything *else* in this file needs a sign-off (plan 19
+steps 2-3, plan 25 steps 1 and 3, plans 21, 24's wave 2, 2 and 3) or is a check waiting on the user.
+The check gate above is thirty checks over thirty-one lines; plan 3 does not start until it is empty.
 
 **Four things were added 2026-10-20** by a session asking what else could be made faster and what
 could be reviewed before the region move. Read them where they live, not here:
@@ -369,15 +398,15 @@ the sequencing rule, taken deliberately: a fix landed after its screen is checke
 check.
 
 **Terminal — 10 minutes**
-- [ ] 1. `npx jest`, then read `__tests__/reconcileQueue.test.ts`'s comments: every figure derived from the inputs, not read off the implementation
+- [ ] 1. `npx jest`, then read `__tests__/reconcileQueue.test.ts`'s comments: every figure derived from the inputs, not read off the implementation. Plus prd/12 step 4: read `__tests__/entryRowShape.test.ts`'s comments the same way — its one-per-file counts of the tick row's shape come from the PRD's five surfaces and its §5 exclusions, so a count the comment cannot account for is the failure
 - [ ] 2. `git diff 45f0c62~1 -- __tests__/` — no existing `watched`/`total` figure moved
 
 **Browser, signed in, wide window — one sitting, clears the most**
 - [ ] 3. Library loads with both new columns (`reconcile_reviewed_at`, `drop_reason`) — pill and meter unchanged **by the migrations** (plan 28 changes both deliberately: the filter label reads **"Part-way through"**, not `Watched X/Y`, and a finished show draws no meter). One look clears two checks. Plus plan 28: the reconcile banner and the grid end on the **same edge**, covers **fade in** from the warm placeholder on a cold cache, and light is **byte-identical** to the pre-step-1 capture
 - [ ] 4. The × corner exit and its caption: Library, For you, Catch up, the preview link, a cold `/series/<id>` tab, and Remove from that tab
-- [ ] 5. Drop sheet: ticks stick, dismiss is not a cancel, no sheet on a one-entry show, Mark all leaves a won't-watch skipped. Plus plan 26e: on a show whose only unticked row **is** that skip (mark one season watched and one won't-watch, two-entry show), **Mark all must render greyed out** — the pre-fix behaviour is an enabled button that marks nothing and Snackbars "Nothing left to mark"
+- [ ] 5. Drop sheet: ticks stick, dismiss is not a cancel, no sheet on a one-entry show, Mark all leaves a won't-watch skipped. Plus plan 26e: on a show whose only unticked row **is** that skip (mark one season watched and one won't-watch, two-entry show), **Mark all must render greyed out** — the pre-fix behaviour is an enabled button that marks nothing and Snackbars "Nothing left to mark". Plus prd/12 step 2: these rows are the shared `EntryRow` at **compact** density — 48px and `bodyMedium`, visibly tighter than the reconcile queue's, which is the one thing that must still differ between the two
 - [ ] 6. Drop reasons: six chips, survives a relaunch, unselects; a *new* show added Dropped-with-reason keeps it; one-entry show gets chips and no picker
-- [ ] 7. Add dialog: Watched ticks all six, Dropped 3/6 draws, a movie has no step 2, a row taps anywhere, Add stays on screen, Back keeps the choice. Plus plan 28: the dialog **asks its question** (a group label, no straight quotes), its five rows carry **status dots**, and `preview.tsx`'s chips are a real 44dp — both edits, since `minHeight` alone does nothing while `alignItems: 'center'` cancels the stretch
+- [ ] 7. Add dialog: Watched ticks all six, Dropped 3/6 draws, a movie has no step 2, a row taps anywhere, Add stays on screen, Back keeps the choice. Plus plan 28: the dialog **asks its question** (a group label, no straight quotes), its five rows carry **status dots**, and `preview.tsx`'s chips are a real 44dp — both edits, since `minHeight` alone does nothing while `alignItems: 'center'` cancels the stretch. Plus prd/12 step 2: these rows are the shared `EntryRow` at **compact** density — 48px and `bodyMedium`, visibly tighter than the reconcile queue's, which is the one thing that must still differ between the two
 - [ ] 8. Meter, **after plan 28 step 3 answered this line's own question**: a standalone movie (one track), a plan-to-watch show now draws **no** meter (the empty 0/N read as a divider, not a baseline), a finished show draws none either, a part-way show draws one, and **5/5 seasons over 0/3 movies draws both halves** — the case a per-half rule would have deleted. Plus the Library's `COUNT` lens, and the filter label reading "Part-way through"
 - [ ] 9. `/s/<slug>` beside your own Library — one show draws the same tracks in both, the page still renders, and the subheading reads **two counts** ("12/18 seasons, 2/4 movies"), never one summed fraction. Plus plan 28: a **"Watched (forgot details)" series shows no "0/2 seasons"** beneath it while a dropped one still shows its own; the measure is ~900–960 and the thumb 64×90, so the void between genres and figures is gone — check with **one show and with fifty**
 - [ ] 10. Detail's entry list: Seasons/Movies headings only on a show that has both, every row ticks from anywhere, ⓘ opens the popup. Plus plan 28: the **active status chip is scrolled into view** with its scroll indicator showing, no row reads "· 0 episodes", only **one** "Data from MyAnimeList" on the wide layout — **the sidebar footer**, with the status-column footnote now reading "Watch marks stay in your account" (ruled 2026-10-22; the phone branch keeps its own line, having no sidebar) — and the wide hero no longer reads as a frame around nothing
@@ -390,7 +419,7 @@ check.
 **Android emulator, light appearance**
 - [ ] 11. The phone register of 4–10 and 20 above, plus the emulator half of the Paper-icon fix. Plus plan 28: **nothing is silent under a finger** — press and hold the **tick row** on Detail and the row changes before the mark does, then every card, row and chip; the three tab-bar labels are no longer clipped mid-glyph (the "y" descender is back); and the Library filter chip carries its **status dot** while the Detail chip row still carries **none**
 - [ ] 12. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
-- [ ] 13. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it. Plus plan 28: no row reads "· 0 episodes" beside an airing badge
+- [ ] 13. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it. Plus plan 28: no row reads "· 0 episodes" beside an airing badge. Plus prd/12 step 3: an arc-tracked entry (**One Piece**) draws **non-tickable with no checkbox**, long season titles now **truncate to one line** (they did not before, and this screen adopted the shared row to get the arc branch), and **Mark all leaves that entry alone** — a count that includes it means the narrowing did not take, and the show would be added watched with an empty arc set
 - [ ] 14. The four onboarding screens full width, nothing clipped, no margins that were not there before
 
 **Android emulator, dark appearance** — `adb shell cmd uimode night yes`, reload Metro, then `night no`
@@ -405,7 +434,7 @@ check.
 
 **A fresh MAL-linked account** — the only sitting needing a clean account
 - [ ] 16. Import runs behind a progress bar to a populated Library, no checklist, banner names a real N, and a relaunch does not re-import
-- [ ] 17. The review surface: settle a show two ways, search narrows the list but not the counter, and a relaunch holds every settlement
+- [ ] 17. The review surface: settle a show two ways, search narrows the list but not the counter, and a relaunch holds every settlement. Plus prd/12 steps 1-2: **One Piece** still draws "Tracked by story arc" and still does not tick, and these rows are the shared `EntryRow` at **comfortable** density (52px, `bodyLarge`, its own left inset)
 - [ ] 18. A won't-watch, a manual status and a like all survive "Check for new shows", and nothing anywhere offers to *replace* a library
 
 **Its own sitting, last** — `GROQ_API_KEY=invalid`, redeploy both model functions with `--use-api`
@@ -1594,34 +1623,81 @@ shipped 2026-10-20 with 13 tests and **gate line 4 is its check**. Not a saving,
 
 ---
 
-# Plan 23 — One `EntryList` for the four screens that draw it · **the review's own biggest question; needs a PRD**
+# Plan 23 — One entry row for the five surfaces that draw it · **fully built 2026-10-25 (`prd/12-one-entry-row.md`, all four steps, PRD written and signed off the same day with all three questions answered as recommended); nothing here is left to build, and four checks are outstanding — three in one browser sitting, one in the terminal**
 
-Assessment A's closing question, and it is the right one: four screens ask "how far did you get",
-the rule is written down twice (`DESIGN.md:260-279`, `groupEntriesByKind`'s own header) and
-implemented once; `new-shows` lacks the Mark all its three siblings have; `dropReason.ts:48-51`
-already files a bug for the label half of the same drift. **Is the problem that the rules are hard
-to follow, or that there is no shared component for the four screens to be wrong in only one place
-at a time?**
+Assessment A's closing question, answered in `prd/12-one-entry-row.md` — **read that, not this**.
 
-Plans 22c and 22d are the *fixes*; this is the question of whether they should instead be one
-component. **Building it would retire more of the review than any individual item in it** — 22c,
-22d, the audit's finding 3 (two verbatim copies of the same entry row, `reconcile.tsx:438-497` and
-`EntryPicker.tsx:147-208`) and part of 22a all collapse into it.
+**Two things this plan's old heading asserted were wrong**, and both are findings of the PRD rather
+than quibbles. It is **five** surfaces, not four — 22c found `DESIGN.md` itself undercounting and
+omitting `new-shows`, the one a returning user meets every month. And what was duplicated is the
+**row**, not the list: reconcile and `new-shows` draw their rows inside someone else's `FlatList`,
+so a shared `EntryList` carrying its own scroll container could never have served either.
 
-Needs a PRD, because the four surfaces genuinely differ: reconcile is virtualised over a long
-queue, `EntryPicker` runs inside a dialog with no ids yet, Detail has per-row ⓘ and × buttons, and
-`new-shows` is a checklist of things not yet in the library. A component that serves all four
-without a prop for every difference is the whole design problem. **Sequence it before plan 22c/22d
-or after, never both** — doing the fixes and then the component means doing the work twice.
+**It retired what this plan predicted**: the over-engineering audit's finding 3 (reconcile's
+`EntryRow` and `EntryPicker`'s `PickerRow` — the same ~60 lines twice) and 22d's deferred
+arc-tracked divergence. The sequencing warning is spent: 22c and 22d landed first, which turned out
+to help rather than cost, because they extracted the two *rules* and left only the rendering.
+
+**Four checks are outstanding, all four the user's — the first three are one browser sitting, the
+fourth is terminal and rides on gate line 1:**
+
+- **Step 1** — the reconcile queue on an account tracking **One Piece**: its entry still draws the
+  list glyph with "Tracked by story arc" and still does not tick. Failure is a tickable One Piece row.
+- **Step 2** — the reconcile queue and the Add dialog's second step, on one show with at least one
+  film: rows look as they did, reconcile's taller and larger-typed with its own left inset, the
+  dialog's tighter and smaller, and both still tick. Failure is the two at one density, a row that
+  stopped ticking, or a heading on a seasons-only show.
+- **Step 3** — Library → ⋯ → Check for new shows, One Piece with a new season found: its entry
+  draws **non-tickable with no checkbox**, long season titles now **truncate to one line**, and
+  **Mark all leaves that entry alone** while reporting a count matching what it did mark. Failure is
+  a tickable arc row, or a count that disagrees with the rows.
+
+- **Step 4** — `npx jest` (five new assertions, 714 tests), then read
+  `__tests__/entryRowShape.test.ts`'s comments: every count derived from the PRD's five surfaces and
+  its §5 exclusions, not read off a grep of the tree. Failure is a figure the comments cannot
+  account for.
+
+**Step 4, built 2026-10-25.** `__tests__/entryRowShape.test.ts`, plus `DESIGN.md` § "Entry rows",
+which described three separate tick rows where there is now one — it gains a bullet naming the
+component and its one `density` prop, and its sibling-rows rule now says why Detail and preview are
+out of that component permanently. The heading correction this step owed (four → five, list → row)
+had already landed when the PRD was written; what was left of it is the status line above.
+
+**Each of the five assertions was verified by introducing the regression it claims to catch**, not
+by watching it pass — a fourth hand-rolled copy of the shape, the role "improved" to `button`, an
+`IconButton` inside a press area, the sibling container converted to a `Pressable`, and a second
+`arcsForMalId(...) !== undefined`. Every file was restored byte-identically afterwards (md5). The
+container conversion is the one worth recording: it fails **four** of the five at once, including
+the press-area rule, because folding Detail's siblings in is exactly what puts a real `<button>`
+inside a `<button>`.
+
+**Two things the step settled:**
+
+- **The shape exists three times, not once, and the guard is an allowlist rather than a ban.**
+  Detail has two of its own — the tick half of its sibling row, and `ArcListRow`'s one row per story
+  arc, which holds no other control and so can be a single `Pressable` outright. Both are permanent
+  under §5, so the test counts the shape per file (`EntryRow.tsx` 1, `[id].tsx` 2) and fails on a
+  third in either direction: a new file, or a third inside Detail.
+- **"No other button inside a press area" is asserted tree-wide**, over every `Pressable` in
+  `src/` and `app/` rather than over Detail's row, because nothing about `validateDOMNesting` is
+  specific to that file. Zero today. It names `IconButton` and `Button` rather than "any control":
+  a *non-interactive* Paper `Chip` badge does sit inside the Library row's `Pressable`
+  (`app/(tabs)/index.tsx`), and whether Paper's `TouchableRipple` makes that a nested `<button>` on
+  web is a question about that row, unverified, and not this step's to answer.
 
 ---
 
-# Plan 24 — Finish the reviews · **wave 2 not started**
+# Plan 24 — Finish the reviews · **wave 2 started 2026-10-25: the correctness review ran, two are still owed**
 
-Three of the four approved 2026-10-20 are still owed. **None needs the user while it runs.**
+Two of the four approved 2026-10-20 are still owed. **None needs the user while it runs.**
 
-- **Correctness `code-review`** over `origin/master..master` at effort high.
-- **`security-review`** of the same range.
+- ~~**Correctness `code-review`** over `origin/master..master` at effort high.~~ **Ran 2026-10-25**,
+  at effort high, but over the **working tree against `origin/master`** rather than that range —
+  decided with the user, because ~55 files of plans 22, 23 and 28 are uncommitted, so the committed
+  range contains none of the newest four plans' modules and does not typecheck alone. Three findings,
+  all three re-verified in the tree and triaged into **plan 29**; none built.
+- **`security-review`** of the same range. **Use the same working-tree scope**, for the reason
+  above — the committed range is not the code that runs.
 - **Assessment B** (detector + browser evidence) of the `$impeccable critique`. **Until it lands
   the critique is formally incomplete**: the command's hard invariant is that both assessments run,
   and `.impeccable/critique/2026-10-20T16-30-00Z__app-tabs.md` leads with a banner saying so. When
@@ -1634,11 +1710,18 @@ critique reads `DESIGN.md` (current) while the stale sidecar feeds the detector,
 and the "don't re-assert AA without re-measuring" warning. And **a clean detector run is not a
 pass** here — proven by positive control.
 
-**One cleanup the reviews produced:** `.impeccable/critique/ignore.md`'s "Deliberately NOT ignored"
-list still names `onPrimary` hardcoded `#FFFFFF`, which is **fixed** — a palette token
-(`colors.ts:30`) overridden to `#17130F` (`useTheme.ts:43`) and read via `palette.onPrimary`
-(`theme.ts:24`). Prune it, or every future run re-reports a closed item. Re-count the "6 unlabeled
-icon-only IconButtons" in the same pass — the review found three remain, not six.
+~~**One cleanup the reviews produced:** `.impeccable/critique/ignore.md`'s "Deliberately NOT
+ignored" list still names `onPrimary` hardcoded `#FFFFFF` … re-count the "6 unlabeled icon-only
+IconButtons" in the same pass.~~ **Done 2026-10-25.** Both entries were **rewritten rather than
+pruned**, following the precedent the same file set on 2026-10-22: the rule stays in review and the
+closed instance is recorded under it, so a future run neither re-reports it nor reads the scope as
+narrower than it is. Two corrections to what this paragraph asserted, both verified in the tree
+rather than taken from the review: the `onPrimary` fix is at `colors.ts:98` / `useTheme.ts:60` /
+`theme.ts:38`, not the line numbers above (and `theme.ts` routes `onSecondary` and `onTertiary`
+through the same token); and the IconButton re-count is **zero remaining, not three** — all eight
+carry a label, both `dots-vertical` menus read "More options", `preview.tsx`'s `arrow-left` takes
+its label from `useBackDestination()`, and Detail's bare back arrow became the × corner exit
+(plans 11/17). Counted over the working tree, which is what a critique reads.
 
 ---
 
@@ -2561,7 +2644,10 @@ with no explanation, a credential the manager did not catch, or a new gradient. 
   smaller performance items, and `vercel` F6 which plan 19 step 1 already owns verbatim.
 - **Plan 22's family** — §4's owned table, Correction 1's re-derivation of plan 22a's premise, and
   the correctness halves of capture-pass evidence item 3 and `vercel` F10.
-- **Plan 23's family** — the Detail entry row and the one `EntryList` for the four screens.
+- **Plan 23's family** — the Detail entry row and the one `EntryList` for the four screens. (Both
+  halves of that phrasing turned out to be wrong when the PRD was written: it is a **row**, not a
+  list, over **five** surfaces, and Detail's is the one that stays separate. Left as the review
+  routed it, with the correction stated in plan 23.)
 - **Item 22's "let the mark be large"** (96px on a 390px screen is a favicon) → "What is still
   owed". A real option that wants the user's signature, not a lens's.
 
@@ -2607,3 +2693,93 @@ evidence item 2 is `ignore.md`'s ARIA role nesting, out of scope and raised by n
 capture-pass evidence item 3 (a dead session token routing to `/onboarding/privacy`) is a
 correctness defect that **needs a home in plan 22** — what the gate needs is to tell "403 user does
 not exist" from "dropped connection", which `useLibraryMetaFlag` deliberately cannot do today.
+
+---
+
+# Plan 29 — What the correctness review found, wave 2 · **specified in `prd/13-three-fixes-wave-2.md` (written and signed off 2026-10-25, all three questions answered as recommended), so all three steps are buildable in order**
+
+The second wave of plan 24, run 2026-10-25 at effort **high**, over the **working tree against
+`origin/master`** rather than `origin/master..master` as plan 24 words it — decided with the user
+that day, because ~55 files of plans 22, 23 and 28 are uncommitted, so the committed range does not
+contain `EntryRow.tsx`, `CoverImage.tsx` or `session.ts` at all and a review of it would have read
+a tree that does not typecheck on its own. 93 code files, ~9k inserted lines. `tsc --noEmit` clean
+and 714/714 tests green at the time it ran.
+
+**All three findings were re-verified in the tree before being written down here**, not taken from
+the report: each one below names the lines that were read. None is a crash.
+
+**This triage said none needed a PRD, and `prd/13-three-fixes-wave-2.md` was written anyway on
+2026-10-25, at the user's ask.** That was the right call and the triage was half wrong: 29a and 29c
+really are fixes the size of plans 22 and 26, but **29b is a decision, not a fix** — this section's
+own words are that *"go to my library anyway" and "re-import next launch" are different promises*,
+which is a question about what the app owes a user whose import will never succeed. The PRD covers
+all three so one sign-off clears the wave, and it holds the three steps, their user-run checks and
+the derived test figures. **On any conflict with this section, the PRD wins and this is corrected.**
+
+### 29a — A failed Add in Discover says nothing at all · **built 2026-10-25 (`prd/13-three-fixes-wave-2.md` step 1), check outstanding**
+
+`app/(tabs)/discover.tsx:71-75`'s `handleAdd` awaits `addDiscoveredSeries` with no `try`/`catch`,
+and the screen has no Snackbar anywhere in the file. `AddSeriesDialog` types `onConfirm` as
+returning `void` and calls it at `:149`/`:263` without awaiting, so a rejected write is an
+unhandled rejection: the dialog stays open, the show is not added, and nothing on screen changes.
+**`app/series/preview.tsx:143-148` catches the same call** and renders `addError`, which is both
+the proof that this is an omission rather than a decision and the shape of the fix.
+
+The likeliest trigger is not exotic: `add_series` raising anything other than `23505`, or a dropped
+connection on a phone. (A `23505` is the already-in-your-library case, which `addImportedSeries`
+tolerates deliberately — see 29b.)
+
+### 29b — One unsaveable show locks the account on the import screen, permanently · **not built**
+
+`app/onboarding/import.tsx:61-83`: `save` stamps `markInitialImportComplete()` **only** when
+`failed === 0`, and `addImportedSeries` (`AnimeRepository.ts:466-477`) counts every per-series error
+except `23505` as `failed`. So one series that fails `add_series` *repeatably* — a constraint the
+payload keeps violating, not a blip — leaves `initial_import_completed_at` null for good. The
+`SAVE_ERROR` branch at `:122-136` offers **only Retry**, on a headerless route, and
+`app/(tabs)/index.tsx:291` redirects any MAL-linked account with a null stamp straight back here.
+There is no way to the Library, to Account, or out.
+
+The stamp-on-clean-save rule is deliberate and its reasoning is in the function header (an
+interrupted first run should re-import rather than strand a half-filled Library). **What is missing
+is the escape**, not the rule: a second action on that branch, or a bound on how many times Retry
+is the only answer. Worth settling with the user before building, since "go to my library anyway"
+and "re-import next launch" are different promises.
+
+### 29c — "Mark all" is disabled on the one show it would actually help · **not built**
+
+`src/components/EntryPicker.tsx:62` counts `outstanding` through `isTickableInPicker`, which
+excludes an arc-tracked entry, and `:74` disables the button when that count is zero. That is
+correct for one of its two callers and wrong for the other:
+
+- **`AddSeriesDialog.tsx:192`** sets the ticked set itself, from `entries.filter(isTickableInPicker)`.
+  It has no arc write and no `series.id` to write against, so excluding the arc entry is right —
+  this is the same asymmetry `prd/12-one-entry-row.md` step 3 settled for `new-shows`.
+- **`DropSheet.tsx:97`** passes the Detail screen's `onMarkAll` (`app/series/[id].tsx:287`), which
+  calls `markAllEntriesWatched` — and that **does** mark an arc-tracked entry, filling
+  `watched_arc_keys` through `fullyWatchedArcKeys` (`AnimeRepository.ts:262-273`). So dropping One
+  Piece, whose only unresolved entry is its arc-tracked season, renders "Mark all" greyed out over
+  a button that would have worked.
+
+Narrow by construction: One Piece is the only arc-tracked id, and the row has to be the series'
+last unresolved one. **It is the mirror image of 26e** — there the count promised more than the
+button did, here it promises less — and the fix follows the rule plan 23 step 3 already wrote down:
+*the narrowing belongs to the surface, not to the rule*, so the count should come from the caller
+that knows whether it can fill an arc set.
+
+### What the review read and found sound
+
+Kept because a future review that re-raises one of these is spending a slot twice, and because two
+of them were pinned by the very migrations this file calls pushed: the `rollbackLibrary` `undefined`
+fix; the `mark_entries_watched` transaction and the client/SQL argument agreement across it; the
+`add_series` `create or replace` being byte-faithful to the original plus `drop_reason`; the
+`api_cache` key-shape union across both new migrations against the keys `apiCache.ts` actually
+writes; `droppedPenaltyWeight` against `DROPPED_GENRE_WEIGHT`'s ceiling proof; the `tasteFingerprint`
+v2 / `tasteBucketDigest` / `r2` invalidation split (plan 26c); `entryProgress`'s `skipped` subset
+semantics through `meterTracks` and `isPartWayThrough`; the removal of the `deleted_at` filters
+(nothing writes that column, and `shared-library` still filters harmlessly); and `applyAddChoice`'s
+"watchedMalIds is the complete statement" behaviour against both of its callers.
+
+### What is still owed on plan 24 after this
+
+`security-review` over the same scope, and Assessment B of the `impeccable` critique with the
+synthesis plan 24 describes. Neither has run.
