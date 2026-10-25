@@ -34,6 +34,32 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
+> ### Read this first, 2026-10-25: **there is nothing left that a session can build unasked.**
+>
+> Plan 26 finished on 2026-10-24 except **26g**, which the review itself marked *not statically
+> confirmable* — it is a `removeClippedSubviews` suspicion that is answered on the Android emulator
+> during gate line 17, not by editing code. Everything after it in this file is one of:
+> **blocked on the gate clearing** (plan 27 step 6, plan 3), or **waiting on sign-off**
+> (plan 19 steps 2-3, plan 21, plan 23's PRD, plan 24's wave 2, plan 25 steps 1 and 3, plan 2).
+>
+> So a session told a bare "continue" should **say so and stop**, not pick the next heading and
+> start. The useful work is the user's: the **31-line gate below, all thirty checks unrun**, and a
+> sign-off on whichever PRD comes next. Offer to draft one; do not draft and build it in one go.
+>
+> ### Also unresolved, and not a code task: **`HEAD` does not stand on its own.**
+>
+> The working tree carries ~36 modified and ~19 untracked files — plan 28's and plan 22's built
+> work, `GLOSSARY.md`, and **both migrations this file calls pushed**. Four of the untracked
+> modules (`src/components/CoverImage.tsx`, `src/components/SectionLabel.tsx`,
+> `src/hooks/usePressFeedback.ts`, `src/account/session.ts`) are **imported by committed files**,
+> so a fresh clone of `master` does not typecheck. The working tree does, which is why every
+> `tsc`/`jest` line in this file is true and the problem is invisible day to day.
+>
+> This predates 2026-10-24 (it was already true five commits earlier) but the 26c-26f commits
+> widened it from 4-5 importers to 6-8, by committing whole files that carried other plans'
+> in-flight edits. **Deciding what to do with that uncommitted work is the user's call, not a
+> session's** — do not commit 55 files of someone else's in-progress plans to tidy this up.
+
 **What a session told "continue" should build, in this order:**
 1. ~~**Plan 26a — widen `api_cache`'s check constraint.**~~ **Built, and pushed 2026-10-23**
    (`20261021000000_api_cache_resolve_key_shape.sql`), together with plan 19 step 1's
