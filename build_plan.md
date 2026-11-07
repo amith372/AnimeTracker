@@ -97,7 +97,8 @@ never read off what the implementation returned.
 > meant splitting by hunk.
 >
 > **Nothing about the gate changed.** That commit was a typecheck and a test run, not a look at a
-> screen; all thirty-two checks below are still unrun, and `00fbc8d` says so itself. **Nothing is
+> screen, and `00fbc8d` says so itself. (Lines 1 and 2 were cleared later the same day, by reading
+> rather than by committing.) **Nothing is
 > pushed** — 77 commits now sit ahead of `origin/master`, and push permission is still spent.
 
 **What a session told "continue" should build, in this order:**
@@ -142,7 +143,10 @@ never read off what the implementation returned.
 **This list is empty as of 2026-11-07, and that is the answer to "continue".** Nine entries, all
 struck through. A session told to continue should **say so and ask**, not pick: every remaining
 thing in this file is one of three kinds, and two of them are not a session's to start.
-- **Checks waiting on the user** — all thirty-two of them, over thirty-three gate lines, none run.
+- **Checks waiting on the user** — **thirty of the thirty-two**, over thirty-three gate lines.
+  Lines 1 and 2 were cleared 2026-11-07 and are ticked; both are terminal reads with no device and
+  no appearance judgement in them, which is the whole reason a session could clear them at all.
+  Line 26's read half went the same way, but that line stays open because its look half remains.
   This is by far the largest outstanding category and the one blocking plan 3.
 - **Work that needs a sign-off first** — plan 3 (`prd/8-closer-region.md`, written, also scheduled
   last behind the gate), plan 19 steps 2-3 (`prd/9-faster-loading.md`), plan 21
@@ -157,8 +161,8 @@ line 17, and **plan 27 step 6**, which deletes `design_review.md` once the gate 
 
 Everything *else* in this file needs a sign-off (plan 19
 steps 2-3, plan 25 steps 1 and 3, plans 21, 24's wave 2, 2 and 3) or is a check waiting on the user.
-The check gate above is thirty-two checks over thirty-three lines; plan 3 does not start until it
-is empty. (That count read "thirty checks over thirty-one lines" until 2026-11-07, two lines
+The check gate above is thirty-two checks over thirty-three lines, **two of them now clear**; plan
+3 does not start until it is empty. (That count read "thirty checks over thirty-one lines" until 2026-11-07, two lines
 behind the list itself — the gate's own tail paragraph had been kept current and this sentence had
 not.)
 
@@ -429,7 +433,7 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all thirty-two clear before plan 3 starts
+## The check gate — all thirty-two clear before plan 3 starts · **2 of 32 clear, 2026-11-07**
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -446,8 +450,21 @@ the sequencing rule, taken deliberately: a fix landed after its screen is checke
 check.
 
 **Terminal — 10 minutes**
-- [ ] 1. `npx jest`, then read `__tests__/reconcileQueue.test.ts`'s comments: every figure derived from the inputs, not read off the implementation. Plus prd/12 step 4: read `__tests__/entryRowShape.test.ts`'s comments the same way — its one-per-file counts of the tick row's shape come from the PRD's five surfaces and its §5 exclusions, so a count the comment cannot account for is the failure
-- [ ] 2. `git diff 45f0c62~1 -- __tests__/` — no existing `watched`/`total` figure moved
+- [x] 1. `npx jest`, then read `__tests__/reconcileQueue.test.ts`'s comments: every figure derived from the inputs, not read off the implementation. Plus prd/12 step 4: read `__tests__/entryRowShape.test.ts`'s comments the same way — its one-per-file counts of the tick row's shape come from the PRD's five surfaces and its §5 exclusions, so a count the comment cannot account for is the failure
+  **Cleared 2026-11-07.** `npx jest` is 811/811 green over 59 suites. `reconcileQueue.test.ts`: all
+  fifteen figures derive from the inputs on paper, the only non-trivial one included — 250 shows
+  dismissed when `i % 3 === 0` is `ceil(250/3) = 84` dismissed, so `250 - 84 = 166` queued, which
+  the comment states and which computes. `entryRowShape.test.ts`: its `1 + 0 + 2` over two files is
+  PRD 12 §1's five-surface table minus §5's two exclusions — one shape in `EntryRow.tsx` serving
+  reconcile, the picker and `new-shows`; none in `preview.tsx`, which has no tick at all; two in
+  Detail, the sibling tick target and `ArcListRow`'s per-arc row. Every count asserted is one the
+  comment accounts for, which is this line's criterion exactly.
+- [x] 2. `git diff 45f0c62~1 -- __tests__/` — no existing `watched`/`total` figure moved
+  **Cleared 2026-11-07.** 44 files, +5,716/−114. Every removed line carrying a `watched`/`total`
+  pair is re-added with that pair **byte-identical** and a `skipped` key appended —
+  `entryProgress.test.ts` (2/3 with 1/2, and 0/0 with 0/1) and `sharedLibraryMapping.test.ts` (3/5
+  with 2/3, then 2/3 twice, then 1/4). That is what `45f0c62` — "Count what was skipped, as a
+  subset of what was resolved" — was for: the shape grew by a key, and no figure moved.
 
 **Browser, signed in, wide window — one sitting, clears the most**
 - [ ] 3. Library loads with both new columns (`reconcile_reviewed_at`, `drop_reason`) — pill and meter unchanged **by the migrations** (plan 28 changes both deliberately: the filter label reads **"Part-way through"**, not `Watched X/Y`, and a finished show draws no meter). One look clears two checks. Plus plan 28: the reconcile banner and the grid end on the **same edge**, covers **fade in** from the warm placeholder on a cold cache, and light is **byte-identical** to the pre-step-1 capture
