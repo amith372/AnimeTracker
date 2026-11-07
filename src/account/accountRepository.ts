@@ -8,6 +8,8 @@ import type { Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { callDeleteAccount } from '@/api/edgeFunctions';
 import { userFacingMessage } from '@/repositories/errorMessage';
+import { buildResetUrl } from '@/domain/appUrl';
+import { siteOrigin } from '@/repositories/siteOrigin';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 
 export type AccountAuthResult = { success: true } | { success: false; message: string };
@@ -55,6 +57,73 @@ export async function logInWithEmail(email: string, password: string): Promise<A
   }
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { success: false, message: error.message };
+  return { success: true };
+}
+
+/** D4's one sentence, shown whatever the server actually did. Module-level so the screen and the
+ * test name the same string rather than two copies that drift by a word. */
+export const RESET_REQUESTED_MESSAGE =
+  'If that email has an account, a reset link is on its way. Check your spam folder too.';
+
+/**
+ * Where an emailed reset link should land, for this build — the configured origin plus
+ * `/reset-password`, or null when there is no origin at all.
+ *
+ * Two lines because each half is owned elsewhere and neither is re-invented here: siteOrigin()
+ * (src/repositories/siteOrigin.ts, shared with the share link) answers *where the app is*, and
+ * buildResetUrl (src/domain/appUrl.ts, pure and unit-tested) answers *what the URL looks like*.
+ */
+function resetRedirectUrl(): string | null {
+  return buildResetUrl(siteOrigin());
+}
+
+/**
+ * Asks Supabase to email a password-reset link — plan 21 step 1 / prd/11.
+ *
+ * **It never says whether the address has an account** (D4, success criterion 2). Supabase's
+ * `resetPasswordForEmail` returns success for an unknown address by design, and reporting
+ * otherwise would turn the screen into an account-existence oracle — which the rest of the app is
+ * built to avoid (an unguessable share slug, RLS everywhere, a share page that will not say
+ * whether a slug was ever real). So every outcome but two returns the same sentence.
+ *
+ * The two exceptions are both about the request never having been made, not about the address:
+ *
+ *  - **No origin.** A native build with `EXPO_PUBLIC_SITE_URL` unset has nowhere to send anyone,
+ *    and this refuses rather than sending anyway: Supabase answers a missing `redirect_to` with
+ *    the project's own Site URL, which drops the user on the Library's login gate holding a URL
+ *    fragment nothing reads. "No reset at all" is the PRD's own answer to this case, and saying so
+ *    beats a mail whose link goes nowhere useful.
+ *  - **HTTP 429.** "Wait a minute and try again" is actionable, where swallowing it leaves a
+ *    button that looks broken. Supabase's email rate limit is the only limit — this app adds no
+ *    counter of its own, and stores nothing about who asked (success criterion 6).
+ *
+ * Nothing is logged, here or in the screen: an address typed into a reset field is exactly the PII
+ * CLAUDE.md's "no secrets, tokens, or PII in logs" is about.
+ */
+export async function requestPasswordReset(email: string): Promise<AccountAuthResult> {
+  if (!isSupabaseConfigured) {
+    return { success: false, message: 'Accounts aren’t set up yet — Supabase isn’t configured.' };
+  }
+  const redirectTo = resetRedirectUrl();
+  if (!redirectTo) {
+    return {
+      success: false,
+      message: 'This build can’t send a reset link — open the web app to reset your password.',
+    };
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+  // 429 is the one failure worth surfacing; everything else collapses into the neutral sentence,
+  // including "user not found", which is the whole point of D4.
+  //
+  // Supabase's own message is used rather than userFacingMessage's, as signUpWithEmail and
+  // logInWithEmail above already do: on a rate limit it names the actual wait ("you can only
+  // request this after N seconds"), which is the entire reason this status is not swallowed, and
+  // userFacingMessage would replace it with a fallback since an AuthError is neither a network nor
+  // a session error.
+  if (error?.status === 429) {
+    return { success: false, message: error.message || 'Too many attempts. Wait a minute and try again.' };
+  }
   return { success: true };
 }
 

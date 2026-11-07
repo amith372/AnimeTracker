@@ -157,23 +157,58 @@ second "confirm password" field — that is the visibility toggle's job, and the
 - **A native user with no reachable web deploy.** Then there is no reset at all — one more reason
   the web origin is a configured secret rather than a guess.
 
-## Open questions for sign-off
+## Open questions for sign-off · **all three signed off 2026-11-07, each as recommended**
 
-1. **D2 — one web target for every platform, or the native deep-link split?** Recommended: one web
-   target. It is the shape of the whole feature, so this is the question that matters.
-2. **Does the Redirect URLs list get `http://localhost:8081/reset-password` too?** It makes a dev
-   machine's origin a valid destination for a live credential link. Recommended: yes — loopback
-   only, never a wildcard, which is the line `oauthOrigin.ts` already holds.
-3. **D5 step 5 — sign out after a successful change, or land the user in the Library?**
-   Recommended: sign out. Say so if you would rather it logged them straight in.
+1. **D2 — one web target for every platform, or the native deep-link split?** ✅ **One web
+   target**, as recommended. It is the shape of the whole feature, so this is the question that
+   mattered. D2 stands as written; `buildResetUrl` in `src/domain/appUrl.ts` is the whole of it,
+   and there is no platform branch anywhere in the feature.
+2. **Does the Redirect URLs list get `http://localhost:8081/reset-password` too?** ✅ **Yes —
+   loopback only, never a wildcard**, as recommended. Both strings are pinned in
+   `__tests__/appUrl.test.ts` so a route rename cannot silently diverge from the dashboard list
+   that nothing in code can read.
+3. **D5 step 5 — sign out after a successful change, or land the user in the Library?** ✅ **Sign
+   out**, as recommended. D5 stands as written; it is step 3's to implement.
 
 ## Implementation plan
 
-**Step 1 — the ask.** `requestPasswordReset(email)` in `src/account/accountRepository.ts`:
-`resetPasswordForEmail(email, { redirectTo: resetRedirectUrl() })`, where `resetRedirectUrl()` reads
-`EXPO_PUBLIC_SITE_URL` with `window.location.origin` as the web fallback — the same two-source rule
-`ShareRepository.ts`'s `siteOrigin()` already uses, shared rather than re-invented. Returns D4's
-neutral sentence for everything but a 429. Unit-tested as the pure URL builder it is.
+**Step 1 — the ask.** · **done 2026-11-07 — `tsc --noEmit` clean, 830 tests pass (811 + 19 new)
+over 60 suites. Its check is below and is NOT yet run: it needs the Supabase dashboard.**
+
+`requestPasswordReset(email)` in `src/account/accountRepository.ts`:
+`resetPasswordForEmail(email.trim(), { redirectTo: resetRedirectUrl() })`. Returns D4's neutral
+sentence (`RESET_REQUESTED_MESSAGE`, exported so the screen and the test name one string) for every
+outcome but two, both of which are about the request never having been made rather than about the
+address: a **429**, where Supabase's own message names the actual wait, and **no origin at all**.
+
+**"Shared rather than re-invented" turned out to be two moves, not one**, because the two-source
+rule and the URL rule are owned by different layers:
+
+- **`src/repositories/siteOrigin.ts`** — `siteOrigin()` *moved* out of `ShareRepository.ts`, not
+  copied. It reads `process.env`, `Platform.OS` and `window`, so it cannot live in `src/domain/`;
+  `errorMessage.ts` is the precedent for a cross-cutting module living in `repositories/` and being
+  imported from `src/account/`.
+- **`src/domain/appUrl.ts`** — the pure half: `normalizeOrigin`, `buildAppUrl`,
+  `RESET_PASSWORD_PATH` and `buildResetUrl`. `buildShareUrl` now delegates its trailing-slash
+  stripping here, so **the share link and the reset link cannot disagree about an origin**, which
+  two private copies eventually would. The empty-slug guard stayed in `shareLink.ts`, being the one
+  part that is about a slug rather than an origin.
+
+**No origin is a refusal, not a fallback**, which is the one decision step 1 made that the PRD had
+only implied. A missing `redirect_to` makes Supabase fall back to the project's Site URL, landing
+the user on the Library's login gate holding a fragment nothing reads — so a native build with
+`EXPO_PUBLIC_SITE_URL` unset says it cannot send the link. That is the edge cases' "a native user
+with no reachable web deploy → then there is no reset at all", made explicit.
+
+**Check (yours — it needs the Supabase dashboard, which no test can read).** Open **Auth → URL
+Configuration → Redirect URLs** and confirm it lists **both** of these, character for character:
+`https://animetracker-btpk.onrender.com/reset-password` and
+`http://localhost:8081/reset-password`. Add them if absent — this is q2's answer, and step 3's
+check cannot pass without it. Then `npx jest __tests__/appUrl.test.ts`, which pins those same two
+strings. **Failure looks like** either entry missing, a trailing slash on either one, a **wildcard**
+host anywhere in that list (never, per q2 and `oauthOrigin.ts`'s standing line), or the test
+disagreeing with the dashboard — in which case the dashboard is right about what Supabase will
+accept and the route constant is what must move.
 
 **Step 2 — the entry point.** The shared text link under the password field on both branches of
 `app/onboarding/account.tsx`, D3's help line, and D4's confirmation. Lands **in the same sitting as

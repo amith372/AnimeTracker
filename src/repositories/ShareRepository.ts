@@ -18,12 +18,12 @@
 // is step 2's Edge Function, which runs as service_role and is the only thing in the app that ever
 // reads a library it does not own.
 import { useQuery } from '@tanstack/react-query';
-import { Platform } from 'react-native';
 import { supabase } from '@/account/supabaseClient';
 import { useAccountSession } from '@/account/accountRepository';
 import { requireUserId } from '@/account/session';
 import { buildShareUrl, normalizeShareName } from '@/domain/shareLink';
 import { UserFacingError } from './errorMessage';
+import { siteOrigin } from './siteOrigin';
 import { libraryKeys, queryClient } from './queryClient';
 
 /** The row as the screen needs it. No `user_id`: the only account this can ever be about is the
@@ -39,29 +39,9 @@ export interface ShareLink {
  * is held to: a column added to this table later must not start flowing somewhere by default. */
 const SHARE_COLUMNS = 'slug, display_name, created_at';
 
-/**
- * Where the app is served from, for building a link someone else can open.
- *
- * `EXPO_PUBLIC_SITE_URL` first (the client's copy of the `SITE_URL` Edge Function secret — not a
- * secret in the confidentiality sense, just the app's own public address, which the client needs
- * because the client is the thing constructing the URL to copy). It is baked in at build time like
- * every other `EXPO_PUBLIC_` var, so a web deploy has to set it as a build-time variable.
- *
- * Falling back to the live origin on web is what makes this testable: run `expo start --web` with
- * no env var and the copy button still produces a link that works, against the dev server you are
- * already looking at. There is no such fallback on native — an app bundle has no origin — so a
- * native build with the var unset has no URL to offer, and the screen says so rather than copying
- * something broken.
- */
-function siteOrigin(): string | null {
-  const configured = process.env.EXPO_PUBLIC_SITE_URL?.trim();
-  if (configured) return configured;
-  if (Platform.OS === 'web' && typeof window !== 'undefined') return window.location.origin;
-  return null;
-}
-
 /** The copyable URL for a slug, or null when this build has no origin to build one from — see
- * siteOrigin above. Exported so the screen imports one thing rather than reassembling the URL. */
+ * ./siteOrigin.ts, which plan 21 step 1 moved out of this file so the reset link shares the rule.
+ * Exported so the screen imports one thing rather than reassembling the URL. */
 export function shareUrlFor(slug: string): string | null {
   return buildShareUrl(siteOrigin(), slug);
 }

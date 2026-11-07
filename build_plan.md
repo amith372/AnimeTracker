@@ -34,7 +34,14 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-> ### Read this first, 2026-10-26: **three fixes are buildable, and they are plan 30's 30a, 30b and 30c.**
+> ### Read this first, 2026-11-07: **plan 21 steps 2-4 are buildable, and they are the only thing that is.**
+>
+> `prd/11-forgot-password.md` was signed off 2026-11-07 (all three questions as recommended) and
+> **step 1 is built**. Steps 2, 3 and 4 are what a “continue” takes next; entry 10 of the list
+> below has the order, and **gate line 34 comes first** because step 3's check depends on it.
+> Everything under the 2026-10-26 banner that follows is still true of everything *else*.
+>
+> ### The previous banner, 2026-10-26: **three fixes are buildable, and they are plan 30's 30a, 30b and 30c.** · all three built 2026-11-06
 >
 > **All four of plan 24's reviews have now run, so plan 24 is done.** The `security-review` found
 > nothing at or above Medium. **Assessment B did find things**, and they are triaged into **plan
@@ -140,19 +147,38 @@ never read off what the implementation returned.
    signed off and **built in full across 2026-11-06/07**. Its three looked-at checks are gate
    line 33.
 
-**This list is empty as of 2026-11-07, and that is the answer to "continue".** Nine entries, all
-struck through. A session told to continue should **say so and ask**, not pick: every remaining
-thing in this file is one of three kinds, and two of them are not a session's to start.
-- **Checks waiting on the user** — **thirty of the thirty-two**, over thirty-three gate lines.
+**Not empty any more, as of 2026-11-07: the answer to "continue" is plan 21 steps 2, 3 and 4.**
+This paragraph said for part of that day that nothing was buildable and a session should say so and
+ask — which is what happened, and the asking is what changed it. Told "continue" with an empty
+list, a session put the four sign-off-gated plans to the user with each one's real open questions
+attached; they chose **plan 21**, and all three of `prd/11`'s questions were answered as
+recommended in the same exchange. **Step 1 was built the same day.** So the standing instruction
+held and produced work rather than a stop: an empty list is a prompt to ask which PRD to advance,
+not a dead end.
+
+10. **Plan 21 steps 2, 3 and 4** — forgot password, `prd/11-forgot-password.md`, signed off
+    2026-11-07. Step 2 is the entry point and **belongs in the same sitting as plan 28 step 10**,
+    which is already opening both branches of `app/onboarding/account.tsx`. Step 3 is the landing
+    screen and is the one with the real check. Step 4 is the documentation. **Step 1 is done**;
+    its check is new gate line 34, and step 3's check cannot pass until that line is ticked, so do
+    line 34 first.
+
+Everything else in this file is still one of three kinds, and two of them are not a session's to
+start.
+- **Checks waiting on the user** — **thirty-one of the thirty-three**, over thirty-four gate lines.
   Lines 1 and 2 were cleared 2026-11-07 and are ticked; both are terminal reads with no device and
   no appearance judgement in them, which is the whole reason a session could clear them at all.
   Line 26's read half went the same way, but that line stays open because its look half remains.
+  **Line 34 was added the same day** by plan 21 step 1 and is the shortest on the list — two
+  minutes in the Supabase dashboard — but it blocks that plan's step 3, so it is worth doing out
+  of order.
   This is by far the largest outstanding category and the one blocking plan 3.
 - **Work that needs a sign-off first** — plan 3 (`prd/8-closer-region.md`, written, also scheduled
-  last behind the gate), plan 19 steps 2-3 (`prd/9-faster-loading.md`), plan 21
-  (`prd/11-forgot-password.md`, three open questions), plan 25 steps 1 and 3, plan 24's wave 2, and
-  plan 2. A PRD exists for the first three; none may be built before its questions are answered
-  (`CLAUDE.md`, "no code before a signed-off PRD").
+  last behind the gate), plan 19 steps 2-3 (`prd/9-faster-loading.md`), plan 25 steps 1 and 3,
+  plan 24's wave 2, and plan 2. **Plan 21 has left this list**, signed off 2026-11-07. Of what
+  remains, plan 19 step 2 is the closest to free: its q1 and q2 are already answered, so it needs a
+  go-ahead rather than a decision. A PRD exists for plans 3 and 19; none may be built before its
+  questions are answered (`CLAUDE.md`, "no code before a signed-off PRD").
 - **Carried-forward debts under "What is still owed"**, which says of itself that none is a defect
   and none is scheduled — the font-barrel subpath fix and its D2 font-gate split being the largest,
   and explicitly one sitting rather than two.
@@ -161,7 +187,7 @@ line 17, and **plan 27 step 6**, which deletes `design_review.md` once the gate 
 
 Everything *else* in this file needs a sign-off (plan 19
 steps 2-3, plan 25 steps 1 and 3, plans 21, 24's wave 2, 2 and 3) or is a check waiting on the user.
-The check gate above is thirty-two checks over thirty-three lines, **two of them now clear**; plan
+The check gate above is thirty-three checks over thirty-four lines, **two of them now clear**; plan
 3 does not start until it is empty. (That count read "thirty checks over thirty-one lines" until 2026-11-07, two lines
 behind the list itself — the gate's own tail paragraph had been kept current and this sentence had
 not.)
@@ -433,7 +459,7 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all thirty-two clear before plan 3 starts · **2 of 32 clear, 2026-11-07**
+## The check gate — all thirty-three clear before plan 3 starts · **2 of 33 clear, 2026-11-07**
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -547,7 +573,10 @@ check.
   - **Library → Part-way through**: one sentence beside the `Count` row saying why a show carries two numbers. It must be there the **moment the row is**, on a phone and in a browser, with nothing to hover and nothing to dismiss — `useHover` is a no-op off web, which is the whole reason this line exists.
   Failure looks like a first viewport that still needs a scroll; a filters badge that disagrees with what is actually filtered, or that counts the sort; a header figure that differs from the share page's; a library of only TV series reading "0/0 movies"; an empty library rendering a count line above its onboarding card; or that sentence appearing only on hover, or on only one of the two registers.
 
-Thirty-three lines for thirty-two checks: line 3 clears two migrations in one look, and line 11 is
+**The Supabase dashboard — its own sitting, two minutes, and it unblocks plan 21 step 3**
+- [ ] 34. **The reset link has somewhere to land** (plan 21 step 1, added 2026-11-07). Open **Auth → URL Configuration → Redirect URLs** and confirm it lists **both** of these, character for character: `https://animetracker-btpk.onrender.com/reset-password` and `http://localhost:8081/reset-password`. Add them if absent — that is `prd/11` q2's answer, signed off the same day, and **step 3's check cannot pass without it**. Then `npx jest __tests__/appUrl.test.ts`, which pins those same two strings. This line exists because it is the one part of the feature **no test can read**: Supabase refuses a `redirect_to` that is not on that list and silently falls back to the project's Site URL, which drops the user on the Library's login gate holding a URL fragment nothing consumes — a dead link that looks like a working one. **Failure looks like** either entry missing, a trailing slash on either, a **wildcard** host anywhere in that list (never, per q2 and the standing line in `oauthOrigin.ts`), or the test disagreeing with the dashboard — in which case the dashboard is right about what Supabase will accept, and `RESET_PASSWORD_PATH` is what moves.
+
+Thirty-four lines for thirty-three checks: line 3 clears two migrations in one look, and line 11 is
 the second register of eight. Lines 27 and 28 were added 2026-10-23, under the standing rule
 below — 27 by plan 22e, whose three screens this list already visits but never with an *empty*
 list on them, 28 by plan 22g, which is the first step to change what the native build is made
@@ -564,7 +593,10 @@ plan 28. **Line 32 was added 2026-11-06 by plan 30a and 30b**, which share it be
 screen set — 30a rewrote what draws every chip and 30b is a claim about what a chip looks like when
 selected, so one pass over the eleven sites answers both; **line 26 was amended the same day by
 30c**, since it already sends you through `DESIGN.md` line by line and 30c only changed that
-document. When a line clears, strike it here and compress its bullet below.
+document. **Line 34 was added 2026-11-07 by plan 21 step 1**, and is unlike every other line here in that it
+checks a setting rather than the app: the Redirect URLs allowlist is a dashboard field no test and
+no migration can read, and the feature fails *silently* without it. When a line clears, strike it
+here and compress its bullet below.
 
 **Anything built between now and plan 3 adds its own line to this list** — plan 28 is the last one
 still to build (it added lines 22–26 and amended nine more), and the gate is "everything is
@@ -1666,7 +1698,20 @@ unused exports bar three, no speculative abstraction, no reinvented stdlib.
 
 ---
 
-# Plan 21 — Forgot password · **PRD written 2026-10-22 (`prd/11-forgot-password.md`); needs sign-off on its three questions, then four steps**
+# Plan 21 — Forgot password · **signed off 2026-11-07, all three questions as recommended; step 1 built the same day, its check outstanding; steps 2-4 buildable**
+
+**This is the one plan in this file with work waiting to be built.** `prd/11-forgot-password.md`
+holds the whole design and is now unblocked — D2 is one web target for every platform, the
+Redirect URLs list gets the loopback entry too, and a successful change signs the user out.
+
+**Step 1 is done** (2026-11-07): `requestPasswordReset` in `src/account/accountRepository.ts`,
+plus the two modules that made "shared rather than re-invented" real — `siteOrigin()` **moved** out
+of `ShareRepository.ts` into `src/repositories/siteOrigin.ts`, and the pure half into
+`src/domain/appUrl.ts`, where `buildShareUrl` now gets its trailing-slash rule too. So the share
+link and the reset link can no longer disagree about an origin. 19 new tests, 830 total.
+**Its check is gate line 34** — the Supabase dashboard's Redirect URLs list, which no test can
+read. **Steps 2-4 are the next thing a “continue” builds**, step 2 in the same sitting as plan 28
+step 10, which is what that step's sequencing note asks for.
 Its step 2 is deliberately the same sitting as plan 28 step 10, which is what that step's sequencing note asks for. Two facts the PRD establishes that the summary below predates: `supabase-js` runs the **implicit** flow with `detectSessionInUrl: false`, so a recovery link's tokens arrive in the URL **fragment** and nothing reads them unless we write it; and `oauthOrigin.ts`'s allowlist does **not** bind here — Supabase's own dashboard Redirect URLs list is what guards `redirect_to`, so the user owes that list two entries before step 3 can be checked.
 
 Found by the design review: **there is no password reset anywhere in the app.** Verified — zero
@@ -1677,17 +1722,18 @@ in, and because the library is keyed to that `auth.uid()`, everything in it goes
 
 Not a defect in something built; a path never built. Supabase Auth supplies the mechanism
 (`resetPasswordForEmail` plus a redirect landing on a set-new-password screen), so the work is a
-screen, a route and the redirect wiring — **and the redirect is the part with real decisions in
-it**, because it has to work on three platforms the way §1's OAuth redirect already does
-(`animetracker://` on native, a real origin on web). **Needs a PRD** before code: it touches the
-auth flow, which `CLAUDE.md` names as a flag-before-you-change area.
+screen, a route and the redirect wiring. **The redirect was the part with real decisions in it**,
+and D2 settled them the other way from this paragraph's guess: **not** the `animetracker://`
+native split that §1's OAuth redirect uses, but one web target for every platform — because under
+the implicit flow a native deep link means hand-parsing a credential out of a URL *fragment*, on
+the one flow where getting it wrong half-applies a password change. The PRD it needed is written,
+signed off and half built.
 
-Questions it has to answer: where the entry point sits (login screen, account screen, or both);
-what the redirect target is per platform and whether it can reuse `oauthOrigin.ts`'s allowlist —
-its constraint, never name a routable host, binds here too, since a password-reset link is also a
-credential; what a guest or a MAL-only account sees, given neither has a password; and what the
-screen says when the email is not registered (Supabase deliberately does not distinguish, and
-neither should we).
+Every question it had to answer is answered in the PRD's D1-D6 — where the entry point sits, what
+the redirect target is, what a guest and a MAL-only account see, and what it says when the email is
+not registered (never distinguish: Supabase deliberately does not, and an app built on an
+unguessable slug and owner-only RLS does not get to keep an account-existence oracle on its login
+screen). Read them there rather than re-deriving.
 
 ---
 
