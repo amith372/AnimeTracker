@@ -3,8 +3,10 @@
 **Status:** drafted 2026-10-20. Step 1 needed no sign-off (it is a fix, and guardrail #3 already
 requires it) and was **built 2026-10-23**. **Step 2 was signed off 2026-11-07** — asked for with its
 open questions attached, and it had none left of its own, so it was a go-ahead rather than a
-decision — and **built the same day**. **Step 3 still awaits sign-off**, and is the one with real
-questions in it (q3 and q4 below).
+decision — and **built the same day**. **Step 3 was signed off 2026-11-07** too — q3 and q4 as
+recommended, plus a third question the PRD implied but never asked (what gets written to disk)
+— and **built the same day**. The whole PRD is now built; it stays on disk until its three checks
+clear (gate lines 36 and 37, and step 1's Network-tab look).
 
 ## Problem
 
@@ -159,8 +161,31 @@ project is schema-pushed anyway. Recorded so it is not rediscovered.
    felt win. Build step 1 first regardless, since it stands alone and needs no sign-off.
 3. **How stale may a persisted cache be before it is discarded rather than painted?** A day? A
    week? Realtime invalidation covers a running app, not a cold one.
+
+   ✅ **Answered 2026-11-07: 24 hours**, as recommended. The cache always revalidates underneath,
+   so a longer bound buys no correctness — what it costs is a visibly wrong first paint (a season
+   the monthly cron added, ticks made on another device) before the real data lands. A day covers
+   opening the app most days, which is the case this exists for. `PERSISTED_MAX_AGE_MS` in
+   `src/domain/persistedQueries.ts`, pinned at 86,400,000 by its test.
 4. **Native, web, or both for step 3?** Web reloads are the more common cold start, native launches
    the more noticeable one.
+
+   ✅ **Answered 2026-11-07: both**, as recommended, **with no platform branch at all**. AsyncStorage
+   already backs web (localStorage) and native, so "both" is genuinely less code than either alone;
+   a test asserts `queryPersister.ts` contains no `Platform`.
+5. **Which queries get written to disk?** — not asked by this PRD when it was drafted, and it had
+   to be. The persister writes **everything** by default, `libraryKeys.share` included, which is
+   the leak the edge-case list leads with.
+
+   ✅ **Answered 2026-11-07: an allowlist of the library and its meta row**, as recommended, over
+   the alternative of persisting the lot and extending sign-out's `removeQueries` to the disk copy.
+   That alternative is the shape the edge-case list was written for, and it makes the leak
+   impossible only as long as nobody forgets the second half. An allowlist makes it impossible by
+   construction — the same reasoning as `shared_libraries`' column-level grants (the client
+   *cannot* write a slug) and `__tests__/noLibraryWipe.test.ts` (nothing in the app *can* wipe a
+   library). It also fails in the right direction: a per-account query added tomorrow is excluded
+   until someone comes and says otherwise, which is exactly how the share link would otherwise have
+   ended up on disk.
 
 ## Implementation plan
 
@@ -225,13 +250,56 @@ registers. **Failure looks like** a flash of empty state or a spinner on return,
 does nothing, a newly-added show still listed, or an error that reads as an empty category instead
 of an error.
 
-**Step 3 — persist the query cache.** Add `@tanstack/query-async-storage-persister` plus
-`PersistQueryClientProvider` in `app/_layout.tsx`, wrapped in try/catch, with the sign-out purge
-extended to the persisted copy and a max-age bound (q3). **Check:** open the app, let the Library
-load, force-close, reopen — the Library is **on screen immediately**, then refreshes underneath.
-Sign out and sign in as a different account: **no trace of the first account's library or share
-link, at any moment.** Reload the web app with the network throttled: content first, not a spinner.
-Failure: any cross-account leak (stop and revert), a stale library that never refreshes, or a crash
-where storage is unavailable.
+**Step 3 — persist the query cache.** · **signed off and done 2026-11-07 — `tsc --noEmit` clean,
+889 tests pass (871 + 18 new) over 64 suites, `npx expo export --platform web` clean. Its check is
+gate line 37 and is NOT yet run.**
+
+`@tanstack/query-async-storage-persister` + `@tanstack/react-query-persist-client` (both pure JS, so
+no `expo run:android` — a Metro reload is enough), and `app/_layout.tsx`'s `QueryClientProvider`
+becomes a `PersistQueryClientProvider`. Three files, and the split between them is the design:
+
+- **`src/domain/persistedQueries.ts`** — the allowlist (q5) and the two constants, pure. In
+  `domain/` rather than beside the machinery for two reasons: it is the security-relevant half, and
+  `queryPersister.ts` reaches AsyncStorage and so cannot be imported under Jest, which would have
+  left the one decision that matters tested by reading its own source.
+- **`src/repositories/queryPersister.ts`** — the persister, the `shouldDehydrateQuery` adapter, and
+  `clearPersistedQueries`. Every one of the three storage calls is individually wrapped in
+  try/catch: a throw out of `getItem` during restore would take the provider down on startup, which
+  is a blank app in exchange for a cache miss.
+- **`app/_layout.tsx`** — the provider and nothing else. A test asserts no `maxAge` and no
+  `shouldDehydrateQuery` appear there, because policy inlined in a layout is policy nobody looks
+  for.
+
+**Two things worth stating that the plan did not.** `defaultShouldDehydrateQuery` is **ANDed** with
+the allowlist rather than replaced — overriding `shouldDehydrateQuery` replaces TanStack's own
+success check, and without it a *failed* library query would be written to disk and painted on the
+next launch as though it were data. And `buster` carries a cache version, which is the `api_cache`
+hazard from `CLAUDE.md`'s Conventions in a second place: an old blob is still valid JSON, so a
+changed `Series` shape reads `undefined` through the new code for a full launch unless the version
+moves with it.
+
+**The sign-out delete is belt-and-braces, not the protection.** `realtime.ts` now calls
+`clearPersistedQueries()` beside its `removeQueries`, fire-and-forget and swallowed on failure —
+because the allowlist is what makes a leak impossible: only `['library', userId]` and its `meta` are
+ever on disk, and a second account's queries key by a different `userId`, so one account could not
+read another's rows even from a blob left in place. What the delete removes is the copy left *at
+rest* on a shared device, which is worth deleting on its own terms.
+
+**18 tests** in `__tests__/persistedQueries.test.ts`. The first half runs the **real** keys from
+`queryClient.ts` through the real predicate rather than literals — if `libraryKeys.share` were ever
+restructured, a test asserting the literal would keep passing while the thing it protects had moved.
+The load-bearing pair: **the share link is excluded**, and **a failed query is never written as
+though it were data**. Both confirmed by breaking them and watching them fail, then reverting.
+
+**Check (yours — gate line 37).** Sign in, let the Library paint, then **force-close and reopen**:
+the Library is **on screen immediately** and refreshes underneath, no spinner first. Reload the
+**web** app with the network throttled in the Network tab: content first. Then the one that must not
+fail — **sign out and sign in as a different account** (a guest will do) and watch the whole way
+in: **no trace of the first account's library, and no share link, at any moment.** Open the share
+dialog on the second account and confirm it fetches rather than showing something already there.
+Both registers. **Failure looks like** any flash of the first account's library or share link (stop,
+and tell me — that is a revert, not a tweak), a Library that paints and then never refreshes, a
+spinner on a warm start (nothing is being restored), or a crash on a device with storage blocked —
+try a private window.
 
 Each step ends with the user running its check. Nothing is pushed until confirmed.

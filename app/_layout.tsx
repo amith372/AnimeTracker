@@ -3,7 +3,7 @@
 // (direct-Postgres cutover — see CLAUDE.md's "What this is") so the only real boot gate left is
 // fonts.
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -14,6 +14,7 @@ import { PaperProvider, Text } from 'react-native-paper';
 import { isSupabaseConfigured } from '@/account/supabaseClient';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { queryClient } from '@/repositories/queryClient';
+import { persistOptions } from '@/repositories/queryPersister';
 import { startLibraryRealtime } from '@/repositories/realtime';
 import { usePaperTheme } from '@/theme/theme';
 import { useThemeColors } from '@/theme/useTheme';
@@ -84,7 +85,15 @@ export default function RootLayout() {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
+    // `PersistQueryClientProvider` rather than a plain `QueryClientProvider` — plan 19 step 3. It
+    // is the same provider plus a restore: the library is read off disk and painted, then
+    // revalidated against Postgres underneath. Which queries are eligible, for how long, and why
+    // it is an allowlist rather than a purge are all in `src/domain/persistedQueries.ts`; this
+    // file deliberately holds no policy of its own.
+    //
+    // It renders children immediately rather than blocking on the restore, so a device with
+    // unreadable storage behaves exactly as the app did before this existed.
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <SafeAreaProvider>
         <SafeAreaView style={{ flex: 1 }} edges={['bottom', 'left', 'right']}>
           <PaperProvider theme={theme} settings={paperSettings}>
@@ -159,6 +168,6 @@ export default function RootLayout() {
           </PaperProvider>
         </SafeAreaView>
       </SafeAreaProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }

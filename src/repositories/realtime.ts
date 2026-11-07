@@ -9,6 +9,7 @@ import { AppState, type NativeEventSubscription } from 'react-native';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '@/account/supabaseClient';
 import { libraryKeys, queryClient } from './queryClient';
+import { clearPersistedQueries } from './queryPersister';
 
 const DEBOUNCE_MS = 2000;
 // Realtime is best-effort (it can drop events on reconnect/channel error/quota) — this periodic
@@ -34,7 +35,8 @@ let realtimeChannel: RealtimeChannel | null = null;
 /** (Re)subscribes to the current session's own rows — called once up front and again on every auth
  * state change, since the filter is baked in per-user at subscribe time. On sign-out (userId null)
  * this also clears every cached library query, so a second account signing in on the same device
- * never briefly renders the previous account's data. */
+ * never briefly renders the previous account's data — and, since plan 19 step 3, the copy of it
+ * written to disk. */
 function resubscribeRealtime(userId: string | null): void {
   if (realtimeChannel) {
     void supabase.removeChannel(realtimeChannel);
@@ -42,6 +44,14 @@ function resubscribeRealtime(userId: string | null): void {
   }
   if (!userId) {
     queryClient.removeQueries({ queryKey: libraryKeys.root });
+    // The persisted copy, deleted outright rather than left to be overwritten by the next
+    // throttled write. **Belt-and-braces, not the protection**: only `['library', userId]` and its
+    // `meta` are ever on disk (`src/domain/persistedQueries.ts`), and a second account's queries
+    // key by a different `userId`, so one account could not read another's rows even from a blob
+    // left in place. What this removes is the copy left at rest on a shared device. Fire-and-forget
+    // and swallowed on failure, because nothing about correctness may depend on a delete
+    // succeeding — which is the whole argument for the allowlist being an allowlist.
+    void clearPersistedQueries();
     return;
   }
   realtimeChannel = supabase
