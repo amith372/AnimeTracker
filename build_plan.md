@@ -197,7 +197,7 @@ Plus two items that are neither code nor a choice: **26g**, answered on the emul
 line 17, and **plan 27 step 6**, which deletes `design_review.md` once the gate lines clear.
 
 Everything *else* in this file needs a sign-off (plan 19
-steps 2-3, plan 25 steps 1 and 3, plans 21, 24's wave 2, 2 and 3) or is a check waiting on the user.
+steps 2-3, plan 25 steps 1 and 3, plans 24's wave 2, 2 and 3) or is a check waiting on the user.
 The check gate above is thirty-four checks over thirty-five lines, **two of them now clear**; plan
 3 does not start until it is empty. (That count read "thirty checks over thirty-one lines" until 2026-11-07, two lines
 behind the list itself — the gate's own tail paragraph had been kept current and this sentence had
@@ -215,7 +215,7 @@ could be reviewed before the region move. Read them where they live, not here:
   Until B lands the design critique is formally incomplete and its snapshot says so. Read plan 24's
   sequencing argument before running them: reviews go **before** the gate is emptied, because a fix
   landed after a screen is checked invalidates that check.
-- **Plan 21** — forgot password, which does not exist anywhere in the app. PRD written 2026-10-22 (`prd/11-forgot-password.md`); needs sign-off on its three questions.
+- **Plan 21** — forgot password, which does not exist anywhere in the app. PRD written 2026-10-22 (`prd/11-forgot-password.md`); needs sign-off on its three questions. · **Since signed off and built in full, 2026-11-07** — like the plan 24 bullet above it, this entry is the 2026-10-20 triage as it read that day, not a live item.
 
 **The working tree was committed on 2026-10-21, with the user's say-so, in three commits** — the
 "Track marks" reword and the comment recording who settled it (`40c5000`); the three records of
@@ -1713,62 +1713,22 @@ unused exports bar three, no speculative abstraction, no reinvented stdlib.
 
 ---
 
-# Plan 21 — Forgot password · **signed off 2026-11-07, all three questions as recommended; steps 1, 2 and 3 built the same day, their checks outstanding; step 4 (documentation) is all that is left to build**
+# Plan 21 — Forgot password · **built in full 2026-11-07** (`prd/11-forgot-password.md`, written 2026-10-22, signed off and all four steps landed 2026-11-07)
 
-**This is the one plan in this file with work waiting to be built.** `prd/11-forgot-password.md`
-holds the whole design and is now unblocked — D2 is one web target for every platform, the
-Redirect URLs list gets the loopback entry too, and a successful change signs the user out.
+Compressed the day it landed, per this file's own rule. The design — D1-D6, the three signed-off
+questions, every step's reasoning and the two extractions an existing guard forced — is in
+`prd/11-forgot-password.md`, which stays on disk until its checks clear. **Nothing here is left to
+build.**
 
-**Steps 1 and 2 are done** (both 2026-11-07).
+**What survives it: three checks, all the user's.**
+- **Gate line 34** (step 1, and now step 4's too) — the Supabase dashboard's Redirect URLs list.
+  Two minutes, and **it blocks line 35**.
+- **Gate line 35** (step 3) — the whole reset end to end, the feature's real check.
+- **A clause on gate line 25** (step 2) — the same screen that line already opens.
 
-Step 1 is `requestPasswordReset` in `src/account/accountRepository.ts`, plus the two modules that
-made "shared rather than re-invented" real — `siteOrigin()` **moved** out of `ShareRepository.ts`
-into `src/repositories/siteOrigin.ts`, and the pure half into `src/domain/appUrl.ts`, where
-`buildShareUrl` now gets its trailing-slash rule too. So the share link and the reset link can no
-longer disagree about an origin. **Its check is gate line 34** — the Supabase dashboard's Redirect
-URLs list, which no test can read.
-
-Step 2 is the entry point: `ForgotPasswordLink` and `MalAccountHint`, both shared fragments on both
-form branches, beside the `PasswordField` and `CredentialsHint` that already exist for that reason.
-**Its check folded into gate line 25**, which already opens this screen. The one test worth knowing
-about is that **the MAL hint can never be wrapped in a condition** — a line shown only when the
-typed address matches something is the account-existence oracle the feature exists to avoid, and it
-was confirmed by introducing a guard and watching the test fail rather than by assuming.
-
-Step 3 is the landing screen — `app/reset-password.tsx` outside `(tabs)/`, four states, with the
-fragment read extracted to `src/domain/recoveryLink.ts` because its failure paths cannot otherwise
-be reached without a real inbox. **It forced two extractions, each demanded by an existing guard
-rather than by taste**: `src/components/PasswordField.tsx` (the one-`secureTextEntry`-in-the-tree
-test fired the first time a third surface wanted a password field — the test working, not failing)
-and `src/hooks/useNoIndex.ts` out of `app/s/[slug].tsx`, plus `Disallow: /reset-password` in
-`public/robots.txt`. **Its check is new gate line 35**, the feature's real one, which cannot pass
-until line 34 is ticked.
-
-861 tests over 62 suites, `expo export --platform web` clean. **Only step 4 is left to build** —
-`CLAUDE.md`'s Setup/secrets gains the Redirect URLs requirement and §1 gains a sentence naming the
-reset path.
-Its step 2 is deliberately the same sitting as plan 28 step 10, which is what that step's sequencing note asks for. Two facts the PRD establishes that the summary below predates: `supabase-js` runs the **implicit** flow with `detectSessionInUrl: false`, so a recovery link's tokens arrive in the URL **fragment** and nothing reads them unless we write it; and `oauthOrigin.ts`'s allowlist does **not** bind here — Supabase's own dashboard Redirect URLs list is what guards `redirect_to`, so the user owes that list two entries before step 3 can be checked.
-
-Found by the design review: **there is no password reset anywhere in the app.** Verified — zero
-hits for `resetPasswordForEmail`, "forgot password" or any equivalent across `src/` and `app/`.
-`app/onboarding/account.tsx:346-399` offers Log in and Create account and nothing else. So an
-email/password account with a lost password is **unrecoverable today** — the user cannot get back
-in, and because the library is keyed to that `auth.uid()`, everything in it goes with it.
-
-Not a defect in something built; a path never built. Supabase Auth supplies the mechanism
-(`resetPasswordForEmail` plus a redirect landing on a set-new-password screen), so the work is a
-screen, a route and the redirect wiring. **The redirect was the part with real decisions in it**,
-and D2 settled them the other way from this paragraph's guess: **not** the `animetracker://`
-native split that §1's OAuth redirect uses, but one web target for every platform — because under
-the implicit flow a native deep link means hand-parsing a credential out of a URL *fragment*, on
-the one flow where getting it wrong half-applies a password change. The PRD it needed is written,
-signed off and half built.
-
-Every question it had to answer is answered in the PRD's D1-D6 — where the entry point sits, what
-the redirect target is, what a guest and a MAL-only account see, and what it says when the email is
-not registered (never distinguish: Supabase deliberately does not, and an app built on an
-unguessable slug and owner-only RLS does not get to keep an account-existence oracle on its login
-screen). Read them there rather than re-deriving.
+**And one debt, recorded on line 35**: when 34 and 35 clear, `prd/11` is deleted, and the same edit
+must turn `CLAUDE.md` §1's citation of it into the commits that built it — `public/robots.txt`
+still points at the deleted `prd/2-public-share.md`, which is that mistake made once already.
 
 ---
 
