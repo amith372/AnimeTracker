@@ -95,3 +95,77 @@ describe('the login screen names its two choices', () => {
     expect(login).toContain('accountLink: { fontFamily: fontFamilies.bodySemiBold }');
   });
 });
+
+// plan 21 step 2 / prd/11 D1, D3 and D4 — the way back into an account, read as source for the
+// same reason the block above is: every claim is about *both* form branches at once, and the one
+// that matters most is a claim about what the screen refuses to say.
+describe('the way back into an account', () => {
+  const accountRepository = read('src/account/accountRepository.ts');
+  /** Comment lines dropped, the same way the login screen's slash test does it: these counts are
+   * about what the screen *renders*, and a doc comment that quotes its own component's words would
+   * otherwise read as a second copy of them. */
+  const codeLines = (body: string): string =>
+    body
+      .split(/\r?\n/)
+      .filter((line) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line))
+      .join(' ');
+  const accountCode = codeLines(account);
+
+  test('the link is on both branches, and there is one of it', () => {
+    // Two, derived from the branch count rather than from a grep: prd/11 D1 puts it on the
+    // signed-out branch and the guest branch, and on no other — the signed-in branch has no
+    // password field, and changing a password while signed in is explicitly out of scope. The
+    // definition is the third occurrence, and the words appear only there, so the two call sites
+    // cannot drift into saying different things.
+    expect(accountCode.match(/<ForgotPasswordLink/g)).toHaveLength(2);
+    expect(accountCode.match(/function ForgotPasswordLink\(/g)).toHaveLength(1);
+    expect(accountCode.match(/Forgot your password\?/g)).toHaveLength(1);
+  });
+
+  test('the MyAnimeList hint is on both branches, and is never conditional', () => {
+    // **This is the security-relevant assertion in this file.** D3's line is safe to show
+    // everyone precisely because it is true regardless of what is in the email field. Wrapped in
+    // any condition — on the typed address, on a lookup, on anything — it would answer the
+    // question D4 exists to refuse, and the screen would become the account-existence oracle that
+    // success criterion 2 forbids. So what is pinned is the *absence of a guard*: a `&&` or a
+    // ternary immediately before either call site is the failure.
+    expect(accountCode.match(/<MalAccountHint/g)).toHaveLength(2);
+    expect(accountCode.match(/function MalAccountHint\(/g)).toHaveLength(1);
+    for (const match of accountCode.matchAll(/(.{40})<MalAccountHint/g)) {
+      expect(match[1]).not.toMatch(/&&\s*\(?\s*$/);
+      expect(match[1]).not.toMatch(/\?\s*\(?\s*$/);
+    }
+  });
+
+  test('the one sentence shown on success is the repository\'s, not the screen\'s', () => {
+    // D4 is a property of the pair: the repository owns the wording and the screen shows it
+    // unaltered. A literal re-typed here is how the two end up differing by a word, and the
+    // version a user sees would then be the one nothing tests.
+    expect(accountRepository).toContain('export const RESET_REQUESTED_MESSAGE');
+    expect(accountRepository).toContain('If that email has an account, a reset link is on its way.');
+    expect(account).toContain('RESET_REQUESTED_MESSAGE');
+    expect(accountCode.match(/If that email has an account/g)).toBeNull();
+  });
+
+  test('neither the screen nor the repository can say whether an address is registered', () => {
+    // Success criterion 2, asserted as the absence of every wording that would break it. Supabase
+    // returns success for an unknown address by design, so the only way this screen acquires an
+    // oracle is by someone adding a branch and a sentence for it — which reads perfectly
+    // reasonable in a diff, and is the whole defect.
+    const oracle = /not registered|no account with|doesn.t have an account|unknown email|email not found/i;
+    expect(codeLines(account)).not.toMatch(oracle);
+    expect(codeLines(accountRepository)).not.toMatch(oracle);
+  });
+
+  test('the only failure the ask distinguishes is the rate limit', () => {
+    // The two exceptions D4 allows are both about the request never having been made rather than
+    // about the address: a 429, whose message names the actual wait, and a build with no origin.
+    // Any third branch on the error is a candidate oracle, so the count is pinned at one.
+    const ask = accountRepository.slice(accountRepository.indexOf('export async function requestPasswordReset'));
+    const body = ask.slice(0, ask.indexOf('\n}\n'));
+    expect(body.match(/error\?\.status/g)).toHaveLength(1);
+    expect(body).toContain('error?.status === 429');
+    // The neutral return is unconditional: nothing between the 429 branch and `success: true`.
+    expect(body.trimEnd().endsWith('return { success: true };')).toBe(true);
+  });
+});

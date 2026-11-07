@@ -22,7 +22,15 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { Button, Dialog, Portal, Text, TextInput } from 'react-native-paper';
 import { isSupabaseConfigured } from '@/account/supabaseClient';
-import { deleteAccountAndData, logInWithEmail, logOutAccount, signUpWithEmail, useAccountSession } from '@/account/accountRepository';
+import {
+  deleteAccountAndData,
+  logInWithEmail,
+  logOutAccount,
+  requestPasswordReset,
+  RESET_REQUESTED_MESSAGE,
+  signUpWithEmail,
+  useAccountSession,
+} from '@/account/accountRepository';
 import { useIsGuest } from '@/account/guestMode';
 import { linkMalAccount, useMalLinkStatus } from '@/account/malLinkRepository';
 import { useLibrary } from '@/repositories/AnimeRepository';
@@ -134,6 +142,58 @@ function CredentialsHint({ email, password, style }: { email: string; password: 
   );
 }
 
+/**
+ * "Forgot your password?" — plan 21 step 2 / prd/11 D1.
+ *
+ * One component for the same reason `PasswordField` is one: it renders on **both** branches that
+ * have a password field, and the guest branch needs it as much as the signed-out one. A guest who
+ * owns an account and has forgotten its password is exactly the person stuck there — the same
+ * reasoning that put "Log in to an existing account" on that branch, since without it their only
+ * route to a login screen was to delete their guest list first.
+ *
+ * Not disabled on an empty email, deliberately. A disabled text link reads as broken rather than
+ * as conditional, and the alternative — a reason line of its own beside `CredentialsHint`'s —
+ * states the same requirement twice on arrival, when both are showing. The precondition is
+ * answered on press instead, in the message slot every other outcome on this screen uses.
+ *
+ * `styles.button` rather than a compact variant, so it inherits whatever height the four text
+ * buttons already here have and adds no thirteenth touch-target site (`DESIGN.md`'s Touch-Target
+ * Rule, `__tests__/touchTargets.test.ts`).
+ */
+function ForgotPasswordLink({ onPress, disabled, style }: { onPress: () => void; disabled: boolean; style?: StyleProp<TextStyle> }) {
+  return (
+    <Button mode="text" onPress={onPress} disabled={disabled} style={style}>
+      Forgot your password?
+    </Button>
+  );
+}
+
+/**
+ * The standing line of help for an account that has no password to reset — prd/11 D3.
+ *
+ * **Shown always, never conditionally**, which is the whole point: a sentence that appeared only
+ * when the typed address belonged to a MAL-created account would answer the question D4 exists to
+ * refuse to answer. It is true regardless of what is in the field, so it is safe to say to
+ * everyone and tells an attacker nothing.
+ *
+ * It renders on both the signed-out and guest branches. D3 adds nothing *else* for a guest — they
+ * already have the conversion copy — but this line is not about being a guest: it is about an
+ * account whose identity came from MAL, which a guest can own and try to log into from that branch
+ * just as a signed-out visitor can.
+ *
+ * `mal-oauth-callback` mints `mal-<id>@mal-users.animetracker.app` for those accounts, so no real
+ * address will ever match one and no mail could reach that domain even if it did. Without this
+ * line, the honest neutral sentence from D4 is the only answer such a user ever gets, and they
+ * would wait for an email that cannot arrive.
+ */
+function MalAccountHint({ style }: { style?: StyleProp<TextStyle> }) {
+  return (
+    <Text variant="bodySmall" style={style}>
+      Signed in with MyAnimeList? Use Continue with MyAnimeList — those accounts have no password.
+    </Text>
+  );
+}
+
 export default function AccountScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -188,6 +248,30 @@ export default function AccountScreen() {
     const result = await logInWithEmail(email.trim(), password);
     setBusy(false);
     if (!result.success) setMessage(result.message);
+  }
+
+  // Asks for the reset email — plan 21 step 2 / prd/11 D4.
+  //
+  // There is nothing to branch on but success, and that is the design rather than a shortcut:
+  // `requestPasswordReset` already collapses every outcome into one neutral sentence except a 429
+  // and a build with no web origin, so this screen cannot accidentally reveal whether the address
+  // has an account. Both messages land in the same slot as every other outcome here.
+  //
+  // Nothing is logged. An address typed into a reset field is exactly what CLAUDE.md's "no
+  // secrets, tokens, or PII in logs" is about, and a reset request is the most sensitive thing
+  // this screen does with one.
+  async function handleForgotPassword() {
+    // The one precondition the link cannot satisfy on its own, answered here rather than by
+    // disabling it — see ForgotPasswordLink for why.
+    if (!email.trim()) {
+      setMessage('Enter your email above, then ask for the reset link again.');
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    const result = await requestPasswordReset(email);
+    setBusy(false);
+    setMessage(result.success ? RESET_REQUESTED_MESSAGE : result.message);
   }
 
   // The real-account branch's exit only. A guest never reaches this: signing out of an anonymous
@@ -343,6 +427,7 @@ export default function AccountScreen() {
           onToggleVisible={() => setPasswordVisible((shown) => !shown)}
           style={styles.input}
         />
+        <ForgotPasswordLink onPress={handleForgotPassword} disabled={busy} style={styles.button} />
         {message && (
           <Text variant="bodyMedium" style={styles.message}>
             {message}
@@ -369,6 +454,7 @@ export default function AccountScreen() {
           Logging in switches to that account. This guest list stays behind and can’t be reached
           again — delete it below first if you don’t want it kept.
         </Text>
+        <MalAccountHint style={styles.hint} />
         {dataSection(GUEST_DELETE_WORDING)}
       </ScrollView>
       </KeyboardAvoidingView>
@@ -447,6 +533,7 @@ export default function AccountScreen() {
         onToggleVisible={() => setPasswordVisible((shown) => !shown)}
         style={styles.input}
       />
+      <ForgotPasswordLink onPress={handleForgotPassword} disabled={busy} style={styles.button} />
       {message && (
         <Text variant="bodyMedium" style={styles.message}>
           {message}
@@ -466,6 +553,7 @@ export default function AccountScreen() {
       <Button mode="text" onPress={handleSignUp} disabled={busy || !email || !password} style={styles.button}>
         Create account
       </Button>
+      <MalAccountHint style={styles.hint} />
     </ScrollView>
     </KeyboardAvoidingView>
   );

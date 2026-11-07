@@ -34,10 +34,10 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-> ### Read this first, 2026-11-07: **plan 21 steps 2-4 are buildable, and they are the only thing that is.**
+> ### Read this first, 2026-11-07: **plan 21 steps 3-4 are buildable, and they are the only thing that is.**
 >
 > `prd/11-forgot-password.md` was signed off 2026-11-07 (all three questions as recommended) and
-> **step 1 is built**. Steps 2, 3 and 4 are what a “continue” takes next; entry 10 of the list
+> **steps 1 and 2 are built**. Steps 3 and 4 are what a “continue” takes next; entry 10 of the list
 > below has the order, and **gate line 34 comes first** because step 3's check depends on it.
 > Everything under the 2026-10-26 banner that follows is still true of everything *else*.
 >
@@ -156,12 +156,11 @@ recommended in the same exchange. **Step 1 was built the same day.** So the stan
 held and produced work rather than a stop: an empty list is a prompt to ask which PRD to advance,
 not a dead end.
 
-10. **Plan 21 steps 2, 3 and 4** — forgot password, `prd/11-forgot-password.md`, signed off
-    2026-11-07. Step 2 is the entry point and **belongs in the same sitting as plan 28 step 10**,
-    which is already opening both branches of `app/onboarding/account.tsx`. Step 3 is the landing
-    screen and is the one with the real check. Step 4 is the documentation. **Step 1 is done**;
-    its check is new gate line 34, and step 3's check cannot pass until that line is ticked, so do
-    line 34 first.
+10. **Plan 21 steps 3 and 4** — forgot password, `prd/11-forgot-password.md`, signed off
+    2026-11-07. **Steps 1 and 2 are done**, the same day; their checks are gate line 34 (new) and a
+    clause added to gate line 25. Step 3 is the landing screen (`app/reset-password.tsx`, four
+    states) and carries the feature's real end-to-end check — which **cannot pass until gate line
+    34 is ticked**, so do that two-minute line first. Step 4 is the documentation.
 
 Everything else in this file is still one of three kinds, and two of them are not a session's to
 start.
@@ -505,7 +504,7 @@ check.
 - [ ] 21. Wide-web chrome headlines (sidebar wordmark, page titles, Detail hero title) still draw in Shippori Mincho, not a fallback serif — the unused 800ExtraBold weight was deleted 2026-10-21 and 700Bold is the one that draws
 - [ ] 22. Recommend: the **sort** chip reads "Best match" while the **tab** keeps its name, so no two controls 60px apart are both called "Recommended"
 - [ ] 23. Section headings across Discover, Recommend and the Library all read as **one element** — sentence case, one size, no tracked caps — and none collides with what it labels
-- [ ] 25. Account: convert a guest to a real account — the password manager offers to save it, the visibility toggle works, and **no control is disabled without a reason beside it**. Then read the login screen aloud: no slash in "Or create/log into an account", and the two text links are visibly different choices
+- [ ] 25. Account: convert a guest to a real account — the password manager offers to save it, the visibility toggle works, and **no control is disabled without a reason beside it**. Then read the login screen aloud: no slash in "Or create/log into an account", and the two text links are visibly different choices. **Plus plan 21 step 2** (added 2026-11-07, same screen so not its own line): **"Forgot your password?" is under the password field on the signed-out branch *and* the guest branch**, and the MyAnimeList line ("those accounts have no password") is under the form on both — **showing with the email field empty, with a nonsense address in it, and with your own, identically**. Press the link with the field empty and it asks for an email rather than doing nothing; press it with any address and you get **one sentence that does not say whether that address has an account**. Failure looks like the link or the line missing from the guest branch, the line appearing or changing with what is typed (that is the oracle the whole feature is built to avoid), or a disabled-looking link
 
 **Android emulator, light appearance**
 - [ ] 11. The phone register of 4–10 and 20 above, plus the emulator half of the Paper-icon fix. Plus plan 28: **nothing is silent under a finger** — press and hold the **tick row** on Detail and the row changes before the mark does, then every card, row and chip; the three tab-bar labels are no longer clipped mid-glyph (the "y" descender is back); and the Library filter chip carries its **status dot** while the Detail chip row still carries **none**
@@ -1698,20 +1697,31 @@ unused exports bar three, no speculative abstraction, no reinvented stdlib.
 
 ---
 
-# Plan 21 — Forgot password · **signed off 2026-11-07, all three questions as recommended; step 1 built the same day, its check outstanding; steps 2-4 buildable**
+# Plan 21 — Forgot password · **signed off 2026-11-07, all three questions as recommended; steps 1 and 2 built the same day, their checks outstanding; steps 3-4 buildable**
 
 **This is the one plan in this file with work waiting to be built.** `prd/11-forgot-password.md`
 holds the whole design and is now unblocked — D2 is one web target for every platform, the
 Redirect URLs list gets the loopback entry too, and a successful change signs the user out.
 
-**Step 1 is done** (2026-11-07): `requestPasswordReset` in `src/account/accountRepository.ts`,
-plus the two modules that made "shared rather than re-invented" real — `siteOrigin()` **moved** out
-of `ShareRepository.ts` into `src/repositories/siteOrigin.ts`, and the pure half into
-`src/domain/appUrl.ts`, where `buildShareUrl` now gets its trailing-slash rule too. So the share
-link and the reset link can no longer disagree about an origin. 19 new tests, 830 total.
-**Its check is gate line 34** — the Supabase dashboard's Redirect URLs list, which no test can
-read. **Steps 2-4 are the next thing a “continue” builds**, step 2 in the same sitting as plan 28
-step 10, which is what that step's sequencing note asks for.
+**Steps 1 and 2 are done** (both 2026-11-07).
+
+Step 1 is `requestPasswordReset` in `src/account/accountRepository.ts`, plus the two modules that
+made "shared rather than re-invented" real — `siteOrigin()` **moved** out of `ShareRepository.ts`
+into `src/repositories/siteOrigin.ts`, and the pure half into `src/domain/appUrl.ts`, where
+`buildShareUrl` now gets its trailing-slash rule too. So the share link and the reset link can no
+longer disagree about an origin. **Its check is gate line 34** — the Supabase dashboard's Redirect
+URLs list, which no test can read.
+
+Step 2 is the entry point: `ForgotPasswordLink` and `MalAccountHint`, both shared fragments on both
+form branches, beside the `PasswordField` and `CredentialsHint` that already exist for that reason.
+**Its check folded into gate line 25**, which already opens this screen. The one test worth knowing
+about is that **the MAL hint can never be wrapped in a condition** — a line shown only when the
+typed address matches something is the account-existence oracle the feature exists to avoid, and it
+was confirmed by introducing a guard and watching the test fail rather than by assuming.
+
+835 tests. **Steps 3 and 4 are the next thing a “continue” builds** — step 3 is the landing screen
+(`app/reset-password.tsx`, four states) and carries the real end-to-end check, which **cannot pass
+until gate line 34 is ticked**. Step 4 is the documentation.
 Its step 2 is deliberately the same sitting as plan 28 step 10, which is what that step's sequencing note asks for. Two facts the PRD establishes that the summary below predates: `supabase-js` runs the **implicit** flow with `detectSessionInUrl: false`, so a recovery link's tokens arrive in the URL **fragment** and nothing reads them unless we write it; and `oauthOrigin.ts`'s allowlist does **not** bind here — Supabase's own dashboard Redirect URLs list is what guards `redirect_to`, so the user owes that list two entries before step 3 can be checked.
 
 Found by the design review: **there is no password reset anywhere in the app.** Verified — zero

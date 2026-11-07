@@ -210,10 +210,46 @@ host anywhere in that list (never, per q2 and `oauthOrigin.ts`'s standing line),
 disagreeing with the dashboard — in which case the dashboard is right about what Supabase will
 accept and the route constant is what must move.
 
-**Step 2 — the entry point.** The shared text link under the password field on both branches of
-`app/onboarding/account.tsx`, D3's help line, and D4's confirmation. Lands **in the same sitting as
-plan 28 step 10**, which is already opening both of these screens — that is what step 10's
-"sequence with plan 21" note is for.
+**Step 2 — the entry point.** · **done 2026-11-07 — `tsc --noEmit` clean, 835 tests pass (830 + 5
+new). Its check is folded into gate line 25, which already opens this screen, and is NOT yet run.**
+
+Two shared fragments in `app/onboarding/account.tsx`, beside the `PasswordField` and
+`CredentialsHint` that already exist for the same reason — a thing rendered on two branches is
+written once or the branches drift:
+
+- **`ForgotPasswordLink`**, directly under the password field on the signed-out **and** guest
+  branches (D1). Not on the signed-in branch, which has no password field and whose version of this
+  is out of scope.
+- **`MalAccountHint`** (D3), under the form on both branches, **unconditionally**.
+
+Three decisions step 2 made that D1-D4 left open:
+
+1. **The link is never disabled for an empty email.** A disabled text link reads as broken rather
+   than as conditional, and a reason line of its own would sit beside `CredentialsHint`'s saying
+   the same thing while both are showing on arrival. The precondition is answered on press
+   instead — "Enter your email above, then ask for the reset link again." — in the message slot
+   every other outcome on this screen already uses. `busy` still disables it, like everything else
+   here.
+2. **D3's line renders on the guest branch too.** D3 says "shown always" of the *address* (it must
+   not depend on what was typed) and adds nothing else for a guest, which reads as signed-out-only.
+   It is on both, because the line is not about being a guest: it is about an account whose
+   identity came from MAL, and a guest who owns one can try to log into it from that branch exactly
+   as a signed-out visitor can — the same reasoning D1 gives for putting the link there.
+3. **It reuses `styles.button`** rather than a compact variant, so it adds no thirteenth
+   touch-target site to `DESIGN.md`'s Touch-Target Rule and its test.
+
+**Five tests, in `__tests__/credentialFields.test.ts`** rather than a new file — that file already
+reads this screen as source, for the same reason. The load-bearing one is **that the MAL hint is
+never wrapped in a condition**: a sentence shown only when the typed address matches something is
+precisely the account-existence oracle success criterion 2 forbids, and a guard reads entirely
+reasonable in a diff. **Confirmed by introducing one** (`{email.includes('@') && …}`) and watching
+the test fail, then reverting — a guard test that has never failed proves nothing. Two more pin
+that the success sentence is the repository's constant and not a literal retyped here, and that
+neither file contains any wording that would distinguish a registered address from an unregistered
+one.
+
+**Check:** folded into **gate line 25**, which already sends you to this screen for plan 28 step
+10's clauses — the standing rule for a check that visits a page the gate visits already.
 
 **Step 3 — the landing screen.** `app/reset-password.tsx`, outside `(tabs)/`, registered in
 `app/_layout.tsx`'s `Stack` with `headerShown: false`, doing D5's five steps. One screen, four
