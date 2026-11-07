@@ -76,9 +76,15 @@ file already names, and each of these is named with its decisions stated):
   now holds the wizard that runs it, and it stays **last behind the gate** regardless.
 
 **The one thing a session may build without asking:** the `DESIGN.md` sentence plan 26's review
-found false — "Every surface that draws it already spells the same counts into the text next to it"
-is wrong for `app/(tabs)/index.tsx:802`/`:871`, where `statusLabel` emits counts only for
-`WATCHED_PARTIAL`. A document fix the size of plan 30c, no PRD, no sign-off, no gate line.
+found false. `DESIGN.md:437`, in the Meter's rules, says of the meter "**It says nothing to a screen
+reader.** Every surface that draws it already spells the same counts into the text next to it." The
+Library's two surfaces draw the meter beside `statusLabel` — `app/(tabs)/index.tsx:907` and `:910`
+for the list row, `:980` and `:982` for the grid card — and `statusLabel` returns the bare status
+kind for anything that is not `WATCHED_PARTIAL` (`src/domain/statusLabel.ts:104`). So a **dropped
+part-way series**, which DESIGN.md's own rule three bullets up says "keeps both", draws a meter
+whose only text is "Dropped": no counts anywhere, and nothing for a screen reader. **Verified
+2026-11-07; the review's original line numbers (`:802`/`:871`) had gone stale and are corrected
+here.** A document fix the size of plan 30c — no PRD, no sign-off, no gate line.
 
 **Two items are neither code nor a choice:** **26g**, which is answered on the Android emulator
 during gate line 17 rather than by reading code, and **plan 27 step 6**, which deletes
