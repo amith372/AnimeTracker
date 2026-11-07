@@ -54,7 +54,8 @@ never read off what the implementation returned.
 > is missing. Remaining candidates: **plan 25 steps 1 and 3**, **plan 2**, and **plan 3**, which
 > stays last behind the gate regardless. What is *not* a session's to do is the useful work:
 > **thirty-four gate checks over thirty-seven lines**, every one of them needing a browser, an
-> emulator or a MAL account.
+> emulator or a MAL account — and **the order to clear them in, with why the deployed site is the
+> wrong thing to check against, is now a block at the top of the gate** (agreed 2026-11-07).
 >
 > **Plan 21's own two lines are the shortest on that gate**, and **34 comes before 35** — two
 > minutes in the Supabase dashboard, and 35 cannot pass until it is ticked. Everything under the
@@ -203,11 +204,14 @@ start.
 - **Work that needs a sign-off first** — plan 3 (`prd/8-closer-region.md`, written, also scheduled
   last behind the gate), plan 19 steps 2-3 (`prd/9-faster-loading.md`), plan 25 steps 1 and 3,
   plan 24's wave 2, and plan 2. **Plan 21 and the whole of plan 19 have both left this list**,
-  signed off 2026-11-07. What remains has **no PRD at all** except plan 3's: plan 25's steps 1 and
-  3 and plan 2 are described here and nowhere else, so each needs one written and signed before
-  any code (`CLAUDE.md`, "no code before a signed-off PRD"). Plan 3's is written and it stays last
-  behind the gate regardless, so the gate is the only thing standing between this file and the
-  region move.
+  signed off 2026-11-07. Of what remains, **none needs a PRD written** — `CLAUDE.md` exempts "a
+  step the plan already names", and plan 25's steps 1 and 3 are named here with their decisions
+  stated, so each wants an **answer**, not a document. (A commit on 2026-11-07 said they needed
+  PRDs; that was wrong, and it matters, because it reads as weeks of work where there is one
+  question.) **Plan 25 step 3 is the closest to free of them**: its one decision is where
+  `docs/research/` files live and whether the three readings already done get back-filled. Plan 3's
+  PRD is written and it stays last behind the gate regardless — so the gate is the only thing
+  standing between this file and the region move.
 - **Carried-forward debts under "What is still owed"**, which says of itself that none is a defect
   and none is scheduled — the font-barrel subpath fix and its D2 font-gate split being the largest,
   and explicitly one sitting rather than two.
@@ -494,6 +498,40 @@ terminal cannot answer.
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
 them here; **what to look for and what failure looks like is in the bullets below**, one per line
 here. Eight sittings, ordered so each setup is paid for once.
+
+> ### The order to clear these in, agreed with the user 2026-11-07
+>
+> **Nothing is left to build, which is the condition that makes clearing worth doing.** The
+> sequencing argument under plan 20 is that a fix landing *after* its screen is checked invalidates
+> that check — so a clear is only worth starting when the build list is empty, and it now is.
+> Nothing will land mid-clear unless the user asks for it.
+>
+> 1. **Line 34 first.** Two minutes in the Supabase dashboard, no code in it, and **it blocks line
+>    35**. The only line here that can be done out of order for free.
+> 2. **The browser sitting**, which is most of this list — then the phone register, which is the
+>    second half of eight of these lines.
+> 3. **Line 37's second half last, and treat it as a stop.** Signing in as a second account and
+>    watching for a flash of the first one's library or share link is **the only check in this file
+>    whose failure is a revert rather than a fix**. If it fails, nothing after it is worth running
+>    until it is sorted out.
+>
+> **Check against a local dev server, not the deployed site — `origin/master` is three weeks behind
+> `HEAD`.** It sits at `6c9bd9f`, 2026-10-16, while nearly every line here covers work built after
+> that: plans 22, 23, 26, 28, 29, 30, `prd/14`, 21 and all of 19. Lines 1 and 2 were clearable
+> precisely because they are terminal reads with no screen in them. Checked against the deploy, most
+> of this list would fail **for the wrong reason**. `npx expo start --web` on `localhost:8081` is
+> current; so is a Metro reload on the emulator, since plan 19's two new packages are pure JS and
+> nothing native has changed.
+>
+> **The one exception is line 35**, which names the deployed app. Its web half does run locally —
+> `http://localhost:8081/reset-password` is in the Redirect URLs list, which is what `prd/11` q2 was
+> for, and `siteOrigin()` falls back to `window.location.origin` on web. What a local run **cannot**
+> prove is that the *Render* entry is right, and that is the half a phone depends on, since on
+> native `siteOrigin()` returns the baked `EXPO_PUBLIC_SITE_URL`. So line 35 is either run after a
+> push, or run locally and left ticked with that gap named.
+>
+> **Two things that are not lines here:** 26g is answered on the emulator during line 17, and line
+> 26 stays open on its **look** half — its read half cleared 2026-11-07.
 
 **Grown 2026-10-22 by plan 28** (`prd/10-the-second-register.md`), from 21 lines / 20 checks to
 **26 lines / 25 checks**. Nine existing lines were *amended* rather than duplicated, because eight
