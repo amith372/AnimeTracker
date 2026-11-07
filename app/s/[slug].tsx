@@ -46,6 +46,7 @@ import { scopedProgressHalves } from '@/domain/progressMeter';
 import { ProgressMeter } from '@/components/ProgressMeter';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
 import { useSharedLibrary } from '@/repositories/SharedLibraryRepository';
+import { useNoIndex } from '@/hooks/useNoIndex';
 import { sharedLibraryHeading, type SharedSeries } from '@/repositories/sharedLibraryMapping';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { radii, spacing } from '@/theme/colors';
@@ -93,28 +94,6 @@ function bucketOf(status: SeriesStatus): BucketKey {
   // Every kind is listed above; the fallback exists so a seventh status added later renders as
   // something rather than vanishing from a page that is meant to show the whole library.
   return found?.key ?? 'WATCHED';
-}
-
-/**
- * Asks search engines not to index this page, for as long as it is the one on screen.
- *
- * Written against the DOM rather than through `expo-router/head`: that component is a
- * react-helmet-async wrapper needing a `Head.Provider` at the app root, which is a change to every
- * screen for the sake of one meta tag. Four lines here, removed on unmount, affect nothing else.
- *
- * It is the weaker of the two guards and knows it — a crawler that doesn't run JavaScript never
- * sees it. `public/robots.txt`'s `Disallow: /s/` is the one that does the work; this catches the
- * crawlers that render pages before deciding what to keep.
- */
-function useNoIndex() {
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    const tag = document.createElement('meta');
-    tag.name = 'robots';
-    tag.content = 'noindex, nofollow';
-    document.head.appendChild(tag);
-    return () => tag.remove();
-  }, []);
 }
 
 /**

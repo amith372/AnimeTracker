@@ -34,10 +34,10 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-> ### Read this first, 2026-11-07: **plan 21 steps 3-4 are buildable, and they are the only thing that is.**
+> ### Read this first, 2026-11-07: **plan 21 step 4 is buildable, and it is the only thing that is.**
 >
 > `prd/11-forgot-password.md` was signed off 2026-11-07 (all three questions as recommended) and
-> **steps 1 and 2 are built**. Steps 3 and 4 are what a “continue” takes next; entry 10 of the list
+> **steps 1, 2 and 3 are built**. Step 4 is what a “continue” takes next; entry 10 of the list
 > below has the order, and **gate line 34 comes first** because step 3's check depends on it.
 > Everything under the 2026-10-26 banner that follows is still true of everything *else*.
 >
@@ -156,15 +156,16 @@ recommended in the same exchange. **Step 1 was built the same day.** So the stan
 held and produced work rather than a stop: an empty list is a prompt to ask which PRD to advance,
 not a dead end.
 
-10. **Plan 21 steps 3 and 4** — forgot password, `prd/11-forgot-password.md`, signed off
-    2026-11-07. **Steps 1 and 2 are done**, the same day; their checks are gate line 34 (new) and a
-    clause added to gate line 25. Step 3 is the landing screen (`app/reset-password.tsx`, four
-    states) and carries the feature's real end-to-end check — which **cannot pass until gate line
-    34 is ticked**, so do that two-minute line first. Step 4 is the documentation.
+10. **Plan 21 step 4** — forgot password, `prd/11-forgot-password.md`, signed off 2026-11-07.
+    **Steps 1, 2 and 3 are done**, all the same day; their checks are gate lines 34 and 35 and a
+    clause on gate line 25. **Step 4 is documentation only** — `CLAUDE.md`'s Setup/secrets gains
+    the Redirect URLs requirement beside the existing `SITE_URL` paragraph, and its §1 auth bullet
+    gains one sentence naming the reset path, so the account model stays described in one place.
+    Nothing in the app changes. After it, this list is empty again.
 
 Everything else in this file is still one of three kinds, and two of them are not a session's to
 start.
-- **Checks waiting on the user** — **thirty-one of the thirty-three**, over thirty-four gate lines.
+- **Checks waiting on the user** — **thirty-two of the thirty-four**, over thirty-five gate lines.
   Lines 1 and 2 were cleared 2026-11-07 and are ticked; both are terminal reads with no device and
   no appearance judgement in them, which is the whole reason a session could clear them at all.
   Line 26's read half went the same way, but that line stays open because its look half remains.
@@ -186,7 +187,7 @@ line 17, and **plan 27 step 6**, which deletes `design_review.md` once the gate 
 
 Everything *else* in this file needs a sign-off (plan 19
 steps 2-3, plan 25 steps 1 and 3, plans 21, 24's wave 2, 2 and 3) or is a check waiting on the user.
-The check gate above is thirty-three checks over thirty-four lines, **two of them now clear**; plan
+The check gate above is thirty-four checks over thirty-five lines, **two of them now clear**; plan
 3 does not start until it is empty. (That count read "thirty checks over thirty-one lines" until 2026-11-07, two lines
 behind the list itself — the gate's own tail paragraph had been kept current and this sentence had
 not.)
@@ -458,7 +459,7 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all thirty-three clear before plan 3 starts · **2 of 33 clear, 2026-11-07**
+## The check gate — all thirty-four clear before plan 3 starts · **2 of 34 clear, 2026-11-07**
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -573,9 +574,10 @@ check.
   Failure looks like a first viewport that still needs a scroll; a filters badge that disagrees with what is actually filtered, or that counts the sort; a header figure that differs from the share page's; a library of only TV series reading "0/0 movies"; an empty library rendering a count line above its onboarding card; or that sentence appearing only on hover, or on only one of the two registers.
 
 **The Supabase dashboard — its own sitting, two minutes, and it unblocks plan 21 step 3**
+- [ ] 35. **The whole reset, end to end** (plan 21 step 3, added 2026-11-07, **and it cannot pass until line 34 above is ticked**). On the **deployed web app**: press "Forgot your password?", follow the link from the email, set a new password, then log in with it **on the phone** — one web target for every platform is `prd/11` D2's whole claim, and this is the only thing that tests it. Then three failure paths, free once the mail is in hand: **open the same link a second time** (it must read as "ask for a new one" and the button must reach the account screen, never an error you caused), **edit one character of the token in the URL** and load it (the same dead-link screen, never a white one), and **confirm you are signed out** afterwards rather than landing in the Library. **Failure looks like** a white screen, a link landing on the login gate (that is line 34 not ticked rather than this step), a password that does not take, a session left signed in, or a second use reading as your mistake.
 - [ ] 34. **The reset link has somewhere to land** (plan 21 step 1, added 2026-11-07). Open **Auth → URL Configuration → Redirect URLs** and confirm it lists **both** of these, character for character: `https://animetracker-btpk.onrender.com/reset-password` and `http://localhost:8081/reset-password`. Add them if absent — that is `prd/11` q2's answer, signed off the same day, and **step 3's check cannot pass without it**. Then `npx jest __tests__/appUrl.test.ts`, which pins those same two strings. This line exists because it is the one part of the feature **no test can read**: Supabase refuses a `redirect_to` that is not on that list and silently falls back to the project's Site URL, which drops the user on the Library's login gate holding a URL fragment nothing consumes — a dead link that looks like a working one. **Failure looks like** either entry missing, a trailing slash on either, a **wildcard** host anywhere in that list (never, per q2 and the standing line in `oauthOrigin.ts`), or the test disagreeing with the dashboard — in which case the dashboard is right about what Supabase will accept, and `RESET_PASSWORD_PATH` is what moves.
 
-Thirty-four lines for thirty-three checks: line 3 clears two migrations in one look, and line 11 is
+Thirty-five lines for thirty-four checks: line 3 clears two migrations in one look, and line 11 is
 the second register of eight. Lines 27 and 28 were added 2026-10-23, under the standing rule
 below — 27 by plan 22e, whose three screens this list already visits but never with an *empty*
 list on them, 28 by plan 22g, which is the first step to change what the native build is made
@@ -592,8 +594,9 @@ plan 28. **Line 32 was added 2026-11-06 by plan 30a and 30b**, which share it be
 screen set — 30a rewrote what draws every chip and 30b is a claim about what a chip looks like when
 selected, so one pass over the eleven sites answers both; **line 26 was amended the same day by
 30c**, since it already sends you through `DESIGN.md` line by line and 30c only changed that
-document. **Line 34 was added 2026-11-07 by plan 21 step 1**, and is unlike every other line here in that it
-checks a setting rather than the app: the Redirect URLs allowlist is a dashboard field no test and
+document. **Lines 34 and 35 were added 2026-11-07 by plan 21 steps 1 and 3**, and 35 is the only line here
+with a **prerequisite**: it cannot pass until 34 is ticked, because 34 is what makes the link land
+anywhere. 34 is also unlike every other line here in that it checks a setting rather than the app: the Redirect URLs allowlist is a dashboard field no test and
 no migration can read, and the feature fails *silently* without it. When a line clears, strike it
 here and compress its bullet below.
 
@@ -1697,7 +1700,7 @@ unused exports bar three, no speculative abstraction, no reinvented stdlib.
 
 ---
 
-# Plan 21 — Forgot password · **signed off 2026-11-07, all three questions as recommended; steps 1 and 2 built the same day, their checks outstanding; steps 3-4 buildable**
+# Plan 21 — Forgot password · **signed off 2026-11-07, all three questions as recommended; steps 1, 2 and 3 built the same day, their checks outstanding; step 4 (documentation) is all that is left to build**
 
 **This is the one plan in this file with work waiting to be built.** `prd/11-forgot-password.md`
 holds the whole design and is now unblocked — D2 is one web target for every platform, the
@@ -1719,9 +1722,18 @@ about is that **the MAL hint can never be wrapped in a condition** — a line sh
 typed address matches something is the account-existence oracle the feature exists to avoid, and it
 was confirmed by introducing a guard and watching the test fail rather than by assuming.
 
-835 tests. **Steps 3 and 4 are the next thing a “continue” builds** — step 3 is the landing screen
-(`app/reset-password.tsx`, four states) and carries the real end-to-end check, which **cannot pass
-until gate line 34 is ticked**. Step 4 is the documentation.
+Step 3 is the landing screen — `app/reset-password.tsx` outside `(tabs)/`, four states, with the
+fragment read extracted to `src/domain/recoveryLink.ts` because its failure paths cannot otherwise
+be reached without a real inbox. **It forced two extractions, each demanded by an existing guard
+rather than by taste**: `src/components/PasswordField.tsx` (the one-`secureTextEntry`-in-the-tree
+test fired the first time a third surface wanted a password field — the test working, not failing)
+and `src/hooks/useNoIndex.ts` out of `app/s/[slug].tsx`, plus `Disallow: /reset-password` in
+`public/robots.txt`. **Its check is new gate line 35**, the feature's real one, which cannot pass
+until line 34 is ticked.
+
+861 tests over 62 suites, `expo export --platform web` clean. **Only step 4 is left to build** —
+`CLAUDE.md`'s Setup/secrets gains the Redirect URLs requirement and §1 gains a sentence naming the
+reset path.
 Its step 2 is deliberately the same sitting as plan 28 step 10, which is what that step's sequencing note asks for. Two facts the PRD establishes that the summary below predates: `supabase-js` runs the **implicit** flow with `detectSessionInUrl: false`, so a recovery link's tokens arrive in the URL **fragment** and nothing reads them unless we write it; and `oauthOrigin.ts`'s allowlist does **not** bind here — Supabase's own dashboard Redirect URLs list is what guards `redirect_to`, so the user owes that list two entries before step 3 can be checked.
 
 Found by the design review: **there is no password reset anywhere in the app.** Verified — zero

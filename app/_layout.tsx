@@ -147,6 +147,12 @@ export default function RootLayout() {
                     as part of an app they don't have. It draws its own heading instead. Outside
                     (tabs) deliberately: the login-and-consent gate lives there, and a stranger must
                     reach this with no session and no redirect. */}
+                {/* Plan 21 step 3's password-reset landing. headerShown:false and outside
+                    (tabs) for the same two reasons s/[slug] is: the person arriving has no session
+                    (they came from an email), so a route inside the tabs group would bounce them
+                    off the Library's login gate, and a native header would offer a back button to
+                    nothing. It draws its own heading per state. */}
+                <Stack.Screen name="reset-password" options={{ headerShown: false }} />
                 <Stack.Screen name="s/[slug]" options={{ headerShown: false }} />
               </Stack>
             </ErrorBoundary>

@@ -251,9 +251,49 @@ one.
 **Check:** folded into **gate line 25**, which already sends you to this screen for plan 28 step
 10's clauses — the standing rule for a check that visits a page the gate visits already.
 
-**Step 3 — the landing screen.** `app/reset-password.tsx`, outside `(tabs)/`, registered in
-`app/_layout.tsx`'s `Stack` with `headerShown: false`, doing D5's five steps. One screen, four
-states: working, dead link, the form, done.
+**Step 3 — the landing screen.** · **done 2026-11-07 — `tsc --noEmit` clean, 861 tests pass
+(835 + 26 new) over 62 suites, `npx expo export --platform web` clean. Its check is the real one
+below and is NOT yet run; it cannot pass until gate line 34 is ticked.**
+
+`app/reset-password.tsx`, outside `(tabs)/`, `headerShown: false`, doing D5's five steps in four
+states — working, dead link, the form, done. The fragment read is `src/domain/recoveryLink.ts`'s
+`parseRecoveryFragment`, pure and unit-tested, because it is the one part of this flow whose
+failure paths cannot be reached without a real inbox.
+
+**Two extractions it forced, both of which an existing guard demanded rather than taste:**
+
+- **`src/components/PasswordField.tsx`.** `__tests__/credentialFields.test.ts` asserts that exactly
+  one file in the tree contains `secureTextEntry`, written in plan 28 step 10 precisely so a later
+  surface could not hand-roll a field missing one of the four password-manager attributes. **It
+  fired the first time a third surface wanted one**, which is the test working. The component gains
+  a required `purpose: 'either' | 'new'` — required, not defaulted, because the account screen's
+  `'either'` is a reasoned choice (one field serves Create account *and* Log in) and a new call
+  site must not inherit it by saying nothing. The reset screen passes `'new'`, which is what makes
+  a manager offer to *update* the stored entry rather than add a second.
+- **`src/hooks/useNoIndex.ts`**, moved out of `app/s/[slug].tsx`. Two hand-rolled copies of a
+  security-relevant meta tag is plan 30's through-line exactly — a fix landing on one of two
+  adjacent sites. `public/robots.txt` also gains `Disallow: /reset-password`, for a sharper reason
+  than the share links above it: a recovery URL carries a live access **and** refresh token in its
+  own fragment, and while a fragment never reaches a server, the page it lands on can be indexed.
+
+**26 tests.** 15 over `parseRecoveryFragment` (every dead-link shape written from the fragment
+Supabase's implicit flow produces — expired, reused, wrong `type`, one token, empty token, no
+fragment, which is also the native case), 9 over the screen as source, and 2 more in
+`credentialFields`. The load-bearing one is that **the sign-out runs before the done state is
+shown**: a sign-out after the flip would put that screen on display with a live recovery session
+attached, and D5 step 5 is the whole reason it exists. **Confirmed by reordering the two lines and
+watching the test fail**, then reverting.
+
+**Check (yours — this is the feature's real one, and it needs gate line 34 ticked first).** On the
+**deployed web app**: press "Forgot your password?", follow the link from the email, set a new
+password, then log in with it **on the phone**. Then, in the same sitting, three failure paths that
+cost nothing once the mail is in hand: **open the same link a second time** (it must read as "ask
+for a new one", not as something you broke, and the button must reach the account screen), **edit
+one character of the token in the URL** and load it (same dead-link screen, never a white one), and
+**confirm you are signed out** after the change rather than landing in the Library.
+**Failure looks like** a white screen, a link that lands on the login gate (that is gate line 34
+not ticked, not this step), a password that does not take, a session left signed in afterwards, or
+a second use of the link reading as an error you caused.
 
 **Step 4 — the words and the wiring.** `CLAUDE.md`'s Setup/secrets gains the Redirect URLs
 requirement beside the existing `SITE_URL` paragraph; its §1 auth bullet gains one sentence naming

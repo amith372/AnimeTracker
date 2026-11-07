@@ -33,6 +33,7 @@ import {
 } from '@/account/accountRepository';
 import { useIsGuest } from '@/account/guestMode';
 import { linkMalAccount, useMalLinkStatus } from '@/account/malLinkRepository';
+import { PasswordField } from '@/components/PasswordField';
 import { useLibrary } from '@/repositories/AnimeRepository';
 import { layout, radii, spacing } from '@/theme/colors';
 import { dialogStyle } from '@/theme/dialog';
@@ -71,56 +72,6 @@ const GUEST_DELETE_WORDING: DeleteWording = {
   warning: 'A guest list can’t be signed into again, so this can’t be undone.',
   confirm: 'Delete this list',
 };
-
-/**
- * The password field, drawn the same way on both branches that have one.
- *
- * One component rather than two copies because of what it carries: `autoComplete` /
- * `textContentType` are what let a password manager offer to *save* the credential — without them
- * a guest who converts walks away with an account whose password the device never recorded — and
- * a visibility toggle is the only way to check a password you cannot retrieve. Two copies of four
- * such lines is two chances for one of them to be missing.
- *
- * `"password"`, not `new-password`/`current-password`: one field serves both "Create account" and
- * "Log in to an existing account" on this screen, so it cannot honestly claim to be either. The
- * generic value is what both managers accept.
- */
-function PasswordField({
-  value,
-  onChangeText,
-  visible,
-  onToggleVisible,
-  style,
-}: {
-  value: string;
-  onChangeText: (next: string) => void;
-  visible: boolean;
-  onToggleVisible: () => void;
-  style?: StyleProp<TextStyle>;
-}) {
-  return (
-    <TextInput
-      mode="outlined"
-      label="Password"
-      value={value}
-      onChangeText={onChangeText}
-      secureTextEntry={!visible}
-      autoCapitalize="none"
-      autoComplete="password"
-      textContentType="password"
-      style={style}
-      right={
-        <TextInput.Icon
-          icon={visible ? 'eye-off' : 'eye'}
-          onPress={onToggleVisible}
-          // Icon-only, so it carries the words itself — and they name the *action*, not the state,
-          // which is the distinction a screen reader has no other way to get.
-          accessibilityLabel={visible ? 'Hide password' : 'Show password'}
-        />
-      }
-    />
-  );
-}
 
 /**
  * Why the two buttons under the form are disabled, said in words beside them.
@@ -425,6 +376,7 @@ export default function AccountScreen() {
           onChangeText={setPassword}
           visible={passwordVisible}
           onToggleVisible={() => setPasswordVisible((shown) => !shown)}
+          purpose="either"
           style={styles.input}
         />
         <ForgotPasswordLink onPress={handleForgotPassword} disabled={busy} style={styles.button} />
@@ -531,6 +483,7 @@ export default function AccountScreen() {
         onChangeText={setPassword}
         visible={passwordVisible}
         onToggleVisible={() => setPasswordVisible((shown) => !shown)}
+        purpose="either"
         style={styles.input}
       />
       <ForgotPasswordLink onPress={handleForgotPassword} disabled={busy} style={styles.button} />

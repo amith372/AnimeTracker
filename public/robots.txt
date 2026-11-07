@@ -5,5 +5,11 @@
 # This withholds nothing from MyAnimeList: §2(b) of their API agreement grants them crawler rights
 # over pages displaying MyAnimeList Content, and that is about their access to our pages rather
 # than about the rest of the web's.
+#
+# /reset-password is disallowed for a sharper reason than the share links above: a recovery URL
+# carries a live access token and refresh token in its own fragment. A fragment never reaches a
+# server, so it cannot be logged or indexed from the request side — but the page it lands on can
+# be, and there is nothing on it anyone should ever find in a search result. plan 21 step 3.
 User-agent: *
 Disallow: /s/
+Disallow: /reset-password

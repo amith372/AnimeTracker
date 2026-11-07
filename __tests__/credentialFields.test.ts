@@ -24,6 +24,17 @@ const read = (rel: string): string => readFileSync(join(repoRoot, rel), 'utf8');
 const account = read('app/onboarding/account.tsx');
 const login = read('app/onboarding/login.tsx');
 
+/** Comment lines dropped. These counts are about what a file *renders* or *sets*, and a header
+ * comment that names the very attribute it is explaining would otherwise read as a second copy
+ * of it — which is exactly what happened when the password field moved and its new header
+ * explained why. Same filter the login screen's slash test uses. */
+const codeLines = (body: string): string =>
+  body
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line))
+    .join(' ');
+
+
 /** Every .ts/.tsx under app/ and src/, so "no second password field escaped" is a claim about the
  * whole tree rather than about the one file this step edited. */
 function clientSourceFiles(): Array<[string, string]> {
@@ -41,28 +52,45 @@ function clientSourceFiles(): Array<[string, string]> {
 }
 
 describe('the password field', () => {
+  // plan 21 step 3 moved it to src/components/PasswordField.tsx, because the reset screen needed a
+  // third one. The assertion below is what forced a move rather than a copy, and it is the same
+  // assertion as before pointed at the new home — the file it names changed, the claim did not.
+  const field = read('src/components/PasswordField.tsx');
+  const resetScreen = read('app/reset-password.tsx');
+
   test('there is exactly one in the tree, and it is the shared one', () => {
     // Two copies of these four attributes is two chances for one of them to go missing, which is
-    // how the screen got here.
+    // how the screen got here in the first place.
     const withSecureEntry = clientSourceFiles().filter(([, body]) => body.includes('secureTextEntry'));
-    expect(withSecureEntry.map(([path]) => path)).toEqual(['app/onboarding/account.tsx']);
-    expect(account.match(/secureTextEntry/g)).toHaveLength(1);
-    // And both forms reach it rather than hand-rolling their own.
-    expect(account.match(/<PasswordField/g)).toHaveLength(2);
+    expect(withSecureEntry.map(([path]) => path)).toEqual(['src/components/PasswordField.tsx']);
+    expect(codeLines(field).match(/secureTextEntry/g)).toHaveLength(1);
   });
 
-  test('it carries what a password manager needs to save a credential', () => {
-    const field = account.slice(account.indexOf('function PasswordField'), account.indexOf('function CredentialsHint'));
-    expect(field).toContain('autoComplete="password"');
-    expect(field).toContain('textContentType="password"');
-    // "password", not new-password/current-password: one field serves both Create account and Log
-    // in on this screen, so it cannot honestly claim to be either.
-    expect(field).not.toContain('new-password');
-    expect(field).not.toContain('current-password');
+  test('all three call sites reach it, rather than hand-rolling their own', () => {
+    // Three, derived from the surfaces that have a password rather than from a grep: the account
+    // screen's two form branches (signed-out and guest) and the reset screen's one form state.
+    expect(account.match(/<PasswordField/g)).toHaveLength(2);
+    expect(resetScreen.match(/<PasswordField/g)).toHaveLength(1);
+  });
+
+  test('it carries what a password manager needs to save a credential, for both purposes', () => {
+    // The pair is what makes a manager offer to save; which pair depends on whether the password
+    // is new, and getting that wrong on the reset screen means a manager that adds a second entry
+    // instead of updating the one the user just lost.
+    expect(field).toContain("autoComplete={purpose === 'new' ? 'new-password' : 'password'}");
+    expect(field).toContain("textContentType={purpose === 'new' ? 'newPassword' : 'password'}");
+  });
+
+  test('every call site says which purpose it means, since neither is a default', () => {
+    // `purpose` is a required union precisely so a new surface cannot inherit the account screen's
+    // deliberate ambiguity by saying nothing. 'either' is reasoned (one field serves both Create
+    // account and Log in, so it cannot honestly claim to be either); 'new' is the reset screen's.
+    expect(field).not.toMatch(/purpose\s*=\s*['"]/); // no default assigned in the signature
+    expect(account.match(/purpose="either"/g)).toHaveLength(2);
+    expect(resetScreen.match(/purpose="new"/g)).toHaveLength(1);
   });
 
   test('it can be read back, and the toggle says what it does rather than what it is', () => {
-    const field = account.slice(account.indexOf('function PasswordField'), account.indexOf('function CredentialsHint'));
     expect(field).toContain('secureTextEntry={!visible}');
     expect(field).toContain("icon={visible ? 'eye-off' : 'eye'}");
     expect(field).toContain("accessibilityLabel={visible ? 'Hide password' : 'Show password'}");
@@ -101,14 +129,6 @@ describe('the login screen names its two choices', () => {
 // that matters most is a claim about what the screen refuses to say.
 describe('the way back into an account', () => {
   const accountRepository = read('src/account/accountRepository.ts');
-  /** Comment lines dropped, the same way the login screen's slash test does it: these counts are
-   * about what the screen *renders*, and a doc comment that quotes its own component's words would
-   * otherwise read as a second copy of them. */
-  const codeLines = (body: string): string =>
-    body
-      .split(/\r?\n/)
-      .filter((line) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line))
-      .join(' ');
   const accountCode = codeLines(account);
 
   test('the link is on both branches, and there is one of it', () => {
