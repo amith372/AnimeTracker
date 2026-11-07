@@ -40,7 +40,7 @@ never read off what the implementation returned.
 > that question.** `prd/11-forgot-password.md` (plan 21, all four steps) and
 > `prd/9-faster-loading.md` (plan 19 steps 2 and 3, finishing a PRD drafted 2026-10-20).
 >
-> **The asking is not a formality, and the three rounds showed three different things.** Round one
+> **The asking is not a formality, and each round has shown something different.** Round one
 > was "which of these four PRDs" and produced plan 21. Round two was the same question and produced
 > plan 19 step 2 — which turned out to have **no open questions left of its own**, so "needs
 > sign-off" in this file does not always mean "needs a decision". Round three put step 3's *actual*
@@ -49,10 +49,19 @@ never read off what the implementation returned.
 > its sharpest failure mode while never asking what should be written. That answer — an allowlist —
 > is the shape of the code.
 >
+> **Round four, later the same day, produced plan 25 step 1** — the region wizard — and did the
+> same thing again twice over. Putting it up meant reading `prd/8-closer-region.md` closely enough
+> to ask, and that turned up a step the PRD has no route for on this machine (`supabase db dump`
+> needs a Docker pg_dump; there is neither) and a question it had already marked user-only and
+> never resolved (q2, the MAL redirect URIs, now a gate in the script rather than a guess).
+> Building it then found three more things the PRD had wrong or missing — all three corrected
+> there, the sharpest being that a fresh `db push` restores the monthly-sync cron's placeholders
+> and the PRD's own check passes on that failure.
+>
 > So: **an empty list is a prompt to put the sign-off-gated PRDs to the user with each one's real
 > open questions, not to stop**, and reading the PRD closely enough to ask may turn up a question it
-> is missing. Remaining candidates: **plan 25 steps 1 and 3**, **plan 2**, and **plan 3**, which
-> stays last behind the gate regardless. What is *not* a session's to do is the useful work:
+> is missing. Remaining candidates: **plan 25 step 3**, **plan 2**, and **plan 3**, which stays
+> last behind the gate regardless. What is *not* a session's to do is the useful work:
 > **thirty-four gate checks over thirty-seven lines**, every one of them needing a browser, an
 > emulator or a MAL account — and **the order to clear them in, with why the deployed site is the
 > wrong thing to check against, is now a block at the top of the gate** (agreed 2026-11-07).
@@ -1997,7 +2006,7 @@ its label from `useBackDestination()`, and Detail's bare back arrow became the �
 
 ---
 
-# Plan 25 — Three places the installed skill set fits work this file already owes · **step 2 built 2026-10-23, its check outstanding; steps 1 and 3 need sign-off**
+# Plan 25 — Three places the installed skill set fits work this file already owes · **steps 1 and 2 built (2026-11-07 and 2026-10-23), both checks outstanding; step 3 needs sign-off**
 
 Asked for 2026-10-20: is the `mattpocock-skills` plugin out of date, and is there anything in it
 worth using here. **There is no update** — installed `1.3.1` (sha `49dd158`) is the only released
@@ -2006,36 +2015,25 @@ version, upstream `main` is **one commit ahead**, and that commit touches a sing
 from an update; all three are already on disk. **None of the three touches app code**, so none of
 them adds a line to the check gate.
 
-### Step 1 — Turn `prd/8-closer-region.md` into a wizard · **needs sign-off; building it is not running it**
-That PRD is already written as a runbook because "almost none of this is code and most of it only
-the user can run" — which is, near enough word for word, what the `wizard` skill is for: a bash
-script that opens each URL, says exactly what to click and copy, captures the values, writes them
-where they belong, confirms at every stage and shows how many are left. The skill's `template.sh`
-already solves the progress gates, hidden secret entry and idempotent `.env` upserts; the work is
-only scoping the stages. Four constraints, or it is worse than the hand-run runbook:
-- **This step produces a reviewed script and stops.** The cutover is plan 3, and plan 3 does not
-  begin until the check gate above is empty. Nothing in this step creates a project or moves data.
-- **The `auth.users` gap and the `user_id` remap are the hard part**, and they are not dashboard
-  clicking. They get their own stages with an explicit abort, not a comment telling the user to go
-  re-read the PRD mid-cutover.
-- **The region trap goes in the script's own words**: the *specific* `eu-west-3`, never the general
-  "Western EU (Paris)" dropdown entry, because a general region gives up Management-API access —
-  which is what most of the PRD's own verification runs on. A wizard that opens that dropdown and
-  says nothing is how that mistake gets made.
-- **A post-cutover verification stage, and plan 26a goes before the cutover, not after.** The
-  correctness review found (and this session re-verified) that `api_cache`'s key-shape check,
-  `^(detail|recs):v[0-9]+:[0-9]+$` (`20260812000000_direct_postgres.sql:21`), rejects every
-  `resolve:v1:<title>` write the title-resolution cache makes — wrong prefix, non-numeric tail —
-  and the write-back swallows the 23514 by design (`src/repositories/apiCache.ts:55`), so the
-  failure is invisible and that cache has never stored a row. **A fresh project inherits it**,
-  because the region move re-pushes that exact migration. So the wizard needs a stage that writes
-  one key of each shape and reads it back, and the widening belongs *before* the cutover — landing
-  it after means verifying the new project against a constraint already known to be wrong.
+### Step 1 — `prd/8-closer-region.md` as a wizard · **built 2026-11-07**
+`scripts/region-cutover/wizard.sh` (19 stages, the skill's library verbatim) and
+`scripts/region-cutover/move-data.mjs`. Two decisions signed off before it was written, both of
+which changed its shape: the data move is a Node script over `supabase-js`, because
+`supabase db dump` shells out to a Docker pg_dump this machine has not got; and PRD q2 — whether
+MAL holds two redirect URIs — is a **gate at stage 3** rather than an assumption, with stage 17
+branching on the answer. **Three things it found are corrected in the PRD**, which had them wrong
+or missing: `20260808000000_monthly_sync_cron.sql` ships `YOUR-PROJECT-REF` / `YOUR-ANON-KEY` /
+`YOUR-CRON-SECRET` placeholders, so a fresh push schedules a monthly sync that posts nowhere and
+the PRD's `count(*) from cron.job` = 2 passes on it (new PRD step 3b, wizard stage 9);
+`model_call_quota` was missing from §4's out list; and §3's "sign up through the app" cannot work
+where the sequence puts it, since `.env` still points at the old project (dashboard Add user
+instead). Nothing was run: no project created, no data moved, no `.env` written.
 
-**Check:** run the script and confirm nothing at the first gate. It must print its stage count and
-exit having touched nothing — no `.env` write, no `supabase` invocation, no project created.
-Failure looks like any mutation landing before a confirmation gate, or the script assuming the
-region instead of making you pick it.
+**Check, and it is the only one this step has:** `bash scripts/region-cutover/wizard.sh`, then
+answer **n** at the first question. It must print "19 stages", show the stage-1 gate, and exit
+saying nothing was touched; `ls .env.region-cutover.local` must then report no such file. Failure
+looks like any mutation landing before a confirmation gate, a `supabase` invocation before it, or
+the script assuming the region instead of making you pick it.
 
 ### Step 2 — A `GLOSSARY.md`, written with `domain-modeling` · **done 2026-10-23 — `tsc --noEmit` clean, 613 tests pass (no code changed; the suite is bookkeeping, not the check). 53 terms in seven clusters. Two things the writing settled: `WATCHED` is one word in **two namespaces** (a mark on an entry, a status on a series), so it has two headwords qualified "of an entry" / "of a series" rather than one definition pretending to cover both; and **"Part-way through" and "Watched X/Y" are separate terms** — the bucket name and the per-series wording — which is what keeps the second from being a second definition of the first. It adds no gate line (documentation, no app code), so **its check lives here and is NOT yet run**: read it term by term against `CLAUDE.md`'s Data model and status-derivation table — every status name, every `watch_state` value and every derived label appears exactly once, and nothing contradicts that table. Failure looks like a second definition of "Watched X/Y", or a term the code no longer uses**
 

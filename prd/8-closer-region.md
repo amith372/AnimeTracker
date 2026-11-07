@@ -148,7 +148,8 @@ confirm it from Supabase's own docs (read 2026-10-19):
   requirements."* This matters because Supabase's own migration index says project migration is
   *"primarily for changing regions"* and then points paid users at that very feature. **It does not
   do the thing the index implies.** Anyone following the docs top-down lands on a same-region clone
-  and may not notice. The logical `supabase db dump` route is the only one that moves region.
+  and may not notice. A logical dump-and-restore is the only route that moves region at all — which
+*tool* performs it is step 6's business, and it is no longer `supabase db dump`.
 
 **The blocker, and the shape of the answer: `auth.users` does not come across.**
 `supabase db dump`'s own reference states *"The ignored schemas include auth, storage, and those
@@ -161,8 +162,12 @@ Rebuilding by re-importing from MAL is **not** an acceptable answer — it loses
 criterion 2.
 
 **Recommended answer: re-register, then remap the uuid.** Create the real account fresh on the new
-project through the app's own sign-up, then rewrite `user_id` across the restored tables to the new
-`auth.uid()` before anyone uses it. The reason to prefer this over hand-dumping `auth.users` is
+project — **through the dashboard's Auth → Add user, with Auto Confirm ticked, not through the
+app's own sign-up** (corrected 2026-11-07 while building plan 25's wizard: `.env` still points at
+the old project at that point in §8, so signing up in the app would create the account in the
+project being left. The row is the same row either way, and email/password login works from it
+unchanged) — then rewrite `user_id` across the restored tables to the new `auth.uid()` before
+anyone uses it. The reason to prefer this over hand-dumping `auth.users` is
 version skew: the `auth` schema is Supabase-managed and changes between platform versions, and the
 two projects would not be on the same one — the current project reports Postgres `17.6.1.155` while
 the freshly-created `EaseSalary` reports `17.11.0.002`. Hand-inserting rows shaped for one `auth`
@@ -199,6 +204,10 @@ makes a single-uuid remap sufficient rather than a mapping table.
   those tokens under server-only custody for a reason. A re-link costs one OAuth round trip.
 - **`api_cache`.** Shared, disposable, 30-day TTL, and it refills itself. Moving it would be the
   largest table for the least value.
+- **`model_call_quota`.** Added to this list 2026-11-07: the table (plan 1 step 7) is newer than
+  the list was, so it was simply missing rather than considered. A per-account-per-day ceiling on
+  model calls — not moving it grants the account one fresh day's allowance on the day of the
+  cutover, which is the entire consequence.
 - **Guest (anonymous) accounts and their rows.** See §3.
 - **Supabase Storage.** The app uses none — cover art is a MAL URL rendered by `expo-image`, so
   there are no buckets and the docs' storage-migration steps do not apply.
@@ -241,6 +250,17 @@ dividend of having kept the schema as code. Two cautions: `create policy` and `c
 project and is exactly why this must be a *new* project rather than a re-push over something; and a
 `cron.schedule` landing on the new project while the old one still has its own means **two live
 monthly-sync schedules against one MAL account** until the old project is paused (§6).
+
+**A third caution, and it undercuts the sentence above: one of those two schedules does not
+survive the push.** Found 2026-11-07 while building plan 25's wizard.
+`20260808000000_monthly_sync_cron.sql` hardcodes `YOUR-PROJECT-REF`, `YOUR-ANON-KEY` and
+`YOUR-CRON-SECRET`, because the real values are per-project and the file is committed — they were
+replaced by hand on the current project two phases ago, and that edit lives in `cron.job`, not in
+the repo. A fresh push restores the placeholders: the job exists, is scheduled, and posts to a host
+that does not resolve. Nothing surfaces that until the 1st of a month. The prune schedule is pure
+SQL and does come across intact, so "re-pushing restores them" holds for two of the three things
+and half of the third. §8 step 3's `count(*) from cron.job` = 2 passes on exactly this failure,
+which is why step 3b now reads the `command` column instead of counting rows.
 
 **No secrets in logs, and the anon key is not one.** `EXPO_PUBLIC_SUPABASE_ANON_KEY` is safe in the
 client bundle by design — RLS, not key secrecy, is what protects a row. `MAL_CLIENT_ID`,
@@ -288,6 +308,12 @@ one, the switch is atomic-by-necessity and the whole move wants to happen in one
 **Only you can look** — it is your MAL API app's settings page. **Recommendation: check this
 first**, because it changes the shape of §8 rather than one step in it.
 
+**Status 2026-11-07: still unanswered, and no longer blocking anything.** Plan 25's wizard
+(`scripts/region-cutover/wizard.sh`) asks it at its own stage 3, before a project exists, and
+branches stage 17 on the answer — so the shape of the run is settled at run time rather than
+guessed here. Write the answer back into this question once the run is over; it should not have to
+be looked up twice.
+
 **q3. `auth.users` — remap, or hand-dump?** §3 recommends **re-register and remap the uuid**, on the
 version-skew argument (the two projects would be on different Supabase platform versions, and the
 `auth` schema is theirs, not ours). The alternative is an explicit `pg_dump -t auth.users -t
@@ -333,7 +359,18 @@ unchanged number — stop here, the move is not worth making.
 
 **Step 3 — schema** (user). `supabase link` to the new ref, `supabase db push` all migrations.
 *Check:* `npx supabase migration list` shows all of them applied on both sides with no drift, and
-`select count(*) from cron.job` returns the two expected schedules.
+`select jobname, command from cron.job` returns both expected schedules — **read the `command`
+column, do not count the rows**; see step 3b for why a count of 2 is not a pass.
+
+**Step 3b — replace the monthly-sync cron's three placeholders** (user; added 2026-11-07, see §5).
+The pushed `monthly-mal-sync` job posts to `YOUR-PROJECT-REF.supabase.co` with `YOUR-ANON-KEY` and
+`YOUR-CRON-SECRET`. `cron.unschedule` it and `cron.schedule` it again with the new ref, the new
+anon key and the same `CRON_SECRET` set in step 4 — so this step comes **after** step 4, or the
+secret it embeds is one nothing checks against. The wizard prints the whole statement with the ref
+and anon key already substituted and asks only for the secret to be pasted in.
+*Check:* `select jobname, command from cron.job order by jobname;` shows two jobs, and the
+`command` column contains the new ref and the string `YOUR-` nowhere. Failure is invisible until
+06:00 UTC on the 1st of a month, which is what makes it worth a step of its own.
 
 **Step 4 — secrets and settings** (user). `MAL_CLIENT_ID`, `SITE_URL`, `CRON_SECRET`,
 `GROQ_API_KEY` set; "Allow anonymous sign-ins" enabled. *Check:* the dashboard's secrets page lists
@@ -344,9 +381,22 @@ list` shows 15 with fresh timestamps — and per the lesson of 2026-10-17, a ver
 proof of which commit it holds, so the real check is the next step exercising them.
 
 **Step 6 — data, and the remap** (user, and the step that carries all the risk).
-Dump the six tables from the old project, sign up the real account on the new one, restore, then
-remap `user_id` from the old uuid to the new one. The `shared_libraries` insert must carry the
-**existing slug explicitly**.
+Create the real account on the new project (§3's correction: dashboard Add user, not the app), then
+run `scripts/region-cutover/move-data.mjs` — a dry run first, which writes nothing, then `--apply`.
+It reads the six tables from the old project, writes them to the new one with `user_id` remapped as
+it goes, and carries the `shared_libraries` slug **explicitly** (criterion 3; the column has a
+random default, so a missing value mints a different slug and kills a live link silently). Primary
+keys come across verbatim, which is what keeps `series_entries.series_id` pointing at the right
+`series`.
+
+**Route decided 2026-11-07, replacing `supabase db dump` here:** that command shells out to a
+Docker pg_dump, and this machine has neither Docker nor pg_dump — the same absence §4 already
+records for `functions deploy --use-api`. The alternatives were installing Postgres client tools
+and handling a direct-database password, or hand-copying jsonb columns through two SQL editors. For
+six small tables belonging to one account, a script over `supabase-js` with both service_role keys
+passed by environment and never written to disk was the signed-off answer. The remap happens at
+write time rather than as an `update` afterwards, so there is no window in which rows sit on the
+wrong uuid.
 *Check,* and this is criterion 2 so do it row by row rather than by eye: pick **three shows you
 know** — one with a `WONT_WATCH` entry, one with a manual status, one you have `liked` — and
 confirm all three read exactly as they did on the old project. Then confirm the counts match for
