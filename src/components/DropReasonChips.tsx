@@ -14,11 +14,12 @@
 // write, so the chips are a view of the real row; in the Add dialog it is the dialog's own pending
 // state, since nothing exists to write to until Add is pressed.
 import { View } from 'react-native';
-import { Chip, Text } from 'react-native-paper';
+import { Text } from 'react-native-paper';
+import { AppChip } from '@/components/AppChip';
+import { SectionLabel } from '@/components/SectionLabel';
 import { DROP_REASONS, DROP_REASON_LABELS, type DropReason } from '@/domain/dropReason';
 import { spacing } from '@/theme/colors';
 import { makeStyles } from '@/theme/useTheme';
-import { fontFamilies } from '@/theme/fonts';
 
 export function DropReasonChips({
   selected,
@@ -37,9 +38,7 @@ export function DropReasonChips({
     <View style={styles.section}>
       {/* Same register as the picker's own header, so the two questions read as a pair rather
           than as one screen and one afterthought. */}
-      <Text variant="labelLarge" style={styles.header}>
-        WHY DID YOU STOP?
-      </Text>
+      <SectionLabel>Why did you stop?</SectionLabel>
       {/* Said out loud because neither part of it is visible otherwise: nothing requires an answer
           (Done is enabled regardless, and "I bailed in the first episode with no opinion" is a
           real state — §6), and re-tapping as the undo is a convention a user has no reason to
@@ -55,15 +54,12 @@ export function DropReasonChips({
         {DROP_REASONS.map((reason) => {
           const active = selected === reason;
           return (
-            <Chip
+            <AppChip
               key={reason}
+              label={DROP_REASON_LABELS[reason]}
               selected={active}
               onPress={() => onSelect(active ? null : reason)}
-              style={[styles.chip, active && styles.chipActive]}
-              textStyle={active ? styles.chipTextActive : styles.chipText}
-            >
-              {DROP_REASON_LABELS[reason]}
-            </Chip>
+            />
           );
         })}
       </View>
@@ -71,17 +67,16 @@ export function DropReasonChips({
   );
 }
 
-// DESIGN.md's Chips entry, matched to the Series Detail status chips this sits beneath rather than
-// re-derived: Pure White at rest with a 1px Warm Hairline, Control Blue fill and onPrimary text
-// when selected. `onPrimary` is a palette token precisely so the selected state stays readable in
-// both appearances (plan 7 step 3, and the contrast test that holds it).
+// The chips themselves carry no styles here at all any more — `AppChip`'s own defaults *are*
+// DESIGN.md's Chips entry (Pure White at rest with a 1px Warm Hairline, Control Blue fill and
+// onPrimary text when selected), so this row only places them.
+//
+// What that deleted is worth recording: six of the nine style keys here existed to reach 44dp from
+// the inside, by growing the label's vertical margin, because a Paper MD3 Chip in a *wrapping*
+// `View` has no cross-axis stretch to carry a container height down to its ripple. AppChip is a
+// bare Pressable, so the margin arithmetic is unnecessary and the height is simply the height.
 const useStyles = makeStyles((colors) => ({
   section: { marginTop: spacing.md },
-  header: { color: colors.textFaint, letterSpacing: 1 },
   hint: { color: colors.textMuted, marginTop: 2 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
-  chip: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontFamily: fontFamilies.bodySemiBold, color: colors.textMuted },
-  chipTextActive: { fontFamily: fontFamilies.bodySemiBold, color: colors.onPrimary },
 }));

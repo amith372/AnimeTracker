@@ -9,7 +9,7 @@
 import { isMalLinked } from '@/account/malLinkRepository';
 import { callMalMonthlySync } from '@/api/edgeFunctions';
 import { libraryKeys, queryClient } from './queryClient';
-import { supabase } from '@/account/supabaseClient';
+import { currentUserId } from '@/account/session';
 
 /**
  * Triggers a monthly-sync run for just the current account — the "Check for new seasons" action in the Library
@@ -29,10 +29,8 @@ export async function runMonthlySync(): Promise<number> {
   // have new seasons" result and the visibly-updated Library list land together instead of the
   // list lagging a beat behind the message.
   if (seriesWithNewSeasons > 0) {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if (session) void queryClient.invalidateQueries({ queryKey: libraryKeys.library(session.user.id) });
+    const userId = await currentUserId();
+    if (userId) void queryClient.invalidateQueries({ queryKey: libraryKeys.library(userId) });
   }
   return seriesWithNewSeasons;
 }

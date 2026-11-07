@@ -10,25 +10,41 @@
 // Both registers render this rather than keeping two copies of the same sentence, same reasoning
 // as the Library's own LibraryEmptyState: the wide-web grid and the phone list differ in layout,
 // not in what the screen has to say.
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Text } from 'react-native-paper';
 import { radii, spacing } from '@/theme/colors';
 import { fontFamilies } from '@/theme/fonts';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 
 /**
  * Renders nothing at all when the queue is empty — the drained state is the Library with no banner
  * on it, not a banner saying there is nothing to do. A "0 shows look unfinished" line would be the
  * one piece of this feature that never goes away, on every launch, forever.
  */
-export function ReconcileBanner({ count, onPress }: { count: number; onPress: () => void }) {
+export function ReconcileBanner({
+  count,
+  onPress,
+  /** The wide-web Library's grid is inset 28, not the 16 the phone list uses, and the banner sits
+   * directly above that grid — so at rest the two ended on different edges with nothing between
+   * them to explain why. The caller owning the number is what keeps them equal: this component
+   * cannot know which of two layouts it is in, and hardcoding the wider inset would misalign the
+   * phone instead. The down payment on the one-measure rule for the whole wide register, which
+   * DESIGN.md § Layout carries as "Owed: the measure" — still unwritten, with its own PRD. */
+  style,
+}: {
+  count: number;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+}) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const press = usePressFeedback('row');
   if (count <= 0) return null;
   return (
     <Pressable
-      style={styles.banner}
+      style={({ pressed }) => [styles.banner, style, pressed && press]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${count} ${count === 1 ? 'show looks' : 'shows look'} unfinished`}

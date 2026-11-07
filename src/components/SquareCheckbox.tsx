@@ -12,12 +12,20 @@ export function SquareCheckbox({
 }: {
   checked: boolean;
   // Optional, and its absence means "the row above me owns the gesture": the box then renders as
-  // a plain View with no role of its own. Reconcile's row is a single action, so making the whole
-  // row the target needs exactly one responder inside it and exactly one thing a screen reader
-  // announces — two nested checkbox roles announce the same entry twice, and two nested
-  // responders risk a double toggle (a tap that visibly does nothing) wherever the inner one does
-  // not swallow the event. Detail's rows still pass it: there the box is one of three independent
-  // sibling controls, not the row's only verb.
+  // a plain View with no role of its own. Making a whole row the target needs exactly one
+  // responder inside it and exactly one thing a screen reader announces — two nested checkbox
+  // roles announce the same entry twice, and two nested responders risk a double toggle (a tap
+  // that visibly does nothing) wherever the inner one does not swallow the event.
+  //
+  // **As of 2026-10-22 no call site passes it.** This used to say "Detail's rows still pass it:
+  // there the box is one of three independent sibling controls" — that stopped being true when
+  // Detail's rows became whole-row targets too, and a reference sweep finds all five call sites
+  // (new-shows, reconcile, Detail's entry and arc rows, EntryPicker) rendering the bare box. So
+  // the `onPress` branch below, and the hitSlop reasoning attached to it, are currently dead. They
+  // are left in place and **not** deleted here: build_plan.md plan 22g owns that deletion, and a
+  // component whose only job is a 24px box is the wrong place to decide whether a row can ever own
+  // its own checkbox again. The comment is corrected so the next reader is not told a screen
+  // exercises a path no screen reaches.
   onPress?: () => void;
   accessibilityLabel?: string;
 }) {

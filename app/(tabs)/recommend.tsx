@@ -12,13 +12,19 @@
 // it were effectively hidden, and conflating "seasons you skipped" with "shows you've never seen"
 // blurs the distinction the two lists exist to draw in the first place.
 //
-// Wide web (see useWebLayout.ts) reshapes both lists from vertical rows into horizontal card rows
-// (Catch up inside a tinted band) to match the "AnimeTracker Web" design doc — same
-// catchUpSections/ForYouList data and handlers as the mobile branch, just a different scroll
-// direction and card shape. See the isWideWeb branches below.
-import { Image } from 'expo-image';
+// Wide web (see useWebLayout.ts) reshapes both lists into **wrapping card grids inside the page's
+// own vertical scroll** — Catch up inside a tinted band — to match the "AnimeTracker Web" design
+// doc, using the same catchUpSections/ForYouList data and handlers as the mobile branch. See the
+// isWideWeb branches below.
+//
+// Both wide lists were horizontal card rows once, and neither has been for some time: a sideways
+// scroll gesture nobody makes on a desktop page hid everything past the window edge, and
+// react-native-web gives a horizontal FlatList no visible scrollbar to hint otherwise. The full
+// reasoning is on WebCatchUpSections and WebForYouSections below. Said here because this header is
+// what a reader checks first, and it spent that whole period describing a shape the file no longer
+// draws.
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
@@ -33,12 +39,17 @@ import {
   Text,
   useTheme,
 } from 'react-native-paper';
+import { AppChip } from '@/components/AppChip';
+import { CoverImage } from '@/components/CoverImage';
+import { SectionLabel } from '@/components/SectionLabel';
 import { MalAttribution } from '@/components/MalAttribution';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { LoadFailure } from '@/components/LoadFailure';
 import { refetchLibrary, useTrackedMalIds } from '@/repositories/AnimeRepository';
-import { userFacingMessage } from '@/repositories/errorMessage';
+import { isSessionError, userFacingMessage } from '@/repositories/errorMessage';
+import { emptyListState, type EmptyListState } from '@/domain/emptyReason';
 import { useHover } from '@/hooks/useHover';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { fetchRecommendations, useCatchUp, type RecommendProgress } from '@/repositories/RecommendationRepository';
 import { useTasteProfile } from '@/repositories/TasteProfileRepository';
 import { useStoredRecommendations } from '@/repositories/RecommendationCacheRepository';
@@ -53,8 +64,8 @@ import {
 } from '@/domain/recommendations';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { LinearGradient } from 'expo-linear-gradient';
-import { logoGradient, radii, shadows, spacing } from '@/theme/colors';
-import { makeStyles } from '@/theme/useTheme';
+import { depth, minTouchTarget, radii, spacing } from '@/theme/colors';
+import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { dialogStyle } from '@/theme/dialog';
 import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
@@ -145,6 +156,9 @@ export default function RecommendScreen() {
   // and type filters: it's only read on "Recommended", so a stale value can't affect Catch up.
   const [minEpisodes, setMinEpisodes] = useState<MinEpisodeThreshold>(0);
   const [lengthDialogVisible, setLengthDialogVisible] = useState(false);
+  // The phone register's one filter entry point (prd/14 step 1). Wide web keeps the four separate
+  // buttons — it has the width, and the finding was about a phone's first viewport.
+  const [filtersDialogVisible, setFiltersDialogVisible] = useState(false);
 
   /**
    * Runs the pipeline. `keepVisible` is plan 9 step 3's whole point: a recompute that happens
@@ -246,12 +260,17 @@ export default function RecommendScreen() {
   // Genres selected on one tab may not exist on the other; rather than silently showing an empty
   // list under checkboxes that aren't even rendered, drop any selection that's gone stale.
   //
-  // `genreOptions` gets a new array identity on every render (useCatchUp's getCatchUpEntries isn't
-  // memoized), so this effect re-runs constantly — returning `current` itself (not a same-content
-  // copy) when nothing was actually pruned is what keeps setState a no-op then, via React's
-  // Object.is bail-out. Without that guard, .filter() with no removals still returns a *new* array
-  // every time, which is never Object.is-equal to the last one — setState → re-render → effect
-  // fires again → setState, forever ("Maximum update depth exceeded").
+  // Returning `current` itself (not a same-content copy) when nothing was actually pruned keeps
+  // setState a no-op, via React's Object.is bail-out: .filter() with no removals still returns a
+  // *new* array every time, which is never Object.is-equal to the last one — setState → re-render
+  // → effect fires again → setState, forever ("Maximum update depth exceeded").
+  //
+  // This used to say `genreOptions` gets a new identity on every render because useCatchUp's
+  // getCatchUpEntries isn't memoized. **That is no longer true** — RecommendationRepository.ts's
+  // useCatchUp now memoizes on `series`, whose identity TanStack Query's structural sharing keeps
+  // stable, and its comment points back here. The guard stays anyway: it is one `===` and it is
+  // what makes the bail-out independent of any caller's memoization, which is the property worth
+  // having in an effect that can only fail by looping forever.
   useEffect(() => {
     setSelectedGenres((current) => {
       const pruned = current.filter((g) => genreOptions.includes(g));
@@ -286,6 +305,42 @@ export default function RecommendScreen() {
       : selectedGenres.length === 1
         ? selectedGenres[0]
         : `${selectedGenres.length} genres`;
+
+  // Resets the three controls that can *hide* a row, and deliberately not the sort: sorting
+  // reorders the list, it never shortens it, so clearing it would undo a choice that had nothing
+  // to do with the empty screen the button is being pressed from. Same rule the Library's own
+  // clearFilters follows (app/(tabs)/index.tsx) — "clear filters" means the things filtering.
+  const clearFilters = useCallback(() => {
+    setSelectedGenres([]);
+    setTypeFilter('ALL');
+    setMinEpisodes(0);
+  }, []);
+
+  // Each filter's own on-screen label, or null when it is at its default — the shape
+  // emptyListState wants, so an empty list can quote back the controls that emptied it rather
+  // than blaming the genre chip for what the length chip did (plan 22e).
+  const activeForYouFilters = [
+    selectedGenres.length === 0 ? null : genreButtonLabel,
+    typeFilter === 'ALL' ? null : TYPE_FILTER_LABELS[typeFilter],
+    minEpisodes === 0 ? null : MIN_EPISODE_LABELS[minEpisodes],
+  ];
+  // What the single phone button counts. It is `activeForYouFilters` and not "every control that
+  // is off its default", because **sort is not a filter** — it reorders a list, it never shortens
+  // one, which is the same rule `clearFilters` above already follows and the reason it leaves sort
+  // alone. A badge that counted it would promise the user something had been hidden.
+  const activeForYouFilterCount = activeForYouFilters.filter((label) => label !== null).length;
+  const forYouEmpty = emptyListState({
+    anyBeforeFilters: recommended.length > 0,
+    emptyMessage: 'Watch (and like) a few more shows to get recommendations',
+    activeFilters: activeForYouFilters,
+  });
+  // Catch up takes the genre filter and nothing else — the sort, type and length chips are not
+  // even rendered on that tab — so its one possible cause is the only one it can name.
+  const catchUpEmpty = emptyListState({
+    anyBeforeFilters: catchUp.length > 0,
+    emptyMessage: "Nothing to catch up on — you're all caught up!",
+    activeFilters: [selectedGenres.length === 0 ? null : genreButtonLabel],
+  });
 
   // Both tabs separate seasons/shows from movies, for the same reason the two tabs exist at all:
   // a long list of one kind otherwise buries a couple of the other at the bottom, unseen.
@@ -368,19 +423,37 @@ export default function RecommendScreen() {
           math, and "opens the list" is arguably the more literal fix anyway). */}
       {(genreOptions.length > 0 || tab === 'FOR_YOU') && (
         <View style={styles.filterButtonsRow}>
-          {genreOptions.length > 0 && (
+          {/* Genre is the one filter Catch up also has, so it keeps its own button there. On
+              Recommended it moves inside the single sheet below, on the phone register only. */}
+          {genreOptions.length > 0 && (tab === 'CATCH_UP' || isWideWeb) && (
             <Button mode="outlined" icon="filter-variant" onPress={() => setGenreDialogVisible(true)}>
               {genreButtonLabel}
             </Button>
           )}
-          {/* Sort and the series/movie filter both apply to Recommended only — Catch up isn't
-              ranked (nothing to reorder) and already splits its two kinds into their own sections. */}
-          {tab === 'FOR_YOU' && (
-            <Button mode="outlined" icon="sort" onPress={() => setSortDialogVisible(true)}>
-              {sortMode === 'RATING' ? 'Top rated' : 'Recommended'}
+          {/* One button instead of four (prd/14 step 1). The four buttons wrapped to two rows at
+              390dp and were the largest purely-navigational block above the list, which is what
+              put the first result card below the fold. The count is the badge's whole job: without
+              it a collapsed row hides *that* a filter is on as well as which, and an empty list
+              would then have no visible cause on the screen that caused it. */}
+          {tab === 'FOR_YOU' && !isWideWeb && (
+            <Button mode="outlined" icon="filter-variant" onPress={() => setFiltersDialogVisible(true)}>
+              {activeForYouFilterCount === 0 ? 'Filters' : `Filters (${activeForYouFilterCount})`}
             </Button>
           )}
-          {tab === 'FOR_YOU' && (
+          {/* Sort and the series/movie filter both apply to Recommended only — Catch up isn't
+              ranked (nothing to reorder) and already splits its two kinds into their own sections.
+              The default sort reads "Best match", not "Recommended": the *tab* 60px above is
+              already called Recommended (and is defended by name at the SegmentedButtons below),
+              so one word naming both a tab and a sort chip within a thumb's width of each other
+              made neither of them mean anything. The tab keeps the name; the sort describes what
+              it actually orders by. `SortMode`'s 'RECOMMENDED' value is untouched — it is the
+              pipeline's own word for its ranking, and never reaches the screen. */}
+          {tab === 'FOR_YOU' && isWideWeb && (
+            <Button mode="outlined" icon="sort" onPress={() => setSortDialogVisible(true)}>
+              {sortMode === 'RATING' ? 'Top rated' : 'Best match'}
+            </Button>
+          )}
+          {tab === 'FOR_YOU' && isWideWeb && (
             <Button mode="outlined" icon="movie-open-outline" onPress={() => setTypeDialogVisible(true)}>
               {TYPE_FILTER_LABELS[typeFilter]}
             </Button>
@@ -388,7 +461,7 @@ export default function RecommendScreen() {
           {/* Length is "Recommended"-only for the reason the PRD gives: Catch up is shows you have
               already started, and hiding a committed backlog because it turned out to be long is
               the opposite of what that list is for. */}
-          {tab === 'FOR_YOU' && (
+          {tab === 'FOR_YOU' && isWideWeb && (
             <Button mode="outlined" icon="timer-outline" onPress={() => setLengthDialogVisible(true)}>
               {MIN_EPISODE_LABELS[minEpisodes]}
             </Button>
@@ -401,17 +474,7 @@ export default function RecommendScreen() {
         <Dialog visible={genreDialogVisible} onDismiss={() => setGenreDialogVisible(false)} style={dialogStyle}>
           <Dialog.Title>Filter by genre</Dialog.Title>
           <Dialog.ScrollArea style={styles.dialogScrollArea}>
-            <FlatList
-              data={genreOptions}
-              keyExtractor={(g) => g}
-              renderItem={({ item: g }) => (
-                <Checkbox.Item
-                  label={g}
-                  status={selectedGenres.includes(g) ? 'checked' : 'unchecked'}
-                  onPress={() => toggleGenre(g)}
-                />
-              )}
-            />
+            <GenreFilterControl genres={genreOptions} selected={selectedGenres} onToggle={toggleGenre} />
           </Dialog.ScrollArea>
           <Dialog.Actions>
             <Button onPress={() => setSelectedGenres([])}>Clear all</Button>
@@ -423,16 +486,13 @@ export default function RecommendScreen() {
         <Dialog visible={sortDialogVisible} onDismiss={() => setSortDialogVisible(false)} style={dialogStyle}>
           <Dialog.Title>Sort by</Dialog.Title>
           <Dialog.Content>
-            <RadioButton.Group
+            <SortFilterControl
               value={sortMode}
-              onValueChange={(v) => {
-                setSortMode(v as SortMode);
+              onChange={(v) => {
+                setSortMode(v);
                 setSortDialogVisible(false);
               }}
-            >
-              <RadioButton.Item label="Recommended for you" value="RECOMMENDED" />
-              <RadioButton.Item label="Highest rated" value="RATING" />
-            </RadioButton.Group>
+            />
           </Dialog.Content>
         </Dialog>
       </Portal>
@@ -440,17 +500,13 @@ export default function RecommendScreen() {
         <Dialog visible={typeDialogVisible} onDismiss={() => setTypeDialogVisible(false)} style={dialogStyle}>
           <Dialog.Title>Show</Dialog.Title>
           <Dialog.Content>
-            <RadioButton.Group
+            <TypeFilterControl
               value={typeFilter}
-              onValueChange={(v) => {
-                setTypeFilter(v as TypeFilter);
+              onChange={(v) => {
+                setTypeFilter(v);
                 setTypeDialogVisible(false);
               }}
-            >
-              {(Object.keys(TYPE_FILTER_LABELS) as TypeFilter[]).map((value) => (
-                <RadioButton.Item key={value} label={TYPE_FILTER_LABELS[value]} value={value} />
-              ))}
-            </RadioButton.Group>
+            />
           </Dialog.Content>
         </Dialog>
       </Portal>
@@ -461,18 +517,60 @@ export default function RecommendScreen() {
         <Dialog visible={lengthDialogVisible} onDismiss={() => setLengthDialogVisible(false)} style={dialogStyle}>
           <Dialog.Title>Minimum episodes</Dialog.Title>
           <Dialog.Content>
-            <RadioButton.Group
-              value={String(minEpisodes)}
-              onValueChange={(v) => {
-                setMinEpisodes(Number(v) as MinEpisodeThreshold);
+            <LengthFilterControl
+              value={minEpisodes}
+              onChange={(v) => {
+                setMinEpisodes(v);
                 setLengthDialogVisible(false);
               }}
-            >
-              {MIN_EPISODE_THRESHOLDS.map((value) => (
-                <RadioButton.Item key={value} label={MIN_EPISODE_LABELS[value]} value={String(value)} />
-              ))}
-            </RadioButton.Group>
+            />
           </Dialog.Content>
+        </Dialog>
+      </Portal>
+
+      {/* The phone register's one sheet (prd/14 step 1). It holds the same four controls the four
+          wide-web dialogs hold, through the same four components, so neither register can drift
+          into offering a filter the other does not — the drift plan 28 and 30a both exist because
+          of. All four inline rather than four rows that open four more dialogs: setting two
+          filters is then one visit instead of two, which is fewer taps than the four buttons it
+          replaces rather than more.
+
+          Sort lives in here too even though it is not counted by the badge. It is one of the four
+          controls that were on that row, and leaving it outside would mean a fifth button on the
+          very row this step exists to shorten. */}
+      <Portal>
+        <Dialog
+          visible={filtersDialogVisible}
+          onDismiss={() => setFiltersDialogVisible(false)}
+          style={dialogStyle}
+        >
+          <Dialog.Title>Filters</Dialog.Title>
+          <Dialog.ScrollArea style={styles.dialogScrollArea}>
+            <ScrollView>
+              <SectionLabel style={styles.filterSheetLabel}>Sort by</SectionLabel>
+              <SortFilterControl value={sortMode} onChange={setSortMode} />
+              <SectionLabel style={styles.filterSheetLabel}>Show</SectionLabel>
+              <TypeFilterControl value={typeFilter} onChange={setTypeFilter} />
+              <SectionLabel style={styles.filterSheetLabel}>Minimum episodes</SectionLabel>
+              <LengthFilterControl value={minEpisodes} onChange={setMinEpisodes} />
+              {genreOptions.length > 0 && (
+                <>
+                  <SectionLabel style={styles.filterSheetLabel}>Genre</SectionLabel>
+                  <GenreFilterControl
+                    genres={genreOptions}
+                    selected={selectedGenres}
+                    onToggle={toggleGenre}
+                  />
+                </>
+              )}
+            </ScrollView>
+          </Dialog.ScrollArea>
+          <Dialog.Actions>
+            {/* `clearFilters`, not a local reset: it is the same three controls the empty state's
+                own "Clear filters" button clears, and sort is deliberately not among them. */}
+            <Button onPress={clearFilters}>Clear filters</Button>
+            <Button onPress={() => setFiltersDialogVisible(false)}>Done</Button>
+          </Dialog.Actions>
         </Dialog>
       </Portal>
 
@@ -483,6 +581,12 @@ export default function RecommendScreen() {
         <LoadFailure
           message={userFacingMessage(catchUpError, "Couldn't load your library.")}
           onRetry={() => refetchLibrary()}
+          // Same reasoning as the Library's own error branch: "Sign in again" is only an
+          // instruction if something on the screen carries it out, and this tab has no ⋯ menu at
+          // all. See src/repositories/errorMessage.ts's isSessionError.
+          {...(isSessionError(catchUpError)
+            ? { secondaryLabel: 'Go to Account', onSecondary: () => router.push('/onboarding/account') }
+            : {})}
         />
       ) : tab === 'CATCH_UP' && catchUpLoading ? (
         <View style={styles.center}>
@@ -494,7 +598,8 @@ export default function RecommendScreen() {
             sections={catchUpSections}
             active={activeCatchUpSection?.title}
             onSelectKind={setCatchUpKind}
-            empty={catchUp.length === 0}
+            empty={catchUpEmpty}
+            onClearFilters={clearFilters}
             onPress={(item) => router.push(`/series/${item.series.id}`)}
           />
         ) : (
@@ -511,15 +616,7 @@ export default function RecommendScreen() {
               keyExtractor={(item) => String(item.entry.id)}
               contentContainerStyle={styles.list}
               renderItem={({ item }) => <CatchUpCard item={item} onPress={() => router.push(`/series/${item.series.id}`)} />}
-              ListEmptyComponent={
-                <View style={styles.center}>
-                  <Text variant="bodyLarge">
-                    {catchUp.length === 0
-                      ? "Nothing to catch up on — you're all caught up!"
-                      : 'Nothing to catch up on in this genre'}
-                  </Text>
-                </View>
-              }
+              ListEmptyComponent={<EmptyList empty={catchUpEmpty} onClearFilters={clearFilters} />}
             />
           </>
         )
@@ -550,7 +647,8 @@ export default function RecommendScreen() {
           <ForYouList
             state={state}
             series={sortedRecommended}
-            genreFiltered={recommended.length > 0 && filteredRecommended.length === 0}
+            empty={forYouEmpty}
+            onClearFilters={clearFilters}
             onRetry={load}
             onPressCard={openPreview}
             isWideWeb={isWideWeb}
@@ -600,22 +698,20 @@ function CatchUpKindTabs({
       style={styles.kindTabs}
       contentContainerStyle={styles.kindTabsContent}
     >
-      {sections.map((section) => {
-        const isActive = section.title === active;
-        return (
-          <Pressable
-            key={section.title}
-            onPress={() => onSelect(section.title)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: isActive }}
-            style={[styles.kindTab, isActive && styles.kindTabActive]}
-          >
-            <Text style={[styles.kindTabText, isActive && styles.kindTabTextActive]}>
-              {section.title} ({section.data.length})
-            </Text>
-          </Pressable>
-        );
-      })}
+      {sections.map((section) => (
+        <AppChip
+          key={section.title}
+          label={section.title + ' (' + section.data.length + ')'}
+          selected={section.title === active}
+          onPress={() => onSelect(section.title)}
+          accessibilityRole="tab"
+          // No tick: these two read as tabs, and a tab announces its selection by taking the fill.
+          // Adding a glyph here would also shift the label every time the kind changed.
+          showCheck={false}
+          style={styles.kindTab}
+          labelStyle={styles.kindTabText}
+        />
+      ))}
     </ScrollView>
   );
 }
@@ -646,7 +742,7 @@ function CatchUpCard({ item, onPress }: { item: CatchUpItem; onPress: () => void
   return (
     <Card style={styles.card} onPress={onPress}>
       <Card.Content style={styles.cardContent}>
-        <Image source={item.series.coverUrl ?? undefined} style={styles.cover} contentFit="cover" />
+        <CoverImage url={item.series.coverUrl} width={64} height={90} />
         <View style={styles.cardText}>
           {/* titleText (flex:1 + minWidth:0) is load-bearing, not cosmetic: without it a long
               series title measured at its full intrinsic width and ran past the card's right edge
@@ -697,7 +793,7 @@ function RecommendationCard({ series, onPress }: { series: ReconcileSeries; onPr
   return (
     <Card style={styles.card} onPress={onPress}>
       <Card.Content style={styles.cardContent}>
-        <Image source={series.coverUrl ?? undefined} style={styles.cover} contentFit="cover" />
+        <CoverImage url={series.coverUrl} width={64} height={90} />
         <View style={styles.cardText}>
           <View style={styles.titleRow}>
             <SeriesTitleText variant="titleMedium" numberOfLines={2} style={styles.titleText}>
@@ -743,28 +839,29 @@ function WebCatchUpSections({
   active,
   onSelectKind,
   empty,
+  onClearFilters,
   onPress,
 }: {
   sections: { title: string; data: CatchUpItem[] }[];
   active: string | undefined;
   onSelectKind: (title: string) => void;
-  empty: boolean;
+  /** Same decided state the phone register renders — see ForYouList's `empty`. */
+  empty: EmptyListState;
+  onClearFilters: () => void;
   onPress: (item: CatchUpItem) => void;
 }) {
   const styles = useStyles();
+  // The band's gradient edge is a palette entry now, damped in dark — see src/theme/colors.ts.
+  const colors = useThemeColors();
   const activeSection = sections.find((s) => s.title === active) ?? sections[0];
   if (sections.length === 0) {
-    return (
-      <View style={styles.center}>
-        <Text variant="bodyLarge">{empty ? "Nothing to catch up on — you're all caught up!" : 'Nothing to catch up on in this genre'}</Text>
-      </View>
-    );
+    return <EmptyList empty={empty} onClearFilters={onClearFilters} />;
   }
   return (
     <ScrollView style={styles.webCatchUpScroll} contentContainerStyle={styles.webCatchUpScrollContent}>
       <View style={styles.webCatchUpBand}>
         <LinearGradient
-          colors={[...logoGradient]}
+          colors={colors.brandHeroGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.webBandGradientEdge}
@@ -794,11 +891,16 @@ function WebCatchUpSections({
 /**
  * Wide-web "Recommended" sections — same Series/Movies split as ForYouList's SectionList.
  *
- * A wrapping grid inside one vertical scroll, not the horizontal card rows this used to be (and
- * that Catch up still uses). Two reasons they diverged: this list is long (dozens of results, vs.
- * Catch up's at-most-two-per-series), and a horizontal row hides everything past the window edge
- * behind a scroll gesture nobody makes on a desktop page — so most of the recommendations were
- * effectively invisible. Catch up keeps its rows precisely because it's short enough to fit.
+ * A wrapping grid inside one vertical scroll, not the horizontal card rows this used to be. The
+ * reason: a horizontal row hides everything past the window edge behind a scroll gesture nobody
+ * makes on a desktop page, so most of the recommendations were effectively invisible — this list
+ * being long (dozens of results) is what made that fatal here first.
+ *
+ * **Catch up followed, and no longer diverges.** This comment used to end "Catch up keeps its rows
+ * precisely because it's short enough to fit", which stopped being true when a real library
+ * disproved the premise — see WebCatchUpSections above, which now draws the same shape for the
+ * same reason. Worth stating because the two conversions are often read as one precedent, and this
+ * paragraph understated how far it reached.
  */
 function WebForYouSections({ series, onPress }: { series: ReconcileSeries[]; onPress: (s: ReconcileSeries) => void }) {
   const styles = useStyles();
@@ -811,9 +913,9 @@ function WebForYouSections({ series, onPress }: { series: ReconcileSeries[]; onP
     <ScrollView style={styles.webForYouScroll} contentContainerStyle={styles.webForYouSections}>
       {sections.map((section) => (
         <View key={section.title} style={styles.webBandSection}>
-          <Text style={styles.webBandSectionLabel}>
+          <SectionLabel style={styles.webBandSectionLabel}>
             {section.title} ({section.data.length})
-          </Text>
+          </SectionLabel>
           <View style={styles.webCardGrid}>
             {section.data.map((item) => (
               <WebRecCard
@@ -868,15 +970,16 @@ function WebRecCard({
 }) {
   const styles = useStyles();
   const [hovered, hoverHandlers] = useHover();
+  const press = usePressFeedback('card');
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={title}
-      style={[styles.webCard, hovered && styles.webCardHovered]}
+      style={({ pressed }) => [styles.webCard, hovered && styles.webCardHovered, pressed && press]}
       {...hoverHandlers}
     >
-      <Image source={coverUrl ?? undefined} style={styles.webCardCover} contentFit="cover" />
+      <CoverImage url={coverUrl} width="100%" height={222} radius={WEB_CARD_COVER_RADIUS} />
       <SeriesTitleText numberOfLines={2} style={styles.webCardTitle}>
         {title}
       </SeriesTitleText>
@@ -896,17 +999,129 @@ function WebRecCard({
   );
 }
 
+/**
+ * What either list says when it has nothing to show, in both registers.
+ *
+ * One component rather than the four copies this replaced, because the copies had drifted into
+ * saying four different things about the same two situations — and three of them named the genre
+ * filter for an emptiness the type or length filter had caused. The decision itself is not here:
+ * src/domain/emptyReason.ts makes it, and this only draws it.
+ *
+ * "Clear filters" appears only when clearing them would actually reveal rows, which is the same
+ * rule the Library's empty state follows — a button that visibly does nothing is worse than no
+ * button, because it reads as the app having nothing to offer.
+ */
+function EmptyList({ empty, onClearFilters }: { empty: EmptyListState; onClearFilters: () => void }) {
+  const styles = useStyles();
+  const colors = useThemeColors();
+  return (
+    <View style={styles.center}>
+      <Text variant="bodyLarge" style={styles.emptyMessage}>
+        {empty.message}
+      </Text>
+      {empty.canClear && (
+        <Button mode="text" onPress={onClearFilters} textColor={colors.primary}>
+          Clear filters
+        </Button>
+      )}
+    </View>
+  );
+}
+
+/**
+ * The four filter controls, each its own component so that the wide register's four dialogs and the
+ * phone register's one sheet render *the same* control rather than two copies of it.
+ *
+ * Extracted by prd/14 step 1. Before it each control's markup lived inline in its own `Dialog`,
+ * which was fine while there was exactly one place to put it; a second register meant either this
+ * or a duplicate, and a duplicated radio group is how one appearance ends up offering an option the
+ * other does not.
+ */
+function GenreFilterControl({
+  genres,
+  selected,
+  onToggle,
+}: {
+  genres: string[];
+  selected: string[];
+  onToggle: (genre: string) => void;
+}) {
+  // Mapped rather than virtualized. It was a `FlatList` while it owned its dialog's scroll area;
+  // inside the phone sheet it is one section of a `ScrollView`, and a virtualized list nested in a
+  // scroll view of the same orientation loses its windowing anyway while warning about it. The data
+  // is bounded by the genres actually present in the current list, so there is nothing to window.
+  return (
+    <>
+      {genres.map((g) => (
+        <Checkbox.Item
+          key={g}
+          label={g}
+          status={selected.includes(g) ? 'checked' : 'unchecked'}
+          onPress={() => onToggle(g)}
+        />
+      ))}
+    </>
+  );
+}
+
+function SortFilterControl({ value, onChange }: { value: SortMode; onChange: (v: SortMode) => void }) {
+  return (
+    <RadioButton.Group value={value} onValueChange={(v) => onChange(v as SortMode)}>
+      {/* These two labels are the long forms of the button's "Best match" / "Top rated" and have to
+          move with it: a button reading "Best match" that opens a dialog offering "Recommended for
+          you" asks the user to work out that they are the same option. */}
+      <RadioButton.Item label="Best match for your taste" value="RECOMMENDED" />
+      <RadioButton.Item label="Highest rated" value="RATING" />
+    </RadioButton.Group>
+  );
+}
+
+function TypeFilterControl({ value, onChange }: { value: TypeFilter; onChange: (v: TypeFilter) => void }) {
+  return (
+    <RadioButton.Group value={value} onValueChange={(v) => onChange(v as TypeFilter)}>
+      {(Object.keys(TYPE_FILTER_LABELS) as TypeFilter[]).map((option) => (
+        <RadioButton.Item key={option} label={TYPE_FILTER_LABELS[option]} value={option} />
+      ))}
+    </RadioButton.Group>
+  );
+}
+
+function LengthFilterControl({
+  value,
+  onChange,
+}: {
+  value: MinEpisodeThreshold;
+  onChange: (v: MinEpisodeThreshold) => void;
+}) {
+  // `String()` both ways because `RadioButton.Group` is string-valued and these thresholds are
+  // numbers — 0 is "Any", which is also why a falsy check would be wrong here.
+  return (
+    <RadioButton.Group
+      value={String(value)}
+      onValueChange={(v) => onChange(Number(v) as MinEpisodeThreshold)}
+    >
+      {MIN_EPISODE_THRESHOLDS.map((option) => (
+        <RadioButton.Item key={option} label={MIN_EPISODE_LABELS[option]} value={String(option)} />
+      ))}
+    </RadioButton.Group>
+  );
+}
+
 function ForYouList({
   state,
   series,
-  genreFiltered,
+  empty,
+  onClearFilters,
   onRetry,
   onPressCard,
   isWideWeb,
 }: {
   state: ScreenState;
   series: ReconcileSeries[];
-  genreFiltered: boolean;
+  /** What an empty list should say, and whether clearing the filters would fix it — decided by
+   * src/domain/emptyReason.ts, not here, so both registers below say the same thing. */
+  empty: EmptyListState;
+  onClearFilters: () => void;
   onRetry: () => void;
   onPressCard: (s: ReconcileSeries) => void;
   isWideWeb: boolean;
@@ -934,13 +1149,7 @@ function ForYouList({
   }
   if (isWideWeb) {
     if (series.length === 0) {
-      return (
-        <View style={styles.center}>
-          <Text variant="bodyLarge" style={styles.error}>
-            {genreFiltered ? 'No recommendations in this genre' : 'Watch (and like) a few more shows to get recommendations'}
-          </Text>
-        </View>
-      );
+      return <EmptyList empty={empty} onClearFilters={onClearFilters} />;
     }
     return <WebForYouSections series={series} onPress={onPressCard} />;
   }
@@ -958,18 +1167,16 @@ function ForYouList({
       stickySectionHeadersEnabled
       renderSectionHeader={({ section }) => <SectionHeader title={section.title} count={section.data.length} />}
       renderItem={({ item }) => <RecommendationCard series={item} onPress={() => onPressCard(item)} />}
-      ListEmptyComponent={
-        <View style={styles.center}>
-          <Text variant="bodyLarge" style={styles.error}>
-            {genreFiltered
-              ? 'No recommendations in this genre'
-              : 'Watch (and like) a few more shows to get recommendations'}
-          </Text>
-        </View>
-      }
+      ListEmptyComponent={<EmptyList empty={empty} onClearFilters={onClearFilters} />}
     />
   );
 }
+
+// The For-you card is the one properly nested enclosure in the app: a 16-radius card with a 10px
+// inset on three sides of its cover. Concentric curves want the inner radius to be outer minus
+// inset — it was radii.md (12), double the 6 the geometry asks for, so the cover's corner bulged
+// past the card's arc instead of nesting inside it. This is the one place the width rule gives way.
+const WEB_CARD_COVER_RADIUS = radii.lg - 10;
 
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1 },
@@ -995,29 +1202,33 @@ const useStyles = makeStyles((colors) => ({
   // the two divide the width evenly whatever the count in the label happens to be.
   tabButton: { flex: 1 },
   // See CatchUpKindTabs for why the three flex properties are load-bearing rather than decorative.
-  kindTabs: { flexGrow: 0, flexShrink: 0, minHeight: 52, marginTop: spacing.sm },
+  // 52 was 44 plus room to breathe; it is now the shared floor plus the same room. The chips carry
+  // their own height, so this number only stops the horizontal ScrollView from being squeezed to a
+  // sliver by a tall sibling list — see CatchUpKindTabs.
+  kindTabs: { flexGrow: 0, flexShrink: 0, minHeight: minTouchTarget + spacing.xs, marginTop: spacing.sm },
   kindTabsContent: { paddingHorizontal: 12, gap: spacing.sm, alignItems: 'center' },
+  // Shape only now — the fill, the hairline, the selected Control Blue and the 48dp floor are
+  // AppChip's, so the two numbers left are the ones this row chose for itself. The height note that
+  // used to sit here moved into the component, where it holds for all eleven chip sites at once.
   kindTab: {
-    // 44, not 34 — these are the primary control for Catch up and were under both platforms'
-    // minimum. minHeight so they grow rather than clip when system text scales.
-    minHeight: 44,
-    justifyContent: 'center',
     paddingHorizontal: 14,
-    borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  kindTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  kindTabText: { fontFamily: fontFamilies.bodySemiBold, fontSize: 13, color: colors.textMuted },
-  kindTabTextActive: { color: colors.onPrimary },
+  // The one key left of four: the active fill, the active foreground and the press wash are all
+  // AppChip's, and only the 13px size is this row's own.
+  kindTabText: { fontSize: 13 },
   filterButtonsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, paddingHorizontal: 12 },
   dialogScrollArea: { maxHeight: 400, paddingHorizontal: 0 },
+  // The group headings inside the phone filter sheet. Horizontal padding because the sheet's scroll
+  // area has none (Checkbox.Item and RadioButton.Item carry their own), and a little air above each
+  // so four stacked groups read as four rather than as one long list.
+  filterSheetLabel: { paddingHorizontal: 24, paddingTop: 12 },
   list: { padding: 12, gap: 8 },
   sectionHeader: { paddingTop: 8, paddingBottom: 4 },
-  card: { marginBottom: 4, borderRadius: radii.lg, backgroundColor: colors.surface, ...shadows.sm },
+  card: { marginBottom: 4, borderRadius: radii.lg, backgroundColor: colors.shadows.sm.ground, ...depth(colors.shadows.sm) },
   cardContent: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  cover: { width: 64, height: 90, borderRadius: 8, backgroundColor: colors.coverPlaceholder },
   // minWidth:0 lets these columns actually shrink below their content's intrinsic width — a flex
   // child's min-size defaults to its content, which is what lets a long title push a row wider than
   // its card rather than wrapping inside it.
@@ -1030,6 +1241,10 @@ const useStyles = makeStyles((colors) => ({
   center: { alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   headerSpinner: { marginHorizontal: 12 },
   error: { textAlign: 'center' },
+  // The empty messages now quote the filters back ("Nothing here matches \"Action\" and \"24+
+  // episodes\"."), so they can run to two lines; measure-capped so they wrap as a sentence rather
+  // than stretching across a wide-web page.
+  emptyMessage: { textAlign: 'center', maxWidth: 340, color: colors.textMuted },
   // Muted and inset to the same gutter the cards use: it is a footnote about the list, not a
   // warning about the app, and nothing about it is actionable by the user.
   generatorNotice: { color: colors.textMuted, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
@@ -1063,17 +1278,17 @@ const useStyles = makeStyles((colors) => ({
     padding: 22,
     paddingTop: 25,
     borderRadius: radii.xl,
-    backgroundColor: 'rgba(87,66,45,0.05)',
+    backgroundColor: colors.bandTint,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
-    ...shadows.sm,
+    ...depth(colors.shadows.sm),
   },
   webBandGradientEdge: { position: 'absolute', top: 0, left: 0, right: 0, height: 3 },
   // Spacing lives on the two parents (gap) rather than here, so the first section doesn't carry a
   // leading margin now that the band's own title is gone.
   webBandSection: {},
-  webBandSectionLabel: { fontFamily: fontFamilies.bodySemiBold, fontSize: 12, letterSpacing: 1, color: colors.textFaint, marginBottom: 8 },
+  webBandSectionLabel: { marginBottom: 8 },
   webForYouScroll: { flex: 1, marginTop: 8 },
   webForYouSections: { paddingBottom: 24, gap: 14 },
   // Wraps to as many 158px cards as the window fits, rather than running off the right edge — see
@@ -1092,14 +1307,13 @@ const useStyles = makeStyles((colors) => ({
     width: 158 + 20,
     padding: 10,
     borderRadius: radii.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.shadows.md.ground,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
-    ...shadows.md,
+    ...depth(colors.shadows.md),
   },
   webCardHovered: { opacity: 0.92 },
-  webCardCover: { width: '100%', height: 222, borderRadius: radii.md, backgroundColor: colors.coverPlaceholder },
   webCardTitle: { fontSize: 14, marginTop: 10, width: '100%' },
   webCardMeta: { fontFamily: fontFamilies.bodyRegular, fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
   // A step down from webCardMeta, not the same size: genres are the least important line on the

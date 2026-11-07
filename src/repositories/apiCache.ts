@@ -206,16 +206,11 @@ const RECS_CACHE_VERSION = 'v1';
 
 const recsKey = (id: number) => `recs:${RECS_CACHE_VERSION}:${id}`;
 
-/** Cache-first `GET /anime/{id}?fields=recommendations` — one call per watched series, so this is
- * the difference between Recommendations taking ~30s and ~5s on a repeat visit. */
-export function getAnimeRecommendationsCached(
-  id: number,
-  opts?: { bypass?: boolean },
-): Promise<AnimeRecommendationsDto> {
-  return cached(recsKey(id), () => getAnimeRecommendations(id), opts);
-}
-
-/** The bulk form: every watched series' recommendations in one cache round trip. */
+/** Cache-first `GET /anime/{id}?fields=recommendations` for every watched series in one cache
+ * round trip — the difference between Recommendations taking ~30s and ~5s on a repeat visit.
+ *
+ * There is no singular form. One existed until 2026-10-23 and had no callers: plan 9 step 2
+ * replaced the per-anime loop with this bulk read and left the function it had called behind. */
 export function getAnimeRecommendationsCachedMany(
   ids: number[],
   opts: BulkCacheOptions,

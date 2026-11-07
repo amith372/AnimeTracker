@@ -1,3 +1,5 @@
+import { Platform, type ViewStyle } from 'react-native';
+
 // Design tokens from the approved AnimeTracker design doc (claude.ai/design project
 // "Anime tracker app design", turn 3 "3a" — the light-slate-body/green-ticks/soft-blue-header
 // direction, which matches the base interactive prototype the doc converged on). Kept out of
@@ -14,12 +16,78 @@
 // Note `textMuted` is deliberately no longer the same hex as `slate`, which it used to double as:
 // on warm paper a cool slate body text is precisely what reads as unconverted. See DESIGN.md.
 //
+// ── The token rule ───────────────────────────────────────────────────────────
+// **Anything with a colour in it lives in `Palette`; nothing that draws lives in a module const
+// beside it.**
+//
+// This is a structural rule, not a tidiness preference. `useTheme.ts` builds the dark appearance as
+// a spread of `Palette` and overrides the keys that move — so a colour declared *outside* that type
+// cannot be overridden, cannot be re-checked when a second appearance is added, and is therefore
+// light-only **by construction rather than by choice**. That is not a bug someone introduced; it is
+// the one shape of bug this file can have, and it is how the brand gradient came to paint the single
+// brightest field in the app onto a near-black page in dark (DESIGN.md's Token Rule).
+//
+// The corollary is that a palette entry may be *deliberately* appearance-invariant — `heroGradientStart`
+// and `brandGradient` both are — but it has to say so, in `useTheme.ts`, by being left out of the
+// override list on purpose. Pinned is a decision; unreachable is an accident.
+//
+// The last known violation, `shadows`, was closed on 2026-10-22: the depth scale is `colors.shadows`
+// below, inside the type, and dark overrides it. It had been the same defect in the same shape — a
+// module const that draws, so dark never got its own depth steps — and the move came with the three
+// dark steps that made the move worth making. There is no open violation left; a grep for a
+// module-level colour beside this object should return only `meterSkippedOpacity` (a number), `radii`,
+// `spacing` and `layout`, none of which carry a colour.
+//
 // ── Light and dark ───────────────────────────────────────────────────────────
 // `colors` below is the LIGHT palette and is still the direct export, so anything reading a token
 // outside a React render (and any not-yet-converted screen) keeps working unchanged. Screens that
 // should follow the system appearance read the active palette through `useThemeColors()` /
 // `makeStyles()` in ./useTheme.ts instead; `darkColors` there is this object with only the
 // neutrals and `primary` swapped.
+/**
+ * One step of the depth scale, as *data* rather than as style props.
+ *
+ * It is data for two reasons. The platform split below needs the numbers in order to emit either
+ * shape, and `__tests__/themeContrast.test.ts` needs the cast colour and the ground as hexes in
+ * order to do arithmetic on them — a step already flattened into `boxShadow: '0px 4px 14px rgba(…)'`
+ * can only be string-matched, which would have let the dark halo that started all this through.
+ *
+ * `ground` is the surface a card at this step sits on, and it is the half of the step that carries
+ * the dark scale — see the `shadows` comment below. It is read explicitly at the four call sites
+ * that are real surfaces (`backgroundColor: colors.shadows.md.ground`) and deliberately *not*
+ * folded into the spread: six of the ten call sites are a gradient, a cover wrapper or Paper's
+ * Searchbar, all of which bring their own ground, and a key that silently overrode theirs in one
+ * appearance only is precisely the kind of trap this plan keeps finding.
+ */
+export type DepthStep = {
+  /** The cast shadow's colour. Never pure grey — see `shadows` below. */
+  color: string;
+  /** Vertical offset. Light comes from above, so there is no horizontal one. */
+  offsetY: number;
+  /** Blur radius, in the same units CSS `box-shadow` takes — see `depth()`. */
+  blur: number;
+  opacity: number;
+  /** Android's own elevation, which ignores the shadow props entirely. */
+  elevation: number;
+  /** The ground a surface at this step draws. */
+  ground: string;
+};
+
+export type DepthScale = { sm: DepthStep; md: DepthStep; lg: DepthStep };
+
+/**
+ * What `depth()` returns: the shadow props and nothing else.
+ *
+ * Deliberately a narrow `Pick` rather than `ViewStyle`. Two of the ten call sites spread a step into
+ * a style that lands on an `expo-image` — `ImageStyle` has no `overflow: 'scroll'`, so returning the
+ * whole of `ViewStyle` widens those styles out of assignability and fails the typecheck. Narrow also
+ * says the true thing: this function contributes six keys, not a stylesheet.
+ */
+export type DepthStyle = Pick<
+  ViewStyle,
+  'shadowColor' | 'shadowOffset' | 'shadowOpacity' | 'shadowRadius' | 'boxShadow' | 'elevation'
+>;
+
 export const colors = {
   primary: '#3B6EA5',
   primaryDark: '#26201B',
@@ -28,6 +96,8 @@ export const colors = {
   // 2.54:1 and every filled button, active chip and NEW badge was illegible the moment native dark
   // mode was switched on. Overridden in `darkColors`, so it is a palette value and not a constant.
   onPrimary: '#FFFFFF',
+  // Start stop of the *Series Detail / Preview* hero banner's blue gradient — not to be confused
+  // with `brandHeroGradient` below, which is the three-stop brand field on Discover and For you.
   // Start stop of the hero banner's gradient. **Deliberately its own token rather than `primary`**,
   // which is what the three hero call sites used to pass: `primary` lightens in dark, which would
   // have dragged the gradient's first half to #7BA6D6 and put the white hero title, back arrow and
@@ -82,56 +152,124 @@ export const colors = {
   // Fog White/Pure White; the gradient hero banners already tint their own cover placeholder
   // (rgba(255,255,255,0.15)) and are left alone.
   coverPlaceholder: 'rgba(87,66,45,0.08)',
+  // The tinted ground of the wide-web Catch up band - the one structural device that groups that
+  // half of the screen, and the field the brand-gradient top edge sits on. A token rather than the
+  // `rgba(87,66,45,0.05)` it was hand-typed as, for the reason the Token Rule exists: a colour
+  // declared outside `Palette` cannot be overridden, so on a #17130F page the band rendered as
+  // nothing and took the grouping with it. Deliberately faint in both appearances - the cards on
+  // top of it need a calm ground, and the band also carries a 1px `border` and a depth step. The
+  // arithmetic, against each appearance's own `background`, is in __tests__/themeContrast.test.ts.
+  bandTint: 'rgba(87,66,45,0.05)',
+  // The app icon's own gradient, as the wordmark draws it (src/components/web/WebSidebar.tsx).
+  // **Pinned in both appearances on purpose**: this is the mark, and the mark is the app icon
+  // (DESIGN.md:146 use 1) — an icon that changes with the system appearance is a different icon.
+  // The "AT" mark itself is assets/icon.png and cannot drift at all; this token is the wordmark
+  // beside it, which has to match it.
+  brandGradient: ['#FF6F61', '#C58FC0', '#4FA3F7'],
+  // The same three hues as a large *field* — the Discover hero and the For-you catch-up band.
+  // Its own token rather than a second reader of `brandGradient` precisely because the two roles
+  // part company in dark: a mark 36px across can be full-chroma anywhere, where a 200px-tall band
+  // of it on a #17130F page was by a wide margin the brightest area in the whole capture set. Same
+  // split, same reason, as `heroGradientStart` being its own token rather than `primary`.
+  brandHeroGradient: ['#FF6F61', '#C58FC0', '#4FA3F7'],
+  // The ground of an input that sits *on* a brand field, where neither `surface` nor `background`
+  // is right: in light the band is bright, so the well is white; in dark the band is damped, so the
+  // well is the page's own near-black. Both readings are "the neutral furthest from the band", one
+  // decision with two values — which is the whole point of it being a token. Read by AppSearchbar's
+  // `onGradient` prop. In light this resolves to #FFFFFF, which is what `surface` already drew.
+  onGradient: '#FFFFFF',
+  // The dialog scrim — `shadows`' warm near-black #3A2A1C at 40%, which is the opacity MD3's own
+  // scrim uses. Paper's unthemed default is rgba(51,47,55,0.4), a cool violet-grey, and when a
+  // dialog is open it is the largest single colour field in the app: the one place a cool neutral
+  // could not be argued as too small to matter (DESIGN.md's ban on cool greys).
+  backdrop: 'rgba(58,42,28,0.4)',
+  /**
+   * The depth scale. Works *with* the hairline border and the background/surface contrast, never
+   * instead of them — see DESIGN.md's Depth-With-Borders rule. Spread through `depth()`, which
+   * resolves each step to the style props the platform actually wants.
+   *
+   * Every step carries a vertical offset and a soft blur: light comes from above, so a shadow falls
+   * below. A zero-offset shadow is a glow, which is decoration pretending to be depth.
+   *
+   * The cast colour is warm near-black, not pure black. Grey shadows on a warm ground read as dirt;
+   * tinting the shadow toward the surface it falls on is what keeps depth looking like light rather
+   * than smudge.
+   *
+   * ── Why `ground` exists, and why light's three are the same hex ───────────────
+   * **In light the scale is cast light; in dark it is raised ground.** That is not two designs, it
+   * is the one measurement the arithmetic allows. A shadow can only darken what is behind it, and
+   * the dark page is already `#17130F` — so the darkest a *fully opaque* true-black cast can take it
+   * is 1.09:1, which is shallower than light's *shallowest* step (`sm`, at 1.13:1). Three steps
+   * cannot be cut out of a 1.00–1.09 band. Raising the ground instead has the whole range: the three
+   * dark grounds sit at 1.10 / 1.21 / 1.39 against the page, and `lg`'s 1.39 is light `lg`'s 1.35
+   * matched. The figures, and that 1.09 ceiling, are derived by hand in
+   * `__tests__/themeContrast.test.ts` (DESIGN.md § "The dark depth story" — MD3 surface steps,
+   * which is what MD3 itself does in dark and for this reason).
+   *
+   * So light's three grounds are all `#FFFFFF`, the hex `surface` already drew at every one of those
+   * call sites: one decision with two readings, the same shape `onGradient` has. Light cannot move.
+   *
+   * The cast does not go away in dark — it is still what draws a surface's *edge*. It only stops
+   * being a glow. See `darkColors` in useTheme.ts for the one value that moves and why.
+   */
+  shadows: {
+    /** Resting surfaces that should separate from the page without announcing themselves. */
+    sm: { color: '#3A2A1C', offsetY: 1, blur: 3, opacity: 0.07, elevation: 2, ground: '#FFFFFF' },
+    /** Cards you can pick up — poster cards, list rows, the searchbar. */
+    md: { color: '#3A2A1C', offsetY: 4, blur: 14, opacity: 0.1, elevation: 6, ground: '#FFFFFF' },
+    /** The one or two things per screen that sit above everything else, Paper's dialogs included. */
+    lg: { color: '#3A2A1C', offsetY: 14, blur: 34, opacity: 0.16, elevation: 14, ground: '#FFFFFF' },
+  },
 } as const;
 
 /**
- * The depth scale. Works *with* the hairline border and the background/surface contrast, never
- * instead of them — see DESIGN.md's Depth-With-Borders rule.
+ * `#rrggbb` plus an alpha, as the `rgba()` string a CSS `box-shadow` takes.
  *
- * Every step carries a vertical offset and a soft blur: light comes from above, so a shadow falls
- * below. A zero-offset shadow is a glow, which is decoration pretending to be depth.
- *
- * The shadow colour is warm near-black, not pure black. Grey shadows on a warm ground read as dirt;
- * tinting the shadow toward the surface it falls on is what keeps depth looking like light rather
- * than smudge.
- *
- * `elevation` rides along for Android, where iOS/web shadow props are ignored outright.
+ * Two decimals, no spaces, deliberately: that is character-for-character what react-native-web's own
+ * `normalizeColor` emitted for these steps (it does `(a * opacity).toFixed(2)`), so the declaration
+ * `depth()` writes on web is the declaration the deprecated path wrote. Matching its formatting is
+ * how "light does not move" is true of the stylesheet and not merely of the rendering.
  */
-export const shadows = {
-  /** Resting surfaces that should separate from the page without announcing themselves. */
-  sm: {
-    shadowColor: '#3A2A1C',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.07,
-    shadowRadius: 3,
-    elevation: 2,
-  },
-  /** Cards you can pick up — poster cards, list rows, the searchbar. */
-  md: {
-    shadowColor: '#3A2A1C',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    elevation: 6,
-  },
-  /** The one or two things per screen that sit above everything else. */
-  lg: {
-    shadowColor: '#3A2A1C',
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.16,
-    shadowRadius: 34,
-    elevation: 14,
-  },
-} as const;
+function rgba(hex: string, alpha: number): string {
+  const ch = (i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `rgba(${ch(1)},${ch(3)},${ch(5)},${alpha.toFixed(2)})`;
+}
 
-// The app icon's own gradient, reused as the "AT" logo mark wherever the design calls for it
-// (login screen, library header).
-export const logoGradient = ['#FF6F61', '#C58FC0', '#4FA3F7'] as const;
+/**
+ * Resolves one depth step to the shadow style props the running platform wants, which are not the
+ * same props.
+ *
+ * `shadow*` is still the correct API on native iOS; react-native-web deprecated it and warns on
+ * every dev run ("shadow* style props are deprecated. Use boxShadow"), which is the warning this
+ * function retires. It is a split rather than a swap for that reason — a find-and-replace to
+ * `boxShadow` would have given up iOS.
+ *
+ * **Web renders byte-identically across the change**, which matters because light must not move:
+ * react-native-web's own `createBoxShadowValue` builds `<offsetX> <offsetY> <shadowRadius> rgba(…)`
+ * from exactly these four values, mapping `shadowRadius` straight onto the CSS blur radius. Emitting
+ * that string ourselves from the same numbers produces the same declaration, minus the warning.
+ *
+ * `elevation` rides along on both, because Android draws its own shadow from it and ignores the rest.
+ */
+export function depth(step: DepthStep): DepthStyle {
+  const { color, offsetY, blur, opacity, elevation } = step;
+  if (Platform.OS === 'web') {
+    return { boxShadow: `0px ${offsetY}px ${blur}px ${rgba(color, opacity)}`, elevation };
+  }
+  return {
+    shadowColor: color,
+    shadowOffset: { width: 0, height: offsetY },
+    shadowOpacity: opacity,
+    shadowRadius: blur,
+    elevation,
+  };
+}
 
 /**
  * How far the skipped slice of a meter track is dimmed from the full status hue
- * (prd/6-draw-the-rollup.md §7 q3: dimmed, not hatched — a real hatch would mean react-native-svg,
- * which is not a dependency, or an image shim per track in a FlatList over the whole library).
+ * (DESIGN.md § "Progress — two forms, and which is which": dimmed, not hatched — a real hatch
+ * would mean react-native-svg, which is not a dependency, or an image shim per track in a
+ * FlatList over the whole library).
  *
  * Lives here with the palette rather than inside the component because the contrast test has to
  * read it: the tone a viewer actually sees is this opacity composited over `meterTrack`, so the
@@ -145,6 +283,25 @@ export const logoGradient = ['#FF6F61', '#C58FC0', '#4FA3F7'] as const;
 export const meterSkippedOpacity = 0.4;
 
 export const radii = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
+
+/**
+ * The cover-art corner radius, as a function of how wide the cover is drawn.
+ *
+ * Before this existed the thirteen cover sites carried four radii with no relationship to size: a
+ * 104px hero cover took 16 while a 158px card cover took 12 and the 200px popup took 12 too, and
+ * one site wrote a raw `8` rather than naming the token. The same object drawn at three
+ * roundnesses reads as three objects, so the radius is derived here and nowhere else.
+ *
+ * The bands are the scale, not new numbers: `sm` for list thumbs, `md` for the mid-sized covers a
+ * row or a tile shows, `lg` for grids, heroes and the popup. `CoverImage` applies it; a caller
+ * passes an explicit radius only where the width rule cannot speak — a cover clipped by its parent
+ * (radius 0), or one inset in a rounded container, where concentricity (outer − inset) wins.
+ */
+export function coverRadius(width: number): number {
+  if (width < 72) return radii.sm;
+  if (width <= 140) return radii.md;
+  return radii.lg;
+}
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 
 /**
@@ -172,3 +329,20 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
  * never binds, so there is no second layout to keep in step.
  */
 export const layout = { onboardingColumn: 480, reviewColumn: 720 } as const;
+
+/**
+ * The floor every touch target in the app is drawn to, in dp.
+ *
+ * **48, not 44.** Android's Material guidance sets 48dp and iOS's HIG sets 44pt, and Android is the
+ * only platform verified on a real device here (see CLAUDE.md, "What this is"), so the taller of the
+ * two floors is the one that gets met. The 4dp costs one row of rhythm and buys a target that is
+ * correct on both platforms instead of one that is correct on one.
+ *
+ * It is a single exported number rather than a literal per site because a literal per site is how
+ * the same fix landed on one of two adjacent styles three separate times (build_plan.md 30a): the
+ * wide-web sibling two lines under the mobile one, the two filter rows beside the genre row that
+ * was lifted, and a row whose `minHeight` was cancelled by its content container's `alignItems`.
+ * `AppChip` applies it last in its own style array so a call site cannot lower it; the handful of
+ * targets that are not chips — a text link, a nav row, a menu row — name this constant directly.
+ */
+export const minTouchTarget = 48;

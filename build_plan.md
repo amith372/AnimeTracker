@@ -34,21 +34,36 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-> ### Read this first: **two fixes are buildable, and they are plan 29's 29a and 29c.**
+> ### Read this first, 2026-10-26: **three fixes are buildable, and they are plan 30's 30a, 30b and 30c.**
 >
-> **Added 2026-10-25**, at the end of the same day, by plan 24's correctness review — the second of
-> the four reviews approved 2026-10-20, run over the working tree against `origin/master` rather
-> than the committed range (see plan 24 for why). Three findings, all three re-verified in the tree,
-> triaged into **plan 29**: **29a** (a failed Add in Discover reports nothing) and **29c** ("Mark
-> all" disabled on the one show it would help) are fixes needing no PRD and no sign-off, in that
-> order. **29b is not** — one unsaveable show locks an account on the import screen for good, and
-> the escape it needs is a promise to the user ("go to my library anyway" against "re-import next
-> launch"), so it wants a decision before code.
+> **All four of plan 24's reviews have now run, so plan 24 is done.** The `security-review` found
+> nothing at or above Medium. **Assessment B did find things**, and they are triaged into **plan
+> 30**: **30a** (the touch-target fix landed on one of two adjacent styles, three times), **30b**
+> (the selected chip's ✓ is 1.07:1 in light mode, and the contrast test covers the label beside it
+> but not the glyph) and **30c** (a dark colour contradicts a sentence in `DESIGN.md`). All three
+> are fixes the size of plans 22, 26 and 29's 29a — **no PRD and no sign-off**, in that order.
+> **30d is not on that list**: it is A's open items carried forward, none of them new, and the
+> largest of them is a question about teaching the dual count rather than a fix.
 >
-> **Still owed on plan 24:** `security-review` over the same scope, and the critique's Assessment B.
-> Neither needs the user while it runs.
+> **The critique is formally complete** — `.impeccable/critique/2026-10-26T16-41-36Z__app-tabs.md`
+> synthesises A and B, scores 32/40 with no P0s, and the 2026-10-20 file now leads with a
+> SUPERSEDED banner pointing at it. **Plan 27 step 6's condition is therefore half met**: the
+> critique no longer blocks it, but it should not delete `.design-review/capture/` — B's browser
+> evidence came out of those 37 DOM dumps with no browser, and re-taking them needs a new guest
+> account and real MAL calls.
 >
-> The banner below is what this said before that review, and it is still true of everything else.
+> **Plan 29 is fully built** — all three findings landed 2026-10-25 under
+> `prd/13-three-fixes-wave-2.md`, 29b included. Its three checks are the user's.
+>
+> Everything else is **blocked on the gate clearing** (plan 27 step 6, plan 3), **waiting on
+> sign-off** (plan 19 steps 2-3, plan 21, plan 25 steps 1 and 3, plan 2), or **answered only at a
+> device** (26g, on the emulator during gate line 17).
+>
+> One incidental fix, 2026-10-26: `refs/remotes/origin/HEAD` was never set in this clone, which is
+> what the `security-review` skill resolves its scope against — it now points at
+> `refs/remotes/origin/master`. A local ref only; nothing was pushed.
+>
+> The banner below is what this said before plan 29, and it is still true of everything else.
 >
 > ### Everything that is not plan 29: **nothing is buildable. Say so and stop.**
 >
@@ -107,13 +122,43 @@ never read off what the implementation returned.
 5. ~~**Plan 23 — one entry row.**~~ **PRD'd, signed off and built in full on 2026-10-25.** Its four
    checks are under plan 23 below.
 
-6. **Plan 29's 29a, then 29c** — the correctness review's two plain fixes, added at the end of
-   2026-10-25. No PRD and no sign-off, as with plans 22 and 26. **29b is not on this list**: it
-   needs a decision about what the escape promises, not just code.
+6. ~~**Plan 29's 29a, then 29c.**~~ **All three built 2026-10-25**, 29b included — it got its
+   decision the same day and `prd/13-three-fixes-wave-2.md` covers the wave. **What remains are
+   its three checks**, under plan 29.
+7. ~~**Plan 24's `security-review`.**~~ **Ran 2026-10-26, no findings at or above Medium.**
+   Nothing to triage from it.
+8. ~~**Plan 24's Assessment B.**~~ **Ran 2026-10-26** and the critique is synthesised and complete.
+   It *did* find things, so this list is not empty after all:
+9. ~~**Plan 30's 30a, then 30b, then 30c**~~ — the finished critique's three plain fixes. **All
+   three built 2026-11-06**, needing no PRD and no sign-off, as with plans 22, 26 and 29a. 30d was
+   *not* on this list, being A's carried-forward open items whose largest piece is a product
+   question rather than a fix — it was **re-verified** the same day (two of its four items were
+   already built) and its two live items became `prd/14-what-the-owners-screens-dont-say.md`,
+   signed off and **built in full across 2026-11-06/07**. Its three looked-at checks are gate
+   line 33.
+
+**This list is empty as of 2026-11-07, and that is the answer to "continue".** Nine entries, all
+struck through. A session told to continue should **say so and ask**, not pick: every remaining
+thing in this file is one of three kinds, and two of them are not a session's to start.
+- **Checks waiting on the user** — all thirty-two of them, over thirty-three gate lines, none run.
+  This is by far the largest outstanding category and the one blocking plan 3.
+- **Work that needs a sign-off first** — plan 3 (`prd/8-closer-region.md`, written, also scheduled
+  last behind the gate), plan 19 steps 2-3 (`prd/9-faster-loading.md`), plan 21
+  (`prd/11-forgot-password.md`, three open questions), plan 25 steps 1 and 3, plan 24's wave 2, and
+  plan 2. A PRD exists for the first three; none may be built before its questions are answered
+  (`CLAUDE.md`, "no code before a signed-off PRD").
+- **Carried-forward debts under "What is still owed"**, which says of itself that none is a defect
+  and none is scheduled — the font-barrel subpath fix and its D2 font-gate split being the largest,
+  and explicitly one sitting rather than two.
+Plus two items that are neither code nor a choice: **26g**, answered on the emulator during gate
+line 17, and **plan 27 step 6**, which deletes `design_review.md` once the gate lines clear.
 
 Everything *else* in this file needs a sign-off (plan 19
 steps 2-3, plan 25 steps 1 and 3, plans 21, 24's wave 2, 2 and 3) or is a check waiting on the user.
-The check gate above is thirty checks over thirty-one lines; plan 3 does not start until it is empty.
+The check gate above is thirty-two checks over thirty-three lines; plan 3 does not start until it
+is empty. (That count read "thirty checks over thirty-one lines" until 2026-11-07, two lines
+behind the list itself — the gate's own tail paragraph had been kept current and this sentence had
+not.)
 
 **Four things were added 2026-10-20** by a session asking what else could be made faster and what
 could be reviewed before the region move. Read them where they live, not here:
@@ -381,7 +426,7 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all thirty clear before plan 3 starts
+## The check gate — all thirty-two clear before plan 3 starts
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -442,7 +487,31 @@ check.
 
 **Plan 28's own two sittings, both last** — one needs code thrown away afterwards, one is a read
 - [ ] 24. Temporarily `throw` in a render body: the root boundary gives a **readable screen with a working retry**, not a white one, and a throw inside `/s/<slug>` gives a message that names **reloading**. **Remove the throws afterwards**, and check the log carries no PII
-- [ ] 26. Read `DESIGN.md` top to bottom against the app in both registers and both appearances: **no claim the code contradicts, and no rule the code implements that the document omits.** Failure includes a paragraph describing something not built, a second red, or a narrowed touch-target scope
+- [ ] 26. Read `DESIGN.md` top to bottom against the app in both registers and both appearances: **no claim the code contradicts, and no rule the code implements that the document omits.** Failure includes a paragraph describing something not built, a second red, or a narrowed touch-target scope. **Amended 2026-11-06 by plan 30c**, which added the two things to read hardest: the frontmatter's new `colors-dark:` block, whose 22 values must each be one `src/theme/useTheme.ts` actually sets (nothing pins the two together, so this look *is* the pin), and the `#### Dark neutrals` table under `### Neutral`, whose nine rows must each name a real role and a real pair. Also confirm the Warm Hairline sentence now says **in light** rather than "in the system", and that the Faint-Ink AA note beside it is **not** claimed for dark — dark clears AA there at 4.80:1 and light does not at 3.80:1, so a sentence carrying the shortfall across appearances is the failure.
+  **The source-checkable half of this line was read 2026-11-07, and the three amended clauses all
+  hold**: the `colors-dark:` block's 22 values are each one `darkColors` sets, and it sets nothing
+  the block omits (15 scalars + 3 gradient stops + 1 shadow colour + 3 grounds = 22); the nine-row
+  table's roles and pairs are all real, and 12 of its 14 arithmetic claims compute exactly from the
+  hexes; Warm Hairline says "in light"; and the Faint-Ink shortfall is scoped to light, with the
+  `text-faint` row saying outright not to carry it across. **Two factual errors were found and
+  fixed**: the frontmatter named `ShipporiMincho_800ExtraBold`, a weight deleted from the code
+  2026-10-21, and Faint Ink's light figures read 3.80/4.28 against hexes computing 3.82/4.30 — now
+  corrected and pinned in `__tests__/themeContrast.test.ts`, which this file's own Track Sand bullet
+  already claimed was where that arithmetic lived. **One finding is open and is yours to decide:
+  `DESIGN.md` has no touch-target rule at all** — no section, no number, no mention of
+  `minTouchTarget` — while the code implements one (48, derived as max(Android 48dp, iOS 44pt), in
+  `AppChip`'s `target` style and named by seven other style objects, guarded by
+  `__tests__/touchTargets.test.ts`). That is this line's second criterion exactly, and this line's
+  own failure list presupposes a touch-target *scope* the document does not have. **Written 2026-11-07** as
+  **The Touch-Target Rule**, under `## Components` — transcribed from the code and
+  `__tests__/touchTargets.test.ts` rather than decided, since the number, its derivation, the
+  twelve sites, the Pressable-not-Paper-Chip reason and the three mechanisms that defeat a
+  `minHeight` were all already established and tested. The one count the document now states that
+  nothing held — twelve style objects, seven targets and five squeeze guards — is pinned by a new
+  case in that test, counted off the tree so a thirteenth site fails rather than passing silently;
+  confirmed by appending one. **What is left of this line is the look, not the read.** **What is still outstanding here is the half
+  that needs the app in front of you** — every claim about how a screen looks, in both registers and
+  both appearances
 - [ ] 27. **Empty lists name what emptied them** (plan 22e), one sitting in a browser. Discover: search nonsense ("zzzxqq") and read the sentence, then search a show you already track in full and read it again — the two must differ, and only the second may mention your library. Recommended: set **Movies only** and **50+ episodes** until the list empties; the sentence must quote both of those and **not** the genre chip, and "Clear filters" below it must restore the list in one press without touching the sort chip. Catch up: the same with a genre picked. Failure looks like a nonsense search claiming everything is already in your library, a sentence naming a chip sitting at its default, or a Clear filters that leaves the list empty.
 - [ ] 28. **A clean native build after the dead-code deletions** (plan 22g), its own sitting because nothing else on this list rebuilds the native project: `npm ci`, `npx expo prebuild --clean`, `npx expo run:android`. Then **sign in with MyAnimeList** — the one flow the three removed packages were ever near. Failure looks like a build that cannot resolve a module, or a MAL sign-in that no longer completes.
 - [ ] 29. **Mark all is one transaction** (plan 26b). Its 21st migration was pushed 2026-10-24 and `supabase migration list` shows no drift, so the function is live and the missing-function failure below should no longer be reachable — if you see it, the push did not take. Series Detail → **Mark all** on a part-way show with at least one film, and the reconcile screen → **Watched everything** on another — each reports a count matching what was outstanding and leaves every row ticked. Then the same on **One Piece**, the one arc-tracked entry and the whole reason there were two statements: open it afterwards and every arc checkbox must be ticked, not just the entry. Failure looks like the missing-function error, a count that disagrees with what was outstanding, or One Piece reading watched with its arcs empty.
@@ -450,7 +519,15 @@ check.
 - [ ] 30. **An optional chip tap costs nothing** (plan 26c), in a browser, on an account that has a taste profile. Open Recommended and let "For you" settle. Then Detail → **Dropped** on a finished show, pick a reason, change it to a different one, and tick a season or two in the picker — then come back to Recommended: the list must render **instantly, with no "Fetching…" line at all**. Then press **Regenerate** on the taste card and come back once more: that one *must* recompute. Failure looks like a recompute after the chip taps (the decoupling did not take), no recompute after the regenerate (the profile stamp is not being read), or a recompute on **every** visit including the first (the profile row is being compared before it has loaded).
 - [ ] 31. **Neither reachable-cold screen has a dead exit** (plan 26d), browser only — the bug cannot occur on a phone. Work the reconcile queue to zero (or open `/reconcile` on an account with nothing unfinished), then **refresh the page**: the drained state must appear and **"Back to your library" must land you on the Library**, not sit there doing nothing. Then open **`/onboarding/new-shows`** directly in the address bar on a MAL-linked account, let it report "You're up to date", and press **Done** — same thing. Failure is either button being inert after a refresh; the pre-fix behaviour is a tap with no response at all, so check twice before calling it slow.
 
-Thirty-one lines for thirty checks: line 3 clears two migrations in one look, and line 11 is
+- [ ] 32. **Every chip is the same chip** (plan 30a and 30b, one sitting, a browser is enough). All eleven chip sites are now one `AppChip` and **five of them stopped being Paper `Chip`s** — the Library's filter chips, Recommended's genre row and sort chip, the drop-reason chips, Detail's status row, `preview.tsx`'s chips. Visit each in **both registers and both appearances** and read three things: a **selected** chip's **checkmark is visible** (30b's finding was a tick painted `textPrimary` on `primaryDark`, 1.07:1, i.e. invisible); the chip still **looks like the others around it** now that Paper is not drawing it; and it still **responds under a finger** with its press state. Then glance at the **Catch up / Recommended** toggle: it must read exactly as it did before, because 30b's prescribed fix would have taken it to **1.175:1** and was deliberately **not applied** — if that toggle's label has gone pale, someone applied it anyway. Failure looks like a selected chip with no visible tick, a chip whose fill or border no longer matches its neighbours, a chip that no longer reacts to a press, or an unreadable segmented toggle.
+
+- [ ] 33. **What the owner's own screens now say** (`prd/14`, its steps 1, 4 and 5, one sitting, both registers). Three looks, in this order:
+  - **Recommended on a phone**, unfiltered, both appearances: a **complete result card in the first viewport**, with no scrolling. One **Filters** button where there were four, still reaching all four controls — genre, sort, type, length — in a single sheet, and its count naming only the filters that *narrow*: setting a **sort** must never move the badge, because sort reorders a list and never shortens one.
+  - **The Library header**, phone and wide, both appearances: a rollup reading like "48 series · 112/180 seasons, 24/40 movies watched", whose **figure matches your own `/s/<slug>` subheading exactly**. The two are read off one function now, so a disagreement is the failure rather than a discrepancy to reconcile. The count noun is deliberately *not* the same ("48 series" here, "18 shows" there) — only the figure is.
+  - **Library → Part-way through**: one sentence beside the `Count` row saying why a show carries two numbers. It must be there the **moment the row is**, on a phone and in a browser, with nothing to hover and nothing to dismiss — `useHover` is a no-op off web, which is the whole reason this line exists.
+  Failure looks like a first viewport that still needs a scroll; a filters badge that disagrees with what is actually filtered, or that counts the sort; a header figure that differs from the share page's; a library of only TV series reading "0/0 movies"; an empty library rendering a count line above its onboarding card; or that sentence appearing only on hover, or on only one of the two registers.
+
+Thirty-three lines for thirty-two checks: line 3 clears two migrations in one look, and line 11 is
 the second register of eight. Lines 27 and 28 were added 2026-10-23, under the standing rule
 below — 27 by plan 22e, whose three screens this list already visits but never with an *empty*
 list on them, 28 by plan 22g, which is the first step to change what the native build is made
@@ -458,10 +535,16 @@ of, and 29 by plan 26b, whose migration was pushed 2026-10-24. Line 30 was added
 plan 26c — the only line on this list that passes by checking that **nothing happens**, which is
 why it names the progress line to watch for rather than a thing to read. Line 31 was added the
 same day by plan 26d, and is browser-only: the bug it checks cannot occur on a phone, where no
-route is linkable. Line 21 was added 2026-10-21 by plan 27 step 2's two fixes; line 9
+route is linkable. Line 33 was added 2026-11-07 by `prd/14`, and is the one line here whose first
+clause is about a **phone** specifically: the finding it closes was that Recommended stacked five
+blocks above its first result at 390dp, which a wide window never showed. Line 21 was added 2026-10-21 by plan 27 step 2's two fixes; line 9
 grew a clause the same day rather than becoming a line of its own, since it sends you to the same
 page, and grew a second on 2026-10-22 for the same reason. Lines 22–26 were added 2026-10-22 by
-plan 28. When a line clears, strike it here and compress its bullet below.
+plan 28. **Line 32 was added 2026-11-06 by plan 30a and 30b**, which share it because they share a
+screen set — 30a rewrote what draws every chip and 30b is a claim about what a chip looks like when
+selected, so one pass over the eleven sites answers both; **line 26 was amended the same day by
+30c**, since it already sends you through `DESIGN.md` line by line and 30c only changed that
+document. When a line clears, strike it here and compress its bullet below.
 
 **Anything built between now and plan 3 adds its own line to this list** — plan 28 is the last one
 still to build (it added lines 22–26 and amended nine more), and the gate is "everything is
@@ -1687,21 +1770,61 @@ inside a `<button>`.
 
 ---
 
-# Plan 24 — Finish the reviews · **wave 2 started 2026-10-25: the correctness review ran, two are still owed**
+# Plan 24 — Finish the reviews · **done 2026-10-26: all four have now run**
 
-Two of the four approved 2026-10-20 are still owed. **None needs the user while it runs.**
+All four approved 2026-10-20 have run. Nothing here is left to do; the findings live in plan 30.
 
 - ~~**Correctness `code-review`** over `origin/master..master` at effort high.~~ **Ran 2026-10-25**,
   at effort high, but over the **working tree against `origin/master`** rather than that range —
   decided with the user, because ~55 files of plans 22, 23 and 28 are uncommitted, so the committed
   range contains none of the newest four plans' modules and does not typecheck alone. Three findings,
   all three re-verified in the tree and triaged into **plan 29**; none built.
-- **`security-review`** of the same range. **Use the same working-tree scope**, for the reason
-  above — the committed range is not the code that runs.
-- **Assessment B** (detector + browser evidence) of the `$impeccable critique`. **Until it lands
-  the critique is formally incomplete**: the command's hard invariant is that both assessments run,
-  and `.impeccable/critique/2026-10-20T16-30-00Z__app-tabs.md` leads with a banner saying so. When
-  B lands, **synthesise A and B into one report** rather than appending B to that file.
+- ~~**`security-review`** of the same range.~~ **Ran 2026-10-26**, over the working tree against
+  `origin/master` as this bullet instructed — 114 files, ~19,800 inserted lines. **No findings at
+  or above Medium**, so there is nothing to triage and no plan 30. The skill's own false-positive
+  pass had no input, which is the result rather than a shortcut.
+  **What it read closely, so a later run does not spend the slot twice:** the two new SQL objects
+  (`mark_entries_watched` is `security invoker`, carries `user_id = auth.uid()` on every statement
+  on top of RLS, raises on a null `auth.uid()`, grants execute to `authenticated` only, and casts
+  the jsonb arc id rather than interpolating it; `add_series` still writes `auth.uid()` as the
+  owner and the new `drop_reason` check enforces the closed set server-side); the three migrations
+  that only re-issue existing grants or widen the `api_cache` key-shape check, none of which grants
+  `anon` anything new; `src/account/session.ts` as a pure unwrapping consolidation that moves no
+  trust decision; the `service_role` share function, **unchanged in this diff**, with
+  `sharedLibraryMapping.ts` emitting no new field; `taste-profile`'s three-string-array gate, with
+  the new drop annotation composed from a closed label set and a tick-derived bucket, so no MAL
+  response and no identifier reaches Groq; and the absence of dynamic PostgREST filters, `eval`,
+  `innerHTML` and `dangerouslySetInnerHTML` anywhere in scope.
+  **Three sub-threshold observations it recorded as context, none a finding.** `getBrowsePageCached`
+  routes Discover's list pages through the shared `api_cache`, whose `authenticated` write grant —
+  and therefore its cache-poisoning surface — is **pre-existing** (`20260812000000_direct_postgres.sql`)
+  and was already reachable through the `detail:` key space; the `resolve:` rows that now actually
+  persist carry no user identifier; and `app/series/preview.tsx`'s `JSON.parse` of a route param is
+  unchanged by this diff and at worst lets a user populate their own preview screen.
+- ~~**Assessment B** (detector + browser evidence) of the `$impeccable critique`.~~ **Ran
+  2026-10-26**, as an isolated sub-agent kept blind to A, and **synthesised with A into
+  `.impeccable/critique/2026-10-26T16-41-36Z__app-tabs.md`** rather than appended — the 2026-10-20
+  file now leads with a SUPERSEDED banner pointing at it. **The critique is formally complete** and
+  scores **32/40, 0 P0s** (A's unanchored A-only run said 30). Findings triaged into **plan 30**.
+  **Three things worth keeping out of that file:**
+  (a) **A's most-cited P1 was wrong.** `app/series/[id].tsx` was never the broken chip row — a
+  horizontal ScrollView's content container stretches children on the cross axis, so the row's
+  `minHeight: 44` does reach the chip. `app/series/preview.tsx:396-401` says so and names that
+  review as the one that misread it; `ignore.md`'s 2026-10-22 correction had already verified it.
+  (b) **The detector is near-blind on this codebase.** A positive control placed inside the tree —
+  off-palette hexes, a 20×20 `Pressable`, a 24×24 clickable `div`, 9pt and 7pt text — fired on the
+  colours *only*. Its effective rule set here is palette drift; it cannot see touch targets, type
+  scale, contrast, focus, ARIA, overflow or copy. A `[]` on `app` and `src/components` means "no new
+  hex literal was typed", nothing more. This is plan 24's "a clean detector run is not a pass",
+  now proven rather than asserted.
+  (c) **The browser half ran with no browser.** No automation tool is exposed and the old `cdp.mjs`
+  rig is gone, so B mined the 37 PNG + DOM-dump pairs in `.design-review/capture/` instead, dated
+  2026-10-20. react-native-web inserts its atomic rules via CSSOM so the dumps' `<style>` serialises
+  empty; B recovered real px and rgba by reimplementing RNW's `murmurhash2` class-name hash and
+  inverting 122/123 geometry and 46/46 colour classes, falling back to pixel measurement off the
+  PNGs — which caught one of its own false positives. **No overlay was injected and none is
+  claimed.** Fresh captures would need a new guest account and real MAL calls; that is the user's
+  call, and it is why plan 27 step 6 should not delete `.design-review/capture/` without one.
 
 **Two things already established, so they are not redone:** `$impeccable doctor` was run — one
 `mention`-severity finding, `design-sidecar-stale`, **deliberately not acted on**, because the
@@ -2781,5 +2904,198 @@ semantics through `meterTracks` and `isPartWayThrough`; the removal of the `dele
 
 ### What is still owed on plan 24 after this
 
-`security-review` over the same scope, and Assessment B of the `impeccable` critique with the
-synthesis plan 24 describes. Neither has run.
+Assessment B of the `impeccable` critique, with the synthesis plan 24 describes. `security-review`
+ran 2026-10-26 over the same scope and found nothing at or above Medium — see plan 24.
+
+---
+
+# Plan 30 — What the finished critique found · **triaged 2026-10-26; 30a + 30b + 30c built 2026-11-06, their checks outstanding. 30d re-verified the same day: two of its four items were already done, and the other two are `prd/14-what-the-owners-screens-dont-say.md`, signed off the same day, all five steps built 2026-11-06/07; its three looked-at checks are gate line 33**
+
+The findings of `.impeccable/critique/2026-10-26T16-41-36Z__app-tabs.md` — Assessment A
+(2026-10-20) synthesised with Assessment B (2026-10-26). **Every item below was re-verified in the
+working tree before being written here**, not taken from either assessment's report; the lines each
+one names were read. Scores 32/40, no P0s.
+
+**The through-line, and the reason these are one plan rather than six.** Plan 28 fixed what A
+reported, per site, and each fix stopped at the first style key that matched. Three of the four
+findings below are the *second* key — the wide-web sibling two lines under the mobile one, the two
+filter rows beside the genre row that was lifted, the glyph beside the label that was tested. The
+unit of work was wrong, not the work.
+
+### 30a — The touch-target fix landed on one of two adjacent styles, three times · **built 2026-11-06; its check is gate line 32, shared with 30b, and is NOT yet run**
+
+`src/components/AppChip.tsx` is the whole of it: one bare Pressable, the floor raised to 48 and
+applied *after* the caller's style so a call site cannot lower it, and the eleven chip sites routed
+through it — the five Paper `Chip`s and the six hand-rolled pills, in both registers. The three
+mechanisms that made this item mis-stated twice are gone with the Paper Chip rather than documented
+one more time, and the six remaining targets that are not chips (a text link, two borderless nav
+rows, a menu row, an entry row, a dialog radio row) name `minTouchTarget` instead of a literal.
+
+Two things found while building it, which outlive the step:
+
+- **A second `minHeight: 42`**, in `app/series/preview.tsx`, identical to the `app/series/[id].tsx`
+  one the critique named. Reported in neither assessment and not in the triage above. The
+  through-line ran one file further than the finding did.
+- **The `IconButton` bullet was a mis-measurement, and is closed.** Paper paints 40×40 (`size + 2 *
+  PADDING`, `PADDING = 8`) but hands its `TouchableRipple` a `hitSlop` of 10 per side on Android and
+  6 elsewhere. Three Series Detail corner buttons pass `size={22}`, which is the binding case: 38
+  painted, **50 tappable** on the smaller slop. It clears 48 on every platform, so nothing was
+  changed and `__tests__/touchTargets.test.ts` now pins the arithmetic — including that 22 is the
+  smallest size any call site asks for, since a future `size={16}` would paint 32, tap at 44, and be
+  invisible to every other assertion in the file. `ignore.md` is **not** yet updated to say so.
+
+### 30b — The selected chip's checkmark is invisible in light mode · **built 2026-11-06 (gate line 32, shared with 30a, NOT yet run); the prescribed fix was wrong and was not applied**
+
+The finding was real and is fixed. **Its prescribed fix was not, and must not be applied.**
+
+What was true: Paper resolves a `Chip`'s selected-check glyph to `theme.colors.onSecondaryContainer`
+when `selectedColor` is undefined, and `selectedColor` appeared at no call site. `src/theme/theme.ts`
+routes `onSecondaryContainer` to `palette.textPrimary` (`#1F1A16`) while those chips filled with
+`primaryDark` (`#26201B`) — **1.07:1**, computed in the parent. A mark in the render tree and not on
+the screen, in light only, which is the tell.
+
+What the finding got wrong is **where the break was**. It read as a miscalibrated theme token and
+prescribed `theme.ts:56`/`:58` → `palette.onPrimary`. But Paper reads each container token as a
+*pair* — `SegmentedButtons/utils.ts` takes its background from `theme.colors.secondaryContainer` and
+its foreground from `checkedColor ?? theme.colors.onSecondaryContainer`, and no call site here passes
+`checkedColor` — and theme.ts sets **both halves**, to `hoverWash` and `textPrimary`. That pair is
+matched and reads at **14.68:1** in light. It was the five chip call sites that broke the pairing, by
+overriding the fill and the label and leaving the glyph on a token meant for a different fill.
+
+So the prescribed change would have put `onPrimary` on `hoverWash`: **1.175:1** in light, 1.482:1 in
+dark, on the Catch up / Recommended toggle — the one control in the app that still reads the token,
+and one that was never part of the finding. Worse than the 1.07:1 it set out to fix. The same bug,
+moved to a different control.
+
+**What was actually built:**
+
+- **No change to `theme.ts`'s routing** — only a comment there saying why, naming the prescribed fix
+  and the two figures, so the next reader who finds that prescription in this file does not apply it.
+- **The fix was 30a**, a day earlier and for a different reason. No chip in the app is a Paper `Chip`
+  any more, and `AppChip` colours its own checkmark to the same value as the label beside it, keyed
+  off the same `tone` prop — so the pairing is structural at all eleven chip sites and the two
+  cannot drift apart again. The one surviving `<Chip>` is the Library's "NEW" badge, which has no
+  `onPress` and no selected state, so it draws no check.
+- **`__tests__/themeContrast.test.ts`, eight new cases**: the glyph against each of its two fills in
+  both appearances; the 1.07:1 recorded so the condition cannot return green; the toggle's pair at
+  14.68:1 / 10.72:1, with the **routing read out of `theme.ts`'s source** and the values out of the
+  palettes, since a case written over the palette alone would restate today's routing as its own
+  premise and then pass whatever theme.ts did next; the 1.175:1 counterfactual; and the pairing
+  asserted over all three container slots.
+- **`__tests__/touchTargets.test.ts`, one new case**: that the glyph's colour expression is the same
+  `tone`-keyed pair as the label's. Arithmetic over the palette can prove white reads on
+  `primaryDark`; only the source can prove that white is what the glyph asks for, and that gap is
+  exactly where the bug lived.
+
+Two call sites in the original finding were already void: `index.tsx:638` passed an `icon`, and Paper
+renders `icon ? <Icon/> : <check/>`, so that row never drew a tick at all; `preview.tsx:280` has no
+selected state. The three that did draw one were the Library's scope chips, the Detail status chips
+and the drop-reason chips.
+
+### 30c — `#3A3128` contradicts a sentence in `DESIGN.md` · **built 2026-11-06; its check is the amended gate line 26, and is NOT yet run**
+
+All of it in `DESIGN.md`; no code changed, and the suite is untouched at 765.
+
+- **The false sentence.** `DESIGN.md:129` claimed Warm Hairline `#E6DDCF` was "the one border color
+  used for every card, chip, and input outline **in the system**". It now says *in light*, and
+  points at the dark hairline, framed the way the inks around it already are: one role, two values.
+- **A `colors-dark:` block in the frontmatter**, listing all 22 values the dark palette overrides.
+  Light is the base and dark is the diff, in the doc exactly as in the code — which also gives the
+  critique's token detector a correct oracle, so the next run stops false-flagging `#17130F` and
+  `#382E24` and stops missing the other eight.
+- **A `#### Dark neutrals` subsection** under `### Neutral`: a nine-row table of role, light value,
+  dark value, and why the dark one is not the light one flipped. Condensed from
+  `src/theme/useTheme.ts`'s comments rather than restated — the section closes by saying the code is
+  the record and the table is the index, so a disagreement resolves toward the code.
+
+Two figures were computed while writing it and **corrected a claim this plan would otherwise have
+copied forward**: Faint Ink's AA shortfall is a *light* shortfall. `#8D8071` computes **4.80:1** on
+the dark page and 4.38:1 on the dark surface, where `#857868` on Warm Paper is 3.80:1 — so dark
+clears AA for faint text and light does not, and the out-of-scope note at `DESIGN.md:131` must not be
+carried across. The dark hairline also came out at **1.32:1** against its surface against light's
+1.35:1, which is the quantitative version of "one role, two values": the edge reads at the same
+strength in both appearances rather than at the same distance.
+
+**Not done, deliberately:** nothing pins the new frontmatter block to `darkColors`, so it can go
+stale. A test comparing the two is the obvious guard and was left out because this step was scoped
+to the document.
+
+### 30d — A's open items that three plans did not touch · **re-verified 2026-11-06: two were already done. The other two are `prd/14-what-the-owners-screens-dont-say.md`, which needs sign-off**
+
+Carried from Assessment A (2026-10-20) so they are not lost when that file is deleted. **This
+section claimed, with the rest of plan 30, that every item in it had been re-verified in the
+working tree. For these four that was not true** — they were copied forward from A's report. Read
+on 2026-11-06, two of the four are fixed:
+
+- **The hero's three white glyphs name themselves only on hover** — **done.** `HeroActionButton`
+  (`app/series/[id].tsx:720-757`) takes a `shortLabel` and renders it permanently under the icon
+  when `Platform.OS !== 'web'`, so a phone shows "Like" / "Remove" / the back label. Not in `HEAD`:
+  it is in the uncommitted working tree only, which is why `git log -S shortLabel` finds nothing.
+- **The bin sits one 40px target from the exit ×** — **done, and committed.** `close` is last in
+  `heroActions`, with the reason in a comment at `:450`: *"Last, so the exit is the corner itself —
+  and so the destructive bin is no longer the button at the very edge."*
+- **Recommended stacks five blocks before the first phone result** — **live.** Counted in render
+  order: header band, toggle, four filter buttons wrapping to two rows at 390dp, the
+  `TasteProfileCard`, and up to two notice lines. Three of the five carry a comment arguing for
+  exactly where they sit, and each argument is sound — which is why it is a decision and not a fix.
+- **Nothing in the app teaches the dual count** — **live, and worse than stated.** `progressPhrase`
+  is called three times: the share page's library-wide subheading, a shared card, and the owner's
+  Detail screen. **There is no library-wide call** — so a stranger is given the figure in the first
+  line they read and the owner never is. The owner does have the *lens* without the figure:
+  `COUNT_SCOPES` ("Seasons & movies / Seasons only / Movies only") renders only when the Watched X/Y
+  filter is selected, so the one control that exists to read the two counts apart is reachable only
+  once you already know there are two.
+
+Both live items are specified in `prd/14-what-the-owners-screens-dont-say.md`, **signed off
+2026-11-06** — q1 = A (the four filter buttons collapse into one on phone), q2 = A (the Library
+header states the rollup and the explanation goes beside the `Count` row), q3 = no, q4 = yes.
+**All five steps are built** (steps 1-4 on 2026-11-06, step 5 on 2026-11-07 — 808 tests), and
+**the three that are looked at rather than run are gate line 33**. Step 4 found §1b's own claim
+overstated: the Library header did not lack a rollup, it carried the wrong one —
+`48 series · 136 entries watched`, one tally across both halves with no denominator, which is the
+collapse `DESIGN.md:416` bans. It was replaced rather than added to. The PRD stays until that gate
+line clears; delete it then.
+
+### What the critique measured and found already fixed
+
+So a later run does not re-report them: the bottom tab labels clipped mid-descender in every 390
+capture (`app/(tabs)/_layout.tsx:57`, `lineHeight: 14`); the meter's empty track on Plan-to-watch
+rows; Discover's 13.5dp "View all" and the share page's 28dp genre chips (both now 44);
+`groupEntriesByKind`'s single caller, now six; `new-shows` having no Mark all. And the Series
+Detail hero staying full Control Blue in dark is **not** a defect — `DESIGN.md:170` pins
+`heroGradientStart` as appearance-invariant on purpose.
+
+### The check, when any of this is built
+
+**30a — the terminal half is done and green**: `npx jest __tests__/touchTargets.test.ts` is 30 cases
+over the eleven sites, the ordering property that makes the floor a floor, a tree-wide scan for a
+target height written as a literal, and the `IconButton` arithmetic. Full suite 756/756,
+`npx tsc --noEmit` clean. Two of those assertions were confirmed to fail when the code under them is
+broken, rather than only observed to pass.
+
+**30a — what is still owed is the looking.** Eleven controls changed component, so the terminal
+cannot answer whether they still look right. One sitting, light mode, then dark: the Library's
+filter row and its Count row; a Series Detail status row on a phone and the status column on a wide
+window; the Discover → preview "Add as" chips in both registers; the share page's three filter rows
+narrow and wide; the drop-reason chips in the drop sheet; Catch up's Seasons/Movies tabs.
+**Failure looks like** a chip that clips its label, a row that grew a scrollbar it did not have, a
+selected chip whose label is unreadable on its fill, a sidebar row that sprouted a visible box, or a
+tap that does nothing near a chip's top or bottom edge.
+
+**30b — the terminal half is done and green**: `npx jest __tests__/themeContrast.test.ts` is 49 cases,
+eight of them new, and the glyph case in `touchTargets` makes 31 there. Applying the fix 30b itself
+prescribes was confirmed to turn the suite red — two cases — and so was letting the glyph's colour
+drift from the label's.
+
+**30b — what is owed is one look**, and it is not where the finding said. The chip sites closed
+themselves in 30a, so the thing to look at is the **Recommend screen's Catch up / Recommended
+toggle**, in light and in dark: the selected segment's label and its little play/sparkle icon should
+both read clearly on the pale wash behind them. **Failure looks like** a selected segment whose text
+or icon has gone faint or white-on-white. Nothing was changed there, so this is a confirmation that
+it was already right rather than a check on new code — one glance, and if it reads, 30b is closed.
+
+**30c — there is nothing to run.** It is a document, so the check is reading it: `DESIGN.md`'s new
+`colors-dark:` frontmatter block and the `#### Dark neutrals` table under `### Neutral`, plus the
+corrected Warm Hairline line above them. **Failure looks like** a dark value in the table that does
+not match `src/theme/useTheme.ts`, a row whose stated reason you do not actually agree with, or the
+Faint Ink correction reading as a contradiction of `DESIGN.md:131` rather than as a narrowing of it.

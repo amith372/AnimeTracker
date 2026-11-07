@@ -19,7 +19,8 @@ import { ActivityIndicator, Button, Snackbar, Text } from 'react-native-paper';
 import { addImportedSeries, markLastSync } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { runAdditiveSync } from '@/repositories/ImportRepository';
-import { entriesToMarkWatched, entryKindLabel, groupEntriesByKind } from '@/domain/series';
+import { entriesToMarkWatched, groupEntriesByKind } from '@/domain/series';
+import { isTickableOnAdd } from '@/domain/addChoice';
 import { SectionLabel } from '@/components/SectionLabel';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import { statusLabel } from '@/domain/statusLabel';
@@ -27,11 +28,11 @@ import { CoverImage } from '@/components/CoverImage';
 import { useBackDestination } from '@/hooks/useBackDestination';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
-import { SquareCheckbox } from '@/components/SquareCheckbox';
+import { EntryRow } from '@/components/EntryRow';
 import { GradientProgressBar } from '@/components/GradientProgressBar';
 import { layout, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
-import type { ReconcileEntry, ReconcileSeries } from '@/domain/reconcileSeries';
+import type { ReconcileSeries } from '@/domain/reconcileSeries';
 
 type ScreenState =
   | { kind: 'FETCHING_LIST' }
@@ -135,10 +136,17 @@ export default function NewShowsScreen() {
    * everywhere else, even though the additive sync cannot currently produce one (MAL has no such
    * status) and the question is therefore about the next mapping, not this one.
    *
-   * Reaches exactly what the rows reach, which on this screen includes an arc-tracked entry: the
-   * EntryPicker excludes those from both its rows and its count, and these rows have never done
-   * so. A button that silently stopped short of a row the user can tick by hand would be the
-   * worse of the two inconsistencies.
+   * Reaches exactly what the rows reach, which since prd/12-one-entry-row.md step 3 **excludes an
+   * arc-tracked entry** — the rows here now draw one as non-tickable, exactly as the reconcile
+   * queue and the EntryPicker already did. 22d had it the other way round and said why: these rows
+   * could be ticked by hand, so a button stopping short of them was the worse inconsistency. q2 of
+   * that PRD removed the premise rather than living with the split.
+   *
+   * **`entriesToMarkWatched` stays arc-agnostic and the filter lives here**, because the two
+   * callers genuinely differ: reconcile's "Watched everything" goes through `markAllEntriesWatched`,
+   * which fills the arc set server-side and so may mark such an entry properly. This screen holds
+   * *prospective* rows with no `series.id` and no arc write available to it, so marking one here
+   * would add a watched One Piece with an empty arc set — the failure gate line 29 looks for.
    */
   function markAllEntries(seriesRootMalId: number) {
     setState((current) => {
@@ -147,7 +155,11 @@ export default function NewShowsScreen() {
         kind: 'READY',
         series: current.series.map((s) => {
           if (s.rootMalId !== seriesRootMalId) return s;
-          const toMark = new Set(entriesToMarkWatched(s.entries).map((e) => e.malId));
+          const toMark = new Set(
+            entriesToMarkWatched(s.entries)
+              .filter(isTickableOnAdd)
+              .map((e) => e.malId),
+          );
           return {
             ...s,
             entries: s.entries.map((e) => (toMark.has(e.malId) ? { ...e, watchState: 'WATCHED' } : e)),
@@ -309,7 +321,9 @@ function SeriesGroup({
   const entryCount = series.entries.length;
   // Off the shared rule, so the number and the button agree about what "all" means: disabled only
   // when the press would do nothing at all, which is the same predicate EntryPicker's uses.
-  const outstanding = entriesToMarkWatched(series.entries).length;
+  // Counted through the same predicate the rows use, so the button cannot promise a mark it
+  // will not make — the defect 26e was, one level down (see EntryPicker's own count).
+  const outstanding = entriesToMarkWatched(series.entries).filter(isTickableOnAdd).length;
   return (
     <View style={styles.show}>
       <Pressable
@@ -371,42 +385,14 @@ function SeriesGroup({
                 key={item.entry.malId}
                 entry={item.entry}
                 kindNumber={item.kindNumber}
+                checked={item.entry.watchState === 'WATCHED'}
                 onPress={() => onToggleEntry(series.rootMalId, item.entry.malId)}
+                density="comfortable"
               />
             ))}
           </View>
         ))}
     </View>
-  );
-}
-
-/** One season or movie on the checklist. The whole row is the target, not just the 24px box and
- * the title string: this is the single most-repeated tap in the app (a years-old MAL list is
- * hundreds of expand-tick-collapse cycles), and the row has exactly one thing it can do, so there
- * is nothing to disambiguate by aiming. Unlike Detail's EntryRow — three sibling controls in a
- * plain View, for the DOM-nesting reason commented there — this one is a single Pressable with a
- * presentational SquareCheckbox inside it, which is also what makes it one checkbox to a screen
- * reader rather than two announcing the same entry. */
-function EntryRow({ entry, kindNumber, onPress }: { entry: ReconcileEntry; kindNumber: number; onPress: () => void }) {
-  const styles = useStyles();
-  const checked = entry.watchState === 'WATCHED';
-  const press = usePressFeedback('row');
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.entryRow, pressed && press]}
-      onPress={onPress}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
-      accessibilityLabel={entry.title}
-    >
-      <SquareCheckbox checked={checked} />
-      <View style={styles.entryText}>
-        <Text variant="bodyLarge">{entry.title}</Text>
-        <Text variant="bodySmall" style={styles.mutedText}>
-          {entryKindLabel(entry.kind, kindNumber)}
-        </Text>
-      </View>
-    </Pressable>
   );
 }
 
@@ -437,6 +423,4 @@ const useStyles = makeStyles((colors) => ({
   seriesHeaderText: { flex: 1 },
   // At the entry rows' own 20px indent, not the series header's 16 — the heading labels the rows.
   groupLabel: { paddingHorizontal: 20, paddingTop: spacing.sm, paddingBottom: 2 },
-  entryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: 20, paddingVertical: spacing.xs },
-  entryText: { flex: 1 },
 }));

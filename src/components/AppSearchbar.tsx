@@ -25,6 +25,12 @@ export function AppSearchbar({
   /** Fog White instead of Pure White, for the wide-web Library header where the bar sits on a
    * surface rather than on the page. */
   onSurface = false,
+  /** For the one bar that sits on a brand gradient rather than on a neutral — the Discover hero.
+   * `surface` is wrong there in dark: against the damped band it computes 1.67:1 and reads as a
+   * murky hole, which is the whole of design_review.md f3. `onGradient` is the neutral furthest
+   * from the band in each appearance (white in light, the page's near-black in dark), so the one
+   * control the hero exists for stops being the only element on it that ignores the theme. */
+  onGradient = false,
 }: {
   placeholder: string;
   value: string;
@@ -33,6 +39,7 @@ export function AppSearchbar({
   onClearIconPress?: () => void;
   style?: StyleProp<ViewStyle>;
   onSurface?: boolean;
+  onGradient?: boolean;
 }) {
   const styles = useStyles();
   const colors = useThemeColors();
@@ -43,7 +50,12 @@ export function AppSearchbar({
       onChangeText={onChangeText}
       onSubmitEditing={onSubmitEditing}
       onClearIconPress={onClearIconPress}
-      style={[styles.searchbar, onSurface && { backgroundColor: colors.background }, style]}
+      style={[
+        styles.searchbar,
+        onSurface && { backgroundColor: colors.background },
+        onGradient && { backgroundColor: colors.onGradient },
+        style,
+      ]}
       inputStyle={styles.input}
     />
   );

@@ -28,7 +28,7 @@ import type { DropReason } from '@/domain/dropReason';
 import { EntryPicker } from '@/components/EntryPicker';
 import { DropReasonChips } from '@/components/DropReasonChips';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
-import { radii, spacing } from '@/theme/colors';
+import { minTouchTarget, radii, spacing } from '@/theme/colors';
 import { statusDotColor } from '@/theme/statusColors';
 import { makeStyles } from '@/theme/useTheme';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
@@ -365,7 +365,7 @@ const useStyles = makeStyles((colors) => ({
   addAsLabel: { marginBottom: spacing.xs },
   // 48 rather than 44: these five rows are the whole of step 1's decision, and RadioButton brings
   // its own 40px touchable, so the row only has to be the larger of the two.
-  statusRow: { flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: radii.sm },
+  statusRow: { flexDirection: 'row', alignItems: 'center', minHeight: minTouchTarget, borderRadius: radii.sm },
   // The 7px the rest of the app uses for a status dot (the Library rows, the wide filter column,
   // the Detail pill, the share page), so the thing being learned here is the thing recognised
   // there.

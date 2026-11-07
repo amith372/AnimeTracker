@@ -51,9 +51,10 @@ export function DetailHeroCard({
    * This slot was ~70% empty on wide Detail: a 1040x273 card spending its height on a title, a
    * pill and three genre words while the screen's actual question (how far along the series is,
    * and which entry is next) sat below the fold at y ~460. Filled with the figures rather than
-   * with the synopsis deliberately, on prd/10-the-second-register.md q2: the synopsis is body copy
-   * and would have to be drawn in `heroMutedText`, which measures 3.53-4.05:1 and is out of scope
-   * per `ignore.md` — the figures are white and are what the screen is about.
+   * with the synopsis deliberately (DESIGN.md § "Progress — two forms, and which is which" ends
+   * on the same decision): the synopsis is body copy and would have to be drawn in
+   * `heroMutedText`, which measures 3.53-4.05:1 and is out of scope per `ignore.md` — the
+   * figures are white and are what the screen is about.
    */
   figures?: ReactNode;
   /** Heart (Detail) or info (Preview) button, rendered top-right of the gradient header. */

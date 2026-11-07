@@ -7,7 +7,15 @@
 // descent below — the subtle half — can be tested without mounting one.
 
 /** Label and action together, so no caller can wire up one without the other. */
-export type BackDestination = { label: string; onPress: () => void };
+export type BackDestination = {
+  /** The sentence form, for a hover caption and for `accessibilityLabel`: "Back to library". */
+  label: string;
+  /** The destination alone, for a label that has to sit under a 40px icon: "Library". Plan 22f
+   * made the hero's exit name itself on touch, where there is no hover to reveal the long form,
+   * and "Back to recommended" under one icon in a row of three does not fit on a phone. */
+  shortLabel: string;
+  onPress: () => void;
+};
 
 /**
  * The structural slice of React Navigation's state this module reads. Deliberately its own loose
@@ -35,6 +43,14 @@ const LIBRARY_LABEL = 'Back to library';
 const LABELS: Record<string, string> = {
   '(tabs)/index': LIBRARY_LABEL,
   '(tabs)/recommend': 'Back to recommended',
+};
+
+/** The same two destinations named in one word, for the under-icon label. Kept beside LABELS
+ * rather than derived from it by stripping "Back to ": the derivation would have to re-capitalise,
+ * and it would silently produce "" for the 'Back' fallback, which has no destination to name. */
+const SHORT_LABELS: Record<string, string> = {
+  '(tabs)/index': 'Library',
+  '(tabs)/recommend': 'Recommended',
 };
 
 /**
@@ -72,4 +88,14 @@ export function routePathBelow(root: BackNavigatorNode | undefined): string | nu
 export function backDestinationLabel(routePath: string | null): string {
   if (routePath === null) return LIBRARY_LABEL;
   return LABELS[routePath] ?? 'Back';
+}
+
+/**
+ * The same answer in one word. A cold load reads "Library" for the reason above — that is where
+ * the control actually goes — and an unmapped route keeps the honest "Back", since the whole point
+ * of the fallback is that we do not know the name of the place.
+ */
+export function backDestinationShortLabel(routePath: string | null): string {
+  if (routePath === null) return 'Library';
+  return SHORT_LABELS[routePath] ?? 'Back';
 }

@@ -7,11 +7,11 @@
 // untracked ReconcileEntry without either needing to be widened to match the other.
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
 import { ActivityIndicator, Dialog, Portal, Text } from 'react-native-paper';
+import { CoverImage } from './CoverImage';
 import { SeriesTitleText } from './SeriesTitleText';
 import { getEntryPreview } from '@/repositories/EntryImageRepository';
-import { radii, spacing } from '@/theme/colors';
+import { spacing } from '@/theme/colors';
 import { makeStyles } from '@/theme/useTheme';
 import { dialogStyle } from '@/theme/dialog';
 
@@ -67,10 +67,8 @@ export function EntryImageDialog({ entry, onDismiss }: { entry: EntryImageTarget
               <View style={styles.imageBox}>
                 {loading ? (
                   <ActivityIndicator />
-                ) : imageUrl ? (
-                  <Image source={imageUrl} style={styles.image} contentFit="cover" />
                 ) : (
-                  <View style={styles.image} />
+                  <CoverImage url={imageUrl} width={200} height={280} />
                 )}
               </View>
               {!loading && (
@@ -92,6 +90,5 @@ const useStyles = makeStyles((colors) => ({
   scrollArea: { maxHeight: 460, paddingHorizontal: spacing.lg },
   scrollContent: { paddingVertical: spacing.sm, gap: spacing.lg },
   imageBox: { alignItems: 'center', justifyContent: 'center', minHeight: 220 },
-  image: { width: 200, height: 280, borderRadius: radii.md, backgroundColor: colors.border },
   synopsis: { color: colors.textMuted, lineHeight: 21 },
 }));

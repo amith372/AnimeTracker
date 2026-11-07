@@ -7,7 +7,12 @@
 // subscribed to because the route underneath this one cannot change while this one is on top of
 // it; the hook re-reads on every render of the screen that calls it, which is more than enough.
 import { useRootNavigationState, useRouter } from 'expo-router';
-import { backDestinationLabel, routePathBelow, type BackDestination } from '@/domain/backDestination';
+import {
+  backDestinationLabel,
+  backDestinationShortLabel,
+  routePathBelow,
+  type BackDestination,
+} from '@/domain/backDestination';
 
 export function useBackDestination(): BackDestination {
   const router = useRouter();
@@ -15,6 +20,7 @@ export function useBackDestination(): BackDestination {
   const below = routePathBelow(rootState);
   return {
     label: backDestinationLabel(below),
+    shortLabel: backDestinationShortLabel(below),
     // One state read answers both questions: `below === null` is the same fact as
     // `router.canGoBack() === false`, and it is also what tells us there is no name to use. A
     // cold load goes to the Library outright — router.back() there has nothing to pop, which is

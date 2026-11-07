@@ -44,7 +44,17 @@ export default function TabsLayout() {
               tabBarStyle: isWideWeb
                 ? { display: 'none' }
                 : { backgroundColor: colors.surface, borderTopColor: colors.border, elevation: 12 },
-              tabBarLabelStyle: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11 },
+              // An explicit lineHeight, because the default clipped all three labels mid-glyph on
+              // every phone capture in both appearances — the descender of the "y" in "Library"
+              // and "For you" was simply gone. 14 against a 11px font is the ~1.27 ratio the
+              // descender needs; the label is one word and never wraps, so there is no multi-line
+              // cost to it.
+              //
+              // Deliberately NOT paired with a tabBarStyle.height: getTabBarHeight returns a
+              // literal height and drops insets.bottom, so hardcoding one here would push the
+              // labels back under the system nav bar on a gesture-nav device — trading a clipped
+              // descender for a clipped row.
+              tabBarLabelStyle: { fontFamily: fontFamilies.bodySemiBold, fontSize: 11, lineHeight: 14 },
             }}
           >
             <Tabs.Screen name="index" options={{ title: 'Library', tabBarIcon: LibraryTabIcon }} />

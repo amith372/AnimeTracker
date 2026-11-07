@@ -21,6 +21,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Platform } from 'react-native';
 import { supabase } from '@/account/supabaseClient';
 import { useAccountSession } from '@/account/accountRepository';
+import { requireUserId } from '@/account/session';
 import { buildShareUrl, normalizeShareName } from '@/domain/shareLink';
 import { UserFacingError } from './errorMessage';
 import { libraryKeys, queryClient } from './queryClient';
@@ -107,17 +108,10 @@ export function useShareLink(): ShareLinkView {
   };
 }
 
-/** Same as AnimeRepository's: a write with no signed-in owner is a real error, not a guest's
- * normal empty state. A guest *is* signed in (anonymous auth is a real auth.uid()), so this does
- * not stand between a guest and sharing — see the PRD's decision table. */
-async function requireUserId(): Promise<string> {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  const userId = session?.user.id;
-  if (!userId) throw new UserFacingError('Sign in to share your list.');
-  return userId;
-}
+/** A write with no signed-in owner is a real error, not a guest's normal empty state. A guest *is*
+ * signed in (anonymous auth is a real auth.uid()), so this does not stand between a guest and
+ * sharing — see the PRD's decision table. */
+const requireShareUserId = (): Promise<string> => requireUserId('Sign in to share your list.');
 
 /**
  * Starts sharing, and returns the link it created (or the one that already existed).
@@ -135,7 +129,7 @@ async function requireUserId(): Promise<string> {
  * `authenticated` has no grant to write them at all.
  */
 export async function createShareLink(): Promise<ShareLink> {
-  const userId = await requireUserId();
+  const userId = await requireShareUserId();
   const { data, error } = await supabase
     .from('shared_libraries')
     .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
@@ -167,7 +161,7 @@ export async function createShareLink(): Promise<ShareLink> {
  * two devices disagreed about whether sharing was still on.
  */
 export async function renameShareLink(rawName: string): Promise<void> {
-  const userId = await requireUserId();
+  const userId = await requireShareUserId();
   const displayName = normalizeShareName(rawName);
   const key = libraryKeys.share(userId);
   const previous = queryClient.getQueryData<ShareLink | null>(key) ?? null;
@@ -196,7 +190,7 @@ export async function renameShareLink(rawName: string): Promise<void> {
  * and a screen that says otherwise would have the user believing they had stopped sharing.
  */
 export async function revokeShareLink(): Promise<void> {
-  const userId = await requireUserId();
+  const userId = await requireShareUserId();
   const key = libraryKeys.share(userId);
   const previous = queryClient.getQueryData<ShareLink | null>(key) ?? null;
 

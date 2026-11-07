@@ -10,9 +10,10 @@
 // layout, colour and wording; they must never disagree about what "Watched 3/5 seasons" means.
 //
 // Pure and free of the Supabase client so Jest can test it directly.
+import { entryProgress } from '@/domain/series';
 import { deriveSeriesStatus, type SeriesStatus } from '@/domain/seriesStatus';
-import type { ProgressHalf, ProgressHalves } from '@/domain/statusLabel';
-import { isResolved, type AiringStatus, type EntryKind, type ManualStatus, type SeriesType, type WatchState } from '@/domain/types';
+import type { ProgressHalves } from '@/domain/statusLabel';
+import type { AiringStatus, EntryKind, ManualStatus, SeriesType, WatchState } from '@/domain/types';
 
 /** One entry exactly as `supabase/functions/shared-library` sends it. No id, no MAL id, no title:
  * the page shows series-level status, so a season's own name has no reader (the PRD's One Piece
@@ -94,20 +95,6 @@ export function sharedLibraryHeading(displayName: string | null | undefined): st
   return name ? `${name}’s anime list` : 'A shared anime list';
 }
 
-/** Resolved-of-total for one kind of entry, plus the skipped subset of it. `WONT_WATCH` counts as
- * resolved, exactly as it does everywhere else in the app — the mark exists to say "I'm done with
- * this one" — and `skipped` is how much of `watched` was that rather than seen (see ProgressHalf).
- * It needs no new published field: the payload already carries per-entry `watchState`, so a viewer
- * reads the same distinction the owner does from what the page was already sent. */
-function tally(entries: SharedEntryPayload[], kind: EntryKind): ProgressHalf {
-  const of = entries.filter((entry) => entry.kind === kind);
-  return {
-    watched: of.filter((entry) => isResolved(entry.watchState)).length,
-    total: of.length,
-    skipped: of.filter((entry) => entry.watchState === 'WONT_WATCH').length,
-  };
-}
-
 /**
  * Payload -> renderable rows, deriving each series' status with the app's own function.
  *
@@ -136,7 +123,10 @@ export function toSharedLibrary(payload: SharedLibraryPayload): SharedLibrary {
         ),
         manualStatus: row.manualStatus,
         entries,
-        progress: { seasons: tally(entries, 'TV_SEASON'), movies: tally(entries, 'MOVIE') },
+        // entryProgress, not a copy of it: `WONT_WATCH` counts as resolved here exactly as it
+        // does everywhere else, and the payload already carries per-entry `watchState`, so a
+        // viewer reads the same distinction the owner does from what the page was already sent.
+        progress: entryProgress(entries),
       };
     }),
   };

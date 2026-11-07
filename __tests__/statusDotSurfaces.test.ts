@@ -11,7 +11,7 @@
 // carried colour, the phone's chip row carried words alone, 900px apart. The exclusion is as
 // load-bearing as the inclusion: the Detail screen's chip row must stay dotless, because its fifth
 // choice ("From watch marks") is not a status and has no hue, and four dots beside a blank fifth
-// chip reads worse than none (prd/10-the-second-register.md step 8).
+// chip reads worse than none (DESIGN.md § "The Status Dot", which names this test).
 /// <reference types="node" />
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -71,7 +71,9 @@ describe('where a status dot is drawn', () => {
     const rowStart = detail.indexOf('ref={statusChipScrollRef}');
     const chipRow = detail.slice(rowStart, detail.indexOf('</ScrollView>', rowStart));
     expect(rowStart).toBeGreaterThan(-1);
-    expect(chipRow).toContain('<Chip');
+    // `<AppChip` since build_plan.md 30a — the row's chips are the app's own Pressable chip rather
+    // than Paper's. The claim below is unaffected: what matters is that no hue is read in this row.
+    expect(chipRow).toContain('<AppChip');
     expect(chipRow).not.toContain('statusDotColor');
   });
 });

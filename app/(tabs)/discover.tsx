@@ -23,7 +23,7 @@ import {
 } from '@/repositories/DiscoverRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { currentSeason, nextSeason } from '@/domain/seasonTiming';
-import { depth, radii, spacing } from '@/theme/colors';
+import { depth, minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
@@ -413,7 +413,9 @@ const useStyles = makeStyles((colors) => ({
   viewAll: { fontFamily: fontFamilies.bodySemiBold, fontSize: 13.5, color: colors.primary },
   // The only way into a full category, and it was a bare Pressable around a Text with no height
   // at all. 44dp on the Pressable itself, centred, since the element *is* the target.
-  viewAllTarget: { minHeight: 44, justifyContent: 'center' },
+  // Not an AppChip: this is a bare text link with no box to put a border round, which is also why
+  // it takes the 'card' press dip rather than the row wash. It names the shared floor instead.
+  viewAllTarget: { minHeight: minTouchTarget, justifyContent: 'center' },
   grid: { padding: 8 },
   footerLoading: { paddingVertical: 16 },
 

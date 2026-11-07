@@ -16,8 +16,15 @@ create table if not exists public.api_cache (
   key text primary key,
   json jsonb not null,
   fetched_at timestamptz not null default now(),
-  -- Confines writes to the two key shapes apiCache.ts actually produces (detail:v4:<malId>,
-  -- recs:v1:<malId>) — no arbitrary-key spraying from a compromised or malicious client.
+  -- Confines writes to the key shapes apiCache.ts actually produces — no arbitrary-key spraying
+  -- from a compromised or malicious client. **This comment was wrong on both counts and the regex
+  -- with it**: there are three shapes, not two (detail:v5:<malId>, recs:v1:<malId> and
+  -- resolve:v1:<normalized title>), and the version cited here was v4 while DETAIL_CACHE_VERSION
+  -- had moved to v5. The regex tolerates any version, so v4 was never a live defect — but a
+  -- reviewer reading this comment would conclude the constraint matched the code, which is most of
+  -- how the resolve: shape being rejected outright survived unnoticed for two months. Widened in
+  -- 20261021000000_api_cache_resolve_key_shape.sql, which carries the full reasoning; this file is
+  -- already applied everywhere, so only the comment is corrected here.
   constraint api_cache_key_shape check (key ~ '^(detail|recs):v[0-9]+:[0-9]+$'),
   -- A malformed or huge payload shouldn't be able to bloat a table every signed-in user shares.
   constraint api_cache_json_size check (pg_column_size(json) < 200000)

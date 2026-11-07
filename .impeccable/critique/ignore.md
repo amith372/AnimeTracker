@@ -47,10 +47,27 @@ accessibility finding but fails for every user, so it stays in review:
   screen — because the chips are the `ScrollView`'s only children and stretch to its cross axis.
   Reporting that screen on the strength of these three lines alone would be reporting something
   the app does correctly, which is why the example is gone and nothing else here is.
-- **`accessibilityLabel` missing on icon-only controls** (6 unlabeled `IconButton`s, including two
-  `dots-vertical` overflow menus and two `arrow-left` backs). An unlabeled glyph with no text is
+- **`accessibilityLabel` missing on icon-only controls.** An unlabeled glyph with no text is
   undiscoverable to a sighted first-timer too — it is a copy/affordance problem that happens to
-  also be an a11y one.
-- **`onPrimary` hardcoded `#FFFFFF` across both themes** (`src/theme/theme.ts`), giving 2.54:1
-  white-on-`#7BA6D6` for every filled button and active chip in dark mode. This is plain
-  illegibility in the mainline, not a conformance target.
+  also be an a11y one, so a new one is still a finding.
+
+  **Re-counted 2026-10-25 (build_plan.md plan 24): none remain.** These lines said "6 unlabeled
+  `IconButton`s, including two `dots-vertical` overflow menus and two `arrow-left` backs", and the
+  2026-10-20 review revised that to three. In the tree as it stands **all eight `IconButton`s carry
+  a label** — both `dots-vertical` menus read "More options", `preview.tsx`'s `arrow-left` takes its
+  label from `useBackDestination()` so the glyph says where it goes, and Detail's bare back arrow is
+  gone entirely (it became the × corner exit, plans 11/17). Counted over the working tree, which is
+  what a critique reads; `HEAD` alone is older, since much of that work is still uncommitted. The
+  scope above is unchanged — the count was the stale part, not the rule.
+- **Illegible content on a filled `primary` surface** — white-on-`#7BA6D6` at 2.54:1 for every
+  filled button and active chip, which is plain illegibility in the mainline rather than a
+  conformance target.
+
+  **The instance that named this is closed, 2026-10-25 (build_plan.md plan 24).** These lines cited
+  `onPrimary` as a hardcoded `#FFFFFF` in `src/theme/theme.ts` across both themes. It is now a
+  palette token (`colors.ts`'s `onPrimary`, with the reasoning on its own line), overridden to the
+  page's warm near-black `#17130F` in `darkColors` (`useTheme.ts`) at 7.3:1, and read through
+  `palette.onPrimary` by the Paper theme (`theme.ts`, which also routes `onSecondary` and
+  `onTertiary` through it). Left here as a rule rather than pruned, like the touch-target example
+  above: a *new* hardcoded white on a lightened `primary` is the same finding, and a run that
+  re-reported the old one would be reporting something the app now does correctly.

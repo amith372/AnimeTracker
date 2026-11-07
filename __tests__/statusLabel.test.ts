@@ -31,8 +31,28 @@ describe('statusLabel', () => {
 });
 
 describe('statusKindLabel', () => {
-  test('describes the partial-watch bucket generically, with no counts to fill in', () => {
-    expect(statusKindLabel('WATCHED_PARTIAL')).toBe('Watched X/Y');
+  test('names the partial-watch bucket in words, never as an unfilled template', () => {
+    // The bucket has no series attached, so there is nothing to put in an "X/Y" — which is why
+    // this label is words and statusLabel's is numbers. Asserted as a literal on purpose: the
+    // defect being held off is a template string reaching the screen, and only the exact text
+    // catches that.
+    expect(statusKindLabel('WATCHED_PARTIAL')).toBe('Part-way through');
+    expect(statusKindLabel('WATCHED_PARTIAL')).not.toMatch(/[XY]\/[XY]/);
+  });
+
+  test('agrees with the share page, which reached these words first', () => {
+    // app/s/[slug].tsx's PARTIAL bucket. Two surfaces, one vocabulary — the divergence this
+    // replaces had the home screen reading "Watched X/Y" while a stranger's page read plainly.
+    expect(statusKindLabel('WATCHED_PARTIAL')).toBe('Part-way through');
+  });
+
+  test('the per-series label still carries its counts', () => {
+    // The half that must NOT lose its numbers. 2 of 3 seasons resolved, no movies: the seasons
+    // phrase is "2/3 seasons" and the movies half is omitted as 0/0, so the whole reads
+    // "Watched 2/3 seasons" — derived here from the inputs, not from what statusLabel returned.
+    const status = { kind: 'WATCHED_PARTIAL', watchedSeasons: 2, totalSeasons: 3, watchedMovies: 0, totalMovies: 0 } as const;
+    expect(statusLabel(status)).toBe('Watched 2/3 seasons');
+    expect(statusLabel(status)).not.toBe(statusKindLabel('WATCHED_PARTIAL'));
   });
 
   test('every filter kind has a non-empty label', () => {

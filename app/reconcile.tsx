@@ -47,7 +47,7 @@ import { AppSearchbar } from '@/components/AppSearchbar';
 import { LoadFailure } from '@/components/LoadFailure';
 import { ProgressMeter } from '@/components/ProgressMeter';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
-import { SquareCheckbox } from '@/components/SquareCheckbox';
+import { EntryRow } from '@/components/EntryRow';
 import {
   dismissReconcileReview,
   markAllEntriesWatched,
@@ -56,9 +56,8 @@ import {
   useLibrary,
 } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
-import { arcsForMalId } from '@/domain/arcs';
 import { reconcileQueue } from '@/domain/reconcileQueue';
-import { entryKindLabel, entryProgress, groupEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
+import { entryProgress, groupEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
 import { statusLabel } from '@/domain/statusLabel';
 import { statusDotColor } from '@/theme/statusColors';
 import { layout, radii, spacing } from '@/theme/colors';
@@ -381,8 +380,9 @@ function QueuedShow({
             </Text>
           </View>
           {/* The same rollup the Library rows and the Detail counter draw, in the same hue as this
-              status — prd/6-draw-the-rollup.md. This is the screen where "how far along does this
-              read" is the actual question, so the picture belongs here more than anywhere. */}
+              status — DESIGN.md § "Progress — two forms, and which is which". This is the screen
+              where "how far along does this read" is the actual question, so the picture belongs
+              here more than anywhere. */}
           <ProgressMeter
             halves={entryProgress(series.entries)}
             color={statusDotColor(series.status.kind)}
@@ -432,95 +432,14 @@ function QueuedShow({
                 key={item.entry.id}
                 entry={item.entry}
                 kindNumber={item.kindNumber}
+                checked={item.entry.watchState === 'WATCHED'}
                 onPress={() => onToggleEntry(item.entry)}
+                density="comfortable"
               />
             ))}
           </View>
         ))}
     </View>
-  );
-}
-
-/**
- * One season or film, tickable. The whole row is the target rather than the 24px box — this is the
- * app's single most-repeated tap (step 0 of the same PRD made the same change on the checklist
- * screen), and the row has exactly one thing it can do, so there is nothing to disambiguate by
- * aiming. A single Pressable with a presentational SquareCheckbox inside it, which is also what
- * makes it one checkbox to a screen reader rather than two announcing the same entry.
- *
- * **Two kinds of entry are shown but not tickable here**, and both are deliberate:
- *
- *  - A `WONT_WATCH` entry. A skip already counts as resolved, so it is not what makes this show
- *    look unfinished, and a plain tick would be lossy in one direction — tapping back would land
- *    on `UNWATCHED`, not on the skip the user set by hand. Changing a skip belongs on the Detail
- *    screen, which has the dedicated control for it.
- *  - An entry tracked by story arc (One Piece — see domain/arcs.ts). Its watch state is *derived*
- *    from its arc checkboxes, so writing it directly here would be overwritten by the next arc
- *    tick. Detail drops the plain checkbox on those rows for the same reason; "Watched everything"
- *    above handles them properly, by filling the arc set too.
- *
- * Both say why in the subtitle rather than rendering a box that does nothing when tapped.
- */
-function EntryRow({
-  entry,
-  kindNumber,
-  onPress,
-}: {
-  entry: SeriesEntry;
-  kindNumber: number;
-  onPress: () => void;
-}) {
-  const styles = useStyles();
-  const colors = useThemeColors();
-  const entryPress = usePressFeedback('row');
-  const watched = entry.watchState === 'WATCHED';
-  const wontWatch = entry.watchState === 'WONT_WATCH';
-  const arcTracked = arcsForMalId(entry.malId) !== undefined;
-  const kindLabel = entryKindLabel(entry.kind, kindNumber);
-  const subtitle = wontWatch
-    ? `${kindLabel} · Won't watch`
-    : arcTracked
-      ? `${kindLabel} · Tracked by story arc`
-      : kindLabel;
-
-  if (wontWatch || arcTracked) {
-    return (
-      <View style={styles.entryRow}>
-        <MaterialCommunityIcons
-          name={wontWatch ? 'close-circle-outline' : 'format-list-bulleted'}
-          size={22}
-          color={colors.textFaint}
-        />
-        <View style={styles.entryText}>
-          <Text variant="bodyLarge" style={styles.mutedText} numberOfLines={1}>
-            {entry.title}
-          </Text>
-          <Text variant="bodySmall" style={styles.mutedText}>
-            {subtitle}
-          </Text>
-        </View>
-      </View>
-    );
-  }
-
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.entryRow, pressed && entryPress]}
-      onPress={onPress}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: watched }}
-      accessibilityLabel={`${entry.title}, ${subtitle}`}
-    >
-      <SquareCheckbox checked={watched} />
-      <View style={styles.entryText}>
-        <Text variant="bodyLarge" numberOfLines={1}>
-          {entry.title}
-        </Text>
-        <Text variant="bodySmall" style={styles.mutedText}>
-          {subtitle}
-        </Text>
-      </View>
-    </Pressable>
   );
 }
 
@@ -569,14 +488,5 @@ const useStyles = makeStyles((colors) => ({
   // Aligned with entryRow's own paddingHorizontal below, not with the show header's: the heading
   // labels the rows, so it sits at their indent rather than at the card's.
   groupLabel: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: 2 },
-  entryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: 52,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xs,
-  },
-  entryText: { flex: 1 },
   mutedText: { color: colors.textMuted },
 }));

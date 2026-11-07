@@ -30,9 +30,16 @@ function isNetworkError(e: unknown): boolean {
   return /network request failed|failed to fetch|networkerror|econnrefused|fetch failed/i.test(message);
 }
 
-/** An expired/invalid Supabase session. Recoverable only by signing in again, so it earns a
- * different message from a generic failure rather than sending the user to a pointless Retry. */
-function isAuthError(e: unknown): boolean {
+/**
+ * An expired/invalid Supabase session. Recoverable only by signing in again, so it earns a
+ * different message from a generic failure rather than sending the user to a pointless Retry.
+ *
+ * Exported because the message it produces tells the user to sign in again, and until plan 22e
+ * nothing on screen could: the Library's error branch replaced its own header, taking the ⋯ menu
+ * — the app's only route to Account — with it. A screen that can offer that route asks this, so
+ * the instruction and the button that carries it out are decided by the same predicate.
+ */
+export function isSessionError(e: unknown): boolean {
   const code = typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '';
   const message = e instanceof Error ? e.message : String(e ?? '');
   return code === 'PGRST301' || /jwt (expired|is invalid)|invalid (jwt|refresh token)|not authenticated/i.test(message);
@@ -48,7 +55,7 @@ function isAuthError(e: unknown): boolean {
 export function userFacingMessage(e: unknown, fallback: string): string {
   if (e instanceof UserFacingError) return e.message;
   if (isNetworkError(e)) return "Can't reach the server. Check your connection and try again.";
-  if (isAuthError(e)) return 'Your session expired. Sign in again to continue.';
+  if (isSessionError(e)) return 'Your session expired. Sign in again to continue.';
   return fallback;
 }
 

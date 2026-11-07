@@ -7,9 +7,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
+import { ActivityIndicator, Button, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
 import {
   useSeries,
   deleteSeries,
@@ -30,6 +30,7 @@ import { entryKindLabel, entryProgress, groupEntriesByKind, hasVisibleNewSeasonA
 import { isPartWayThrough } from '@/domain/progressMeter';
 import { arcsForMalId, type Arc } from '@/domain/arcs';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
+import { AppChip } from '@/components/AppChip';
 import { CoverImage } from '@/components/CoverImage';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { SectionLabel } from '@/components/SectionLabel';
@@ -42,7 +43,7 @@ import { MalAttribution } from '@/components/MalAttribution';
 import { ProgressMeter } from '@/components/ProgressMeter';
 import { DetailHeroCard } from '@/components/web/DetailHeroCard';
 import { WebShell } from '@/components/web/WebShell';
-import { radii, spacing } from '@/theme/colors';
+import { minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { dialogStyle } from '@/theme/dialog';
 import { statusDotColor } from '@/theme/statusColors';
@@ -184,8 +185,9 @@ export default function SeriesDetailScreen() {
   // stray resolved entry cannot defeat it: that status says the per-entry marks are *unknown*, and
   // "0/2 seasons" prints an unknown as a zero directly under a hero pill reading "Watched (forgot
   // details)". Same rule, same warrant and the same one exception as the share page's figures
-  // (prd/10-the-second-register.md D5) — `DROPPED` keeps its count, which is informative. The tick
-  // list below still shows every entry unticked, so nothing about the show becomes unknowable here.
+  // (DESIGN.md § "Progress — two forms, and which is which") — `DROPPED` keeps its count, which
+  // is informative. The tick list below still shows every entry unticked, so nothing about the
+  // show becomes unknowable here.
   const progressText = series.status.kind === 'WATCHED_FORGOT' ? '' : progressPhrase(progress);
 
   // Seasons and films as two headed halves rather than one orderIndex run (build_plan.md plan 13,
@@ -437,6 +439,10 @@ export default function SeriesDetailScreen() {
                 // action against the gradient rather than a permanently-on state.
                 iconColor={series.liked ? colors.red : '#fff'}
                 caption={series.liked ? 'Remove from liked' : 'Like to improve recommendations'}
+                // State, not action, for this one alone: under a filled red heart "Liked" says
+                // what is true, and the action is the obvious undo of it. The other two labels
+                // are actions because nothing about their icons says what has happened.
+                shortLabel={series.liked ? 'Liked' : 'Like'}
                 accessibilityLabel={series.liked ? 'Remove from liked' : 'Mark as liked'}
                 onPress={() => runWrite(() => setSeriesLiked(series.id, !series.liked))}
               />
@@ -445,6 +451,7 @@ export default function SeriesDetailScreen() {
               icon="trash-can-outline"
               iconColor="#fff"
               caption="Remove from library"
+              shortLabel="Remove"
               accessibilityLabel="Remove from library"
               onPress={() => setRemoveConfirmVisible(true)}
             />
@@ -454,6 +461,7 @@ export default function SeriesDetailScreen() {
               icon="close"
               iconColor="#fff"
               caption={back.label}
+              shortLabel={back.shortLabel}
               accessibilityLabel={back.label}
               onPress={back.onPress}
             />
@@ -484,12 +492,22 @@ export default function SeriesDetailScreen() {
         <View style={styles.webStatusColumn}>
           <SectionLabel>Status</SectionLabel>
           <View style={styles.webStatusChipList}>
+            {/* The same AppChip as the mobile row 500 lines above, in its `row` variant — which is
+                the whole of build_plan.md 30a's through-line. This column used to be a `WebStatusChip`
+                of its own whose `minHeight: 42` sat two style keys under a mobile sibling that had
+                been checked and found correct, so the fix that lifted the phone never reached the
+                monitor. One component, so there is no sibling left to miss. */}
             {EDITABLE_STATUS_CHOICES.map((choice) => (
-              <WebStatusChip
+              <AppChip
                 key={choice}
                 label={MANUAL_STATUS_CHIP_LABELS[choice]}
-                active={series.manualStatus === choice}
+                selected={series.manualStatus === choice}
                 onPress={() => onPickStatus(choice)}
+                variant="row"
+                hover
+                accessibilityRole="radio"
+                style={styles.webStatusChip}
+                labelStyle={styles.webStatusChipText}
               />
             ))}
           </View>
@@ -531,6 +549,7 @@ export default function SeriesDetailScreen() {
                 icon={series.liked ? 'heart' : 'heart-outline'}
                 iconColor={series.liked ? colors.red : 'rgba(255,255,255,0.85)'}
                 caption={series.liked ? 'Remove from liked' : 'Like to improve recommendations'}
+                shortLabel={series.liked ? 'Liked' : 'Like'}
                 accessibilityLabel={series.liked ? 'Remove from liked' : 'Mark as liked'}
                 onPress={() => runWrite(() => setSeriesLiked(series.id, !series.liked))}
               />
@@ -539,6 +558,7 @@ export default function SeriesDetailScreen() {
               icon="trash-can-outline"
               iconColor="rgba(255,255,255,0.85)"
               caption="Remove from library"
+              shortLabel="Remove"
               accessibilityLabel="Remove from library"
               onPress={() => setRemoveConfirmVisible(true)}
             />
@@ -546,6 +566,7 @@ export default function SeriesDetailScreen() {
               icon="close"
               iconColor="rgba(255,255,255,0.85)"
               caption={back.label}
+              shortLabel={back.shortLabel}
               accessibilityLabel={back.label}
               onPress={back.onPress}
             />
@@ -593,16 +614,13 @@ export default function SeriesDetailScreen() {
         {EDITABLE_STATUS_CHOICES.map((choice) => {
           const active = series.manualStatus === choice;
           return (
-            <Chip
+            <AppChip
               key={choice}
+              label={MANUAL_STATUS_CHIP_LABELS[choice]}
               selected={active}
               onPress={() => onPickStatus(choice)}
               onLayout={active ? (e) => setActiveChipX(e.nativeEvent.layout.x) : undefined}
-              style={[styles.statusChip, active && styles.statusChipActive]}
-              textStyle={active ? styles.statusChipTextActive : styles.statusChipText}
-            >
-              {MANUAL_STATUS_CHIP_LABELS[choice]}
-            </Chip>
+            />
           );
         })}
       </ScrollView>
@@ -684,23 +702,33 @@ export default function SeriesDetailScreen() {
  * the two buttons it wrapped.
  *
  * This is small white text on the gradient instead. It is absolutely positioned so appearing and
- * disappearing never reflows the row, and `useHover` is a no-op off-web (touch has no hover), so
- * on a phone this renders exactly as a plain IconButton. The caption therefore cannot be the only
- * place something important is said — `accessibilityLabel` carries the same meaning and is what
- * both platforms surface to a screen reader. The caption says what the button is *for* rather than
- * what it is ("Like to improve recommendations"), because nothing else in the app mentions that
- * liking a show changes what it suggests.
+ * disappearing never reflows the row, and `useHover` is a no-op off-web (touch has no hover). The
+ * caption therefore cannot be the only place something important is said — `accessibilityLabel`
+ * carries the same meaning and is what both platforms surface to a screen reader. The caption says
+ * what the button is *for* rather than what it is ("Like to improve recommendations"), because
+ * nothing else in the app mentions that liking a show changes what it suggests.
+ *
+ * **On touch there is a second, standing label** (plan 22f): the hover caption left a phone with
+ * three unnamed white glyphs on a gradient, one of which deletes the show. The review's proposed
+ * one-liner — render the same caption when `Platform.OS !== 'web'` — does not work: the captions
+ * are absolute at `right: 0` of their own 40px wrapper and were written on the premise that only
+ * one is ever visible, so all three at once overlap into one unreadable line. The standing label
+ * is therefore a *different* string in normal flow: one word, under its own icon, sized by its own
+ * slot. The long caption stays the web register's, where hover can afford the sentence.
  */
 function HeroActionButton({
   icon,
   iconColor,
   caption,
+  shortLabel,
   accessibilityLabel,
   onPress,
 }: {
   icon: string;
   iconColor: string;
   caption: string;
+  /** One word, shown permanently under the icon on touch — see the standing label below. */
+  shortLabel: string;
   accessibilityLabel: string;
   onPress: () => void;
 }) {
@@ -718,6 +746,11 @@ function HeroActionButton({
       {hovered && (
         <Text variant="labelSmall" style={styles.heroActionCaption} numberOfLines={1}>
           {caption}
+        </Text>
+      )}
+      {Platform.OS !== 'web' && (
+        <Text variant="labelSmall" style={styles.heroActionLabel} numberOfLines={1}>
+          {shortLabel}
         </Text>
       )}
     </View>
@@ -914,26 +947,6 @@ function ArcListRow({
   );
 }
 
-/** One pressable status choice in the wide-web status column — active/onPress logic identical to
- * the mobile status chip row, with hover feedback added (see colors.hoverWash). */
-function WebStatusChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const styles = useStyles();
-  const [hovered, hoverHandlers] = useHover();
-  const press = usePressFeedback('row');
-  return (
-    <Pressable
-      onPress={onPress}
-      {...hoverHandlers}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: active, checked: active }}
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.webStatusChip, active && styles.webStatusChipActive, !active && hovered && styles.webStatusChipHovered, !active && pressed && press]}
-    >
-      <Text style={[styles.webStatusChipText, active && styles.webStatusChipTextActive]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   banner: { paddingBottom: spacing.xl, borderBottomLeftRadius: 30, borderBottomRightRadius: 30 },
@@ -958,6 +971,16 @@ const useStyles = makeStyles((colors) => ({
     opacity: 0.92,
     fontSize: 11,
   },
+  // The touch register's standing label. In normal flow, not absolute: it is always there, so
+  // there is no appearance to avoid reflowing, and being in flow is what gives each label its own
+  // width and stops the three from overlapping the way the absolute caption would.
+  //
+  // Full white rather than the caption's 0.92: that opacity was chosen for a line that appears
+  // under a cursor and is read once, and this one is permanent screen furniture at 11px on a
+  // gradient, where the two or three points of contrast are worth more than the softness.
+  // marginTop pulls it up into the IconButton's own 6px margin so the row grows by the text, not
+  // by the text plus a gap.
+  heroActionLabel: { marginTop: -6, color: '#fff', fontSize: 11 },
   bannerContent: { flexDirection: 'row', gap: spacing.lg, paddingHorizontal: spacing.lg },
   bannerText: { flex: 1, gap: spacing.sm, paddingTop: spacing.xs },
   bannerTitle: { color: '#fff' },
@@ -965,15 +988,12 @@ const useStyles = makeStyles((colors) => ({
   statusDot: { width: 7, height: 7, borderRadius: 4 },
   statusPillText: { color: '#fff', fontFamily: fontFamilies.bodyBold },
   genres: { color: colors.heroMutedText },
-  // 44 rather than 34 — these chips are the status editor, and were below both platforms' minimum
-  // touch target. The row grows with them so nothing clips at larger text sizes.
-  statusChipRow: { marginTop: spacing.lg, flexGrow: 0, flexShrink: 0, minHeight: 44 },
+  // The guard is the row's whole content height. These chips are AppChips, so each one carries its
+  // own floor; this number only stops the horizontal ScrollView from being squeezed to a sliver by
+  // a tall sibling, and the content has no vertical padding to add to the chip.
+  statusChipRow: { marginTop: spacing.lg, flexGrow: 0, flexShrink: 0, minHeight: minTouchTarget },
   entryList: { flex: 1 },
   statusChipRowContent: { paddingHorizontal: spacing.lg, gap: spacing.sm },
-  statusChip: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  statusChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  statusChipText: { fontFamily: fontFamilies.bodySemiBold, color: colors.textMuted },
-  statusChipTextActive: { fontFamily: fontFamilies.bodySemiBold, color: colors.onPrimary },
   synopsisRow: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   synopsis: { color: colors.textMuted, lineHeight: 21 },
   // Bold for the same reason as AddSeriesDialog's — see there.
@@ -1039,11 +1059,11 @@ const useStyles = makeStyles((colors) => ({
   webEntriesList: { borderWidth: 1, borderColor: colors.border, borderRadius: radii.lg, overflow: 'hidden' },
   webStatusColumn: { width: 240, flexShrink: 0 },
   webStatusChipList: { gap: 7, marginTop: 12 },
-  webStatusChip: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radii.md - 1, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  webStatusChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  webStatusChipHovered: { backgroundColor: colors.hoverWash, borderColor: colors.hoverWash },
-  webStatusChipText: { fontFamily: fontFamilies.bodySemiBold, fontSize: 13.5, color: colors.textMuted },
-  webStatusChipTextActive: { color: colors.onPrimary },
+  // Shape only — the fill, the border, the hover wash, the active foreground and the 48dp floor all
+  // come from AppChip now. The two numbers kept are the ones this column chose for itself: a 16px
+  // inset and a radius one under `md`, concentric inside the entries card beside it.
+  webStatusChip: { paddingHorizontal: 16, borderRadius: radii.md - 1 },
+  webStatusChipText: { fontSize: 13.5 },
   webStatusFootnote: { fontFamily: fontFamilies.bodyRegular, fontSize: 11, lineHeight: 17.6, color: colors.textFaint, marginTop: 20 },
   webToast: { alignSelf: 'center', borderRadius: radii.lg, backgroundColor: colors.primaryDark },
 }));

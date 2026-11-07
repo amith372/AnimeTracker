@@ -27,12 +27,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
 import { CoverImage } from '@/components/CoverImage';
 import { SectionLabel } from '@/components/SectionLabel';
+import { AppChip } from '@/components/AppChip';
 import { AppSearchbar } from '@/components/AppSearchbar';
 import { useIsGuest } from '@/account/guestMode';
 import { useAccountSession } from '@/account/accountRepository';
 import { useMalLinkStatus } from '@/account/malLinkRepository';
 import { deleteSeries, refetchLibrary, useHasCompletedInitialImport, useLibrary, usePrivacyConsent } from '@/repositories/AnimeRepository';
-import { userFacingMessage } from '@/repositories/errorMessage';
+import { isSessionError, userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { runMonthlySync } from '@/repositories/SyncRepository';
 import { pushStatusesToMal } from '@/repositories/MalPushRepository';
@@ -41,12 +42,12 @@ import { AtLogoMark } from '@/components/AtLogoMark';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { ShareListDialog } from '@/components/ShareListDialog';
 import { ReconcileBanner } from '@/components/ReconcileBanner';
-import { STATUS_FILTER_KINDS, statusKindLabel, statusLabel } from '@/domain/statusLabel';
-import { entryProgress, hasVisibleNewSeasonAlert, type Series } from '@/domain/series';
+import { STATUS_FILTER_KINDS, progressPhrase, statusKindLabel, statusLabel } from '@/domain/statusLabel';
+import { entryProgress, hasVisibleNewSeasonAlert, libraryTotals, type Series } from '@/domain/series';
 import { reconcileQueue } from '@/domain/reconcileQueue';
 import { buildPushTargets } from '@/domain/malPush';
 import { statusDotColor } from '@/theme/statusColors';
-import { depth, layout, radii, spacing } from '@/theme/colors';
+import { depth, layout, minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { dialogStyle } from '@/theme/dialog';
 import { fontFamilies } from '@/theme/fonts';
@@ -204,12 +205,22 @@ export default function LibraryScreen() {
   // they commit to it. Same decision logic the push itself uses (CLAUDE.md §8), just previewed.
   const pushTargetCount = useMemo(() => seriesList.flatMap(buildPushTargets).length, [seriesList]);
 
-  // Memoized because it sits on the typing path: the wide-web header renders it beside the search
-  // box, so an unmemoized nested reduce over every series *and* every entry ran on each keystroke.
-  const watchedEntryCount = useMemo(
-    () => seriesList.reduce((n, s) => n + s.entries.filter((e) => e.watchState === 'WATCHED').length, 0),
-    [seriesList],
-  );
+  // The library's headline figure, in the same words the share page's subheading gives a stranger:
+  // both surfaces reach it through `libraryTotals` and then `progressPhrase`, so the owner and a
+  // visitor reading the same library can never be told different things about it (prd/14 §1b,
+  // criterion 3 — `__tests__/libraryRollup.test.ts` fails if either surface stops going through
+  // those two).
+  //
+  // It replaced "136 entries watched" — one tally across both halves, with no denominator at all.
+  // That is the collapse DESIGN.md:416 bans and that the share page itself was fixed for on
+  // 2026-10-21: a single number cannot tell five finished seasons with three outstanding films
+  // from a show abandoned half way, and without a total it cannot say how far through anything you
+  // are either. (prd/14 §1b described this header as having no rollup. It had the wrong one, which
+  // is the better reason to change it — re-read before building, per plan 30b's lesson.)
+  //
+  // Memoized for the reason the figure it replaced was: the wide-web header renders it beside the
+  // search box, so an unmemoized walk over every entry of every series ran on each keystroke.
+  const rollupPhrase = useMemo(() => progressPhrase(libraryTotals(seriesList)), [seriesList]);
 
   async function handleSync() {
     setMoreMenuVisible(false);
@@ -310,6 +321,15 @@ export default function LibraryScreen() {
         <LoadFailure
           message={userFacingMessage(libraryError, "Couldn't load your library.")}
           onRetry={() => refetchLibrary()}
+          // The one case where this screen's message names an action: "Your session expired. Sign
+          // in again to continue." — and this branch has just replaced the header that held the ⋯
+          // menu, which is the app's only route to Account. Without this the instruction is
+          // unfollowable from the screen giving it (plan 22e). Try again stays the primary: a
+          // Supabase session can refresh itself underneath this, so retrying is still the cheaper
+          // of the two things to try first.
+          {...(isSessionError(libraryError)
+            ? { secondaryLabel: 'Go to Account', onSecondary: () => router.push('/onboarding/account') }
+            : {})}
         />
       </View>
     );
@@ -472,10 +492,23 @@ export default function LibraryScreen() {
             onSurface
           />
           {(syncing || pushing) && <ActivityIndicator style={styles.headerSpinner} />}
-          <Text style={styles.webHeaderCount}>
-            {seriesList.length} series · {watchedEntryCount} entries watched
-          </Text>
-          <IconButton icon="dots-vertical" onPress={() => setMoreMenuVisible(true)} />
+          {/* Stays on the header row rather than becoming a second line under the title: both
+              this header and Recommend's are "a surface strip closed by one hairline", and a
+              second line in one and not the other is exactly the drift prd/14 §4 names. The phone
+              register has no room on its row, which is why that one stacks. */}
+          {seriesList.length > 0 && (
+            <Text style={styles.webHeaderCount}>
+              {seriesList.length} series{rollupPhrase ? ` · ${rollupPhrase} watched` : ''}
+            </Text>
+          )}
+          {/* Labelled because it is icon-only and is the app's only route to Account, the share
+              link, both syncs and the export — a screen reader announcing "button" there reaches
+              none of them. */}
+          <IconButton
+            icon="dots-vertical"
+            accessibilityLabel="More options"
+            onPress={() => setMoreMenuVisible(true)}
+          />
         </View>
         <View style={styles.webBody}>
           <View style={styles.webFilterColumn}>
@@ -503,6 +536,16 @@ export default function LibraryScreen() {
                       onPress={() => setCountScope(scope.value)}
                     />
                   ))}
+                  {/* The same sentence, verbatim — see the phone register below for why it exists
+                      and why it is plain permanent text. Both registers carry it because a line in
+                      one and not the other is the drift prd/14 §4 names, and because this column
+                      is where a wide window's reader meets the lens. A point smaller than the
+                      phone's, matching this 200px column's own small type (`webFilterCount`)
+                      rather than the phone's body scale. */}
+                  <Text style={styles.webScopeHint}>
+                    Seasons and movies are counted separately — one number would hide whichever
+                    half you haven’t finished.
+                  </Text>
                 </View>
               )}
             </View>
@@ -575,12 +618,26 @@ export default function LibraryScreen() {
           <Text variant="headlineSmall" style={styles.headerTitle}>
             Library
           </Text>
-          <Text style={styles.headerCount}>
-            {seriesList.length} series · {watchedEntryCount} entries watched
-          </Text>
+          {/* Gone entirely on an empty library, rather than reading "0 series" over the empty
+              state that already owns that screen and says what to do about it (prd/14 §5 case 1).
+              One show with nothing marked is *not* that case: it reads "1 series · 0/5 seasons",
+              which is true and is the figure asked for (§5 case 2). The " · … watched" half drops
+              itself when there is nothing to count, because `progressPhrase` returns "" — a
+              library of only TV series reads "112/180 seasons" with no "0/0 movies" after it, and
+              this screen does not re-implement that trimming (§4). */}
+          {seriesList.length > 0 && (
+            <Text style={styles.headerCount}>
+              {seriesList.length} series{rollupPhrase ? ` · ${rollupPhrase} watched` : ''}
+            </Text>
+          )}
         </View>
         {(syncing || pushing) && <ActivityIndicator style={styles.headerSpinner} />}
-        <IconButton icon="dots-vertical" onPress={() => setMoreMenuVisible(true)} />
+        {/* Same control, same label — see the wide-web header above. */}
+        <IconButton
+          icon="dots-vertical"
+          accessibilityLabel="More options"
+          onPress={() => setMoreMenuVisible(true)}
+        />
       </View>
       <AppSearchbar
         placeholder="Search your library"
@@ -614,64 +671,83 @@ export default function LibraryScreen() {
         contentContainerStyle={styles.filterRowContent}
       >
         {STATUS_FILTERS.map((f) => (
-          <Chip
+          <AppChip
             key={f.value}
+            label={`${f.label} (${filterCounts[f.value] ?? 0})`}
             selected={statusFilter === f.value}
             onPress={() => setStatusFilter(f.value)}
-            style={[styles.filterChip, statusFilter === f.value && styles.filterChipActive]}
-            textStyle={statusFilter === f.value ? styles.filterChipTextActive : styles.filterChipText}
+            tone="primaryDark"
             // The same dot the wide layout's filter column carries, on the same control. This is
             // one control with two layouts, and it was encoding its statuses two different ways
             // 900px apart — colour on a monitor, words alone on a phone — against DESIGN.md:104's
             // "one system wearing two layouts". `All` takes the unchecked grey the wide column
             // gives it, since "everything" is not a status with a hue.
             //
-            // A function source rather than an icon name: Paper's Icon calls it and renders what
-            // comes back, so the dot is the app's own 7px View and not a glyph approximating one.
-            // (PaperProvider's `settings.icon` callback only ever sees string names, so this does
-            // not go near it.)
-            icon={() => (
-              <View style={styles.filterChipDotBox}>
-                <View
-                  style={[
-                    styles.filterChipDot,
-                    {
-                      backgroundColor:
-                        f.value === 'ALL'
-                          ? colors.checkboxUnchecked
-                          : statusDotColor(f.value as SeriesStatus['kind']),
-                    },
-                  ]}
-                />
-              </View>
-            )}
-          >
-            {f.label} ({filterCounts[f.value] ?? 0})
-          </Chip>
+            // A plain child View now, where it used to be a function `icon` source handed to Paper
+            // so the dot stayed the app's own 7px View rather than a glyph approximating one. The
+            // 18px wrapper that centred it inside Paper's icon slot went with the Paper Chip.
+            leading={
+              <View
+                style={[
+                  styles.filterChipDot,
+                  {
+                    backgroundColor:
+                      f.value === 'ALL'
+                        ? colors.checkboxUnchecked
+                        : statusDotColor(f.value as SeriesStatus['kind']),
+                  },
+                ]}
+              />
+            }
+          />
         ))}
       </ScrollView>
       {/* Only meaningful on the one tab whose rows carry two counts — everywhere else there's
           nothing to scope. */}
       {statusFilter === 'WATCHED_PARTIAL' && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.scopeRow}
-          contentContainerStyle={styles.filterRowContent}
-        >
-          <SectionLabel style={styles.scopeLabel}>Count</SectionLabel>
-          {COUNT_SCOPES.map((scope) => (
-            <Chip
-              key={scope.value}
-              selected={countScope === scope.value}
-              onPress={() => setCountScope(scope.value)}
-              style={[styles.filterChip, countScope === scope.value && styles.filterChipActive]}
-              textStyle={countScope === scope.value ? styles.filterChipTextActive : styles.filterChipText}
-            >
-              {scope.label}
-            </Chip>
-          ))}
-        </ScrollView>
+        <>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.scopeRow}
+            contentContainerStyle={styles.filterRowContent}
+          >
+            <SectionLabel style={styles.scopeLabel}>Count</SectionLabel>
+            {COUNT_SCOPES.map((scope) => (
+              <AppChip
+                key={scope.value}
+                label={scope.label}
+                selected={countScope === scope.value}
+                onPress={() => setCountScope(scope.value)}
+                tone="primaryDark"
+              />
+            ))}
+          </ScrollView>
+          {/* The one place the app explains why a show carries two numbers (prd/14 §1b, q2=A).
+              It sits here because this row is the control the sentence is about — the lens for
+              reading the two counts apart — and until now that lens was reachable only by someone
+              who had already worked out that there were two.
+
+              Four things about it, each a decision:
+              - **Permanent, and plain text.** Not a tooltip, not a dismissible tip, not a coach
+                mark. `useHover` is a no-op off web (src/hooks/useHover.ts), so anything that only
+                appears on hover says nothing at all on a phone — which is the exact mistake 30d's
+                first item was about, and this is the fix for its fourth.
+              - **Below the chips, not above them.** The control comes first and the note supports
+                it, the way Material's supporting text sits under the field it explains. It cannot
+                go *inside* the row: that is a horizontal ScrollView, where a sentence would scroll
+                off the edge.
+              - **"movies", not "films"** — GLOSSARY.md's word, and the word the three chips
+                directly above it use.
+              - **13px Muted Ink on the page**, which is 5.25:1 in light and 7.85:1 in dark (pinned
+                in __tests__/themeContrast.test.ts), so it clears AA for body text in both
+                appearances rather than being legible in one. Same token and size as the header's
+                count line, the screen's other supporting sentence. */}
+          <Text style={styles.scopeHint}>
+            Seasons and movies are counted separately — one number would hide whichever half you
+            haven’t finished.
+          </Text>
+        </>
       )}
       <FlatList
             style={styles.list}
@@ -958,27 +1034,31 @@ const useStyles = makeStyles((colors) => ({
   headerSpinner: { marginRight: spacing.xs },
   // Placement only — the shared shape lives in AppSearchbar.
   searchbar: { marginHorizontal: spacing.lg, marginTop: spacing.sm },
-  filterRow: { marginTop: spacing.md, flexGrow: 0, flexShrink: 0, minHeight: 42 },
+  // The guard is the row's whole content height, not the chip's: a 48dp AppChip over
+  // filterRowContent's 8px paddingBottom is 56, and a guard set to the chip alone would still let
+  // the squeeze below clip the padding. Derived from the two numbers rather than typed as 56.
+  filterRow: { marginTop: spacing.md, flexGrow: 0, flexShrink: 0, minHeight: minTouchTarget + spacing.sm },
   // Same flexGrow/flexShrink/minHeight guards as filterRow above — a horizontal ScrollView next to
   // a long FlatList gets squeezed to a sliver without them (see filterRow's comment).
-  scopeRow: { flexGrow: 0, flexShrink: 0, minHeight: 42 },
+  scopeRow: { flexGrow: 0, flexShrink: 0, minHeight: minTouchTarget + spacing.sm },
   scopeLabel: { marginRight: spacing.xs },
+  scopeHint: { fontFamily: fontFamilies.bodyRegular, fontSize: 13, lineHeight: 18, color: colors.textMuted, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  // `alignItems: 'center'` is now merely cosmetic, and that is the point of the change above it.
+  // It used to be a bug: a Paper Chip only grew to this row because the content container stretched
+  // its children on the cross axis, and centring them cancelled that — so the row measured 42 and
+  // every chip in it still tapped at ~32, on the Library's primary control. AppChip is a bare
+  // Pressable carrying its own floor, so there is no stretch left to cancel and the alignment is
+  // free to say what it means. See src/components/AppChip.tsx.
   filterRowContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, gap: spacing.sm, alignItems: 'center' },
-  filterChip: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  // Paper sizes a Chip's icon slot at 18 and does not centre a function source inside it, so the
-  // box does that — without it a 7px dot sits at the slot's top-left and reads as misaligned.
-  filterChipDotBox: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
-  // The same 7px as webFilterDot below, and as every other status dot in the app.
+  // The same 7px as webFilterDot below, and as every other status dot in the app. The 18px box
+  // that used to wrap it went with Paper's Chip, whose icon slot it existed to centre inside.
   filterChipDot: { width: 7, height: 7, borderRadius: 4 },
-  filterChipActive: { backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
-  filterChipText: { fontFamily: fontFamilies.bodySemiBold, color: colors.textMuted },
-  filterChipTextActive: { fontFamily: fontFamilies.bodySemiBold, color: '#fff' },
   // Same shape as theme/dialog.ts's shared cap, just tighter: this Dialog stands in for a menu
   // (Paper's anchored Menu mismeasures on this RN/Fabric version), and a menu of four short rows
   // reads as mostly empty space at the full dialog width.
   moreMenuDialog: { alignSelf: 'center', width: '90%', maxWidth: 320, marginHorizontal: 0 },
   moreMenuContent: { gap: spacing.xs },
-  moreMenuRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, borderRadius: radii.sm },
+  moreMenuRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouchTarget, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, borderRadius: radii.sm },
   list: { flex: 1 },
   listContent: { padding: spacing.lg, gap: spacing.sm, flexGrow: 1 },
   card: {
@@ -1033,10 +1113,12 @@ const useStyles = makeStyles((colors) => ({
   webFilterColumn: { width: 200, flexShrink: 0, flexDirection: 'column', borderRightWidth: 1, borderRightColor: colors.border },
   webFilterColumnContent: { padding: spacing.lg, gap: 2 },
   webScopeBlock: { marginTop: spacing.lg },
+  webScopeHint: { fontFamily: fontFamilies.bodyRegular, fontSize: 12, lineHeight: 17, color: colors.textMuted, marginTop: spacing.sm },
   webFilterHeading: { marginBottom: spacing.sm },
-  // 44 rather than 36: this is a real control, and the row is as small as a touch target gets on
-  // the layout that also runs on a narrow-web touch device.
-  webFilterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 10, borderRadius: radii.sm },
+  // Not an AppChip, deliberately: this row carries no border and no fill at rest, and takes a wash
+  // rather than a Control Blue fill when active, so routing it through the chip would be a redesign
+  // of the wide filter column rather than a touch-target fix. It names the floor instead.
+  webFilterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: minTouchTarget, paddingHorizontal: 10, borderRadius: radii.sm },
   webFilterRowActive: { backgroundColor: colors.hoverWash },
   // Distinct from the active state. These used to share one style, so a mouse user genuinely could
   // not tell which filter was applied from the one merely under the cursor — and with selection

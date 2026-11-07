@@ -24,6 +24,32 @@ colors:
   brand-mark-start: "#FF6F61"
   brand-mark-mid: "#C58FC0"
   brand-mark-end: "#4FA3F7"
+# Every value the dark palette overrides (`src/theme/useTheme.ts`'s `darkColors`); everything not
+# listed here is shared with the light column above, because it sits on saturated colour or is the
+# brand mark itself. Light is the base and dark is the diff, in the doc exactly as in the code.
+colors-dark:
+  primary: "#7BA6D6"
+  on-primary: "#17130F"
+  ink: "#7A6A58"
+  background: "#17130F"
+  surface: "#221C16"
+  border: "#3A3128"
+  meter-track: "#4A4034"
+  text-primary: "#F3EDE4"
+  text-muted: "#B4A798"
+  text-faint: "#8D8071"
+  checkbox-unchecked: "#544A3E"
+  hover-wash: "#2A3541"
+  cover-placeholder: "rgba(255,255,255,.07)"
+  band-tint: "rgba(255,255,255,.05)"
+  on-gradient: "#17130F"
+  shadow: "#080604"
+  ground-sm: "#221C16"
+  ground-md: "#2C241C"
+  ground-lg: "#382E24"
+  brand-hero-start: "#6E322C"
+  brand-hero-mid: "#55394F"
+  brand-hero-end: "#23506F"
 typography:
   display:
     fontFamily: "ZenKakuGothicNew_900Black"
@@ -44,7 +70,7 @@ typography:
     fontFamily: "PlusJakartaSans_400Regular"
     fontWeight: 400
   web-serif:
-    fontFamily: "ShipporiMincho_700Bold, ShipporiMincho_800ExtraBold"
+    fontFamily: "ShipporiMincho_700Bold"
     fontWeight: 700
 rounded:
   sm: "8px"
@@ -123,15 +149,43 @@ The neutrals are **warm** — paper and ink, not fog and slate. This is where th
 
 - **Warm Paper** (`#F5F1EA`): page background, everywhere.
 - **Pure White** (`#FFFFFF`): card/surface background, sits on top of Warm Paper. Deliberately *not* warmed — on a warm ground a white card reads as a lit surface rather than another shade of the same beige, and it's what gives the depth scale something to lift off. It is also all three of light's grounds, which is why the scale costs light nothing.
-- **Warm Hairline** (`#E6DDCF`): the one border color used for every card, chip, and input outline in the system.
+- **Warm Hairline** (`#E6DDCF`): the one border color used for every card, chip, and input outline **in light**. Dark has exactly one too, and it is not this hex — see Dark neutrals below. One role, two values, the same way the four inks below invert.
 - **Warm Ink** (`#1F1A16`): primary text.
 - **Muted Ink** (`#6E6259`): secondary text (subtitles, descriptions, genre lines).
-- **Faint Ink** (`#857868`): faint text (counts, footnotes, timestamps). Measured **3.80:1 on Warm Paper** and 4.28:1 on Pure White, so it does *not* clear AA's 4.5:1 — an earlier version of this line claimed it did, which was wrong. It stays anyway: this is a private, non-commercial app and WCAG conformance is a recorded out-of-scope decision (see PRODUCT.md's Accessibility & Inclusion note), not an oversight. The cool grey it replaced sat at roughly 2.5:1, so this is a real improvement without being a pass. Don't re-assert AA here without re-measuring; `#6B6054` is the nearest value that would actually clear it.
+- **Faint Ink** (`#857868`): faint text (counts, footnotes, timestamps). Measured **3.82:1 on Warm Paper** and 4.30:1 on Pure White, so it does *not* clear AA's 4.5:1 — an earlier version of this line claimed it did, which was wrong. It stays anyway: this is a private, non-commercial app and WCAG conformance is a recorded out-of-scope decision (see PRODUCT.md's Accessibility & Inclusion note), not an oversight. The cool grey it replaced sat at roughly 2.5:1, so this is a real improvement without being a pass. Don't re-assert AA here without re-measuring; `#6B6054` is the nearest value that would actually clear it.
 - **Pale Sand** (`#D3C7B6`): unchecked-checkbox / disabled-adjacent strokes — visually close to Faint Ink and Warm Hairline by design; don't add a fifth near-identical neutral without checking these four first.
 - **Track Sand** (`#DCD2C2`): the unfilled channel of a Progress Meter, and **the one sanctioned exception to the rule on the line above** — a fourth warm neutral, between Warm Hairline and Pale Sand, minted deliberately on 2026-10-18 and signed off rather than slipped in. The reason it is not Warm Hairline: what carries a meter's meaning is the *fill against the track*, not the track against the page, and a mid-tone status hue cannot clear 3:1 against any light track (white, the lightest possible, is 2.65:1 against Sky Blue — a ceiling, not a value to tune). Every step lighter is contrast bought where it counts: Track Sand gives 1.77:1 under Sky Blue and 1.70:1 under Signal Green, against 1.59:1/1.52:1 if Pale Sand were reused. The price, accepted: an empty track reads at 1.33:1 on Warm Paper, deliberately quiet, and the seen/skipped boundary is drawn with a 1px channel rather than with tone. The arithmetic is in `__tests__/themeContrast.test.ts`, not in this file's prose.
 - **Deep Ink** (`#26201B`): a near-black warm brown reserved for high-contrast inverted surfaces — the selected filter chip on the mobile Library screen, and the floating toast/snackbar background on web. Not a text color.
 
 **Muted Ink is no longer the same hex as the Slate status color.** Those two doubled up in the cool palette and the reuse was deliberate then; in a warm register a cool slate body text is precisely what reads as unconverted. Slate keeps its value as a *status* color only.
+
+#### Dark neutrals
+
+Dark is not a second design. It is this palette with the neutrals inverted, and the rule for reading
+the column above is that **a name means the same thing in both appearances** — `border` is still the
+one border, `text-muted` is still the subtitle ink. What changes is the number.
+
+Nine values exist only in dark, and until 2026-11-06 none of them appeared in this file at all:
+
+| role | light | dark | why it is not just the light value flipped |
+|---|---|---|---|
+| `primary` | `#3B6EA5` | `#7BA6D6` | Control Blue on a near-black page is nearly invisible, so it lightens. Which is why `on-primary` has to go **dark** (`#17130F`): white on `#7BA6D6` computes 2.54:1, the warm near-black computes 7.28:1. |
+| Deep Ink / `ink` | `#26201B` | `#7A6A58` | The inverted-surface token. In light it is a near-black *behind* white text; in dark that job needs a **raised warm surface**, or the inversion vanishes into the page. Squeezed from both ends: white-on-fill at 4.5:1 caps its luminance at 0.1833, fill-on-surface at 3:1 floors it at 0.1369. `#7A6A58` sits at 0.1515. |
+| `border` | `#E6DDCF` | `#3A3128` | A hairline draws a surface's edge, so it has to sit just off the surface it edges — lighter than `#221C16` in dark, darker than `#FFFFFF` in light. Inverting the light hex would give a near-white wire around every card. The two are tuned to the same *strength*, not the same distance: 1.32:1 against the dark surface against light's 1.35:1, so a card's edge reads equally quietly in both. |
+| `text-primary` | `#1F1A16` | `#F3EDE4` | Warm Ink inverted, and still warm: a neutral grey here is what reads as an unconverted palette. |
+| `text-muted` | `#6E6259` | `#B4A798` | Same inversion, same warmth, holding the same gap below primary. |
+| `text-faint` | `#857868` | `#8D8071` | Barely moves, because it is already mid-scale — and the one place dark comes out **ahead**: `#8D8071` computes 4.80:1 on the dark page and 4.38:1 on the dark surface, where Faint Ink on Warm Paper is 3.82:1. The AA shortfall recorded above is a light-appearance shortfall; don't carry the claim across. |
+| `checkbox-unchecked` | `#D3C7B6` | `#544A3E` | Pale Sand's opposite number: visible as a stroke on the dark surface without reading as checked. |
+| `hover-wash` | `#E9EDF3` | `#2A3541` | The selection wash, desaturated blue lifted off the warm ground rather than the light wash darkened. It is also Paper's `secondaryContainer`, which is what fills the selected segment of the Catch up / Recommended toggle. |
+| `meter-track` | `#DCD2C2` | `#4A4034` | Track Sand's opposite number — and dark is the **better** appearance for this component, since a mid-tone status hue clears 3:1 against a near-black track where it cannot against warm paper. |
+
+Two more read as dark-only and are not: `#17130F` is the dark page, named Warm Near-Black and
+discussed at length under *The dark depth story*, and `#382E24` is that section's `lg` ground. Both
+are documented; neither is a loose value.
+
+The arithmetic behind every figure in that table is in `__tests__/themeContrast.test.ts`, and the
+reasoning in full is in `src/theme/useTheme.ts`'s comments. This table is the index, not the record
+— when the two disagree, the code is right and this file is stale.
 
 ### Status Palette
 The six colors below are the system's real semantic core (`src/theme/statusColors.ts`). Each maps 1:1 to exactly one watch-status, everywhere a status renders — the Library list/grid dot, the Series Detail status pill, recommendation-card ratings badges excluded.
@@ -280,6 +334,19 @@ At a site with a selected state, follow `!active && pressed && pressStyle`: wash
 
 Paper-managed components (`Card`, `Button`, `Chip` used as-is) rely on Paper's own state layer and are out of scope — this rule covers only the pressables this codebase built the primitive for. **An earlier version of this section said native got "Paper's built-in ripple/press-opacity", which was true of Paper's components and of nothing else:** React Native's own `Pressable` has no default feedback at all, so until `usePressFeedback` landed every one of the 33 hand-rolled pressables was silent under a finger while this document said otherwise.
 
+### Named Rules
+**The Touch-Target Rule.** Every interactive element is at least **48dp** on its short side, and that number exists exactly once: `minTouchTarget` in `src/theme/colors.ts`. It is 48 rather than 44 because 48dp is Android's Material floor and 44pt is iOS's HIG floor, and the taller of the two is the one that gets met — `__tests__/touchTargets.test.ts` *derives* it as `Math.max(48, 44)` rather than reading the constant back, so the reason survives the value. **Twelve style objects name it and nothing in the tree hardcodes 42, 44 or 48**; the test scopes itself to exactly those three literals, which are the two heights that have ever been a target here plus the floor itself.
+
+The twelve are two different claims and should not be read as one. **Seven are the target** — `AppChip`'s own `target`, Discover's "View all", the Library's overflow-menu row and wide filter row, the Add dialog's status rows, `EntryRow`'s `compact` density, and the web sidebar's nav rows. **Five are squeeze guards** on a horizontal row: RN's horizontal `ScrollView` defaults to `flexShrink: 1`, so a tall sibling `FlatList` crushes the row and clips every chip's text — measured live at **30dp** with a full Library list. Those five carry `flexShrink: 0` alongside the height, and two of them carry the floor *plus* their content container's padding, because the guard has to cover the row's whole content height or the squeeze eats the padding instead of the chip.
+
+**One component is the chip** (`src/components/AppChip.tsx`), and it is a bare `Pressable` rather than Paper's `Chip` for a touch-target reason. Paper's MD3 Chip sizes to its label (~32dp) and reaches its row's height only because a scroll view's content container stretches its children on the cross axis — so a `minHeight` on the Chip paints a taller `Surface` with the **ripple still at the label's height**, a `minHeight` on the row does nothing at all inside a *wrapping* View, and an `alignItems: 'center'` anywhere on the path silently cancels the whole mechanism. **All three were real bugs in this app.** A `Pressable` *is* the target, so one `minHeight` means the same thing in a scrolling row, a wrapping row and a stacked column, and no caller has to know which it is in.
+
+Two properties of how the floor is applied, each pinned by that test:
+- **It is applied last**, after the caller's `style`, which is the difference between a floor and a default: a call site cannot lower it, so a twelfth chip cannot be written wrong.
+- **`justifyContent: 'center'` travels with the height**, not with the shape. A `minHeight` with no main-axis rule leaves one line of label pinned to the top of the taller box — a control that measures 48 and looks misaligned — and a site overriding the shape would otherwise drop it.
+
+**The history is the reason this is a rule and not a number.** Eleven call sites each owned their own height, so a fix could only ever be applied eleven times, and three separate passes applied it five: each stopped at the first style key that matched and left the sibling two lines below untouched — the wide-web status chip beside the mobile one, the two share-page filter rows beside the genre row that was lifted, the Library filter row whose `minHeight` its own content container cancelled. The scope above is the whole scope; **narrowing it is a change to this rule, not a tidy-up.**
+
 ### Buttons
 - **Shape:** fully round (`pill`, 999px).
 - **Primary:** Control Blue background, white text, ~18px horizontal padding, 40px height (matches Discover's "Add" button).
@@ -306,25 +373,51 @@ Paper-managed components (`Card`, `Button`, `Chip` used as-is) rely on Paper's o
 - **Leaving a screen that has no tab bar** (today only Series Detail) is one `close` button in the **top-right corner of the gradient hero**, last in the same action row as the heart and the bin, in both registers. Icon-only: an × in a corner already reads as "leave this screen", and the *destination* — which is wherever you came from, not always the Library — is carried by the button's hover caption and its `accessibilityLabel` instead of by visible words. **Never hardcode that destination's name.** It comes from `useBackDestination()`, over `src/domain/backDestination.ts`, because a control that says "Back to library" while going back to For you is the exact defect this replaced. Surfaces that are full sentences anyway — a load failure, a "not in your library" empty state, the Preview screen's text link — keep visible words and take their wording from the same hook.
 
 ### Entry rows — the list of a show's seasons and films
-Four screens draw this list (Series Detail, the not-yet-tracked Preview, Reconcile, and the shared
-`EntryPicker` used by the Add dialog and the drop sheet), and they share three rules.
+Five places draw this list — Series Detail, the not-yet-tracked Preview, Reconcile, the monthly
+sync's new-shows checklist, and the shared `EntryPicker` used by the Add dialog and the drop sheet -
+and they share three rules — and, since 2026-10-25, three of the five share the row itself.
+(It read "four screens" until 2026-10-23 and left out new-shows, which is the one a returning user
+meets every month.)
 
 - **The row is the tick target, not the 24px box.** The box is a visual spec; ticking is the app's
   primary verb and the thing a reconcile pass does hundreds of times, so the press area is the row —
   including the padding beside the box. `SquareCheckbox` is presentational whenever the row owns the
   gesture (pass no `onPress`): two nested responders risk a tap that visibly does nothing, and two
   checkbox roles announce the same entry twice.
+- **There is one tickable row, and it is a component**: `src/components/EntryRow.tsx`, drawn by
+  Reconcile, the new-shows checklist and `EntryPicker` (prd/12-one-entry-row.md, 2026-10-25). It
+  replaced two near-verbatim copies of itself — reconcile's `EntryRow` and the picker's `PickerRow`,
+  the same ~60 lines twice — and the only thing a caller chooses is **density**, one prop carrying
+  three paired values: `comfortable` (52px, `bodyLarge`, its own `spacing.xl` inset, for a
+  full-bleed card that does not pad its children) or `compact` (48px — the floor, see The Touch-Target Rule — `bodyMedium`, no inset, inside
+  the 460px-capped dialog, because four pixels a row is most of a season on a six-season show). A
+  fourth value would mean splitting it back into two components rather than a third variant. **Two
+  entry kinds are shown but not tickable**, each saying why in its subtitle rather than drawing a
+  box that does nothing: one marked won't-watch (a plain tick would be lossy in one direction), and
+  the one tracked by story arc (its watch state is derived from its arc checkboxes, so a direct
+  write is overwritten by the next arc tick) — won't-watch resolving first, deliberately, as the
+  more specific statement.
 - **A row with another control in it stays a row of siblings, never one `Pressable` wrapping them.**
   react-native-web turns `accessibilityRole="button"` into a real `<button>` and a Paper
   `IconButton` renders another; nesting them logs `validateDOMNesting` on every render. So Detail's
   rows — which carry ⓘ and × buttons — give the tick `Pressable` the row's left and vertical padding
   and leave the buttons outside it, with `accessibilityRole="checkbox"` (not in that role map, so it
-  renders a `div`). Rows with no inner control use the single-`Pressable` shape outright.
+  renders a `div`). Rows with no inner control use the single-`Pressable` shape outright. **This is
+  also why Detail and the Preview stay out of the shared component above, permanently**: Detail's
+  row is siblings, and Preview's has no tick at all (the row opens the ⓘ popup), so one component
+  serving either would need a prop that switches its whole DOM structure — two components wearing
+  one name. `__tests__/entryRowShape.test.ts` fails if a surface hand-rolls the tick shape again, if
+  that role is "improved" to `button`, or if Detail's siblings are folded into one wrapping
+  `Pressable`.
 - **Seasons and films are two headed halves, seasons first, and a half with nothing in it gets no
   heading** — the same rule the counts phrase and the Progress Meter follow. `groupEntriesByKind`
   (`src/domain/series.ts`) is the one place that decides this, so a film reads "Movie 1" under its
-  own heading on every one of those screens. A show with only one kind — most of them — renders with
-  no headings at all rather than a lone label over a list it excludes nothing from.
+  own heading on every one of the five. A show with only one kind — most of them — renders with
+  no headings at all rather than a lone label over a list it excludes nothing from. **This was
+  true of one of the five until 2026-10-23** (build_plan.md 22c): the helper had a single caller
+  while this document stated the rule for all of them, `EntryPicker` re-implemented the split and
+  labelled a lone half, and the other three passed the list flat — which put a film between two
+  seasons. `__tests__/entryKindGroups.test.ts` now fails if a site goes back to either shape.
 
 ### Progress — two forms, and which is which
 The system has exactly two progress shapes, and they are not interchangeable.

@@ -48,9 +48,16 @@ export interface GeneratedCandidates {
   notice: string | null;
 }
 
-// The three notices, written out rather than assembled, because each one tells the user a
-// different thing to do (or not do) about it.
-const NOTICE_NO_PROFILE = 'Describe your taste above to get fresh picks the deterministic ranking can’t find.';
+// The two notices, written out rather than assembled, because each one tells the user a different
+// thing to do (or not do) about it.
+//
+// There was a third — "Describe your taste above to get fresh picks the deterministic ranking
+// can't find" — for the no-profile case, and it is now deliberately `null` (see below). Two
+// reasons it went: the taste card sitting directly above already explains that state, and one
+// screen saying the same thing twice reads as two different problems; and "deterministic ranking"
+// is the pipeline's internal word for itself, which tells a user nothing about what to do. The
+// other two notices keep the phrase "standard recommendations" for the same idea, which is the
+// version a reader can act on.
 const NOTICE_UNAVAILABLE = 'Showing standard recommendations — fresh picks couldn’t be generated just now.';
 const NOTICE_NO_MATCHES = 'Showing standard recommendations — none of this round’s fresh picks could be found on MAL.';
 
@@ -108,10 +115,16 @@ export async function fetchGeneratedCandidates(
 ): Promise<GeneratedCandidates> {
   try {
     const profile = await getTasteProfileOnce();
-    // Not a failure, and said as its own notice: there is nothing wrong, the user simply hasn't
+    // Not a failure, and now said by *nothing*: there is nothing wrong, the user simply hasn't
     // asked for a profile yet. Generating one unprompted would fire a model call on a screen load,
     // which the PRD rules out — the profile is the user's to ask for and to disagree with.
-    if (!profile) return { malIds: [], notice: NOTICE_NO_PROFILE };
+    //
+    // `notice: null` rather than a line of its own, because the taste card immediately above this
+    // list is already the explanation and already carries the call to action. A notice here put a
+    // second, differently-worded account of the same state 40px below the first, which reads as
+    // two problems. The two notices that remain both describe something that actually went wrong,
+    // which is the distinction this branch does not belong on the wrong side of.
+    if (!profile) return { malIds: [], notice: null };
 
     const consentedAt = await getPrivacyConsentedAtOnce();
     // Throws without consent (the client-side half of the gate); the Edge Function re-checks it.

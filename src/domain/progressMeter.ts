@@ -28,7 +28,8 @@ export interface MeterTrack {
  * The tracks to draw for one series' rollup — **one per half that has entries, never one for both
  * halves added together.** Summing them is exactly what the dual count exists to prevent: 5/5
  * seasons and 0/3 films is a finished show with three films outstanding, not a 62%-full bar
- * (prd/6-draw-the-rollup.md §1, which is the defect on the public share page this replaces).
+ * (DESIGN.md § "Progress — two forms, and which is which", which records this as the defect the
+ * public share page drew until 2026-10-18).
  *
  * A 0/0 half draws nothing at all rather than an empty track, matching `progressPhrase`, which
  * already drops an empty half rather than wording "0/0 seasons" — most series have no films and a
@@ -76,4 +77,34 @@ export function scopedProgressHalves(halves: ProgressHalves, scope: CountScope):
   return scope === 'SEASONS'
     ? { seasons: halves.seasons, movies: EMPTY_HALF }
     : { seasons: EMPTY_HALF, movies: halves.movies };
+}
+
+/**
+ * Whether a series is **part-way through** — some of its entries resolved, some not — which is the
+ * one condition under which it draws a meter at all (`ProgressMeter` gates on this; DESIGN.md
+ * § "Progress — two forms, and which is which", which dates the narrowing to 2026-10-22).
+ *
+ * Counted across **both halves together, not per half.** That is the load-bearing clause: the case
+ * `DESIGN.md` builds the whole component around is 5/5 seasons over 0/3 films, where *neither half
+ * is individually in progress*, so a per-half rule would draw nothing and delete the flagship
+ * example — a full track stacked over an empty one, which is the dual count as geometry rather
+ * than as a sentence. A per-series gate keeps it, and keeps every half the series has.
+ *
+ * Why narrow at all, when the meter used to draw on every tracked row: on a finished or an
+ * unstarted series the label and the track **cannot disagree**, so the bar restates the sentence
+ * beside it by construction rather than by taste. The one configuration where the meter says
+ * something the label cannot is a gap in the middle — seasons 1 and 3 watched reads "Watched 1/3
+ * seasons" (the consecutive run) beside a two-thirds-full track (the plain tally, see
+ * `meterTracks`) — and that only arises part-way through, which is exactly this set.
+ *
+ * A `WATCHED_FORGOT` series falls out for free: its entries are unmarked by definition, so nothing
+ * is resolved and the gate fails. The counts phrase beside it is suppressed separately, keyed on
+ * the status rather than on these numbers (`app/s/[slug].tsx`, `app/series/[id].tsx`) — a stray
+ * resolved entry must not be able to defeat that suppression. `DROPPED` keeps both its meter and
+ * its counts: "dropped 1/4 seasons in" is informative, not contradictory.
+ */
+export function isPartWayThrough(halves: ProgressHalves): boolean {
+  const resolved = halves.seasons.watched + halves.movies.watched;
+  const total = halves.seasons.total + halves.movies.total;
+  return resolved > 0 && resolved < total;
 }

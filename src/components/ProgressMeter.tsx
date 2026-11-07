@@ -8,8 +8,8 @@
 // for the same reason the Library can afford this at all — it is a FlatList over the whole library,
 // and a LinearGradient per half per row is a native view per 5px stripe.
 //
-// See prd/6-draw-the-rollup.md for the rest of the reasoning, and src/domain/progressMeter.ts for
-// the arithmetic this only draws.
+// See DESIGN.md § "Progress — two forms, and which is which" for the rest of the reasoning, and
+// src/domain/progressMeter.ts for the arithmetic this only draws.
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { isPartWayThrough, meterTracks } from '@/domain/progressMeter';
 import type { ProgressHalves } from '@/domain/statusLabel';

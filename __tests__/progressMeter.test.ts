@@ -1,7 +1,7 @@
 import { entryProgress, type SeriesEntry } from '@/domain/series';
-import { meterTracks, scopedProgressHalves } from '@/domain/progressMeter';
+import { isPartWayThrough, meterTracks, scopedProgressHalves } from '@/domain/progressMeter';
 import { deriveScopedSeriesStatus, deriveSeriesStatus } from '@/domain/seriesStatus';
-import { statusLabel, type ProgressHalves } from '@/domain/statusLabel';
+import { progressPhrase, statusLabel, type ProgressHalves } from '@/domain/statusLabel';
 
 /** A halves value with the empty halves spelled out, so each test states only what it counts. */
 function halves(partial: Partial<ProgressHalves>): ProgressHalves {
@@ -32,10 +32,11 @@ describe('meterTracks', () => {
   });
 
   test('never sums the two halves into one fraction', () => {
-    // The defect on the public share page, as a test (prd/6-draw-the-rollup.md criterion 2): a
-    // show with every season watched and no film seen is 5/5 and 0/3, which summed would draw one
-    // track at 5/8 = 0.625 — a show reading 62% done when its seasons are finished outright. Two
-    // tracks at 1.0 and 0.0 is the whole point of keeping the counts apart.
+    // The defect on the public share page, as a test (DESIGN.md § "Progress — two forms, and
+    // which is which", which dates it to 2026-10-18): a show with every season watched and no
+    // film seen is 5/5 and 0/3, which summed would draw one track at 5/8 = 0.625 — a show
+    // reading 62% done when its seasons are finished outright. Two tracks at 1.0 and 0.0 is the
+    // whole point of keeping the counts apart.
     const tracks = meterTracks(halves({
       seasons: { watched: 5, total: 5, skipped: 0 },
       movies: { watched: 0, total: 3, skipped: 0 },
@@ -159,5 +160,75 @@ describe('scopedProgressHalves', () => {
     // And unscoped, the same library row says both halves and draws both tracks.
     expect(statusLabel(deriveSeriesStatus('NONE', entries))).toBe('Watched 3/5 seasons, 0/3 movies');
     expect(meterTracks(entryProgress(entries))).toHaveLength(2);
+  });
+});
+
+describe('isPartWayThrough', () => {
+  test('a finished series is not part-way through, so it draws no meter', () => {
+    // Three seasons, all three watched. Resolved across both halves = 3 + 0 = 3; total = 3 + 0 = 3.
+    // 3 is not strictly less than 3, so the gate fails — and the label beside it already says
+    // "Watched", which a full bar can only restate.
+    const entries = [
+      entry(1, 'TV_SEASON', 'WATCHED'),
+      entry(2, 'TV_SEASON', 'WATCHED'),
+      entry(3, 'TV_SEASON', 'WATCHED'),
+    ];
+    expect(statusLabel(deriveSeriesStatus('NONE', entries))).toBe('Watched');
+    expect(isPartWayThrough(entryProgress(entries))).toBe(false);
+  });
+
+  test('an untouched series is not part-way through either', () => {
+    // Four seasons, none resolved: resolved = 0, total = 4. Zero fails the lower bound, so a
+    // plan-to-watch row draws no empty channel. This reverses the earlier call recorded in
+    // "an untouched half draws an empty track rather than no track" above — that test still holds
+    // for meterTracks, which is unchanged; the gate now sits above it in the component.
+    const entries = [
+      entry(1, 'TV_SEASON', 'UNWATCHED'),
+      entry(2, 'TV_SEASON', 'UNWATCHED'),
+      entry(3, 'TV_SEASON', 'UNWATCHED'),
+      entry(4, 'TV_SEASON', 'UNWATCHED'),
+    ];
+    expect(isPartWayThrough(entryProgress(entries))).toBe(false);
+    // The tracks themselves are still produced — nothing about the arithmetic changed.
+    expect(meterTracks(entryProgress(entries))).toHaveLength(1);
+  });
+
+  test('every season watched and no film seen draws BOTH halves', () => {
+    // The flagship case, and the reason the gate is per *series* and not per half: 5/5 seasons and
+    // 0/3 films. Neither half is individually in progress, so a per-half rule would draw nothing
+    // and delete the one example DESIGN.md builds the component around. Per series: resolved =
+    // 5 + 0 = 5, total = 5 + 3 = 8, and 0 < 5 < 8 — so it draws, and it draws every half it has:
+    // a full track over an empty one.
+    const entries = [
+      entry(1, 'TV_SEASON', 'WATCHED'),
+      entry(2, 'TV_SEASON', 'WATCHED'),
+      entry(3, 'TV_SEASON', 'WATCHED'),
+      entry(4, 'TV_SEASON', 'WATCHED'),
+      entry(5, 'TV_SEASON', 'WATCHED'),
+      entry(6, 'MOVIE', 'UNWATCHED'),
+      entry(7, 'MOVIE', 'UNWATCHED'),
+      entry(8, 'MOVIE', 'UNWATCHED'),
+    ];
+    const halvesOf = entryProgress(entries);
+    expect(isPartWayThrough(halvesOf)).toBe(true);
+    expect(meterTracks(halvesOf).map((t) => t.seen)).toEqual([1, 0]);
+  });
+
+  test('a "watched, forgot details" series is not part-way through', () => {
+    // WATCHED_FORGOT is a manual status over entries that are unmarked by definition: two seasons,
+    // neither resolved, so resolved = 0 of total 2 and the gate fails with no status condition
+    // anywhere in the predicate. That is the meter half of the contradiction the share page showed
+    // ("Watched (forgot details)" over an empty sand track) closing for free.
+    //
+    // The *written* half does not fall out of this and is not this function's job: the screens
+    // suppress the counts phrase on `status.kind === 'WATCHED_FORGOT'` — keyed on the status, not
+    // on these numbers, precisely so a stray resolved entry cannot defeat it. Hence the assertion
+    // below, which is what those screens read.
+    const entries = [entry(1, 'TV_SEASON', 'UNWATCHED'), entry(2, 'TV_SEASON', 'UNWATCHED')];
+    const status = deriveSeriesStatus('WATCHED_FORGOT', entries);
+    expect(status.kind).toBe('WATCHED_FORGOT');
+    expect(isPartWayThrough(entryProgress(entries))).toBe(false);
+    // And the phrase the screens would otherwise print beneath that label: an unknown as a zero.
+    expect(progressPhrase(entryProgress(entries))).toBe('0/2 seasons');
   });
 });

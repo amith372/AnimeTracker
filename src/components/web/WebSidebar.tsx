@@ -9,22 +9,31 @@ import { Pressable, StyleSheet, Text as NativeText, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { AtLogoMark } from '@/components/AtLogoMark';
 import { MalAttribution } from '@/components/MalAttribution';
-import { logoGradient, radii, spacing } from '@/theme/colors';
+import { minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { fontFamilies } from '@/theme/fonts';
 import { WEB_SIDEBAR_WIDTH } from '@/hooks/useWebLayout';
 import { useHover } from '@/hooks/useHover';
+import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { useDisplayName } from '@/account/displayName';
 
 // Gradient-clipped text — a web-only CSS trick (background-clip:text) with no RN Paper/StyleSheet
 // equivalent, so it bypasses the typed style system with a plain object. Only ever rendered here,
 // which only ever mounts on web (see useIsWideWeb), so there's no native fallback to maintain.
-const gradientWordmarkStyle = {
-  backgroundImage: `linear-gradient(92deg, ${logoGradient[0]}, ${logoGradient[1]} 52%, ${logoGradient[2]})`,
-  backgroundClip: 'text',
-  WebkitBackgroundClip: 'text',
-  color: 'transparent',
-} as Record<string, string>;
+//
+// A function of the palette rather than a module const: the token rule at the head of
+// src/theme/colors.ts is that nothing which draws holds its own colour. `brandGradient` happens to
+// be pinned across both appearances (it is the mark), so the three stops this returns are in fact
+// the same either way — but it is pinned *in useTheme.ts, on purpose*, which is the difference
+// between a decision and a value nobody can reach.
+function gradientWordmarkStyle(brand: readonly [string, string, string]) {
+  return {
+    backgroundImage: `linear-gradient(92deg, ${brand[0]}, ${brand[1]} 52%, ${brand[2]})`,
+    backgroundClip: 'text',
+    WebkitBackgroundClip: 'text',
+    color: 'transparent',
+  } as Record<string, string>;
+}
 
 const NAV_ITEMS = [
   { href: '/', label: 'Library' },
@@ -34,6 +43,7 @@ const NAV_ITEMS = [
 
 export function WebSidebar() {
   const styles = useStyles();
+  const colors = useThemeColors();
   const pathname = usePathname();
   const router = useRouter();
   const { name, loading: nameLoading } = useDisplayName();
@@ -42,7 +52,7 @@ export function WebSidebar() {
     <View style={styles.sidebar}>
       <View style={styles.brandRow}>
         <AtLogoMark size={36} />
-        <NativeText style={[styles.wordmark, gradientWordmarkStyle]}>AnimeTracker</NativeText>
+        <NativeText style={[styles.wordmark, gradientWordmarkStyle(colors.brandGradient)]}>AnimeTracker</NativeText>
       </View>
       {/* Nothing at all while the session resolves — see useDisplayName for why a greeting that
           corrects who it is addressing is worse than one that arrives a beat late. "Welcome back"
@@ -69,6 +79,7 @@ function NavRow({ label, active, onPress }: { label: string; active: boolean; on
   const styles = useStyles();
   const colors = useThemeColors();
   const [hovered, hoverHandlers] = useHover();
+  const press = usePressFeedback('row');
   return (
     <Pressable
       onPress={onPress}
@@ -76,7 +87,7 @@ function NavRow({ label, active, onPress }: { label: string; active: boolean; on
       accessibilityRole="link"
       accessibilityState={{ selected: active }}
       accessibilityLabel={label}
-      style={[styles.navRow, active && styles.navRowActive, !active && hovered && styles.navRowHovered]}
+      style={({ pressed }) => [styles.navRow, active && styles.navRowActive, !active && hovered && styles.navRowHovered, !active && pressed && press]}
     >
       <View style={[styles.navDot, { backgroundColor: active ? colors.primary : colors.checkboxUnchecked }]} />
       <Text style={[styles.navLabel, { color: active ? colors.textPrimary : colors.textMuted }]}>{label}</Text>
@@ -113,7 +124,7 @@ const useStyles = makeStyles((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 11,
-    minHeight: 44,
+    minHeight: minTouchTarget,
     paddingHorizontal: 14,
     borderRadius: radii.sm + 2,
   },

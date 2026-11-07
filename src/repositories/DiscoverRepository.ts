@@ -293,7 +293,11 @@ export type DiscoverQuery = CacheableBrowseQuery | { kind: 'SEARCH'; query: stri
 
 export type DiscoverState =
   | { kind: 'LOADING'; message: string }
-  | { kind: 'READY'; series: ReconcileSeries[] }
+  // `allTracked` is what lets a screen tell the two empty results apart: MAL returned nothing, or
+  // MAL returned plenty and every one of them is already in the library. Both arrive here as an
+  // empty `series`, and saying "everything's already in your library" to someone who mistyped a
+  // title names a cause that had nothing to do with it (plan 22e).
+  | { kind: 'READY'; series: ReconcileSeries[]; allTracked: boolean }
   | { kind: 'ERROR'; message: string };
 
 /**
@@ -307,7 +311,7 @@ export function useDiscoverResults(
   query: DiscoverQuery | null,
   nodeLimit?: number,
 ): [DiscoverState, () => void] {
-  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [] });
+  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [], allTracked: false });
   const [retryNonce, setRetryNonce] = useState(0);
   const tracked = useTrackedMalIds();
   const queryKey = query ? `${retryNonce}:${nodeLimit ?? 'all'}:${JSON.stringify(query)}` : null;
@@ -315,7 +319,7 @@ export function useDiscoverResults(
 
   useEffect(() => {
     if (!query) {
-      setState({ kind: 'READY', series: [] });
+      setState({ kind: 'READY', series: [], allTracked: false });
       return;
     }
     let cancelled = false;
@@ -331,7 +335,9 @@ export function useDiscoverResults(
           setState({ kind: 'LOADING', message: `Fetching details (${progress.completed}/${progress.total})...` });
           break;
         case 'READY':
-          setState({ kind: 'READY', series: progress.series });
+          // Unfiltered here — the tracked filter runs once, on the way out of the hook, so this
+          // array stays the record of what MAL actually returned.
+          setState({ kind: 'READY', series: progress.series, allTracked: false });
           break;
         case 'FAILED':
           setState({ kind: 'ERROR', message: progress.message });
@@ -349,7 +355,8 @@ export function useDiscoverResults(
   }, [queryKey]);
 
   if (state.kind !== 'READY') return [state, retry];
-  return [{ kind: 'READY', series: state.series.filter((s) => isNotTracked(s, tracked)) }, retry];
+  const shown = state.series.filter((s) => isNotTracked(s, tracked));
+  return [{ kind: 'READY', series: shown, allTracked: state.series.length > 0 && shown.length === 0 }, retry];
 }
 
 /** A prospective series is only worth showing if none of its entries is already in the library. */
@@ -376,7 +383,7 @@ export interface PaginatedDiscover {
  */
 export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDiscover {
   const [pages, setPages] = useState<ReconcileSeries[]>([]);
-  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [] });
+  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [], allTracked: false });
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -405,7 +412,7 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
   useEffect(() => {
     if (!query) {
       setPages([]);
-      setState({ kind: 'READY', series: [] });
+      setState({ kind: 'READY', series: [], allTracked: false });
       setHasMore(false);
       return;
     }
@@ -427,7 +434,8 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
             setState({ kind: 'LOADING', message: `Fetching details (${progress.completed}/${progress.total})...` });
             break;
           case 'READY':
-            setState({ kind: 'READY', series: [] });
+            // The rows live in `pages`, not here — this only moves the state machine off LOADING.
+            setState({ kind: 'READY', series: [], allTracked: false });
             break;
           case 'FAILED':
             setState({ kind: 'ERROR', message: progress.message });
@@ -451,8 +459,9 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
   if (state.kind === 'ERROR' || (state.kind === 'LOADING' && pages.length === 0)) {
     return { state, retry, loadMore, loadingMore, hasMore };
   }
+  const shown = pages.filter((s) => isNotTracked(s, tracked));
   return {
-    state: { kind: 'READY', series: pages.filter((s) => isNotTracked(s, tracked)) },
+    state: { kind: 'READY', series: shown, allTracked: pages.length > 0 && shown.length === 0 },
     retry,
     loadMore,
     loadingMore,

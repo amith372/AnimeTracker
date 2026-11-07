@@ -29,16 +29,17 @@
 // 390px phone leaves nothing for the content.
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Platform, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Platform, ScrollView, View } from 'react-native';
 import { ActivityIndicator, Text } from 'react-native-paper';
+import { AppChip } from '@/components/AppChip';
 import { CoverImage } from '@/components/CoverImage';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { SectionLabel } from '@/components/SectionLabel';
 import { AtLogoMark } from '@/components/AtLogoMark';
 import { LoadFailure } from '@/components/LoadFailure';
 import { MalAttribution } from '@/components/MalAttribution';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
+import { libraryTotals } from '@/domain/series';
 import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
 import { progressPhrase, statusLabel, type ProgressHalves } from '@/domain/statusLabel';
 import { scopedProgressHalves } from '@/domain/progressMeter';
@@ -160,25 +161,28 @@ function SharedListPage() {
     // How many shows have a seasons half and how many have a films half. A show with both is in
     // both, which is the honest answer — Demon Slayer genuinely is five seasons and two films.
     const kinds: Record<string, number> = { SEASONS: 0, MOVIES: 0 };
-    // The whole library's two backlogs, accumulated **within** each half and never across them.
-    // This line read "7 of 18 seasons and films watched" until 2026-10-21 — one fraction over both
-    // halves, which is the collapse DESIGN.md:309 bans and the meter below it was fixed for on
-    // 2026-10-18. A stranger reading a summed figure cannot tell five finished seasons with three
-    // outstanding films from a show abandoned half way, and this page is the one surface a
-    // stranger sees. Worded by `progressPhrase`, the same function every other rollup in the app
-    // uses, so the page and the rows beneath it can never drift apart in wording or in which half
-    // they drop.
-    const totals = { seasons: { watched: 0, total: 0 }, movies: { watched: 0, total: 0 } };
     for (const series of all) {
       const key = bucketOf(series.status);
       counts[key] = (counts[key] ?? 0) + 1;
       if (series.progress.seasons.total > 0) kinds.SEASONS += 1;
       if (series.progress.movies.total > 0) kinds.MOVIES += 1;
-      for (const half of ['seasons', 'movies'] as const) {
-        totals[half].watched += series.progress[half].watched;
-        totals[half].total += series.progress[half].total;
-      }
     }
+    // The whole library's two backlogs, accumulated **within** each half and never across them.
+    // This line read "7 of 18 seasons and films watched" until 2026-10-21 — one fraction over both
+    // halves, which is the collapse DESIGN.md:416 bans and the meter below it was fixed for on
+    // 2026-10-18. A stranger reading a summed figure cannot tell five finished seasons with three
+    // outstanding films from a show abandoned half way, and this page is the one surface a
+    // stranger sees. Worded by `progressPhrase`, the same function every other rollup in the app
+    // uses, so the page and the rows beneath it can never drift apart in wording or in which half
+    // they drop.
+    //
+    // `libraryTotals` since prd/14 step 4, where it was an accumulator written out here: the
+    // owner's own Library header now states the same figure, and the two surfaces summing it
+    // separately is the one way they could come to disagree about one library (criterion 3). The
+    // halves it hands back are `entryProgress`'s, which is what `series.progress` already is, so
+    // the figure is unchanged by the move — including for a Dropped or Watched-forgot show, whose
+    // marks this rollup has always counted as they stand (prd/14 §5 case 4).
+    const totals = libraryTotals(all);
     return { counts, kinds, totals };
   }, [all]);
 
@@ -375,7 +379,6 @@ function StatusFilters({
   wide: boolean;
 }) {
   const styles = useStyles();
-  const press = usePressFeedback('row');
 
   // A bucket nobody's library uses is left out entirely: offering a filter that matches nothing is
   // worse than offering fewer, and on a small library most of these are empty.
@@ -392,25 +395,39 @@ function StatusFilters({
     })),
   ];
 
+  // AppChip in both registers — a pill in the narrow one, a full-width row in the sidebar. These
+  // two rows are half of build_plan.md 30a: they sat at ~32dp, from a paddingVertical of 8 around a
+  // 16px line, directly above a `genreChip` that had been lifted to 44 with a comment reasoning
+  // about exactly this audience. The fix had been written once, one style key away, and this row
+  // was not in the copy. Routing both through AppChip is what stops that happening a fourth time.
+  //
+  // No checkmark: the status options that have a dot would keep the dot and the one that does not
+  // ("Everything") would sprout a tick instead, so the row would encode its selection two ways.
+  // The Control Blue fill and white text already say it, and say it the same way for every option.
   const statusList = options.map((option) => {
     const selected = option.key === active;
     return (
-      <Pressable
+      <AppChip
         key={option.key}
+        label={option.label}
+        selected={selected}
         onPress={() => onSelect(option.key)}
-        accessibilityRole="button"
-        accessibilityState={{ selected }}
-        style={({ pressed }) => [wide ? styles.sideRow : styles.chip, selected && (wide ? styles.sideRowActive : styles.chipActive), !selected && pressed && press]}
-      >
-        {option.dot && <View style={[styles.dot, { backgroundColor: option.dot }]} />}
-        <Text variant="bodySmall" style={selected ? styles.filterTextActive : styles.filterText}>
-          {option.label}
-        </Text>
-        {wide && <View style={styles.spacer} />}
-        <Text variant="bodySmall" style={selected ? styles.filterCountActive : styles.filterCount}>
-          {option.count}
-        </Text>
-      </Pressable>
+        variant={wide ? 'row' : 'pill'}
+        tone="primaryDark"
+        showCheck={false}
+        // Without the count folded in, a screen reader announces "Watching 12" as one flat string
+        // with no hint that the 12 is a tally rather than part of the name — the same wording the
+        // Library's own wide filter column settled on.
+        accessibilityLabel={option.label + ', ' + option.count + ' series'}
+        style={wide ? styles.sideRowShape : undefined}
+        labelStyle={selected ? styles.filterTextActive : styles.filterText}
+        leading={option.dot ? <View style={[styles.dot, { backgroundColor: option.dot }]} /> : undefined}
+        trailing={
+          <Text variant="bodySmall" style={selected ? styles.filterCountActive : styles.filterCount}>
+            {option.count}
+          </Text>
+        }
+      />
     );
   });
 
@@ -434,38 +451,40 @@ function StatusFilters({
   const kindList = kindsShown.map((k) => {
     const selected = k.key === activeKind;
     return (
-      <Pressable
+      <AppChip
         key={k.key}
+        label={k.label}
+        selected={selected}
         onPress={() => onSelectKind(k.key)}
-        accessibilityRole="button"
-        accessibilityState={{ selected }}
-        style={({ pressed }) => [wide ? styles.sideRow : styles.chip, selected && (wide ? styles.sideRowActive : styles.chipActive), !selected && pressed && press]}
-      >
-        <Text variant="bodySmall" style={selected ? styles.filterTextActive : styles.filterText}>
-          {k.label}
-        </Text>
-        {wide && <View style={styles.spacer} />}
-        <Text variant="bodySmall" style={selected ? styles.filterCountActive : styles.filterCount}>
-          {kindCounts[k.key] ?? 0}
-        </Text>
-      </Pressable>
+        variant={wide ? 'row' : 'pill'}
+        tone="primaryDark"
+        showCheck={false}
+        accessibilityLabel={k.label + ', ' + (kindCounts[k.key] ?? 0) + ' series'}
+        style={wide ? styles.sideRowShape : undefined}
+        labelStyle={selected ? styles.filterTextActive : styles.filterText}
+        trailing={
+          <Text variant="bodySmall" style={selected ? styles.filterCountActive : styles.filterCount}>
+            {kindCounts[k.key] ?? 0}
+          </Text>
+        }
+      />
     );
   });
 
   const genreList = genres.map((g) => {
     const selected = g === activeGenre;
     return (
-      <Pressable
+      <AppChip
         key={g}
+        label={g}
+        selected={selected}
         onPress={() => onSelectGenre(g)}
-        accessibilityRole="button"
-        accessibilityState={{ selected }}
-        style={({ pressed }) => [styles.genreChip, selected && styles.chipActive, !selected && pressed && press]}
-      >
-        <Text variant="bodySmall" style={selected ? styles.filterTextActive : styles.filterText}>
-          {g}
-        </Text>
-      </Pressable>
+        tone="primaryDark"
+        // Same reasoning as the status row above: this row has never drawn a tick, and adding one
+        // here alone would make the three filter rows on one page read three different ways.
+        showCheck={false}
+        labelStyle={selected ? styles.filterTextActive : styles.filterText}
+      />
     );
   });
 
@@ -568,9 +587,9 @@ function SeriesRow({
   // marks are *unknown*, so "0/2 seasons" prints an unknown as a zero and sits under a pill saying
   // the show was watched — the one place in the system where the status label and the figures
   // beneath it say opposite things about the same show, and visible here to a stranger
-  // (prd/10-the-second-register.md D5). Keyed on the **status**, not on the numbers, so a stray
-  // resolved entry cannot defeat it. `DROPPED` is untouched: "0/4 seasons" there says you dropped
-  // it at once, which is information rather than a contradiction.
+  // (DESIGN.md § "Progress — two forms, and which is which"). Keyed on the **status**, not on the
+  // numbers, so a stray resolved entry cannot defeat it. `DROPPED` is untouched: "0/4 seasons"
+  // there says you dropped it at once, which is information rather than a contradiction.
   const counts = status.kind === 'WATCHED_FORGOT' ? '' : progressPhrase(halves);
 
   const statusBlock = (
@@ -635,38 +654,18 @@ const useStyles = makeStyles((colors) => ({
 
   sideHeading: { marginTop: spacing.md, marginBottom: spacing.xs },
   sideGroup: { gap: 2 },
-  sideRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
-  },
-  sideRowActive: { backgroundColor: colors.primaryDark },
+  // Shape and surface only, handed to AppChip's `row` variant; the height is AppChip's and is
+  // applied after this. A sidebar row is not a box — it sits flush in a column and takes a fill
+  // only when selected — so the chip's default hairline and resting surface are cancelled here
+  // rather than the column being redrawn as a stack of pills.
+  sideRowShape: { borderWidth: 0, backgroundColor: 'transparent', gap: spacing.sm },
   chipRow: { flexGrow: 0, flexShrink: 0 },
   chipRowContent: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  genreChip: {
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: { backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
+  // `chip`, `genreChip` and `chipActive` are gone: all three filter rows on this page are AppChips
+  // now, whose pill shape, hairline, resting surface, selected `primaryDark` fill and 48dp floor
+  // are the component's own. Only the two text colours below are still this page's, because its
+  // labels read at bodySmall rather than the chip's default.
   filterText: { color: colors.textPrimary },
   filterTextActive: { color: '#FFFFFF' },
   filterCount: { color: colors.textFaint },

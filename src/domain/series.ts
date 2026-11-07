@@ -67,8 +67,14 @@ export function hasVisibleNewSeasonAlert(series: Series, nowEpochMillis: number 
  * here are plain counts — the counter answers "how much of this have I gotten through", not
  * "where's the gap". Hand the result to progressPhrase for the wording, which is what keeps this
  * and the status pill saying the same thing in the same way.
+ *
+ * Generic over anything carrying a `kind` and a `watchState`, the same way numberEntriesByKind
+ * below is: the share page's payload entries are not `SeriesEntry`s and had a verbatim copy of
+ * this counting in `src/repositories/sharedLibraryMapping.ts` until 2026-10-23, in a file whose
+ * own header says it derives nothing of its own — so a viewer and the owner could have come to
+ * read a half-watched show differently, which is the one thing that file exists to prevent.
  */
-export function entryProgress(entries: SeriesEntry[]): ProgressHalves {
+export function entryProgress(entries: { kind: EntryKind; watchState: WatchState }[]): ProgressHalves {
   const half = (kind: EntryKind): ProgressHalf => {
     const of = entries.filter((e) => e.kind === kind);
     return {
@@ -80,6 +86,67 @@ export function entryProgress(entries: SeriesEntry[]): ProgressHalves {
     };
   };
   return { seasons: half('TV_SEASON'), movies: half('MOVIE') };
+}
+
+/**
+ * The whole library's two backlogs, as one pair of resolved-of-total halves — what the Library
+ * header's rollup and the share page's subheading are both built from (prd/14 step 3).
+ *
+ * **Accumulated within each half and never across them.** A sum over both halves would be the
+ * collapse the dual count exists to prevent (DESIGN.md's "Progress — two forms"): a reader given
+ * one fraction cannot tell five finished seasons with three outstanding films from a show
+ * abandoned half way. Hand the result to `progressPhrase` for the wording, which is what keeps
+ * this line and the per-show labels under it saying the same thing in the same way — and which
+ * drops an empty half by itself, so a library of only TV series reads "112/180 seasons" with no
+ * "0/0 movies" after it.
+ *
+ * Four decisions, each of which is "do what the share page already does" (prd/14 §5):
+ *
+ * - **Every show counts, whatever its status.** `manualStatus` is not read and is not in the
+ *   parameter type, so a Dropped or Watched-forgot show contributes its marks exactly as they
+ *   stand. The share page's rollup does the same, and matching it is the point: the owner and a
+ *   stranger reading the same library must be given the same figure. There is a real tension in
+ *   that choice — a *per-show* card suppresses the counts phrase for `WATCHED_FORGOT`, because
+ *   that status asserts the marks are unknown and "0/2 seasons" would print an unknown as a zero
+ *   — but suppression is a per-row decision about a contradiction with the pill beside it, and a
+ *   library-wide figure has no pill to contradict. Excluding those shows here would instead make
+ *   the total disagree with the share page's, which §5 case 4 names as the one disagreement that
+ *   must not exist.
+ * - **A plain tally, not the status label's consecutive run.** `entryProgress` per show, summed, so
+ *   a show watched out of order (seasons 1 and 3 but not 2) contributes 2 and not 1. The header
+ *   answers "how much of this have I got through"; the pill on a row answers "where am I up to".
+ *   Same pairing the Detail screen's section counter already makes.
+ * - **An empty library returns zeros, not null.** `progressPhrase` then returns "", which is the
+ *   caller's cue to render nothing — suppressing a "0 shows ·" above the empty state is the
+ *   header's job (§5 case 1), not this function's.
+ * - **A library with nothing marked is not empty.** One unwatched five-season show totals 0/5 and
+ *   must print (§5 case 2); only a `total` of 0 is nothing to say.
+ *
+ * `skipped` is summed like the other two and stays a *subset* of `watched`, never a third column
+ * to add on (see `ProgressHalf`) — the sum of subsets is a subset of the sum. No wording reads it;
+ * it is carried so a library-wide meter could draw "counted as done, but never watched" without a
+ * second rollup disagreeing with this one.
+ *
+ * Structural in its parameter — anything with `entries` carrying a `kind` and a `watchState` — so
+ * the Library's `Series` and the share page's `SharedSeries` reach it unchanged, which is what
+ * lets the two surfaces share it rather than keep a copy each.
+ */
+export function libraryTotals(
+  series: { entries: { kind: EntryKind; watchState: WatchState }[] }[],
+): ProgressHalves {
+  const totals: ProgressHalves = {
+    seasons: { watched: 0, total: 0, skipped: 0 },
+    movies: { watched: 0, total: 0, skipped: 0 },
+  };
+  for (const show of series) {
+    const halves = entryProgress(show.entries);
+    for (const half of ['seasons', 'movies'] as const) {
+      totals[half].watched += halves[half].watched;
+      totals[half].total += halves[half].total;
+      totals[half].skipped += halves[half].skipped;
+    }
+  }
+  return totals;
 }
 
 /**
@@ -151,8 +218,9 @@ export function groupEntriesByKind<T extends { kind: EntryKind }>(entries: T[]):
 }
 
 /**
- * The one wording of a numbered entry — "Season 2" / "Movie 1" — for the three screens that list
- * entries (Detail, the not-yet-tracked Preview, Reconcile). It lives here with
+ * The one wording of a numbered entry — "Season 2" / "Movie 1" — for the five places that list
+ * entries (Detail, the not-yet-tracked Preview, Reconcile, the new-shows checklist, and
+ * `EntryPicker`). It lives here with
  * numberEntriesByKind, which produces the number it takes, for the same reason progressPhrase is
  * shared by the counter and the status pill: three copies of the same ternary are three chances
  * for one screen to name a season differently from the next. Takes the number rather than
