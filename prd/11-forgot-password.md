@@ -1,8 +1,10 @@
 # prd/11-forgot-password.md — the path back into an account
 
-**Plan 21.** Asked for 2026-10-20, found by the design review. **Not signed off yet — no code until
-it is**, because this touches the auth flow, which `CLAUDE.md` names as a flag-before-you-change
-area.
+**Plan 21.** Asked for 2026-10-20, found by the design review. It touches the auth flow, which
+`CLAUDE.md` names as a flag-before-you-change area, so nothing was built until it was signed off.
+**Signed off 2026-11-07** — all three questions as recommended — and **all four steps built the
+same day**. What remains is not code: **gate lines 34 and 35, and a clause on gate line 25**, none
+of them run. This file stays until they clear, and goes when they do.
 
 ---
 
@@ -295,9 +297,19 @@ one character of the token in the URL** and load it (same dead-link screen, neve
 not ticked, not this step), a password that does not take, a session left signed in afterwards, or
 a second use of the link reading as an error you caused.
 
-**Step 4 — the words and the wiring.** `CLAUDE.md`'s Setup/secrets gains the Redirect URLs
-requirement beside the existing `SITE_URL` paragraph; its §1 auth bullet gains one sentence naming
-the reset path, so the account model stays described in one place.
+**Step 4 — the words and the wiring.** · **done 2026-11-07 — documentation only; no app code changed, so `tsc --noEmit` and the 861 tests are unmoved. Its check folds into gate line 34.**
+
+`CLAUDE.md` gained two paragraphs and one correction:
+
+- **Feature specs §1 gained a `Password reset` bullet**, placed after the MAL-link bullet and before the MAL OAuth mechanics, so the account model stays described in one place. It names the route, `buildResetUrl` over `siteOrigin`, **one web target on every platform** (explicitly contrasted with the native/web split in the bullet below it, which is the thing a reader would otherwise assume applies here too), the fragment read and *why* a fragment needs reading at all, the sign-out, and both halves of criterion 2 — the single neutral sentence and the unconditional MAL hint.
+- **Setup/secrets gained the Redirect URLs requirement**, after the `SITE_URL` secret paragraph so the origin-shaped settings sit together. It states both strings, the no-trailing-slash and never-a-wildcard rules with `oauthOrigin.ts` as the precedent, and the failure mode that makes this worth writing down: Supabase *refuses* an unlisted `redirect_to` and falls back to the Site URL, so a missing entry presents as a broken feature rather than as a misconfiguration. It also says which side wins when the dashboard and `__tests__/appUrl.test.ts` disagree.
+- **One correction step 1 had left behind**: that same paragraph still credited `siteOrigin()` to `ShareRepository.ts`, which is where it lived until step 1 moved it. It now names `src/repositories/siteOrigin.ts` and says what moved it.
+
+**Check:** folded into **gate line 34**, which already sends you to the Redirect URLs list and now has a copy of the two strings in the repo to read it against. Nothing here can fail at runtime; what it can be is *wrong*, and the dashboard is the only thing that can say so.
+
+**What this step deliberately did not do:** add `app/reset-password.tsx`, `src/hooks/` or `src/components/PasswordField.tsx` to `CLAUDE.md`'s Package layout. That block is already a sketch rather than a listing — `app/s/[slug].tsx` and `app/oauth-complete.tsx` are absent from it too — and making it complete for one feature would leave it misleadingly complete-looking everywhere else. §1's bullet names every new file instead.
+
+**One debt, payable when this PRD is deleted:** `CLAUDE.md` §1 now cites `prd/11-forgot-password.md`. The standing rule deletes this file once its last step *clears*, so whoever ticks gate lines 34 and 35 must also turn that citation into the commits that built it — exactly what §9 says of plan 4's deleted PRD. `public/robots.txt` still points at the already-deleted `prd/2-public-share.md`, which is the same mistake made once already. Recorded on gate line 35 too, which is where it will be read.
 
 **Each step ends with a check you run.** Step 3's is the real one: ask for a reset on the deployed
 web app, follow the link from the email, set a new password, and log in with it on the phone.
