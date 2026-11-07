@@ -84,19 +84,21 @@ never read off what the implementation returned.
 > starting. The useful work is the user's: the **31-line gate below, all thirty checks unrun**, and a
 > sign-off on whichever PRD comes next. Offer to draft one; do not draft and build it in one go.
 >
-> ### Also unresolved, and not a code task: **`HEAD` does not stand on its own.**
+> ### Settled 2026-11-07: **`HEAD` stands on its own again.**
 >
-> The working tree carries ~36 modified and ~19 untracked files — plan 28's and plan 22's built
-> work, `GLOSSARY.md`, and **both migrations this file calls pushed**. Four of the untracked
-> modules (`src/components/CoverImage.tsx`, `src/components/SectionLabel.tsx`,
-> `src/hooks/usePressFeedback.ts`, `src/account/session.ts`) are **imported by committed files**,
-> so a fresh clone of `master` does not typecheck. The working tree does, which is why every
-> `tsc`/`jest` line in this file is true and the problem is invisible day to day.
+> This block said for two weeks that a fresh clone of `master` did not typecheck, because four
+> untracked modules (`src/components/CoverImage.tsx`, `src/components/SectionLabel.tsx`,
+> `src/hooks/usePressFeedback.ts`, `src/account/session.ts`) were imported by committed files while
+> the working tree — which did typecheck — hid it. It said the call was the user's and not a
+> session's. **They made it 2026-11-07**: `00fbc8d` landed all 73 files in one commit
+> (+6,547/−836), `tsc` clean and 811 tests green through the pre-commit hook, and the tree is now
+> empty. One commit rather than several because single files carried several plans' in-flight edits
+> — the very thing that made the 26c-26f commits widen this — so splitting by plan would have
+> meant splitting by hunk.
 >
-> This predates 2026-10-24 (it was already true five commits earlier) but the 26c-26f commits
-> widened it from 4-5 importers to 6-8, by committing whole files that carried other plans'
-> in-flight edits. **Deciding what to do with that uncommitted work is the user's call, not a
-> session's** — do not commit 55 files of someone else's in-progress plans to tidy this up.
+> **Nothing about the gate changed.** That commit was a typecheck and a test run, not a look at a
+> screen; all thirty-two checks below are still unrun, and `00fbc8d` says so itself. **Nothing is
+> pushed** — 77 commits now sit ahead of `origin/master`, and push permission is still spent.
 
 **What a session told "continue" should build, in this order:**
 1. ~~**Plan 26a — widen `api_cache`'s check constraint.**~~ **Built, and pushed 2026-10-23**
@@ -184,11 +186,12 @@ spent** — `HEAD` now holds `NONE: 'Track marks'`, so that check reads the same
 and in the commit. Step 3's reconciliation went in the same day as `b73e153`, so
 `design_review.md` is committed too.
 
-**Uncommitted as of 2026-10-22:** plan 26a's new migration
-(`20261021000000_api_cache_resolve_key_shape.sql`), the corrected comment in
-`20260812000000_direct_postgres.sql`, and this file. `tsc` clean, 537 tests green. Ask before
-committing anything further; **git push permission is spent** and was granted for a backlog that no
-longer exists.
+**Nothing is uncommitted as of 2026-11-07.** What this paragraph used to list — plan 26a's
+migration, the corrected comment in `20260812000000_direct_postgres.sql`, and this file — went in
+with everything else as `00fbc8d`; see the settled block above. `tsc` clean, **811** tests green
+(537 when that sentence was written). Ask before committing anything further, and **git push
+permission is still spent**: it was granted for a backlog that no longer exists, and 77 commits
+ahead of `origin/master` is not a reason to spend it again unasked.
 
 **A second session (`animetracker-46`) was working in this file the same day** and may still be.
 It wrote plan 25 and verified plan 26a independently. Every write by both sessions was guarded on
@@ -1776,8 +1779,9 @@ All four approved 2026-10-20 have run. Nothing here is left to do; the findings 
 
 - ~~**Correctness `code-review`** over `origin/master..master` at effort high.~~ **Ran 2026-10-25**,
   at effort high, but over the **working tree against `origin/master`** rather than that range —
-  decided with the user, because ~55 files of plans 22, 23 and 28 are uncommitted, so the committed
-  range contains none of the newest four plans' modules and does not typecheck alone. Three findings,
+  decided with the user, because ~55 files of plans 22, 23 and 28 were uncommitted at the time, so
+  the committed range contained none of the newest four plans' modules and did not typecheck alone
+  (all of it landed as `00fbc8d` on 2026-11-07). Three findings,
   all three re-verified in the tree and triaged into **plan 29**; none built.
 - ~~**`security-review`** of the same range.~~ **Ran 2026-10-26**, over the working tree against
   `origin/master` as this bullet instructed — 114 files, ~19,800 inserted lines. **No findings at
@@ -2823,9 +2827,9 @@ not exist" from "dropped connection", which `useLibraryMetaFlag` deliberately ca
 
 The second wave of plan 24, run 2026-10-25 at effort **high**, over the **working tree against
 `origin/master`** rather than `origin/master..master` as plan 24 words it — decided with the user
-that day, because ~55 files of plans 22, 23 and 28 are uncommitted, so the committed range does not
-contain `EntryRow.tsx`, `CoverImage.tsx` or `session.ts` at all and a review of it would have read
-a tree that does not typecheck on its own. 93 code files, ~9k inserted lines. `tsc --noEmit` clean
+that day, because ~55 files of plans 22, 23 and 28 were uncommitted at the time, so the committed
+range contained no `EntryRow.tsx`, `CoverImage.tsx` or `session.ts` at all and a review of it would
+have read a tree that did not typecheck on its own (all of it landed as `00fbc8d` on 2026-11-07). 93 code files, ~9k inserted lines. `tsc --noEmit` clean
 and 714/714 tests green at the time it ran.
 
 **All three findings were re-verified in the tree before being written down here**, not taken from
