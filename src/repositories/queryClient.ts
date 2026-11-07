@@ -43,3 +43,41 @@ export const libraryKeys = {
   // device would offer one person a copy button for someone else's link.
   share: (userId: string) => ['library', userId, 'share'] as const,
 };
+
+/**
+ * Discover's cached results — plan 19 step 2. **A root of its own, deliberately not under
+ * `libraryKeys.root`.**
+ *
+ * Every key above is per-account and is wiped on sign-out, because rendering one account's data
+ * to the next person to sign in on the same device ranges from stale to a real leak (see `share`).
+ * This one is the opposite case and is worth stating rather than leaving to be inferred: what
+ * Discover caches is MyAnimeList catalogue data — titles, covers, genres, seasons — identical for
+ * every account and holding nothing about the person using the device. The per-account half of
+ * that screen, *which of those shows is already tracked*, is deliberately not in the cached
+ * payload; it is applied on the way out of `useDiscoverResults`, which is what keeps this
+ * account-free. So sign-out leaves it alone, and the next account gets warm rows rather than
+ * another pass over MyAnimeList's servers.
+ *
+ * `sharedLibraryKey` (`SharedLibraryRepository.ts`) is the precedent for a root outside this
+ * registry, and states the same rule from the other side: it has no account to key by at all.
+ */
+export const discoverKeys = {
+  root: ['discover'] as const,
+  /**
+   * One entry per (query, nodeLimit) pair.
+   *
+   * `query` is typed `object` rather than `DiscoverQuery`: the real type is declared beside the
+   * screen's own pipeline in `DiscoverRepository.ts`, and importing it here would point this
+   * module at one of its own consumers. `object` is the loosest type that still rejects a stray
+   * string or id being passed where a query belongs, and TanStack hashes whatever it is given
+   * structurally — **key order does not matter**, which is the property that let this replace a
+   * hand-rolled `JSON.stringify` key.
+   *
+   * `nodeLimit` is part of the identity because it changes what was *fetched*, not just what is
+   * shown: a preview row asks for ten and a "View all" grid for the lot, and serving one from the
+   * other's entry would quietly cap the grid at ten.
+   */
+  results: (query: object, nodeLimit?: number) => ['discover', nodeLimit ?? 'all', query] as const,
+  /** The address for an idle hook (an empty search box). Never fetched — see `enabled`. */
+  idle: ['discover', 'idle'] as const,
+};

@@ -11,6 +11,7 @@
 // multiple rows. missingSequelPrequelIds() (ported in Phase 1 for exactly this) closes that gap by
 // fetching whatever sibling seasons are missing before grouping runs.
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   BROWSE_PAGE_SIZE,
   getRanking,
@@ -21,6 +22,7 @@ import {
   type AnimeDetailDto,
 } from '@/api/malDataApi';
 import { getAnimeDetailCachedMany, getBrowsePageCached, type CacheableBrowseQuery } from './apiCache';
+import { discoverKeys } from './queryClient';
 import { addSeries as addSeriesToLibrary, useTrackedMalIds } from './AnimeRepository';
 import { applyAddChoice } from '@/domain/addChoice';
 import type { DropReason } from '@/domain/dropReason';
@@ -300,63 +302,139 @@ export type DiscoverState =
   | { kind: 'READY'; series: ReconcileSeries[]; allTracked: boolean }
   | { kind: 'ERROR'; message: string };
 
+// How long a Discover result outlives the last screen observing it. Only time *after* the last
+// observer unmounts counts, so this is exactly "leave Discover, come back, still warm".
+// Thirty minutes rather than `Infinity`: a sitting's worth of browsing is always a hit, while the
+// cache entry every submitted search leaves behind is still reclaimed eventually.
+const DISCOVER_GC_TIME_MS = 30 * 60 * 1000;
+
+/** The idle state, for a null query (an empty search box). Not a fetch, and not an error. */
+const DISCOVER_IDLE: DiscoverState = { kind: 'READY', series: [], allTracked: false };
+
+/**
+ * Runs one page of a Discover query and **throws** on failure, which is what `useQuery` needs.
+ *
+ * `runDiscoverQuery` reports a failure through its progress callback and resolves anyway — `null`
+ * when the list call broke, and `{ series: [], hasMore }` when the list arrived but every detail
+ * call failed. Both are indistinguishable from "MyAnimeList has nothing" in the return value
+ * alone, so the message is caught off the progress stream and rethrown here. Without this an
+ * outage would render as an empty category, with no error and no retry.
+ */
+async function fetchDiscoverPage(
+  query: DiscoverQuery,
+  nodeLimit: number | undefined,
+  onMessage: (message: string) => void,
+): Promise<ReconcileSeries[]> {
+  let failure: string | null = null;
+  const page = await runDiscoverQuery(
+    query,
+    (progress) => {
+      switch (progress.kind) {
+        case 'FETCHING_LIST':
+          onMessage('Fetching results...');
+          break;
+        case 'FETCHING_DETAILS':
+          onMessage(`Fetching details (${progress.completed}/${progress.total})...`);
+          break;
+        case 'FAILED':
+          failure = progress.message;
+          break;
+        case 'READY':
+          // The rows come back as this function's return value instead, so there is nothing to do
+          // here — `useQuery` owns the settled state now.
+          break;
+      }
+    },
+    { nodeLimit },
+  );
+  if (failure !== null) throw new Error(failure);
+  // Unreachable: a null page always arrives with a FAILED message, which the line above has
+  // already thrown on. Kept so the type narrows without a non-null assertion, and so a future
+  // change to `runDiscoverQuery` that returns null silently cannot read as an empty category.
+  if (!page) throw new Error(`Error while ${describeQuery(query)}.`);
+  return page.series;
+}
+
 /**
  * Runs a Discover query, tracks its progress, and filters out anything already in the library —
- * shared between the sectioned home screen (one call per section) and the "View All" grid.
+ * shared between the sectioned home screen (one call per section) and the search results.
  * `query: null` means idle (e.g. the search box is empty). Returns a `retry()` alongside the
  * state so error screens (e.g. a MAL 504) can re-run the same query without the caller needing to
  * change anything about `query` itself.
+ *
+ * **On TanStack Query as of plan 19 step 2**, replacing a `useState`/`useEffect`/`retryNonce` trio
+ * that re-ran the whole pipeline — list call, one `/anime/{id}` per result, closure expansion,
+ * grouping — every time the screen mounted. Leaving Discover and coming back now paints the rows
+ * it already had.
+ *
+ * **This is the in-session half of the saving, and it does not replace plan 19 step 1's
+ * `api_cache`** (prd/9 q2, answered against an audit that wanted step 1 deleted). This cache is in
+ * memory for the life of the JS context: a web reload, a force-close, a second device or a
+ * different account all start cold and re-issue every MAL call. `api_cache` is a shared Postgres
+ * table, so those same cases are hits — and guardrail #3's "cache results" is an obligation to
+ * MyAnimeList's servers, which a cache that evaporates on reload cannot discharge. The two are
+ * complementary; neither makes the other redundant.
+ *
+ * Three options are set against the client-wide defaults in `queryClient.ts`, each for a reason:
+ *
+ * - **`retry: false`.** The default is `retry: 1`, which would silently run this entire pipeline a
+ *   second time on any failure — dozens of MAL requests, against guardrail #3's "never hammer
+ *   endpoints in tight loops", to redo something that just failed. The retry here is a button the
+ *   user presses.
+ * - **`enabled`**, so a null query costs nothing. The hook is still called unconditionally (Rules
+ *   of Hooks); only the fetch is conditional.
+ * - **`gcTime`**, above.
+ *
+ * `staleTime: Infinity` is inherited rather than set, and means here what it means for the
+ * library: nothing refetches on its own. It is also what makes the client-wide
+ * `refetchOnWindowFocus` a no-op for this screen — that option refetches only *stale* queries, so
+ * returning to a browser tab does not quietly re-ask MyAnimeList for a season list that cannot
+ * have changed.
  */
 export function useDiscoverResults(
   query: DiscoverQuery | null,
   nodeLimit?: number,
 ): [DiscoverState, () => void] {
-  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [], allTracked: false });
-  const [retryNonce, setRetryNonce] = useState(0);
   const tracked = useTrackedMalIds();
-  const queryKey = query ? `${retryNonce}:${nodeLimit ?? 'all'}:${JSON.stringify(query)}` : null;
-  const retry = () => setRetryNonce((n) => n + 1);
+  // The progress line ("Fetching details (12/25)...") has nowhere to live in TanStack Query, which
+  // models a fetch as pending-then-settled with no channel in between — so it stays local state,
+  // written from inside the queryFn. It is per-hook rather than per-cache-entry, which matters in
+  // exactly one case: if two mounted components ever shared a key, the deduped fetch would run for
+  // one of them and the other would show the generic "Loading..." fallback below. No two sections
+  // share a query today, and that fallback is the old initial message either way.
+  const [progressMessage, setProgressMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!query) {
-      setState({ kind: 'READY', series: [], allTracked: false });
-      return;
-    }
-    let cancelled = false;
-    setState({ kind: 'LOADING', message: 'Loading...' });
+  const result = useQuery({
+    queryKey: query ? discoverKeys.results(query, nodeLimit) : discoverKeys.idle,
+    enabled: query !== null,
+    retry: false,
+    gcTime: DISCOVER_GC_TIME_MS,
+    queryFn: () => {
+      setProgressMessage('Loading...');
+      // Non-null by `enabled` above: the queryFn does not run for a null query.
+      return fetchDiscoverPage(query!, nodeLimit, setProgressMessage);
+    },
+  });
 
-    const onProgress = (progress: DiscoverProgress) => {
-      if (cancelled) return;
-      switch (progress.kind) {
-        case 'FETCHING_LIST':
-          setState({ kind: 'LOADING', message: 'Fetching results...' });
-          break;
-        case 'FETCHING_DETAILS':
-          setState({ kind: 'LOADING', message: `Fetching details (${progress.completed}/${progress.total})...` });
-          break;
-        case 'READY':
-          // Unfiltered here — the tracked filter runs once, on the way out of the hook, so this
-          // array stays the record of what MAL actually returned.
-          setState({ kind: 'READY', series: progress.series, allTracked: false });
-          break;
-        case 'FAILED':
-          setState({ kind: 'ERROR', message: progress.message });
-          break;
-      }
-    };
+  const retry = result.refetch;
 
-    runDiscoverQuery(query, onProgress, { nodeLimit });
+  if (!query) return [DISCOVER_IDLE, retry];
+  // A failure already being retried reads as loading rather than as the error it is about to
+  // replace — otherwise pressing Retry leaves the message and the button sitting on screen.
+  if (result.isError && !result.isFetching) {
+    const message = result.error instanceof Error ? result.error.message : `Error while ${describeQuery(query)}.`;
+    return [{ kind: 'ERROR', message }, retry];
+  }
+  if (result.data === undefined) return [{ kind: 'LOADING', message: progressMessage ?? 'Loading...' }, retry];
 
-    return () => {
-      cancelled = true;
-    };
-    // queryKey is a stable, deep-equality-safe stand-in for `query` itself.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryKey]);
-
-  if (state.kind !== 'READY') return [state, retry];
-  const shown = state.series.filter((s) => isNotTracked(s, tracked));
-  return [{ kind: 'READY', series: shown, allTracked: state.series.length > 0 && shown.length === 0 }, retry];
+  // The tracked filter runs here, on the way out, and never inside the query — which is what lets
+  // a show added from this very screen vanish from the list with no refetch and no MAL call, and
+  // what keeps the cached payload account-free (see `discoverKeys`). `fetched` is the unfiltered
+  // array, and the only place the difference between "MyAnimeList returned nothing" and "every
+  // result is already yours" still exists.
+  const fetched = result.data;
+  const shown = fetched.filter((s) => isNotTracked(s, tracked));
+  return [{ kind: 'READY', series: shown, allTracked: fetched.length > 0 && shown.length === 0 }, retry];
 }
 
 /** A prospective series is only worth showing if none of its entries is already in the library. */

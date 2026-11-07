@@ -34,19 +34,20 @@ never read off what the implementation returned.
 
 ## Current state, 2026-10-20
 
-> ### Read this first, 2026-11-07: **nothing is buildable. Say so, and ask which PRD to advance.**
+> ### Read this first, 2026-11-07: **nothing is buildable. Say so, and ask which PRD to advance — twice over, that is what filled the list.**
 >
-> `prd/11-forgot-password.md` was signed off 2026-11-07 (all three questions as recommended) and
-> **all four of its steps were built the same day** — step 4 being documentation only. That was the
-> last entry in the list below, so the list is empty again and this banner is back where the
-> 2026-10-25 one stood.
+> **Two plans were signed off and built on 2026-11-07, and both started with that question.**
+> `prd/11-forgot-password.md` (plan 21, all four steps) and `prd/9-faster-loading.md` step 2 — and
+> the second was asked for the same way, with its open questions attached, which is how it turned
+> out to have none left of its own and needed a go-ahead rather than a decision.
 >
-> **It is not the same empty, though.** The last time a session met an empty list it asked which of
-> the four sign-off-gated PRDs to advance, and that question is what produced plan 21. So the move
-> is to ask again rather than to stop — **plan 19 step 2 is the closest to free** (q1 and q2 already
-> answered, so it needs a go-ahead rather than a decision). What is *not* a session's to do is the
-> useful work: **thirty-two gate checks over thirty-five lines**, every one of them needing a
-> browser, an emulator or a MAL account.
+> So the standing instruction is twice confirmed and is not a dead end: **an empty list is a prompt
+> to put the sign-off-gated PRDs to the user with each one's real open questions, not to stop.** The
+> remaining candidates are **plan 19 step 3** (the one with real questions in it — q3, how stale a
+> persisted cache may be, and q4, native/web/both — and the sharpest failure mode on the list, a
+> cross-account leak), **plan 25 steps 1 and 3**, **plan 2**, and **plan 3**, which stays last behind
+> the gate regardless. What is *not* a session's to do is the useful work: **thirty-three gate checks
+> over thirty-six lines**, every one of them needing a browser, an emulator or a MAL account.
 >
 > **Plan 21's own two lines are the shortest on that gate**, and **34 comes before 35** — two
 > minutes in the Supabase dashboard, and 35 cannot pass until it is ticked. Everything under the
@@ -171,25 +172,33 @@ not a dead end.
 10. ~~**Plan 21 steps 1, 2, 3 and 4**~~ — forgot password, `prd/11-forgot-password.md`. **Signed
     off and built in full on 2026-11-07**, the four steps in order; step 4 was documentation only
     and changed no app code. **What remains are its checks, all the user's**: gate lines 34 and 35,
-    plus a clause on gate line 25. **This list is empty again** — see the banner above for what a
-    session does with that.
+    plus a clause on gate line 25.
+11. ~~**Plan 19 step 2**~~ — `useDiscoverResults` onto TanStack Query, `prd/9-faster-loading.md`.
+    **Signed off and built 2026-11-07**, the same day plan 21 finished and for the same reason: it
+    was put to the user with its open questions attached, and had none left of its own. **Its check
+    is gate line 36.** **This list is empty again** — see the banner above for what a session does
+    with that, and note that it has now been filled twice by asking.
 
 Everything else in this file is still one of three kinds, and two of them are not a session's to
 start.
-- **Checks waiting on the user** — **thirty-two of the thirty-four**, over thirty-five gate lines.
+- **Checks waiting on the user** — **thirty-three of the thirty-five**, over thirty-six gate lines.
   Lines 1 and 2 were cleared 2026-11-07 and are ticked; both are terminal reads with no device and
   no appearance judgement in them, which is the whole reason a session could clear them at all.
   Line 26's read half went the same way, but that line stays open because its look half remains.
   **Line 34 was added the same day** by plan 21 step 1 and is the shortest on the list — two
   minutes in the Supabase dashboard — but it blocks that plan's step 3, so it is worth doing out
-  of order.
+  of order. **Line 36 was added the same day** by plan 19 step 2, and is one Discover sitting on
+  each register.
   This is by far the largest outstanding category and the one blocking plan 3.
 - **Work that needs a sign-off first** — plan 3 (`prd/8-closer-region.md`, written, also scheduled
   last behind the gate), plan 19 steps 2-3 (`prd/9-faster-loading.md`), plan 25 steps 1 and 3,
-  plan 24's wave 2, and plan 2. **Plan 21 has left this list**, signed off 2026-11-07. Of what
-  remains, plan 19 step 2 is the closest to free: its q1 and q2 are already answered, so it needs a
-  go-ahead rather than a decision. A PRD exists for plans 3 and 19; none may be built before its
-  questions are answered (`CLAUDE.md`, "no code before a signed-off PRD").
+  plan 24's wave 2, and plan 2. **Plan 21 and plan 19 step 2 have both left this list**, signed off
+  2026-11-07. Of what remains, **plan 19 step 3** is the one with real questions still in it — q3
+  (how stale a persisted cache may be before it is discarded rather than painted) and q4 (native,
+  web, or both) — and it is also the riskiest thing in the file: a persisted library or share link
+  surviving a sign-out is a cross-account leak, which its PRD's edge-case list leads with. A PRD
+  exists for plans 3 and 19; none may be built before its questions are answered (`CLAUDE.md`, "no
+  code before a signed-off PRD").
 - **Carried-forward debts under "What is still owed"**, which says of itself that none is a defect
   and none is scheduled — the font-barrel subpath fix and its D2 font-gate split being the largest,
   and explicitly one sitting rather than two.
@@ -197,8 +206,8 @@ Plus two items that are neither code nor a choice: **26g**, answered on the emul
 line 17, and **plan 27 step 6**, which deletes `design_review.md` once the gate lines clear.
 
 Everything *else* in this file needs a sign-off (plan 19
-steps 2-3, plan 25 steps 1 and 3, plans 24's wave 2, 2 and 3) or is a check waiting on the user.
-The check gate above is thirty-four checks over thirty-five lines, **two of them now clear**; plan
+step 3, plan 25 steps 1 and 3, plans 24's wave 2, 2 and 3) or is a check waiting on the user.
+The check gate above is thirty-five checks over thirty-six lines, **two of them now clear**; plan
 3 does not start until it is empty. (That count read "thirty checks over thirty-one lines" until 2026-11-07, two lines
 behind the list itself — the gate's own tail paragraph had been kept current and this sentence had
 not.)
@@ -470,7 +479,7 @@ or only the part that depends on the open question.**
 confirmed in full, and step 4's terminal half cleared on 2026-10-19, leaving only the one thing a
 terminal cannot answer.
 
-## The check gate — all thirty-four clear before plan 3 starts · **2 of 34 clear, 2026-11-07**
+## The check gate — all thirty-five clear before plan 3 starts · **2 of 35 clear, 2026-11-07**
 
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
@@ -584,11 +593,14 @@ check.
   - **Library → Part-way through**: one sentence beside the `Count` row saying why a show carries two numbers. It must be there the **moment the row is**, on a phone and in a browser, with nothing to hover and nothing to dismiss — `useHover` is a no-op off web, which is the whole reason this line exists.
   Failure looks like a first viewport that still needs a scroll; a filters badge that disagrees with what is actually filtered, or that counts the sort; a header figure that differs from the share page's; a library of only TV series reading "0/0 movies"; an empty library rendering a count line above its onboarding card; or that sentence appearing only on hover, or on only one of the two registers.
 
+**One Discover sitting, both registers**
+- [ ] 36. **Discover remembers what it already fetched** (plan 19 step 2, added 2026-11-07). Open Discover and let all three rows load. **Leave the tab and come back: the rows are already there — no spinner, no "Fetching details (12/25)..." line.** Then submit a search, leave it, and come back to it. Then make a section fail (airplane mode, or throttle to offline in the browser's Network tab) and press **Retry**, which must refetch rather than sit there. Then **add a show from Discover** and confirm it leaves the row at once, **with no new request in the Network tab** — the tracked filter runs outside the cache, and that is the half of the design this proves. Both registers. **Failure looks like** a flash of empty state or a spinner on return (the cache is not being read), a Retry that does nothing (the refetch was lost in the rewrite), a newly-added show still listed (the filter moved inside the query), or a failed section reading as an empty category rather than as an error (the rethrow is gone).
+
 **The Supabase dashboard — its own sitting, two minutes, and it unblocks plan 21 step 3**
 - [ ] 35. **The whole reset, end to end** (plan 21 step 3, added 2026-11-07, **and it cannot pass until line 34 above is ticked**). On the **deployed web app**: press "Forgot your password?", follow the link from the email, set a new password, then log in with it **on the phone** — one web target for every platform is `prd/11` D2's whole claim, and this is the only thing that tests it. Then three failure paths, free once the mail is in hand: **open the same link a second time** (it must read as "ask for a new one" and the button must reach the account screen, never an error you caused), **edit one character of the token in the URL** and load it (the same dead-link screen, never a white one), and **confirm you are signed out** afterwards rather than landing in the Library. **Failure looks like** a white screen, a link landing on the login gate (that is line 34 not ticked rather than this step), a password that does not take, a session left signed in, or a second use reading as your mistake. **When this line and 34 are both ticked, `prd/11-forgot-password.md` is deleted** per the standing rule — and the same edit must turn `CLAUDE.md` §1's citation of it into the commits that built it, the way §9 already reads for plan 4's deleted PRD. `public/robots.txt` still points at the deleted `prd/2-public-share.md`, which is that mistake made once already.
 - [ ] 34. **The reset link has somewhere to land** (plan 21 step 1, added 2026-11-07). Open **Auth → URL Configuration → Redirect URLs** and confirm it lists **both** of these, character for character: `https://animetracker-btpk.onrender.com/reset-password` and `http://localhost:8081/reset-password`. Add them if absent — that is `prd/11` q2's answer, signed off the same day, and **step 3's check cannot pass without it**. Then `npx jest __tests__/appUrl.test.ts`, which pins those same two strings. This line exists because it is the one part of the feature **no test can read**: Supabase refuses a `redirect_to` that is not on that list and silently falls back to the project's Site URL, which drops the user on the Library's login gate holding a URL fragment nothing consumes — a dead link that looks like a working one. **Failure looks like** either entry missing, a trailing slash on either, a **wildcard** host anywhere in that list (never, per q2 and the standing line in `oauthOrigin.ts`), or the test disagreeing with the dashboard — in which case the dashboard is right about what Supabase will accept, and `RESET_PASSWORD_PATH` is what moves. **Plus plan 21 step 4** (same two minutes, so not its own line): `CLAUDE.md`'s Setup/secrets now states this requirement and quotes both strings, so read the dashboard against that paragraph rather than against this one — and if they disagree, that paragraph is the thing to correct.
 
-Thirty-five lines for thirty-four checks: line 3 clears two migrations in one look, and line 11 is
+Thirty-six lines for thirty-five checks: line 3 clears two migrations in one look, and line 11 is
 the second register of eight. Lines 27 and 28 were added 2026-10-23, under the standing rule
 below — 27 by plan 22e, whose three screens this list already visits but never with an *empty*
 list on them, 28 by plan 22g, which is the first step to change what the native build is made
@@ -609,7 +621,9 @@ document. **Lines 34 and 35 were added 2026-11-07 by plan 21 steps 1 and 3**, an
 with a **prerequisite**: it cannot pass until 34 is ticked, because 34 is what makes the link land
 anywhere. **Plan 21's steps 2 and 4 added no line of their own** — 2's clause went on line 25 and
 4's on line 34, both because they send you to something the gate already opens, which is the
-standing rule rather than a saving. 34 is also unlike every other line here in that it checks a setting rather than the app: the Redirect URLs allowlist is a dashboard field no test and
+standing rule rather than a saving. **Line 36 was added 2026-11-07 by plan 19 step 2**, and is its
+own line rather than a clause on an existing one because nothing else here asks you to visit a
+screen *twice* — the whole claim is about what the second visit does. 34 is also unlike every other line here in that it checks a setting rather than the app: the Redirect URLs allowlist is a dashboard field no test and
 no migration can read, and the feature fails *silently* without it. When a line clears, strike it
 here and compress its bullet below.
 
@@ -1644,11 +1658,7 @@ templates out of `apiCache.ts` and the live constraint out of the newest migrati
 and fails if a key space is added without a branch, if 26a's `resolve` branch is ever dropped on
 the way past, or if a search key becomes spellable.
 
-### Step 2 — `useDiscoverResults` onto TanStack Query · **needs sign-off**
-The only reactive read in the app still on raw `useState`/`useEffect`, with a hand-rolled
-`retryNonce` and a `JSON.stringify` queryKey. Returning to the tab currently re-runs all three
-pipelines. Biggest win for ordinary navigation, and it moves the file *toward* the convention
-`CLAUDE.md` already states.
+### Step 2 — `useDiscoverResults` onto TanStack Query · **signed off and built 2026-11-07** — `tsc --noEmit` clean, 871 tests pass (861 + 10 new) over 63 suites, `npx expo export --platform web` clean. **Its check is gate line 36 and is NOT yet run.** Signed off by being asked with its open questions attached and turning out to have none left of its own — prd/9's q1 and q2 were both already answered — so it was a go-ahead rather than a decision. Four things the build settled, all in `prd/9-faster-loading.md` step 2 rather than repeated here: **a failure now throws** (`runDiscoverQuery` reports failures through its progress callback and resolves anyway, so an outage would otherwise have rendered as an empty category with no retry — a regression the old state machine did not have); **`retry: false` explicitly**, because the client-wide `retry: 1` would silently re-run the whole MAL pipeline on any failure, against guardrail #3; **the progress line stays local state**, TanStack having no channel between pending and settled; and **the key went under a root of its own in `queryClient.ts`, not `libraryKeys`**, which sign-out wipes — safe only because the tracked-id filter stays outside the query, which is the same thing that lets a show added from this screen vanish with no refetch. Moving the key there is what made it unit-testable at all. **Deliberately not widened to `usePaginatedDiscover`**, the adjacent hook on the same screen: it accumulates pages rather than holding one result, so it is `useInfiniteQuery` and separate work, not the same edit twice — flagged rather than left to be noticed, since plan 30's through-line is that a fix landing on one of two adjacent sites is the defect
 
 ### Step 3 — Persist the query cache · **needs sign-off, and is the one with a real decision in it**
 Nothing persists the cache, so every cold start and every web reload blocks the Library on a full

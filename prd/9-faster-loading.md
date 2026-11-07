@@ -1,7 +1,10 @@
 # PRD 9 — Faster loading, without waiting for the region move
 
-**Status:** drafted 2026-10-20, **awaiting sign-off**. Step 1 needs no sign-off (it is a fix, and
-guardrail #3 already requires it); steps 2 and 3 do.
+**Status:** drafted 2026-10-20. Step 1 needed no sign-off (it is a fix, and guardrail #3 already
+requires it) and was **built 2026-10-23**. **Step 2 was signed off 2026-11-07** — asked for with its
+open questions attached, and it had none left of its own, so it was a go-ahead rather than a
+decision — and **built the same day**. **Step 3 still awaits sign-off**, and is the one with real
+questions in it (q3 and q4 below).
 
 ## Problem
 
@@ -168,12 +171,59 @@ tabs and return — the browser Network tab shows **no new MAL request** for the
 and the rows are the same shows in the same order. Failure: a changed row, a stale "Airing this
 season" after a season rolls over, or a search that stops updating.
 
-**Step 2 — `useDiscoverResults` onto TanStack Query.** Replace the `useState`/`useEffect`/
-`retryNonce` machinery with `useQuery`, keyed by the existing query shape, `staleTime: Infinity`,
-preserving the progress callbacks, the retry path and the tracked-id filter. **Check:** leave
-Discover and come back — the rows are **already there**, with no progress line. Press retry on a
-failed section and confirm it still refetches. Both registers. Failure: a flash of empty state, a
-lost retry, or a newly-tracked show still listed.
+**Step 2 — `useDiscoverResults` onto TanStack Query.** · **signed off and done 2026-11-07 —
+`tsc --noEmit` clean, 871 tests pass (861 + 10 new) over 63 suites, `npx expo export --platform web`
+clean. Its check is gate line 36 and is NOT yet run.**
+
+`useQuery` keyed by the query shape, `staleTime: Infinity` inherited from the client, and the
+`useState`/`useEffect`/`retryNonce` trio gone. Four things the implementation settled that this
+paragraph had only implied:
+
+- **A failure had to start throwing.** `runDiscoverQuery` reports a failure through its progress
+  callback and *resolves anyway* — `null` for a broken list call, `{ series: [] }` when the list
+  arrived but every detail call failed. Neither is distinguishable from "MyAnimeList has nothing"
+  in the return value, so `fetchDiscoverPage` catches the message off the progress stream and
+  rethrows it. Without that, an outage would render as an empty category with no message and no
+  retry — a regression the old callback-driven state machine did not have.
+- **`retry: false`, explicitly.** `queryClient.ts` sets `retry: 1` for every query, which inherited
+  here would silently re-run the whole pipeline — a list call, one `/anime/{id}` per result, the
+  closure expansion — on any failure. That is guardrail #3's "never hammer endpoints in tight
+  loops" for no gain, and the only visible symptom would be a slower error. The retry on this
+  screen is a button.
+- **The progress line stays local state.** TanStack models a fetch as pending-then-settled with no
+  channel in between, and "Fetching details (12/25)..." is rendered by both the search view and the
+  View All grid, so it is written from inside the queryFn into a `useState` and falls back to the
+  old "Loading..." if nothing wrote it.
+- **The key went into `queryClient.ts`'s registry under a root of its own, not `libraryKeys`.**
+  That root is wiped on sign-out; Discover's rows are MyAnimeList catalogue data, identical for
+  every account, so the next account gets them warm. What makes that safe rather than a leak is
+  that the tracked-id filter is applied *outside* the query — which is also what lets a show added
+  from this screen vanish with no refetch. Moving it there is what made it importable under Jest
+  (`DiscoverRepository.ts` reaches AsyncStorage through the Supabase client and cannot be), so the
+  key is covered by real unit tests rather than by reading its source.
+
+**10 tests** in `__tests__/discoverQueryCache.test.ts` — seven over `discoverKeys` and `hashKey`,
+three reading the repository for what a render cannot show. The load-bearing pair: that the preview
+row's key and the View All grid's key differ (one served from the other caps the grid at ten
+results, with nothing to show anything is missing), and that **`retry: false` is still there**.
+Both confirmed by breaking them and watching them fail, then reverting. `emptyStateCause.test.ts`'s
+`allTracked` guard fired on this change — the test working — and was rewritten to pin the
+*relationship* between the filtered and unfiltered names rather than one quoted expression.
+
+**Deliberately not widened to `usePaginatedDiscover`**, the adjacent hook on the same screen, which
+still has its own `useState`/`useEffect`/`retryNonce`. It accumulates pages rather than holding one
+result, so it is `useInfiniteQuery` and a different piece of work, not the same edit twice. Flagged
+here rather than left to be noticed, since plan 30's through-line is that a fix landing on one of
+two adjacent sites is the defect.
+
+**Check (yours — gate line 36).** Open Discover and let the three rows load. Leave the tab and come
+back: **the rows are already there, with no spinner and no progress line.** Then submit a search,
+leave, come back to it. Then press **Retry** on a section you have made fail (airplane mode, or
+throttle the network in the browser's Network tab) and confirm it refetches. Then **add a show from
+Discover** and confirm it leaves the row immediately — with no refetch in the Network tab. Both
+registers. **Failure looks like** a flash of empty state or a spinner on return, a retry button that
+does nothing, a newly-added show still listed, or an error that reads as an empty category instead
+of an error.
 
 **Step 3 — persist the query cache.** Add `@tanstack/query-async-storage-persister` plus
 `PersistQueryClientProvider` in `app/_layout.tsx`, wrapped in try/catch, with the sign-out purge

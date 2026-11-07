@@ -23,10 +23,23 @@ describe('Discover tells its two empty results apart', () => {
 
   // The flag has to be set from the *unfiltered* array, which is the only place that distinction
   // still exists — once the filter has run, both cases are an empty list.
+  // Rewritten for plan 19 step 2, which moved `useDiscoverResults` onto TanStack Query and so
+  // removed the `state.series` this used to quote. It fired on that change, which is the test
+  // working — and the fix was to stop quoting one expression and pin the relationship between the
+  // names instead: whatever the unfiltered array is called, it is the one `allTracked` counts and
+  // the one the filter was called *on*, and the filtered result is what `series:` renders. A
+  // rename can no longer turn this into a test of nothing, and swapping the two would fail.
   it('sets allTracked from results the tracked filter removed', () => {
     expect(repository).toContain('allTracked: boolean');
-    expect(repository).toMatch(/allTracked: state\.series\.length > 0 && shown\.length === 0/);
-    expect(repository).toMatch(/allTracked: pages\.length > 0 && shown\.length === 0/);
+    const filters = [...repository.matchAll(/const (\w+) = (\w+)\.filter\(\(s\) => isNotTracked/g)];
+    // Two hooks draw Discover rows: the preview/search one and the paginated "View all" grid.
+    expect(filters).toHaveLength(2);
+    for (const [, filtered, unfiltered] of filters) {
+      expect(unfiltered).not.toBe(filtered);
+      expect(repository).toContain(
+        `series: ${filtered}, allTracked: ${unfiltered}.length > 0 && ${filtered}.length === 0`,
+      );
+    }
   });
 
   it('gives the results grid a message for each cause and picks between them', () => {
