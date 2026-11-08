@@ -1,6 +1,7 @@
 # PRD 15 — MAL §3(c) and what this app keeps on a server
 
-**Status: written 2026-11-08, unsigned. No code until it is signed off.**
+**Status: written 2026-11-08. Step 1 signed off the same day — see "Decisions" below.**
+**Steps 2 and 4 are buildable. Step 3 is blocked on one fact only the user has.**
 **Plan 31.** Arrived from plan 25 step 3's reading of the MAL agreement
 (`docs/research/mal-api-agreement.md`), which found this clause and found that the repo did not know
 it existed.
@@ -9,6 +10,43 @@ it existed.
 > below is a judgment call that belongs to the user. What this document is for is making sure the
 > call is made knowingly, with the clause quoted and the actual data inventory in front of it,
 > rather than left as an unknown — which is the state it is in today.
+
+---
+
+## Decisions, 2026-11-08 — this is step 1, and it is done
+
+Four of the five open questions are answered. **Two of the answers changed this document rather than
+merely confirming it**, which is noted against each.
+
+1. **§3(c) reaches the app's own signed-in user's own data — the broad reading.** **This changed the
+   basis of option A.** The narrow, purposive reading (a security clause aimed at warehousing other
+   people's data, its own example being "forum posts") was available and is not what was chosen. The
+   text decided it: the sentence says "personal information of MyAnimeList users" with no qualifier,
+   and the carve-out that follows — "but Your Applications may … store such information and content
+   **on the client-side**" — makes obvious sense for the app's own user's data and very little sense
+   for third parties' forum posts. That permission implies the clause was drafted with the app's own
+   user in mind. **So this project does not argue §3(c) away.** It accepts that the import seed, the
+   MAL tokens and the MAL identity fields are in scope, and manages that openly.
+2. **Option A+C, plus the `mal_username` half of B** (question 4 below). Name the clause in the
+   guardrails with the decision behind it, draft the §4(b) notice, and remove the one piece of stored
+   MAL personal information that nothing needs.
+3. **How much architectural detail goes in the notice: settled at step 3, with the user** — and now
+   more pointed than when it was written, because the notice is an **update** and must be consistent
+   with what was already said (question 5).
+4. **Drop the stored `mal_username` regardless.** Cheap, the degraded path already ships, and under
+   the broad reading it is plainly a MAL user's personal information held server-side for a sidebar
+   greeting. **This changed the scope of this PRD**: it was written with "no schema or architecture
+   change" in scope-out, and that is no longer true — see Scope.
+5. **A §4(b) notification was sent before.** So step 3 drafts an **update, not a first notice**, and
+   it is blocked until the prior correspondence is in hand: an update that contradicts or silently
+   repeats an earlier notice is worse than a late one. **This is the only thing in this PRD a session
+   cannot proceed on.**
+
+**What the guardrail entry must now say, given decision 1.** Not "we read §3(c) and it does not
+apply to us" — that reading was considered and rejected. It says: the clause covers data this app
+holds server-side; the architecture was chosen for reasons that predate knowing it; the exposure is
+three specific things; and the response is disclosure under §4(b) rather than an argument. A future
+session must be able to read it and not reason as though the clause were disposed of.
 
 ---
 
@@ -108,23 +146,24 @@ tokens, and a one-time import seed.
 
 ## Options, with a recommendation
 
-### A. Name the risk, change nothing structural
+### A. Name the risk, change nothing structural · **chosen, with C and part of B**
 
-Add the guardrail entry; make the arguments on the record; keep the architecture.
+Add the guardrail entry; keep the architecture.
 
-**The arguments, which are real but are arguments:** the data is the signed-in user's *own*, pulled
-at their request through their own OAuth grant; the app is personal, single-developer and strictly
-non-commercial; §3(c) sits inside a security-and-confidentiality clause whose evident purpose is to
-stop developers warehousing *other people's* MAL data where a breach would expose it; the stored
-seed is immediately subject to the user's own overwriting; and the agreement elsewhere plainly
-contemplates server-side applications, including token refresh.
+**As written, this option rested on the narrow reading, and decision 1 rejected that.** What A means
+now is narrower and more honest: the clause applies, the architecture is in tension with it, and the
+entry records that as an accepted, named risk with a decision behind it. The mitigating facts stay
+worth stating — the data is the signed-in user's *own*, pulled at their request under their own OAuth
+grant; the app is personal, single-developer and strictly non-commercial; the stored seed is
+immediately subject to the user's own overwriting; the agreement elsewhere plainly contemplates
+server-side applications, including token refresh — but they are **mitigation, not a defence that
+the clause is inapplicable.** The guardrail must not blur those two.
 
-**Cost:** an hour of writing. **Risk:** undischarged. §18 audit rights make it a live risk rather
-than a theoretical one, and "we read the clause and decided it was fine" is a materially better
-position than "we never read it" — but it is still our own reading of a clause that, read plainly,
-points the other way.
+**Cost:** an hour of writing. **Risk:** A alone leaves the risk undischarged, and §18's audit rights
+(surviving a year past termination) make that live rather than theoretical. Which is why it was not
+chosen alone.
 
-### B. Shrink the footprint to what the app actually needs
+### B. Shrink the footprint to what the app actually needs · **the `mal_username` half chosen; the rest deferred**
 
 The cheap, real reductions, independent of A:
 
@@ -142,7 +181,12 @@ The cheap, real reductions, independent of A:
 **Cost:** small and well-bounded; each piece is its own step with its own check. **Risk:** reduces
 the footprint, does not resolve the clause — the import seed and the tokens remain.
 
-### C. Use the §4(b) notification as the vehicle — **recommended, together with A**
+### C. Use the §4(b) notification as the vehicle · **chosen, and load-bearing rather than complementary**
+
+**Decision 1 is what promoted this.** Under the narrow reading C was a belt-and-braces addition to a
+posture that already argued the clause away. Under the broad reading it is the only thing that
+actually responds to a clause we accept applies to us — A documents the tension, C is what discharges
+it.
 
 §4(b) is **not optional and is already owed.** The agreement requires notifying MAL on release and
 on major upgrades and allowing review, via the Customer Support Form (§19(b)). That makes it the one
@@ -168,7 +212,7 @@ that silence does not.** Against that — the obligation is not conditional on o
 triggers it anyway, and a disapproval discovered now costs a weekend's rearchitecting, while one
 discovered after a public deploy and an audit costs the project.
 
-### D. Revert to client-side storage
+### D. Revert to client-side storage · **rejected 2026-11-08, with a reason**
 
 Undo Phase 12: a local store as the source of truth, Postgres as sync transport only. The one option
 that squarely complies. **It also gives back everything Phase 12 bought** — the web build (the
@@ -189,10 +233,23 @@ Revisit only if C returns a disapproval.
 - A drafted §4(b) notice, reviewed by the user before anything is sent. **Sending is the user's act,
   not a session's** — it is outward-facing correspondence with the licensor.
 - Correcting `docs/research/mal-api-agreement.md`'s §3(c) section on the two points above.
+- **Removing the stored `mal_username`** (decision 4). **This was in scope-out when this PRD was
+  written and decision 4 moved it in**, so the "no schema or architecture change" line below is
+  qualified rather than absolute. What it touches: `mal-oauth-callback` stops writing the field,
+  `src/account/displayName.ts` and whatever reads it fall back to the greeting already shipped for
+  pre-2026-10-14 accounts, and the values already in `auth.users.user_metadata` are cleared for
+  existing accounts. **It is not a migration** — `user_metadata` is not in `supabase/migrations/` —
+  but it is a code change plus a one-time data change, which is more than this PRD originally
+  claimed to contain, and it gets its own step and its own check.
 
 **Explicitly out:**
-- **Any schema or architecture change.** Option B's reductions are a separate plan if B is chosen;
-  option D is out unless C forces it. **No migration lands under this PRD.**
+- **Any *schema* change, and option B beyond `mal_username`.** No file is added to
+  `supabase/migrations/` under this PRD. `mal_user_id` **stays**: `mal-oauth-callback` resolves "does
+  a Supabase account already exist for this MAL identity" by it, which is what makes "Continue with
+  MyAnimeList" idempotent, and replacing it with a hash is a real change to the auth path — its own
+  plan, not a step here. Token-retention scoping is likewise deferred: the monthly sync needs a live
+  refresh token, so "the period of time reasonably necessary" is close to indefinite and the
+  question deserves its own reading. Option D is out unless a §4(b) reply forces it.
 - **Sending anything to MAL.** Drafting only.
 - §4(c) (abuse-reporting resource) and §4(f) (privacy-policy comparison). Both are real and both are
   in "What is still owed"; neither is this clause, and bundling three obligations into one step is
@@ -231,32 +288,43 @@ Revisit only if C returns a disapproval.
 
 ---
 
-## Open questions — these are what the sign-off is for
+## Open questions — **four of five answered 2026-11-08; one blocks step 3**
 
-1. **Which option?** A+C is the recommendation. A alone is defensible and cheap. C alone is
-   incomplete (the risk should be named in the repo either way).
-2. **Does "personal information of MyAnimeList users" include the app's own signed-in user's own
-   data, or only third parties'?** The whole weight of option A rests on the narrow reading. This is
-   the single question most worth the user's own judgment, and it is genuinely arguable both ways.
-3. **If C: how much architectural detail goes in the §4(b) notice?** Enough that an approval means
-   something; not so much that it reads as a request for pre-clearance we are not entitled to.
-4. **Does option B's `mal_username` removal happen regardless?** It is cheap, it reduces real
-   exposure, and the degraded path already ships. Arguably it should not wait on question 2.
-5. **Is there a prior §4(b) notification?** The app has been in development since the Kotlin build
-   and has never been publicly released, so probably no notice was ever owed until now — but if one
-   was sent during the Kotlin phase, this is an update rather than a first notice.
+The answers and what they changed are in "Decisions" above. Kept here as the record of what was
+asked, because a question that turns out to have no open decision in it is itself worth knowing:
+
+1. **Which option?** → **A+C, plus B's `mal_username` half.** Answered.
+2. **Does "personal information of MyAnimeList users" include the app's own user's own data?** →
+   **Yes, the broad reading.** Answered, and it is the answer that reshaped the document: option A
+   stopped being a defence and became a disclosure.
+3. **How much architectural detail in the §4(b) notice?** → **Settled at step 3, with the user.**
+   Not blocking steps 2 and 4.
+4. **Does `mal_username` removal happen regardless?** → **Yes.** Answered; moved into scope.
+5. **Is there a prior §4(b) notification?** → **Yes, something was sent.** **This is now the one
+   open item, and it blocks step 3 alone.** What is needed: roughly when, through what channel (the
+   Customer Support Form of §19(b), the API client-ID registration, or ordinary email), what the app
+   was described as at the time, and whether MAL ever replied. **Why it blocks rather than merely
+   informs:** an update that contradicts an earlier description, or that silently re-describes the
+   app as though nothing had been said, is worse than a late one — and if the earlier notice
+   described the Kotlin app, the architecture has since changed twice (Phase 8's server-side token
+   custody, Phase 12's direct-Postgres cutover), which is exactly the "major upgrade" §4(b) is
+   about. If the correspondence cannot be found, say so: step 3 then writes an update that states
+   plainly that a prior notice was sent and its contents are not to hand, which is honest and
+   verifiable, rather than guessing at consistency with something unknown.
 
 ---
 
 ## Implementation plan
 
-Each step ends with a check the user runs. **Steps 2 and 3 do not start until step 1 is answered**,
-because both are shaped by which option is chosen.
+Each step ends with a check the user runs. **Step 1 is done**; steps 2 and 4 are buildable in either
+order; **step 3 is blocked on question 5.**
 
-**Step 1 — Answer the open questions.** No code. The deliverable is this PRD, amended with the
-decisions and the reasoning, and the option chosen recorded in it.
-**Check:** read the amended PRD; every one of the five questions has an answer attached, and option
-D's rejection has a reason. Failure: a question still open, or an option chosen without a why.
+**Step 1 — Answer the open questions.** · **done 2026-11-08.** No code. The deliverable was this PRD
+amended with the decisions and the reasoning, which is the "Decisions" section.
+**Check:** read "Decisions"; four of five questions have an answer attached, the fifth says what it
+is waiting for and why, option D's rejection has a reason, and the two answers that *changed* this
+document say so against themselves. Failure: a question answered without a why, or a decision that
+contradicts a section the decision was supposed to amend.
 
 **Step 2 — The guardrail entry, and the six wording corrections with it.** `CLAUDE.md`'s
 "Non-negotiable guardrails" gains the §3(c) entry; guardrails #2, #3 and #4, the non-commercial line
@@ -270,13 +338,27 @@ cite `docs/research/mal-api-agreement.md`. Failure: it answers as though the cla
 treats the guardrail as permission, or cannot say what was decided. Then run `npx jest` — 911 tests
 over 67 suites must still pass, `vendorFacts.test.ts` included, since it pins guardrail #3's wording.
 
-**Step 3 — Draft the §4(b) notice** (only if C is chosen). A single Markdown file,
-`docs/research/mal-4b-notice.md` or similar, written to be pasted into MAL's Customer Support Form.
-Not sent.
+**Step 3 — Draft the §4(b) notice, as an update to the one already sent** · **blocked on question
+5.** A single Markdown file, `docs/research/mal-4b-notice.md`, written to be pasted into MAL's
+Customer Support Form (§19(b)). Not sent. Because a prior notice exists, it opens by referring to it
+and says what has changed since — which, if that notice described the Kotlin app, is Phase 8's move
+of token custody to the server and Phase 12's direct-Postgres cutover, both squarely "major
+upgrades" in §4(b)'s own sense, plus the public share link and the pending web deploy.
 **Check:** read it as MAL would. It must say what the app is, that it is non-commercial, what it
-stores server-side, that §3(c) is known, and what our reading is — in a page, without pleading.
-Failure: it omits the architecture, omits §3(c), or reads as a request for permission the agreement
-does not offer. **Sending it is the user's decision, taken separately.**
+stores server-side, that §3(c) is known and what our reading is, and what changed since the prior
+notice — in a page, without pleading. Failure: it omits the architecture, omits §3(c), reads as a
+request for permission the agreement does not offer, or re-introduces the app as though nothing had
+been sent before. **Sending it is the user's decision, taken separately.**
+
+**Step 4 — Stop storing `mal_username`.** `mal-oauth-callback` stops writing it to
+`user_metadata`; the greeting falls back to the path already shipped for accounts that linked MAL
+before 2026-10-14; the values already stored are cleared for existing accounts. `mal_user_id` stays
+(see Scope). Independent of step 3, so it does not wait on question 5.
+**Check:** sign in through "Continue with MyAnimeList" on a local dev server, then look at the
+sidebar — it must read "Welcome back" rather than a MAL username, and signing in must still land in
+the right account rather than creating a second one, which is what proves `mal_user_id` was left
+alone. Failure: a username still displayed, a crash where the greeting was, or a duplicate account.
+Then confirm the stored values are gone for the test account.
 
 **Not a step, but the sequencing rule that matters:** step 3 lands before the Render deploy. If the
 deploy comes first, §4(b)'s notification is late rather than owed.

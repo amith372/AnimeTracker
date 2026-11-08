@@ -78,16 +78,16 @@ nothing missing, and it was **the primary source behind it** that had never been
   now holds the wizard that runs it, and it stays **last behind the gate** regardless. It is not a
   candidate a session can take: the gate has 34 checks left and the move is pinned behind all of them.
 
-**And the asking has a signature-gated step again, because step 3's reading produced one.** Plan 25
-step 3 put **six wording corrections, one architectural risk and three unmet obligations** into
-"What is still owed", and the largest of them is now **plan 31 / `prd/15-server-side-storage.md`**,
-written the same day and unsigned. Its **step 1 is answering five questions**, the central one being
-whether §3(c)'s "personal information of MyAnimeList users" reaches the app's own signed-in user's
-own data or only third parties' — the question the whole of option A rests on, and genuinely
-arguable both ways. **Nothing in it is code**; steps 2 and 3 are wording and a drafted notice, and
-no migration lands under it. The §4(b) notify-on-release duty attaches to the Render deploy this
-file already owes, which is what makes the sequencing matter: settle it before that deploy, not
-after.
+**There is buildable work again, for the first time since plan 2 cleared: plan 31 steps 2 and 4.**
+Plan 25 step 3's reading put six wording corrections, one architectural risk and three unmet
+obligations into "What is still owed", and the largest became **plan 31 /
+`prd/15-server-side-storage.md`**, whose **step 1 was signed off the same day**. The central question
+— whether §3(c) reaches the app's own signed-in user's own data — was answered **broad**, which is
+the harder answer and the one that removed option A's basis as a defence. **Step 2** is the guardrail
+entry plus the six wording corrections (one sitting, since they touch the same files). **Step 4**
+stops storing `mal_username`. **Step 3 is blocked** on the contents of a §4(b) notice already sent,
+which only the user has. The §4(b) duty attaches to the Render deploy this file already owes, which
+is what makes the sequencing matter: settle it before that deploy, not after.
 
 **Two items are neither code nor a choice:** **26g**, which is answered on the Android emulator
 during gate line 17 rather than by reading code, and **plan 27 step 6**, which deletes
@@ -818,9 +818,10 @@ Carried forward from finished work. None of these is a defect, and none is sched
   tokens, and the **one-time import seed** — because every mark made in this app afterwards is our
   own content, not content obtained through the API. It also corrected the reading's claim that the
   import stores episode progress: it does not, and no column holds one. **Four options with a
-  recommendation (A+C: name the risk, and use the §4(b) notice as the vehicle), and five open
-  questions that are what the sign-off is for.** Still the largest open compliance question here,
-  and the one thing that could bear on architecture rather than prose.
+  recommendation, and five open questions that are what the sign-off is for.** **Step 1 signed off
+  2026-11-08: the broad reading (§3(c) does reach our own user's data), option A+C plus B's
+  `mal_username` half, and a prior §4(b) notice exists — which blocks step 3 alone.** Steps 2 and 4
+  are buildable. Still the largest open compliance question here.
 - **Three agreement obligations have no step anywhere in this file.** All three are new, all are
   small, and §4(b) has a deadline attached to work already owed:
   - **§4(b) — notify MAL on release and on every major upgrade, and allow review.** Its examples
@@ -1011,7 +1012,7 @@ across two projects is how the two diverge silently.
 
 ---
 
-# Plan 31 — MAL §3(c) and what this app keeps on a server · **PRD written 2026-11-08, unsigned**
+# Plan 31 — MAL §3(c) and what this app keeps on a server · **step 1 signed off 2026-11-08; steps 2 and 4 buildable, step 3 blocked**
 
 **`prd/15-server-side-storage.md` is the whole thing** — the clause quoted, the data inventory read
 off the migrations, four options with a recommendation, five open questions, three steps each with a
@@ -1032,6 +1033,23 @@ and **no migration lands under it** — steps 2 and 3 are wording in `CLAUDE.md`
 drafted notice — so it cannot invalidate a screen check the way a fix would. And **§4(b) attaches it
 to the Render web deploy this file already owes**: that deploy is the notification trigger, so the
 architecture gets described to MAL whether or not this plan is built. Settling it first is cheap.
+
+**Step 1 was signed off the same day, and two of its four answers changed the PRD rather than
+confirming it.** The **broad** reading of §3(c) was chosen — it *does* reach the app's own
+signed-in user's own data — which **removed option A's basis as a defence**: the project no longer
+argues the clause away, it accepts the tension and discloses it. So the guardrail entry step 2
+writes must read as a named, accepted risk, never as "§3(c) does not apply to us", and the
+mitigating facts in it are mitigation rather than a defence. The option is **A+C plus B's
+`mal_username` half**, which also means this PRD's original "no schema or architecture change" is
+qualified: **step 4 stops storing `mal_username`** (a code change plus a one-time `user_metadata`
+clear, not a migration). `mal_user_id` **stays** — it is what makes "Continue with MyAnimeList"
+idempotent.
+
+**Step 3 is blocked on one fact only the user has: a §4(b) notice was sent before**, so the draft is
+an **update**, not a first notice, and an update that contradicts or silently repeats an earlier
+description is worse than a late one. Needed: roughly when, through what channel, how the app was
+described, and whether MAL replied. If it cannot be found, the update says so plainly rather than
+guessing. **Steps 2 and 4 do not wait on it.**
 
 **The one thing a session must not do with it:** send anything to MAL. Step 3 drafts the §4(b)
 notice; sending it is outward-facing correspondence with the licensor and is the user's act.
