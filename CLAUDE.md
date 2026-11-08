@@ -159,6 +159,30 @@ longer is. Cite the new file when you add one.
 
 ---
 
+## Agent skills
+
+**Two pointer files under `docs/agents/`, for the installed `mattpocock-skills` set** (plan 2,
+2026-11-08). They follow `setup-matt-pocock-skills`' own template, written by hand because that
+skill is not installed. **The pointers only work because this section exists** — nothing loads
+`docs/agents/*.md` on its own, and `CLAUDE.md` is the file every session gets.
+
+### Issue tracker
+
+**There is none, and none should be created.** The work list is `build_plan.md`; what a step *is*
+and why is its `prd/N-name.md`. No GitHub issues (the Issues tab is unused by choice, and `gh` is
+not installed on this machine), no `.scratch/`, no wayfinding map. See
+`docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+**Single-context, and read in one order: `GLOSSARY.md` → `SPECS.md` → `CLAUDE.md`** — vocabulary,
+then behaviour, then practice. **There is no `docs/adr/` and none should be created**: decisions live
+in the PRD while a step is unlanded, in the commit message once it lands, in `DESIGN.md` for design,
+and in `build_plan.md`'s "Standing lessons". See `docs/agents/domain.md` for the reasoning and for
+the two term pairs this repo distinguishes on purpose.
+
+---
+
 ## Conventions
 
 - **Comment every non-trivial function** (repositories, domain logic, DB queries, auth flow — anything not self-evident from its name) with what it does and why it exists. Not line-noise — enough that reading a file top-to-bottom explains its purpose without asking. This exists specifically so the code stays explainable; don't let it lapse.

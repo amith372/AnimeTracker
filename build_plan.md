@@ -32,7 +32,7 @@ never read off what the implementation returned.
 
 ---
 
-## Current state, 2026-11-07
+## Current state, 2026-11-07, with 2026-11-08 on top of it
 
 > **This file was compressed on 2026-11-07, from 305KB to roughly a third of that**, because the
 > rule two sections up — a landed step becomes one line the same day — had not been kept for a
@@ -58,26 +58,23 @@ questions of its own, so "needs sign-off" in this file does not always mean "nee
 Round three put step 3's actual decisions up and **found a question the PRD had never asked** (what
 the persister writes to disk; the answer — an allowlist — became the shape of the code). Round four
 produced **plan 25 step 1**, the region wizard, and found both a step the PRD had no route for on
-this machine and three things it had wrong. Round five produced this compression. **Round six
-produced plan 2's split** (2026-11-08), and the asking found two things that plan had never said:
-its "roughly halves" claim was false of the move it described (§1–§9 is 37% of `CLAUDE.md`, not
-half), and **27 source comments cite `CLAUDE.md` by section** and would all have been stranded
-silently. **Read the candidate closely enough that the asking can find what it is missing** — that
-is where five of the six went.
+this machine and three things it had wrong. Round five produced this compression. **Round six produced
+plan 2 entire** (2026-11-08, both halves), and the asking found three things that plan had never
+said: its "roughly halves" claim was false of the move it described (§1–§9 is 37% of `CLAUDE.md`,
+not half); **27 source comments cite `CLAUDE.md` by section** and would all have been stranded
+silently; and its second half named two files that **nothing loads** — `docs/agents/*.md` reaches a
+session only through an `## Agent skills` block in `CLAUDE.md`, which the plan never mentioned, so
+the step as written would have produced two documents no skill ever opened. **Read the candidate
+closely enough that the asking can find what it is missing** — that is where five of the six went,
+and plan 2 was the one where reading the *skills* mattered as much as reading the plan.
 
-**The candidates, each needing a signature and none a PRD** (`CLAUDE.md` exempts a step this
-file already names, and each of these is named with its decisions stated):
+**The candidates — now two, plan 2 having cleared** (`CLAUDE.md` exempts a step this file already
+names, and each of these is named with its decisions stated):
 - **Plan 25 step 3** — vendor facts under `docs/research/`. Its decisions are where the files live
   and which of the three readings already done get back-filled. Two things to settle with it: the
   step's own check cannot pass unless something points a session at those files, and guardrail #3
   reads "never fetch `myanimelist.net` HTML pages" while the licence agreement is one — so citing
   it wants that guardrail worded as data-scraping rather than legal text.
-- **Plan 2's second half** — the two `docs/agents/` pointer files. **The split itself landed
-  2026-11-08**: `SPECS.md` now holds the Data model, the status-derivation table and all nine
-  feature specs, and `CLAUDE.md` went 64,767 → 32,860 chars. What is left is the pointers, and the
-  one thing that dates them: the `domain-modeling` pointer predates `GLOSSARY.md`, which is now the
-  first file that skill should read — so the file names `GLOSSARY.md`, then `SPECS.md`, then
-  `CLAUDE.md`, in that order, not `CLAUDE.md` alone as written.
 - **Plan 3** — the region move. `prd/8-closer-region.md` is written, `scripts/region-cutover/`
   now holds the wizard that runs it, and it stays **last behind the gate** regardless.
 
@@ -94,7 +91,7 @@ nearly everything these lines cover, so most of the list would fail against the 
 wrong reason.
 
 **The repo, as of this compression:** tree clean, `tsc --noEmit` clean, **889 tests over 64 suites**,
-**91 commits ahead of `origin/master`** (read 2026-11-08, before this sitting's own commit), and **git push permission is still spent** — it was granted
+**92 commits ahead of `origin/master`** (read 2026-11-08, before this sitting's own commit), and **git push permission is still spent** — it was granted
 for a backlog that no longer exists. Ask before committing anything further, and ask before pushing.
 
 **If another session may be writing this file**, guard every write on an md5 of the file as the two
@@ -659,6 +656,15 @@ mostly; none needs a device.
   `__tests__/specsPointers.test.ts` holds the mechanical half (eleven anchors resolve, no comment
   cites `CLAUDE.md §N`), so what this check is for is whether the *seam* reads correctly to someone
   who was never told it exists.
+- **Plan 2's pointer files — a skill reads them instead of proposing its own.** Invoke
+  `mattpocock-skills:domain-modeling` on something that would normally make it reach for the
+  default layout — ask it to record a decision, or to check a term against the model. It must read
+  `GLOSSARY.md`, then `SPECS.md`, then `CLAUDE.md`, and it must **not** offer to create `docs/adr/`
+  or a second glossary. Then ask any skill to "file this as an issue": it must point at
+  `build_plan.md` rather than reach for `gh` or `.scratch/`. Failure is a skill that proposes
+  `docs/adr/`, reads `CLAUDE.md` for the data model (it is `SPECS.md`'s now), or never opens
+  `docs/agents/` at all — that last one meaning the `## Agent skills` block is not doing its job,
+  which is the whole mechanism. `__tests__/agentPointers.test.ts` holds the mechanical half.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
@@ -719,6 +725,19 @@ Carried forward from finished work. None of these is a defect, and none is sched
   slot**, the public share page, **and a reconcile row**. The same two omissions were in
   `DESIGN.md`'s surface list until 2026-11-08. A comment fix, worth doing in whichever sitting next
   opens that file.
+- **Three of the five issue-tracker skills `docs/agents/issue-tracker.md` is written for are not
+  installed.** `to-spec`, `to-tickets`, `implement-spec`, `wayfinder` and `triage` are the consumers
+  of that file, and none of the five is in the installed set — which plan 25 had already declined
+  all five by name, for the reason that this file's contract is one step, one check, stop. The file
+  was still written, because what it mainly does is tell *any* agent not to invent a tracker, and
+  because `setup-matt-pocock-skills` (also not installed) would otherwise be the only thing that
+  ever wrote it. **If those skills are ever installed, re-read it against them** rather than
+  assuming it already fits: its "Wayfinding operations" section is a refusal, not a configuration.
+- **`code-review`'s Standards axis has no `CODING_STANDARDS.md` to find here.** It searches rather
+  than requiring the exact filename — "every file that documents how code should be written" — so
+  it will reach `CLAUDE.md`'s Conventions on its own, and no pointer was added for it. Noted because
+  plan 25 recorded this as a reason to defer that skill, and the searching is why it is not a
+  blocker. Revisit only if a run of it visibly misses the Conventions.
 - **`design_review.md` holds four citations to sections that moved** — three to `CLAUDE.md` §9 and
   one to its §2, both now `SPECS.md`'s. Deliberately **not** re-pointed on 2026-11-08: plan 27
   step 6 deletes that file once the gate clears, and re-pointing a file scheduled for deletion is
@@ -784,6 +803,12 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 - **Plan 1 — Recommendations with deeper taste and real variety** · done 2026-10-14. Nine steps,
   all checked. `prd/1-recommendation-variety.md` deleted when step 8 landed; what it left owed is
   in "What is still owed".
+- **Plan 2 — The practices adopted 2026-10-11** · both halves done 2026-11-08. The split
+  (`SPECS.md`, a "Where to read" table of eleven grep anchors, 47 citations re-pointed over 31
+  files, `CLAUDE.md` 64,767 → 32,860 chars) and the two `docs/agents/` pointer files plus the
+  `## Agent skills` block that is what actually makes them reachable. Checks are the two in "Checks
+  that are not gate lines"; `__tests__/specsPointers.test.ts` and `__tests__/agentPointers.test.ts`
+  hold the mechanical halves.
 - **Plan 4 — A public, account-free share link for your list** · done 2026-10-16. Four steps, all
   checked. `prd/2-public-share.md` deleted; its decisions are `CLAUDE.md` §9, and its compliance
   reading is in the commits that built it.
@@ -838,33 +863,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Five things, in the order this file schedules them: two that need a signature (plan 25 step 3, plan
-2), one that needs a device (26g), one that is a condition rather than a step (plan 27 step 6), and
-the region move, which is last behind the gate whatever else happens.
-
-# Plan 2 — The practices adopted 2026-10-11 · **the split is built; the two pointer files are not**
-
-Approved alongside plan 1 and independent of it. Step 0 above is the fourth of these and is in
-plan 1 only because it must exist before anything else is committed.
-
-- **Split the feature specs out of `CLAUDE.md`** · **built 2026-11-08**. `SPECS.md` holds the Data
-  model, the status-derivation table and §§1–9; `CLAUDE.md` holds a "Where to read" table of eleven
-  grep anchors and went **64,767 → 32,860 chars** — so "roughly halves" is true of what shipped,
-  though it was not true of the §1–§9 move the plan described, which is 37%. Making it true took
-  the Data model as well, signed off 2026-11-08. 47 citations re-pointed across 31 files. Its check
-  is in "Checks that are not gate lines"; `__tests__/specsPointers.test.ts` holds the mechanical
-  half.
-
-### `docs/agents/domain.md` + `docs/agents/issue-tracker.md` · **the remaining half**
-Two short files telling installed skills that `GLOSSARY.md` → `SPECS.md` → `CLAUDE.md` are the
-domain model, in that order, and that this file is the work list — so
-`mattpocock-skills:domain-modeling` and friends stop looking for `CONTEXT.md` and `docs/adr/`.
-**The ordering is what the original wording got wrong**: it named `CLAUDE.md` alone, written before
-`GLOSSARY.md` existed and before the split moved the data model out.
-**Check:** invoke the domain-modeling skill and confirm it reads those three in that order instead
-of proposing new ones.
-
----
+Four things, in the order this file schedules them: one that needs a signature (plan 25 step 3),
+one that needs a device (26g), one that is a condition rather than a step (plan 27 step 6), and the
+region move, which is last behind the gate whatever else happens. **Plan 2 cleared 2026-11-08** and
+is in the finished list above.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
