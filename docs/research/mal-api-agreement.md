@@ -343,9 +343,16 @@ the API.
 > `list_status.status`; no column in `series_entries` holds a watched-episode count, and `watch_state`
 > is a three-value enum. Overstating our own exposure is as bad as understating it.
 > **(2) `mal_user_id` and `mal_username` live in `auth.users.user_metadata`** and this section missed
-> them — `mal-oauth-callback` writes both on every MAL sign-in or link, and `src/account/displayName.ts`
-> reads the username for the sidebar greeting. A MAL username is personal information of a MAL user by
+> them — `mal-oauth-callback` wrote both on every MAL sign-in or link, and `src/account/displayName.ts`
+> read the username for the sidebar greeting. A MAL username is personal information of a MAL user by
 > any reading, so it belongs in the inventory below rather than being absent from it.
+> **The username half was then removed, the same day** (plan 31 step 4): the function no longer asks
+> MAL for the `name` field, writes `mal_username: null` on every sign-in and link so that the
+> accounts which already had one lose it without a migration, and the greeting falls back to
+> "Welcome back". It is the only thing in the whole inventory that the app could simply stop
+> keeping — `mal_user_id` resolves which Supabase account a MAL identity belongs to, the tokens run
+> the monthly sync, and the import seed is the library itself. So read this paragraph as the record
+> of what was found, and the inventory below as one line shorter than it was when it was written.
 > **What the PRD concluded:** the exposure is **three things** — the MAL identity fields (in both
 > places), the MAL tokens, and the one-time import seed. Everything the user marks in the app
 > afterwards is content generated *here*, not obtained through the API. The project took the **broad**

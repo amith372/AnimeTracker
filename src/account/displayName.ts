@@ -11,8 +11,11 @@ import { useAccountSession } from '@/account/accountRepository';
  * session resolves, rather than flashing "Guest" and then correcting itself a moment later. A
  * greeting that changes who it is addressing is worse than one that arrives a beat late.
  *
- * Reads `user_metadata.mal_username`, which mal-oauth-callback writes on every MAL sign-in or
- * link. No network call of its own: the session is already in memory.
+ * **Reads nothing from `user_metadata`, deliberately** — plan 31 step 4 stopped storing
+ * `mal_username` there (MAL §3(c); `CLAUDE.md` guardrail #6 and `prd/15-server-side-storage.md`),
+ * and this hook stopped reading it in the same step so a session minted before that change cannot
+ * still paint a MAL username out of its cached metadata. The session's own email and anonymous
+ * flag are all this needs, and both are already in memory: no network call of its own.
  */
 export function useDisplayName(): { name: string | null; loading: boolean } {
   const { session, loading } = useAccountSession();
@@ -20,13 +23,9 @@ export function useDisplayName(): { name: string | null; loading: boolean } {
   if (loading) return { name: null, loading: true };
   if (!session) return { name: null, loading: false };
 
-  const metadata = session.user.user_metadata as { mal_username?: unknown } | null;
-  const malUsername = typeof metadata?.mal_username === 'string' ? metadata.mal_username : null;
-
   return {
     name: resolveDisplayName({
       isAnonymous: session.user.is_anonymous ?? false,
-      malUsername,
       email: session.user.email,
     }),
     loading: false,

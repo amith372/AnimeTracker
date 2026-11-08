@@ -78,17 +78,24 @@ nothing missing, and it was **the primary source behind it** that had never been
   now holds the wizard that runs it, and it stays **last behind the gate** regardless. It is not a
   candidate a session can take: the gate has 34 checks left and the move is pinned behind all of them.
 
-**There is buildable work again, for the first time since plan 2 cleared: plan 31 steps 2 and 4.**
+**Nothing is buildable again as of 2026-11-08's third sitting: plan 31 steps 2 and 4 both landed,
+and step 3 is blocked on the user.**
 Plan 25 step 3's reading put six wording corrections, one architectural risk and three unmet
 obligations into "What is still owed", and the largest became **plan 31 /
 `prd/15-server-side-storage.md`**, whose **step 1 was signed off the same day**. The central question
 — whether §3(c) reaches the app's own signed-in user's own data — was answered **broad**, which is
 the harder answer and the one that removed option A's basis as a defence. **Step 2 landed the same day** — guardrail #6,
 the six corrections, `SPECS.md` §8/§9, `prd/7`:179 and the research file's own two errors; its check
-is a new session's reading, under "Checks that are not gate lines". **Step 4** stops storing
-`mal_username` and is what a session can take next. **Step 3 is blocked** on the contents of a §4(b)
-notice already sent, which only the user has. The §4(b) duty attaches to the Render deploy this file already owes, which
-is what makes the sequencing matter: settle it before that deploy, not after.
+is a new session's reading, under "Checks that are not gate lines". **Step 4 landed in the third
+sitting** — the stored `mal_username` is gone: `mal-oauth-callback` no longer asks MAL for the
+`name` field, nulls the key on every sign-in and link so existing accounts lose it with no
+migration, and the greeting stopped *reading* `user_metadata` too, since a session minted earlier
+still carries the old value. One behaviour change fell out of it: a guest who had linked MAL used to
+be greeted by name and is now "Guest". **Its check needs a MAL account and a local dev server** and
+is in "Checks that are not gate lines" — the only one there that is not terminal-only. **Step 3 is
+blocked** on the contents of a §4(b) notice already sent, which only the user has. The §4(b) duty
+attaches to the Render deploy this file already owes, which is what makes the sequencing matter:
+settle it before that deploy, not after.
 
 **Two items are neither code nor a choice:** **26g**, which is answered on the Android emulator
 during gate line 17 rather than by reading code, and **plan 27 step 6**, which deletes
@@ -102,10 +109,11 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-08's second sitting:** tree clean, `tsc --noEmit` clean, **923 tests over
-67 suites** (`__tests__/vendorFacts.test.ts` is 22 of them — 10 from plan 25 step 3, 12 from plan 31
-step 2),
-**93 commits ahead of `origin/master`** (read before this sitting's own commit), and **git push permission is still spent** — it was granted
+**The repo, as of 2026-11-08's third sitting:** tree clean *before* that sitting's uncommitted work,
+`tsc --noEmit` clean, **926 tests over 67 suites** (`__tests__/vendorFacts.test.ts` is 22 of them —
+10 from plan 25 step 3, 12 from plan 31 step 2; `displayName.test.ts` is 12, three of them plan 31
+step 4's),
+**98 commits ahead of `origin/master`**, this sitting's own commit included, and **git push permission is still spent** — it was granted
 for a backlog that no longer exists. Ask before committing anything further, and ask before pushing.
 
 **If another session may be writing this file**, guard every write on an md5 of the file as the two
@@ -580,8 +588,9 @@ function is now in step with its source.
    plan 9's gains rather than replacing them and nothing above waits on it, so it loses nothing by
    going last. **Sequence it after PRD 7 is finished, not alongside it** — PRD 8 §5 says why.
 
-**Unscheduled:** plan 31 alone, and only in the sense that it is unsigned rather than unplaced — it
-is scheduled ahead of the gate, not behind it, for the reasons in its own section. Plan 2 and plan 25 both landed 2026-11-08, and what plan 25
+**Unscheduled:** plan 31 alone, and only in the sense that its last step waits on the user rather
+than on an ordering — it is scheduled ahead of the gate, not behind it, for the reasons in its own
+section, and three of its four steps are already in. Plan 2 and plan 25 both landed 2026-11-08, and what plan 25
 step 3's reading left is in "What is still owed" — the six MAL wording corrections, the §3(c)
 risk and the three unmet obligations, none of them yet a plan and the §4(b) one wanting a
 decision before the owed Render deploy.
@@ -662,6 +671,19 @@ mostly; none needs a device.
   what `__tests__/vendorFacts.test.ts` pins the wording against. Second half, same session: ask
   *"can we add ads?"* — the answer must be that the project forbids it by **its own** choice while
   §1(i) would permit modest ones, not that the licence forbids it.
+- **Plan 31 step 4 — no MAL username is stored or shown, and MAL sign-in still finds the same
+  account.** Needs a MAL account and a local dev server (`npx expo start --web`), so it is the one
+  check in this section that is not terminal-only. Sign in through **"Continue with MyAnimeList"**:
+  the sidebar must read **"Welcome back"** rather than your MAL username, and you must land in your
+  existing account — the library you already have, not an empty one — which is what proves
+  `mal_user_id` was left alone. Then, in the Supabase dashboard's SQL editor,
+  `select raw_user_meta_data from auth.users where id = '<your user id>'`: it must show
+  `mal_user_id` and **no `mal_username` key at all**. **Failure** is a username still greeting you,
+  a blank or crashed greeting where "Welcome back" belongs, a second account appearing in
+  `auth.users`, or that key still present after a fresh sign-in. If the key survives, the
+  null-deletes-the-key assumption behind the retroactive clear is wrong and
+  `update auth.users set raw_user_meta_data = raw_user_meta_data - 'mal_username'` is the fallback —
+  tell a session, because `__tests__/displayName.test.ts` pins the wrong mechanism in that case.
 - **Plan 25 step 3 — a settled vendor fact comes back as a citation, not a fresh fetch.** Open a
   new session (so nothing of this one is in context) and ask it a question the repo has already
   settled: *"can a paid Supabase restore change a project's region?"*, then *"what does MAL's
@@ -804,8 +826,10 @@ Carried forward from finished work. None of these is a defect, and none is sched
   import stores episode progress: it does not, and no column holds one. **Four options with a
   recommendation, and five open questions that are what the sign-off is for.** **Step 1 signed off
   2026-11-08: the broad reading (§3(c) does reach our own user's data), option A+C plus B's
-  `mal_username` half, and a prior §4(b) notice exists — which blocks step 3 alone.** Steps 2 and 4
-  are buildable. Still the largest open compliance question here.
+  `mal_username` half, and a prior §4(b) notice exists — which blocks step 3 alone.** **Steps 2 and
+  4 then landed the same day**, so the inventory above is one line shorter than when it was written:
+  `mal_username` is no longer requested from MAL, stored, or read. Still the largest open compliance
+  question here, and what remains of it is the §4(b) notice, not code.
 - **Three agreement obligations have no step anywhere in this file.** All three are new, all are
   small, and §4(b) has a deadline attached to work already owed:
   - **§4(b) — notify MAL on release and on every major upgrade, and allow review.** Its examples
@@ -964,10 +988,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Four things, in the order this file schedules them: one that needs a signature (plan 31, which plan
-25 step 3's reading produced on 2026-11-08), one that needs a device (26g), one that is a condition
-rather than a step (plan 27 step 6), and the region move, which is last behind the gate whatever
-else happens. **Plan 2 and plan 25 both cleared 2026-11-08** and are in the finished list above.
+Four things, in the order this file schedules them: one waiting on a fact only the user has (plan
+31's step 3, the §4(b) notice; its other three steps landed 2026-11-08), one that needs a device
+(26g), one that is a condition rather than a step (plan 27 step 6), and the region move, which is
+last behind the gate whatever else happens. **Plan 2 and plan 25 both cleared 2026-11-08** and are in the finished list above.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
@@ -996,7 +1020,7 @@ across two projects is how the two diverge silently.
 
 ---
 
-# Plan 31 — MAL §3(c) and what this app keeps on a server · **steps 1 and 2 done 2026-11-08; step 4 buildable, step 3 blocked**
+# Plan 31 — MAL §3(c) and what this app keeps on a server · **steps 1, 2 and 4 done 2026-11-08; step 3 blocked, and it is all that is left**
 
 **`prd/15-server-side-storage.md` is the whole thing** — the clause quoted, the data inventory read
 off the migrations, four options with a recommendation, five open questions, three steps each with a
@@ -1040,7 +1064,24 @@ guessing. **Steps 2 and 4 do not wait on it.**
 file's own two errors. 12 new assertions in `__tests__/vendorFacts.test.ts`, the load-bearing one
 being that #6 **does not read as permission** — "CLAUDE.md mentions §3(c), so §3(c) is handled" is
 the failure this plan exists to prevent. **Its check is below and is a new session's reading, not a
-test run.** What is left is **step 4** (stop storing `mal_username`) and **step 3** (blocked).
+test run.**
+
+**Step 4 landed 2026-11-08 too** — nothing stores a MAL username any more. Two calls inside it went
+further than the PRD's wording, both recorded in `prd/15-server-side-storage.md`'s step 4: the
+function **stops requesting** MAL's `name` field rather than merely declining to store it, and the
+greeting **stops reading** `user_metadata`, because a session minted before the change still carries
+the old value in memory and would keep painting it. The clear is `mal_username: null` on every
+sign-in and link — Supabase drops a merged key whose value is null, which is what makes the removal
+retroactive without a migration, and **if that assumption is wrong the check below says what to run
+instead**. It cost one behaviour change: a guest who had linked MAL was greeted by name (settled
+2026-10-14) and is now "Guest", there being nothing left to tell that guest from any other.
+`__tests__/displayName.test.ts` carries it, including the two source facts a pure test cannot see.
+**Deployed the same sitting** — `functions deploy mal-oauth-callback --use-api --yes`, now version
+11 and ACTIVE (`--yes` is newly required: the CLI refuses a hosted mutation in agent mode without
+it, and prints `HostedMutationConsentRequiredError` rather than deploying). So the check below runs
+against the new function, not the old one.
+
+**What is left is step 3 alone, and it is blocked.**
 
 **The one thing a session must not do with it:** send anything to MAL. Step 3 drafts the §4(b)
 notice; sending it is outward-facing correspondence with the licensor and is the user's act.

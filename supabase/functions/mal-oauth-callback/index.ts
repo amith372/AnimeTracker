@@ -78,17 +78,16 @@ Deno.serve(async (req) => {
 
   try {
     const token = await exchangeAuthorizationCode({ code, codeVerifier: session.code_verifier, redirectUri: REDIRECT_URI });
-    // `name` as well as `id`: it is the only human-readable name this app can ever have for a
-    // MAL-created account, whose email is the synthetic placeholder minted below. Same call, one
-    // more field — see prd/3-welcome-greeting.md. It is cosmetic throughout: nothing in RLS, no
-    // Edge Function gate and no derivation reads it, which is why it lives in `user_metadata`
-    // beside the `mal_user_id` already stored there rather than in a column of its own.
-    const me = await malGetAuthed<{ id: number; name?: string }>(token.access_token, 'users/@me', {
-      fields: 'id,name',
+    // `id` only. This used to request `id,name` as well and store the name as
+    // `user_metadata.mal_username` for the sidebar greeting (plan 6) — **plan 31 step 4 stopped
+    // doing both**: a MAL username is personal information of a MAL user, which MAL §3(c) says
+    // does not belong on the server side of this application (`CLAUDE.md` guardrail #6,
+    // `prd/15-server-side-storage.md`). The cheapest way not to store it is not to ask for it, so
+    // the field is gone from the request rather than merely dropped on arrival. `id` stays because
+    // the sign-in branch below resolves "which Supabase account is this MAL identity" by it.
+    const me = await malGetAuthed<{ id: number }>(token.access_token, 'users/@me', {
+      fields: 'id',
     });
-    // Absent or blank both mean "no name to show" — MAL returns an empty string rather than
-    // omitting a field often enough that displayTitle already has to handle it (SPECS.md §3).
-    const malUsername = me.name?.trim() || null;
     const expiresAt = new Date(Date.now() + token.expires_in * 1000).toISOString();
 
     if (session.user_id) {
@@ -103,13 +102,18 @@ Deno.serve(async (req) => {
       if (error) throw error;
 
       // Best-effort, and deliberately after the upsert: the link itself is the thing that must
-      // succeed, and a greeting that falls back to "Welcome back" is not worth failing it over.
-      // mal-me backfills anything missed here.
-      if (malUsername) {
-        await supabaseAdmin.auth.admin
-          .updateUserById(session.user_id, { user_metadata: { mal_user_id: me.id, mal_username: malUsername } })
-          .catch(() => {});
-      }
+      // succeed, and metadata is cosmetic bookkeeping that is not worth failing it over.
+      //
+      // `mal_username: null` is **the clear**, not a leftover. Supabase merges the keys handed to
+      // `updateUserById`, and a key whose value is null is removed — so every MAL sign-in or link
+      // an account makes after plan 31 step 4 deletes whatever username was stored for it before.
+      // That is what makes the removal retroactive without a migration (`user_metadata` is not in
+      // supabase/migrations/), and it is why this write is unconditional where it used to be
+      // guarded on having a name to store. `mal_user_id` stays: see Scope in
+      // prd/15-server-side-storage.md — it is what keeps "Continue with MyAnimeList" idempotent.
+      await supabaseAdmin.auth.admin
+        .updateUserById(session.user_id, { user_metadata: { mal_user_id: me.id, mal_username: null } })
+        .catch(() => {});
 
       return session.platform === 'mobile'
         ? redirect('animetracker://auth?linked=1')
@@ -124,19 +128,21 @@ Deno.serve(async (req) => {
     let resolvedUserId: string;
     if (existing) {
       resolvedUserId = existing.user_id;
-      // Every MAL sign-in is a free, already-paid-for chance to refresh the stored name — which is
-      // also what repairs an account created before this field existed, and the only thing that
-      // picks up a rename on MAL's side. Best-effort for the same reason as the linking variant.
-      if (malUsername) {
-        await supabaseAdmin.auth.admin
-          .updateUserById(resolvedUserId, { user_metadata: { mal_user_id: me.id, mal_username: malUsername } })
-          .catch(() => {});
-      }
+      // Every MAL sign-in is a free, already-paid-for chance to put this account's metadata into
+      // the shape plan 31 step 4 wants: `mal_user_id` present, `mal_username` deleted. See the
+      // linking variant above for why null is the clear and why this is no longer conditional.
+      // Best-effort for the same reason as there.
+      await supabaseAdmin.auth.admin
+        .updateUserById(resolvedUserId, { user_metadata: { mal_user_id: me.id, mal_username: null } })
+        .catch(() => {});
     } else {
       const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
         email: `mal-${me.id}@mal-users.animetracker.app`,
         email_confirm: true,
-        user_metadata: { mal_user_id: me.id, mal_username: malUsername },
+        // A brand-new account has no username to clear, so this writes the identifier alone —
+        // the greeting it would have fed is gone (plan 31 step 4), and src/domain/displayName.ts
+        // renders "Welcome back" for exactly this account class now.
+        user_metadata: { mal_user_id: me.id },
       });
       if (createError || !created.user) throw createError ?? new Error('Failed to create account');
       resolvedUserId = created.user.id;
