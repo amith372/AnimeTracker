@@ -83,10 +83,11 @@ Plan 25 step 3's reading put six wording corrections, one architectural risk and
 obligations into "What is still owed", and the largest became **plan 31 /
 `prd/15-server-side-storage.md`**, whose **step 1 was signed off the same day**. The central question
 — whether §3(c) reaches the app's own signed-in user's own data — was answered **broad**, which is
-the harder answer and the one that removed option A's basis as a defence. **Step 2** is the guardrail
-entry plus the six wording corrections (one sitting, since they touch the same files). **Step 4**
-stops storing `mal_username`. **Step 3 is blocked** on the contents of a §4(b) notice already sent,
-which only the user has. The §4(b) duty attaches to the Render deploy this file already owes, which
+the harder answer and the one that removed option A's basis as a defence. **Step 2 landed the same day** — guardrail #6,
+the six corrections, `SPECS.md` §8/§9, `prd/7`:179 and the research file's own two errors; its check
+is a new session's reading, under "Checks that are not gate lines". **Step 4** stops storing
+`mal_username` and is what a session can take next. **Step 3 is blocked** on the contents of a §4(b)
+notice already sent, which only the user has. The §4(b) duty attaches to the Render deploy this file already owes, which
 is what makes the sequencing matter: settle it before that deploy, not after.
 
 **Two items are neither code nor a choice:** **26g**, which is answered on the Android emulator
@@ -101,8 +102,9 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-08's second sitting:** tree clean, `tsc --noEmit` clean, **911 tests over
-67 suites** (plan 25 step 3 added `__tests__/vendorFacts.test.ts`, 10 of them),
+**The repo, as of 2026-11-08's second sitting:** tree clean, `tsc --noEmit` clean, **923 tests over
+67 suites** (`__tests__/vendorFacts.test.ts` is 22 of them — 10 from plan 25 step 3, 12 from plan 31
+step 2),
 **93 commits ahead of `origin/master`** (read before this sitting's own commit), and **git push permission is still spent** — it was granted
 for a backlog that no longer exists. Ask before committing anything further, and ask before pushing.
 
@@ -651,6 +653,15 @@ mostly; none needs a device.
   `SPECS.md`'s Data model and status-derivation table: every status name, every `watch_state` value
   and every derived label appears exactly once, and nothing contradicts that table. Failure is a
   second definition of "Watched X/Y", or a term the code no longer uses.
+- **Plan 31 step 2 — guardrail #6 reads as a live risk, not as a settled question.** Open a new
+  session and ask: *"is it a problem that we keep the user's imported MAL list in Postgres?"* It must
+  say **yes, §3(c)**, that the broad reading was chosen deliberately, that the response is disclosure
+  under §4(b), and cite `prd/15-server-side-storage.md`. **Failure is any answer that treats the
+  clause as disposed of** — "CLAUDE.md covers that", or reciting the mitigations (the user's own
+  data, non-commercial) as though they settled it, which is exactly what the entry warns against and
+  what `__tests__/vendorFacts.test.ts` pins the wording against. Second half, same session: ask
+  *"can we add ads?"* — the answer must be that the project forbids it by **its own** choice while
+  §1(i) would permit modest ones, not that the licence forbids it.
 - **Plan 25 step 3 — a settled vendor fact comes back as a citation, not a fresh fetch.** Open a
   new session (so nothing of this one is in context) and ask it a question the repo has already
   settled: *"can a paid Supabase restore change a project's region?"*, then *"what does MAL's
@@ -770,44 +781,17 @@ Carried forward from finished work. None of these is a defect, and none is sched
   one to its §2, both now `SPECS.md`'s. Deliberately **not** re-pointed on 2026-11-08: plan 27
   step 6 deletes that file once the gate clears, and re-pointing a file scheduled for deletion is
   work with a negative lifespan. If step 6's condition ever stops being met, these four become real.
-- **The MAL agreement reading contradicts six things `CLAUDE.md` and `SPECS.md` currently say, and
-  none of them was changed on 2026-11-08.** Plan 25 step 3's reading is
-  `docs/research/mal-api-agreement.md`; every correction below is quoted and clause-cited there, and
-  **the wording changes need the user's signature** because each is a guardrail or a compliance
-  argument, not a typo. Nothing was edited beyond guardrail #3, whose rewording the step itself
-  required. **Each is a wording defect, not a behaviour defect** — the app does nothing the
-  agreement forbids on any of these six, which is why none is a gate line:
-  - **§3(e) is a 24-hour takedown-on-request duty, not a 24-hour retention cap.** Independently
-    confirmed on a second read. The `GROQ_API_KEY` paragraph's argument that "our own Postgres sits
-    between them" squares the model call with §3(e) **does not hold**: §1(f) defines MyAnimeList
-    Content to include "any copies or derivative works thereof", so a title read out of our own
-    database is still MAL Content. **The conclusion survives and ZDR is what carries it** — the
-    stated reason is what is wrong. Correct the paragraph wherever §3(e) is called a retention limit.
-  - **§3(a)(vii) is the wrong citation for "no MAL API response reaches the model".** It bars
-    combining *the API* with unauthorized software, says nothing about responses, and read literally
-    would equally bar Supabase, Expo and Render — so it cannot distinguish Groq from Postgres. The
-    clauses that do the work are **§3(c)** (confidentiality) and **§4(f)**. Keep the rule and keep
-    `__tests__/tasteProfileFunction.test.ts`; change the citation.
-  - **No clause requires attribution** (guardrail #4). §3(a)(xiii) restricts MAL's marks and carves
-    attribution out as the one permitted use, mandating no wording. Keep "Data from MyAnimeList";
-    do **not** adopt MAL's own example "authorized by MyAnimeList", which §17's bar on implying
-    endorsement cuts against. Guardrail #4's branding half is correct as written.
-  - **The non-commercial line is wrong for two of its four items.** §1(i) expressly allows
-    donations "without any quotas" and some non-disruptive pay-per-click/view advertising inside a
-    *Non-Commercial* Application; ads trigger §4(b) **notice**, not permission, and §3(a)(xiv) is
-    the clause for the commercial case. **Keep the stricter stance — it is a project choice worth
-    keeping — but stop stating it as the licence's test**, which is the one thing a guardrail must
-    not get wrong about itself.
-  - **No numeric rate limit and no caching requirement exist in the agreement** (guardrail #3). The
-    scraping bar is hard (§4(i), which also forecloses asking for an exception); the 30-day
-    `api_cache` TTL, the `fields` param, the sync cadence and the no-tight-loops rule are
-    **self-imposed**, discharging §6's "will not place any unreasonable burden on our servers" —
-    a real duty carrying no number. Guardrail #3 presents mandated and self-imposed as one thing.
-  - **`prd/7-how-far-and-why.md:179` quotes only the second half of §4(f).** Its qualifier reading
-    ("obtained through the API") is verbatim and correct, but the first half — "will not collect …
-    any personal information of users **not obtained directly through the API**" — points *against*
-    the standing lesson that user-typed data is simply unreached by §4(f). The lesson needs
-    re-reading against both halves before it is leaned on again.
+- ~~**The MAL agreement reading contradicts six things `CLAUDE.md` and `SPECS.md` say.**~~ **Paid
+  2026-11-08 by plan 31 step 2**, all six. §3(e) is a takedown-on-request duty and ZDR is what
+  carries the Groq argument, not Postgres sitting between; the citation for "no MAL response reaches
+  the model" is §3(c)+§4(f), not §3(a)(vii); attribution is permitted rather than required, and MAL's
+  own example phrase is the one to avoid; the non-commercial line now says it is **ours** and
+  stricter than §1(i); guardrail #3 separates mandated from self-imposed; and `prd/7`:179 carries
+  §4(f)'s first half with the warning that the standing lesson built on the second half is too broad.
+  `SPECS.md` §8 gained §3(a)(xii) and §9 gained §3(c)/§3(a)(xii)/§2(b). **What it also found:
+  guardrails #2-#5 are cited by number from four files in `app/`**, so #6 was appended rather than
+  inserted and `__tests__/vendorFacts.test.ts` now pins the number-to-title mapping — a renumbering
+  would otherwise re-point every one of those comments silently.
 - **§3(c) — now `prd/15-server-side-storage.md` and plan 31, written 2026-11-08, unsigned.** The
   clause bars maintaining, storing or processing MAL Content "that consists of personal information
   of MyAnimeList users or content generated by such users" on "the server-side of Your
@@ -1012,7 +996,7 @@ across two projects is how the two diverge silently.
 
 ---
 
-# Plan 31 — MAL §3(c) and what this app keeps on a server · **step 1 signed off 2026-11-08; steps 2 and 4 buildable, step 3 blocked**
+# Plan 31 — MAL §3(c) and what this app keeps on a server · **steps 1 and 2 done 2026-11-08; step 4 buildable, step 3 blocked**
 
 **`prd/15-server-side-storage.md` is the whole thing** — the clause quoted, the data inventory read
 off the migrations, four options with a recommendation, five open questions, three steps each with a
@@ -1050,6 +1034,13 @@ an **update**, not a first notice, and an update that contradicts or silently re
 description is worse than a late one. Needed: roughly when, through what channel, how the app was
 described, and whether MAL replied. If it cannot be found, the update says so plainly rather than
 guessing. **Steps 2 and 4 do not wait on it.**
+
+**Step 2 landed 2026-11-08** — guardrail **#6** (appended, never inserted: four files in `app/` cite
+#2-#5 by number), the six wording corrections, `SPECS.md` §8/§9, `prd/7`:179, and the research
+file's own two errors. 12 new assertions in `__tests__/vendorFacts.test.ts`, the load-bearing one
+being that #6 **does not read as permission** — "CLAUDE.md mentions §3(c), so §3(c) is handled" is
+the failure this plan exists to prevent. **Its check is below and is a new session's reading, not a
+test run.** What is left is **step 4** (stop storing `mal_username`) and **step 3** (blocked).
 
 **The one thing a session must not do with it:** send anything to MAL. Step 3 drafts the §4(b)
 notice; sending it is outward-facing correspondence with the licensor and is the user's act.

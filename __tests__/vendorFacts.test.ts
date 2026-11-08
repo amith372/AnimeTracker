@@ -120,4 +120,92 @@ describe("guardrail #3's shape, which is what authorizes a licence reading at al
     const guardrail = claudeMd.slice(claudeMd.indexOf('**API only — never scrape.**'));
     expect(guardrail.slice(0, 2000)).toContain('docs/research/');
   });
+
+  it('separates the rate-limit discipline we chose from the one the agreement imposes', () => {
+    // The agreement has no numeric rate limit and no caching requirement. Citing it for our own
+    // 30-day TTL would be citing a number that is not there -- which is how a self-imposed rule
+    // becomes an imagined obligation, and then an excuse ("the licence says 30 days, so 30 is fine").
+    expect(claudeMd).toContain('Which half of this is mandated, and which is ours');
+    expect(claudeMd).toContain('**Self-imposed, as how we discharge §6:**');
+  });
+});
+
+describe('guardrail #6, the one that records a tension rather than a rule', () => {
+  /** Guardrail #6's text, which runs to the end of the numbered list. */
+  function sixth(): string {
+    const start = claudeMd.indexOf('6. **§3(c)');
+    expect(start).toBeGreaterThan(-1);
+    const rest = claudeMd.slice(start);
+    const end = rest.indexOf('\n**Also:**');
+    return end === -1 ? rest : rest.slice(0, end);
+  }
+
+  it('names the clause and the reading that was chosen', () => {
+    const g = sixth();
+    expect(g).toContain('§3(c)');
+    expect(g).toContain('the broad reading');
+    // The narrow reading has to be visible as *rejected*, not absent -- otherwise a future session
+    // re-derives it as though it were a fresh idea and quietly reverses the decision.
+    expect(g).toContain('was **not** taken');
+  });
+
+  it('does not read as permission, which is the whole risk of writing it down', () => {
+    const g = sixth();
+    // The failure mode this guards: "CLAUDE.md mentions 3(c), so 3(c) is handled."
+    expect(g).toContain('do not reason as though this clause were disposed of');
+    expect(g).toContain('None of that is a defence that the clause does not apply');
+  });
+
+  it('keeps the inventory honest in both directions', () => {
+    const g = sixth();
+    // In scope...
+    expect(g).toContain('auth.users.user_metadata');
+    expect(g).toContain('the one-time import seed');
+    // ...and out, so nobody spends a sitting "fixing" api_cache or the user's own marks.
+    expect(g).toContain('api_cache');
+    expect(g).toContain('not obtained through the API');
+    // The standing prohibition that came with it.
+    expect(g).toContain('No episode-level progress is stored anywhere');
+  });
+
+  it('points at the PRD that holds the options and the rejected one', () => {
+    expect(sixth()).toContain('prd/15-server-side-storage.md');
+  });
+});
+
+describe('the guardrail numbers source files cite by number', () => {
+  // app/s/[slug].tsx, app/series/[id].tsx, app/series/preview.tsx and app/_layout.tsx all cite
+  // "guardrail #3/#4/#5" in comments, as do several docs. Inserting a guardrail rather than
+  // appending one would silently re-point every one of those citations at the wrong rule -- a
+  // failure with no symptom, since a comment cannot be typechecked. Guardrail #6 was appended for
+  // exactly this reason. These assertions are the thing that keeps that true.
+  it.each([
+    [1, 'Never commit the MAL Client ID.'],
+    [2, 'Tokens are secret and encrypted.'],
+    [3, 'API only — never scrape.'],
+    [4, "Attribute, don't imitate."],
+    [5, 'Fail gracefully.'],
+  ])('#%i is still "%s"', (n, title) => {
+    expect(claudeMd).toContain(`${n}. **${title}**`);
+  });
+
+  it('has exactly six numbered guardrails, so a seventh is a deliberate act', () => {
+    const section = claudeMd.slice(
+      claudeMd.indexOf('## ⚠️ Non-negotiable guardrails'),
+      claudeMd.indexOf('\n**Also:**'),
+    );
+    expect(section.match(/^\d+\. \*\*/gm)).toHaveLength(6);
+  });
+});
+
+describe('the non-commercial stance says whose rule it is', () => {
+  it('is stated as this project\'s choice, not as the licence\'s test', () => {
+    // §1(i) expressly permits non-quota donations and some non-disruptive pay-per-click advertising
+    // inside a Non-Commercial Application. The old wording ("adding any of these reclassifies it as
+    // commercial") was wrong about two of its four items, and a guardrail that is wrong about what
+    // the agreement says is worse than one that is merely strict.
+    expect(claudeMd).toContain('stricter than the licence');
+    expect(claudeMd).toContain('without any quotas');
+    expect(claudeMd).not.toContain('Adding any of these reclassifies it as commercial');
+  });
 });

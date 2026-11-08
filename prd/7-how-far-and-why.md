@@ -178,9 +178,24 @@ not. That also makes it one checkbox to a screen reader rather than two announci
 **MAL compliance, read off the agreement rather than recalled** (the standing practice;
 https://myanimelist.net/static/apiagreement.html, last modified 2019-08-08). Quoted so the user can
 check the reasoning rather than trust it. **Every clause `CLAUDE.md` already cites was re-read and
-holds** — §3(e) really is a 24-hour duty, §3(a)(ii) really restricts the API rather than MAL
-Content, §2(b) really does anticipate public pages, and §4(f) really is about people — so nothing
-below corrects the project's existing position. Three clauses decide this PRD:
+holds** — §3(a)(ii) really restricts the API rather than MAL Content, §2(b) really does anticipate
+public pages, and §4(f) really is about people — so nothing below corrects the project's existing
+position.
+
+> **Two corrections, 2026-11-08**, from the end-to-end reading in
+> `docs/research/mal-api-agreement.md`. **§3(e) is a 24-hour takedown-*on-request* duty, not a
+> "24-hour duty" in the retention sense this section implied** — content removed on MAL must be
+> deleted "within 24 hours after a request to do so", which is a different obligation with a
+> different trigger. And **the §4(f) quote below is only the clause's second half.** Its first half
+> reads: *"Your Applications will not collect or be enabled to collect or otherwise obtain any
+> personal information of users **not obtained directly through the API**"* — which points the
+> **opposite way** from the qualifier argument this PRD builds on it. The reason-code and
+> season-point conclusions below still stand, because a reason the user types about their own
+> watching is not "personal information of users" being collected in the sense §4(f)'s first half
+> guards; but **the standing lesson that user-typed data is simply unreached by §4(f) is too broad,
+> and should be re-read against both halves before it is leaned on again.**
+
+Three clauses decide this PRD:
 
 - **§4(f)** — *"...you agree that you will not sell, transfer or otherwise make available to any
   third parties any user personal information obtained through the API without the Company's
