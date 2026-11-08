@@ -46,7 +46,9 @@ never read off what the implementation returned.
 > reasoning that went is in `git log`, the PRDs, `DESIGN.md`, `GLOSSARY.md` and the code comments,
 > each read by whoever needs it rather than by everyone.
 
-**Nothing is buildable by a session, with one small exception named below. Say so, and ask.**
+**Nothing is buildable by a session. Say so, and ask.** The one small exception this block used to
+name — the false `DESIGN.md` sentence plan 26's review found — was built 2026-11-08 and is gone
+from here; what it left owed is in "What is still owed".
 
 **That instruction has now produced work five times, and the asking is why.** An empty list is not a
 dead end: a session puts the sign-off-gated items to the user with each one's real open questions
@@ -75,17 +77,6 @@ file already names, and each of these is named with its decisions stated):
 - **Plan 3** — the region move. `prd/8-closer-region.md` is written, `scripts/region-cutover/`
   now holds the wizard that runs it, and it stays **last behind the gate** regardless.
 
-**The one thing a session may build without asking:** the `DESIGN.md` sentence plan 26's review
-found false. `DESIGN.md:437`, in the Meter's rules, says of the meter "**It says nothing to a screen
-reader.** Every surface that draws it already spells the same counts into the text next to it." The
-Library's two surfaces draw the meter beside `statusLabel` — `app/(tabs)/index.tsx:907` and `:910`
-for the list row, `:980` and `:982` for the grid card — and `statusLabel` returns the bare status
-kind for anything that is not `WATCHED_PARTIAL` (`src/domain/statusLabel.ts:104`). So a **dropped
-part-way series**, which DESIGN.md's own rule three bullets up says "keeps both", draws a meter
-whose only text is "Dropped": no counts anywhere, and nothing for a screen reader. **Verified
-2026-11-07; the review's original line numbers (`:802`/`:871`) had gone stale and are corrected
-here.** A document fix the size of plan 30c — no PRD, no sign-off, no gate line.
-
 **Two items are neither code nor a choice:** **26g**, which is answered on the Android emulator
 during gate line 17 rather than by reading code, and **plan 27 step 6**, which deletes
 `design_review.md` once the gate lines clear — and which must **not** delete
@@ -99,7 +90,7 @@ nearly everything these lines cover, so most of the list would fail against the 
 wrong reason.
 
 **The repo, as of this compression:** tree clean, `tsc --noEmit` clean, **889 tests over 64 suites**,
-**88 commits ahead of `origin/master`**, and **git push permission is still spent** — it was granted
+**90 commits ahead of `origin/master`** (read 2026-11-08; the figure said 88, written before the two commits that compressed this file), and **git push permission is still spent** — it was granted
 for a backlog that no longer exists. Ask before committing anything further, and ask before pushing.
 
 **If another session may be writing this file**, guard every write on an md5 of the file as the two
@@ -241,7 +232,7 @@ check.
 
 **Plan 28's own two sittings, both last** — one needs code thrown away afterwards, one is a read
 - [ ] 24. Temporarily `throw` in a render body: the root boundary gives a **readable screen with a working retry**, not a white one, and a throw inside `/s/<slug>` gives a message that names **reloading**. **Remove the throws afterwards**, and check the log carries no PII
-- [ ] 26. Read `DESIGN.md` top to bottom against the app in both registers and both appearances: **no claim the code contradicts, and no rule the code implements that the document omits.** Failure includes a paragraph describing something not built, a second red, or a narrowed touch-target scope. **Amended 2026-11-06 by plan 30c**, which added the two things to read hardest: the frontmatter's new `colors-dark:` block, whose 22 values must each be one `src/theme/useTheme.ts` actually sets (nothing pins the two together, so this look *is* the pin), and the `#### Dark neutrals` table under `### Neutral`, whose nine rows must each name a real role and a real pair. Also confirm the Warm Hairline sentence now says **in light** rather than "in the system", and that the Faint-Ink AA note beside it is **not** claimed for dark — dark clears AA there at 4.80:1 and light does not at 3.80:1, so a sentence carrying the shortfall across appearances is the failure.
+- [ ] 26. Read `DESIGN.md` top to bottom against the app in both registers and both appearances: **no claim the code contradicts, and no rule the code implements that the document omits.** Failure includes a paragraph describing something not built, a second red, or a narrowed touch-target scope. **Amended 2026-11-06 by plan 30c**, which added the two things to read hardest: the frontmatter's new `colors-dark:` block, whose 22 values must each be one `src/theme/useTheme.ts` actually sets (nothing pins the two together, so this look *is* the pin), and the `#### Dark neutrals` table under `### Neutral`, whose nine rows must each name a real role and a real pair. Also confirm the Warm Hairline sentence now says **in light** rather than "in the system", and that the Faint-Ink AA note beside it is **not** claimed for dark — dark clears AA there at 4.80:1 and light does not at 3.80:1, so a sentence carrying the shortfall across appearances is the failure. **Amended again 2026-11-08**, which rewrote the Progress Meter's screen-reader bullet and its `WATCHED_FORGOT` bullet and added two surfaces to its list: both bullets now record a hole the **code** has rather than a rule it keeps, so on those two the failure is the document going back to the tidier claim, not the code contradicting it — the code is expected to, and the fix is owed below.
   **The source-checkable half of this line was read 2026-11-07, and the three amended clauses all
   hold**: the `colors-dark:` block's 22 values are each one `darkColors` sets, and it sets nothing
   the block omits (15 scalars + 3 gradient stops + 1 shadow colour + 3 grounds = 22); the nine-row
@@ -694,6 +685,24 @@ Carried forward from finished work. None of these is a defect, and none is sched
   drop-in swap. **The lesson worth keeping is that a hardcoded model id is a dated fact**: Groq
   retires them without notice, the symptom is a 404 nobody sees until a user presses the button,
   and the fix is two constants plus a deploy.
+- **The Progress Meter's counts reach a screen reader on three of its six call sites, not six.**
+  Written into `DESIGN.md` 2026-11-08 as the hole it is, which is what plan 26's doc half owed; the
+  code fix is what is owed now. The meter is `accessibilityElementsHidden` on the warrant that the
+  text beside it already says the same counts, and on the **Library list row, the Library grid card
+  and a reconcile row** that text is `statusLabel`, which drops to the bare status *kind* for
+  anything but `WATCHED_PARTIAL`. The part-way gate reads the halves and never the status, so a
+  part-way series under a **manual** status — `CURRENTLY_WATCHING` most often, `DROPPED` the case
+  the review named — draws a track announced as "Currently watching" and nothing else; the row's
+  own `accessibilityLabel` spells `statusLabel` too, so there is no second channel. The same gate is
+  why a part-way `WATCHED_FORGOT` series draws a track under no counts at all on five of the six.
+  The fix is `progressPhrase` folded into those three `accessibilityLabel`s, never a label on the
+  track, and it wants a screen-reader pass on both registers rather than a passing test — which is
+  why it is here and not in this sitting.
+- **`src/components/ProgressMeter.tsx` names "the four call sites" and lists four.** There are six:
+  the Library's row and grid card, Series Detail's section counter **and its wide hero's `figures`
+  slot**, the public share page, **and a reconcile row**. The same two omissions were in
+  `DESIGN.md`'s surface list until 2026-11-08. A comment fix, worth doing in whichever sitting next
+  opens that file.
 - **Phase 13's list-performance cleanup** is still open in `PLAN.md` and untouched by this plan.
 - **"Let the mark be large" on the login screen.** `high-end-visual-design` f7 reads the login
   screen as the app's least-designed arrival surface and attaches its own answer to half of it: do
@@ -790,8 +799,9 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 - **Plan 26 — What the correctness review found** · 26a-26f built 2026-10-21/24, both migrations
   pushed (twenty-one local and remote, no drift); 26f needs no check, by its own finding. Checks on
   the gate, plus 26a's query above. **What is left of it is elsewhere**: 26g is in Current state
-  (the emulator answers it), and so is the one `DESIGN.md` sentence its doc half still owes. Its
-  "verified clean" list is in the commit that wrote it.
+  (the emulator answers it); the one `DESIGN.md` sentence its doc half owed was written 2026-11-08,
+  and the code fix that sentence now describes is in "What is still owed". Its "verified clean" list
+  is in the commit that wrote it.
 - **Plan 27 — The design review** · steps 0-5 built 2026-10-20/22: five lenses vendored at pinned
   shas, 37 captures, five takes, the reconciliation, then `prd/10-the-second-register.md` and plan
   28. Step 3's check is above; **step 6 is a condition and is kept in full below**.
