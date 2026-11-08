@@ -1,0 +1,36 @@
+# docs/research — settled vendor facts, each cited to the page that owns it
+
+One Markdown file per **reading**, not per question. Each file is the durable form of a reading this
+project would otherwise do twice: a claim followed back to the primary source that owns it, quoted,
+dated, and left where the next session can cite it instead of re-deriving it or trusting a
+paraphrase in a commit message.
+
+**Reached only through `CLAUDE.md`'s `## Vendor facts` section** — nothing loads this directory on
+its own, and a file nobody is pointed at is a file nobody reads. Add a line here in the same sitting
+you add a file, or the file is invisible.
+
+**Written with the `research` skill**: a background agent, primary sources only (the official page,
+the spec, the first-party API — never a secondary write-up of one), every claim cited to the page
+that owns it. A reading that cannot reach its source **writes nothing** rather than guessing.
+
+**A reading is a dated fact.** Every file carries the date it was read and the source's own
+last-modified date where the page states one. A fact that decides a compliance question is re-read
+before it is leaned on again; a fact that decides a build choice is cited as of its date.
+
+## The files
+
+| File | The reading | Read on |
+|---|---|---|
+| [mal-api-agreement.md](mal-api-agreement.md) | The MyAnimeList API License & Developer Agreement — the clauses behind the public share link (§9), the push to MAL (§8), the 24-hour retention window, the "obtained through the API" qualifier, attribution, and revocability. The one a future compliance question asks again. | 2026-11-08 |
+
+## Not here, deliberately
+
+So neither is re-proposed as a gap:
+
+- **Groq's retention terms** (Zero Data Retention, Services Agreement §4.2's bar on training) live in
+  `CLAUDE.md`'s "Setup / secrets", which is the only place that has to be read to configure the key
+  correctly. The *MAL* half of that argument — the 24-hour window — is in the file above, since it is
+  a clause of the MAL agreement rather than a fact about Groq.
+- **Supabase's self-contradiction on whether a paid restore can change region** lives in
+  `prd/8-closer-region.md`, which is a live runbook for work not yet done. It moves here if that PRD
+  is ever deleted with the finding still worth keeping.

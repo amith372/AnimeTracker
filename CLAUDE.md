@@ -52,7 +52,8 @@ The MAL API License & Developer Agreement binds us. These are hard rules — nev
 
 1. **Never commit the MAL Client ID.** Phase 8+: it's a Supabase Edge Function secret (`MAL_CLIENT_ID`, set via the dashboard or `supabase secrets set`) — the client bundle never holds it at all, and no `EXPO_PUBLIC_` var carries it anymore. Never hardcode it in source, never print it in logs, never put it in the repo.
 2. **Tokens are secret and encrypted.** Phase 8+: MAL access/refresh tokens live server-side only, in Postgres' `mal_accounts` table — RLS is deny-all (no policy) and only a narrow, column-restricted view (`mal_link_status`, excluding the token columns entirely) is ever readable by the owning user; only Edge Functions running as `service_role` can read or write the actual tokens. Never store the user's MAL password (OAuth means we never see it). Supabase's own session tokens (a materially lower-value secret, short-lived and rotating) live in `AsyncStorage` on-device — see `src/account/supabaseClient.ts`.
-3. **API only — never scrape.** All MAL data comes through `https://api.myanimelist.net/v2`. Never fetch or parse `myanimelist.net` HTML pages. To stay light on their servers: always use the `fields` query param, cache results (`src/repositories/apiCache.ts`), keep the monthly sync cadence, and never hammer endpoints in tight loops.
+3. **API only — never scrape.** All MAL *data* comes through `https://api.myanimelist.net/v2`. **Never fetch or parse `myanimelist.net` HTML pages for data** — no titles, art, scores, genres or list contents, ever, and nothing parsed from that host reaches Postgres, a screen, a cache or a user. To stay light on their servers: always use the `fields` query param, cache results (`src/repositories/apiCache.ts`), keep the monthly sync cadence, and never hammer endpoints in tight loops.
+   **The one carve-out is MAL's own text *about* the API** — the [License & Developer Agreement](https://myanimelist.net/static/apiagreement.html) and the developer reference. Those are read, by a person or by the `research` skill, to learn what we are *allowed* to do; they are cited into `docs/research/` (see "Vendor facts") and **never parsed into the app**. Reading the terms is how this guardrail gets enforced, so it cannot be the thing the guardrail forbids. The distinction is data vs. terms, not fetching vs. not fetching: a page that would tell us about an anime is off limits whatever it costs, and a page that tells us our obligations is required reading.
 4. **Attribute, don't imitate.** Show a small "Data from MyAnimeList" line in-app. Do not use MAL's logo, name, or branding as the app's identity, and don't make the UI look like the official MAL app.
 5. **Fail gracefully.** The API is unsupported and can change or be revoked at any time. Handle errors, empty responses, and expired tokens without crashing; surface a retry.
 
@@ -180,6 +181,23 @@ then behaviour, then practice. **There is no `docs/adr/` and none should be crea
 in the PRD while a step is unlanded, in the commit message once it lands, in `DESIGN.md` for design,
 and in `build_plan.md`'s "Standing lessons". See `docs/agents/domain.md` for the reasoning and for
 the two term pairs this repo distinguishes on purpose.
+
+---
+
+## Vendor facts
+
+**Settled vendor facts live in `docs/research/`** (plan 25 step 3), one cited Markdown file per
+reading, read on demand and never auto-loaded. **A question already answered there is cited, not
+re-fetched** — that is the standing rule ("read the licence page, never answer from memory") with
+somewhere to put the answer, so the next session neither re-derives the reading nor trusts a
+paraphrase of it. The index is `docs/research/README.md`, one line per file.
+
+**This section is the only thing that makes those files reachable**, exactly as above: nothing loads
+`docs/research/*.md` on its own. Write new readings with the `research` skill — a background agent,
+primary sources only, every claim cited to the page that owns it — and add the file's line to the
+index in the same sitting. A reading goes stale: each file carries the date it was read and the
+source's own last-modified date where the page states one, and a fact that decides compliance is
+re-read rather than assumed.
 
 ---
 

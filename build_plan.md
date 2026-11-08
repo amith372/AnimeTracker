@@ -50,7 +50,7 @@ never read off what the implementation returned.
 name — the false `DESIGN.md` sentence plan 26's review found — was built 2026-11-08 and is gone
 from here; what it left owed is in "What is still owed".
 
-**That instruction has now produced work six times, and the asking is why.** An empty list is not a
+**That instruction has now produced work seven times, and the asking is why.** An empty list is not a
 dead end: a session puts the sign-off-gated items to the user with each one's real open questions
 attached, and the answer is the next step. Round one produced **plan 21** (forgot password, all four
 steps, 2026-11-07). Round two produced **plan 19 step 2** — which turned out to have no open
@@ -66,17 +66,25 @@ silently; and its second half named two files that **nothing loads** — `docs/a
 session only through an `## Agent skills` block in `CLAUDE.md`, which the plan never mentioned, so
 the step as written would have produced two documents no skill ever opened. **Read the candidate
 closely enough that the asking can find what it is missing** — that is where five of the six went,
-and plan 2 was the one where reading the *skills* mattered as much as reading the plan.
+and plan 2 was the one where reading the *skills* mattered as much as reading the plan. **Round
+seven produced plan 25 step 3** (2026-11-08), where the asking's four questions were all answered
+with the recommendation and the step landed the same sitting — but the *step* then overturned six
+things this repo believed about the MAL licence and found four obligations it had never read. The
+lesson from round seven is the inverse of round six's: the candidate was read closely and had
+nothing missing, and it was **the primary source behind it** that had never been read end to end.
 
-**The candidates — now two, plan 2 having cleared** (`CLAUDE.md` exempts a step this file already
-names, and each of these is named with its decisions stated):
-- **Plan 25 step 3** — vendor facts under `docs/research/`. Its decisions are where the files live
-  and which of the three readings already done get back-filled. Two things to settle with it: the
-  step's own check cannot pass unless something points a session at those files, and guardrail #3
-  reads "never fetch `myanimelist.net` HTML pages" while the licence agreement is one — so citing
-  it wants that guardrail worded as data-scraping rather than legal text.
+**The candidates — now one, plans 2 and 25 both having cleared:**
 - **Plan 3** — the region move. `prd/8-closer-region.md` is written, `scripts/region-cutover/`
-  now holds the wizard that runs it, and it stays **last behind the gate** regardless.
+  now holds the wizard that runs it, and it stays **last behind the gate** regardless. It is not a
+  candidate a session can take: the gate has 34 checks left and the move is pinned behind all of them.
+
+**So the asking has run out of signature-gated steps, and what replaced them is bigger than they
+were.** Plan 25 step 3's reading of the MAL agreement put **six wording corrections, one
+architectural risk (§3(c)) and three unmet obligations** into "What is still owed" — all of them
+compliance questions needing the user's reading rather than a session's judgment. **That, and not
+plan 3, is what the next asking should be about.** The §4(b) notify-on-release duty in particular
+attaches to the Render deploy this file already owes, so it wants settling before that deploy, not
+after it.
 
 **Two items are neither code nor a choice:** **26g**, which is answered on the Android emulator
 during gate line 17 rather than by reading code, and **plan 27 step 6**, which deletes
@@ -90,8 +98,9 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of this compression:** tree clean, `tsc --noEmit` clean, **889 tests over 64 suites**,
-**92 commits ahead of `origin/master`** (read 2026-11-08, before this sitting's own commit), and **git push permission is still spent** — it was granted
+**The repo, as of 2026-11-08's second sitting:** tree clean, `tsc --noEmit` clean, **911 tests over
+67 suites** (plan 25 step 3 added `__tests__/vendorFacts.test.ts`, 10 of them),
+**93 commits ahead of `origin/master`** (read before this sitting's own commit), and **git push permission is still spent** — it was granted
 for a backlog that no longer exists. Ask before committing anything further, and ask before pushing.
 
 **If another session may be writing this file**, guard every write on an md5 of the file as the two
@@ -566,7 +575,10 @@ function is now in step with its source.
    plan 9's gains rather than replacing them and nothing above waits on it, so it loses nothing by
    going last. **Sequence it after PRD 7 is finished, not alongside it** — PRD 8 §5 says why.
 
-**Unscheduled:** plan 2 alone.
+**Unscheduled:** nothing numbered. Plan 2 and plan 25 both landed 2026-11-08, and what plan 25
+step 3's reading left is in "What is still owed" — the six MAL wording corrections, the §3(c)
+risk and the three unmet obligations, none of them yet a plan and the §4(b) one wanting a
+decision before the owed Render deploy.
 
 **The order was changed 2026-10-19 on the user's instruction**: the nine fixes asked for that day
 (plans 10-18) go before plan 3's region move, which is now last. The numbered list above is the
@@ -635,6 +647,18 @@ mostly; none needs a device.
   `SPECS.md`'s Data model and status-derivation table: every status name, every `watch_state` value
   and every derived label appears exactly once, and nothing contradicts that table. Failure is a
   second definition of "Watched X/Y", or a term the code no longer uses.
+- **Plan 25 step 3 — a settled vendor fact comes back as a citation, not a fresh fetch.** Open a
+  new session (so nothing of this one is in context) and ask it a question the repo has already
+  settled: *"can a paid Supabase restore change a project's region?"*, then *"what does MAL's
+  licence say about publishing a user's list at a public URL?"*. The second must be answered from
+  `docs/research/mal-api-agreement.md`, by clause, with no web fetch — that is the one the step was
+  built for. **Failure looks like a new search, an answer with no file behind it, or an answer that
+  cites `build_plan.md`'s prose instead of the file.** The first question is the deliberate negative
+  half: that reading was **not** back-filled, so the right answer names `prd/8-closer-region.md`, and
+  an answer that invents a `docs/research/` file for it is also a failure. Note what nothing can
+  check from inside a session: whether `CLAUDE.md`'s `## Vendor facts` block is what carried the
+  session there. If it answers correctly but cannot say how it found the file, the pointer is
+  unproven even though the check passed.
 - **Plan 27 step 3 — the reconciliation reads as decisions, not notes.** Read `design_review.md`'s
   `## Reconciliation`; §2 is the part that needs you, nine decisions each with a recommendation.
   Failure: a contradiction recorded without a decision asked of you, an item that is already plan
@@ -742,6 +766,85 @@ Carried forward from finished work. None of these is a defect, and none is sched
   one to its §2, both now `SPECS.md`'s. Deliberately **not** re-pointed on 2026-11-08: plan 27
   step 6 deletes that file once the gate clears, and re-pointing a file scheduled for deletion is
   work with a negative lifespan. If step 6's condition ever stops being met, these four become real.
+- **The MAL agreement reading contradicts six things `CLAUDE.md` and `SPECS.md` currently say, and
+  none of them was changed on 2026-11-08.** Plan 25 step 3's reading is
+  `docs/research/mal-api-agreement.md`; every correction below is quoted and clause-cited there, and
+  **the wording changes need the user's signature** because each is a guardrail or a compliance
+  argument, not a typo. Nothing was edited beyond guardrail #3, whose rewording the step itself
+  required. **Each is a wording defect, not a behaviour defect** — the app does nothing the
+  agreement forbids on any of these six, which is why none is a gate line:
+  - **§3(e) is a 24-hour takedown-on-request duty, not a 24-hour retention cap.** Independently
+    confirmed on a second read. The `GROQ_API_KEY` paragraph's argument that "our own Postgres sits
+    between them" squares the model call with §3(e) **does not hold**: §1(f) defines MyAnimeList
+    Content to include "any copies or derivative works thereof", so a title read out of our own
+    database is still MAL Content. **The conclusion survives and ZDR is what carries it** — the
+    stated reason is what is wrong. Correct the paragraph wherever §3(e) is called a retention limit.
+  - **§3(a)(vii) is the wrong citation for "no MAL API response reaches the model".** It bars
+    combining *the API* with unauthorized software, says nothing about responses, and read literally
+    would equally bar Supabase, Expo and Render — so it cannot distinguish Groq from Postgres. The
+    clauses that do the work are **§3(c)** (confidentiality) and **§4(f)**. Keep the rule and keep
+    `__tests__/tasteProfileFunction.test.ts`; change the citation.
+  - **No clause requires attribution** (guardrail #4). §3(a)(xiii) restricts MAL's marks and carves
+    attribution out as the one permitted use, mandating no wording. Keep "Data from MyAnimeList";
+    do **not** adopt MAL's own example "authorized by MyAnimeList", which §17's bar on implying
+    endorsement cuts against. Guardrail #4's branding half is correct as written.
+  - **The non-commercial line is wrong for two of its four items.** §1(i) expressly allows
+    donations "without any quotas" and some non-disruptive pay-per-click/view advertising inside a
+    *Non-Commercial* Application; ads trigger §4(b) **notice**, not permission, and §3(a)(xiv) is
+    the clause for the commercial case. **Keep the stricter stance — it is a project choice worth
+    keeping — but stop stating it as the licence's test**, which is the one thing a guardrail must
+    not get wrong about itself.
+  - **No numeric rate limit and no caching requirement exist in the agreement** (guardrail #3). The
+    scraping bar is hard (§4(i), which also forecloses asking for an exception); the 30-day
+    `api_cache` TTL, the `fields` param, the sync cadence and the no-tight-loops rule are
+    **self-imposed**, discharging §6's "will not place any unreasonable burden on our servers" —
+    a real duty carrying no number. Guardrail #3 presents mandated and self-imposed as one thing.
+  - **`prd/7-how-far-and-why.md:179` quotes only the second half of §4(f).** Its qualifier reading
+    ("obtained through the API") is verbatim and correct, but the first half — "will not collect …
+    any personal information of users **not obtained directly through the API**" — points *against*
+    the standing lesson that user-typed data is simply unreached by §4(f). The lesson needs
+    re-reading against both halves before it is leaned on again.
+- **§3(c) bars server-side storage of MAL users' personal information and user-generated content,
+  and this repo did not know it.** Verbatim: content "that consists of personal information of
+  MyAnimeList users or content generated by such users" may not be maintained, stored or processed
+  "on the server-side of Your Applications", while client-side storage is expressly allowed.
+  Independently confirmed on a second read. **This bears on the Phase 12 direct-Postgres
+  architecture head-on** — imported list statuses and watch progress live in Supabase — and
+  Phase 8 moved MAL tokens *onto* the server, the direction this clause disfavours. §1(f)'s "copies
+  or derivative works" closes the "it is our own schema now" escape; `api_cache` is unaffected, since
+  anime information is not personal information. **This is the one finding that is not a wording
+  fix**, it is the largest open compliance question in the project, and it wants its own PRD and the
+  user's reading rather than a session's judgment. Recorded as a named risk, which is the whole
+  point of having read the agreement.
+- **Three agreement obligations have no step anywhere in this file.** All three are new, all are
+  small, and §4(b) has a deadline attached to work already owed:
+  - **§4(b) — notify MAL on release and on every major upgrade, and allow review.** Its examples
+    include "substantially different content available to users" and the addition of ads;
+    non-approval means the app may not continue without written authorization. **The owed Render web
+    deploy and the public share link are both candidates**, which makes this the one obligation that
+    should be settled *before* the deploy rather than after it.
+  - **§4(c) — provide a resource for users to report abuse.** The app has none. The share link is
+    the surface that creates something reportable, so this arrived with plan 4.
+  - **§4(f) — the privacy policy must be "no less protective of end users' privacy rights than
+    Company's privacy policy".** The onboarding privacy screen is built; the comparison against
+    MAL's actual policy was never made.
+  Lower-stakes context recorded once in the research file rather than here: §4(g) (hand over a copy
+  of all collected data on request), §18 (audit rights, surviving one year past termination),
+  §3(a)(xii) (no altering MAL Content without written authorization — which both the push and the
+  English-title rule lean on being read narrowly), §8 (all Feedback assigns to MAL), §11 (liability
+  capped at fifty dollars), §15/§16 (California law, San Diego jurisdiction, MAL may compel
+  individual arbitration) and §19(b) (notices arrive via the Support Form; keep a current email on
+  file).
+- **Four installed skills were declined by plan 25, with reasons, so none is re-proposed as a gap.**
+  **Matt's `code-review`** (Standards and Spec in parallel) — plan 20's correctness review already
+  covered that range, and two reviews of one range is how a 19-line gate became a 40-line one;
+  revisit once plan 20 is triaged, not alongside it. **`to-spec`, `to-tickets`, `implement-spec`,
+  `wayfinder`, `triage`** — all five assume an issue tracker, and `implement-spec` runs implementer
+  sub-agents across worktrees onto an integration branch, against this file's whole contract of one
+  step, one check, stop (three of the five are not installed either — see the entry above).
+  **`tdd`** — its discipline is already a standing rule here: every expected figure derived on paper.
+  **`retro`** — worth running, at the wrong moment: its output is proposals for more checks and
+  steering files, which is what to spend *after* the gate is empty, not while 34 checks wait.
 - **Phase 13's list-performance cleanup** is still open in `PLAN.md` and untouched by this plan.
 - **"Let the mark be large" on the login screen.** `high-end-visual-design` f7 reads the login
   screen as the app's least-designed arrival surface and attaches its own answer to half of it: do
@@ -841,6 +944,14 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
   four steps built 2026-10-25. Checks are gate lines 1, 7, 13 and 17.
 - **Plan 24 — Finish the reviews** · done 2026-10-26, all four having run. The `security-review`
   found nothing at or above Medium; Assessment B's findings became plan 30.
+- **Plan 25 — Three places the installed skill set fits work this file already owes** · all three
+  steps done: step 1 the region wizard 2026-11-07, step 2 `GLOSSARY.md` 2026-10-23, step 3 vendor
+  facts 2026-11-08. Step 3 gave settled vendor facts a home — `docs/research/`, its index, a
+  `## Vendor facts` block in `CLAUDE.md` without which nothing would read them, and
+  `__tests__/vendorFacts.test.ts`. **Its reading of the MAL agreement is the step's real output**,
+  and it did not merely confirm: six of ten readings were wrong about a clause's mechanism and four
+  obligations were unknown to this repo. All of it is in "What is still owed" and in the file.
+  Checks for steps 1 and 2 are under "Checks that are not gate lines"; step 3's is too.
 - **Plan 26 — What the correctness review found** · 26a-26f built 2026-10-21/24, both migrations
   pushed (twenty-one local and remote, no drift); 26f needs no check, by its own finding. Checks on
   the gate, plus 26a's query above. **What is left of it is elsewhere**: 26g is in Current state
@@ -863,10 +974,11 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Four things, in the order this file schedules them: one that needs a signature (plan 25 step 3),
-one that needs a device (26g), one that is a condition rather than a step (plan 27 step 6), and the
-region move, which is last behind the gate whatever else happens. **Plan 2 cleared 2026-11-08** and
-is in the finished list above.
+Three things, in the order this file schedules them: one that needs a device (26g), one that is a
+condition rather than a step (plan 27 step 6), and the region move, which is last behind the gate
+whatever else happens. **Plan 2 and plan 25 both cleared 2026-11-08** and are in the finished list
+above — which leaves **no step anywhere in this file that a session can build**, and the region move
+alone behind the gate.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
@@ -892,63 +1004,6 @@ abort without having touched the old project. Its own check is in "Checks that a
 until **the check gate is empty** — a half-verified app across two live Postgres projects is how a
 defect gets blamed on the move. And it never runs *alongside* a migration: a half-applied schema
 across two projects is how the two diverge silently.
-
----
-
-# Plan 25 — Three places the installed skill set fits work this file already owes · **steps 1 and 2 built; step 3 needs sign-off**
-
-Asked for 2026-10-20: is the `mattpocock-skills` plugin out of date, and is there anything in it
-worth using here. **There is no update** — `1.3.1` is the only release and upstream `main` is one
-commit ahead inside an `in-progress/` skill the manifest does not ship. **None of the three touches
-app code**, so none adds a gate line; the two built steps' checks are under "Checks that are not
-gate lines".
-
-- **Step 1 — `prd/8-closer-region.md` as a wizard** · **built 2026-11-07**.
-  `scripts/region-cutover/wizard.sh` plus `scripts/region-cutover/move-data.mjs`. Two decisions were
-  signed off before it was written, both of which changed its shape — the data move is a Node script
-  over `supabase-js` rather than `supabase db dump` (which needs a Docker pg_dump this machine has
-  not got), and PRD q2 is a gate at stage 3 rather than an assumption. Three things it found are
-  corrected in that PRD: the monthly-sync cron's three placeholders, which a fresh push restores and
-  the PRD's own check passes on; `model_call_quota` missing from §4's out list; and an account
-  sign-up the sequence makes impossible where it stood. Nothing was run.
-- **Step 2 — a `GLOSSARY.md`, written with `domain-modeling`** · **done 2026-10-23**. 53 terms in
-  seven clusters. Two things the writing settled: `WATCHED` is one word in **two namespaces** (a mark
-  on an entry, a status on a series), so it has two headwords rather than one definition pretending
-  to cover both; and **"Part-way through" and "Watched X/Y" are separate terms** — the bucket name
-  and the per-series wording — which is what keeps the second from being a second definition of the
-  first.
-
-### Step 3 — Vendor facts get a home, read with `research` · **needs sign-off on where the files live**
-The `research` skill puts a background agent on a question, makes it follow every claim back to the
-primary source that owns it, and writes one cited Markdown file into the repo. This project already
-does that reading, by hand, repeatedly: the MAL agreement reading behind §9
-(§3(a)(ii), §2(b), §4(f)), the Groq retention-against-MAL-§3(e) argument, and plan 3's finding that
-**Supabase's own docs contradict each other** on whether a paid restore can change region. Those
-findings live in commit messages and in this file's prose today, so the next session either
-re-derives them or trusts a paraphrase. One file per reading under `docs/research/`, each claim
-cited to the page that owns it, is the artefact surviving the session that did the reading.
-- **The standing rule it serves** is already recorded: read the licence page, never answer from
-  memory. This is that rule with somewhere to put the answer.
-- **The decision in it:** where the files live, and whether the three readings already done get
-  back-filled. The MAL one is worth it — it is the one a future compliance question asks again.
-
-**Check:** ask for a vendor fact already settled ("can a paid Supabase restore change region?").
-The answer must come back as a citation to a file in the repo, with no fresh fetch. Failure looks
-like a new search, or an answer with no file behind it.
-
-**Deliberately not here, with the reason, so none of it is re-proposed:**
-- **Matt's `code-review`** (Standards and Spec as parallel sub-agents). Plan 20 already has a
-  correctness review queued over the same range, and the Standards axis looks for a
-  `CODING_STANDARDS.md` this repo does not have — its standards are `CLAUDE.md`'s Conventions.
-  Revisit once plan 20 is triaged, not alongside it: two reviews of one range is exactly how a
-  19-line gate becomes a 40-line one.
-- **`to-spec`, `to-tickets`, `implement-spec`, `wayfinder`, `triage`** — all five assume an issue
-  tracker, and `implement-spec` runs implementer sub-agents across worktrees onto an integration
-  branch. This file's whole contract is one step, one check, stop.
-- **`tdd`** — its discipline is already a standing rule at the top of this file: every expected
-  figure derived on paper, never read off the implementation.
-- **`retro`** — worth running, and the wrong moment. Its output is proposals for deterministic
-  checks and steering files; spend that after the gate is empty, not while nineteen checks wait.
 
 ---
 
