@@ -1,4 +1,4 @@
-// Email/password account screen — Phase 7's "Create account" path (see CLAUDE.md's account
+// Email/password account screen — Phase 7's "Create account" path (see SPECS.md §1's account
 // model). Reachable from the login screen and, once signed in, from the Library's more-menu.
 //
 // Also where "Link MyAnimeList" lives for a signed-in account that doesn't have one yet (an
@@ -161,7 +161,7 @@ export default function AccountScreen() {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  // Behind a confirmation dialog for the same reason the MAL push is (CLAUDE.md §8): this is
+  // Behind a confirmation dialog for the same reason the MAL push is (SPECS.md §8): this is
   // irreversible, and it is the user's whole library.
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const router = useRouter();

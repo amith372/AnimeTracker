@@ -12,14 +12,14 @@ export interface PushTarget {
 
 /**
  * Decides which MAL entries a "push to MyAnimeList" run should touch and what to set them to —
- * CLAUDE.md §8's rules, pulled out as a pure function since this is the part most likely to have
+ * SPECS.md §8's rules, pulled out as a pure function since this is the part most likely to have
  * a bug, and a bug here edits a real external account rather than just local data.
  *
  * `WATCHED`/`WATCHED_PARTIAL` are handled per entry, not per series: only entries locally marked
  * `WATCHED` become `COMPLETED` on MAL. An `UNWATCHED` entry inside an otherwise-"Watched 3/5"
  * series must never be pushed as completed just because the series overall reads as watched.
  *
- * `DROPPED` and `WATCHED_FORGOT` are deliberately excluded — see CLAUDE.md §8 for why.
+ * `DROPPED` and `WATCHED_FORGOT` are deliberately excluded — see SPECS.md §8 for why.
  */
 export function buildPushTargets(series: Series): PushTarget[] {
   switch (series.status.kind) {

@@ -45,7 +45,7 @@ export interface CountedHalf {
  *
  * **`watched` means *resolved*, so it already includes `skipped`.** It is not "seen"; it is
  * `isResolved`, which counts `WONT_WATCH` as done exactly like `WATCHED` (the mark exists to say
- * "I'm done with this one" — CLAUDE.md's status-derivation rules). `skipped` is a *subset* of it,
+ * "I'm done with this one" — SPECS.md's status-derivation rules). `skipped` is a *subset* of it,
  * never a third column to add on: a half with 4 of 5 resolved of which 1 was skipped is
  * `{ watched: 4, total: 5, skipped: 1 }`, and the seen count is `watched - skipped` = 3.
  *
@@ -163,7 +163,7 @@ export const MANUAL_STATUS_CHOICES: ManualStatus[] = [
 /**
  * What the *Add* pickers (Discover's dialog, the not-yet-tracked preview screen) offer. It's the
  * four manual statuses plus a fifth pseudo-choice, `WATCHED`, which isn't a manual status at all:
- * "Watched" is a *derived* status (CLAUDE.md's status-derivation table), so picking it here means
+ * "Watched" is a *derived* status (SPECS.md's status-derivation table), so picking it here means
  * "leave the status deriving and mark the entries the user ticked" — see applyAddChoice. It starts
  * with every entry ticked, which is what "I've watched this" says; the four real statuses can
  * carry ticks too, since how far you got and what you call it are two independent statements.

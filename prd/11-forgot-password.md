@@ -309,7 +309,7 @@ a second use of the link reading as an error you caused.
 
 **What this step deliberately did not do:** add `app/reset-password.tsx`, `src/hooks/` or `src/components/PasswordField.tsx` to `CLAUDE.md`'s Package layout. That block is already a sketch rather than a listing — `app/s/[slug].tsx` and `app/oauth-complete.tsx` are absent from it too — and making it complete for one feature would leave it misleadingly complete-looking everywhere else. §1's bullet names every new file instead.
 
-**One debt, payable when this PRD is deleted:** `CLAUDE.md` §1 now cites `prd/11-forgot-password.md`. The standing rule deletes this file once its last step *clears*, so whoever ticks gate lines 34 and 35 must also turn that citation into the commits that built it — exactly what §9 says of plan 4's deleted PRD. `public/robots.txt` still points at the already-deleted `prd/2-public-share.md`, which is the same mistake made once already. Recorded on gate line 35 too, which is where it will be read.
+**One debt, payable when this PRD is deleted:** `SPECS.md` §1 now cites `prd/11-forgot-password.md`. The standing rule deletes this file once its last step *clears*, so whoever ticks gate lines 34 and 35 must also turn that citation into the commits that built it — exactly what §9 says of plan 4's deleted PRD. `public/robots.txt` still points at the already-deleted `prd/2-public-share.md`, which is the same mistake made once already. Recorded on gate line 35 too, which is where it will be read.
 
 **Each step ends with a check you run.** Step 3's is the real one: ask for a reset on the deployed
 web app, follow the link from the email, set a new password, and log in with it on the phone.

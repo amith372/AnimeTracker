@@ -36,7 +36,7 @@ export async function currentUserId(): Promise<string | null> {
  * not say where.
  *
  * A guest *is* signed in: anonymous auth is a real `auth.uid()` with full RLS-scoped read/write
- * (CLAUDE.md §1), so this never stands between a guest and anything.
+ * (SPECS.md §1), so this never stands between a guest and anything.
  */
 export async function requireUserId(message: string): Promise<string> {
   const userId = await currentUserId();

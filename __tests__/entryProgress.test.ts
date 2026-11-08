@@ -51,7 +51,7 @@ describe('entryProgress', () => {
 
   test('a wholly skipped half is full, and skipped equals watched rather than adding to it', () => {
     // Three seasons, every one WONT_WATCH. All three are resolved, so the half is 3/3 — the status
-    // derives to WATCHED off exactly this (CLAUDE.md: a WONT_WATCH entry counts as done) — and all
+    // derives to WATCHED off exactly this (SPECS.md: a WONT_WATCH entry counts as done) — and all
     // three of those resolutions were skips. The entries actually *seen* are watched - skipped = 0,
     // which is the number a meter draws in the watched tone, with the rest in the skipped one.
     const entries = [

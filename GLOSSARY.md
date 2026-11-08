@@ -4,7 +4,7 @@ A personal tracker for how far through each anime you are. One account's library
 **series**, each made of **entries** the user **marks**; everything else in the app — the status a
 series shows, what it suggests next, what it draws — is read off those marks.
 
-**This is a lookup, never a second opinion.** On any conflict `CLAUDE.md`'s Data model and
+**This is a lookup, never a second opinion.** On any conflict `SPECS.md`'s Data model and
 status-derivation table win and this file is corrected, the same way a PRD wins over
 `build_plan.md`.
 

@@ -1,5 +1,5 @@
 // Pushes local Plan to watch / Watched / Currently watching statuses to the signed-in user's own
-// MAL list — CLAUDE.md §8, the app's one and only write path. Everything else in this app reads
+// MAL list — SPECS.md §8, the app's one and only write path. Everything else in this app reads
 // from MAL and writes only to SQLite; this is a separate, explicit, user-confirmed action, never
 // run automatically (no background task, no auto-trigger on status change).
 //

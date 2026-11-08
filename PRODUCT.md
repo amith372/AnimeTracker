@@ -45,7 +45,7 @@ Automatic grouping of a show's seasons and movies into a single Series with a de
 
 ## Evidence on Hand
 
-- `CLAUDE.md` at the project root is an unusually complete, standing product/engineering spec: data model, MAL endpoint list, status-derivation rules, screen-by-screen feature specs, and build-phase history. Treat it as primary evidence for anything not captured here.
+- `CLAUDE.md` and `SPECS.md` at the project root are, together, an unusually complete standing spec — `SPECS.md` holds the data model, the status-derivation rules, the MAL endpoint list and the screen-by-screen feature specs, while `CLAUDE.md` holds the guardrails, the stack, the conventions and the build-phase history (they were one 65KB file until plan 2 split them on 2026-11-08). Treat both as primary evidence for anything not captured here.
 - The claude.ai/design project "Anime tracker app design" is the source of both the current color palette and the web-only layout just implemented (`AnimeTracker Web.dc.html`); its `uploads/` folder holds prior exports.
 - No user testimonials, marketing screenshots, or press exist, and none should be fabricated — this product doesn't market itself.
 

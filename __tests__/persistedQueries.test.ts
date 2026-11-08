@@ -44,7 +44,7 @@ describe('exactly two kinds of query reach the disk', () => {
   test('the taste profile and the stored "For you" list do not', () => {
     // Both are already durable in Postgres (`taste_profiles`, `recommendation_lists`) under a
     // fingerprint this file knows nothing about, so a disk copy would duplicate a store that is
-    // already the source of truth — and the taste profile is, per CLAUDE.md, "the most personal
+    // already the source of truth — and the taste profile is, per SPECS.md, "the most personal
     // thing the app stores".
     expect(shouldPersistQueryKey(libraryKeys.taste(UID))).toBe(false);
     expect(shouldPersistQueryKey(libraryKeys.recommendations(UID))).toBe(false);

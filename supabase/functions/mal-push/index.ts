@@ -1,4 +1,4 @@
-// CLAUDE.md §8's one write path, server-side: receives push targets the client already resolved
+// SPECS.md §8's one write path, server-side: receives push targets the client already resolved
 // via src/domain/malPush.ts's buildPushTargets (that decision logic stays client-side — this is a
 // dumb proxy, same rule as every other MAL-proxying function). Requires a signed-in, MAL-linked
 // user; best-effort per entry, matching the old MalPushRepository's behavior.

@@ -202,7 +202,7 @@ export default function LibraryScreen() {
 
   // Purely local — computed straight from the already-loaded library, no MAL call — so the
   // confirmation dialog can tell the user exactly how many MAL entries a push will touch before
-  // they commit to it. Same decision logic the push itself uses (CLAUDE.md §8), just previewed.
+  // they commit to it. Same decision logic the push itself uses (SPECS.md §8), just previewed.
   const pushTargetCount = useMemo(() => seriesList.flatMap(buildPushTargets).length, [seriesList]);
 
   // The library's headline figure, in the same words the share page's subheading gives a stranger:
@@ -235,7 +235,7 @@ export default function LibraryScreen() {
     }
   }
 
-  // The confirmation dialog is what makes this safe to expose as a single tap — see CLAUDE.md §8.
+  // The confirmation dialog is what makes this safe to expose as a single tap — see SPECS.md §8.
   // This is the only place in the app that writes to the user's real MAL account.
   async function handlePushToMal() {
     setPushConfirmVisible(false);
@@ -370,7 +370,7 @@ export default function LibraryScreen() {
               <Text variant="bodyLarge">Check for new seasons</Text>
             </Pressable>
           )}
-          {/* The one write path in the app (CLAUDE.md §8) — never shown without MyAnimeList
+          {/* The one write path in the app (SPECS.md §8) — never shown without MyAnimeList
               linked, since there's nowhere to push to. Gated behind a confirm dialog, not a
               direct tap: this edits the user's real MyAnimeList list. */}
           {malLinked && (

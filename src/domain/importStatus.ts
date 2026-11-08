@@ -29,7 +29,7 @@ export function mapMalListStatus(malStatus: string): ImportedEntryStatus {
  * Collapses each TV-season entry's imported status into the single series-level manual status.
  * Priority: dropped > currently watching > plan (only if nothing is completed) > NONE (let
  * Watched/Watched X/Y auto-derive from the per-entry watched marks). Dropped wins outright,
- * mirroring CLAUDE.md's rule that a dropped show stays dropped even as new seasons appear.
+ * mirroring SPECS.md's rule that a dropped show stays dropped even as new seasons appear.
  */
 export function mergeSeriesManualStatus(perSeasonStatuses: ImportedEntryStatus[]): ManualStatus {
   if (perSeasonStatuses.length === 0) return 'NONE';

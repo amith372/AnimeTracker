@@ -1,4 +1,4 @@
-// Recommendations (Phase 6) — CLAUDE.md §7. Two independent halves feed one ranked candidate
+// Recommendations (Phase 6) — SPECS.md §7. Two independent halves feed one ranked candidate
 // list: a MAL-based tally (how often each candidate shows up across every non-dropped watched
 // series' own `recommendations`) and a taste profile built from those same series — genre
 // affinity, plus studio, source-material and era affinity since plan 1 step 5. `liked` series

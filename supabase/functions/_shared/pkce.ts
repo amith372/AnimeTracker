@@ -1,5 +1,5 @@
 // Deno port of src/domain/pkce.ts's generation logic — same charset/lengths, so the two stay
-// behaviorally identical even though this side runs server-side now (see CLAUDE.md's MAL PKCE
+// behaviorally identical even though this side runs server-side now (see SPECS.md §1's MAL PKCE
 // quirk: `plain` method only, code_challenge must equal code_verifier).
 const CODE_CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
 

@@ -41,7 +41,7 @@ const requireLibraryUserId = (): Promise<string> => requireUserId('Sign in to tr
 async function fetchLibrary(userId: string): Promise<Series[]> {
   const [seriesRes, entryRes] = await Promise.all([
     // Neither filters on the deleted_at column: deletes here are hard deletes and nothing in the
-    // app has ever written that column (CLAUDE.md's Data model says so of the whole group of
+    // app has ever written that column (SPECS.md's Data model says so of the whole group of
     // sync-engine leftovers). A filter on a column that is null in every row is a clause the
     // planner carries for nothing, and worse, it reads as if soft deletes were a thing here.
     supabase.from('series').select(SERIES_COLUMNS).eq('user_id', userId).order('title'),
@@ -348,12 +348,12 @@ export async function setSeriesLiked(seriesId: string, liked: boolean): Promise<
 }
 
 /**
- * Sets (or clears) the user's manual status override for a series — CLAUDE.md §5's "Edit status",
+ * Sets (or clears) the user's manual status override for a series — SPECS.md §5's "Edit status",
  * and the only way to reach WATCHED_FORGOT, which has no MAL equivalent. Writing `NONE` clears the
  * override so status goes back to being derived from which seasons are watched.
  *
  * Purely local-to-this-write, like every status write in this app: we never PATCH/PUT/DELETE back
- * to MAL (see CLAUDE.md §8 for the one deliberate exception, Push).
+ * to MAL (see SPECS.md §8 for the one deliberate exception, Push).
  */
 export async function setSeriesManualStatus(seriesId: string, manualStatus: ManualStatus): Promise<void> {
   await optimisticLibraryUpdate(
@@ -410,7 +410,7 @@ export async function clearNewSeasonAvailable(seriesId: string): Promise<void> {
  * that is filtered by anything other than this one series' id.
  *
  * A hard delete, matching how deletes already work here (`deleted_at` is a leftover column from the
- * retired sync engine, read by nothing — see CLAUDE.md's Data model). The `series_entries` rows go
+ * retired sync engine, read by nothing — see SPECS.md's Data model). The `series_entries` rows go
  * with it via the FK's `on delete cascade`, so this is a single round trip.
  *
  * Optimistic like every other write, which matters more here than elsewhere: the user is watching
@@ -418,7 +418,7 @@ export async function clearNewSeasonAvailable(seriesId: string): Promise<void> {
  * broken tap. A failure puts the whole series back and re-throws for the screen to report.
  *
  * Nothing is sent to MyAnimeList — removing a show here never touches the user's real MAL list
- * (CLAUDE.md §8 scopes the one write path to statuses, deliberately excluding deletes).
+ * (SPECS.md §8 scopes the one write path to statuses, deliberately excluding deletes).
  */
 export async function deleteSeries(seriesId: string): Promise<void> {
   await optimisticLibraryUpdate(

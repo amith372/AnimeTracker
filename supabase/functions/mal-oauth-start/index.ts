@@ -1,5 +1,5 @@
 // Starts the MAL OAuth PKCE dance — callable authenticated (linking MAL to an existing Supabase
-// account) or unauthenticated ("Continue with MyAnimeList", sign-in itself). See CLAUDE.md's
+// account) or unauthenticated ("Continue with MyAnimeList", sign-in itself). See SPECS.md §1's
 // account model and the plan doc's §1 for why both share this one function rather than being two
 // separate endpoints: the only difference is whether `user_id` is known yet.
 import { supabaseAdmin, getRequestUserId } from '../_shared/supabaseAdmin.ts';

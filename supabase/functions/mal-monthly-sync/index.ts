@@ -14,7 +14,7 @@
 //    plus a separate shared `x-cron-secret` header that this function checks itself to authorize
 //    the "run every account" mode, checked *before* falling through to the per-user path below.
 //
-// Eligibility ("series currently derived as Watched or Watched X/Y", CLAUDE.md's Feature spec §6)
+// Eligibility ("series currently derived as Watched or Watched X/Y", SPECS.md §6)
 // reduces to a plain `manual_status = 'NONE'` filter: PLAN/CURRENTLY_WATCHING/DROPPED/WATCHED_FORGOT
 // are all manual and excluded, and deriveSeriesStatus's two NONE-branches (Watched vs Watched X/Y)
 // are exhaustive — so no need to duplicate that derivation logic here at all, this is genuinely

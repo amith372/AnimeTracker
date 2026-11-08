@@ -1,4 +1,4 @@
-// Discover screen — search MAL and browse sectioned rows (AniList-inspired layout, see CLAUDE.md
+// Discover screen — search MAL and browse sectioned rows (AniList-inspired layout, see SPECS.md
 // §4) to add anime not yet tracked. Three states share one screen rather than three routes:
 // sectioned home view, a single expanded "View All" grid, or search results — switching between
 // them is just local state, so the poster tile and Add dialog only need to exist once.

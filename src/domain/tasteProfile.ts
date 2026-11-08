@@ -160,7 +160,7 @@ export const MIN_TASTE_VERDICTS = 5;
  *  - **Dropped wins outright.** It is the strongest thing the user ever says about a show, and a
  *    series both liked and later dropped is a bail, not a favourite.
  *  - **A like is explicit, so it counts whatever the progress.** `liked` is user-set on watched,
- *    partially-watched and watched-forgot series alike (CLAUDE.md's Data model), and someone who
+ *    partially-watched and watched-forgot series alike (SPECS.md's Data model), and someone who
  *    has pressed the like button has told us more than any derivation could.
  *  - **Neutral means genuinely finished**, not merely started. `WATCHED_PARTIAL` is deliberately
  *    excluded: it covers everything from 4/5 seasons down to 0/5, and a plan-to-watch import

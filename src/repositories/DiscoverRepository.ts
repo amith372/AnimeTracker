@@ -453,7 +453,7 @@ export interface PaginatedDiscover {
 /**
  * The "View All" grid's data source: the same query as a preview row, but walked page by page.
  *
- * CLAUDE.md §4 always described this screen as paginated; it wasn't — it rendered a single
+ * SPECS.md §4 always described this screen as paginated; it wasn't — it rendered a single
  * `limit=25` response and never followed the offset, so a category was permanently capped at 25
  * results minus whatever the user already tracked. Pages accumulate rather than replace, and are
  * deduped by `rootMalId` because grouping can legitimately produce the same series from two

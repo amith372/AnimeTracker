@@ -1,7 +1,7 @@
 -- Plan 1 step 7: a per-user daily ceiling on model calls.
 --
 -- Why it exists at all, when the generator is already one request per refresh: guest mode is on
--- (CLAUDE.md Feature specs §1), so anyone who can open the app can reach a paid third-party API
+-- (SPECS.md §1), so anyone who can open the app can reach a paid third-party API
 -- holding our key. One request per refresh caps a *well-behaved* client; it caps nothing about a
 -- client that calls the Edge Function in a loop with the anon key every bundle already carries.
 -- The ceiling is the only thing between that and the key's rate limit.

@@ -2,7 +2,7 @@ import type { ReconcileSeries } from './reconcileSeries';
 import type { Series, SeriesEntry } from './series';
 import { isResolved, type WatchState } from './types';
 
-/** Series eligible to seed recommendations from — CLAUDE.md's "non-dropped watched series". */
+/** Series eligible to seed recommendations from — SPECS.md's "non-dropped watched series". */
 export function isRecommendationSource(series: Series): boolean {
   return series.status.kind === 'WATCHED' || series.status.kind === 'WATCHED_PARTIAL';
 }
@@ -155,7 +155,7 @@ export function meetsMinimumEpisodes(series: ReconcileSeries, minEpisodes: numbe
 }
 
 // A series the user marked `liked` counts for more than one plain vote in both the MAL-tally and
-// the genre-affinity profile — CLAUDE.md §7's "liked series count for extra weight" rule.
+// the genre-affinity profile — SPECS.md §7's "liked series count for extra weight" rule.
 const LIKED_WEIGHT = 3;
 const DEFAULT_WEIGHT = 1;
 
@@ -175,7 +175,7 @@ export interface RecommendationSource {
  * Tallies each candidate id across every source series' own `recommendations`.
  *
  * Two things matter here beyond a plain count. First, a series the user `liked` counts for more
- * (CLAUDE.md §7's "liked series count for extra weight"). Second, MAL tells us *how many* of its
+ * (SPECS.md §7's "liked series count for extra weight"). Second, MAL tells us *how many* of its
  * users made each recommendation, and that strength is the whole point of the signal — a show 500
  * people recommended off the back of something you loved is a far better bet than one 1 person
  * did. `log1p` keeps a single runaway blockbuster from drowning out everything else while still
@@ -267,7 +267,7 @@ export interface GenreProfileSource {
   genres: string[];
 }
 
-/** A series the user dropped. No `liked` field - CLAUDE.md only lets a *watched* series be liked. */
+/** A series the user dropped. No `liked` field - SPECS.md only lets a *watched* series be liked. */
 export interface DroppedProfileSource {
   genres: string[];
   /** Every entry of the series, so droppedPenaltyWeight can read how far the user got. */
@@ -405,7 +405,7 @@ export interface TagProfileSource {
   tags: string[];
 }
 
-/** One dropped series' tags. No `liked` — CLAUDE.md only lets a *watched* series be liked. */
+/** One dropped series' tags. No `liked` — SPECS.md only lets a *watched* series be liked. */
 export interface DroppedTagSource {
   tags: string[];
   /**
@@ -546,7 +546,7 @@ export interface RecommendationCandidate {
   startYear?: number | null;
 }
 
-/** A candidate is excluded if it's already tracked, or it's a dropped series' relative — CLAUDE.md's
+/** A candidate is excluded if it's already tracked, or it's a dropped series' relative — SPECS.md's
  * "exclude anything already in the list or related to dropped shows". */
 export function isExcludedCandidate(
   candidate: RecommendationCandidate,
@@ -558,7 +558,7 @@ export function isExcludedCandidate(
   return candidate.relatedIds.some((id) => droppedMalIds.has(id));
 }
 
-// How much each half of CLAUDE.md §7 contributes once both are on a 0..1 scale. The MAL tally is
+// How much each half of SPECS.md §7 contributes once both are on a 0..1 scale. The MAL tally is
 // weighted higher because it reflects what real MAL users said about shows this user actually
 // watched, whereas an affinity profile is a much blunter instrument.
 //

@@ -187,7 +187,7 @@ describe('libraryTotals', () => {
 
   test('a show with no entries contributes nothing and does not break the sum', () => {
     // A real row can hold no entries (a series whose grouping dropped every ONA/special —
-    // CLAUDE.md section 3's note). It adds 0 to both halves rather than throwing, and the one real
+    // SPECS.md §3's note). It adds 0 to both halves rather than throwing, and the one real
     // show beside it is still counted: 1/2 seasons.
     const library = [
       show(),

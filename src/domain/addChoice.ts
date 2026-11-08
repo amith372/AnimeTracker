@@ -29,7 +29,7 @@ export function isTickableOnAdd(entry: Pick<ReconcileEntry, 'malId'>): boolean {
 /**
  * Whether the entry picker draws a tickable row for this entry — the rule above, plus the one it
  * does not cover: an entry already marked **won't watch**. A skip is a deliberate decision that
- * already counts as resolved (CLAUDE.md's status derivation treats it exactly like `WATCHED`), and
+ * already counts as resolved (SPECS.md's status derivation treats it exactly like `WATCHED`), and
  * the picker draws it as its own non-tickable row with the reason in the subtitle, because a plain
  * tick would be lossy in one direction — tapping back would land on `UNWATCHED` rather than on the
  * skip. Changing a skip belongs on the Detail screen's entry list.
@@ -146,7 +146,7 @@ export function needsSecondStep(choice: AddChoice, entries: readonly ReconcileEn
  * the whole answer for the two cases above that never show a picker.
  *
  * Only `WATCHED` ticks anything: it is the one choice that is itself a statement about entries
- * rather than a status (CLAUDE.md's status-derivation table — "Watched" is derived), so it starts
+ * rather than a status (SPECS.md's status-derivation table — "Watched" is derived), so it starts
  * with everything ticked and unticking is how you say "all but the last two". The other four say
  * nothing about progress on their own, so they start empty and the picker is pure addition.
  */

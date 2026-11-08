@@ -1,7 +1,7 @@
 -- Phase 7 (accounts, no sync yet): server-side mirror of src/db/schema.ts's `series` and
 -- `series_entries` tables. Nothing writes here yet — this schema exists so RLS/ownership is in
 -- place before Phase 9/10 wire up the outbox/pull sync engine. `sync_meta` and `api_cache` stay
--- local-only (see CLAUDE.md's Data model section) and have no Postgres equivalent.
+-- local-only (see SPECS.md's Data model section) and have no Postgres equivalent.
 --
 -- Identity: natural keys (user_id, root_mal_id) / (series_id, mal_id), not client-generated UUIDs
 -- — the same identity src/domain/seriesGrouping.ts already treats as canonical, which makes

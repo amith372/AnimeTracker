@@ -64,7 +64,7 @@ export type EntryRowDensity = 'comfortable' | 'compact';
  * **Two kinds of entry are shown but not tickable**, and both say why in the subtitle rather than
  * rendering a box that does nothing when tapped:
  *
- *  - An entry already marked **won't watch**. A skip already counts as resolved (CLAUDE.md's
+ *  - An entry already marked **won't watch**. A skip already counts as resolved (SPECS.md's
  *    status derivation treats it exactly like `WATCHED`), so it is not what makes a show look
  *    unfinished, and a plain tick would be lossy in one direction — tapping back would land on
  *    `UNWATCHED`, not on the skip the user set by hand. Changing a skip belongs on the Detail

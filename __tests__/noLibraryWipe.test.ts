@@ -5,7 +5,7 @@
 // property of the source rather than of a run.
 //
 // What it holds is one claim, made in prd/5-reconcile-at-scale.md (§7 q4, criterion 5) and in
-// CLAUDE.md's Feature specs §2: **nothing in the app can wipe a library except Account → delete
+// SPECS.md §2: **nothing in the app can wipe a library except Account → delete
 // everything.** That is what makes "correcting a mark never destroys a won't-watch mark, a manual
 // status or a `liked` flag" true by construction rather than by warning — none of those three come
 // from MyAnimeList, so no import can give them back.

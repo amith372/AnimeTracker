@@ -1,4 +1,4 @@
-// Recommendations screen (Phase 6) — CLAUDE.md §7. Two genuinely separate lists, not one blended
+// Recommendations screen (Phase 6) — SPECS.md §7. Two genuinely separate lists, not one blended
 // feed, because they answer different questions:
 //
 //   "Catch up" — purely local. Unwatched TV seasons inside series that are already Watched /

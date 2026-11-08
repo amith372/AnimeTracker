@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
       fields: 'id,name',
     });
     // Absent or blank both mean "no name to show" — MAL returns an empty string rather than
-    // omitting a field often enough that displayTitle already has to handle it (CLAUDE.md §3).
+    // omitting a field often enough that displayTitle already has to handle it (SPECS.md §3).
     const malUsername = me.name?.trim() || null;
     const expiresAt = new Date(Date.now() + token.expires_in * 1000).toISOString();
 

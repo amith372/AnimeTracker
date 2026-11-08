@@ -41,7 +41,7 @@ const fraction = total > 0 ? done / total : 0;
 ```
 
 That is precisely the collapse the dual count exists to prevent. A show at 5/5 seasons and 0/3
-films draws a 62%-full bar, which is the single number CLAUDE.md's data-model section says "hides
+films draws a 62%-full bar, which is the single number SPECS.md's data-model section says "hides
 whichever half is unfinished". The owner, meanwhile, gets no bar at all. So this step is not only
 "add a meter" — it is **one meter, correct, in both places**, replacing a wrong one.
 
@@ -141,7 +141,7 @@ first time, which §7 q4 should confirm is wanted.
 **Out, and why:**
 
 - **Discover tiles and "For you" cards.** The plan listed this as an open question; the code answers
-  it. Both surfaces show shows that are *not tracked* (CLAUDE.md §4: "filter out anything already in
+  it. Both surfaces show shows that are *not tracked* (SPECS.md §4: "filter out anything already in
   the local list"), so there is no status and no progress to draw — `statusLabel` is not called on
   either screen. Nothing to decide.
 - **The reconcile group header.** It renders `statusLabel` and would take a meter happily, but

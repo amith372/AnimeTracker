@@ -52,7 +52,7 @@ export async function malGetUrlAuthed<T>(accessToken: string, fullUrl: string): 
   return response.json();
 }
 
-/** CLAUDE.md §8's one write path — only `status` is ever sent, every other field stays untouched on MAL. */
+/** SPECS.md §8's one write path — only `status` is ever sent, every other field stays untouched on MAL. */
 export async function malPutAuthed<T>(accessToken: string, path: string, fields: Record<string, string>): Promise<T> {
   const response = await timedFetch(`${MAL_API_BASE}/${path}`, {
     method: 'PUT',

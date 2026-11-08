@@ -244,7 +244,7 @@ export function retainSeriesOnUserList(
  * entire sequel chain, so a newly-added MAL entry that happens to be season 4 arrives here as a
  * whole series whose seasons 1-3 the user already has. Checking only the seed id would let that
  * through and then trip `add_series`' unique(user_id, root_mal_id). Same after-grouping exclusion
- * rule the recommendations pipeline already needs (CLAUDE.md §7).
+ * rule the recommendations pipeline already needs (SPECS.md §7).
  */
 export function rejectSeriesOverlapping(
   seriesList: GroupedSeries[],

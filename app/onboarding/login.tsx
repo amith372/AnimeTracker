@@ -3,7 +3,7 @@
 //
 // Phase 8: "Log in with MyAnimeList" is now the sign-in-with-MAL flow (signInWithMal) — it creates
 // or finds a Supabase account automatically from the MAL identity, so it both logs in *and* links
-// MAL in one step (see src/account/malLinkRepository.ts and CLAUDE.md's account model). Someone who
+// MAL in one step (see src/account/malLinkRepository.ts and SPECS.md §1's account model). Someone who
 // wants an account with no MAL data at all still has the separate email/password path below.
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';

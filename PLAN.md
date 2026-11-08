@@ -9,8 +9,8 @@ independent of all of the above.
 
 **Where things ended up:** local SQLite (Drizzle + expo-sqlite) and the Phase 9/10 sync engine
 (`src/sync/`) are deleted. Both native and web read/write Supabase Postgres directly, with no
-offline support on either platform. See CLAUDE.md's "What this is", Tech stack, Package layout,
-Data model, and Build phases (Phase 12) sections for the resulting architecture and what's
+offline support on either platform. See CLAUDE.md's "What this is", Tech stack, Package layout and Build phases (Phase 12),
+plus SPECS.md's Data model for the resulting architecture and what's
 verified — that's the current source of truth, not this file.
 
 ---
@@ -100,8 +100,7 @@ worth the two-data-layer maintenance cost that design's own costs section alread
   `auth.uid()`, no local mirror to write into). That was reversed once anonymous Supabase auth was
   identified as a better fit — a guest now gets a real, if temporary, `auth.uid()` via
   `supabase.auth.signInAnonymously()`, so guest and real-account code paths are identical
-  everywhere except account-conversion UI (`app/onboarding/account.tsx`). See CLAUDE.md's Feature
-  specs §1.
+  everywhere except account-conversion UI (`app/onboarding/account.tsx`). See SPECS.md §1.
 - **Verified:** `npx tsc --noEmit` and `npx jest` (104 tests, unchanged assertions) clean;
   `npx expo export --platform android` and `--platform web` both bundle (web is now a single JS
   bundle — no separate worker bundle, since there's no wasm/SharedArrayBuffer dependency left);
