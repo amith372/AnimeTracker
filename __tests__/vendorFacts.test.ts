@@ -209,3 +209,61 @@ describe('the non-commercial stance says whose rule it is', () => {
     expect(claudeMd).not.toContain('Adding any of these reclassifies it as commercial');
   });
 });
+
+// Plan 31 step 3. docs/research/mal-4b-notice.md is the one file in this repo written to be pasted
+// into a licensor's support form, which makes it the one file where a leaked secret leaves the
+// machine on purpose and a wrong sentence is a representation to MAL rather than a stale comment.
+// These assertions cover what the step's check cannot: a human reading it "as MAL would" will catch
+// a bad argument and miss a 32-character hex string.
+describe('the §4(b) notice carries no secret and no claim we have to retract', () => {
+  const notice = read('docs/research/mal-4b-notice.md');
+
+  it('contains no credential, only placeholders', () => {
+    // A MAL Client ID is 32 hex characters (guardrail #1). Nothing of that shape belongs in a file
+    // whose whole purpose is to be copied somewhere else.
+    expect(notice).not.toMatch(/\b[0-9a-f]{32}\b/i);
+    expect(notice).not.toMatch(/MAL_CLIENT_ID\s*=/);
+    // No real address either: the contact line is a placeholder the user fills when pasting, so the
+    // repo never carries their email, and the draft still says where reports go.
+    expect(notice).not.toMatch(/[\w.+-]+@(?!mal-users)[\w-]+\.[a-z]{2,}/i);
+    expect(notice).toContain('<contact email>');
+    expect(notice).toContain('<registered app name>');
+  });
+
+  it('is unmistakably a draft, since sending it is the user\'s act', () => {
+    expect(notice).toContain('not sent');
+    expect(notice).toContain('Sending is the user');
+  });
+
+  it('says the things the step exists to say', () => {
+    // Four substantive requirements from prd/15-server-side-storage.md's step 3 check.
+    expect(notice).toContain('non-commercial');
+    expect(notice).toContain('§3(c)');
+    expect(notice).toContain('the broad reading');
+    expect(notice).toContain('§4(b)');
+    // The architecture, which is the half a notice is tempted to leave vague.
+    expect(notice).toMatch(/Postgres/);
+    expect(notice).toMatch(/refresh tokens/);
+  });
+
+  it('does not argue the clause away, which is decision 1 held to in front of MAL', () => {
+    // The guardrail's failure mode, restated where it would cost most: a notice that discloses and
+    // then explains why the disclosure does not matter is option A's rejected defence in a letter.
+    expect(notice).toContain('I am not writing to argue that the clause does not reach me');
+  });
+
+  it('asks for a review, not for a permission the agreement does not offer', () => {
+    expect(notice).toContain('invite review');
+    expect(notice).not.toMatch(/please approve/i);
+    expect(notice).not.toMatch(/request(ing)? (your )?permission/i);
+    // §17 bars implying endorsement, and MAL's own example phrasing is the trap guardrail #4 names.
+    expect(notice).not.toMatch(/authorized by MyAnimeList/i);
+  });
+
+  it('is a first notice and says so, which is the fact the user corrected', () => {
+    // prd/15's decision 5 said a notice had been sent; the user said on 2026-11-08 that none had.
+    // If this file ever reverts to update framing, that correction has been lost.
+    expect(notice).toContain('first notice, not an update');
+    expect(notice).toContain('nothing was ever sent');
+  });
+});

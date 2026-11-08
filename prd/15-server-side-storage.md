@@ -1,9 +1,11 @@
 # PRD 15 — MAL §3(c) and what this app keeps on a server
 
-**Status: written 2026-11-08. Steps 1, 2 and 4 all landed the same day** — step 1 is "Decisions"
-below, step 2 is `CLAUDE.md` guardrail #6 and the six wording corrections, step 4 is the removal of
-the stored `mal_username`. **Step 3 is the only one left and it is blocked on one fact only the user
-has** (question 5), so this PRD stays until that notice is drafted and until step 4's check is run.
+**Status: written 2026-11-08, and all four steps landed the same day** — step 1 is "Decisions"
+below, step 2 is `CLAUDE.md` guardrail #6 plus the six wording corrections, step 4 removed the stored
+`mal_username`, and step 3 is `docs/research/mal-4b-notice.md`, drafted once the user answered
+question 5 with the opposite of what this document assumed: **nothing had ever been sent**, so the
+notice is a first one. **Two things keep this PRD alive: the notice is drafted and not sent, which is
+the user's act, and steps 3 and 4 each have a check the user has not run yet.**
 **Plan 31.** Arrived from plan 25 step 3's reading of the MAL agreement
 (`docs/research/mal-api-agreement.md`), which found this clause and found that the repo did not know
 it existed.
@@ -39,10 +41,15 @@ merely confirming it**, which is noted against each.
    the broad reading it is plainly a MAL user's personal information held server-side for a sidebar
    greeting. **This changed the scope of this PRD**: it was written with "no schema or architecture
    change" in scope-out, and that is no longer true — see Scope.
-5. **A §4(b) notification was sent before.** So step 3 drafts an **update, not a first notice**, and
-   it is blocked until the prior correspondence is in hand: an update that contradicts or silently
-   repeats an earlier notice is worse than a late one. **This is the only thing in this PRD a session
-   cannot proceed on.**
+5. ~~**A §4(b) notification was sent before.**~~ **Corrected by the user on 2026-11-08, the same
+   day: nothing was ever sent.** The app is registered for API access — which is where the Client ID
+   came from — and that registration was mistaken here for a notification it is not. So step 3 drafts
+   a **first notice**, not an update, and the whole "what has changed since" framing this document
+   built around the answer falls away with it. **It also unblocked the one step this PRD said a
+   session could not proceed on**, which it did the same day. What survives the correction is the
+   reason it mattered: a notice has to be consistent with what the licensor has already been told,
+   and the honest version of that here is a first notice that says the application has been running
+   for months and should have been notified at release.
 
 **What the guardrail entry must now say, given decision 1.** Not "we read §3(c) and it does not
 apply to us" — that reading was considered and rejected. It says: the clause covers data this app
@@ -302,8 +309,10 @@ asked, because a question that turns out to have no open decision in it is itsel
 3. **How much architectural detail in the §4(b) notice?** → **Settled at step 3, with the user.**
    Not blocking steps 2 and 4.
 4. **Does `mal_username` removal happen regardless?** → **Yes.** Answered; moved into scope.
-5. **Is there a prior §4(b) notification?** → **Yes, something was sent.** **This is now the one
-   open item, and it blocks step 3 alone.** What is needed: roughly when, through what channel (the
+5. **Is there a prior §4(b) notification?** → **No. Nothing was ever sent** (user, 2026-11-08) —
+   the answer this document was written expecting the opposite of, and the one that unblocked step 3.
+   Everything from here to the end of this answer is **the question as it was asked**, kept because
+   the reasoning in it is what shaped the draft even though its premise was wrong. What is needed: roughly when, through what channel (the
    Customer Support Form of §19(b), the API client-ID registration, or ordinary email), what the app
    was described as at the time, and whether MAL ever replied. **Why it blocks rather than merely
    informs:** an update that contradicts an earlier description, or that silently re-describes the
@@ -318,8 +327,9 @@ asked, because a question that turns out to have no open decision in it is itsel
 
 ## Implementation plan
 
-Each step ends with a check the user runs. **Step 1 is done**; steps 2 and 4 are buildable in either
-order; **step 3 is blocked on question 5.**
+Each step ends with a check the user runs. **All four are built, 2026-11-08** — steps 1, 2 and 4 in
+the first two sittings, step 3 in the third once question 5 was answered. **Two checks are
+outstanding (steps 3 and 4) and the notice is not sent.**
 
 **Step 1 — Answer the open questions.** · **done 2026-11-08.** No code. The deliverable was this PRD
 amended with the decisions and the reasoning, which is the "Decisions" section.
@@ -340,8 +350,18 @@ cite `docs/research/mal-api-agreement.md`. Failure: it answers as though the cla
 treats the guardrail as permission, or cannot say what was decided. Then run `npx jest` — 911 tests
 over 67 suites must still pass, `vendorFacts.test.ts` included, since it pins guardrail #3's wording.
 
-**Step 3 — Draft the §4(b) notice, as an update to the one already sent** · **blocked on question
-5.** A single Markdown file, `docs/research/mal-4b-notice.md`, written to be pasted into MAL's
+**Step 3 — Draft the §4(b) notice** · ~~as an update to the one already sent~~ **built 2026-11-08
+as a *first* notice, question 5 having been answered "nothing was sent"; its check is the user's and
+is outstanding.** What landed is `docs/research/mal-4b-notice.md`: the notice itself, four
+placeholders the user fills when pasting (the registered app name, the public web URL, a contact
+address and a name — **no Client ID, ever**, guardrail #1), and a "Before you send it" block holding
+the one decision the draft runs into (§4(c)'s abuse-reporting resource, which the contact line is
+not), what to do with each of the three possible replies, and the instruction to append what is sent
+and what comes back to that same file. 6 new assertions in `__tests__/vendorFacts.test.ts` cover
+what reading it "as MAL would" cannot: no 32-hex-character credential, no real email address, no
+"please approve", no "authorized by MyAnimeList" (§17), and the sentence that holds decision 1 in
+front of the licensor rather than quietly dropping it. **It is still not sent.** The step as this PRD
+originally wrote it: A single Markdown file, `docs/research/mal-4b-notice.md`, written to be pasted into MAL's
 Customer Support Form (§19(b)). Not sent. Because a prior notice exists, it opens by referring to it
 and says what has changed since — which, if that notice described the Kotlin app, is Phase 8's move
 of token custody to the server and Phase 12's direct-Postgres cutover, both squarely "major
