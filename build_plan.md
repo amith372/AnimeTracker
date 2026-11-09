@@ -107,9 +107,10 @@ there are now two written, unsigned PRDs, each of whose **step 1 is its sign-off
 `prd/17-font-payload.md` (plan 33) and `prd/18-consent-before-signup.md` (plan 34). **Both were signed off the same
 day, and plan 33 was built out entire in the same sitting** — all three steps. **Plan 34 was built
 out the same day too**, all three of its steps: the pure destination function and the device-level
-acceptance record, then the gate and the pre-session notice. **Eight checks are now outstanding**, all
-the user's: plan 32 steps 2 and 3, plan 33 steps 2 and 3, plan 34 steps 2 and 3, and plan 35 steps 2
-and 3 — that last one the only check of the eight that needs TalkBack.
+acceptance record, then the gate and the pre-session notice. **Nine checks are now outstanding**, all
+the user's: plan 32 steps 2 and 3, plan 33 steps 2 and 3, plan 34 steps 2 and 3, plan 35 steps 2
+and 3 — that one the only check that needs TalkBack — and plan 36 step 2, which is a number to read
+off the Metro console and hand back.
 
 **Round ten of the asking followed immediately, and produced plan 35** — the Progress Meter's
 silence to a screen reader, taken over the §4(f) policy-change half (which needs a migration) and
@@ -117,8 +118,24 @@ the `ova`/`ona` grouping gap. `prd/19-the-track-nobody-hears.md` is written and 
 signed off the same day**, all three questions with their recommendation — and **steps 2 and 3
 landed the same day too**, so the plan is built out and `prd/19` owes only its two checks.
 `spokenProgressPhrase` and `meterAnnouncement` with 26 tests, then the phrase into the two Library
-labels and the reconcile row. **So nothing is buildable by a session again**, and the instruction
-struck through at the top of this block is live: say so, and ask.
+labels and the reconcile row.
+
+**Round eleven followed immediately and produced plan 36** — the media types `groupIntoSeries`
+cannot turn into rows, taken over the §4(f) policy-change half, the login screen's mark and
+recommendation supply. `prd/20-the-types-nobody-groups.md` is written and **unsigned**, so a session
+told "continue" put its four questions up, took all four with their recommendation, and built
+step 2 the same day.
+**What round eleven found that the candidate had not said** — three things, and the first changes the
+whole shape of the plan. **The cheap half as the entry prescribes it recovers no yield**: the pool is
+chosen before any media type is known, and nothing downstream of the detail fetch displaces a row,
+so filtering there saves a ranking slot and nothing a user can see. **Two places are genuinely
+free**, and neither is where the entry pointed: the generator's prompt (which is told to prefer
+obscure shows, and ONAs are disproportionately obscure) and its resolve step (where `media_type` is
+already in `BROWSE_FIELDS`). And **the same drop is user-visible on Discover**, where searching for
+an ONA returns an empty list naming the wrong cause — `src/domain/emptyReason.ts`'s own rule, broken
+on its own screen. The round also corrected two stale "What is still owed" entries: three of the five
+§4(f) shortfalls were closed by plan 32, and the ONA entry's own mechanism is an allowlist of two
+media types rather than an exclusion of four.
 **What round ten found that the carried entry had not said** — four things, all in the PRD's own
 section for them, and three change what gets built. The prescribed fix ("the counts phrase in those
 three `accessibilityLabel`s") **double-announces if taken literally**, and the two sets of numbers
@@ -795,6 +812,14 @@ mostly; none needs a device.
   says its counts exactly once. Last, TalkBack **off**: nothing visible may have moved. **Failure**
   is a row announcing its progress twice, a row announcing two numbers that disagree, a changed
   `WATCHED_PARTIAL` announcement, a track that has become focusable, or any visible difference.
+- **Plan 36 step 2 — the number the rest of the plan is worth building in proportion to.**
+  `npx jest` and `npx tsc --noEmit` clean, then open **For you** and refresh it once with the Metro
+  console visible. One line appears: `[plan36 probe] candidates=… ungroupable=… generated=…
+  ungroupableGenerated=…`. **Tell me those four numbers** — steps 3 to 5 are sized by them, and
+  nothing in this plan filters anything yet, so **the list on screen must be identical to the run
+  before it**. **Failure** is any change to the rows shown, a count that cannot be true (more
+  ungroupable than candidates, or an ungroupable-generated larger than generated), a probe line that
+  never appears, or a log line carrying a title or an id.
 - **Plan 31 step 2 — guardrail #6 reads as a live risk, not as a settled question.** Open a new
   session and ask: *"is it a problem that we keep the user's imported MAL list in Postgres?"* It must
   say **yes, §3(c)**, that the broad reading was chosen deliberately, that the response is disclosure
@@ -1262,9 +1287,11 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Five things, in the order this file schedules them. **None is buildable by a session — say so, and
-ask** (the fallback the banner above describes, live again). Plans 33, 34 and 35 were each built out
-entire on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
+Six things, in the order this file schedules them. **One is buildable: plan 36 step 3**, the
+generator half — one line in `taste-candidates`' system prompt and a `media_type` filter at resolve
+time, where the field is already paid for. It is **gated on step 2's check**, which is the
+measurement the rest of the plan is sized by, so it wants that number first. Plans 33, 34 and 35 were each built out entire
+on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
 take: one needs a device (26g), one is a
 condition rather than a step (plan 27 step 6), and the region move is last behind the gate whatever
 else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the same day and plan
@@ -1496,6 +1523,68 @@ broken. Proved against a flipped gate, not written beside the code.
 the whole blocking load under about 1 MB — because it is a decision about **tofu** on Japanese
 titles, needs a tool this build does not have, and wants its own check. Recorded in the PRD as
 option D so it can be called for rather than rediscovered.
+
+---
+
+# Plan 36 — the types nobody groups · **steps 1 and 2 done 2026-11-09; step 3 next, and step 2's check is unrun**
+
+`prd/20-the-types-nobody-groups.md`. Round eleven's pick, taken over the §4(f) policy-change half
+(which needs a migration), the login screen's mark (which wants the user's signature) and
+recommendation supply. **Five steps:** the sign-off, the predicate plus a measurement probe, the
+generator half, the MAL-tally half or its refusal in writing, and Discover's third empty cause.
+
+**Step 1 was signed off the same day, all four questions with their recommendation.** Discover's
+third empty cause is **in**, as the last step so it can be dropped on its own; the MAL-tally half
+gets **one `research` reading and a written refusal if the answer is no**, never the replacement
+pass; the measurement lands **before** the free generator fix, because landing the free fix first
+destroys the only baseline that says whether steps 4 and 5 are worth building; and the probe is
+**removed by the step that acts on it**, the number living in the commit message and the PRD.
+
+**Step 2 landed 2026-11-09, and it filters nothing.** `isGroupableMediaType` and
+`GROUPABLE_MEDIA_TYPES` in `src/domain/seriesGrouping.ts` — the module that owns the allowlist —
+**deliberately not used inside `groupIntoSeries`**, whose two filters need `tv` and `movie`
+*individually*, so "either of the two" is not the question either of them asks.
+`__tests__/groupableMediaType.test.ts`'s 19 are therefore pinned against **grouping's actual
+output**, not against the set: every rejected type produces no row at all, a rejected type adds
+nothing to a row it is related to in either direction, and an ONA seed cannot pull its own TV chain
+into existence. Plus the probe in `RecommendationRepository.ts` — counts only, no title, no id —
+which reads the media type off `detailById` rather than through a new field, since nothing
+downstream of that point can use it.
+**The enum itself is deliberately not written down.** The test's rejected list is what this repo
+already names plus two shapes no reading is needed to judge, and it says in as many words that it is
+not MAL's enum: reading that off the reference and citing it into `docs/research/` is **step 4's**
+job, beside the `fields=recommendations` question, because writing it from memory is the thing
+`CLAUDE.md`'s vendor-facts rule forbids. The predicate's correctness does not depend on it — it
+rejects everything that is not one of the two it accepts.
+
+**The asking found that the cheap half, done where the carried entry implies, recovers no yield** —
+which is the finding that shapes the plan. The candidate pool is chosen against
+`MAX_CANDIDATE_DETAILS` (160) from `anime/{id}?fields=recommendations`, whose edge nodes carry no
+media type, so the slot is spent before the type is known; and since `diversifyRanked` drops nothing
+and `MAX_RECOMMENDATIONS` is applied to the **grouped rows** at the end, an ONA that reaches ranking
+displaces no row from the final list either. Filtering after the detail fetch saves a ranking slot
+and a grouping pass and nothing a user can see. **So the plan measures first and fixes where
+something is actually free.**
+
+**Two places are.** The generator is told to name "lesser-known shows" and no media type — and ONAs,
+OVAs and specials are disproportionately obscure, so the instruction that makes the feature worth
+having steers it into the dropped set, where a generated pick also carries `MODEL_PICK_BONUS` and
+what the code calls guaranteed visibility. Its fix costs nothing: a generated title is resolved
+through `searchAnime`, and `mal-discover`'s `BROWSE_FIELDS` already requests `media_type`, so the
+resolver can drop a non-groupable hit before a budget slot or a detail call is spent — no new field,
+no extra request, no cache-version bump. **And the same drop is user-visible on Discover**, where a
+search *for* an ONA returns an empty list that names the wrong cause, against
+`src/domain/emptyReason.ts`'s own opening rule.
+
+**One worry it closed.** There is no consolation row: the closure expansion walks only `tv`
+sequel/prequel edges and movie attachment looks up TV component roots, so an ONA seed never pulls in
+its own TV chain and never helps build anyone else's row.
+
+**A third `EntryKind` is explicitly out** — it reaches the dual count, the status table, the meter,
+every label and both payloads, which is a `SPECS.md` change that wants deciding on its own merits
+rather than arriving as the tail of a yield fix. **So is a replacement pass over the pool**, which is
+the only thing that recovers the selection-stage loss and doubles a MAL stage to do it: if the
+measurement says that loss is large, it is a plan of its own with guardrail #3 argued properly.
 
 ---
 

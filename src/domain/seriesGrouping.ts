@@ -36,6 +36,41 @@ export interface GroupedSeries {
 const SEQUEL_PREQUEL_TV = new Set(['sequel', 'prequel']);
 
 /**
+ * The two MAL `media_type` values this app can turn into rows, stated once so that what grouping
+ * accepts is a fact a caller can ask about rather than a silence it discovers.
+ *
+ * It is an **allowlist, not an exclusion list**, and that is the whole point: `groupIntoSeries`
+ * below seeds its union-find from `mediaType === 'tv'` and attaches `=== 'movie'`, so every other
+ * value MAL has or ever adds — `ova`, `ona`, `special`, `music`, and whatever appears next —
+ * produces no series at all. Not a short row, not a row with one entry: nothing.
+ */
+export const GROUPABLE_MEDIA_TYPES = new Set(['tv', 'movie']);
+
+/**
+ * Whether a MAL `media_type` can become a row in this app — plan 36 / prd/20-the-types-nobody-
+ * groups.md.
+ *
+ * Exists because the answer was previously only knowable by running the grouping algorithm and
+ * noticing nothing came out. A recommendation candidate that is an ONA was fetched, scored, given a
+ * ranking slot and handed to grouping, which returned nothing for it; a Discover search for one
+ * returns an empty list that names the wrong cause. Both of those are callers that need to ask the
+ * question *before* spending anything, and neither can call `groupIntoSeries` to find out.
+ *
+ * **Deliberately not used inside `groupIntoSeries`.** The two filters there need `'tv'` and
+ * `'movie'` *individually* — one seeds the season chain, the other attaches to it — so "either of
+ * the two" is not the question either of them asks. This is a second statement of the same fact,
+ * and `__tests__/groupableMediaType.test.ts` pins it against grouping's actual behaviour rather
+ * than against this set, so the two cannot drift without a test failing.
+ *
+ * Fails **toward** rejection: an absent, empty or unrecognised value is not groupable. A type MAL
+ * adds tomorrow is not groupable by this app until someone decides what it would be, which is a
+ * `SPECS.md` decision (a third `EntryKind`) and not something to infer from a string.
+ */
+export function isGroupableMediaType(mediaType: string | null | undefined): boolean {
+  return mediaType != null && GROUPABLE_MEDIA_TYPES.has(mediaType);
+}
+
+/**
  * Groups a flat set of MAL anime entries into whole shows: TV entries connected by
  * sequel/prequel edges form one series' season chain; movies related to a TV chain (by *any*
  * relation type — side story, parent story, etc.) attach to that series; a movie with no TV

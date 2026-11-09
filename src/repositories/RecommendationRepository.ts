@@ -29,6 +29,7 @@ import {
   type RecommendedRef,
 } from '@/domain/recommendations';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
+import { isGroupableMediaType } from '@/domain/seriesGrouping';
 import { isWithinObscurityCeiling } from '@/domain/candidateGenerator';
 import { fetchDetailsAndGroup, type DiscoverProgress } from './DiscoverRepository';
 import { fetchGeneratedCandidates } from './GeneratedCandidateRepository';
@@ -315,6 +316,27 @@ export async function fetchRecommendations(
         startYear: detail.start_season?.year ?? null,
       };
     });
+  // TEMPORARY PROBE — plan 36 step 2, removed by step 3, which is the step that acts on the number.
+  //
+  // How many candidates this run cannot become rows at all, and how many of those are the
+  // generator's. Nothing is filtered here: this step changes no behaviour, and the list on screen
+  // must be identical to the run before it. The number exists because the yield claim this plan was
+  // written from ("an ONA recommendation silently produces no row, which will quietly lower step
+  // 7's yield") has never been measured, and the three steps after this one are worth building only
+  // in proportion to it.
+  //
+  // Counts only — no title, no id, no account data (CLAUDE.md: no secrets, tokens or PII in logs).
+  // Read off `detailById` rather than through a new field on RecommendationCandidate, because
+  // nothing downstream of this point can use it: the pool was already chosen, and
+  // `MAX_RECOMMENDATIONS` is applied to the grouped rows at the end, so a candidate dropped here
+  // frees a ranking slot and no row (prd/20-the-types-nobody-groups.md, finding 1).
+  const generatedIdSet = new Set(generatedIds);
+  const ungroupable = candidates.filter((c) => !isGroupableMediaType(detailById.get(c.id)?.media_type));
+  console.log(
+    `[plan36 probe] candidates=${candidates.length} ungroupable=${ungroupable.length}` +
+      ` generated=${generatedIdSet.size} ungroupableGenerated=${ungroupable.filter((c) => generatedIdSet.has(c.id)).length}`,
+  );
+
   const survivors = candidates.filter((c) => !isExcludedCandidate(c, trackedMalIds, droppedMalIds));
   const genresById = new Map(survivors.map((c) => [c.id, c.genres]));
   // Which of the generator's ids actually earn the ranking bonus. The obscurity ceiling is applied
