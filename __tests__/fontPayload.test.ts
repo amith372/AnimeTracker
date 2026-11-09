@@ -1,4 +1,10 @@
-// What plan 33 step 2 bought, in executable form — prd/17-font-payload.md.
+// What plan 33 steps 2 and 3 bought, in executable form — prd/17-font-payload.md.
+//
+// Two separate properties, and the PRD exists partly because they had been conflated: step 2 took
+// 39,070.9 KB of unreachable font weights out of the bundle (download and install size, no effect
+// on paint), and step 3 took first paint off the 15,497.9 KB it used to wait for (paint, no effect
+// on bundle size). The first half of this file guards the bundle, the "first paint waits on the
+// title face" block guards the gate.
 //
 // The app shipped 24 font weights so that 8 could be drawn. The cause was not carelessness about
 // which faces to use: it was that every `@expo-google-fonts` package's generated `index.js`
@@ -43,6 +49,8 @@ const codeOf = (rel: string): string =>
 const FONTS = 'src/theme/fonts.ts';
 const WEB_SERIF_NATIVE = 'src/theme/webSerifFont.ts';
 const WEB_SERIF_WEB = 'src/theme/webSerifFont.web.ts';
+const ROOT_LAYOUT = 'app/_layout.tsx';
+const TITLE_TEXT = 'src/components/SeriesTitleText.tsx';
 
 /**
  * Every `.ts`/`.tsx` file under src/ and app/, so the barrel assertion covers files added later.
@@ -121,14 +129,7 @@ describe('no font arrives by the barrel', () => {
 
 describe('the family names and the loaded faces are one-to-one', () => {
   /** The right-hand sides of `fontFamilies` — the strings styles pass to `fontFamily`. */
-  function declaredFamilies(): string[] {
-    const block = /export const fontFamilies = \{([\s\S]*?)\n\} as const;/.exec(read(FONTS));
-    expect(block).not.toBeNull();
-    const names: string[] = [];
-    const pattern = /^\s*[A-Za-z]+: '([A-Za-z0-9_]+)',/gm;
-    for (let m = pattern.exec(block![1]); m !== null; m = pattern.exec(block![1])) names.push(m[1]);
-    return names;
-  }
+  const declaredFamilies = (): string[] => Object.values(familyMap());
 
   it('every name a style can use is a face that gets loaded, and nothing else is', () => {
     // expo-font registers a face under its export name, so these two sets are the same strings or
@@ -140,6 +141,84 @@ describe('the family names and the loaded faces are one-to-one', () => {
     // Derived on paper rather than from the array's length: three display faces, four body faces,
     // one web serif. If this number changes, prd/17's table and DESIGN.md's rules change with it.
     expect(declaredFamilies()).toHaveLength(8);
+  });
+});
+
+/** The identifiers listed inside one of `fonts.ts`'s two load maps, comments stripped. */
+function mapEntries(mapName: string): string[] {
+  const block = new RegExp(`export const ${mapName} = \\{([\\s\\S]*?)\\n\\};`).exec(read(FONTS));
+  expect(block).not.toBeNull();
+  return block![1]
+    .split('\n')
+    .map((line) => line.replace(/\/\/.*$/, '').trim().replace(/,$/, ''))
+    .filter((line) => line.length > 0);
+}
+
+const blockingFaces = (): string[] => mapEntries('blockingFontsToLoad');
+const deferredFaces = (): string[] => mapEntries('deferredFontsToLoad');
+
+/** `fontFamilies` as the key -> family-name pairs the styles use. */
+function familyMap(): Record<string, string> {
+  const block = /export const fontFamilies = \{([\s\S]*?)\n\} as const;/.exec(read(FONTS));
+  expect(block).not.toBeNull();
+  const out: Record<string, string> = {};
+  const pattern = /^\s*([A-Za-z]+): '([A-Za-z0-9_]+)',/gm;
+  for (let m = pattern.exec(block![1]); m !== null; m = pattern.exec(block![1])) out[m[1]] = m[2];
+  return out;
+}
+
+describe('first paint waits on the title face and nothing else', () => {
+  // prd/17-font-payload.md decision 1, 2026-11-09: D2's answer re-asked with the byte arithmetic in
+  // front of it and confirmed. Blocking on the title face costs 6,780.3 KB before first paint where
+  // the body face would cost 370.3 KB — eighteen times less — and the 18x was declined knowingly,
+  // because what it buys is a first frame in which a show's name is the plainest text on screen.
+  it('the blocking map is the three Zen Kaku Gothic New weights', () => {
+    expect(blockingFaces().sort()).toEqual(
+      ['ZenKakuGothicNew_500Medium', 'ZenKakuGothicNew_700Bold', 'ZenKakuGothicNew_900Black'].sort(),
+    );
+  });
+
+  it('the deferred map is the four body weights plus the web serif', () => {
+    expect(deferredFaces().sort()).toEqual(
+      [
+        'PlusJakartaSans_400Regular',
+        'PlusJakartaSans_500Medium',
+        'PlusJakartaSans_600SemiBold',
+        'PlusJakartaSans_700Bold',
+        '...webSerifFontsToLoad',
+      ].sort(),
+    );
+  });
+
+  it('every face SeriesTitleText can draw is in the blocking map', () => {
+    // This is criterion 4 in executable form, and it reads the component rather than trusting the
+    // family names: DESIGN.md:243 says any text naming a show renders through SeriesTitleText, so
+    // whichever families *it* uses are the ones that must be right at the first frame. A failure
+    // here means either the gate was split the wrong way round or the Title Font Rule was broken.
+    const families = familyMap();
+    const titleSource = read(TITLE_TEXT);
+    const used = Object.entries(families)
+      .filter(([key]) => titleSource.includes(`fontFamilies.${key}`))
+      .map(([, value]) => value);
+    expect(used.sort()).toEqual(['ZenKakuGothicNew_500Medium', 'ZenKakuGothicNew_700Bold'].sort());
+    for (const face of used) expect(blockingFaces()).toContain(face);
+  });
+
+  it('the root layout blocks on one call and not the other', () => {
+    // The split is two useFonts calls because useFonts returns one boolean per map — all-or-nothing
+    // per call, so this cannot be a flag. What makes it a *split* rather than two loads is that the
+    // early return names only the blocking call's flag; destructuring the deferred call is the one
+    // step from here back to a gate that waits for everything.
+    const layout = codeOf(ROOT_LAYOUT);
+    expect(layout).toContain('useFonts(blockingFontsToLoad)');
+    expect(layout).toContain('useFonts(deferredFontsToLoad)');
+    expect(layout).not.toMatch(/\]\s*=\s*useFonts\(deferredFontsToLoad\)/);
+    expect(layout).toContain('if (!titleFontLoaded && !titleFontError)');
+  });
+
+  it('there is no single map left to block on', () => {
+    // `fontsToLoad` was the one gate, and an export nothing imports is how it comes back.
+    expect(codeOf(FONTS)).not.toMatch(/export const fontsToLoad\b/);
   });
 });
 
@@ -166,6 +245,13 @@ describe('native resolves no Shippori Mincho at all', () => {
     // split has been undone and the 42 MB is back on native.
     expect(codeOf(FONTS)).not.toContain("from 'react-native'");
     expect(codeOf(FONTS)).not.toContain('Platform.OS');
+  });
+
+  it('the web serif is deferred, so native never loads an empty map twice', () => {
+    // Not a style point: the deferred map is the one native spreads an empty object into. If the
+    // serif were in the blocking map instead, a web first paint would wait 8,347.3 KB for a face
+    // that draws three pieces of chrome and no show's name.
+    expect(deferredFaces()).toContain('...webSerifFontsToLoad');
   });
 
   it('both halves of the split export the same binding', () => {

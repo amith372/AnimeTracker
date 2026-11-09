@@ -29,11 +29,40 @@ import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-san
 import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
 import { webSerifFontsToLoad } from './webSerifFont';
 
-/** Passed straight to expo-font's useFonts() in app/_layout.tsx. */
-export const fontsToLoad = {
+/**
+ * The faces first paint waits for — plan 33 step 3 / prd/17-font-payload.md decision 1.
+ *
+ * `app/_layout.tsx` draws nothing until these three resolve, and draws the app without the rest.
+ * **It is the title face deliberately, and against the byte arithmetic**: this map is 6,780.3 KB
+ * where the deferred one is 370.3 KB on native, so blocking on the body face instead would have the
+ * app appear after eighteen times less. What that buys is a first frame in which every anime title
+ * renders in the system face while the UI around it is already styled — DESIGN.md's Title Font Rule
+ * (any text naming a show renders through SeriesTitleText, never the body font) inverted rather than
+ * merely unstyled, with a show's name as the plainest text on screen. That was put to the user with
+ * both numbers on 2026-11-09 and declined.
+ *
+ * So the rule for anything added here: a face `SeriesTitleText` can draw belongs in this map, and
+ * everything else belongs in the deferred one. `ZenKakuGothicNew_900Black` is the one exception and
+ * is here for a different reason — it is the login screen's own headline, the first type a new user
+ * ever sees, and deferring it would make the app's largest single piece of type the one that swaps.
+ */
+export const blockingFontsToLoad = {
   ZenKakuGothicNew_500Medium,
   ZenKakuGothicNew_700Bold,
   ZenKakuGothicNew_900Black,
+};
+
+/**
+ * The faces that arrive while the app is already on screen.
+ *
+ * Loaded by a second `useFonts` call rather than a flag, because `useFonts` returns one boolean for
+ * the whole map it was given — all-or-nothing per call, so a partial gate is two calls. Text in
+ * these families first paints in the system face and re-renders when they land: on Android an
+ * unregistered `fontFamily` falls back, on web the CSS family simply does not resolve, and neither
+ * throws. The reflow that follows is the cost of the split and is real — different metrics, so a
+ * line can break differently and a row can change height.
+ */
+export const deferredFontsToLoad = {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
@@ -42,6 +71,10 @@ export const fontsToLoad = {
   // that imports no Shippori Mincho at all. The `Platform.OS === 'web'` conditional this replaced
   // kept the family out of the native *load* while leaving all 42,042.3 KB of it in the native
   // bundle, which is the one thing its comment claimed it did not.
+  //
+  // Deferred rather than blocking even on web, where it is 8,347.3 KB on its own: it draws only the
+  // sidebar wordmark, three page headlines and the wide-web hero title, none of which is a show's
+  // name (DESIGN.md's Web Serif Exception), so nothing about the Title Font Rule turns on it.
   ...webSerifFontsToLoad,
 };
 

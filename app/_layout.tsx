@@ -1,7 +1,7 @@
 // Root layout — every screen renders inside this. Real data flows in via login + import (see
 // app/(tabs)/index.tsx's auth/import gate); there's no local database to migrate or seed anymore
 // (direct-Postgres cutover — see CLAUDE.md's "What this is") so the only real boot gate left is
-// fonts.
+// fonts — and as of plan 33 step 3 that gate holds back **one** of the two font loads, not both.
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +18,7 @@ import { persistOptions } from '@/repositories/queryPersister';
 import { startLibraryRealtime } from '@/repositories/realtime';
 import { usePaperTheme } from '@/theme/theme';
 import { useThemeColors } from '@/theme/useTheme';
-import { fontsToLoad } from '@/theme/fonts';
+import { blockingFontsToLoad, deferredFontsToLoad } from '@/theme/fonts';
 
 type PaperIconProps = { name: string; size: number; color?: string };
 
@@ -47,9 +47,22 @@ function PaperIconGlyph({ name, size, color }: PaperIconProps) {
 const paperSettings = { icon: renderPaperIcon };
 
 export default function RootLayout() {
-  // fontError deliberately doesn't block rendering below — falling back to the system font beats
-  // never showing the app at all if a font fails to load.
-  const [fontsLoaded, fontError] = useFonts(fontsToLoad);
+  // Two calls, not one — plan 33 step 3 / prd/17-font-payload.md decision 1. `useFonts` returns a
+  // single boolean for the map it was given, so a gate that holds back some faces and not others is
+  // two calls rather than a flag. The app used to draw nothing until all eight faces resolved
+  // (15,497.9 KB on a cold web load), which `ui-ux-pro-max` read as FOIT taken to its limit: not
+  // invisible text but an invisible application, on the critical path for every arrival including
+  // the stranger opening a share link.
+  //
+  // titleFontError deliberately doesn't block rendering below — falling back to the system font
+  // beats never showing the app at all if a font fails to load.
+  const [titleFontLoaded, titleFontError] = useFonts(blockingFontsToLoad);
+  // Called for its effect and nothing else: this is what starts the body and web-serif faces
+  // loading, and the render below never waits on the result. Deliberately not destructured — a
+  // `loaded` flag from this call has no legitimate reader, and the one illegitimate use (adding it
+  // to the early return below) is the whole thing this split undoes. Its own failure needs no
+  // branch for the same reason the blocking one's doesn't: unregistered families fall back.
+  useFonts(deferredFontsToLoad);
   const theme = usePaperTheme();
   // For the native header's screenOptions below. Called up here with the other hooks because the
   // two early returns underneath (backend unconfigured, fonts still loading) must not sit between
@@ -76,7 +89,8 @@ export default function RootLayout() {
     );
   }
 
-  if (!fontsLoaded && !fontError) {
+  // The title face only. Everything else paints in the system face and swaps when it arrives.
+  if (!titleFontLoaded && !titleFontError) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" />

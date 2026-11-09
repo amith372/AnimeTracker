@@ -105,9 +105,11 @@ Told "continue" with plan 32 finished, the session put the three unscheduled can
 one's real cost attached, and the user took **two**: the font payload and consent-before-sign-up. So
 there are now two written, unsigned PRDs, each of whose **step 1 is its sign-off** -
 `prd/17-font-payload.md` (plan 33) and `prd/18-consent-before-signup.md` (plan 34). **Both were signed off the same
-day, and plan 33 step 2 landed in the same sitting**, so a session told "continue" takes **plan 33
-step 3** — the gate split, which is the only part of that plan a user can see. Its check needs a
-browser and a cleared cache.
+day, and plan 33 was built out entire in the same sitting** — all three steps. So a session told
+"continue" takes **plan 34 step 2**, the pure destination function and the device-level acceptance
+record, which changes no screen and is checkable by test alone. **What plan 33 leaves behind is two
+unrun checks**, both in the section above, and step 3's needs a judgment no test can make: whether
+the reflow as the body face swaps in is acceptable to look at.
 
 **What round nine found that the candidates had not said** — the lesson this block keeps asking for -
 is in the font one, and it is the kind of error that would have been charged to the step rather than
@@ -155,8 +157,8 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **961 tests over 69 suites** — plan 33 step 2
-added `__tests__/fontPayload.test.ts`'s 9, and before it plan 32 step 2
+**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **967 tests over 69 suites** — plan 33 added
+`__tests__/fontPayload.test.ts`'s 15 across its two steps, and before it plan 32 step 2
 added `__tests__/contact.test.ts`'s 18. Before that, at 2026-11-08's fifth sitting,
 **934 tests over 67 suites**
 — the one new test since the fourth sitting was added by **no one**: `vendorFacts.test.ts`'s
@@ -804,6 +806,23 @@ mostly; none needs a device.
   address missing from either auth-gated surface, a line that reads as though the share-page viewer
   owns the list, a tappable `mailto:` where decision 4 said visible text, or any promise of a
   response time. The full wording is `prd/16-abuse-reporting.md`'s step 2.
+- **Plan 33 step 2 — eight font files ship where twenty-four did, and nothing looks different.**
+  `npx expo export --platform web`, then `dist/assets/` holds **8** `.ttf` files totalling about
+  **15.1 MB**, not 24 totalling about 53.3 MB. Then `npx expo start --web` and look at the Library,
+  Discover, For you, Series Detail, the login screen and one share link at >=900px: **every piece of
+  type looks exactly as it did**, wordmark and page headlines still in the serif. **Failure** is text
+  that has changed face, a missing glyph, a font warning in the Metro or browser console, or dead
+  weights still in `dist/assets/`.
+- **Plan 33 step 3 — the app appears before all its fonts do, and the swap is bearable.** The one
+  check in this section that wants a judgment rather than an observation. On web with the cache
+  cleared (a private window, or DevTools' "Disable cache" plus a hard reload), load the app and watch
+  the arrival: **it must paint before the body font has landed**, with anime titles already in Zen
+  Kaku Gothic New and the surrounding UI briefly in the system face. Then watch one list through the
+  swap and **say whether the reflow is acceptable** — that is the part no test can make, and if the
+  answer is no, the fallback is reverting step 3 alone and keeping step 2. Then the same on the
+  Android emulator, fresh install, which is the one half of this that needs a device. **Failure** is a
+  spinner that still waits for everything, an anime title that first paints in the body or system
+  face, a layout that jumps badly enough to misread, or a white screen on either register.
 - **Plan 32 step 3 — the notice describes a resource that exists.** Read
   `docs/research/mal-4b-notice.md` end to end once more as MAL would. The "Reporting a problem,
   under §4(c)" paragraph must state the shortfall rather than hide it — address behind a session,
@@ -1351,7 +1370,7 @@ step 2's scope because that step opens the same neighbourhood.
 
 ---
 
-# Plan 33 — 53 MB of fonts for 15 MB of type · **steps 1 and 2 done 2026-11-09; step 2's check is unrun and step 3 is next**
+# Plan 33 — 53 MB of fonts for 15 MB of type · **all three steps done 2026-11-09; both checks unrun**
 
 `prd/17-font-payload.md`. **The next thing to build**, chosen by the user over the other two
 candidates on the argument that it changes screens: a fix landing *after* the gate's 34 remaining
@@ -1394,6 +1413,16 @@ decision 2 rather than left in the diff. **The test was proved against the regre
 restoring one barrel import fails two of its assertions, which is the only way to know a
 source-reading test is a net rather than a description. **Its check is a `expo export --platform web`
 plus a look at every screen, and it has not been run.**
+
+**Step 3 landed the same sitting, and it is the half a user can see.** `fontsToLoad` is gone,
+replaced by `blockingFontsToLoad` (the three Zen Kaku weights, 6,780.3 KB) and
+`deferredFontsToLoad` (the four body weights plus, on web, the serif); `app/_layout.tsx` destructures
+only the blocking call and **deliberately does not destructure the deferred one**, which is called
+for its effect because a `loaded` flag from it has no legitimate reader and the one illegitimate use
+is putting it back into the early return. Six more assertions, 15 in the file, and the one that
+matters reads `SeriesTitleText` for the families *it* draws and requires each to be in the blocking
+map — so it fails both if the gate is split the wrong way round and if the Title Font Rule is
+broken. Proved against a flipped gate, not written beside the code.
 
 **Subsetting is the biggest prize on the table and is deliberately out** — a Latin subset would put
 the whole blocking load under about 1 MB — because it is a decision about **tofu** on Japanese

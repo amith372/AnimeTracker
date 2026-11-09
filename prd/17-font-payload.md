@@ -1,7 +1,10 @@
 # PRD 17 — 53 MB of fonts for 15 MB of type, and the spinner in front of it
 
-**Status: steps 1 and 2 done 2026-11-09, the same day the PRD was written. Step 2's check has not
-been run. Step 3 — the gate split, the only part a user can see — remains.**
+**Status: all three steps done 2026-11-09, the same day the PRD was written. Neither of the two
+checks has been run** — step 2's is an export plus a look at every screen, step 3's is a cold-cache
+arrival on both registers, and step 3's is the one that needs a judgment nothing else can make
+(whether the reflow as the body face swaps in is acceptable). **This PRD is deleted when those two
+clear**, per `build_plan.md`'s standing lesson, not now.
 **Plan 33.** Arrived from two entries in `build_plan.md`'s "What is still owed", both deferred with
 their reasoning intact and neither scheduled: the `@expo-google-fonts` barrel measurement (made
 2026-10-21 by `vercel-react-best-practices`, plan 27 wave A) and **D2**, the font-gate split decided
@@ -332,6 +335,15 @@ browser console, or a `dist/assets/` still carrying the dead weights.
 
 **Step 3 — the paint: split the gate.** Two `useFonts` calls per decision 1, `fontError`
 non-blocking on both.
+**Built 2026-11-09.** `fontsToLoad` is gone, replaced by `blockingFontsToLoad` (the three Zen Kaku
+weights, 6,780.3 KB) and `deferredFontsToLoad` (the four body weights plus, on web, the serif).
+`app/_layout.tsx` destructures only the blocking call and **deliberately does not destructure the
+deferred one** — it is called for its effect, because a `loaded` flag from it has no legitimate
+reader and the one illegitimate use is putting it back in the early return. Six more assertions in
+`__tests__/fontPayload.test.ts` (15 in all), including the one that makes criterion 4 executable: it
+reads `SeriesTitleText` for the families *it* draws and requires each to be in the blocking map, so
+the test fails both if the gate is split the wrong way round and if the Title Font Rule is broken.
+Proved against a flipped gate rather than written beside the code.
 **Check the user runs:** on web, with the cache cleared (a private window, or DevTools' "Disable
 cache" with a hard reload), load the app and watch the arrival: **the app must appear before all the
 fonts have**, and the text that is still swapping must be the half decision 1 chose to defer. Then
