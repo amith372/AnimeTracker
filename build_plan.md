@@ -95,10 +95,31 @@ tests `session` first, so the account exists before the notice is shown on all t
 the comparison's own result inverted the expectation: where our notice speaks it is **more**
 protective than MAL's, and all five shortfalls are silences.
 
-**So one thing is buildable now, for the first time in four sittings: plan 32 step 2**, once step 1's
-sign-off lands. That single sentence replaces this block's standing "nothing is buildable" for as
-long as plan 32 has steps left — a session told "continue" takes `prd/16-abuse-reporting.md`'s first
-unbuilt step, not the asking.
+~~**So one thing is buildable now, for the first time in four sittings: plan 32 step 2**, once step 1's
+sign-off lands.~~ **Spent 2026-11-09: plan 32 is built out** (steps 2 and 3 in one commit, their two
+checks unrun), and step 4 is the user's own act. The sentence is kept struck through because it is
+the shape this banner takes whenever a plan has steps left.
+
+**Two things are buildable as of 2026-11-09, and round nine of the asking is what produced them.**
+Told "continue" with plan 32 finished, the session put the three unscheduled candidates up with each
+one's real cost attached, and the user took **two**: the font payload and consent-before-sign-up. So
+there are now two written, unsigned PRDs, each of whose **step 1 is its sign-off** -
+`prd/17-font-payload.md` (plan 33) and `prd/18-consent-before-signup.md` (plan 34). **Both were signed off the same
+day, and plan 33 step 2 landed in the same sitting**, so a session told "continue" takes **plan 33
+step 3** — the gate split, which is the only part of that plan a user can see. Its check needs a
+browser and a cleared cache.
+
+**What round nine found that the candidates had not said** — the lesson this block keeps asking for -
+is in the font one, and it is the kind of error that would have been charged to the step rather than
+to the entry. "What is still owed" said the ~39 MB of dead font weights was "all behind
+`_layout.tsx`'s blocking spinner". It is not: the spinner waits on `useFonts(fontsToLoad)`, which
+names **eight** faces, and the sixteen dead ones are never loaded on any platform. They are download
+and install weight. So the bundle fix and the paint fix are **two different wins with two different
+beneficiaries**, the measurement supports only the first, and the step as deferred invited a session
+to deliver one and report the other. The second finding is smaller and the same shape:
+`src/theme/fonts.ts` claims its `Platform.OS === 'web'` guard "keeps this out of the native bundle",
+which it does not — native ships 41 MB of Shippori Mincho it can never draw, because a static import
+of a barrel full of module-scope `require()`s is in the graph whatever the runtime guard says.
 
 **Nothing was buildable as of 2026-11-08's fourth sitting: plan 31 is built out, all four steps.**
 Plan 25 step 3's reading put six wording corrections, one architectural risk and three unmet
@@ -134,7 +155,8 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **952 tests over 68 suites** — plan 32 step 2
+**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **961 tests over 69 suites** — plan 33 step 2
+added `__tests__/fontPayload.test.ts`'s 9, and before it plan 32 step 2
 added `__tests__/contact.test.ts`'s 18. Before that, at 2026-11-08's fifth sitting,
 **934 tests over 67 suites**
 — the one new test since the fourth sitting was added by **no one**: `vendorFacts.test.ts`'s
@@ -144,7 +166,7 @@ which is that mechanism working as intended. Counting from the fourth sitting,
 (`__tests__/vendorFacts.test.ts` is 29 of them — 10 from plan 25 step 3, 12 from plan 31 step 2, 6
 from step 3, and one more because its per-reading `it.each` now covers two files;
 `displayName.test.ts` is 12, three of them plan 31 step 4's),
-**99 commits ahead of `origin/master`**, both of this day's later commits included, and **git push permission is still spent** — it was granted
+**100 commits ahead of `origin/master`** as of 2026-11-09 (plan 32's steps 2 and 3 went in as one commit), and **git push permission is still spent** — it was granted
 for a backlog that no longer exists. Ask before committing anything further, and ask before pushing.
 
 **If another session may be writing this file**, guard every write on an md5 of the file as the two
@@ -771,6 +793,23 @@ mostly; none needs a device.
   it a product decision. §1 Scope is a deliberate hole — heading confirmed, wording never captured,
   so the file claims nothing about it. Nothing here is code, and nothing is scheduled: if you want
   the four notice-text gaps written, that is a plan to call for.
+- **Plan 32 step 2 — the address is on the two screens behind a session and on neither public one.**
+  Added here 2026-11-09, by the sitting after the one that landed the step rather than by the step
+  itself. On a local dev server (`npx expo start --web`): open **Account** and the report line is
+  there with the address readable, for a signed-in account **and** for a guest; open **"What this
+  app stores"** and it names the address, says where the data is held (Sydney, and Groq), and
+  promises nothing it cannot do. Then open a **share link in a private window** and confirm the
+  footer carries the repository line beside "Data from MyAnimeList" and **no address of yours**,
+  including on a list filtered down to nothing. **Failure** is any address on the share page, an
+  address missing from either auth-gated surface, a line that reads as though the share-page viewer
+  owns the list, a tappable `mailto:` where decision 4 said visible text, or any promise of a
+  response time. The full wording is `prd/16-abuse-reporting.md`'s step 2.
+- **Plan 32 step 3 — the notice describes a resource that exists.** Read
+  `docs/research/mal-4b-notice.md` end to end once more as MAL would. The "Reporting a problem,
+  under §4(c)" paragraph must state the shortfall rather than hide it — address behind a session,
+  public page offering only the repository, filing there needing a GitHub account — and must not
+  have become a second compliance argument. **Failure** is a notice that still points only at a
+  contact line, or a §4(f) reading whose §2 table has been rewritten rather than annotated.
 - **Plan 27 step 3 — the reconciliation reads as decisions, not notes.** Read `design_review.md`'s
   `## Reconciliation`; §2 is the part that needs you, nine decisions each with a recommendation.
   Failure: a contradiction recorded without a decision asked of you, an item that is already plan
@@ -811,7 +850,9 @@ mostly; none needs a device.
 
 Carried forward from finished work. None of these is a defect, and none is scheduled.
 
-- **The `@expo-google-fonts` barrels bundle every weight of every family.** Each package's
+- **The `@expo-google-fonts` barrels bundle every weight of every family. Now plan 33 /
+  `prd/17-font-payload.md`, written 2026-11-09, unsigned**, together with D2 below, since they are
+  one file. Each package's
   `index.js` `require()`s all its weights unconditionally, so one named import pulls the lot:
   42 MB of Shippori Mincho (five weights, one drawn), 11 MB of Zen Kaku Gothic New (five, three
   drawn), 1.4 MB of Plus Jakarta Sans (fourteen, four drawn) — ~54 MB in the asset graph against
@@ -832,6 +873,17 @@ Carried forward from finished work. None of these is a defect, and none is sched
   note that must travel with it: **`useFonts` is all-or-nothing per call, so this is two `useFonts`
   calls, not a flag.** Same file as the subpath fix above, same check on both registers — do them
   together or the root layout is opened twice.
+  **Two things in the two entries above are wrong, found 2026-11-09 while writing the PRD, and both
+  flatter the work rather than the reverse.** First: the dead weight is **not** "behind `_layout.tsx`'s
+  blocking spinner". The spinner waits on `useFonts(fontsToLoad)`, which names eight faces; the
+  sixteen dead ones are never loaded on any platform, so they cost download and install size and
+  **nothing at all in paint latency**. The bundle fix and the gate split are two wins with two
+  different beneficiaries, and only the second is what a user waits on. Second: the `Platform.OS ===
+  'web'` guard does not keep Shippori Mincho out of the **native bundle**, only out of the native
+  *load* — so native ships 41 MB of a face it can never draw. Exact figures, per-weight, are in the
+  PRD; D2's **direction** is reopened there as decision 1, because blocking on the title face costs
+  6,780.3 KB before first paint against the body face's 370.3 KB and that arithmetic was never in
+  front of it.
 - **`groupIntoSeries` drops `ova`/`ona`/`special`/`music` entirely** rather than grouping them.
   Fine for the library today, but it means an ONA recommendation silently produces no row — which
   will quietly lower step 7's yield. Its own piece of work if it ever matters.
@@ -923,8 +975,10 @@ Carried forward from finished work. None of these is a defect, and none is sched
     reporting resource instead of a contact line at the bottom, and the order is §4(c), then send,
     then the Render deploy.
   - **§4(c) — provide a resource for users to report abuse. Now `prd/16-abuse-reporting.md` and
-    plan 32, written 2026-11-08, unsigned**, and the prerequisite to sending the §4(b) notice per
-    that decision. **The app has none — confirmed in code**, not merely unrecorded: no `mailto:`, no
+    plan 32, which was built out 2026-11-09** — `src/domain/contact.ts`, the Account screen, the
+    privacy notice and the share-page footer, with the two documents that describe it to MAL.
+    **What is left of it is its two unrun checks and the decision to send**, and it was the
+    prerequisite to sending the §4(b) notice per that decision. **The app has none — confirmed in code**, not merely unrecorded: no `mailto:`, no
     contact line, no report surface anywhere in `app/` or `src/`. The share link is the surface that
     creates something reportable, so this arrived with plan 4. **The PRD's own finding is that one
     published address closes three rows, not one** — §4(c), plus §4(f)'s contact and complaint
@@ -962,7 +1016,8 @@ Carried forward from finished work. None of these is a defect, and none is sched
     infrastructure logging, and "Nothing about who opens the page is recorded" is the same shape on
     a public route whose host does log requests. True today; false the day any first-party
     measurement is added, which is a thing to remember rather than to fix.
-  - **§4(f)'s timing half — unmet, and nothing in this repo named it before 2026-11-08.** The clause
+  - **§4(f)'s timing half — unmet, and nothing in this repo named it before 2026-11-08. Now plan
+    34 / `prd/18-consent-before-signup.md`, written 2026-11-09, unsigned.** The clause
     requires the policy be "displayed and consented to" before "download, installation or sign up".
     `app/(tabs)/index.tsx` redirects on `!session` **before** it tests `privacyConsented`, so the
     account exists before the notice is shown on all three auth paths — sharpest on the MAL path,
@@ -1120,10 +1175,14 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Three things, in the order this file schedules them, plan 31 having been built out on 2026-11-08
-(all four steps; what is left of it is two user checks and the decision to send its notice, both in
-the sections above): one that needs a device (26g), one that is a condition rather than a step (plan
-27 step 6), and the region move, which is last behind the gate whatever else happens. **Plan 2 and plan 25 both cleared 2026-11-08** and are in the finished list above.
+Five things, in the order this file schedules them. **Two are buildable now and both were signed off
+2026-11-09**: plan 33 (the font payload, `prd/17-font-payload.md`) and plan 34
+(consent-before-sign-up, `prd/18-consent-before-signup.md`), in that order, the user having asked
+for the fonts first. The other three are not work a session can take: one needs a device (26g), one is a
+condition rather than a step (plan 27 step 6), and the region move is last behind the gate whatever
+else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the same day and plan
+32 on 2026-11-09** — what is left of those two is checks and the decision to send a notice, both in
+the sections above.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
@@ -1289,6 +1348,96 @@ say the agreement "obliges us" to show the attribution. Guardrail #4 was correct
 no clause requires it and the line stays by our choice; plan 31 step 2 corrected the docs and missed
 this comment, which is now the last place in the codebase asserting the old reading. In plan 32
 step 2's scope because that step opens the same neighbourhood.
+
+---
+
+# Plan 33 — 53 MB of fonts for 15 MB of type · **steps 1 and 2 done 2026-11-09; step 2's check is unrun and step 3 is next**
+
+`prd/17-font-payload.md`. **The next thing to build**, chosen by the user over the other two
+candidates on the argument that it changes screens: a fix landing *after* the gate's 34 remaining
+checks are run invalidates them, which is this file's own "reviews go before the gate is emptied"
+applied to a fix rather than a review. Two deferred items from "What is still owed" in one PRD
+because they are one file — the `@expo-google-fonts` barrel measurement (2026-10-21) and **D2**, the
+font-gate split (2026-10-22). **Three steps:** the sign-off, the bundle (subpath requires plus a
+native split, with no visible change at all), and the paint (the gate split, the only part a user
+can see).
+
+**The measurement is now exact rather than approximate**, remade from the file sizes on 2026-11-09:
+24 weights ship at **54,568.8 KB**, 8 are drawn at **15,497.9 KB**, and **39,070.9 KB** can be
+reached by no code path in the app. Shippori Mincho alone is 42,042.3 KB for one 8,347.3 KB weight
+used in three places of web chrome — and **native carries all of it** for a face it never loads.
+
+**The correction that reshaped the entry is in the "Current state" block above**: the dead weight is
+bundle size, not paint latency, and only the gate split touches first paint. **D2's direction is
+reopened as the PRD's decision 1**, because this arithmetic was not in front of it: blocking on the
+title face means first paint waits on 6,780.3 KB, blocking on the body face means it waits on
+370.3 KB — a factor of 18, against a first frame in which a show's name is the plainest text on the
+screen. **The recommendation is still D2's own answer** (block on the title face), because
+`DESIGN.md`:243 is what the PRD's criterion 4 protects, but the trade is the user's to make.
+
+**Step 1 was signed off the same day, and D2's answer survived the re-ask.** The 18× was put to the
+user with the trade stated plainly, and the title face still won: first paint waits on 6,780.3 KB
+rather than 370.3 KB, because a first frame in which a show's name is the plainest text on screen is
+the one cost this project is least willing to pay. Two session calls are recorded with it rather
+than asked: the web-only serif lives in `src/theme/fonts.web.ts` (the mechanism
+`malLinkRepository.web.ts` already establishes), and **900Black stays in the blocking call** even
+though it is not a title face, because splitting Zen Kaku within itself would put the login screen's
+own headline on the deferred side — a design call, not a loading one.
+
+**Step 2 landed the same sitting, and nothing a user can see changed** — which is what made it
+checkable on its own. Eight subpath imports in `src/theme/fonts.ts`, a two-file platform split
+(`src/theme/webSerifFont.ts` empty beside `webSerifFont.web.ts`'s one import) so native resolves no
+Shippori Mincho at all, the two false comments corrected, and `__tests__/fontPayload.test.ts`'s 9.
+**It went narrower than decision 2 said**, splitting the asset map rather than the whole module, so
+`fontFamilies` and `paperFontConfig` still exist once instead of twice — recorded in the PRD's
+decision 2 rather than left in the diff. **The test was proved against the regression it is for**:
+restoring one barrel import fails two of its assertions, which is the only way to know a
+source-reading test is a net rather than a description. **Its check is a `expo export --platform web`
+plus a look at every screen, and it has not been run.**
+
+**Subsetting is the biggest prize on the table and is deliberately out** — a Latin subset would put
+the whole blocking load under about 1 MB — because it is a decision about **tofu** on Japanese
+titles, needs a tool this build does not have, and wants its own check. Recorded in the PRD as
+option D so it can be called for rather than rediscovered.
+
+---
+
+# Plan 34 — consent before the account exists · **step 1 signed off 2026-11-09; step 2 next, behind plan 33**
+
+`prd/18-consent-before-signup.md`. The §4(f) timing half, which this repo had never named before
+2026-11-08 and which no step anywhere covered. **Three steps:** the sign-off, a pure destination
+function plus a device-level acceptance record (no screen changes, checkable by test alone), and the
+gate plus the pre-session notice.
+
+**What it is, in one paragraph.** §4(f) requires the privacy policy be "displayed and consented to"
+before "download, installation or sign up"; `app/(tabs)/index.tsx` tests `session` on line 268 and
+`privacyConsented` on line 283, so the account exists first on all three auth paths — sharpest on
+the MAL one, where `mal_user_id` and both tokens are already in `mal_accounts` by the time the notice
+appears. **Every data *flow* is already behind consent** (the import, Groq, the share link), which is
+why this was missed: the mechanics satisfy the obvious reading, and sign-up is the clause's own word.
+
+**The difficulty is one sentence:** `privacy_consented_at` is a `user_library_meta` column keyed to a
+`user_id` that does not exist yet, so an acceptance has to be held on the device and attached
+afterwards. **And the hold cannot be React state** — `signInWithMal()` leaves the app to a browser on
+native and returns through `app/auth.tsx`, a fresh mount. `AsyncStorage`, already in the stack twice
+over, is what it has to be.
+
+**The one thing it must not get wrong:** the flush is conditional on the account having **no** stamp.
+`markPrivacyConsent()` upserts `now`, so an unconditional flush would clobber the original consent
+date on every sign-in — invisible on the very screen that reports it. The PRD makes that criterion 2
+and gives it a test of its own.
+
+**Step 1 was signed off the same day: option A**, the notice is the first screen, leading with the
+mark and the app's name, with no decline action (declining is leaving, and a button that only closes
+a screen you cannot pass is a control that does nothing). It touches no auth handler, needs no
+knowledge of whether a given sign-in creates or finds an account, and has no grey area in it; the
+cost is one screen at the very first launch. The checkbox-with-a-link form was **rejected on the
+clause's word "displayed"**, which is the kind of grey area this project does not take.
+
+**What the sign-off also recorded, so it is not discovered later:** §4(f)'s other two nouns —
+*download* and *installation* — are unreachable by any code in this repo (an APK is installed
+before a line of ours runs; a web visit has no install step). **This closes the sign-up noun only**,
+and the §4(b) notice must not come to claim otherwise.
 
 ---
 
