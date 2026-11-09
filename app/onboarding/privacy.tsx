@@ -20,6 +20,7 @@ import { ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 import { useAccountSession } from '@/account/accountRepository';
 import { MalAttribution } from '@/components/MalAttribution';
+import { REPORT_EMAIL } from '@/domain/contact';
 import { markPrivacyConsent, usePrivacyConsent } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { layout, radii, spacing } from '@/theme/colors';
@@ -75,6 +76,25 @@ export default function PrivacyScreen() {
         tracking of any kind.
       </Text>
 
+      {/* §4(f) gap 2 — plan 32 step 2, riding along with the reporting section below because it is
+          the same file and the same check. MAL's own policy devotes §13 to naming Japan and the
+          United States; ours named no jurisdiction at all, which was one of the five places the
+          2026-11-08 comparison (docs/research/mal-privacy-policy.md) found us below their floor.
+          **Coupled to plan 3.** `ap-southeast-2` is a fact about the current Supabase project, and
+          the region move (prd/8-closer-region.md) changes it — so that cutover has to update this
+          sentence, which is why the region is spelled out here rather than left implicit.
+          Groq is described by where the company is, not by where its servers are: we know the
+          former and have never read the latter, and a notice should not assert the difference. */}
+      <Text variant="titleSmall" style={styles.heading}>
+        Where it’s held
+      </Text>
+      <Text variant="bodyMedium" style={styles.body}>
+        Your library and your account live in a database hosted in Sydney, Australia
+        (Supabase, region ap-southeast-2). The de-identified list of titles and genres described
+        below goes to Groq, a company based in the United States, which processes it and keeps
+        nothing.
+      </Text>
+
       <Text variant="titleSmall" style={styles.heading}>
         What leaves the app
       </Text>
@@ -116,6 +136,26 @@ export default function PrivacyScreen() {
         this account itself, permanently and immediately. It does not change your list on
         MyAnimeList — that list is yours and stays exactly as it is. If you were sharing a link, it
         stops working too.
+      </Text>
+
+      {/* MAL §4(c)'s abuse-reporting resource, and the half of plan 32 that moves §4(f) — the
+          2026-11-08 comparison (docs/research/mal-privacy-policy.md) found "contact route" and
+          "complaint route" among five places this notice sat below MAL's own floor, theirs being
+          §15's email and postal address plus §10's named officer. **It moves them partway, not to
+          the floor**, and the research file's step-3 note says so rather than recording them closed:
+          this address is reachable only by someone who already has a session.
+          Placed last of the sections on purpose. Someone who has just read what is stored, what
+          leaves, what a share link exposes and what deleting does is exactly the person who may
+          want to object, and until plan 32 there was nothing here to object to it with.
+          Selectable text, no mailto: — src/domain/contact.ts's REPORT_EMAIL comment has why. */}
+      <Text variant="titleSmall" style={styles.heading}>
+        Reporting a problem
+      </Text>
+      <Text variant="bodyMedium" selectable style={styles.body}>
+        If anything here worries you, or you want to report a problem with this app or something
+        shared through it, email {REPORT_EMAIL}. One person reads it — there is no support team and
+        no promise about how fast. If you are looking at a shared list and have no account, the
+        app’s public code repository is linked at the bottom of that page.
       </Text>
 
       <Text variant="bodySmall" style={styles.footnote}>

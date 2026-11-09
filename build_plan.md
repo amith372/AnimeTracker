@@ -46,9 +46,13 @@ never read off what the implementation returned.
 > reasoning that went is in `git log`, the PRDs, `DESIGN.md`, `GLOSSARY.md` and the code comments,
 > each read by whoever needs it rather than by everyone.
 
-**Nothing is buildable by a session. Say so, and ask.** The one small exception this block used to
-name — the false `DESIGN.md` sentence plan 26's review found — was built 2026-11-08 and is gone
-from here; what it left owed is in "What is still owed".
+~~**Nothing is buildable by a session. Say so, and ask.**~~ **Superseded 2026-11-08's fifth sitting:
+plan 32 step 2 is buildable once its sign-off lands** — see the paragraph below. The instruction is
+kept, struck through, because it is what produced plan 32 and will be live again the moment that
+plan is built out. **Say so and ask is the fallback, not the default, whenever a plan has steps
+left.** The one small exception this block used to name — the false `DESIGN.md` sentence plan 26's
+review found — was built 2026-11-08 and is gone from here; what it left owed is in "What is still
+owed".
 
 **That instruction has now produced work seven times, and the asking is why.** An empty list is not a
 dead end: a session puts the sign-off-gated items to the user with each one's real open questions
@@ -78,7 +82,25 @@ nothing missing, and it was **the primary source behind it** that had never been
   now holds the wizard that runs it, and it stays **last behind the gate** regardless. It is not a
   candidate a session can take: the gate has 34 checks left and the move is pinned behind all of them.
 
-**Nothing is buildable as of 2026-11-08's fourth sitting: plan 31 is built out, all four steps.**
+**Round eight, 2026-11-08's fifth sitting, produced the §4(f) comparison** —
+`docs/research/mal-privacy-policy.md`, MAL's own privacy policy read end to end against our notice,
+which is the second of the three obligations plan 25 step 3 found with no step anywhere. Its check is
+under "Checks that are not gate lines"; what it owes is in "What is still owed", under §4(f). **The
+asking also settled the one decision the §4(b) notice draft had left open: §4(c) is built before the
+notice is sent**, so the order is now §4(c) → send → the Render deploy, and the next plan to write
+is §4(c)'s, whose four open questions are recorded with it. **What the round found that the
+candidate had not said** — the lesson this block keeps asking for — is that §4(f) is **two** duties,
+not one: besides the unmade comparison, it requires consent *before sign-up*, and the Library's gate
+tests `session` first, so the account exists before the notice is shown on all three auth paths. And
+the comparison's own result inverted the expectation: where our notice speaks it is **more**
+protective than MAL's, and all five shortfalls are silences.
+
+**So one thing is buildable now, for the first time in four sittings: plan 32 step 2**, once step 1's
+sign-off lands. That single sentence replaces this block's standing "nothing is buildable" for as
+long as plan 32 has steps left — a session told "continue" takes `prd/16-abuse-reporting.md`'s first
+unbuilt step, not the asking.
+
+**Nothing was buildable as of 2026-11-08's fourth sitting: plan 31 is built out, all four steps.**
 Plan 25 step 3's reading put six wording corrections, one architectural risk and three unmet
 obligations into "What is still owed", and the largest became **plan 31 /
 `prd/15-server-side-storage.md`**, whose **step 1 was signed off the same day**. The central question
@@ -112,7 +134,13 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-08's fourth sitting:** `tsc --noEmit` clean, **933 tests over 67 suites**
+**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **952 tests over 68 suites** — plan 32 step 2
+added `__tests__/contact.test.ts`'s 18. Before that, at 2026-11-08's fifth sitting,
+**934 tests over 67 suites**
+— the one new test since the fourth sitting was added by **no one**: `vendorFacts.test.ts`'s
+per-reading `it.each` covers three `docs/research/` files now that the §4(f) reading is one of them,
+which is that mechanism working as intended. Counting from the fourth sitting,
+**933 tests over 67 suites**
 (`__tests__/vendorFacts.test.ts` is 29 of them — 10 from plan 25 step 3, 12 from plan 31 step 2, 6
 from step 3, and one more because its per-reading `it.each` now covers two files;
 `displayName.test.ts` is 12, three of them plan 31 step 4's),
@@ -149,6 +177,26 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
 - **Reviews go before the gate is emptied.** A fix landing after a screen is checked invalidates
   that check. The corollary, from plans 20 and 24: two reviews of one range is how a 19-line gate
   becomes a 40-line one.
+- **Ask simply. The user's instruction, 2026-11-09, and it is about the questions themselves, not
+  about asking less.** The asking is this file's main engine — it has produced eight rounds of work —
+  but a question is only as good as the answer it can get, and a dense one gets a worse answer than
+  a plain one. What it was asked after: plan 32 step 1, four questions in one call, each option
+  carrying clause numbers, file paths and a trade-off, so choosing meant holding the whole agreement
+  in your head. **What to do instead:**
+  - **Plain words in the question and in the options.** Say "no way for someone to report a problem"
+    before, or instead of, "§4(c)". The clause belongs in the message or the PRD, where it can be
+    read at leisure; the question is the one place it costs the reader something.
+  - **One decision per question**, and as few questions at once as the work actually needs. Four
+    related choices in one call is a form to fill in, not a conversation.
+  - **Say what each option *does*, not what justifies it.** The reasoning is the session's job to
+    have already done; what the user needs is the consequence, in a sentence.
+  - **Recommend, and say why in one line.** A question with a recommendation can be answered with a
+    nod; a neutral menu makes the user do the ranking.
+  - **A question that cannot be made simple is usually two questions, or one that is premature** —
+    one where the session has not finished its own reading. Finish the reading first.
+  **What does not change:** the things only the user can decide still go to the user — an address to
+  publish, a product call, anything outward-facing. Simplify the question, never the decision, and
+  never resolve a real ambiguity by picking quietly.
 
 ## The check gate — all thirty-six clear before plan 3 starts · **2 of 36 clear, 2026-11-07**
 
@@ -710,6 +758,19 @@ mostly; none needs a device.
   check from inside a session: whether `CLAUDE.md`'s `## Vendor facts` block is what carried the
   session there. If it answers correctly but cannot say how it found the file, the pointer is
   unproven even though the check passed.
+- **The §4(f) comparison — the five shortfalls are ones you agree are shortfalls.** Read
+  `docs/research/mal-privacy-policy.md` §2's table and §3's gaps in one sitting. The reading's own
+  verdict key is in §2, so the table is checkable rather than impressionistic: a row reads
+  `no-less-protective` only where a sentence in `app/onboarding/privacy.tsx` carries the protection,
+  and `less-protective` only where MAL confers something a user could invoke and we confer less.
+  **Two rows turn on MAL's exact wording and rest on paraphrase, not quotation** — the fetch capped
+  verbatim quotes at 125 characters — so those are the two to confirm against the page itself if you
+  lean on them: **§11**'s three age thresholds, and **§14**'s promise to *email* material changes.
+  **Failure** is a `no-less-protective` row you cannot find the sentence for, a `less-protective` row
+  you read as already covered, or the children row treated as a wording fix when the reading calls
+  it a product decision. §1 Scope is a deliberate hole — heading confirmed, wording never captured,
+  so the file claims nothing about it. Nothing here is code, and nothing is scheduled: if you want
+  the four notice-text gaps written, that is a plan to call for.
 - **Plan 27 step 3 — the reconciliation reads as decisions, not notes.** Read `design_review.md`'s
   `## Reconciliation`; §2 is the part that needs you, nine decisions each with a recommendation.
   Failure: a contradiction recorded without a decision asked of you, an item that is already plan
@@ -846,8 +907,10 @@ Carried forward from finished work. None of these is a defect, and none is sched
   turned out not to exist** — the user's answer, which is also what unblocked step 3 — so
   `docs/research/mal-4b-notice.md` is a first notice. Still the largest open compliance question
   here, and what remains of it is **sending** that notice, not writing it.
-- **Three agreement obligations have no step anywhere in this file.** All three are new, all are
-  small, and §4(b) has a deadline attached to work already owed:
+- **Three agreement obligations have no step anywhere in this file** — four bullets now, §4(f)
+  having turned out to be two duties rather than one. All are small except where said otherwise, and
+  §4(b) has a deadline attached to work already owed. **The order was settled 2026-11-08: §4(c),
+  then send the §4(b) notice, then the Render deploy.** §4(f)'s comparison is the one that is done:
   - **§4(b) — notify MAL on release and on every major upgrade, and allow review.** Its examples
     include "substantially different content available to users" and the addition of ads;
     non-approval means the app may not continue without written authorization. **The owed Render web
@@ -855,11 +918,62 @@ Carried forward from finished work. None of these is a defect, and none is sched
     should be settled *before* the deploy rather than after it. **The notice is now drafted**
     (`docs/research/mal-4b-notice.md`, plan 31 step 3) and **not sent** — so what is owed here is no
     longer writing, it is the user reading it, filling its four placeholders and deciding to send.
-  - **§4(c) — provide a resource for users to report abuse.** The app has none. The share link is
-    the surface that creates something reportable, so this arrived with plan 4.
-  - **§4(f) — the privacy policy must be "no less protective of end users' privacy rights than
-    Company's privacy policy".** The onboarding privacy screen is built; the comparison against
-    MAL's actual policy was never made.
+    **Decided 2026-11-08, fifth sitting: §4(c) is built before the notice goes out** — the draft's
+    own "Before you send it" question 3, answered. So the notice ends up describing a real in-app
+    reporting resource instead of a contact line at the bottom, and the order is §4(c), then send,
+    then the Render deploy.
+  - **§4(c) — provide a resource for users to report abuse. Now `prd/16-abuse-reporting.md` and
+    plan 32, written 2026-11-08, unsigned**, and the prerequisite to sending the §4(b) notice per
+    that decision. **The app has none — confirmed in code**, not merely unrecorded: no `mailto:`, no
+    contact line, no report surface anywhere in `app/` or `src/`. The share link is the surface that
+    creates something reportable, so this arrived with plan 4. **The PRD's own finding is that one
+    published address closes three rows, not one** — §4(c), plus §4(f)'s contact and complaint
+    shortfalls — which is why it is small work with a disproportionate return. **Its first open
+    question blocks the whole plan and is the user's alone:** what address, and whether the user is
+    willing to have one on a page strangers can open. **§4(c)'s first half — monitor and "promptly
+    restrict any offending users" — is scoped out with a reason rather than skipped:** there is no
+    second user to monitor (no account reads another's data, no directory, no comments, no inbox),
+    and the one thing a user publishes is a share link whose restriction mechanism already exists in
+    the owner's own hands — "Stop sharing" revokes the URL immediately and permanently.
+  - **§4(f) — the comparison is made, 2026-11-08** (fifth sitting):
+    `docs/research/mal-privacy-policy.md`, the policy read end to end against
+    `app/onboarding/privacy.tsx`. **21 protections rated — 7 no-less-protective, 5 less-protective,
+    9 not-addressed — and where our notice speaks it is consistently *more* protective than MAL's,
+    which §4(f) permits: it is a floor, not a ceiling. Every shortfall is a silence, and none is
+    about what the app does.** The five: **children/minimum age** (MAL §11 has three thresholds, a
+    parental route and deletion; we have no age gate — the one that is a *product* decision, not a
+    wording fix), **where the data is stored** (MAL §13 names Japan and the US; we name nothing,
+    while the data sits in `ap-southeast-2` and Groq is a further jurisdiction), **contact route**
+    and **complaint route** (MAL §15 gives an email and a postal address, §10 a named DPO, §8 EU/UK
+    representatives; our notice carries none, and this is the same address §4(c) needs), and
+    **policy-change notification** (MAL §14 dates, posts and *emails* material changes;
+    `privacy_consented_at` holds a timestamp with no version, so a changed notice is
+    indistinguishable from the one consented to). Four are notice text. **Not scheduled — writing
+    them is a plan the user has not called for.**
+    **The policy is a dated fact, and this one has a short date.** `LAST UPDATED: October 16, 2026`
+    — three weeks before the reading, against an agreement from 2019 — and §14 lets MAL amend at any
+    time with no fixed notice period. Re-read before leaning on it, per `docs/research/README.md`.
+    **Two findings beyond the comparison.** MAL's policy **places no obligations on third-party API
+    applications at all** (APIs appear once, in §4, addressed to users, telling them to read apps'
+    own policies) — so the §4(f) floor comes entirely from the agreement, and this comparison is the
+    only instrument that can ever find us short. And **two of our claims are absolute**: "no
+    analytics, advertising or tracking of any kind" (verified true — no analytics dependency in
+    `package.json`, no telemetry call in `src/`, `app/` or `supabase/functions/`) carves out no
+    infrastructure logging, and "Nothing about who opens the page is recorded" is the same shape on
+    a public route whose host does log requests. True today; false the day any first-party
+    measurement is added, which is a thing to remember rather than to fix.
+  - **§4(f)'s timing half — unmet, and nothing in this repo named it before 2026-11-08.** The clause
+    requires the policy be "displayed and consented to" before "download, installation or sign up".
+    `app/(tabs)/index.tsx` redirects on `!session` **before** it tests `privacyConsented`, so the
+    account exists before the notice is shown on all three auth paths — sharpest on the MAL path,
+    where the OAuth exchange has completed and `mal_user_id` and the tokens are already in
+    `mal_accounts` by then. **What is right about the design, so it is not mistaken for the gap:**
+    every data *flow* is behind consent — the import, Groq and the share link all sit after that
+    gate. It is sign-up itself that is not, and that is the clause's word. Closing it means
+    consenting as a step of `app/onboarding/login.tsx` before any sign-in action fires, holding the
+    consent client-side until a session exists to attach it to — and `privacy_consented_at` being a
+    `user_library_meta` column keyed to a `user_id` that does not exist yet is the whole of the
+    difficulty.
   Lower-stakes context recorded once in the research file rather than here: §4(g) (hand over a copy
   of all collected data on request), §18 (audit rights, surviving one year past termination),
   §3(a)(xii) (no altering MAL Content without written authorization — which both the push and the
@@ -1122,6 +1236,61 @@ the decision to send.
 
 **The one thing a session must not do with it:** send anything to MAL. Step 3 drafted the §4(b)
 notice; sending it is outward-facing correspondence with the licensor and is the user's act.
+
+# Plan 32 — the §4(c) abuse-reporting resource · **PRD written 2026-11-08, unsigned; step 1 is the sign-off**
+
+`prd/16-abuse-reporting.md`. **The next plan to build, and the only one a session can take** — it
+is not behind the gate, needs no device for its code, and the user's decision of 2026-11-08 put it
+ahead of sending the §4(b) notice. **Four steps:** the sign-off (step 1), the constant and its three
+placements (step 2, with a check on a local dev server), the two documents that describe the app to
+MAL (step 3), and sending the notice (step 4, the user's own act, listed so the plan's shape is
+honest).
+
+**Step 1 is done, signed off the same day, and it reshaped the plan.** The answer to question 1 was
+that **no address of the user's goes on a public route** — which collided with the separate answer
+that all three placements stand, share page included. The tension was put back rather than resolved
+by a session, and **the line was drawn at the session boundary instead of at the placement**: the
+Account screen and the privacy notice are reachable only with a session, so both carry a real
+address; **the share page carries the public repository URL and no address at any point**. A report
+form was offered and declined — it was the only option reaching a stranger with neither an address
+nor a GitHub account, and the price was a public write endpoint, a migration and the loss of the
+privacy notice's "It asks the viewer for nothing". **What that costs, recorded rather than
+discovered later: §4(f)'s contact and complaint rows move partway and do not reach the floor**, MAL's
+§15 being an email plus a postal address plus a named officer against our auth-gated address plus a
+repo link. Affordance is visible text with no `mailto:`; §4(c)'s monitor half is stated here and in
+the PRD, not in `CLAUDE.md`; §4(f)'s storage-jurisdiction sentence rides along in step 2.
+
+**Step 2 landed 2026-11-09, and its check has not been run.** The address is the user's own account
+address, which is acceptable only because decision 1 keeps it behind a session.
+`src/domain/contact.ts` holds both constants; the Account screen and the privacy notice render
+`REPORT_EMAIL` as selectable text; the share page's footer carries `REPOSITORY_URL` and no address;
+the privacy notice also gained the storage-jurisdiction section (§4(f) gap 2, naming
+`ap-southeast-2` and Groq) — **which couples that string to plan 3, whose cutover must update it**.
+`__tests__/contact.test.ts` is 18 tests, and the one worth having is the directory sweep asserting
+`REPORT_EMAIL` appears nowhere under `app/s/`, including in routes added later: every other part of
+this step fails visibly on the screen the check opens, while a helpful "questions? email …" line
+added to the public page later would fail silently. **The `MalAttribution` comment debt is paid in
+the same step.**
+
+**Step 3 landed 2026-11-09 too, and its check is also unrun.** The §4(b) notice gained a "Reporting
+a problem, under §4(c)" paragraph which **states the shortfall instead of hiding it** — the address
+is behind a session, the public page offers only the repository, and filing there needs a GitHub
+account, so a reader with neither account has no direct route; it invites MAL to say if that is
+insufficient. `docs/research/mal-privacy-policy.md` gained a dated note: **gap 2 closed, gap 3
+*moved* rather than closed**, and **its §2 table was deliberately left unedited** — a reading
+records what was true when it was read, and flipping a verdict inside it would destroy the only
+instrument that can find this app short of the §4(f) floor. **Both step 3 edits were written before
+step 2's check had been run and each says so of itself.**
+
+**Step 4 — sending the notice — remains, and is the user's act, not a session's.**
+
+**One debt it picked up on the way in:** `src/components/MalAttribution.tsx`'s first two lines still
+say the agreement "obliges us" to show the attribution. Guardrail #4 was corrected 2026-11-08 to say
+no clause requires it and the line stays by our choice; plan 31 step 2 corrected the docs and missed
+this comment, which is now the last place in the codebase asserting the old reading. In plan 32
+step 2's scope because that step opens the same neighbourhood.
+
+---
 
 # Plan 26's one remaining item — and it needs a device, not a session
 

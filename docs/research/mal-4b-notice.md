@@ -25,11 +25,17 @@
    is not live when you send, strike that clause rather than promising a date.
 2. **Do not paste the Client ID into this file.** Guardrail #1. MAL can identify the client from the
    registered name and your account; if support asks for the ID, it goes in the reply, never here.
-3. **One thing to decide first, because the notice touches it:** §4(c) requires an abuse-reporting
-   resource and the app has none in-app. The contact line at the end is the honest minimum for an
-   app with one user, but it is not the in-app resource §4(c) describes. Either send as drafted and
-   let §4(c) land as its own plan, or build that first and describe it here. Your call — the draft
-   promises nothing it cannot point at today.
+3. ~~**One thing to decide first, because the notice touches it:**~~ **Decided 2026-11-08: build
+   §4(c) first, then send.** §4(c) requires an abuse-reporting resource and the app has none in-app
+   (confirmed in code the same day — no `mailto:`, no contact line, no report surface in `app/` or
+   `src/`). The contact line at the end is the honest minimum for an app with one user, but it is
+   not the in-app resource §4(c) describes, and the choice was to describe a real one rather than
+   send without it. **Built 2026-11-09** (plan 32 step 2, `prd/16-abuse-reporting.md`), and this
+   draft gained the "Reporting a problem, under §4(c)" paragraph below as a result. **One thing to
+   know before sending: that paragraph describes a build whose own check had not yet been run when
+   it was written** — open the Account screen, the privacy notice and a share link in a private
+   window and confirm it is true, then send. It states the GitHub-account shortfall on purpose; do
+   not soften it.
 4. **Keep what you send and what comes back.** Date, channel, the text as sent, and any reply,
    appended to this file. Otherwise the next session is in the position this draft was written in.
 5. **Three outcomes, each better than silence from our side:** MAL approves and the §3(c) exposure is
@@ -114,6 +120,15 @@ it opens shows anime titles exactly as the API gives them, plus a status for eac
 code derives from my own records — no MyAnimeList username, no user id, no email address, and
 nothing obtained from the API about any user. It asks the viewer for nothing: no login, no tracking,
 no record of who looked. Revoking the link kills that URL permanently.
+
+**Reporting a problem, under §4(c).** The application now carries a reporting route. An email
+address for reports and complaints appears on its Account screen and in its privacy notice, both of
+which require a signed-in account. The one page that does **not** require an account — the share
+page described above — instead links to the application's public source repository, because I was
+not willing to publish a personal address on a page anyone can open. I record the shortfall rather
+than leave you to find it: filing a report through the repository needs a GitHub account, so a
+reader who has neither an account with me nor one with GitHub has no direct route. If you consider
+that insufficient under §4(c), tell me and I will add one.
 
 **Review.** Please treat this as an invitation to review the application under §4(b). I will answer
 any question about it, give you access, or change anything that is out of compliance. I can be

@@ -39,6 +39,7 @@ import { AtLogoMark } from '@/components/AtLogoMark';
 import { LoadFailure } from '@/components/LoadFailure';
 import { MalAttribution } from '@/components/MalAttribution';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
+import { REPOSITORY_URL } from '@/domain/contact';
 import { libraryTotals } from '@/domain/series';
 import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
 import { progressPhrase, statusLabel, type ProgressHalves } from '@/domain/statusLabel';
@@ -300,6 +301,22 @@ function SharedListPage() {
           {/* Guardrail #4 / §3(a)(xiii): attribution, on the page a stranger sees as much as in
               the app. */}
           <MalAttribution />
+          {/* MAL §4(c) on the one route that is genuinely public — plan 32 / prd/16. This page is
+              served to anyone holding the URL, with no session and no account, so by decision 1 it
+              carries the repository and **no address of the owner's**, ever: the two surfaces that
+              name an address (Account, the privacy notice) both sit behind a session.
+              `__tests__/contact.test.ts` asserts REPORT_EMAIL appears nowhere under `app/s/`,
+              because the way this decision gets undone is a later edit adding a contact line here
+              where nothing would notice.
+              The weakness, recorded rather than glossed: filing anything on GitHub needs a GitHub
+              account, so a stranger's route is thinner than an account holder's. Reading the
+              repository needs none. The option that needed neither — a report form posting to an
+              Edge Function — was offered at step 1 and declined, which is what keeps "It asks the
+              viewer for nothing: no login, no tracking, no record of who looked" true.
+              Worded for someone who does not own this list and may not know what the app is. */}
+          <Text variant="labelSmall" selectable style={styles.reportLine}>
+            Something wrong with this page? Report it at {REPOSITORY_URL}
+          </Text>
         </View>
       }
     />
@@ -675,4 +692,8 @@ const useStyles = makeStyles((colors) => ({
   emptyBody: { color: colors.textMuted, textAlign: 'center' },
   emptyRows: { padding: spacing.xl, alignItems: 'center' },
   footer: { marginTop: spacing.lg },
+  // Matches MalAttribution's own muted, centred line immediately above it, so the two read as one
+  // footer rather than as a caption and an afterthought. `paddingBottom` rather than margin: this
+  // is the last thing in the scroll, and a margin on the final child collapses on web.
+  reportLine: { textAlign: 'center', color: colors.textMuted, paddingBottom: spacing.lg },
 }));

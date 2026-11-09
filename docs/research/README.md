@@ -22,6 +22,7 @@ before it is leaned on again; a fact that decides a build choice is cited as of 
 | File | The reading | Read on |
 |---|---|---|
 | [mal-api-agreement.md](mal-api-agreement.md) | The MyAnimeList API License & Developer Agreement — the clauses behind the public share link (§9), the push to MAL (§8), the 24-hour retention window, the "obtained through the API" qualifier, attribution, and revocability. The one a future compliance question asks again. | 2026-11-08 |
+| [mal-privacy-policy.md](mal-privacy-policy.md) | MyAnimeList's own privacy policy, read end to end — and the **§4(f) "no less protective" comparison** against `app/onboarding/privacy.tsx`, which the agreement reading above left owed. 21 protections rated, the five silences that fall short of the floor, the claims our notice makes that MAL's could not, and the timing half of §4(f) that the consent gate does not meet. MAL amends this policy at any time with no notice period, so it is a re-read, not a settled fact. | 2026-11-08 |
 | [mal-4b-notice.md](mal-4b-notice.md) | **Not a reading — the drafted §4(b) notification to MAL**, kept here because it is the thing the agreement reading produced and because what MAL eventually replies belongs beside the clause it answers. Draft only: **nothing has been sent**, and sending is the user's act. Four placeholders to fill and one decision (§4(c)) flagged inside it. | drafted 2026-11-08 |
 
 ## Not here, deliberately

@@ -34,6 +34,7 @@ import {
 import { useIsGuest } from '@/account/guestMode';
 import { linkMalAccount, useMalLinkStatus } from '@/account/malLinkRepository';
 import { PasswordField } from '@/components/PasswordField';
+import { REPORT_EMAIL } from '@/domain/contact';
 import { useLibrary } from '@/repositories/AnimeRepository';
 import { layout, radii, spacing } from '@/theme/colors';
 import { dialogStyle } from '@/theme/dialog';
@@ -284,6 +285,21 @@ export default function AccountScreen() {
         <Button mode="text" onPress={() => router.push('/onboarding/privacy')} disabled={busy} style={styles.button}>
           What this app stores
         </Button>
+        {/* MAL §4(c)'s abuse-reporting resource — plan 32 / prd/16-abuse-reporting.md. This screen
+            and the privacy notice are the two surfaces that carry the address at all: both are
+            behind a session, which is decision 1's whole line (the public share page gets the
+            repository URL and no address, ever).
+            Plain selectable text rather than a Button or a mailto:. A `mailto:` answers a device
+            with no mail client by doing nothing, leaving the user with neither a link nor an
+            address to copy; `selectable` gives them the copy without expo-clipboard and without a
+            thirteenth touch-target site on this screen (DESIGN.md's Touch-Target Rule, the same
+            reason ForgotPasswordLink reuses styles.button above).
+            Worded for a guest as much as an account — "this app", never "your account" — since
+            dataSection is the one fragment both signed-in branches share, and it promises no
+            response time, which is success criterion 5. */}
+        <Text variant="bodySmall" selectable style={styles.hint}>
+          Something to report about this app? Email {REPORT_EMAIL}.
+        </Text>
         <Button mode="outlined" onPress={() => setDeleteConfirmVisible(true)} disabled={busy} textColor={colors.red} style={styles.button}>
           {wording.button}
         </Button>
