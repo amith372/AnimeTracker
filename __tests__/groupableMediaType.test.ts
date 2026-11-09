@@ -27,22 +27,34 @@ function group(...input: AnimeRelationInput[]) {
 }
 
 /**
- * Media types this repo has named as dropped, plus two shapes no enum reading is needed to judge.
+ * The documented `media_type` values that cannot become a row, plus the shapes the predicate must
+ * answer for whatever the reference happens to document.
  *
- * **Not presented as MAL's enum.** The first four are the values `build_plan.md`'s carried entry
- * names; the rest are here because the predicate must answer for them whatever MAL's enum turns out
- * to contain. Reading that enum off the API reference and citing it into `docs/research/` is step
- * 4's job, alongside the `fields=recommendations` question — writing it down from memory here is
- * exactly the thing `CLAUDE.md`'s vendor-facts rule forbids, and the predicate's correctness does
- * not depend on it: it rejects everything that is not one of the two it accepts.
+ * **The enum is now cited rather than remembered, which is what step 2 deferred to step 4.**
+ * `docs/research/mal-api-v2-fields.md` (read 2026-11-09 off MAL's own API v2 reference) records
+ * seven values, in the reference's own order: `unknown`, `tv`, `ova`, `movie`, `special`, `ona`,
+ * `music`. Two are groupable, so the five below are the documented remainder — and **`unknown` is
+ * one the repo's own carried list never named**, which is the reading earning its keep. The PRD's
+ * criterion 6 is what required this: a figure read off a run, or off memory, is the thing this repo
+ * does not do.
+ *
+ * **The last three are deliberately not claimed as MAL values.** `tv_special`, `cm` and `pv` appear
+ * in that reference **zero times**, and the reference does not mark its set closed — `media_type` is
+ * a plain `string` with its values in prose, while `AnimeSeason.season` is the document's one real
+ * `enum` (that reading, findings 7 and 8). So these entries stand for the shape an undocumented,
+ * renamed or future value arrives in, and the predicate owes the same answer for all of them. That
+ * is the point of an allowlist: it rejects everything that is not one of the two it accepts, so a
+ * value MAL adds tomorrow is safe by construction rather than by this list being complete.
  */
 const NOT_GROUPABLE = [
+  // The five documented values that are neither `tv` nor `movie` — cited above, not recalled.
+  'unknown',
   'ova',
-  'ona',
   'special',
+  'ona',
   'music',
-  // A plausible-looking value this app has never decided about. Whether MAL spells it this way is
-  // beside the point: an unrecognised type is not groupable until a human says what it would be.
+  // Undocumented as of 2026-11-09, and here precisely for that reason: a plausible-looking value
+  // this app has never decided about must still read as "not groupable".
   'tv_special',
   // Not a media type at all — the shape a typo, a renamed enum or a future value arrives in.
   'something_mal_adds_in_2027',

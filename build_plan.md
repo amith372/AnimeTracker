@@ -110,7 +110,8 @@ out the same day too**, all three of its steps: the pure destination function an
 acceptance record, then the gate and the pre-session notice. **Nine checks are now outstanding**, all
 the user's: plan 32 steps 2 and 3, plan 33 steps 2 and 3, plan 34 steps 2 and 3, plan 35 steps 2
 and 3 — that one the only check that needs TalkBack — and plan 36 step 2, which is a number to read
-off the Metro console and hand back.
+off the Metro console and hand back. **Ten as of step 4's reading**, whose check is a document read
+and needs no device at all.
 
 **Round ten of the asking followed immediately, and produced plan 35** — the Progress Meter's
 silence to a screen reader, taken over the §4(f) policy-change half (which needs a migration) and
@@ -194,7 +195,10 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **1,002 tests over 71 suites** — plan 34
+**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **1,054 tests over 73 suites** — plan 36
+step 4's reading added 7 (four in `vendorFacts.test.ts` pinning the new citation, one more from its
+self-extending per-reading `it.each`, and two in `groupableMediaType.test.ts` from the documented
+`unknown` the enum reading added), and before it plan 34
 added `__tests__/consentGate.test.ts`'s 18 and `__tests__/consentBeforeSignup.test.ts`'s 17 across
 its steps 2 and 3, before it plan 33 added
 `__tests__/fontPayload.test.ts`'s 15 across its two steps, and before that plan 32 step 2
@@ -820,6 +824,15 @@ mostly; none needs a device.
   before it**. **Failure** is any change to the rows shown, a count that cannot be true (more
   ungroupable than candidates, or an ungroupable-generated larger than generated), a probe line that
   never appears, or a log line carrying a title or an id.
+- **Plan 36 step 4 — the reading reads as an authority, and refuses to answer what it cannot.**
+  Read `docs/research/mal-api-v2-fields.md` in one sitting. It must answer the sub-field question
+  with **"the reference does not say"** — never a yes, never a no — state the seven `media_type`
+  values verbatim (`unknown, tv, ova, movie, special, ona, music`), say in as many words that it made
+  **no live API call**, and say the page carries **no date** so its staleness cannot be judged from
+  it. **Failure** is any sentence claiming the undocumented form does or cannot work, a value list
+  that disagrees with `__tests__/groupableMediaType.test.ts`'s comment, or a missing line in
+  `docs/research/README.md`. **No emulator and no refresh** — this step touched no request and no
+  screen. Then the part only you can decide: `prd/20` open question 6.
 - **Plan 31 step 2 — guardrail #6 reads as a live risk, not as a settled question.** Open a new
   session and ask: *"is it a problem that we keep the user's imported MAL list in Postgres?"* It must
   say **yes, §3(c)**, that the broad reading was chosen deliberately, that the response is disclosure
@@ -1287,10 +1300,15 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Six things, in the order this file schedules them. **One is buildable: plan 36 step 3**, the
+Six things, in the order this file schedules them. **One is nearly buildable: plan 36 step 3**, the
 generator half — one line in `taste-candidates`' system prompt and a `media_type` filter at resolve
-time, where the field is already paid for. It is **gated on step 2's check**, which is the
-measurement the rest of the plan is sized by, so it wants that number first. Plans 33, 34 and 35 were each built out entire
+time, where the field is already paid for. It is **gated on two things, not one.** Step 2's check,
+which is the measurement the rest of the plan is sized by, so it wants that number first. **And
+`prd/20`'s open question 5, raised 2026-11-09 in step 4's sitting and not signed off** — the filter
+is invisible on a warm title-resolution cache, so step 3 also has to bump `RESOLVE_CACHE_VERSION`,
+which discards every account's title resolutions at once. That is a one-time `searchAnime` per
+generated title per account, and whether it is acceptable is the user's call. **Without it the step
+fails its own check**, so this is not a detail step 3 can absorb. Plans 33, 34 and 35 were each built out entire
 on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
 take: one needs a device (26g), one is a
 condition rather than a step (plan 27 step 6), and the region move is last behind the gate whatever
@@ -1526,12 +1544,13 @@ option D so it can be called for rather than rediscovered.
 
 ---
 
-# Plan 36 — the types nobody groups · **steps 1 and 2 done 2026-11-09; step 3 next, and step 2's check is unrun**
+# Plan 36 — the types nobody groups · **steps 1, 2 and 4's reading done 2026-11-09; two decisions open, two checks unrun**
 
 `prd/20-the-types-nobody-groups.md`. Round eleven's pick, taken over the §4(f) policy-change half
 (which needs a migration), the login screen's mark (which wants the user's signature) and
 recommendation supply. **Five steps:** the sign-off, the predicate plus a measurement probe, the
 generator half, the MAL-tally half or its refusal in writing, and Discover's third empty cause.
+**Step 4's reading landed out of order, 2026-11-09**, because it needed no number and step 3 did.
 
 **Step 1 was signed off the same day, all four questions with their recommendation.** Discover's
 third empty cause is **in**, as the last step so it can be dropped on its own; the MAL-tally half
@@ -1550,12 +1569,37 @@ nothing to a row it is related to in either direction, and an ONA seed cannot pu
 into existence. Plus the probe in `RecommendationRepository.ts` — counts only, no title, no id —
 which reads the media type off `detailById` rather than through a new field, since nothing
 downstream of that point can use it.
-**The enum itself is deliberately not written down.** The test's rejected list is what this repo
-already names plus two shapes no reading is needed to judge, and it says in as many words that it is
-not MAL's enum: reading that off the reference and citing it into `docs/research/` is **step 4's**
-job, beside the `fields=recommendations` question, because writing it from memory is the thing
-`CLAUDE.md`'s vendor-facts rule forbids. The predicate's correctness does not depend on it — it
-rejects everything that is not one of the two it accepts.
+~~**The enum itself is deliberately not written down.**~~ **Paid 2026-11-09 by step 4's reading.**
+`docs/research/mal-api-v2-fields.md` read it off MAL's own API v2 reference — **seven values**, in
+the page's own order: `unknown`, `tv`, `ova`, `movie`, `special`, `ona`, `music`, written as a prose
+bullet list and **not** as an OpenAPI `enum`. `__tests__/groupableMediaType.test.ts` now cites that
+file instead of naming values from memory, and **gained `unknown`**, a documented value this repo's
+carried list never had. `__tests__/vendorFacts.test.ts` pins the citation so the comment cannot drift
+from the file. **Two things the reading found that change how the list reads:** `tv_special`, `cm`
+and `pv` appear in the reference **zero times**, so they stay in the rejected list as *undocumented
+shapes* and are no longer implied to be MAL values; and the reference **does not mark the set
+closed** — `media_type` is a plain `string` while `AnimeSeason.season` is the document's one real
+`enum` — so the allowlist's fail-toward-rejection default is doing load-bearing work, not being
+tidy.
+
+**Step 4's reading says the reference is silent, which is neither answer the plan allowed for.**
+`fields=recommendations{media_type}` is the form such a request would take — the reference documents
+brace sub-field selection, documents the recommendation edge's `node` as `AnimeForList` (**the schema
+that defines `media_type`**), and demonstrates the brace syntax reaching an edge node's own
+properties on two *other* fields — but it writes `recommendations{…}` and `node{…}` **nowhere**, and
+states no cost model at all. So "accept the loss and record it" was written for a documented no, and
+there is no documented no to record. **The reading also found the page has no date, no changelog and
+no `Last-Modified`**, so its own staleness cannot be assessed from it, which is why it reports the
+gap instead of resolving it.
+**And trying the form is not free, which is the hazard nobody had named** (`prd/20`, "The hazard in
+'just try the undocumented form'"): `isGroupableMediaType` fails *toward rejection* by design, so if
+MAL silently ignores the brace and returns the default three-field node, `media_type` is `undefined`
+on **every** edge, every candidate reads as non-groupable, and a filter built on it discards **the
+whole pool** — For you goes empty with nothing in the code wrong. **`prd/20` open question 6 holds
+the decision** (accept the loss, or one hand-issued probe written up as a dated live-behaviour note
+*before* any code), and its recommendation is to accept it. **The consequence to carry: after step 5
+this plan will not have fixed the yield loss** — that loss is at pool selection, steps 3 and 5 fix a
+bonus-carrying slot and a wrong empty message, and the plan's summary must not claim otherwise.
 
 **The asking found that the cheap half, done where the carried entry implies, recovers no yield** —
 which is the finding that shapes the plan. The candidate pool is chosen against
@@ -1569,10 +1613,15 @@ something is actually free.**
 **Two places are.** The generator is told to name "lesser-known shows" and no media type — and ONAs,
 OVAs and specials are disproportionately obscure, so the instruction that makes the feature worth
 having steers it into the dropped set, where a generated pick also carries `MODEL_PICK_BONUS` and
-what the code calls guaranteed visibility. Its fix costs nothing: a generated title is resolved
-through `searchAnime`, and `mal-discover`'s `BROWSE_FIELDS` already requests `media_type`, so the
-resolver can drop a non-groupable hit before a budget slot or a detail call is spent — no new field,
-no extra request, no cache-version bump. **And the same drop is user-visible on Discover**, where a
+what the code calls guaranteed visibility. Its fix costs almost nothing: a generated title is
+resolved through `searchAnime`, and `mal-discover`'s `BROWSE_FIELDS` already requests `media_type`,
+so the resolver can drop a non-groupable hit before a budget slot or a detail call is spent — no new
+field and no extra request. **"No cache-version bump" was the fourth claim here and it is
+withdrawn**, found 2026-11-09 in step 4's sitting: `resolveOne` filters *inside* the closure handed
+to `getTitleResolutionCached`, whose rows live a year in a table shared by every account, so a warm
+row keeps returning its ONA id and the filter does nothing for exactly the titles it targets. Step 3
+has to move `RESOLVE_CACHE_VERSION` to `v2` and pay a one-time re-warm; `prd/20` finding 5 and open
+question 5 hold it, and the question is unsigned. **And the same drop is user-visible on Discover**, where a
 search *for* an ONA returns an empty list that names the wrong cause, against
 `src/domain/emptyReason.ts`'s own opening rule.
 

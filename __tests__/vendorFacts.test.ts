@@ -26,6 +26,7 @@
 /// <reference types="node" />
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
+import { GROUPABLE_MEDIA_TYPES } from '@/domain/seriesGrouping';
 
 const repoRoot = join(__dirname, '..');
 const read = (rel: string): string => readFileSync(join(repoRoot, rel), 'utf8');
@@ -265,5 +266,50 @@ describe('the §4(b) notice carries no secret and no claim we have to retract', 
     // If this file ever reverts to update framing, that correction has been lost.
     expect(notice).toContain('first notice, not an update');
     expect(notice).toContain('nothing was ever sent');
+  });
+});
+
+describe("the API-reference reading, which is the enum's only citation", () => {
+  // Plan 36 step 4. `__tests__/groupableMediaType.test.ts` stopped guessing MAL's media_type values
+  // and started citing docs/research/mal-api-v2-fields.md for them. That citation is a comment, and
+  // a comment cannot be typechecked -- so if the reading is ever re-read and its list changes, the
+  // test that depends on it would keep asserting the old set in silence. These two assertions are
+  // what make the citation load-bearing rather than decorative.
+  //
+  // Deliberately NOT asserted: how the file frames its answer on sub-field selection. That answer
+  // is "the reference does not document it", and whether the plan records it as a refusal is a
+  // decision still open to the user -- pinning the wording here would quietly veto it.
+  const reading = 'docs/research/mal-api-v2-fields.md';
+
+  /** The seven values the reference documents, in its own order. */
+  const DOCUMENTED = ['unknown', 'tv', 'ova', 'movie', 'special', 'ona', 'music'];
+
+  it('exists and is in the index, like every other reading', () => {
+    expect(readingFiles()).toContain('mal-api-v2-fields.md');
+    expect(read('docs/research/README.md')).toContain('(mal-api-v2-fields.md)');
+  });
+
+  it('records all seven documented media types, so the enum has one home', () => {
+    const body = read(reading);
+    for (const value of DOCUMENTED) {
+      expect(body).toContain(`\`${value}\``);
+    }
+  });
+
+  it('still says the three undocumented values are undocumented', () => {
+    // The finding most likely to be "tidied" into a flat claim that they do not exist. The reading
+    // may only say the page is silent about them -- it made no live call and cannot say more.
+    const body = read(reading);
+    expect(body).toContain('tv_special');
+    expect(body).toMatch(/zero times/);
+  });
+
+  it('the groupable allowlist names only values the reference documents', () => {
+    // Catches a typo'd or invented addition to GROUPABLE_MEDIA_TYPES ('tv_series', 'film'). It does
+    // NOT catch widening the allowlist to a real MAL value -- that is a SPECS.md decision about a
+    // third EntryKind, and groupableMediaType.test.ts pins the set's size against grouping itself.
+    for (const value of GROUPABLE_MEDIA_TYPES) {
+      expect(DOCUMENTED).toContain(value);
+    }
   });
 });
