@@ -57,7 +57,7 @@ import { useIsWideWeb } from '@/hooks/useWebLayout';
 import { useHover } from '@/hooks/useHover';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
-import { scopedProgressHalves } from '@/domain/progressMeter';
+import { meterAnnouncement, scopedProgressHalves } from '@/domain/progressMeter';
 import { ProgressMeter } from '@/components/ProgressMeter';
 
 type StatusFilter = SeriesStatus['kind'] | 'ALL';
@@ -950,7 +950,17 @@ function SeriesRow({
       onLongPress={onLongPress}
       delayLongPress={500}
       accessibilityRole="button"
-      accessibilityLabel={[series.title, statusLabel(series.status), isNew ? 'New season available' : null]
+      // The meter below is hidden from assistive tech, and this label *replaces* the subtree's
+      // announcement — so the counts it draws reach a screen reader only from here.
+      // `meterAnnouncement` decides whether there is anything to say and returns '' when there is
+      // not, which `.filter(Boolean)` drops like the absent alert (prd/19-the-track-nobody-hears.md).
+      // Third of four, so the row reads title → status → progress → alert.
+      accessibilityLabel={[
+        series.title,
+        statusLabel(series.status),
+        meterAnnouncement(series.status, halves),
+        isNew ? 'New season available' : null,
+      ]
         .filter(Boolean)
         .join(', ')}
       accessibilityHint="Opens the series. Long press to remove it from your library."
@@ -1013,9 +1023,16 @@ function LibraryGridCard({
       onLongPress={onLongPress}
       delayLongPress={500}
       accessibilityRole="button"
-      // The status and the new-season badge are visual; spelling them into the label is what makes
-      // the card say the same thing to a screen reader that it says on screen.
-      accessibilityLabel={[series.title, statusLabel(series.status), isNew ? 'New season available' : null]
+      // The status, the progress track and the new-season badge are all visual; spelling them into
+      // the label is what makes the card say the same thing to a screen reader that it says on
+      // screen. The track's own counts come from `meterAnnouncement` for the reason given on the
+      // list row above — same function, same position, same '' when there is nothing to add.
+      accessibilityLabel={[
+        series.title,
+        statusLabel(series.status),
+        meterAnnouncement(series.status, halves),
+        isNew ? 'New season available' : null,
+      ]
         .filter(Boolean)
         .join(', ')}
       accessibilityHint="Opens the series. Long press to remove it from your library."

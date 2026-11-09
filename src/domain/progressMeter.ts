@@ -2,8 +2,8 @@
 // is filled. Pure and separate from the component that draws it (src/components/ProgressMeter.tsx)
 // for the usual reason this layer exists — the arithmetic is the part that can be wrong, and a
 // fraction is cheaper to test than a View.
-import type { CountScope } from './seriesStatus';
-import type { ProgressHalves } from './statusLabel';
+import type { CountScope, SeriesStatus } from './seriesStatus';
+import { spokenProgressPhrase, type ProgressHalves } from './statusLabel';
 
 /** Which half of the backlog a track is drawing. Also its React key — there is at most one each. */
 export type MeterHalfKind = 'seasons' | 'movies';
@@ -107,4 +107,53 @@ export function isPartWayThrough(halves: ProgressHalves): boolean {
   const resolved = halves.seasons.watched + halves.movies.watched;
   const total = halves.seasons.total + halves.movies.total;
   return resolved > 0 && resolved < total;
+}
+
+/**
+ * What a row that draws this meter must add to its own `accessibilityLabel` — the counts, worded
+ * for speech — or `''` when there is nothing to add.
+ *
+ * **Why this exists at all.** The component is `accessibilityElementsHidden` on the warrant that
+ * the text beside it already spells the same counts. That is true on the three surfaces which draw
+ * them in a `<Text>` of their own (the share page, both Series Detail registers) and false on the
+ * three which wrap the meter in a `Pressable` carrying an explicit `accessibilityLabel` (the
+ * Library list row, the Library grid card, a reconcile row) — because such a label **replaces** the
+ * subtree's announcement, and the only text in it is the title and `statusLabel`. So a
+ * "Currently watching" show four of its seven seasons in drew a half-filled track and announced
+ * *"title, Currently watching"*: the progress was on screen and not in the announcement
+ * (prd/19-the-track-nobody-hears.md).
+ *
+ * One function rather than the same condition inlined in three screens, because three call sites is
+ * the number at which a rule drifts — and this rule has three clauses, each of which is a trap:
+ *
+ *  - **The meter has to be drawn.** The two gates below are the component's own, in its order, so a
+ *    row can never announce a track that is not there. A finished or an unstarted series announces
+ *    nothing because it shows nothing, and its label and track cannot disagree anyway.
+ *  - **`WATCHED_PARTIAL` announces nothing.** Its label is the one of six that carries counts
+ *    already, so appending would read the progress twice — and *worse*, the two numbers can
+ *    disagree: `statusLabel` prints the consecutive run from season 1 while the track draws the
+ *    plain tally (see `meterTracks`), so seasons 1 and 3 watched is "Watched 1/3 seasons" beside a
+ *    two-thirds-full track. This plan announces the meter's numbers where there are none; it does
+ *    not adjudicate between the two counting rules.
+ *  - **`WATCHED_FORGOT` announces nothing.** Its counts are deliberately suppressed on every
+ *    surface that could show them (plan 28 step 3), and a stray resolved entry is the only way such
+ *    a series passes `isPartWayThrough` and draws a track at all. Announcing a count here would be
+ *    the app telling a screen-reader user a number it refuses to show anyone else, which is a worse
+ *    failure than the silence this function exists to fix. So that one rare configuration keeps a
+ *    silent track.
+ *
+ * Takes the halves **the meter was handed**, not the series' entries, and that is load-bearing: on
+ * the Library both the status and the halves have already been through the count lens
+ * (`deriveScopedSeriesStatus` and `scopedProgressHalves` above), so a phrase built from them is
+ * scoped exactly as the label is. Reaching for a fresh `entryProgress` here would announce films
+ * the user had just asked the screen to stop counting.
+ *
+ * Returns text for someone else's label and never reaches the component: the track itself stays
+ * unannounced (DESIGN.md's "No per-track labels" — a second announcing node per row, in a FlatList
+ * over a whole library, is what that rule exists to prevent).
+ */
+export function meterAnnouncement(status: SeriesStatus, halves: ProgressHalves): string {
+  if (meterTracks(halves).length === 0 || !isPartWayThrough(halves)) return '';
+  if (status.kind === 'WATCHED_PARTIAL' || status.kind === 'WATCHED_FORGOT') return '';
+  return spokenProgressPhrase(halves);
 }

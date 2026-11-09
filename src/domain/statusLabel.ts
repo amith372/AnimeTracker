@@ -93,6 +93,36 @@ export function progressPhrase(halves: { seasons: CountedHalf; movies: CountedHa
 }
 
 /**
+ * The same counts phrase, worded for speech — "3 of 5 seasons, 2 of 3 movies".
+ *
+ * A second wording rather than a change to the one above, because that one builds **visible** text
+ * (`statusLabel`, the Detail section counter, the share page's rollup) and
+ * prd/19-the-track-nobody-hears.md's criterion 3 is that not a character of it moves. This one is
+ * only ever handed to an `accessibilityLabel`, which is the single place in the app where wording
+ * is read aloud and never seen — and that is the one place where `3/5` matters, because TalkBack
+ * and VoiceOver read it as "three slash five seasons".
+ *
+ * Built from the same halves in the same order, dropping an empty half by the same rule and
+ * returning "" with nothing to count, so the two can only ever differ in the separator. That is
+ * the one thing worth pinning, and __tests__/meterAnnouncement.test.ts pins it: two wordings of
+ * one fact is exactly the pair that drifts.
+ *
+ * Plurality is not inflected, so a single-film half reads "0 of 1 movies". That is
+ * `progressPhrase`'s wording too, and keeping it means the ear and the eye never disagree about a
+ * number neither of them doubts; a spoken-only singular was not what step 1 signed off.
+ */
+export function spokenProgressPhrase(halves: { seasons: CountedHalf; movies: CountedHalf }): string {
+  const parts: string[] = [];
+  if (halves.seasons.total > 0) {
+    parts.push(`${halves.seasons.watched} of ${halves.seasons.total} seasons`);
+  }
+  if (halves.movies.total > 0) {
+    parts.push(`${halves.movies.watched} of ${halves.movies.total} movies`);
+  }
+  return parts.join(', ');
+}
+
+/**
  * Turns one series' SeriesStatus into the exact text shown in the UI (Library rows, Detail
  * header). Identical to statusKindLabel except for WATCHED_PARTIAL, where this one has a series to
  * read and so prints the real counts — "Watched 3/5 seasons, 2/3 movies", worded by progressPhrase

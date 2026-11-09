@@ -46,9 +46,10 @@ function widthPercent(fraction: number): `${number}%` {
 export function ProgressMeter({ halves, color, trackColor, style }: Props) {
   const styles = useStyles();
   const tracks = meterTracks(halves);
-  // Both gates for drawing anything live here rather than at the four call sites (the Library's
-  // row and grid card, Series Detail's section counter, the public share page), so every surface
-  // inherits the same rule with no per-screen branch and none can drift from the others.
+  // Both gates for drawing anything live here rather than at the six call sites (the Library's
+  // list row and grid card, a reconcile row, Series Detail's section counter and its wide hero's
+  // figures, and the public share page), so every surface inherits the same rule with no
+  // per-screen branch and none can drift from the others.
   //
   // No entries at all — a series with nothing to track gets no empty track to look at. And not
   // part-way through: on a finished or an unstarted series the track can only restate the sentence
@@ -57,10 +58,18 @@ export function ProgressMeter({ halves, color, trackColor, style }: Props) {
   if (tracks.length === 0 || !isPartWayThrough(halves)) return null;
 
   return (
-    // Hidden from assistive tech on purpose: every surface that draws this already spells the same
-    // counts into the text beside it (and, on a Library row, into the row's own
-    // accessibilityLabel), so announcing it again would read the show's progress twice. Same call
-    // the "New season!" chip on that row already makes.
+    // Hidden from assistive tech on purpose: the counts this draws reach a screen reader through
+    // the text beside it, never through the track, so announcing the subtree as well would read the
+    // show's progress twice. Same call the "New season!" chip on a Library row already makes.
+    //
+    // Which is which, across the six call sites above. Three spell the counts into a <Text> of
+    // their own, which is announced already: the share page and both Series Detail registers. The
+    // other three — the Library's list row and grid card, and a reconcile row — wrap this in a
+    // Pressable whose accessibilityLabel *replaces* this subtree's announcement, and whose label
+    // carries no counts for any status but WATCHED_PARTIAL. So those three append the phrase
+    // `meterAnnouncement` (src/domain/progressMeter.ts) decides on, and
+    // __tests__/meterAnnouncement.test.ts holds all six to their side of the split. Either way
+    // nothing is added to the track itself — DESIGN.md's "No per-track labels".
     <View
       style={[styles.stack, style]}
       accessibilityElementsHidden

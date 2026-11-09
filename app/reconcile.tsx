@@ -56,6 +56,7 @@ import {
   useLibrary,
 } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
+import { meterAnnouncement } from '@/domain/progressMeter';
 import { reconcileQueue } from '@/domain/reconcileQueue';
 import { entryProgress, groupEntriesByKind, type Series, type SeriesEntry } from '@/domain/series';
 import { statusLabel } from '@/domain/statusLabel';
@@ -350,6 +351,10 @@ function QueuedShow({
   const colors = useThemeColors();
   const press = usePressFeedback('row');
   const dismissed = series.reconcileReviewedAtEpochMillis !== null;
+  // Counted once and handed to both the meter and the label below, so the announcement can only
+  // ever be the numbers that were drawn. No count lens on this screen — it is the Library's, and
+  // this row shows every entry the show has.
+  const halves = entryProgress(series.entries);
   return (
     <View style={styles.show}>
       <Pressable
@@ -357,7 +362,14 @@ function QueuedShow({
         onPress={onToggleExpanded}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        accessibilityLabel={`${series.title}, ${statusLabel(series.status)}`}
+        // An array joined rather than the template literal this used to be, for the one reason the
+        // Library's two labels are arrays: `meterAnnouncement` returns '' when the drawn track has
+        // nothing to add, and a template would leave a trailing ", " on every such row
+        // (prd/19-the-track-nobody-hears.md). The meter is hidden from assistive tech and this
+        // label replaces the subtree's announcement, so this is the only channel its counts have.
+        accessibilityLabel={[series.title, statusLabel(series.status), meterAnnouncement(series.status, halves)]
+          .filter(Boolean)
+          .join(', ')}
         accessibilityHint="Shows the seasons and films you can tick"
       >
         <CoverImage url={series.coverUrl} width={48} height={68} />
@@ -384,7 +396,7 @@ function QueuedShow({
               where "how far along does this read" is the actual question, so the picture belongs
               here more than anywhere. */}
           <ProgressMeter
-            halves={entryProgress(series.entries)}
+            halves={halves}
             color={statusDotColor(series.status.kind)}
             style={styles.meter}
           />

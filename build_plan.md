@@ -107,9 +107,27 @@ there are now two written, unsigned PRDs, each of whose **step 1 is its sign-off
 `prd/17-font-payload.md` (plan 33) and `prd/18-consent-before-signup.md` (plan 34). **Both were signed off the same
 day, and plan 33 was built out entire in the same sitting** — all three steps. **Plan 34 was built
 out the same day too**, all three of its steps: the pure destination function and the device-level
-acceptance record, then the gate and the pre-session notice. So **nothing is buildable by a session
-again, and the fallback above is live** — say so, and ask. **Six checks are now outstanding**, all
-the user's: plan 32 steps 2 and 3, plan 33 steps 2 and 3, and plan 34 steps 2 and 3. **What plan 33 leaves behind is two
+acceptance record, then the gate and the pre-session notice. **Eight checks are now outstanding**, all
+the user's: plan 32 steps 2 and 3, plan 33 steps 2 and 3, plan 34 steps 2 and 3, and plan 35 steps 2
+and 3 — that last one the only check of the eight that needs TalkBack.
+
+**Round ten of the asking followed immediately, and produced plan 35** — the Progress Meter's
+silence to a screen reader, taken over the §4(f) policy-change half (which needs a migration) and
+the `ova`/`ona` grouping gap. `prd/19-the-track-nobody-hears.md` is written and **its step 1 was
+signed off the same day**, all three questions with their recommendation — and **steps 2 and 3
+landed the same day too**, so the plan is built out and `prd/19` owes only its two checks.
+`spokenProgressPhrase` and `meterAnnouncement` with 26 tests, then the phrase into the two Library
+labels and the reconcile row. **So nothing is buildable by a session again**, and the instruction
+struck through at the top of this block is live: say so, and ask.
+**What round ten found that the carried entry had not said** — four things, all in the PRD's own
+section for them, and three change what gets built. The prescribed fix ("the counts phrase in those
+three `accessibilityLabel`s") **double-announces if taken literally**, and the two sets of numbers
+can disagree, because `statusLabel` reads the consecutive run while the meter draws the plain tally.
+The gap is **not** "manual statuses" as both this file and `DESIGN.md` describe it — it is every
+kind but `WATCHED_PARTIAL`, which leaves a manual `WATCHED` or `PLAN` unfixed and files
+`WATCHED_FORGOT` under a heading it does not belong to. `WATCHED_FORGOT` is a **conflict** rather
+than a case, since plan 28 step 3 deliberately suppresses exactly the counts this would announce.
+And `progressPhrase` is written for the eye: "3/5 seasons" is read aloud as "three slash five". **What plan 33 leaves behind is two
 unrun checks**, both in the section above, and step 3's needs a judgment no test can make: whether
 the reflow as the body face swaps in is acceptable to look at.
 
@@ -759,6 +777,24 @@ mostly; none needs a device.
   account that exists before the notice was accepted on any of the three paths, a consent timestamp
   that moves on a later sign-in, a notice shown to a share-page viewer, a notice that cannot be
   scrolled to its button, or a private window that skips the notice because storage came back empty.
+- **Plan 35 step 2 — the silent track has a phrase, and nothing has moved yet.** `npx jest` and
+  `npx tsc --noEmit`: both clean, and `__tests__/meterAnnouncement.test.ts`'s first 21 names read as
+  `prd/19-the-track-nobody-hears.md`'s tables — including the two rows that must come back empty, a
+  `WATCHED_PARTIAL` series (its label already counts) and a `WATCHED_FORGOT` one (step 1's
+  decision). Then read `src/components/ProgressMeter.tsx`'s two comments against the six call sites
+  in that PRD's Problem table: both now say six and both name them. **Failure** is an expected value
+  read off the implementation rather than off the PRD. (Step 2 touched no screen; step 3 then did,
+  so "nothing has moved" is now step 3's check to make, not this one's.)
+- **Plan 35 step 3 — the three rows say their progress, once, and nothing looks different. Needs
+  TalkBack.** `prd/19-the-track-nobody-hears.md` states it in full; in short: on the Android
+  emulator with **TalkBack on**, swipe to a **"Currently watching" series that is part-way through**
+  (set one if there is none) on the Library's list row — it must read *title, status, progress*, in
+  that order, once. The same row in the **grid** (wide web, or the Library's grid) reads the same.
+  Open **Reconcile** and swipe a part-way row: same. Then swipe a **finished** series and a
+  **`WATCHED_PARTIAL`** one — neither announcement may have changed, and the `WATCHED_PARTIAL` row
+  says its counts exactly once. Last, TalkBack **off**: nothing visible may have moved. **Failure**
+  is a row announcing its progress twice, a row announcing two numbers that disagree, a changed
+  `WATCHED_PARTIAL` announcement, a track that has become focusable, or any visible difference.
 - **Plan 31 step 2 — guardrail #6 reads as a live risk, not as a settled question.** Open a new
   session and ask: *"is it a problem that we keep the user's imported MAL list in Postgres?"* It must
   say **yes, §3(c)**, that the broad reading was chosen deliberately, that the response is disclosure
@@ -928,6 +964,17 @@ Carried forward from finished work. None of these is a defect, and none is sched
 - **`groupIntoSeries` drops `ova`/`ona`/`special`/`music` entirely** rather than grouping them.
   Fine for the library today, but it means an ONA recommendation silently produces no row — which
   will quietly lower step 7's yield. Its own piece of work if it ever matters.
+  **Read properly 2026-11-09, and it is two pieces of work of very different sizes.** The mechanism
+  is not an exclusion list but an **allowlist of two**: `seriesGrouping.ts` filters
+  `mediaType === 'tv'` (twice) and `=== 'movie'` (once), so the dropped set is everything MAL's
+  `media_type` enum holds or ever adds — `tv_special`, `cm`, `pv` included — and not the four this
+  entry names. And **`EntryKind` is literally `'TV_SEASON' | 'MOVIE'`** (`src/domain/types.ts`:7),
+  so there is nowhere to put an ONA without either mapping it onto one of the two halves or adding a
+  third kind — and a third kind reaches the dual count, the status-derivation table, the meter, every
+  label, the push and the share payload. **So: the cheap half is recommendation-side** (do not offer
+  a candidate that cannot produce a row, which is the yield complaint this entry actually makes),
+  **and the expensive half is a third entry kind**, which is a `SPECS.md` change and wants to be
+  decided on its own.
 - ~~**Step 7's degrade path has never been exercised.**~~ **Observed in the wild 2026-10-15**, and
   it held: Groq decommissioned `llama-3.3-70b-versatile`, the card reported the provider's 404 on
   its own line, and the rest of the screen carried on — which is exactly what the branch was
@@ -936,24 +983,13 @@ Carried forward from finished work. None of these is a defect, and none is sched
   drop-in swap. **The lesson worth keeping is that a hardcoded model id is a dated fact**: Groq
   retires them without notice, the symptom is a 404 nobody sees until a user presses the button,
   and the fix is two constants plus a deploy.
-- **The Progress Meter's counts reach a screen reader on three of its six call sites, not six.**
-  Written into `DESIGN.md` 2026-11-08 as the hole it is, which is what plan 26's doc half owed; the
-  code fix is what is owed now. The meter is `accessibilityElementsHidden` on the warrant that the
-  text beside it already says the same counts, and on the **Library list row, the Library grid card
-  and a reconcile row** that text is `statusLabel`, which drops to the bare status *kind* for
-  anything but `WATCHED_PARTIAL`. The part-way gate reads the halves and never the status, so a
-  part-way series under a **manual** status — `CURRENTLY_WATCHING` most often, `DROPPED` the case
-  the review named — draws a track announced as "Currently watching" and nothing else; the row's
-  own `accessibilityLabel` spells `statusLabel` too, so there is no second channel. The same gate is
-  why a part-way `WATCHED_FORGOT` series draws a track under no counts at all on five of the six.
-  The fix is `progressPhrase` folded into those three `accessibilityLabel`s, never a label on the
-  track, and it wants a screen-reader pass on both registers rather than a passing test — which is
-  why it is here and not in this sitting.
-- **`src/components/ProgressMeter.tsx` names "the four call sites" and lists four.** There are six:
-  the Library's row and grid card, Series Detail's section counter **and its wide hero's `figures`
-  slot**, the public share page, **and a reconcile row**. The same two omissions were in
-  `DESIGN.md`'s surface list until 2026-11-08. A comment fix, worth doing in whichever sitting next
-  opens that file.
+- **The Progress Meter's silence to a screen reader — paid by plan 35, 2026-11-09, and what is left
+  is its TalkBack check.** Carried here since plan 26's correctness review. Kept as one line because
+  the entry's own prescription was wrong and the correction is worth not re-deriving: folding
+  `progressPhrase` into those three labels unconditionally **double-announces** `WATCHED_PARTIAL`,
+  whose label already counts — and with two numbers that can disagree, since the label reads the
+  consecutive run and the track draws the plain tally. `prd/19-the-track-nobody-hears.md`'s finding
+  1, and `meterAnnouncement` is where the rule now lives.
 - **Three of the five issue-tracker skills `docs/agents/issue-tracker.md` is written for are not
   installed.** `to-spec`, `to-tickets`, `implement-spec`, `wayfinder` and `triage` are the consumers
   of that file, and none of the five is in the installed set — which plan 25 had already declined
@@ -1035,16 +1071,26 @@ Carried forward from finished work. None of these is a defect, and none is sched
     `app/onboarding/privacy.tsx`. **21 protections rated — 7 no-less-protective, 5 less-protective,
     9 not-addressed — and where our notice speaks it is consistently *more* protective than MAL's,
     which §4(f) permits: it is a floor, not a ceiling. Every shortfall is a silence, and none is
-    about what the app does.** The five: **children/minimum age** (MAL §11 has three thresholds, a
-    parental route and deletion; we have no age gate — the one that is a *product* decision, not a
-    wording fix), **where the data is stored** (MAL §13 names Japan and the US; we name nothing,
-    while the data sits in `ap-southeast-2` and Groq is a further jurisdiction), **contact route**
-    and **complaint route** (MAL §15 gives an email and a postal address, §10 a named DPO, §8 EU/UK
-    representatives; our notice carries none, and this is the same address §4(c) needs), and
-    **policy-change notification** (MAL §14 dates, posts and *emails* material changes;
-    `privacy_consented_at` holds a timestamp with no version, so a changed notice is
-    indistinguishable from the one consented to). Four are notice text. **Not scheduled — writing
-    them is a plan the user has not called for.**
+    about what the app does.** The five, and **three of them were closed by plan 32 on 2026-11-09**
+    (commit `50bd3cf`), which is why this list now reads shorter than the research file's:
+    - ~~**where the data is stored**~~ — **closed outright.** The notice names Sydney and
+      `ap-southeast-2` by name and Groq as a US company, and carries the comment saying plan 3's
+      region move has to update that sentence, which is why the region is spelled out rather than
+      left implicit.
+    - ~~**contact route**~~ and ~~**complaint route**~~ — **closed partway, and recorded as partway
+      rather than as closed.** `REPORT_EMAIL` is on the notice's last section; MAL's own floor is
+      §15's email *and* postal address plus §10's named officer, and ours is reachable only by
+      someone who already has a session. `docs/research/mal-privacy-policy.md`'s step-3 note is
+      where that shortfall is stated, and plan 32 step 3 put it in the §4(b) notice too.
+    - **children/minimum age** — still open, and **the one that is a *product* decision rather than
+      a wording fix**: MAL §11 has three thresholds, a parental route and deletion; we have no age
+      gate at all.
+    - **policy-change notification** — still open, and **no longer only notice text**: MAL §14
+      dates, posts and *emails* material changes, while `privacy_consented_at` holds a timestamp
+      with no version, so a changed notice is indistinguishable from the one consented to. Closing
+      it needs a version beside that column — a migration — and a decision about whether a changed
+      notice re-gates every existing account. Round ten declined it on exactly that cost.
+    **Neither remaining row is scheduled — both are plans the user has not called for.**
     **The policy is a dated fact, and this one has a short date.** `LAST UPDATED: October 16, 2026`
     — three weeks before the reading, against an agreement from 2019 — and §14 lets MAL amend at any
     time with no fixed notice period. Re-read before leaning on it, per `docs/research/README.md`.
@@ -1216,9 +1262,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Four things, in the order this file schedules them. **None is buildable by a session** — plan 34 was
-built out entire on 2026-11-09, as plan 33 was the same day, and what is left of both is checks.
-The other three have never been work a session can take: one needs a device (26g), one is a
+Five things, in the order this file schedules them. **None is buildable by a session — say so, and
+ask** (the fallback the banner above describes, live again). Plans 33, 34 and 35 were each built out
+entire on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
+take: one needs a device (26g), one is a
 condition rather than a step (plan 27 step 6), and the region move is last behind the gate whatever
 else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the same day and plan
 32 on 2026-11-09** — what is left of those two is checks and the decision to send a notice, both in
@@ -1449,6 +1496,46 @@ broken. Proved against a flipped gate, not written beside the code.
 the whole blocking load under about 1 MB — because it is a decision about **tofu** on Japanese
 titles, needs a tool this build does not have, and wants its own check. Recorded in the PRD as
 option D so it can be called for rather than rediscovered.
+
+---
+
+# Plan 35 — the track nobody hears · **built out 2026-11-09; two checks outstanding**
+
+`prd/19-the-track-nobody-hears.md`. `ProgressMeter` is `accessibilityElementsHidden` on the warrant
+that the text beside it already says the same counts. That holds on the share page and both Series
+Detail registers, which draw the counts in a `<Text>` of their own; it failed on the **Library list
+row, the Library grid card and a reconcile row**, where the only text is `statusLabel` — and an
+`accessibilityLabel` on the wrapping `Pressable` replaces the subtree's announcement anyway. So a
+part-way "Currently watching" show drew a half-filled track and announced *"title, Currently
+watching"* and nothing else.
+
+**All three steps landed 2026-11-09.** Step 1, the sign-off. Step 2: `spokenProgressPhrase` beside
+`progressPhrase` in `src/domain/statusLabel.ts` (same halves, same order, same dropped-empty-half
+rule, "of" for the slash a screen reader reads aloud) and `meterAnnouncement(status, halves)` in
+`src/domain/progressMeter.ts`, which owns all three conditions — the component's own two gates,
+then `WATCHED_PARTIAL` and `WATCHED_FORGOT` returning `''`. Step 3: the phrase into
+`app/(tabs)/index.tsx`'s list row and grid card and `app/reconcile.tsx`'s row, that last one grown
+from a template literal into the joined array the other two use, so an empty phrase cannot leave a
+trailing `", "`. `__tests__/meterAnnouncement.test.ts`'s 26 hold both halves — the table derived
+from the PRD, the drift guard pinning the spoken phrase *as* the visible one with the slash read
+out, the gap case (seasons 1 and 3 of 3) asserting the announced number is the meter's tally and not
+the label's consecutive run, and a source sweep over all five files that the three wired labels call
+it, the three already-speaking surfaces do not, and the meter is still hidden and unlabelled.
+**Both checks are under "Checks that are not gate lines"**, and step 3's needs TalkBack on the
+emulator — an assertion that a string contains a phrase proves the string, not the announcement.
+
+**What step 1 decided, since it is what shaped the function.** A `WATCHED_FORGOT` series announces
+**nothing** — plan 28 step 3 suppresses exactly those counts everywhere else, and announcing them
+only to a screen-reader user would be the app saying to one group what it withholds from the rest.
+The phrase is **worded for speech** ("3 of 5 seasons"), in a new function beside `progressPhrase`,
+which is itself untouched because `statusLabel` builds visible text from it. And it goes **before**
+the "New season available" clause, so a row reads title → status → progress → alert.
+
+**One thing to carry, not in the PRD.** Its scope says the fix is "one more entry in that array" for
+each of the three labels, which is true of the two Library ones and **not** of the reconcile row:
+that one was a template literal, so it had to change shape. The PRD's Constraints saw this and
+offered either form; the array was taken, because a conditional append is the thing that grows a
+dangling comma the first time someone edits it.
 
 ---
 
