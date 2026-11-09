@@ -133,8 +133,9 @@ so filtering there saves a ranking slot and nothing a user can see. **Two places
 free**, and neither is where the entry pointed: the generator's prompt (which is told to prefer
 obscure shows, and ONAs are disproportionately obscure) and its resolve step (where `media_type` is
 already in `BROWSE_FIELDS`). And **the same drop is user-visible on Discover**, where searching for
-an ONA returns an empty list naming the wrong cause — `src/domain/emptyReason.ts`'s own rule, broken
-on its own screen. The round also corrected two stale "What is still owed" entries: three of the five
+an ONA returned an empty list naming the wrong cause — `src/domain/emptyReason.ts`'s own rule, broken
+on its own screen. **Fixed 2026-11-09 by plan 36 step 5**, which is the one part of this plan that
+reached a user-visible defect; its check is below. The round also corrected two stale "What is still owed" entries: three of the five
 §4(f) shortfalls were closed by plan 32, and the ONA entry's own mechanism is an allowlist of two
 media types rather than an exclusion of four.
 **What round ten found that the carried entry had not said** — four things, all in the PRD's own
@@ -212,7 +213,11 @@ which is that mechanism working as intended. Counting from the fourth sitting,
 (`__tests__/vendorFacts.test.ts` is 29 of them — 10 from plan 25 step 3, 12 from plan 31 step 2, 6
 from step 3, and one more because its per-reading `it.each` now covers two files;
 `displayName.test.ts` is 12, three of them plan 31 step 4's),
-**100 commits ahead of `origin/master`** as of 2026-11-09 (plan 32's steps 2 and 3 went in as one commit), and **git push permission is still spent** — it was granted
+**107 commits ahead of `origin/master`** as of 2026-11-09, counted with
+`git rev-list --count origin/master..HEAD` rather than incremented by hand — the figure here had
+drifted to 100 against an actual 105 before plan 36 steps 4 and 5 were committed, because each
+sitting added its own commits to a number it had not re-derived. **Re-run the command; do not add
+to this one.** And **git push permission is still spent** — it was granted
 for a backlog that no longer exists. Ask before committing anything further, and ask before pushing.
 
 **If another session may be writing this file**, guard every write on an md5 of the file as the two
@@ -737,7 +742,10 @@ hardcoded model id is a dated fact, and the commit for why a reasoning model is 
 without that flag the deploy fails in a way that is easy to scroll past, leaving the client to get
 a 404 that surfaces as a generic error.
 
-**Everything is pushed, as of 2026-10-16.** The 72-commit backlog that had been sitting unpushed
+**Everything is pushed, as of 2026-10-16 — and that date is the whole of the claim.** More than a
+hundred commits have landed locally since (the current figure is in "Current state", re-derived
+rather than incremented), so this paragraph explains why the old permission is spent, not what the
+remote holds today. The 72-commit backlog that had been sitting unpushed
 since `244f20f` went up when plan 4 was finished, on the user's explicit say-so, and the two
 commits after it the same way. The old "push once we are done with the current build plan"
 condition is spent; **ask before the next push rather than assuming it carried over**, since it
@@ -1023,6 +1031,19 @@ Carried forward from finished work. None of these is a defect, and none is sched
   a candidate that cannot produce a row, which is the yield complaint this entry actually makes),
   **and the expensive half is a third entry kind**, which is a `SPECS.md` change and wants to be
   decided on its own.
+  **This became plan 36, and the sentence above is wrong in the way that matters** (found 2026-11-09
+  by that plan's own step 1 asking, then confirmed by steps 4 and 5). "Do not offer a candidate that
+  cannot produce a row" **does not recover the yield**: the candidate pool is chosen against
+  `MAX_CANDIDATE_DETAILS` from `anime/{id}?fields=recommendations`, whose edge nodes carry no media
+  type, so the budget slot is spent before the type is knowable — and `MAX_RECOMMENDATIONS` applies
+  to the **grouped rows** at the end, so an ONA that reaches ranking displaces no row either.
+  Filtering after the detail fetch saves a ranking slot and nothing a user can see.
+  **The loss is at pool selection, and it is now accepted rather than fixed** (`prd/20` open
+  question 6, signed off 2026-11-09): MAL's reference does not document whether `media_type` can
+  ride along on that call, and guessing would risk discarding the whole pool. **So what plan 36
+  delivers is a bonus-carrying slot no longer wasted (step 3, unbuilt) and a Discover empty state
+  that names the right cause (step 5, done) — not the yield.** The expensive half, the third
+  `EntryKind`, is untouched and still wants deciding on its own merits.
 - ~~**Step 7's degrade path has never been exercised.**~~ **Observed in the wild 2026-10-15**, and
   it held: Groq decommissioned `llama-3.3-70b-versatile`, the card reported the provider's 404 on
   its own line, and the rest of the screen carried on — which is exactly what the branch was
@@ -1310,7 +1331,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Six things, in the order this file schedules them. **One has work left and it is not takeable yet:
+**Nine sections, of which exactly one has unbuilt code in it** — and the count in this sentence said
+"six" until 2026-11-09 while nine headings sat below it, so it is now stated as what it is: plans 3,
+31, 32, 33, 34, 35 and 36, plus 26g and plan 27 step 6. Seven of the nine are **checks, decisions or
+conditions only**. **The one with code left, and it is not takeable yet:
 plan 36 step 3**, the generator half — one line in `taste-candidates`' system prompt, a `media_type`
 filter at resolve time where the field is already paid for, and the `RESOLVE_CACHE_VERSION` bump
 that makes the filter visible on a warm cache. **Its shape is now fully signed off** (`prd/20` open
@@ -1437,10 +1461,15 @@ the decision to send.
 **The one thing a session must not do with it:** send anything to MAL. Step 3 drafted the §4(b)
 notice; sending it is outward-facing correspondence with the licensor and is the user's act.
 
-# Plan 32 — the §4(c) abuse-reporting resource · **PRD written 2026-11-08, unsigned; step 1 is the sign-off**
+# Plan 32 — the §4(c) abuse-reporting resource · **steps 1-3 done (2026-11-08/09); two checks unrun and step 4 is the user's act**
 
-`prd/16-abuse-reporting.md`. **The next plan to build, and the only one a session can take** — it
-is not behind the gate, needs no device for its code, and the user's decision of 2026-11-08 put it
+`prd/16-abuse-reporting.md`. ~~**The next plan to build, and the only one a session can take**~~ —
+**spent 2026-11-09, when steps 2 and 3 landed as one commit.** This header said "unsigned; step 1 is
+the sign-off" until 2026-11-09, two sittings after step 1 was signed off and one after steps 2 and 3
+landed, because the sittings that built it updated "Current state" and not this section. **A section
+header is the thing a session reads first and the thing nobody remembers to change** — if you land a
+step, fix its header in the same commit. It is
+not behind the gate, needs no device for its code, and the user's decision of 2026-11-08 put it
 ahead of sending the §4(b) notice. **Four steps:** the sign-off (step 1), the constant and its three
 placements (step 2, with a check on a local dev server), the two documents that describe the app to
 MAL (step 3), and sending the notice (step 4, the user's own act, listed so the plan's shape is
@@ -1562,7 +1591,11 @@ generator half, the MAL-tally half or its refusal in writing, and Discover's thi
 **Step 4's reading landed out of order, 2026-11-09**, because it needed no number and step 3 did.
 
 **Step 1 was signed off the same day, all four questions with their recommendation.** Discover's
-third empty cause is **in**, as the last step so it can be dropped on its own; the MAL-tally half
+third empty cause is **in**, as the last step so it can be dropped on its own — **and it was
+nonetheless the fourth to land, 2026-11-09**, because being droppable turned out to also mean being
+unblocked: it needed neither step 2's number nor either open decision, so it went in while step 3
+waited. Ordering for droppability and ordering for dependency are not the same thing, and this plan
+is where that came apart; the MAL-tally half
 gets **one `research` reading and a written refusal if the answer is no**, never the replacement
 pass; the measurement lands **before** the free generator fix, because landing the free fix first
 destroys the only baseline that says whether steps 4 and 5 are worth building; and the probe is
