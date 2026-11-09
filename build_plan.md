@@ -213,11 +213,13 @@ which is that mechanism working as intended. Counting from the fourth sitting,
 (`__tests__/vendorFacts.test.ts` is 29 of them — 10 from plan 25 step 3, 12 from plan 31 step 2, 6
 from step 3, and one more because its per-reading `it.each` now covers two files;
 `displayName.test.ts` is 12, three of them plan 31 step 4's),
-**107 commits ahead of `origin/master`** as of 2026-11-09, counted with
-`git rev-list --count origin/master..HEAD` rather than incremented by hand — the figure here had
-drifted to 100 against an actual 105 before plan 36 steps 4 and 5 were committed, because each
-sitting added its own commits to a number it had not re-derived. **Re-run the command; do not add
-to this one.** And **git push permission is still spent** — it was granted
+**The unpushed-commit count is deliberately not written here any more.** Run
+`git rev-list --count origin/master..HEAD`. It was over a hundred and climbing on 2026-11-09, and
+`origin/master` has not moved since `6c9bd9f` (2026-10-16). **Why the number is gone rather than
+corrected:** it said 100 against an actual 105, because each sitting added its own commits to a
+figure it had not re-counted — and the sitting that fixed it to 107 made the line wrong again with
+its very next commit. A figure that is stale one commit after it is written does not belong in a
+file that is read whole and edited by every sitting. And **git push permission is still spent** — it was granted
 for a backlog that no longer exists. Ask before committing anything further, and ask before pushing.
 
 **If another session may be writing this file**, guard every write on an md5 of the file as the two
