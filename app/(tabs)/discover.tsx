@@ -173,6 +173,7 @@ export default function DiscoverScreen() {
             onRetry={retrySearch}
             emptyMessage={`No results for "${submittedQuery}" — check the spelling, or try the English title.`}
             allTrackedMessage="Every match is already in your library."
+            notGroupableMessage={`Nothing matching "${submittedQuery}" is a TV series or a movie — those are the only types this app can track for now.`}
           />
         </>
       ) : expanded ? (
@@ -184,6 +185,7 @@ export default function DiscoverScreen() {
             onRetry={expandedResults.retry}
             emptyMessage="MyAnimeList has nothing in this list right now."
             allTrackedMessage="Everything in this list is already in your library."
+            notGroupableMessage="Nothing in this list is a TV series or a movie — those are the only types this app can track for now."
             onEndReached={expandedResults.loadMore}
             loadingMore={expandedResults.loadingMore}
           />
@@ -298,6 +300,7 @@ function ResultsGrid({
   onRetry,
   emptyMessage,
   allTrackedMessage,
+  notGroupableMessage,
   onEndReached,
   loadingMore = false,
 }: {
@@ -310,6 +313,10 @@ function ResultsGrid({
    * them. Two messages rather than one because the grid cannot tell them apart from `series`
    * alone, and the single message it used to show named the wrong cause for half of its uses. */
   allTrackedMessage: string;
+  /** Said when MyAnimeList returned results and not one of them is a type this app can group into
+   * a row — the third cause, plan 36 step 5. Without it an ONA search read as "check the spelling",
+   * which blames the user's typing for a limit of the app. */
+  notGroupableMessage: string;
   /** Only the paginated "View All" grid passes these; search renders a single page. */
   onEndReached?: () => void;
   loadingMore?: boolean;
@@ -340,7 +347,7 @@ function ResultsGrid({
     return (
       <View style={styles.center}>
         <Text variant="bodyLarge" style={styles.emptyMessage}>
-          {state.allTracked ? allTrackedMessage : emptyMessage}
+          {state.allTracked ? allTrackedMessage : state.noneGroupable ? notGroupableMessage : emptyMessage}
         </Text>
       </View>
     );

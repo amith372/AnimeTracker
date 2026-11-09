@@ -110,8 +110,8 @@ out the same day too**, all three of its steps: the pure destination function an
 acceptance record, then the gate and the pre-session notice. **Nine checks are now outstanding**, all
 the user's: plan 32 steps 2 and 3, plan 33 steps 2 and 3, plan 34 steps 2 and 3, plan 35 steps 2
 and 3 — that one the only check that needs TalkBack — and plan 36 step 2, which is a number to read
-off the Metro console and hand back. **Ten as of step 4's reading**, whose check is a document read
-and needs no device at all.
+off the Metro console and hand back. **Eleven as of steps 4 and 5**: step 4's check is a document
+read needing no device at all, and step 5's is a Discover search on a local dev server.
 
 **Round ten of the asking followed immediately, and produced plan 35** — the Progress Meter's
 silence to a screen reader, taken over the §4(f) policy-change half (which needs a migration) and
@@ -195,8 +195,9 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **1,054 tests over 73 suites** — plan 36
-step 4's reading added 7 (four in `vendorFacts.test.ts` pinning the new citation, one more from its
+**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **1,072 tests over 74 suites** — plan 36
+step 5 added `__tests__/discoverEmptyCause.test.ts`'s 18 (and re-pinned two assertions in
+`emptyStateCause.test.ts` rather than adding there), before it step 4's reading added 7 (four in `vendorFacts.test.ts` pinning the new citation, one more from its
 self-extending per-reading `it.each`, and two in `groupableMediaType.test.ts` from the documented
 `unknown` the enum reading added), and before it plan 34
 added `__tests__/consentGate.test.ts`'s 18 and `__tests__/consentBeforeSignup.test.ts`'s 17 across
@@ -833,6 +834,15 @@ mostly; none needs a device.
   that disagrees with `__tests__/groupableMediaType.test.ts`'s comment, or a missing line in
   `docs/research/README.md`. **No emulator and no refresh** — this step touched no request and no
   screen. Then the part only you can decide: `prd/20` open question 6.
+- **Plan 36 step 5 — an ONA search names the right cause, and the other two empties are unchanged.**
+  On a local dev server, open **Discover** and search the exact title of an **ONA** (one is named in
+  the step's commit). The empty state must say **"… is a TV series or a movie — those are the only
+  types this app can track for now"**, *not* "check the spelling". Then search a **nonsense string**:
+  it must still say **"No results for … — check the spelling, or try the English title."** Then open
+  a **View All** category and scroll it: rows must appear and page exactly as before. Last, if you
+  have a category where everything is already tracked, it must still say **"already in your
+  library"**. **Failure** is two causes reading the same, a nonsense search blaming media types, a
+  normal category that has started showing an empty state, or any change to paging.
 - **Plan 31 step 2 — guardrail #6 reads as a live risk, not as a settled question.** Open a new
   session and ask: *"is it a problem that we keep the user's imported MAL list in Postgres?"* It must
   say **yes, §3(c)**, that the broad reading was chosen deliberately, that the response is disclosure
@@ -1300,15 +1310,14 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Six things, in the order this file schedules them. **One is nearly buildable: plan 36 step 3**, the
-generator half — one line in `taste-candidates`' system prompt and a `media_type` filter at resolve
-time, where the field is already paid for. It is **gated on two things, not one.** Step 2's check,
-which is the measurement the rest of the plan is sized by, so it wants that number first. **And
-`prd/20`'s open question 5, raised 2026-11-09 in step 4's sitting and not signed off** — the filter
-is invisible on a warm title-resolution cache, so step 3 also has to bump `RESOLVE_CACHE_VERSION`,
-which discards every account's title resolutions at once. That is a one-time `searchAnime` per
-generated title per account, and whether it is acceptable is the user's call. **Without it the step
-fails its own check**, so this is not a detail step 3 can absorb. Plans 33, 34 and 35 were each built out entire
+Six things, in the order this file schedules them. **One has work left and it is not takeable yet:
+plan 36 step 3**, the generator half — one line in `taste-candidates`' system prompt, a `media_type`
+filter at resolve time where the field is already paid for, and the `RESOLVE_CACHE_VERSION` bump
+that makes the filter visible on a warm cache. **Its shape is now fully signed off** (`prd/20` open
+question 5, 2026-11-09: bump **and** widen the stored row to `{ malId, mediaType }`, accepting the
+one-time re-warm), so the **only** thing still gating it is **step 2's check** — the measurement the
+rest of the plan was sized by, and the baseline step 3's own check compares against. Steps 4 and 5
+are done; everything else in plan 36 is checks. Plans 33, 34 and 35 were each built out entire
 on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
 take: one needs a device (26g), one is a
 condition rather than a step (plan 27 step 6), and the region move is last behind the gate whatever
@@ -1544,7 +1553,7 @@ option D so it can be called for rather than rediscovered.
 
 ---
 
-# Plan 36 — the types nobody groups · **steps 1, 2 and 4's reading done 2026-11-09; two decisions open, two checks unrun**
+# Plan 36 — the types nobody groups · **steps 1, 2, 4 and 5 done 2026-11-09; only step 3 is left, and it needs step 2's number**
 
 `prd/20-the-types-nobody-groups.md`. Round eleven's pick, taken over the §4(f) policy-change half
 (which needs a migration), the login screen's mark (which wants the user's signature) and
@@ -1595,9 +1604,11 @@ gap instead of resolving it.
 'just try the undocumented form'"): `isGroupableMediaType` fails *toward rejection* by design, so if
 MAL silently ignores the brace and returns the default three-field node, `media_type` is `undefined`
 on **every** edge, every candidate reads as non-groupable, and a filter built on it discards **the
-whole pool** — For you goes empty with nothing in the code wrong. **`prd/20` open question 6 holds
-the decision** (accept the loss, or one hand-issued probe written up as a dated live-behaviour note
-*before* any code), and its recommendation is to accept it. **The consequence to carry: after step 5
+whole pool** — For you goes empty with nothing in the code wrong. **`prd/20` open question 6 held
+the decision and was SIGNED OFF 2026-11-09: accept the loss.** No probe and no code. The refusal is
+written in three places — `prd/20`, here, and as a comment on
+`supabase/functions/mal-recommendations/index.ts`, which is the file someone would edit to try it,
+so the next session meets the reasoning before the temptation. **The consequence to carry: after step 5
 this plan will not have fixed the yield loss** — that loss is at pool selection, steps 3 and 5 fix a
 bonus-carrying slot and a wrong empty message, and the plan's summary must not claim otherwise.
 
@@ -1624,6 +1635,20 @@ has to move `RESOLVE_CACHE_VERSION` to `v2` and pay a one-time re-warm; `prd/20`
 question 5 hold it, and the question is unsigned. **And the same drop is user-visible on Discover**, where a
 search *for* an ONA returns an empty list that names the wrong cause, against
 `src/domain/emptyReason.ts`'s own opening rule.
+**That was step 5, and it landed 2026-11-09, out of order** — it needed neither step 2's number nor
+either decision, so it went in while step 3 waited. `src/domain/discoverEmptyCause.ts` decides a
+four-way cause from four counts; `DiscoverState` gained `noneGroupable` beside `allTracked`, both now
+derived from that one pure function in **both** hooks instead of inline; `ResultsGrid` gained a third
+message and both call sites pass it. The groupable count is taken **off the list response**, where
+`media_type` is already in `BROWSE_FIELDS` — no new field and no extra request. 18 tests, and
+`emptyStateCause.test.ts` fired on the change and was re-pinned one level up (the second time that
+test has caught a refactor of this exact code, which is it working).
+**Two corrections to the PRD's own reasoning came out of building it.** Its "two causes at once"
+edge case **does not** exercise the branch precedence — with any groupable hit, `NONE_GROUPABLE`'s
+condition is already false, so the collision is resolved by how the flag is *defined*; the row that
+pins the order is defensive and unreachable through the real pipeline. Found by mutating the function
+and watching the test pass, which is the only reason it was found at all. And the counts are taken
+**after** `limitNodes` trims the page, or a trimmed page would read as a media-type problem.
 
 **One worry it closed.** There is no consolation row: the closure expansion walks only `tv`
 sequel/prequel edges and movie attachment looks up TV component roots, so an ONA seed never pulls in

@@ -17,34 +17,47 @@ import { join } from 'path';
 const repoRoot = join(__dirname, '..');
 const read = (rel: string): string => readFileSync(join(repoRoot, rel), 'utf8');
 
-describe('Discover tells its two empty results apart', () => {
+describe('Discover tells its three empty results apart', () => {
   const repository = read('src/repositories/DiscoverRepository.ts');
   const screen = read('app/(tabs)/discover.tsx');
 
-  // The flag has to be set from the *unfiltered* array, which is the only place that distinction
-  // still exists — once the filter has run, both cases are an empty list.
+  // The decision has to be made from the *unfiltered* array, which is the only place the
+  // tracked/not-tracked distinction still exists — once the filter has run, every empty case is an
+  // empty list.
   // Rewritten for plan 19 step 2, which moved `useDiscoverResults` onto TanStack Query and so
   // removed the `state.series` this used to quote. It fired on that change, which is the test
   // working — and the fix was to stop quoting one expression and pin the relationship between the
-  // names instead: whatever the unfiltered array is called, it is the one `allTracked` counts and
-  // the one the filter was called *on*, and the filtered result is what `series:` renders. A
+  // names instead: whatever the unfiltered array is called, it is the one the count is taken from
+  // and the one the filter was called *on*, and the filtered result is what `series:` renders. A
   // rename can no longer turn this into a test of nothing, and swapping the two would fail.
-  it('sets allTracked from results the tracked filter removed', () => {
+  // **It fired a second time on plan 36 step 5**, which added the third cause and moved the
+  // decision out of these two expressions into `discoverEmptyCause`. Same fix, one level up: what
+  // is pinned now is that each hook feeds *its own* filtered and unfiltered arrays to that
+  // function, in the right roles. Swapping them still fails; so does a hook that stops asking.
+  it('decides the empty cause in each hook from its own filtered and unfiltered arrays', () => {
     expect(repository).toContain('allTracked: boolean');
+    expect(repository).toContain('noneGroupable: boolean');
     const filters = [...repository.matchAll(/const (\w+) = (\w+)\.filter\(\(s\) => isNotTracked/g)];
     // Two hooks draw Discover rows: the preview/search one and the paginated "View all" grid.
     expect(filters).toHaveLength(2);
     for (const [, filtered, unfiltered] of filters) {
       expect(unfiltered).not.toBe(filtered);
-      expect(repository).toContain(
-        `series: ${filtered}, allTracked: ${unfiltered}.length > 0 && ${filtered}.length === 0`,
-      );
+      // `shownCount` is the filtered array and `groupedCount` the unfiltered one -- the roles, not
+      // the names. Reversing them would make a fully-tracked list read as NOT_EMPTY.
+      expect(repository).toContain(`shownCount: ${filtered}.length`);
+      expect(repository).toContain(`groupedCount: ${unfiltered}.length`);
     }
+    // Both hooks ask, and neither keeps its own opinion.
+    expect(repository.match(/discoverEmptyCause\(\{/g)).toHaveLength(2);
   });
 
   it('gives the results grid a message for each cause and picks between them', () => {
     expect(screen).toContain('allTrackedMessage');
-    expect(screen).toMatch(/state\.allTracked \? allTrackedMessage : emptyMessage/);
+    expect(screen).toContain('notGroupableMessage');
+    // All three causes, in the precedence `discoverEmptyCause` sets: the actionable one first.
+    expect(screen).toMatch(
+      /state\.allTracked \? allTrackedMessage : state\.noneGroupable \? notGroupableMessage : emptyMessage/,
+    );
   });
 
   // The old copy claimed a cause the screen could not know. A zero-result search must not assert

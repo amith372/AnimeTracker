@@ -290,7 +290,10 @@ gets a slot, and a filter that drops all of them satisfies it vacuously.
    what a stored row means; the wide form additionally means a warm row can answer the question, so
    the *next* change of this kind needs no generation at all and the filter stops depending on where
    it sits relative to a cache boundary. The narrow form is less code today and buys nothing.
-   **The sub-question the user has to answer either way:** the re-warm discards every account's
+   **SIGNED OFF 2026-11-09: bump and widen.** The stored value becomes `{ malId, mediaType }` and
+   the one-time re-warm is accepted. So step 3's shape is settled and only step 2's number still
+   gates it.
+   **The sub-question the user had to answer either way:** the re-warm discards every account's
    title resolutions at once, so is a one-time `searchAnime` per generated title acceptable, or
    should step 3 wait and ride along with some other change that already invalidates that key space?
    **If the answer is "not acceptable", step 3 does not get built as specified** — a filter that is
@@ -312,10 +315,14 @@ gets a slot, and a filter that drops all of them satisfies it vacuously.
    unfixed. Steps 3 and 5 fix a bonus-carrying slot and a wrong empty message; neither recovers a
    row. **So "plan 36 fixed the ONA problem" will be false after step 5**, and the plan's own
    summary must not claim it.
-   **If the user instead wants the probe:** it is one hand-issued request, its result is a dated
-   live-behaviour note in `docs/research/mal-api-v2-fields.md` kept separate from the document
-   reading, and **the code is a separate decision after the note exists** — never in the same step as
-   the probe.
+   **SIGNED OFF 2026-11-09: accept the loss.** No probe, no code, and the refusal is written in
+   three places — here, in `build_plan.md`'s plan 36 section, and as a comment on
+   `supabase/functions/mal-recommendations/index.ts`, which is the file someone would edit to try it.
+   **So step 4 is closed.** What it leaves behind is one unrun check (reading the research file) and
+   the standing consequence below.
+   **If this is ever reopened:** it is one hand-issued request, its result is a dated live-behaviour
+   note in `docs/research/mal-api-v2-fields.md` kept separate from the document reading, and **the
+   code is a separate decision after the note exists** — never in the same step as the probe.
 
 ---
 
@@ -363,7 +370,23 @@ cannot work, a seven-value list that disagrees with
 `__tests__/groupableMediaType.test.ts`'s comment, or a missing line in
 `docs/research/README.md`. No For-you refresh: nothing in this step touches a request.
 
-**Step 5 — Discover's third empty cause.** Only if question 1 says yes.
+**Step 5 — Discover's third empty cause.** Only if question 1 says yes. **Landed 2026-11-09**, out
+of order, because it needed neither step 2's number nor either open decision.
+`src/domain/discoverEmptyCause.ts` holds a four-way cause (`NOT_EMPTY`/`ALL_TRACKED`/
+`NONE_GROUPABLE`/`NONE_FOUND`) decided from four counts; `DiscoverState` gained `noneGroupable`
+beside `allTracked`, both now derived from that one function in both hooks rather than inline; and
+`ResultsGrid` gained a third message, passed by both call sites. The groupable count is taken **off
+the list response**, where `media_type` is already in `BROWSE_FIELDS` — no new field, no extra
+request (criterion 3). `__tests__/discoverEmptyCause.test.ts` is 18, and
+`__tests__/emptyStateCause.test.ts` fired on the change and was re-pinned one level up, which is the
+second time that test has caught a refactor of exactly this code.
+**Two things found while building it, both corrections to this document's own reasoning:** the
+"two causes at once" edge case **does not** test the branch precedence, because with any groupable
+hit `NONE_GROUPABLE`'s condition is already false — the collision is resolved by how the flag is
+*defined*, not by branch order, and the row that pins the order is defensive and unreachable through
+the real pipeline. And the counts are taken on the nodes **after** `limitNodes` trims the page: a hit
+beyond the limit was never a candidate for a row, so counting it as one that failed to become one
+would make a trimmed page read as a media-type problem.
 **Check the user runs:** in **Discover**, search for a title that is an ONA (one is named in the
 step's commit) — the empty state must say the app cannot track that kind of entry yet, not that
 nothing was found. Then search a nonsense string: it must still say nothing was found. **Failure** is

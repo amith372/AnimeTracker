@@ -28,7 +28,14 @@ import { applyAddChoice } from '@/domain/addChoice';
 import type { DropReason } from '@/domain/dropReason';
 import type { AddChoice } from '@/domain/statusLabel';
 import { mapAiringStatus, type ReconcileEntry, type ReconcileSeries } from '@/domain/reconcileSeries';
-import { groupIntoSeries, missingSequelPrequelIds, type AnimeRelationInput, type GroupedSeries } from '@/domain/seriesGrouping';
+import {
+  groupIntoSeries,
+  isGroupableMediaType,
+  missingSequelPrequelIds,
+  type AnimeRelationInput,
+  type GroupedSeries,
+} from '@/domain/seriesGrouping';
+import { discoverEmptyCause } from '@/domain/discoverEmptyCause';
 import { displayTitle } from '@/domain/title';
 
 export type DiscoverProgress =
@@ -87,6 +94,17 @@ function describeQuery(query: DiscoverQuery): string {
 interface DiscoverPage {
   series: ReconcileSeries[];
   hasMore: boolean;
+  /** How many results the list/search call returned, before any detail call or grouping. */
+  hitCount: number;
+  /**
+   * How many of those are a type `groupIntoSeries` can build a row from (plan 36 step 5).
+   *
+   * Counted here because this is the only place the raw hits still exist — by the time grouping has
+   * run, a non-groupable hit is indistinguishable from one that was never returned, which is
+   * exactly why Discover could not name this cause. Free: `media_type` is already in
+   * `mal-discover`'s `BROWSE_FIELDS`, so no new field and no extra request (guardrail #3).
+   */
+  groupableHitCount: number;
 }
 
 /**
@@ -111,15 +129,21 @@ async function runDiscoverQuery(
   const hasMore = nodes.length === BROWSE_PAGE_SIZE;
   if (nodes.length === 0) {
     onProgress({ kind: 'READY', series: [] });
-    return { series: [], hasMore: false };
+    return { series: [], hasMore: false, hitCount: 0, groupableHitCount: 0 };
   }
 
+  // Counted on the nodes actually sent to grouping, not on the whole page: `limitNodes` trims the
+  // list before the detail phase, so a hit beyond the limit was never a candidate for a row and
+  // must not be counted as one that failed to become one.
+  const considered = limitNodes(nodes, nodeLimit);
+  const groupableHitCount = considered.filter((n) => isGroupableMediaType(n.media_type)).length;
+
   let series: ReconcileSeries[] = [];
-  await fetchDetailsAndGroup(limitNodes(nodes, nodeLimit), (progress) => {
+  await fetchDetailsAndGroup(considered, (progress) => {
     if (progress.kind === 'READY') series = progress.series;
     onProgress(progress);
   });
-  return { series, hasMore };
+  return { series, hasMore, hitCount: considered.length, groupableHitCount };
 }
 
 /**
@@ -299,7 +323,11 @@ export type DiscoverState =
   // MAL returned plenty and every one of them is already in the library. Both arrive here as an
   // empty `series`, and saying "everything's already in your library" to someone who mistyped a
   // title names a cause that had nothing to do with it (plan 22e).
-  | { kind: 'READY'; series: ReconcileSeries[]; allTracked: boolean }
+  // `noneGroupable` is the third cause (plan 36 step 5): MAL returned results and not one of them
+  // is a `tv` or a `movie`, so grouping produced nothing and "No results — check the spelling"
+  // blamed the user's typing for a limit of the app. Both flags are derived from
+  // `discoverEmptyCause`, which owns the precedence between them — they can never both be true.
+  | { kind: 'READY'; series: ReconcileSeries[]; allTracked: boolean; noneGroupable: boolean }
   | { kind: 'ERROR'; message: string };
 
 // How long a Discover result outlives the last screen observing it. Only time *after* the last
@@ -309,7 +337,7 @@ export type DiscoverState =
 const DISCOVER_GC_TIME_MS = 30 * 60 * 1000;
 
 /** The idle state, for a null query (an empty search box). Not a fetch, and not an error. */
-const DISCOVER_IDLE: DiscoverState = { kind: 'READY', series: [], allTracked: false };
+const DISCOVER_IDLE: DiscoverState = { kind: 'READY', series: [], allTracked: false, noneGroupable: false };
 
 /**
  * Runs one page of a Discover query and **throws** on failure, which is what `useQuery` needs.
@@ -320,11 +348,27 @@ const DISCOVER_IDLE: DiscoverState = { kind: 'READY', series: [], allTracked: fa
  * alone, so the message is caught off the progress stream and rethrown here. Without this an
  * outage would render as an empty category, with no error and no retry.
  */
+/**
+ * What one Discover page leaves in the TanStack cache: the grouped rows, plus the two hit counts
+ * the empty-cause decision needs (plan 36 step 5).
+ *
+ * The counts have to be cached *with* the rows rather than recomputed on the way out, because the
+ * raw hits are gone by then — `fetchDiscoverPage`'s caller sees only grouped series, and a hit that
+ * was never groupable is indistinguishable from one MAL never returned. Account-free, like the rows
+ * themselves: both counts are facts about MAL's response and carry nothing about whose library
+ * asked (see `discoverKeys`).
+ */
+interface CachedDiscoverPage {
+  series: ReconcileSeries[];
+  hitCount: number;
+  groupableHitCount: number;
+}
+
 async function fetchDiscoverPage(
   query: DiscoverQuery,
   nodeLimit: number | undefined,
   onMessage: (message: string) => void,
-): Promise<ReconcileSeries[]> {
+): Promise<CachedDiscoverPage> {
   let failure: string | null = null;
   const page = await runDiscoverQuery(
     query,
@@ -352,7 +396,7 @@ async function fetchDiscoverPage(
   // already thrown on. Kept so the type narrows without a non-null assertion, and so a future
   // change to `runDiscoverQuery` that returns null silently cannot read as an empty category.
   if (!page) throw new Error(`Error while ${describeQuery(query)}.`);
-  return page.series;
+  return { series: page.series, hitCount: page.hitCount, groupableHitCount: page.groupableHitCount };
 }
 
 /**
@@ -432,9 +476,22 @@ export function useDiscoverResults(
   // what keeps the cached payload account-free (see `discoverKeys`). `fetched` is the unfiltered
   // array, and the only place the difference between "MyAnimeList returned nothing" and "every
   // result is already yours" still exists.
-  const fetched = result.data;
+  const fetched = result.data.series;
   const shown = fetched.filter((s) => isNotTracked(s, tracked));
-  return [{ kind: 'READY', series: shown, allTracked: fetched.length > 0 && shown.length === 0 }, retry];
+  // `allTracked` is unchanged in meaning — `discoverEmptyCause` returns ALL_TRACKED on exactly the
+  // old condition (`fetched.length > 0 && shown.length === 0`). What moved is where the precedence
+  // between it and the new cause is decided: once, in a tested pure function, rather than in the
+  // ternary on the screen.
+  const cause = discoverEmptyCause({
+    shownCount: shown.length,
+    groupedCount: fetched.length,
+    hitCount: result.data.hitCount,
+    groupableHitCount: result.data.groupableHitCount,
+  });
+  return [
+    { kind: 'READY', series: shown, allTracked: cause === 'ALL_TRACKED', noneGroupable: cause === 'NONE_GROUPABLE' },
+    retry,
+  ];
 }
 
 /** A prospective series is only worth showing if none of its entries is already in the library. */
@@ -461,7 +518,11 @@ export interface PaginatedDiscover {
  */
 export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDiscover {
   const [pages, setPages] = useState<ReconcileSeries[]>([]);
-  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [], allTracked: false });
+  // Accumulated across pages, not read off the first one: "View All" walks the offset, so a second
+  // page's hits are as much a part of "did anything groupable come back" as the first page's.
+  // Reset with `pages` whenever the query changes (plan 36 step 5).
+  const [hits, setHits] = useState({ total: 0, groupable: 0 });
+  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [], allTracked: false, noneGroupable: false });
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -481,6 +542,10 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
       .then((page) => {
         if (!page) return;
         setPages((current) => dedupeByRoot([...current, ...page.series]));
+        setHits((current) => ({
+          total: current.total + page.hitCount,
+          groupable: current.groupable + page.groupableHitCount,
+        }));
         setOffset((current) => current + BROWSE_PAGE_SIZE);
         setHasMore(page.hasMore);
       })
@@ -490,12 +555,14 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
   useEffect(() => {
     if (!query) {
       setPages([]);
-      setState({ kind: 'READY', series: [], allTracked: false });
+      setHits({ total: 0, groupable: 0 });
+      setState({ kind: 'READY', series: [], allTracked: false, noneGroupable: false });
       setHasMore(false);
       return;
     }
     let cancelled = false;
     setPages([]);
+    setHits({ total: 0, groupable: 0 });
     setOffset(0);
     setHasMore(false);
     setState({ kind: 'LOADING', message: 'Loading...' });
@@ -513,7 +580,7 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
             break;
           case 'READY':
             // The rows live in `pages`, not here — this only moves the state machine off LOADING.
-            setState({ kind: 'READY', series: [], allTracked: false });
+            setState({ kind: 'READY', series: [], allTracked: false, noneGroupable: false });
             break;
           case 'FAILED':
             setState({ kind: 'ERROR', message: progress.message });
@@ -524,6 +591,7 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
     ).then((page) => {
       if (cancelled || !page) return;
       setPages(dedupeByRoot(page.series));
+      setHits({ total: page.hitCount, groupable: page.groupableHitCount });
       setOffset(BROWSE_PAGE_SIZE);
       setHasMore(page.hasMore);
     });
@@ -538,8 +606,19 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
     return { state, retry, loadMore, loadingMore, hasMore };
   }
   const shown = pages.filter((s) => isNotTracked(s, tracked));
+  const cause = discoverEmptyCause({
+    shownCount: shown.length,
+    groupedCount: pages.length,
+    hitCount: hits.total,
+    groupableHitCount: hits.groupable,
+  });
   return {
-    state: { kind: 'READY', series: shown, allTracked: pages.length > 0 && shown.length === 0 },
+    state: {
+      kind: 'READY',
+      series: shown,
+      allTracked: cause === 'ALL_TRACKED',
+      noneGroupable: cause === 'NONE_GROUPABLE',
+    },
     retry,
     loadMore,
     loadingMore,
