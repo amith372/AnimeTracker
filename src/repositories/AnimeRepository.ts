@@ -17,6 +17,8 @@ import { currentUserId, requireUserId } from '@/account/session';
 import type { ManualStatus, WatchState } from '@/domain/types';
 import type { DropReason } from '@/domain/dropReason';
 import { entriesToMarkWatched, type Series } from '@/domain/series';
+import { consentDestination } from '@/domain/consentGate';
+import { readDeviceConsentAt } from './deviceConsent';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { libraryKeys, queryClient } from './queryClient';
 import { UserFacingError } from './errorMessage';
@@ -549,6 +551,37 @@ export async function markPrivacyConsent(): Promise<void> {
     initialImportCompletedAt: previous?.initialImportCompletedAt ?? null,
     privacyConsentedAt: now,
   }));
+}
+
+/**
+ * Moves a device-level acceptance onto the account, if and only if the account has none — plan 34
+ * step 2 / prd/18-consent-before-signup.md.
+ *
+ * The notice can now be accepted before any account exists (§4(f) wants it displayed and consented
+ * to *before* sign-up), and that acceptance is held in `deviceConsent.ts` because there is no
+ * `user_id` to key a row by yet. This is the other end of that: once a session appears, the
+ * pending acceptance becomes the account's `privacy_consented_at`.
+ *
+ * **It routes through `consentDestination()` rather than testing the two conditions itself**, so
+ * there is exactly one module that decides what the pair of records means. The row that matters is
+ * the one where both are present: `markPrivacyConsent()` upserts `now`, so a flush that fired on
+ * every sign-in would quietly replace the original consent date with today's — on the very screen
+ * that reports that date back (prd/18 criterion 2). `hasSession: true` is passed as a literal
+ * because the caller only reaches this with a session in hand.
+ *
+ * Returns whether it wrote, for the caller's own bookkeeping; a caller that does not care can
+ * ignore it. Errors are **not** caught here: a failed write leaves the account without a stamp, and
+ * the existing post-session gate then sends the user to the notice, where Accept writes directly
+ * and reports its own failure. That degradation path is the behaviour the app already has, which is
+ * why this needs no error UI of its own.
+ */
+export async function flushPendingPrivacyConsent(accountConsented: boolean): Promise<boolean> {
+  const deviceAcceptedAt = await readDeviceConsentAt();
+  if (consentDestination({ hasSession: true, deviceAcceptedAt, accountConsented }) !== 'flush') {
+    return false;
+  }
+  await markPrivacyConsent();
+  return true;
 }
 
 /**

@@ -21,7 +21,7 @@
 // filteredList/filterCounts/statusFilter/searchQuery state and handlers as the mobile branch below
 // — see LibraryScreen's isWideWeb branch near the bottom of the render.
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
@@ -32,7 +32,9 @@ import { AppSearchbar } from '@/components/AppSearchbar';
 import { useIsGuest } from '@/account/guestMode';
 import { useAccountSession } from '@/account/accountRepository';
 import { useMalLinkStatus } from '@/account/malLinkRepository';
-import { deleteSeries, refetchLibrary, useHasCompletedInitialImport, useLibrary, usePrivacyConsent } from '@/repositories/AnimeRepository';
+import { deleteSeries, flushPendingPrivacyConsent, refetchLibrary, useHasCompletedInitialImport, useLibrary, usePrivacyConsent } from '@/repositories/AnimeRepository';
+import { useDeviceConsent } from '@/repositories/deviceConsent';
+import { consentDestination } from '@/domain/consentGate';
 import { isSessionError, userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { runMonthlySync } from '@/repositories/SyncRepository';
@@ -97,6 +99,13 @@ export default function LibraryScreen() {
   // Reads the same user_library_meta row as hasImported, in the same request — see
   // AnimeRepository's useLibraryMetaFlag.
   const privacyConsented = usePrivacyConsent();
+  // The acceptance held on *this device*, for the window before an account exists — plan 34 step 3
+  // / prd/18. `undefined` means the AsyncStorage read is still in flight.
+  const deviceAcceptedAt = useDeviceConsent();
+  // Set when the flush below fails (offline, typically). The account then still has no stamp, so
+  // the user goes to the notice and Accept writes it directly and reports its own error — which is
+  // the behaviour this screen already had, and the reason the flush needs no error UI of its own.
+  const [flushFailed, setFlushFailed] = useState(false);
   const { series: seriesList, isLoading: libraryLoading, error: libraryError } = useLibrary();
   const router = useRouter();
   const isWideWeb = useIsWideWeb();
@@ -256,31 +265,81 @@ export default function LibraryScreen() {
     }
   }
 
-  if (sessionLoading || isGuest === null || malLinked === null) {
+  // Where this cold start goes as far as the privacy notice is concerned — plan 34 step 3 / prd/18.
+  //
+  // **The ordering is the compliance property, so it is not spelled out here**: `consentDestination`
+  // (src/domain/consentGate.ts) owns the whole table and is what the tests read. MAL's §4(f) wants
+  // the policy displayed and consented to *before* sign-up, and until this branch existed the gate
+  // tested `session` first — so on all three auth paths the account was created, and on the MAL
+  // path both tokens were already in `mal_accounts`, before the user saw a word of the notice.
+  //
+  // `null` while any input is still unknown, which renders as the same spinner as the gates below
+  // rather than guessing. `accountConsented` collapses the hook's tri-state only once `session` is
+  // present *and* that tri-state has resolved, which is what the second clause is for — without
+  // it, a signed-in user with a device record would read as `flush` for the frames before their
+  // row arrives.
+  const consentInputsKnown =
+    !sessionLoading && deviceAcceptedAt !== undefined && (!session || privacyConsented !== null);
+  const destination = consentInputsKnown
+    ? consentDestination({
+        hasSession: !!session,
+        deviceAcceptedAt: deviceAcceptedAt ?? null,
+        accountConsented: privacyConsented === true,
+      })
+    : null;
+
+  // The pending acceptance becoming the account's own, once. Deliberately conditional on the
+  // *account* having no stamp (which is what `destination === 'flush'` means) and not on the device
+  // having a record: markPrivacyConsent() upserts `now`, so a flush on every sign-in would replace
+  // the original consent date with today's — invisibly, since nothing on screen shows that date.
+  // On success the meta cache updates and `destination` becomes 'app', so this runs at most once;
+  // on failure nothing retries it here and the user is sent to the notice instead.
+  useEffect(() => {
+    if (destination !== 'flush') return;
+    let cancelled = false;
+    flushPendingPrivacyConsent(false).catch(() => {
+      if (!cancelled) setFlushFailed(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [destination]);
+
+  if (sessionLoading || isGuest === null || malLinked === null || destination === null) {
     return (
       <View style={styles.empty}>
         <ActivityIndicator size="large" />
       </View>
     );
-  }
-  // No session at all -> straight to login/account/guest choices. A guest is itself a session now
-  // (anonymous auth, see guestMode.ts) — this only catches someone who hasn't made any choice yet.
-  if (!session) {
-    return <Redirect href="/onboarding/login" />;
   }
   // Privacy consent comes before everything else the app would do with this account's data (plan 1
-  // step 5½) — including the MAL import below, which is itself a bulk read of the user's list. A
-  // guest hits this gate too: nothing special-cases an anonymous session, because every reason the
-  // notice exists applies to them unchanged.
-  if (privacyConsented === null) {
+  // step 5½) — including the MAL import below, which is itself a bulk read of the user's list — and
+  // as of plan 34 before the account exists at all. A guest hits this gate too: nothing
+  // special-cases an anonymous session, because every reason the notice exists applies to them
+  // unchanged.
+  //
+  // Both ways to the notice are here. `destination === 'notice'` is the new pre-session case *and*
+  // the old post-session backstop, which plan 34 keeps rather than replaces — an account made
+  // before that plan, or signed into from a second device with no local record, still gets the
+  // notice. `flushFailed` is the offline case: the write threw, the account has no stamp, so the
+  // notice is where Accept writes it directly and reports its own error.
+  if (destination === 'notice' || flushFailed) {
+    return <Redirect href="/onboarding/privacy" />;
+  }
+  // No session, but the notice has been displayed and accepted on this device -> on to the
+  // login/account/guest choices. A guest is itself a session now (anonymous auth, see
+  // guestMode.ts), so this only catches someone who hasn't made any choice yet.
+  if (destination === 'login') {
+    return <Redirect href="/onboarding/login" />;
+  }
+  // 'flush' — the effect above is writing the pending acceptance onto the account. One round trip,
+  // then `destination` becomes 'app'; the notice is deliberately *not* shown again in the meantime.
+  if (destination === 'flush' || !session) {
     return (
       <View style={styles.empty}>
         <ActivityIndicator size="large" />
       </View>
     );
-  }
-  if (!privacyConsented) {
-    return <Redirect href="/onboarding/privacy" />;
   }
   // Neither a guest nor an account with no MAL linked ever has a MAL list to import, so both skip
   // straight to the (possibly empty) library instead of onboarding/import — only a MAL-linked

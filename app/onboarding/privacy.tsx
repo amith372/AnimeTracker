@@ -1,13 +1,27 @@
-// The privacy notice, and the one-time consent gate in front of it — plan 1 step 5½.
+// The privacy notice, and the one-time consent gate in front of it — plan 1 step 5½, with a third
+// job added by plan 34 step 3 (prd/18-consent-before-signup.md).
 //
-// Two jobs, one screen, told apart by whether this account has already consented:
-//   - Not consented: the app is gated behind this screen (app/(tabs)/index.tsx redirects here), so
-//     it shows an Accept button and nothing else to press. Consent has to come *before* step 6
-//     ever sends anything out of the app — consent that arrives after the data has gone is not
-//     consent.
+// Three jobs, one screen, told apart by whether there is a session at all and then by whether this
+// account has already consented:
+//   - **No session**: the app's first screen, before any account exists. MAL's §4(f) wants the
+//     policy displayed and consented to before *sign up*, and until plan 34 the gate tested
+//     `session` first — so the account was created, and on the MAL path both tokens were already
+//     on our server, before the user saw this text. Accepting here writes a record to the device
+//     (there is no `user_id` to write a row by yet) and goes on to the login screen;
+//     app/(tabs)/index.tsx then moves that acceptance onto the account once one exists.
+//     This branch leads with the mark and the app's name — the screen has to do arrival as well as
+//     notice, since it is now the first thing anyone sees.
+//   - Not consented, with a session: the app is gated behind this screen (app/(tabs)/index.tsx
+//     redirects here), so it shows an Accept button and nothing else to press. Consent has to come
+//     *before* step 6 ever sends anything out of the app — consent that arrives after the data has
+//     gone is not consent. Still reached by an account made before plan 34, or on a second device.
 //   - Already consented: the same text, reachable from the Account screen at any time, with the
 //     date it was accepted instead of a button. The notice has to stay readable after the fact,
 //     not only at the moment it's demanded.
+//
+// **There is no decline action, and that is a decision** (prd/18 decision 3): declining is leaving,
+// the notice stands in front of sign-up rather than in front of the app's value, and a button whose
+// only effect is to close a screen the user cannot pass is a control that does nothing.
 //
 // The wording is deliberately specific about what leaves the app and to whom, and deliberately
 // claims nothing over the user's data that MyAnimeList's own policy wouldn't allow (their
@@ -19,9 +33,11 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 import { useAccountSession } from '@/account/accountRepository';
+import { AtLogoMark } from '@/components/AtLogoMark';
 import { MalAttribution } from '@/components/MalAttribution';
 import { REPORT_EMAIL } from '@/domain/contact';
 import { markPrivacyConsent, usePrivacyConsent } from '@/repositories/AnimeRepository';
+import { recordDeviceConsent } from '@/repositories/deviceConsent';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { layout, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
@@ -35,13 +51,32 @@ export default function PrivacyScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // On success the gate in app/(tabs)/index.tsx stops firing, so replace (not push) back to the
-  // Library — the notice must not sit in the back stack for someone to swipe back into.
+  // Pre-session, there is no account to stamp: the acceptance goes to the device and the user goes
+  // on to sign up, which is the whole point — the notice is displayed and consented to *before* an
+  // account exists. app/(tabs)/index.tsx's flush attaches it to whichever account appears.
+  const preSession = !session;
+
+  // On success the gate in app/(tabs)/index.tsx stops firing, so replace (not push) — the notice
+  // must not sit in the back stack for someone to swipe back into. Pre-session that means the login
+  // screen rather than the Library, which the gate would only bounce back here.
   async function handleAccept() {
     setBusy(true);
     setError(null);
     try {
+      if (preSession) {
+        await recordDeviceConsent();
+        router.replace('/onboarding/login');
+        return;
+      }
       await markPrivacyConsent();
+      // The device record is written on this branch too, best-effort and after the write that
+      // actually matters. It is a fact about *this device* having displayed the notice, and that is
+      // just as true when the backstop gate is what demanded it — without this, someone who
+      // accepted here and then signed out would be shown the notice all over again by the
+      // pre-session branch, which is prd/18's "sign out, sign back in" edge case assuming a local
+      // record that nothing had written. Swallowed because the account already carries the stamp,
+      // so a failure costs a repeat of the notice rather than consent going unrecorded.
+      await recordDeviceConsent().catch(() => {});
       router.replace('/');
     } catch (e) {
       setError(userFacingMessage(e, 'Couldn’t save that. Check your connection and try again.'));
@@ -50,8 +85,10 @@ export default function PrivacyScreen() {
   }
 
   // Tri-state: null means we don't know yet (see usePrivacyConsent). Showing the Accept button
-  // while it's unknown would offer to re-record consent that already exists.
-  if (!session || consented === null) {
+  // while it's unknown would offer to re-record consent that already exists. Pre-session the hook
+  // returns null without ever running a query (`enabled: !!userId`), so that case is excluded here
+  // rather than waited on — there is no row to wait for.
+  if (!preSession && consented === null) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" />
@@ -61,6 +98,20 @@ export default function PrivacyScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      {/* prd/18 decision 2. Three lines of JSX, and the difference between "a privacy notice" and
+          "AnimeTracker, and here is what it stores" — this is the first screen of the app now, and
+          a wall of policy with no name on it is a worse arrival than it needs to be. Only on the
+          pre-session branch: reached from the Account screen, the app has already introduced
+          itself. */}
+      {preSession && (
+        <View style={styles.arrival}>
+          <AtLogoMark size={64} />
+          <Text variant="headlineMedium" style={styles.appName}>
+            AnimeTracker
+          </Text>
+        </View>
+      )}
+
       <Text variant="headlineSmall" style={styles.title}>
         Your data
       </Text>
@@ -203,6 +254,8 @@ const useStyles = makeStyles((colors) => ({
     maxWidth: layout.onboardingColumn,
     alignSelf: 'center',
   },
+  arrival: { alignItems: 'center', gap: spacing.xs, marginBottom: spacing.md },
+  appName: { color: colors.textPrimary },
   title: { color: colors.textPrimary, marginBottom: spacing.xs },
   heading: { color: colors.textPrimary, marginTop: spacing.sm },
   body: { color: colors.textPrimary },

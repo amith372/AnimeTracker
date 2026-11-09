@@ -45,6 +45,22 @@ export const libraryKeys = {
 };
 
 /**
+ * Whether the privacy notice was accepted on *this device* — plan 34 step 3 / prd/18.
+ *
+ * **A root of its own, and it must stay outside `libraryKeys.root`.** Every key in that registry
+ * is per-account and is dropped on sign-out, which is right for data belonging to whoever just
+ * left. This is the opposite kind of fact: there is no account to key it by — that is the entire
+ * reason it exists, since §4(f) wants the notice displayed *before* sign-up — and wiping it on
+ * sign-out would re-show the notice to someone who has already read and accepted it, on a device
+ * where the record is still sitting in AsyncStorage. The cache and the storage would then
+ * disagree, which is worse than either answer.
+ *
+ * `sharedLibraryKey` (`SharedLibraryRepository.ts`) and `discoverKeys` below are the precedents
+ * for a root outside the registry, each for its own version of "no account to key by".
+ */
+export const deviceConsentKey = ['device-consent'] as const;
+
+/**
  * Discover's cached results — plan 19 step 2. **A root of its own, deliberately not under
  * `libraryKeys.root`.**
  *

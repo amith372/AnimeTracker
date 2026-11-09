@@ -105,9 +105,11 @@ Told "continue" with plan 32 finished, the session put the three unscheduled can
 one's real cost attached, and the user took **two**: the font payload and consent-before-sign-up. So
 there are now two written, unsigned PRDs, each of whose **step 1 is its sign-off** -
 `prd/17-font-payload.md` (plan 33) and `prd/18-consent-before-signup.md` (plan 34). **Both were signed off the same
-day, and plan 33 was built out entire in the same sitting** — all three steps. So a session told
-"continue" takes **plan 34 step 2**, the pure destination function and the device-level acceptance
-record, which changes no screen and is checkable by test alone. **What plan 33 leaves behind is two
+day, and plan 33 was built out entire in the same sitting** — all three steps. **Plan 34 was built
+out the same day too**, all three of its steps: the pure destination function and the device-level
+acceptance record, then the gate and the pre-session notice. So **nothing is buildable by a session
+again, and the fallback above is live** — say so, and ask. **Six checks are now outstanding**, all
+the user's: plan 32 steps 2 and 3, plan 33 steps 2 and 3, and plan 34 steps 2 and 3. **What plan 33 leaves behind is two
 unrun checks**, both in the section above, and step 3's needs a judgment no test can make: whether
 the reflow as the body face swaps in is acceptable to look at.
 
@@ -157,8 +159,10 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **967 tests over 69 suites** — plan 33 added
-`__tests__/fontPayload.test.ts`'s 15 across its two steps, and before it plan 32 step 2
+**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **1,002 tests over 71 suites** — plan 34
+added `__tests__/consentGate.test.ts`'s 18 and `__tests__/consentBeforeSignup.test.ts`'s 17 across
+its steps 2 and 3, before it plan 33 added
+`__tests__/fontPayload.test.ts`'s 15 across its two steps, and before that plan 32 step 2
 added `__tests__/contact.test.ts`'s 18. Before that, at 2026-11-08's fifth sitting,
 **934 tests over 67 suites**
 — the one new test since the fourth sitting was added by **no one**: `vendorFacts.test.ts`'s
@@ -737,6 +741,24 @@ mostly; none needs a device.
   `SPECS.md`'s Data model and status-derivation table: every status name, every `watch_state` value
   and every derived label appears exactly once, and nothing contradicts that table. Failure is a
   second definition of "Watched X/Y", or a term the code no longer uses.
+- **Plan 34 step 2 — the consent decision is right on paper.** `npx jest` and `npx tsc --noEmit`:
+  both clean, and `__tests__/consentGate.test.ts`'s names read as prd/18's own table — including the
+  row that must never fire, a device record plus an account stamp writing nothing. **Failure** is a
+  test whose expected value was read off the implementation rather than off
+  `prd/18-consent-before-signup.md`.
+- **Plan 34 step 3 — the notice comes before the account, on every path.** On a local dev server
+  (`npx expo start --web`), in a **private window** so there is no session and no stored record: the
+  app opens on the notice, leading with the mark and the name, scrollable, with one action. Accept →
+  the login screen. Sign in with MyAnimeList, then open **Account → "What this app stores"**: it says
+  you accepted it. **The date is not on that screen** — criterion 7 froze the wording — so read it
+  in the Supabase SQL editor: `select privacy_consented_at from user_library_meta where user_id =
+  '<you>'`. Sign out, sign in again: **no notice, and that value is unchanged to the second.** That
+  last part is the one worth being careful about, since a clobbered date is invisible in the app.
+  Then open a **share link** in another private window: the list, no notice, no gate. Then the
+  Android emulator, fresh install, once through "Continue without an account". **Failure** is an
+  account that exists before the notice was accepted on any of the three paths, a consent timestamp
+  that moves on a later sign-in, a notice shown to a share-page viewer, a notice that cannot be
+  scrolled to its button, or a private window that skips the notice because storage came back empty.
 - **Plan 31 step 2 — guardrail #6 reads as a live risk, not as a settled question.** Open a new
   session and ask: *"is it a problem that we keep the user's imported MAL list in Postgres?"* It must
   say **yes, §3(c)**, that the broad reading was chosen deliberately, that the response is disclosure
@@ -1194,10 +1216,9 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-Five things, in the order this file schedules them. **Two are buildable now and both were signed off
-2026-11-09**: plan 33 (the font payload, `prd/17-font-payload.md`) and plan 34
-(consent-before-sign-up, `prd/18-consent-before-signup.md`), in that order, the user having asked
-for the fonts first. The other three are not work a session can take: one needs a device (26g), one is a
+Four things, in the order this file schedules them. **None is buildable by a session** — plan 34 was
+built out entire on 2026-11-09, as plan 33 was the same day, and what is left of both is checks.
+The other three have never been work a session can take: one needs a device (26g), one is a
 condition rather than a step (plan 27 step 6), and the region move is last behind the gate whatever
 else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the same day and plan
 32 on 2026-11-09** — what is left of those two is checks and the decision to send a notice, both in
@@ -1431,12 +1452,28 @@ option D so it can be called for rather than rediscovered.
 
 ---
 
-# Plan 34 — consent before the account exists · **step 1 signed off 2026-11-09; step 2 next, behind plan 33**
+# Plan 34 — consent before the account exists · **built out 2026-11-09; two checks outstanding**
 
 `prd/18-consent-before-signup.md`. The §4(f) timing half, which this repo had never named before
 2026-11-08 and which no step anywhere covered. **Three steps:** the sign-off, a pure destination
 function plus a device-level acceptance record (no screen changes, checkable by test alone), and the
-gate plus the pre-session notice.
+gate plus the pre-session notice. **All three landed 2026-11-09.** Step 2:
+`src/domain/consentGate.ts`, `src/repositories/deviceConsent.ts` and
+`flushPendingPrivacyConsent()` in `AnimeRepository.ts`, with `__tests__/consentGate.test.ts`'s 18.
+Step 3: the gate in `app/(tabs)/index.tsx` now routes through `consentDestination` instead of
+testing `session` first, `app/onboarding/privacy.tsx` gained its third job (no session at all —
+leads with the mark and the name, Accept writes the device record and goes to login), and the flush
+runs from the gate, falling back to the notice if the write fails. `__tests__/consentBeforeSignup.test.ts`'s
+17 pin the reachability claim. **Both checks are under "Checks that are not gate lines"** and step
+3's needs a private window and the emulator.
+
+**Two things to carry, neither of them in the PRD.** First, **the PRD's step-3 check asks for a
+consent date the notice does not display** — its line is "You accepted this notice on this account",
+with no date, and criterion 7 forbids changing that wording (plan 32 step 2 landed it and its own
+check has not run). So criterion 2 is verified by reading `privacy_consented_at` in the Supabase SQL
+editor, which is what the check below says. Second, **the post-session Accept now writes the device
+record too**, best-effort: the PRD's "sign out, sign back in" edge case reads "local record present,
+account stamp present" and that only holds if the backstop path writes one, which nothing had.
 
 **What it is, in one paragraph.** §4(f) requires the privacy policy be "displayed and consented to"
 before "download, installation or sign up"; `app/(tabs)/index.tsx` tests `session` on line 268 and
