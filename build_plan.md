@@ -1009,6 +1009,47 @@ mostly; none needs a device.
 
 Carried forward from finished work. None of these is a defect, and none is scheduled.
 
+- **Arc tracking covers one show, and three more have the same shape. Raised by the user
+  2026-11-10 and deferred the same day** — "skip it for now", so this is a candidate for a future
+  asking round, not scheduled work. `src/domain/arcs.ts` is hardcoded to One Piece (MAL id 21);
+  **Hunter x Hunter (2011), Naruto Shippuden and Bleach** are each one MAL entry of hundreds of
+  episodes with no season split, so each draws a single useless "Season 1" checkbox today.
+  **The mechanism already generalizes and the data does not.** Every surface asks
+  `arcsForMalId(entry.malId)` rather than "is this One Piece" — Detail's row renderer, reconcile's
+  non-tickable row, `allArcKeysForMalId` on Mark all, and the derivation in `seriesMapping.ts`
+  — so adding a show is one array plus turning that id equality into a map lookup. **No migration
+  and no schema change** (`watched_arc_keys` is a jsonb array of keys), and the only test needing a
+  touch is `arcs.test.ts`'s "returns undefined for any other malId", whose sample ids would have to
+  avoid the new ones.
+  **What makes it a PRD rather than three arrays, in four questions.** **Filler**, which One Piece
+  does not have: Shippuden and Bleach's original run both carry long filler stretches, so do those
+  become rows a user can leave unticked, or get folded into the neighbouring saga the way One
+  Piece's Reverie/Zou run was folded into Whole Cake Island? **Naruto is two arc-tracked entries in
+  one series** — Naruto and Shippuden are sequel-linked, so grouping already makes them one show
+  whose two seasons would *both* be arc lists and whose Detail screen would have no tickable season
+  at all. **Bleach is a mix**: the original run is one long entry while Thousand-Year Blood War is
+  separate cour entries that already behave like ordinary seasons, so season 1 would be arcs and
+  seasons 2+ checkboxes (the row renderer is per-entry, so it renders — whether it *reads* as
+  coherent is the question). And **which shows qualify at all** — a hand-picked list, or a rule?
+  **One thing in its favour:** all three are finished (HxH 2011 ended 2014, Shippuden 2017, Bleach's
+  original run 2012), so unlike One Piece's Elbaf entry their ranges never go stale. **And one
+  standing rule: no episode range gets written from memory** — One Piece's were hand-checked against
+  named sources and cited in the file, and these have to be sourced the same way.
+- **`CoverImage` sets no `cachePolicy`, and the fix is native-only. Offered 2026-11-10 and declined
+  the same day**, on the ground that web is what wants to be faster. Recorded so the next session
+  neither re-proposes it as a web win nor re-derives the reading. `expo-image` **57.0.2** defaults
+  `cachePolicy` to `'disk'`, so on Android/iOS every remount of a poster grid re-reads and re-decodes
+  from disk; `'memory-disk'` on `src/components/CoverImage.tsx` would be one prop covering all
+  thirteen poster sites. **On web it is a dead prop** — read off the installed package, not recalled:
+  `cachePolicy` reaches web only through `useHeaders` (`node_modules/expo-image/src/web/hooks.ts`
+  :36-50), which early-returns unless `source.headers` is set, and `CoverImage` passes a bare MAL
+  URL; even when it does run, the only distinction drawn is `'none'` → `no-cache` against everything
+  else → `'default'`, so `'disk'` and `'memory-disk'` are identical there. `recyclingKey` **is**
+  honoured on web (it keys the crossfade) but that is flicker on recycled rows, not speed. **The
+  web-side levers are elsewhere**: the region move for data and plan 33's font cut for the bundle,
+  and expo-image already defaults `loading` to `'lazy'` on web. `prd/9-faster-loading.md` had named
+  this item out of scope as "real but cosmetic, its own small piece of work", which is where the
+  offer came from.
 - **The `@expo-google-fonts` barrels bundle every weight of every family. Now plan 33 /
   `prd/17-font-payload.md`, written 2026-11-09, unsigned**, together with D2 below, since they are
   one file. Each package's
