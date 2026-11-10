@@ -65,10 +65,26 @@ const DAILY_CALL_CEILING = 25;
 // asking for a few more costs nothing and leaves room for the ones its resolution gate throws out.
 const REQUESTED_TITLES = 15;
 
+// Why a media-type line sits in a prompt — plan 36 step 3 / prd/20-the-types-nobody-groups.md.
+//
+// This app can only turn `tv` and `movie` into a row (src/domain/seriesGrouping.ts's allowlist of
+// two), so a suggested OVA, ONA, special or music video produces **no card at all**. What that
+// wastes is one of the twelve suggestions this call is allowed to contribute (MAX_GENERATED_TITLES)
+// plus the MODEL_PICK_BONUS it would have carried — a score bump, not a reserved slot, so nothing
+// visible was displaced by it either. The line below is adjacent to the one above it on purpose:
+// "suggest lesser-known shows" steers a model straight into the obscure end of the catalogue, which
+// is disproportionately the dropped set, so the instruction that makes this feature worth having is
+// also what aims it at entries that cannot be shown.
+//
+// **It asks; it does not decide.** The authority is still the client's resolve-time filter
+// (GeneratedCandidateRepository.resolveOne), exactly like the already-tracked exclusion two lines
+// up, which the prompt also asks for and src/domain/candidateGenerator.ts also enforces. A prompt
+// is not a gate: the model will ignore this sometimes, and when it does nothing reaches a card.
 const SYSTEM_PROMPT = [
   'You suggest anime for one person to watch next, from a description of their taste.',
   'The description was written from the shows they have loved, watched and dropped.',
   'You are also given every title they already track. Never suggest any of those.',
+  'Only suggest TV series and movies. Never suggest an OVA, ONA, special, music video or short.',
   'Suggest lesser-known shows. Do not suggest anything with a very large audience:',
   'no top-100-by-popularity titles, nothing most anime watchers would already have seen.',
   'That is the whole point of the request - a famous show is a wasted suggestion.',

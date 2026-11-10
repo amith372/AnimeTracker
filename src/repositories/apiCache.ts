@@ -278,7 +278,14 @@ export function getBrowsePageCached(
   });
 }
 
-const RESOLVE_CACHE_VERSION = 'v1';
+// v2 as of plan 36 step 3, and the bump is load-bearing rather than tidy (prd/20-the-types-nobody-
+// groups.md, finding 5 / open question 5). The stored value gained `mediaType`, and the filter that
+// reads it fails *toward* rejection — so a v1 row, which has no `mediaType` at all, would resolve
+// to `undefined` and make every warm title read as non-groupable. Not "the filter does nothing on a
+// warm cache": the generator would come back empty for exactly the titles already resolved. The
+// cost is a one-time re-warm of this key space for every account (one `searchAnime` per generated
+// title, once), accepted when open question 5 was signed off.
+const RESOLVE_CACHE_VERSION = 'v2';
 
 // A year rather than the 30-day default. What this key space holds is a title→MAL-id mapping, and
 // a show's title does not change — so the usual reason for a TTL (the data drifts) doesn't apply,
@@ -289,6 +296,14 @@ const RESOLVE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 /** What one title resolved to, or null when nothing on MAL matched it closely enough. */
 export interface ResolvedTitle {
   malId: number | null;
+  /**
+   * The matched show's MAL `media_type`, or null when nothing matched (and null, not absent, when
+   * MAL returned a hit without one). Stored beside the id — rather than filtered before the write —
+   * so that a warm row can answer "can this become a row?" on its own, which is what keeps the
+   * caller's filter independent of where it happens to sit relative to a cache boundary. It is also
+   * why this key space is at v2: see RESOLVE_CACHE_VERSION above.
+   */
+  mediaType: string | null;
 }
 
 /**

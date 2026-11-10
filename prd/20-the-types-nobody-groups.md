@@ -346,10 +346,41 @@ already free, **and the `RESOLVE_CACHE_VERSION` bump that makes the filter visib
 nothing in this plan; this is the step the measurement exists to be compared against. **It does
 depend on step 2's check having been run**, since "the generator share must have dropped" has no
 meaning without the share it dropped from.
-**Check the user runs:** refresh **For you** once more. The probe's generator share must have
-dropped — ideally to zero — the total row count must not have fallen, and the notice line must read
-as it did. **Failure** is a smaller list than before, a generated suggestion that vanishes without
-being replaced, or an unchanged generator share.
+**Landed 2026-11-10.** Four files: the prompt line in `supabase/functions/taste-candidates`
+(`'Only suggest TV series and movies. Never suggest an OVA, ONA, special, music video or short.'`,
+placed directly above the "lesser-known shows" line it counteracts), `ResolvedTitle.mediaType` plus
+`RESOLVE_CACHE_VERSION` at `v2` in `apiCache.ts`, the drop in `resolveOne` **outside** the cached
+closure, and `__tests__/generatedPicksGroupable.test.ts`'s 6. The media type is read back off the
+search response by the matched id rather than carried through `pickTitleMatch`, whose question is
+which name matches and not what kind of entry it is — so `ResolutionCandidate` keeps its shape.
+
+**Step 2's number was never read, and step 3 landed anyway on the user's instruction** — which
+breaks this document's own question 3 (measure before fixing). The baseline is unrecoverable: the
+probe is in the committed code, but a post-filter run cannot produce a pre-filter figure. **So a
+second temporary probe was added** rather than leaving the step unverifiable:
+`[plan36 probe] suggested=… resolved=… droppedNonGroupable=…` in `fetchGeneratedCandidates`, counts
+only. It answers in one run what the before/after pair was for — `ungroupableGenerated=0` alone
+cannot tell "the filter works" from "there was never anything to drop", and those close this plan
+with opposite conclusions. Both probes are removed together once the check below has been run.
+
+**What the step does not change, stated because the check would otherwise read as a failure: the
+visible list.** `MAX_RECOMMENDATIONS` is applied to the grouped rows (`RecommendationRepository.ts`
+:430-433) and `MODEL_PICK_BONUS` is a score bump, not a reserved slot — so a non-groupable pick
+occupied no visible position before this step either. What the filter recovers is a bonus, a detail
+call and a ranking slot; what the **prompt** recovers is the generator's own budget, because all 12
+of `MAX_GENERATED_TITLES` can now be spent on titles that are able to appear. That second half is
+the only one a user can eventually see, and it needs the function deployed.
+
+**Check the user runs:** `npx jest` (1,078 over 75 suites) and `npx tsc --noEmit` clean. Deploy the
+prompt — `npx supabase functions deploy taste-candidates --use-api --yes` — since the client half
+works without it but the prompt half does not. Then open **For you** and refresh once with the Metro
+console visible, and report **both** probe lines' numbers. **The first refresh pays the one-time
+re-warm** (one `searchAnime` per generated title, once per title ever) and will be slower. What must
+hold: `ungroupableGenerated=0`, the row count not smaller than the run before, and the notice line
+unchanged. **Failure** is a smaller list, `ungroupableGenerated` above zero (the filter is not
+firing), `resolved=0` with `droppedNonGroupable=0` and the "none of this round's fresh picks could be
+found on MAL" notice on every refresh (resolution broken outright, not filtered), or either probe
+line carrying a title or an id.
 
 **Step 4 — the MAL-tally half, or its refusal in writing.** Whatever open question 2's reading says,
 recorded in `docs/research/` and cited, and the code only if the field is free.

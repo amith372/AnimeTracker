@@ -12,8 +12,9 @@
 //   2. build the payload                — src/domain/candidateGenerator (refuses without consent)
 //   3. ask the model                    — supabase/functions/taste-candidates (holds the key)
 //   4. drop the useless suggestions     — src/domain/candidateGenerator
-//   5. resolve each title through MAL    — here, cached by apiCache under resolve:v1:<normalized>
+//   5. resolve each title through MAL    — here, cached by apiCache under resolve:v2:<normalized>
 //   6. keep only close matches          — src/domain/candidateGenerator
+//   7. drop what cannot become a row     — here, src/domain/seriesGrouping's allowlist of two
 //
 // **Nothing here throws.** Every failure — no profile, no consent, no key, the daily ceiling, a
 // provider outage, a search that times out — comes back as a notice string beside an empty id
@@ -32,6 +33,7 @@ import {
   type ResolutionCandidate,
 } from '@/domain/candidateGenerator';
 import type { Series } from '@/domain/series';
+import { isGroupableMediaType } from '@/domain/seriesGrouping';
 import { getPrivacyConsentedAtOnce } from './AnimeRepository';
 import { getTasteProfileOnce } from './TasteProfileRepository';
 import { getTitleResolutionCached } from './apiCache';
@@ -67,18 +69,44 @@ const NOTICE_NO_MATCHES = 'Showing standard recommendations — none of this rou
 // throttle a single user-triggered burst. A warm resolve cache makes most of these free anyway.
 const RESOLVE_CONCURRENCY = 6;
 
+// TEMPORARY PROBE — plan 36 step 3, removed together with RecommendationRepository's `[plan36
+// probe]` line once that step's check has been run.
+//
+// Why a second count exists at all: step 2's probe was never read, so there is no before-figure to
+// compare an after-figure to. `ungroupableGenerated=0` on its own cannot tell "the filter below is
+// working" from "the generator was never producing these", and those two readings close plan 36
+// with opposite conclusions. This counts the drops the filter actually makes, which answers it in a
+// single run. Counts only — no title, no id (CLAUDE.md: no secrets, tokens or PII in logs).
+let probeDroppedForMediaType = 0;
+
 /**
- * One MAL search, turned into the id the suggested title really means — or `{ malId: null }` when
- * nothing matched closely enough, which is cached just as a hit is (see getTitleResolutionCached).
+ * One MAL search, turned into the id the suggested title really means — or `null` when nothing
+ * matched closely enough, or when what matched is a kind of entry this app cannot turn into a row.
+ * A miss is cached just as a hit is (see getTitleResolutionCached).
  *
  * Every alternative title MAL returns is offered to the gate, not just the main one: MAL's `title`
  * is romaji and the model answers in English, so the English alternative is usually the only one
  * that can match at all.
+ *
+ * **The media-type drop happens here, and here is the cheapest place it can happen** — plan 36
+ * step 3 / prd/20-the-types-nobody-groups.md. `media_type` is already in mal-discover's
+ * BROWSE_FIELDS, so it arrives on the search this function was going to make anyway: no new field
+ * and no extra request. What the drop saves, stated exactly: one detail call, one ranking slot, and
+ * the MODEL_PICK_BONUS this pick would have carried in a list it can never appear in. **Not** a
+ * MAX_CANDIDATE_DETAILS slot — generated ids are added outside that budget on purpose
+ * (RecommendationRepository.ts, where `generatedIds` joins `deterministicIds`), so they never took
+ * one of its 160.
+ *
+ * **The filter sits outside the cached closure deliberately** (prd/20 finding 5). Inside it, the
+ * decision would be baked into a row that lives a year in a table shared by every account, so a
+ * warm row would keep handing back its ONA id and the filter would do nothing for exactly the
+ * titles it targets. Outside it, the row stores what MAL said and the predicate is re-applied on
+ * every read — which is also what lets the allowlist widen one day without another re-warm.
  */
 async function resolveOne(title: string, bypassCache?: boolean): Promise<number | null> {
   const normalized = normalizeTitle(title);
   if (!normalized) return null;
-  const { malId } = await getTitleResolutionCached(
+  const { malId, mediaType } = await getTitleResolutionCached(
     normalized,
     async () => {
       const response = await searchAnime(title);
@@ -91,10 +119,21 @@ async function resolveOne(title: string, bypassCache?: boolean): Promise<number 
         ].filter((t): t is string => typeof t === 'string' && t.trim().length > 0),
       }));
       const match = pickTitleMatch(title, candidates);
-      return { malId: match?.id ?? null };
+      // Read back off the response rather than carried through `pickTitleMatch`, whose job is
+      // "which of these names the show the model meant" and not "what kind of entry is it" —
+      // ResolutionCandidate stays the titles-and-id shape the matching gate needs.
+      const matchedNode = match ? response.data.find((entry) => entry.node.id === match.id)?.node : undefined;
+      return { malId: match?.id ?? null, mediaType: matchedNode?.media_type ?? null };
     },
     { bypass: bypassCache },
   );
+  if (malId === null) return null;
+  // Fails toward rejection, like the predicate itself: a hit MAL returned without a `media_type`
+  // is dropped rather than guessed at.
+  if (!isGroupableMediaType(mediaType)) {
+    probeDroppedForMediaType++; // TEMPORARY PROBE — see the counter's declaration above.
+    return null;
+  }
   return malId;
 }
 
@@ -136,6 +175,7 @@ export async function fetchGeneratedCandidates(
 
     // Best-effort per title, exactly like the candidate-detail loop in RecommendationRepository: a
     // single search that fails or times out costs that one suggestion, not the whole round.
+    probeDroppedForMediaType = 0; // TEMPORARY PROBE — see the counter's declaration above.
     const resolved = await mapWithConcurrency(worthResolving, RESOLVE_CONCURRENCY, async (title) => {
       try {
         return await resolveOne(title, opts?.bypassCache);
@@ -143,6 +183,11 @@ export async function fetchGeneratedCandidates(
         return null;
       }
     });
+    // TEMPORARY PROBE — plan 36 step 3. Removed with the counter.
+    console.log(
+      `[plan36 probe] suggested=${worthResolving.length} resolved=${resolved.filter((id) => id !== null).length}` +
+        ` droppedNonGroupable=${probeDroppedForMediaType}`,
+    );
 
     // Deduped: two different suggestions can resolve to the same show, and MAL ids are what the
     // rest of the pipeline keys on.

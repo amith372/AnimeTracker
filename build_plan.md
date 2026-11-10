@@ -50,7 +50,11 @@ never read off what the implementation returned.
 plan 32 step 2 is buildable once its sign-off lands** — see the paragraph below. The instruction is
 kept, struck through, because it is what produced plan 32 and will be live again the moment that
 plan is built out. **Say so and ask is the fallback, not the default, whenever a plan has steps
-left.** The one small exception this block used to name — the false `DESIGN.md` sentence plan 26's
+left.**
+**It is live again as of 2026-11-10**, plan 36 step 3 having been the last unbuilt code in the file:
+all nine remaining sections are checks, decisions or conditions. The one exception is not a step and
+needs no sign-off — **both `[plan36 probe]` lines come out** once plan 36 step 3's check has been
+run, and that is a deletion, not work to schedule. The one small exception this block used to name — the false `DESIGN.md` sentence plan 26's
 review found — was built 2026-11-08 and is gone from here; what it left owed is in "What is still
 owed".
 
@@ -112,6 +116,10 @@ the user's: plan 32 steps 2 and 3, plan 33 steps 2 and 3, plan 34 steps 2 and 3,
 and 3 — that one the only check that needs TalkBack — and plan 36 step 2, which is a number to read
 off the Metro console and hand back. **Eleven as of steps 4 and 5**: step 4's check is a document
 read needing no device at all, and step 5's is a Discover search on a local dev server.
+**Still eleven as of 2026-11-10**, and the composition changed rather than the count: plan 36 step 3
+added one, and step 2's was **superseded by it** — step 3 landed without that baseline, so the two
+probe lines are now read together in a single refresh. One of the eleven wants a `supabase functions
+deploy` before it can be run.
 
 **Round ten of the asking followed immediately, and produced plan 35** — the Progress Meter's
 silence to a screen reader, taken over the §4(f) policy-change half (which needs a migration) and
@@ -196,7 +204,8 @@ server, not the deployed site.** `origin/master` sits at `6c9bd9f` (2026-10-16) 
 nearly everything these lines cover, so most of the list would fail against the deploy for the
 wrong reason.
 
-**The repo, as of 2026-11-09:** `tsc --noEmit` clean, **1,072 tests over 74 suites** — plan 36
+**The repo, as of 2026-11-10:** `tsc --noEmit` clean, **1,078 tests over 75 suites** — plan 36
+step 3 added `__tests__/generatedPicksGroupable.test.ts`'s 6, and before it plan 36
 step 5 added `__tests__/discoverEmptyCause.test.ts`'s 18 (and re-pinned two assertions in
 `emptyStateCause.test.ts` rather than adding there), before it step 4's reading added 7 (four in `vendorFacts.test.ts` pinning the new citation, one more from its
 self-extending per-reading `it.each`, and two in `groupableMediaType.test.ts` from the documented
@@ -827,14 +836,29 @@ mostly; none needs a device.
   says its counts exactly once. Last, TalkBack **off**: nothing visible may have moved. **Failure**
   is a row announcing its progress twice, a row announcing two numbers that disagree, a changed
   `WATCHED_PARTIAL` announcement, a track that has become focusable, or any visible difference.
-- **Plan 36 step 2 — the number the rest of the plan is worth building in proportion to.**
-  `npx jest` and `npx tsc --noEmit` clean, then open **For you** and refresh it once with the Metro
-  console visible. One line appears: `[plan36 probe] candidates=… ungroupable=… generated=…
-  ungroupableGenerated=…`. **Tell me those four numbers** — steps 3 to 5 are sized by them, and
-  nothing in this plan filters anything yet, so **the list on screen must be identical to the run
-  before it**. **Failure** is any change to the rows shown, a count that cannot be true (more
-  ungroupable than candidates, or an ungroupable-generated larger than generated), a probe line that
-  never appears, or a log line carrying a title or an id.
+- ~~**Plan 36 step 2 — the number the rest of the plan is worth building in proportion to.**~~
+  **Superseded 2026-11-10 by step 3's check below, and not because it was run.** Step 3 landed first
+  on the user's instruction, so the baseline this line asked for no longer exists to be read: the
+  probe is still in the code, but every run from here is a post-filter run. Step 3 therefore carries
+  a second probe that answers the same question within one run, and step 2's four numbers are now
+  read **alongside** it rather than before it. Kept struck through rather than deleted because the
+  ordering it protected is the plan's own decision (`prd/20` open question 3) and this is the record
+  of it being set aside.
+- **Plan 36 step 3 — every generated pick can become a row, and the list did not shrink.**
+  `npx jest` (**1,078 over 75 suites**) and `npx tsc --noEmit` clean. Then **deploy the prompt** —
+  `npx supabase functions deploy taste-candidates --use-api --yes` — because the client half of this
+  step works without it and the prompt half does not. Open **For you** and refresh once with the
+  Metro console visible: **two** probe lines now appear, `[plan36 probe] suggested=… resolved=…
+  droppedNonGroupable=…` and step 2's `candidates=… ungroupable=… generated=…
+  ungroupableGenerated=…`. **Tell me both lines' numbers** — `droppedNonGroupable` is what decides
+  whether this plan closes having recovered a real waste or having recorded that there was none, and
+  both probes come out once you have. **The first refresh is slower**: `RESOLVE_CACHE_VERSION` is now
+  `v2`, so every generated title pays one `searchAnime` again, once. What must hold:
+  `ungroupableGenerated=0`, a list no shorter than the run before (it may well look **identical** —
+  see the plan's note on why that is the correct outcome), and the notice line unchanged. **Failure**
+  is a shorter list, `ungroupableGenerated` above zero, `resolved=0` with `droppedNonGroupable=0`
+  plus the "none of this round's fresh picks could be found on MAL" notice on every refresh
+  (resolution broken rather than filtered), or either probe line carrying a title or an id.
 - **Plan 36 step 4 — the reading reads as an authority, and refuses to answer what it cannot.**
   Read `docs/research/mal-api-v2-fields.md` in one sitting. It must answer the sub-field question
   with **"the reference does not say"** — never a yes, never a no — state the seven `media_type`
@@ -1043,8 +1067,8 @@ Carried forward from finished work. None of these is a defect, and none is sched
   **The loss is at pool selection, and it is now accepted rather than fixed** (`prd/20` open
   question 6, signed off 2026-11-09): MAL's reference does not document whether `media_type` can
   ride along on that call, and guessing would risk discarding the whole pool. **So what plan 36
-  delivers is a bonus-carrying slot no longer wasted (step 3, unbuilt) and a Discover empty state
-  that names the right cause (step 5, done) — not the yield.** The expensive half, the third
+  delivers is a bonus-carrying slot no longer wasted (step 3, built 2026-11-10) and a Discover empty
+  state that names the right cause (step 5, done) — not the yield.** The expensive half, the third
   `EntryKind`, is untouched and still wants deciding on its own merits.
 - ~~**Step 7's degrade path has never been exercised.**~~ **Observed in the wild 2026-10-15**, and
   it held: Groq decommissioned `llama-3.3-70b-versatile`, the card reported the provider's 404 on
@@ -1333,18 +1357,11 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Nine sections, of which exactly one has unbuilt code in it** — and the count in this sentence said
-"six" until 2026-11-09 while nine headings sat below it, so it is now stated as what it is: plans 3,
-31, 32, 33, 34, 35 and 36, plus 26g and plan 27 step 6. Seven of the nine are **checks, decisions or
-conditions only**. **The one with code left, and it is not takeable yet:
-plan 36 step 3**, the generator half — one line in `taste-candidates`' system prompt, a `media_type`
-filter at resolve time where the field is already paid for, and the `RESOLVE_CACHE_VERSION` bump
-that makes the filter visible on a warm cache. **Its shape is now fully signed off** (`prd/20` open
-question 5, 2026-11-09: bump **and** widen the stored row to `{ malId, mediaType }`, accepting the
-one-time re-warm), so the **only** thing still gating it is **step 2's check** — the measurement the
-rest of the plan was sized by, and the baseline step 3's own check compares against. Steps 4 and 5
-are done; everything else in plan 36 is checks. Plans 33, 34 and 35 were each built out entire
-on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
+**Nine sections, and as of 2026-11-10 not one of them has unbuilt code in it** — plans 3, 31, 32,
+33, 34, 35 and 36, plus 26g and plan 27 step 6, every one now **checks, decisions or conditions
+only**. The last code was plan 36 step 3, built 2026-11-10. (The count in this sentence said "six"
+until 2026-11-09 while nine headings sat below it, which is why it now states what it is.) Plans 33,
+34 and 35 were each built out entire on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
 take: one needs a device (26g), one is a
 condition rather than a step (plan 27 step 6), and the region move is last behind the gate whatever
 else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the same day and plan
@@ -1584,7 +1601,7 @@ option D so it can be called for rather than rediscovered.
 
 ---
 
-# Plan 36 — the types nobody groups · **steps 1, 2, 4 and 5 done 2026-11-09; only step 3 is left, and it needs step 2's number**
+# Plan 36 — the types nobody groups · **built out: steps 1, 2, 4 and 5 on 2026-11-09, step 3 on 2026-11-10. Two checks outstanding**
 
 `prd/20-the-types-nobody-groups.md`. Round eleven's pick, taken over the §4(f) policy-change half
 (which needs a migration), the login screen's mark (which wants the user's signature) and
@@ -1666,8 +1683,8 @@ field and no extra request. **"No cache-version bump" was the fourth claim here 
 withdrawn**, found 2026-11-09 in step 4's sitting: `resolveOne` filters *inside* the closure handed
 to `getTitleResolutionCached`, whose rows live a year in a table shared by every account, so a warm
 row keeps returning its ONA id and the filter does nothing for exactly the titles it targets. Step 3
-has to move `RESOLVE_CACHE_VERSION` to `v2` and pay a one-time re-warm; `prd/20` finding 5 and open
-question 5 hold it, and the question is unsigned. **And the same drop is user-visible on Discover**, where a
+had to move `RESOLVE_CACHE_VERSION` to `v2` and pay a one-time re-warm; `prd/20` finding 5 and open
+question 5 hold it, and it was **signed off 2026-11-09: bump and widen**. **And the same drop is user-visible on Discover**, where a
 search *for* an ONA returns an empty list that names the wrong cause, against
 `src/domain/emptyReason.ts`'s own opening rule.
 **That was step 5, and it landed 2026-11-09, out of order** — it needed neither step 2's number nor
@@ -1688,6 +1705,37 @@ and watching the test pass, which is the only reason it was found at all. And th
 **One worry it closed.** There is no consolation row: the closure expansion walks only `tv`
 sequel/prequel edges and movie attachment looks up TV component roots, so an ONA seed never pulls in
 its own TV chain and never helps build anyone else's row.
+
+**Step 3 landed 2026-11-10, and it landed without step 2's number, on the user's instruction after
+the block was put to them twice.** That breaks the plan's own ordering decision (open question 3:
+measure before fixing), and the baseline is not recoverable — the probe is in the committed code,
+but no post-filter run can produce a pre-filter figure. **So the step carries a second temporary
+probe instead of leaving itself unverifiable:** `[plan36 probe] suggested=… resolved=…
+droppedNonGroupable=…` in `fetchGeneratedCandidates`, counts only, which answers in one run what the
+before/after pair existed for. `ungroupableGenerated=0` on its own cannot tell *the filter works*
+from *there was never anything to drop*, and those two readings close this plan with opposite
+conclusions. **Both probes come out together once the check has been run**, which is the one piece of
+work this plan still owes beyond its checks.
+
+**What shipped:** the prompt line in `supabase/functions/taste-candidates` ("Only suggest TV series
+and movies. Never suggest an OVA, ONA, special, music video or short."), placed directly above the
+"lesser-known shows" line it counteracts; `ResolvedTitle.mediaType` and `RESOLVE_CACHE_VERSION` at
+`v2` in `apiCache.ts`; the drop in `resolveOne`, **outside** the cached closure, reading the type
+back off the search response by the matched id rather than through `pickTitleMatch` — whose question
+is which name matches, not what kind of entry it is, so `ResolutionCandidate` keeps its shape; and
+`__tests__/generatedPicksGroupable.test.ts`'s 6, of which three guard a **placement** rather than a
+presence, because every real way this step can be wrong is a placement (filter inside the closure,
+version left at v1, obscurity instruction traded away for the media-type one).
+**The v1-row hazard, worth not re-deriving:** the predicate fails toward rejection, so the widened
+value on an unbumped key would not have been a no-op — a v1 row has no `mediaType`, every *warm*
+title would read as non-groupable, and the generator would come back empty for exactly the titles
+already resolved. The bump is the fix, not the tidiness.
+**And the thing the check must not read as a failure: the visible list does not change.**
+`MAX_RECOMMENDATIONS` is applied to the grouped rows and `MODEL_PICK_BONUS` is a score bump rather
+than a reserved slot, so a non-groupable pick occupied no visible position before this step either.
+The filter recovers a bonus, a detail call and a ranking slot; the **prompt** recovers the
+generator's own budget, all 12 of `MAX_GENERATED_TITLES` now being spendable on titles able to
+appear — and that half needs the function deployed, which is in the check.
 
 **A third `EntryKind` is explicitly out** — it reaches the dual count, the status table, the meter,
 every label and both payloads, which is a `SPECS.md` change that wants deciding on its own merits
