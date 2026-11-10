@@ -298,6 +298,11 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
 
 ## The check gate — all thirty-six clear before plan 3 starts · **3 of 36 clear, 2026-11-10**
 
+**`CHECKS.md` is this gate rewritten for the person running it** (2026-11-10), grouped by sitting
+and written as open / look for / fails if. **A tick lands in both files in the same sitting**, and
+this one wins any disagreement. It also carries the nine checks under "Checks that are not gate
+lines" below, marked as not blocking the move.
+
 **Decided with the user 2026-10-20: nothing of the region move begins until this list is empty.**
 A half-verified app across two live Postgres projects is how a defect gets blamed on the move. Tick
 them here; **what to look for and what failure looks like is in the bullets below**, one per line

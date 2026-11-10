@@ -36,6 +36,13 @@ Use the `AskUserQuestion` tool when a decision comes down to a few clear options
   before code: problem, success criteria, scope in *and explicitly out*, constraints, edge cases,
   open questions, plus a step-by-step implementation plan. A fix, or a step the plan already names,
   needs no PRD.
+- **`CHECKS.md` (repo root) is the user-facing form of the outstanding checks**, and is how a
+  session hands one over. Told "continue the checks" — or told "continue" when `build_plan.md` has
+  no buildable step — read it, give the user the **first unticked check** in plain language, one at
+  a time, and stop. When they report a pass, tick it **in `CHECKS.md` and in `build_plan.md`'s gate
+  together**; on a disagreement between the two, `build_plan.md` wins and `CHECKS.md` is corrected.
+  It is a view, never a second source of truth, and it only reaches a session because this line
+  exists — the same reason `docs/agents/` and `docs/research/` each need theirs.
 - **Every step ends with a check the user runs** — what to open or press, and what failure looks
   like — written into the message and the commit, and nothing is pushed until they confirm it. An
   agent verifying its own work only proves the code does what the agent thought, which is the half
