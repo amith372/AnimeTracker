@@ -52,7 +52,9 @@ kept, struck through, because it is what produced plan 32 and will be live again
 plan is built out. **Say so and ask is the fallback, not the default, whenever a plan has steps
 left.**
 **It is live again as of 2026-11-10**, plan 36 step 3 having been the last unbuilt code in the file:
-all nine remaining sections are checks, decisions or conditions. The one exception is not a step and
+all nine remaining sections are checks, decisions or conditions. **The asking it produced the same
+day was round twelve, and it produced plan 37** — so there is now a tenth section with code in it,
+and it is unbuildable only until its step 1 is signed off. The one exception is not a step and
 needs no sign-off — **both `[plan36 probe]` lines come out** once plan 36 step 3's check has been
 run, and that is a deletion, not work to schedule. The one small exception this block used to name — the false `DESIGN.md` sentence plan 26's
 review found — was built 2026-11-08 and is gone from here; what it left owed is in "What is still
@@ -120,6 +122,18 @@ read needing no device at all, and step 5's is a Discover search on a local dev 
 added one, and step 2's was **superseded by it** — step 3 landed without that baseline, so the two
 probe lines are now read together in a single refresh. One of the eleven wants a `supabase functions
 deploy` before it can be run.
+
+**Round twelve, 2026-11-10, produced plan 37** — recommendation supply, taken over arc tracking
+for three more shows and the §4(f) minimum-age gap. `prd/21-recommendation-supply.md` is written and
+**unsigned**, so its step 1 is the sign-off and nothing is buildable until that lands.
+**What round twelve found that the candidates had not said**, one per candidate, and the taken one's
+is in the entry below: the **arc** entry's "one array plus a map lookup" omits that arc progress is
+invisible outside the Detail screen — `nextArcWatchState` collapses arcs to `WATCHED`/`UNWATCHED`, so
+eleven of twelve arcs ticked derives as `UNWATCHED` and the Library row, the meter and plan 35's new
+spoken phrase all report nothing watched; one show with that defect is a quirk, four is the feature's
+main surface being silent. And the **minimum-age** gap is not open on all three auth paths: "Continue
+with MyAnimeList" sits behind MAL's own §11 parental-consent gate by definition, so what is actually
+unmet is email/password and guest. Both remain unscheduled, both now with that finding attached.
 
 **Round ten of the asking followed immediately, and produced plan 35** — the Progress Meter's
 silence to a screen reader, taken over the §4(f) policy-change half (which needs a migration) and
@@ -1301,6 +1315,18 @@ Carried forward from finished work. None of these is a defect, and none is sched
   `anime/{rootMalId}?fields=recommendations` call per watched series, so a small library cannot
   fill 60 no matter what the budget is. Growing supply (second-degree recommendations, or every
   entry rather than each series' root) is a real option and its own piece of work.
+  **Now plan 37 / `prd/21-recommendation-supply.md`, written 2026-11-10 by round twelve of the
+  asking, unsigned** — and the reading corrected the sentence above in the way that matters. "Every
+  entry rather than each series' root" is **not** a parameter change: `selectCandidatePool` gives
+  each source series **one turn per round** and `tallyMalRecommendations` **one vote**, both
+  deliberately, so feeding entries as sources would hand a five-entry series five turns and five
+  votes — reintroducing the exact bias plan 1 built that round-robin to remove. The entries have to
+  be **unioned into one pool per series** first, and that union is the plan. Two further findings:
+  the multiplier is **unknown and probably well under the entry count** (MAL's season-2
+  recommendations largely repeat season 1's), which is why the plan's step 2 is a probe rather than
+  code; and merging `recommendations` into `DETAIL_FIELDS` — documented as one call by MAL's own
+  sample — is **not free**, because it would bump `detail:` to v6 across a shared cache and tax 160
+  candidate rows with a field no candidate reads.
 - **`buildGenreAffinity`'s positive half cancels tag frequency rather than correcting for it**
   (found while building step 3). Dividing a tag's accumulated weight by how many of *the user's*
   series carry it yields the mean weight per carrying series, so in a library with no `liked`
@@ -1398,9 +1424,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Nine sections, and as of 2026-11-10 not one of them has unbuilt code in it** — plans 3, 31, 32,
-33, 34, 35 and 36, plus 26g and plan 27 step 6, every one now **checks, decisions or conditions
-only**. The last code was plan 36 step 3, built 2026-11-10. (The count in this sentence said "six"
+**Ten sections as of 2026-11-10, and exactly one of them has unbuilt code in it: plan 37**, whose
+step 1 is its sign-off, so a session cannot take it until that lands. The other nine — plans 3, 31,
+32, 33, 34, 35 and 36, plus 26g and plan 27 step 6 — are **checks, decisions or conditions only**.
+The last code built was plan 36 step 3, on 2026-11-10. (The count in this sentence said "six"
 until 2026-11-09 while nine headings sat below it, which is why it now states what it is.) Plans 33,
 34 and 35 were each built out entire on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
 take: one needs a device (26g), one is a
@@ -1408,6 +1435,29 @@ condition rather than a step (plan 27 step 6), and the region move is last behin
 else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the same day and plan
 32 on 2026-11-09** — what is left of those two is checks and the decision to send a notice, both in
 the sections above.
+
+# Plan 37 — the list that cannot fill itself · **written 2026-11-10, unsigned; step 1 is the sign-off**
+
+`prd/21-recommendation-supply.md`. The carried "What is still owed" entry on `MAX_RECOMMENDATIONS`
+being a ceiling the pool cannot reach, taken by round twelve of the asking over arc tracking and the
+minimum-age gap.
+
+**Three steps.** Step 1 is the sign-off, four questions, each with a recommendation. Step 2 is a
+`[plan37 probe]` console line and **nothing else** — `rootIds`, `unionIds`, `pooled`, `rows` from one
+run, so the supply gain is a measured number before any code spends a MAL call on it. Step 3 is the
+union itself, **gated on step 2's numbers**, and question 4 is explicitly whether it ships at all if
+the measurement comes back flat.
+
+**Why the probe is its own step, and why its ordering is not negotiable this time.** Plan 36 paid for
+getting this wrong: its step 3 landed on instruction before step 2's number was read, the baseline
+stopped existing, and the probe had to be rebuilt to answer both questions in one run. Step 2 here is
+read before step 3 lands.
+
+**What the PRD settles that the carried entry had wrong** is in that entry above — the round-robin's
+one-turn-per-series property, the unknown multiplier, and the real price of merging `recommendations`
+into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new category of MAL-obtained
+user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
+30-day TTL.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
