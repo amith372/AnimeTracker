@@ -4,7 +4,8 @@
 check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in the same sitting. If
 the two ever disagree, `build_plan.md` is right.
 
-**34 of 36 gate checks left.** Nothing of the region move starts until they are all ticked.
+**15 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+*(Both files said "36" until 2026-11-10 — the lines are numbered 1–37 with no gaps, and 22 clear + 15 left = 37.)*
 
 **Check against a local dev server, not the deployed site.** `origin/master` is three weeks behind
 your working tree, so the live site would fail most of these for the wrong reason.
@@ -23,88 +24,32 @@ welcome — Claude compares it against the stored captures in `.design-review/ca
 
 - [x] **1.** `npx jest` figures all derive from inputs, not from the implementation *(cleared 2026-11-07)*
 - [x] **2.** No existing watched/total figure moved in the test diff *(cleared 2026-11-07)*
+- [x] **3.** The Library screen: "Part-way through", bars on part-way shows only, banner and grid on one edge, covers fade in *(cleared 2026-11-10)*
+- [x] **4.** The × corner exit present and working on all six surfaces *(cleared 2026-11-10 — passed; two wants raised in the same sitting, both now in `build_plan.md`'s "What is still owed")*
+- [x] **5.** The drop sheet: ticks stick, dismiss is not a cancel, no sheet on one entry, "Mark all" greyed when nothing is left *(cleared 2026-11-10)*
+- [x] **6.** Drop reasons: six chips, survives a reload, unselects, and a newly-added Dropped show keeps its reason *(cleared 2026-11-10)*
+- [x] **7.** The Add dialog: Watched ticks all, movie has no step 2, rows tap anywhere, Back keeps the choice, heading asks a question, dots and chip sizes right *(cleared 2026-11-10)*
+- [x] **8.** The progress bars: movie one track, plan-to-watch none, finished none, part-way one, 5/5 seasons over 0/3 movies draws both halves *(cleared 2026-11-10)*
+- [x] **9.** Share page beside the Library: same bars in both, two counts not one fraction, no "0/2 seasons" under a "Watched (forgot details)" show *(cleared 2026-11-10 — an earlier screenshot showing summed counts and stray bars was the three-week-old **deploy**, not the working tree)*
+- [x] **10.** Series Detail's entry list: headings only when both kinds, rows tick anywhere, ⓘ popup, active chip scrolled into view, one attribution *(cleared 2026-11-10)*
+- [x] **20.** The fifth status chip reads "Track marks" and fits on one line *(cleared 2026-11-10)*
+- [x] **21.** Sidebar wordmark, page titles and Detail hero title all draw in Shippori Mincho, not a fallback serif *(cleared 2026-11-10)*
+- [x] **22.** Recommend's sort chip reads "Best match" while the tab keeps its own name *(cleared 2026-11-10)*
+- [x] **23.** Section headings across Discover, Recommend and Library read as one element *(cleared 2026-11-10)*
+- [x] **25.** Account and login screens: guest conversion, the visibility toggle, and "Forgot your password?" on both branches giving one message that reveals nothing *(cleared 2026-11-10)*
+- [x] **27.** Empty lists name what emptied them: Discover's two sentences differ, Recommended quotes both set filters and not the default chip, Clear filters restores in one press *(cleared 2026-11-10)*
+- [x] **30.** An optional chip tap costs nothing: no refetch after drop-reason and season taps, a real recompute after Regenerate *(cleared 2026-11-10)*
+- [x] **36.** Discover remembers what it fetched: rows survive a tab change, Retry refetches, an added show leaves the row with no new request *(cleared 2026-11-10)*
+- [x] **24.** The error screen: readable with a working retry, the share page names reloading, no PII in the log *(cleared 2026-11-10 — `git status` confirms no throw was left behind)*
+- [x] **32.** Every chip is the same chip: visible ticks, matching fills, live press states, and the Catch up / Recommended toggle unchanged *(cleared 2026-11-10)*
 - [x] **34.** Supabase Redirect URLs list holds both reset-password entries *(cleared 2026-11-10 — it was **empty**, both added)*
-
----
-
-## Sitting A — browser, wide window, signed in, light mode
-
-The biggest sitting. Clears 13 checks.
-
-- [ ] **3. The Library screen.**
-  **Look for:** page loads with your shows; the left status list says **"Part-way through"** (not "Watched X/Y"); thin bars appear under **part-way shows only** (none under finished, none under plan-to-watch); the orange "looks unfinished" banner and the cover grid **end on the same right edge**. Then hard-reload (`Ctrl+Shift+R`) — covers **fade in** from grey, no flash.
-  **Fails if:** page errors, the list still says "Watched X/Y", a finished show draws a full bar, or the banner runs wider than the grid.
-
-- [ ] **4. The × corner exit.** Visit Library, For you, Catch up, the preview link, a cold `/series/<id>` tab, and Remove from that tab.
-  **Look for:** the × and its caption present and working on each.
-  **Fails if:** missing anywhere, or it lands you somewhere unexpected.
-
-- [ ] **5. The drop sheet.** Mark a show Dropped on a multi-season show.
-  **Look for:** ticks stick; dismissing is not a cancel; a one-entry show gets **no sheet**; "Mark all" skips a won't-watch entry. Then the tricky one — on a two-entry show, mark one season watched and one won't-watch: **"Mark all" must be greyed out**.
-  **Fails if:** "Mark all" is enabled but marks nothing and says "Nothing left to mark".
-
-- [ ] **6. Drop reasons.** Six chips; survives a reload; tapping again unselects. Add a **new** show as Dropped-with-reason — the reason sticks. A one-entry show gets chips and no season picker.
-  **Fails if:** a reason is lost on reload, or a new show loses its reason.
-
-- [ ] **7. The Add dialog** (from Discover).
-  **Look for:** choosing "Watched" ticks all seasons; "Dropped" draws partial; a **movie has no step 2**; a row is tappable anywhere, not just the checkbox; Add stays on screen; Back keeps your choice. Plus: the dialog's heading **asks a question**, its five status rows carry **coloured dots**, and the chips are a proper finger size.
-  **Fails if:** any row only responds on the checkbox, or the dialog loses your choice on Back.
-
-- [ ] **8. The progress bars, everywhere.**
-  **Look for:** a standalone movie draws **one** track; a plan-to-watch show draws **none**; a finished show draws **none**; a part-way show draws **one**; and a show with 5/5 seasons but 0/3 movies draws **both halves**.
-  **Fails if:** a plan-to-watch or finished show still draws an empty bar.
-
-- [ ] **9. Your share page beside your Library.** Open `/s/<your-slug>` in one tab, Library in another.
-  **Look for:** the same show draws the same bars in both; the subheading reads **two counts** ("12/18 seasons, 2/4 movies"), never one summed fraction; a **"Watched (forgot details)"** show shows **no** "0/2 seasons" under it, while a dropped one still shows its own. Check with **one show and with fifty**.
-  **Fails if:** one summed fraction appears, or a big empty gap sits between the genres and the figures.
-
-- [ ] **10. Series Detail's entry list.**
-  **Look for:** "Seasons"/"Movies" headings appear **only** on a show that has both; every row ticks from anywhere on the row; the ⓘ opens the popup; the **active status chip is scrolled into view**; no row reads "· 0 episodes"; exactly **one** "Data from MyAnimeList" on the wide layout (in the sidebar footer).
-  **Fails if:** two attribution lines appear, or the hero looks like a frame around nothing.
-
-- [ ] **20. The fifth status chip** reads **"Track marks"** — not "Auto", not "From watch marks" — and fits on one line.
-
-- [ ] **21. The serif font.** Sidebar wordmark, page titles, Detail hero title all draw in **Shippori Mincho**, not a fallback serif.
-  **Fails if:** headings look like a generic system serif.
-
-- [ ] **22. No two controls with the same name.** On Recommend: the **sort** chip reads **"Best match"** while the **tab** keeps its own name.
-  **Fails if:** two controls 60px apart are both called "Recommended".
-
-- [ ] **23. Section headings match.** Across Discover, Recommend and Library: sentence case, one size, no tracked capitals, and none overlapping what it labels.
-
-- [ ] **25. The Account and login screens.** Convert a guest to a real account.
-  **Look for:** the password manager offers to save it; the visibility toggle works; **no control is disabled without a reason next to it**. On the login screen: no slash in "Or create/log into an account"; the two text links look like different choices. Then **"Forgot your password?"** must sit under the password field on **both** the signed-out and the guest branch, with the MyAnimeList line under the form on both — **identical** whether the email box is empty, holds nonsense, or holds your own address. Press it empty → it asks for an email. Press it with any address → **one sentence that does not reveal whether that address has an account**.
-  **Fails if:** the link or line is missing from the guest branch, **or the message changes depending on what you type** — that last one is the whole point of the feature.
+- [x] **31.** No dead exits on cold screens: `/reconcile` and `/onboarding/new-shows` both exit to the Library after a cold refresh *(cleared 2026-11-11 — **both halves ran locally on `localhost:8081`**, so 2026-11-10's deployed-site split was unnecessary: localhost web MAL OAuth works, as `_shared/oauthOrigin.ts` intends. 31 is **no longer paired with 35**.)*
 
 ---
 
 ## Sitting B — browser, the awkward ones
 
-- [ ] **27. Empty lists name what emptied them.**
-  **Discover:** search nonsense ("zzzxqq"), read the sentence. Then search a show you already track in full, read it again. **The two must differ**, and only the second may mention your library.
-  **Recommended:** set **Movies only** + **50+ episodes** until it empties. The sentence must quote **both** of those and **not** the genre chip. "Clear filters" restores the list in one press without touching the sort chip.
-  **Catch up:** same, with a genre picked.
-  **Fails if:** a nonsense search claims everything is already in your library, or a sentence names a chip sitting at its default.
-
-- [ ] **30. An optional chip tap costs nothing.** Needs an account with a taste profile. Open Recommended, let "For you" settle. Then Detail → **Dropped** on a finished show, pick a reason, change it, tick a season or two. Back to Recommended.
-  **Look for:** the list renders **instantly, no "Fetching…" line at all**. Then press **Regenerate** on the taste card and return — that one **must** recompute.
-  **Fails if:** it recomputes after the chip taps, or doesn't after Regenerate, or recomputes on every single visit.
-
-- [ ] **31. No dead exits on cold screens.** Browser only. Work the reconcile queue to zero (or open `/reconcile` with nothing unfinished), then **refresh the page**: "Back to your library" must actually land you on the Library. Then open **`/onboarding/new-shows`** directly in the address bar on a MAL-linked account, let it say "You're up to date", press **Done** — same.
-  **Fails if:** either button is inert after a refresh. The failure is a tap with **no response at all**, so press twice before calling it slow.
-
-- [ ] **32. Every chip is the same chip.** Eleven chip sites, in **both window widths and both light/dark**: Library filter chips, Recommended's genre row and sort chip, drop-reason chips, Detail's status row, the preview screen's chips.
-  **Look for:** a **selected** chip's **checkmark is visible**; the chip still looks like its neighbours; it still reacts to a press. Then glance at the **Catch up / Recommended** toggle — it must look exactly as before.
-  **Fails if:** a selected chip has an invisible tick, a chip's fill no longer matches its neighbours, or that toggle's label has gone pale.
-
-- [ ] **36. Discover remembers what it fetched.** Both widths. Open Discover, let all three rows load. **Leave the tab and come back — rows already there, no spinner, no "Fetching details (12/25)…"**. Then submit a search, leave, come back to it. Then force a section to fail (Network tab → offline) and press **Retry** — it must refetch. Then **add a show** and confirm it leaves the row at once **with no new network request**.
-  **Fails if:** a spinner or empty flash on return, a Retry that does nothing, an added show still listed, or a failed section reading as "no results" instead of an error.
-
-- [ ] **24. The error screen.** Temporarily add a `throw` in a render body.
-  **Look for:** a **readable screen with a working retry**, not a white one. A throw inside `/s/<slug>` gives a message that names **reloading**.
-  **Then remove the throws**, and check the log holds no personal data.
-
-- [ ] **26. Read `DESIGN.md` against the app** — both widths, both light/dark. *(The source-checkable half was done 2026-11-07; what's left is the look.)*
+- [ ] **26. Read `DESIGN.md` against the app** — both widths, both light/dark. *(**The source-checkable half was re-run 2026-11-10 and passes in full** — the 22 dark colour values, the nine Dark neutrals rows, the Warm Hairline and Faint-Ink wording, and both deliberately-unflattering bullets, with 52/52 contrast tests green. It also caught the gate line's own `3.80:1` as a stale copy of a figure the document corrected to **3.82:1**. **Only the look is left.**)*
   **Look for:** no claim the app contradicts, and no rule the app follows that the document leaves out.
   **Fails if:** a paragraph describes something not built, or a second red appears anywhere.
 
@@ -157,7 +102,25 @@ The only sitting needing a clean account.
 
 - [ ] **19. The model's error path.** Set `GROQ_API_KEY=invalid`, redeploy both model functions (`--use-api --yes`). "For you" must show **the function's own sentence with its HTTP status**, not a generic error. **Restore the real key afterwards.** Also: with a library too small to profile, the "Describe your taste above" notice is **gone**, and no text anywhere says "deterministic ranking".
 
-- [ ] **28. A clean native build.** Its own sitting — nothing else here rebuilds the native project.
+- [ ] **28. A clean native build.** — **STARTED 2026-11-10 AND NOT FINISHED; a decision is waiting
+  on the user.** The emulator sitting hit the stale-bundle trap now written up in `build_plan.md`'s
+  Standing lessons, and this is the line that clears it. **Nothing of 28 has been run.** The blocker
+  is that `npm ci` wipes `node_modules` while a Metro server (`expo start --web`, **PID 12216** at
+  the time) holds those files open on Windows; stopping that process was **denied to the agent**, so
+  it is the user's one manual step (`taskkill /PID 12216 /F` in any terminal, or Ctrl+C in that
+  window — **re-find the PID with `netstat -ano | grep ":8081"`, it will have changed**).
+  **The user asked to skip this line and mark it done; that was declined**, because 28 is precisely
+  the check that deletes the stale artifact that had just cost an hour. **The two options put to
+  them, still open:** (1) **partial** — run only `npx expo prebuild --clean && npx expo run:android`,
+  which needs no `node_modules` and so has no conflict, clears the August bundle and unblocks
+  Sitting C, leaving 28 unticked for want of its `npm ci` half and the MAL sign-in; or (2) **full**
+  — the user frees the port, the agent runs all three commands, and the user signs in with
+  MyAnimeList. **The emulator shut down on its own at the end of that session and must be rebooted
+  either way** (`emulator -avd Samsung_Galaxy_S21` — it is the only working AVD; `Medium_Phone_API_36.1`
+  is ARM and refuses to start, `Medium_S21`'s config.ini is unreadable).
+  Original line follows.
+
+- [ ] **28 (as written).** Its own sitting — nothing else here rebuilds the native project.
   ```bash
   npm ci && npx expo prebuild --clean && npx expo run:android
   ```

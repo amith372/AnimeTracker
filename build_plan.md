@@ -86,7 +86,7 @@ nothing missing, and it was **the primary source behind it** that had never been
 **The candidates — now one, plans 2 and 25 both having cleared:**
 - **Plan 3** — the region move. `prd/8-closer-region.md` is written, `scripts/region-cutover/`
   now holds the wizard that runs it, and it stays **last behind the gate** regardless. It is not a
-  candidate a session can take: the gate has 34 checks left and the move is pinned behind all of them.
+  candidate a session can take: the gate has 15 checks left and the move is pinned behind all of them.
 
 **Round eight, 2026-11-08's fifth sitting, produced the §4(f) comparison** —
 `docs/research/mal-privacy-policy.md`, MAL's own privacy policy read end to end against our notice,
@@ -250,6 +250,29 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
 
 ## Standing lessons, kept because each was learned the expensive way
 
+- **An emulator can run a three-month-old bundle while Metro serves the current one, and nothing
+  on screen says so. Cost an hour on 2026-11-10, mid-Sitting-C.** The device rendered
+  `Or create/log into an account` — a string the source replaced on **2026-10-22** — and the Library
+  came up as a 2-series list under a `2 · 1 watched` header instead of the 77-series rollup. **It was
+  a different build, not different data**, and the giveaway was copy, not layout.
+  **Two causes, and both will recur.** First, `npx expo run:android` launched the dev client with
+  `url=http://192.168.1.204:8081` — the **host's LAN IP**, which an emulator cannot reach. The first
+  launch survived only because it fell back to `10.0.2.2:8081`. Second, relaunching the app any
+  other way (`am start -c LAUNCHER`, the launcher icon, `monkey`) carries **no Metro URL at all**, so
+  the dev client loads the stale `index.android.bundle` left in
+  `android/app/build/generated/assets/react/release/` — dated **Aug 14** on this machine, and
+  containing the pre-10-22 string.
+  **So: never relaunch the app from the launcher during a check sitting.** Use
+  `adb shell am start -a android.intent.action.VIEW -d "animetracker://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8081"`,
+  which pins Metro explicitly and is what restored it.
+  **And the way to prove which build is on the device** — worth doing once at the start of any
+  emulator sitting, because every gate line below is void if the answer is wrong: pick a string the
+  working tree changed recently, `curl` Metro's bundle
+  (`http://localhost:8081/node_modules/expo-router/entry.bundle?platform=android&dev=true&minify=false`,
+  ~11 MB, several minutes) and grep it for the old and new forms, then `uiautomator dump` the device
+  and grep for the same two. Metro having the new string while the device shows the old one is the
+  whole proof. **Check 28's `npx expo prebuild --clean` is what clears that stale artifact**, which
+  is a second reason to run that line early rather than last.
 - **Read the PRD, not just this file.** This file once called plan 7 step 5 blocked outright by five
   open questions while its PRD said step 0 "lands whatever §7 decides" — so it was buildable all
   along, and landed the same day. The PRD wins, per `CLAUDE.md`. When this file says a step is
@@ -296,7 +319,7 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
   publish, a product call, anything outward-facing. Simplify the question, never the decision, and
   never resolve a real ambiguity by picking quietly.
 
-## The check gate — all thirty-six clear before plan 3 starts · **3 of 36 clear, 2026-11-10**
+## The check gate — all thirty-seven clear before plan 3 starts · **22 of 37 clear, 2026-11-11** — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07*
 
 **`CHECKS.md` is this gate rewritten for the person running it** (2026-11-10), grouped by sitting
 and written as open / look for / fails if. **A tick lands in both files in the same sitting**, and
@@ -369,19 +392,19 @@ check.
   subset of what was resolved" — was for: the shape grew by a key, and no figure moved.
 
 **Browser, signed in, wide window — one sitting, clears the most**
-- [ ] 3. Library loads with both new columns (`reconcile_reviewed_at`, `drop_reason`) — pill and meter unchanged **by the migrations** (plan 28 changes both deliberately: the filter label reads **"Part-way through"**, not `Watched X/Y`, and a finished show draws no meter). One look clears two checks. Plus plan 28: the reconcile banner and the grid end on the **same edge**, covers **fade in** from the warm placeholder on a cold cache, and light is **byte-identical** to the pre-step-1 capture
-- [ ] 4. The × corner exit and its caption: Library, For you, Catch up, the preview link, a cold `/series/<id>` tab, and Remove from that tab
-- [ ] 5. Drop sheet: ticks stick, dismiss is not a cancel, no sheet on a one-entry show, Mark all leaves a won't-watch skipped. Plus plan 26e: on a show whose only unticked row **is** that skip (mark one season watched and one won't-watch, two-entry show), **Mark all must render greyed out** — the pre-fix behaviour is an enabled button that marks nothing and Snackbars "Nothing left to mark". Plus prd/12 step 2: these rows are the shared `EntryRow` at **compact** density — 48px and `bodyMedium`, visibly tighter than the reconcile queue's, which is the one thing that must still differ between the two
-- [ ] 6. Drop reasons: six chips, survives a relaunch, unselects; a *new* show added Dropped-with-reason keeps it; one-entry show gets chips and no picker
-- [ ] 7. Add dialog: Watched ticks all six, Dropped 3/6 draws, a movie has no step 2, a row taps anywhere, Add stays on screen, Back keeps the choice. Plus plan 28: the dialog **asks its question** (a group label, no straight quotes), its five rows carry **status dots**, and `preview.tsx`'s chips are a real 44dp — both edits, since `minHeight` alone does nothing while `alignItems: 'center'` cancels the stretch. Plus prd/12 step 2: these rows are the shared `EntryRow` at **compact** density — 48px and `bodyMedium`, visibly tighter than the reconcile queue's, which is the one thing that must still differ between the two
-- [ ] 8. Meter, **after plan 28 step 3 answered this line's own question**: a standalone movie (one track), a plan-to-watch show now draws **no** meter (the empty 0/N read as a divider, not a baseline), a finished show draws none either, a part-way show draws one, and **5/5 seasons over 0/3 movies draws both halves** — the case a per-half rule would have deleted. Plus the Library's `COUNT` lens, and the filter label reading "Part-way through"
-- [ ] 9. `/s/<slug>` beside your own Library — one show draws the same tracks in both, the page still renders, and the subheading reads **two counts** ("12/18 seasons, 2/4 movies"), never one summed fraction. Plus plan 28: a **"Watched (forgot details)" series shows no "0/2 seasons"** beneath it while a dropped one still shows its own; the measure is ~900–960 and the thumb 64×90, so the void between genres and figures is gone — check with **one show and with fifty**
-- [ ] 10. Detail's entry list: Seasons/Movies headings only on a show that has both, every row ticks from anywhere, ⓘ opens the popup. Plus plan 28: the **active status chip is scrolled into view** with its scroll indicator showing, no row reads "· 0 episodes", only **one** "Data from MyAnimeList" on the wide layout — **the sidebar footer**, with the status-column footnote now reading "Watch marks stay in your account" (ruled 2026-10-22; the phone branch keeps its own line, having no sidebar) — and the wide hero no longer reads as a frame around nothing
-- [ ] 20. The fifth status chip reads **Track marks**, not "Auto" or "From watch marks", and still sits on one line
-- [ ] 21. Wide-web chrome headlines (sidebar wordmark, page titles, Detail hero title) still draw in Shippori Mincho, not a fallback serif — the unused 800ExtraBold weight was deleted 2026-10-21 and 700Bold is the one that draws
-- [ ] 22. Recommend: the **sort** chip reads "Best match" while the **tab** keeps its name, so no two controls 60px apart are both called "Recommended"
-- [ ] 23. Section headings across Discover, Recommend and the Library all read as **one element** — sentence case, one size, no tracked caps — and none collides with what it labels
-- [ ] 25. Account: convert a guest to a real account — the password manager offers to save it, the visibility toggle works, and **no control is disabled without a reason beside it**. Then read the login screen aloud: no slash in "Or create/log into an account", and the two text links are visibly different choices. **Plus plan 21 step 2** (added 2026-11-07, same screen so not its own line): **"Forgot your password?" is under the password field on the signed-out branch *and* the guest branch**, and the MyAnimeList line ("those accounts have no password") is under the form on both — **showing with the email field empty, with a nonsense address in it, and with your own, identically**. Press the link with the field empty and it asks for an email rather than doing nothing; press it with any address and you get **one sentence that does not say whether that address has an account**. Failure looks like the link or the line missing from the guest branch, the line appearing or changing with what is typed (that is the oracle the whole feature is built to avoid), or a disabled-looking link
+- [x] 3. Library loads with both new columns (`reconcile_reviewed_at`, `drop_reason`) — pill and meter unchanged **by the migrations** (plan 28 changes both deliberately: the filter label reads **"Part-way through"**, not `Watched X/Y`, and a finished show draws no meter). One look clears two checks. Plus plan 28: the reconcile banner and the grid end on the **same edge**, covers **fade in** from the warm placeholder on a cold cache, and light is **byte-identical** to the pre-step-1 capture
+- [x] 4. The × corner exit and its caption: Library, For you, Catch up, the preview link, a cold `/series/<id>` tab, and Remove from that tab
+- [x] 5. Drop sheet: ticks stick, dismiss is not a cancel, no sheet on a one-entry show, Mark all leaves a won't-watch skipped. Plus plan 26e: on a show whose only unticked row **is** that skip (mark one season watched and one won't-watch, two-entry show), **Mark all must render greyed out** — the pre-fix behaviour is an enabled button that marks nothing and Snackbars "Nothing left to mark". Plus prd/12 step 2: these rows are the shared `EntryRow` at **compact** density — 48px and `bodyMedium`, visibly tighter than the reconcile queue's, which is the one thing that must still differ between the two
+- [x] 6. Drop reasons: six chips, survives a relaunch, unselects; a *new* show added Dropped-with-reason keeps it; one-entry show gets chips and no picker
+- [x] 7. Add dialog: Watched ticks all six, Dropped 3/6 draws, a movie has no step 2, a row taps anywhere, Add stays on screen, Back keeps the choice. Plus plan 28: the dialog **asks its question** (a group label, no straight quotes), its five rows carry **status dots**, and `preview.tsx`'s chips are a real 44dp — both edits, since `minHeight` alone does nothing while `alignItems: 'center'` cancels the stretch. Plus prd/12 step 2: these rows are the shared `EntryRow` at **compact** density — 48px and `bodyMedium`, visibly tighter than the reconcile queue's, which is the one thing that must still differ between the two
+- [x] 8. Meter, **after plan 28 step 3 answered this line's own question**: a standalone movie (one track), a plan-to-watch show now draws **no** meter (the empty 0/N read as a divider, not a baseline), a finished show draws none either, a part-way show draws one, and **5/5 seasons over 0/3 movies draws both halves** — the case a per-half rule would have deleted. Plus the Library's `COUNT` lens, and the filter label reading "Part-way through"
+- [x] 9. `/s/<slug>` beside your own Library — one show draws the same tracks in both, the page still renders, and the subheading reads **two counts** ("12/18 seasons, 2/4 movies"), never one summed fraction. Plus plan 28: a **"Watched (forgot details)" series shows no "0/2 seasons"** beneath it while a dropped one still shows its own; the measure is ~900–960 and the thumb 64×90, so the void between genres and figures is gone — check with **one show and with fifty**
+- [x] 10. Detail's entry list: Seasons/Movies headings only on a show that has both, every row ticks from anywhere, ⓘ opens the popup. Plus plan 28: the **active status chip is scrolled into view** with its scroll indicator showing, no row reads "· 0 episodes", only **one** "Data from MyAnimeList" on the wide layout — **the sidebar footer**, with the status-column footnote now reading "Watch marks stay in your account" (ruled 2026-10-22; the phone branch keeps its own line, having no sidebar) — and the wide hero no longer reads as a frame around nothing
+- [x] 20. The fifth status chip reads **Track marks**, not "Auto" or "From watch marks", and still sits on one line
+- [x] 21. Wide-web chrome headlines (sidebar wordmark, page titles, Detail hero title) still draw in Shippori Mincho, not a fallback serif — the unused 800ExtraBold weight was deleted 2026-10-21 and 700Bold is the one that draws
+- [x] 22. Recommend: the **sort** chip reads "Best match" while the **tab** keeps its name, so no two controls 60px apart are both called "Recommended"
+- [x] 23. Section headings across Discover, Recommend and the Library all read as **one element** — sentence case, one size, no tracked caps — and none collides with what it labels
+- [x] 25. Account: convert a guest to a real account — the password manager offers to save it, the visibility toggle works, and **no control is disabled without a reason beside it**. Then read the login screen aloud: no slash in "Or create/log into an account", and the two text links are visibly different choices. **Plus plan 21 step 2** (added 2026-11-07, same screen so not its own line): **"Forgot your password?" is under the password field on the signed-out branch *and* the guest branch**, and the MyAnimeList line ("those accounts have no password") is under the form on both — **showing with the email field empty, with a nonsense address in it, and with your own, identically**. Press the link with the field empty and it asks for an email rather than doing nothing; press it with any address and you get **one sentence that does not say whether that address has an account**. Failure looks like the link or the line missing from the guest branch, the line appearing or changing with what is typed (that is the oracle the whole feature is built to avoid), or a disabled-looking link
 
 **Android emulator, light appearance**
 - [ ] 11. The phone register of 4–10 and 20 above, plus the emulator half of the Paper-icon fix. Plus plan 28: **nothing is silent under a finger** — press and hold the **tick row** on Detail and the row changes before the mark does, then every card, row and chip; the three tab-bar labels are no longer clipped mid-glyph (the "y" descender is back); and the Library filter chip carries its **status dot** while the Detail chip row still carries **none**
@@ -408,8 +431,8 @@ check.
 - [ ] 19. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards.** Plus plan 28: with a library too small to profile, the "Describe your taste above" notice is **gone** (the card above already explains it) and no user-facing copy says "deterministic ranking"
 
 **Plan 28's own two sittings, both last** — one needs code thrown away afterwards, one is a read
-- [ ] 24. Temporarily `throw` in a render body: the root boundary gives a **readable screen with a working retry**, not a white one, and a throw inside `/s/<slug>` gives a message that names **reloading**. **Remove the throws afterwards**, and check the log carries no PII
-- [ ] 26. Read `DESIGN.md` top to bottom against the app in both registers and both appearances: **no claim the code contradicts, and no rule the code implements that the document omits.** Failure includes a paragraph describing something not built, a second red, or a narrowed touch-target scope. **Amended 2026-11-06 by plan 30c**, which added the two things to read hardest: the frontmatter's new `colors-dark:` block, whose 22 values must each be one `src/theme/useTheme.ts` actually sets (nothing pins the two together, so this look *is* the pin), and the `#### Dark neutrals` table under `### Neutral`, whose nine rows must each name a real role and a real pair. Also confirm the Warm Hairline sentence now says **in light** rather than "in the system", and that the Faint-Ink AA note beside it is **not** claimed for dark — dark clears AA there at 4.80:1 and light does not at 3.80:1, so a sentence carrying the shortfall across appearances is the failure. **Amended again 2026-11-08**, which rewrote the Progress Meter's screen-reader bullet and its `WATCHED_FORGOT` bullet and added two surfaces to its list: both bullets now record a hole the **code** has rather than a rule it keeps, so on those two the failure is the document going back to the tidier claim, not the code contradicting it — the code is expected to, and the fix is owed below.
+- [x] 24. Temporarily `throw` in a render body: the root boundary gives a **readable screen with a working retry**, not a white one, and a throw inside `/s/<slug>` gives a message that names **reloading**. **Remove the throws afterwards**, and check the log carries no PII
+- [ ] 26. **Only the look is left — the source-checkable half was re-run 2026-11-10 and all four amended items pass.** Verified then, against the files rather than the app: all **22** `colors-dark:` values are set in `useTheme.ts`'s `darkColors`, one-to-one in both directions (15 scalars + 3 gradient stops + 1 cast + 3 grounds), with the one naming gap worth knowing — the doc's `ink` is the code's `primaryDark`; the `#### Dark neutrals` table has exactly nine rows and all nine light hexes match `colors.ts`; the Warm Hairline sentence reads "in light" and the Faint-Ink AA shortfall is claimed for light only, with the table row explicitly blocking the carry-across; and **both deliberately-unflattering bullets still record holes** — `WATCHED_FORGOT` calls its contradiction "half-closed" and the screen-reader bullet still says "not fixed in code". 52/52 of `themeContrast.test.ts` pass. **What remains is the part no file can answer:** read the prose against the running app in both widths and both appearances for a paragraph describing something not built, a second red, or a narrowed touch-target scope. Original line follows. Read `DESIGN.md` top to bottom against the app in both registers and both appearances: **no claim the code contradicts, and no rule the code implements that the document omits.** Failure includes a paragraph describing something not built, a second red, or a narrowed touch-target scope. **Amended 2026-11-06 by plan 30c**, which added the two things to read hardest: the frontmatter's new `colors-dark:` block, whose 22 values must each be one `src/theme/useTheme.ts` actually sets (nothing pins the two together, so this look *is* the pin), and the `#### Dark neutrals` table under `### Neutral`, whose nine rows must each name a real role and a real pair. Also confirm the Warm Hairline sentence now says **in light** rather than "in the system", and that the Faint-Ink AA note beside it is **not** claimed for dark — dark clears AA there at 4.80:1 and light does not at **3.82:1** (this line said 3.80 until 2026-11-10; 3.80 is the drifted figure `DESIGN.md` itself corrected on 2026-11-07 and `__tests__/themeContrast.test.ts`:235 pins against, so the gate line was the stale copy, not the document), so a sentence carrying the shortfall across appearances is the failure. **Amended again 2026-11-08**, which rewrote the Progress Meter's screen-reader bullet and its `WATCHED_FORGOT` bullet and added two surfaces to its list: both bullets now record a hole the **code** has rather than a rule it keeps, so on those two the failure is the document going back to the tidier claim, not the code contradicting it — the code is expected to, and the fix is owed below.
   **The source-checkable half of this line was read 2026-11-07, and the three amended clauses all
   hold**: the `colors-dark:` block's 22 values are each one `darkColors` sets, and it sets nothing
   the block omits (15 scalars + 3 gradient stops + 1 shadow colour + 3 grounds = 22); the nine-row
@@ -434,14 +457,14 @@ check.
   confirmed by appending one. **What is left of this line is the look, not the read.** **What is still outstanding here is the half
   that needs the app in front of you** — every claim about how a screen looks, in both registers and
   both appearances
-- [ ] 27. **Empty lists name what emptied them** (plan 22e), one sitting in a browser. Discover: search nonsense ("zzzxqq") and read the sentence, then search a show you already track in full and read it again — the two must differ, and only the second may mention your library. Recommended: set **Movies only** and **50+ episodes** until the list empties; the sentence must quote both of those and **not** the genre chip, and "Clear filters" below it must restore the list in one press without touching the sort chip. Catch up: the same with a genre picked. Failure looks like a nonsense search claiming everything is already in your library, a sentence naming a chip sitting at its default, or a Clear filters that leaves the list empty.
+- [x] 27. **Empty lists name what emptied them** (plan 22e), one sitting in a browser. Discover: search nonsense ("zzzxqq") and read the sentence, then search a show you already track in full and read it again — the two must differ, and only the second may mention your library. Recommended: set **Movies only** and **50+ episodes** until the list empties; the sentence must quote both of those and **not** the genre chip, and "Clear filters" below it must restore the list in one press without touching the sort chip. Catch up: the same with a genre picked. Failure looks like a nonsense search claiming everything is already in your library, a sentence naming a chip sitting at its default, or a Clear filters that leaves the list empty.
 - [ ] 28. **A clean native build after the dead-code deletions** (plan 22g), its own sitting because nothing else on this list rebuilds the native project: `npm ci`, `npx expo prebuild --clean`, `npx expo run:android`. Then **sign in with MyAnimeList** — the one flow the three removed packages were ever near. Failure looks like a build that cannot resolve a module, or a MAL sign-in that no longer completes.
 - [ ] 29. **Mark all is one transaction** (plan 26b). Its 21st migration was pushed 2026-10-24 and `supabase migration list` shows no drift, so the function is live and the missing-function failure below should no longer be reachable — if you see it, the push did not take. Series Detail → **Mark all** on a part-way show with at least one film, and the reconcile screen → **Watched everything** on another — each reports a count matching what was outstanding and leaves every row ticked. Then the same on **One Piece**, the one arc-tracked entry and the whole reason there were two statements: open it afterwards and every arc checkbox must be ticked, not just the entry. Failure looks like the missing-function error, a count that disagrees with what was outstanding, or One Piece reading watched with its arcs empty.
 
-- [ ] 30. **An optional chip tap costs nothing** (plan 26c), in a browser, on an account that has a taste profile. Open Recommended and let "For you" settle. Then Detail → **Dropped** on a finished show, pick a reason, change it to a different one, and tick a season or two in the picker — then come back to Recommended: the list must render **instantly, with no "Fetching…" line at all**. Then press **Regenerate** on the taste card and come back once more: that one *must* recompute. Failure looks like a recompute after the chip taps (the decoupling did not take), no recompute after the regenerate (the profile stamp is not being read), or a recompute on **every** visit including the first (the profile row is being compared before it has loaded).
-- [ ] 31. **Neither reachable-cold screen has a dead exit** (plan 26d), browser only — the bug cannot occur on a phone. Work the reconcile queue to zero (or open `/reconcile` on an account with nothing unfinished), then **refresh the page**: the drained state must appear and **"Back to your library" must land you on the Library**, not sit there doing nothing. Then open **`/onboarding/new-shows`** directly in the address bar on a MAL-linked account, let it report "You're up to date", and press **Done** — same thing. Failure is either button being inert after a refresh; the pre-fix behaviour is a tap with no response at all, so check twice before calling it slow.
+- [x] 30. **An optional chip tap costs nothing** (plan 26c), in a browser, on an account that has a taste profile. Open Recommended and let "For you" settle. Then Detail → **Dropped** on a finished show, pick a reason, change it to a different one, and tick a season or two in the picker — then come back to Recommended: the list must render **instantly, with no "Fetching…" line at all**. Then press **Regenerate** on the taste card and come back once more: that one *must* recompute. Failure looks like a recompute after the chip taps (the decoupling did not take), no recompute after the regenerate (the profile stamp is not being read), or a recompute on **every** visit including the first (the profile row is being compared before it has loaded).
+- [x] 31. **Neither reachable-cold screen has a dead exit** (plan 26d), browser only — the bug cannot occur on a phone. Work the reconcile queue to zero (or open `/reconcile` on an account with nothing unfinished), then **refresh the page**: the drained state must appear and **"Back to your library" must land you on the Library**, not sit there doing nothing. Then open **`/onboarding/new-shows`** directly in the address bar on a MAL-linked account, let it report "You're up to date", and press **Done** — same thing. Failure is either button being inert after a refresh; the pre-fix behaviour is a tap with no response at all, so check twice before calling it slow. **Cleared 2026-11-11, both halves locally on `localhost:8081`** — `/reconcile` on 2026-11-10 and `/onboarding/new-shows` on 2026-11-11, each a cold refresh whose button landed on the Library. **The 2026-11-10 split was unnecessary and is withdrawn:** it moved the MAL-linked half to the deployed site on the belief that dev could not run it, and localhost web MAL OAuth does work — `_shared/oauthOrigin.ts` allowlists any loopback port by design (plan 8 / `prd/4-dev-oauth-origin.md`), which is what that note predicted. **So this line no longer pairs with 35**, and 35 is the gate's only deployed-only check. Worth keeping: the deployed site could not have cleared this half anyway — `app/onboarding/new-shows.tsx` does not exist at `origin/master`, so the route would have SPA-rewritten to the Library gate and the Done button pressed there would not have been the one `faae22f` fixed. **A check routed to the deploy is a check run against code from three weeks ago.**
 
-- [ ] 32. **Every chip is the same chip** (plan 30a and 30b, one sitting, a browser is enough). All eleven chip sites are now one `AppChip` and **five of them stopped being Paper `Chip`s** — the Library's filter chips, Recommended's genre row and sort chip, the drop-reason chips, Detail's status row, `preview.tsx`'s chips. Visit each in **both registers and both appearances** and read three things: a **selected** chip's **checkmark is visible** (30b's finding was a tick painted `textPrimary` on `primaryDark`, 1.07:1, i.e. invisible); the chip still **looks like the others around it** now that Paper is not drawing it; and it still **responds under a finger** with its press state. Then glance at the **Catch up / Recommended** toggle: it must read exactly as it did before, because 30b's prescribed fix would have taken it to **1.175:1** and was deliberately **not applied** — if that toggle's label has gone pale, someone applied it anyway. Failure looks like a selected chip with no visible tick, a chip whose fill or border no longer matches its neighbours, a chip that no longer reacts to a press, or an unreadable segmented toggle.
+- [x] 32. **Every chip is the same chip** (plan 30a and 30b, one sitting, a browser is enough). All eleven chip sites are now one `AppChip` and **five of them stopped being Paper `Chip`s** — the Library's filter chips, Recommended's genre row and sort chip, the drop-reason chips, Detail's status row, `preview.tsx`'s chips. Visit each in **both registers and both appearances** and read three things: a **selected** chip's **checkmark is visible** (30b's finding was a tick painted `textPrimary` on `primaryDark`, 1.07:1, i.e. invisible); the chip still **looks like the others around it** now that Paper is not drawing it; and it still **responds under a finger** with its press state. Then glance at the **Catch up / Recommended** toggle: it must read exactly as it did before, because 30b's prescribed fix would have taken it to **1.175:1** and was deliberately **not applied** — if that toggle's label has gone pale, someone applied it anyway. Failure looks like a selected chip with no visible tick, a chip whose fill or border no longer matches its neighbours, a chip that no longer reacts to a press, or an unreadable segmented toggle.
 
 - [ ] 33. **What the owner's own screens now say** (`prd/14`, its steps 1, 4 and 5, one sitting, both registers). Three looks, in this order:
   - **Recommended on a phone**, unfiltered, both appearances: a **complete result card in the first viewport**, with no scrolling. One **Filters** button where there were four, still reaching all four controls — genre, sort, type, length — in a single sheet, and its count naming only the filters that *narrow*: setting a **sort** must never move the badge, because sort reorders a list and never shortens one.
@@ -453,7 +476,7 @@ check.
 - [ ] 37. **The persisted cache paints, refreshes, and never crosses accounts** (plan 19 step 3, added 2026-11-07). Sign in, let the Library paint, then **force-close and reopen**: the Library is **on screen immediately** and refreshes underneath — no spinner first. Reload the **web** app with the network throttled in the Network tab: content first. Then the half that must not fail — **sign out and sign in as a different account** (a guest will do), watching the whole way in: **no trace of the first account's library, and no share link, at any moment.** Open the share dialog on the second account and confirm it *fetches* rather than showing something already there. Both registers. Worth knowing while you look: only the library and its meta row are ever written to disk, the bound is 24 hours, and the second account's queries key by a different `auth.uid()` — so a leak would mean the allowlist in `src/domain/persistedQueries.ts` is wrong, not that a purge was forgotten. **Failure looks like** any flash of the first account's library or share link (**stop and say so — that is a revert, not a tweak**), a Library that paints and then never refreshes, a spinner on a warm start (nothing is being restored), or a crash where storage is blocked — try a private window.
 
 **One Discover sitting, both registers**
-- [ ] 36. **Discover remembers what it already fetched** (plan 19 step 2, added 2026-11-07). Open Discover and let all three rows load. **Leave the tab and come back: the rows are already there — no spinner, no "Fetching details (12/25)..." line.** Then submit a search, leave it, and come back to it. Then make a section fail (airplane mode, or throttle to offline in the browser's Network tab) and press **Retry**, which must refetch rather than sit there. Then **add a show from Discover** and confirm it leaves the row at once, **with no new request in the Network tab** — the tracked filter runs outside the cache, and that is the half of the design this proves. Both registers. **Failure looks like** a flash of empty state or a spinner on return (the cache is not being read), a Retry that does nothing (the refetch was lost in the rewrite), a newly-added show still listed (the filter moved inside the query), or a failed section reading as an empty category rather than as an error (the rethrow is gone).
+- [x] 36. **Discover remembers what it already fetched** (plan 19 step 2, added 2026-11-07). Open Discover and let all three rows load. **Leave the tab and come back: the rows are already there — no spinner, no "Fetching details (12/25)..." line.** Then submit a search, leave it, and come back to it. Then make a section fail (airplane mode, or throttle to offline in the browser's Network tab) and press **Retry**, which must refetch rather than sit there. Then **add a show from Discover** and confirm it leaves the row at once, **with no new request in the Network tab** — the tracked filter runs outside the cache, and that is the half of the design this proves. Both registers. **Failure looks like** a flash of empty state or a spinner on return (the cache is not being read), a Retry that does nothing (the refetch was lost in the rewrite), a newly-added show still listed (the filter moved inside the query), or a failed section reading as an empty category rather than as an error (the rethrow is gone).
 
 **The Supabase dashboard — its own sitting, two minutes, and it unblocks plan 21 step 3**
 - [ ] 35. **The whole reset, end to end** (plan 21 step 3, added 2026-11-07, **and it cannot pass until line 34 above is ticked**). On the **deployed web app**: press "Forgot your password?", follow the link from the email, set a new password, then log in with it **on the phone** — one web target for every platform is `prd/11` D2's whole claim, and this is the only thing that tests it. Then three failure paths, free once the mail is in hand: **open the same link a second time** (it must read as "ask for a new one" and the button must reach the account screen, never an error you caused), **edit one character of the token in the URL** and load it (the same dead-link screen, never a white one), and **confirm you are signed out** afterwards rather than landing in the Library. **Failure looks like** a white screen, a link landing on the login gate (that is line 34 not ticked rather than this step), a password that does not take, a session left signed in, or a second use reading as your mistake. **When this line and 34 are both ticked, `prd/11-forgot-password.md` is deleted** per the standing rule — and the same edit must turn `CLAUDE.md` §1's citation of it into the commits that built it, the way §9 already reads for plan 4's deleted PRD. `public/robots.txt` still points at the deleted `prd/2-public-share.md`, which is that mistake made once already.
@@ -1038,6 +1061,88 @@ mostly; none needs a device.
 
 Carried forward from finished work. None of these is a defect, and none is scheduled.
 
+- **The × should land you where you were last. Raised by the user 2026-11-10, while check 4 was
+  passing** — the control works everywhere it was asked to, which is why 4 is ticked; this is a want
+  about *where* it goes, not a dead button. **What the code does today**, read rather than recalled:
+  `src/hooks/useBackDestination.ts` calls `router.back()` whenever there is a route underneath, and
+  `router.replace('/')` only when `routePathBelow` returns `null` — a cold load, where there is
+  nothing to pop and a bare back would be the dead control plans 11/17 were built to fix. So "where
+  you were last" is already the behaviour in every case the navigator can answer, and the gap is in
+  one of three places, **which one is not yet recorded**: (a) the cold-load fallback, where the only
+  way to do better is a remembered destination outside the navigator, (b) a *route* that is right
+  while its **state** is lost — the Library's scroll position, filter chip and count lens are not
+  restored by `router.back()`, so "back to the Library" can be the right screen at the wrong place,
+  or (c) the caption, where `src/domain/backDestination.ts`'s `LABELS` maps exactly two routes
+  (`(tabs)/index`, `(tabs)/recommend`) and every other origin falls back to the deliberately vague
+  "Back". **Ask the user which before anything is designed** — (a) and (b) are different pieces of
+  work with different costs, and (c) is a two-line map entry.
+  **A PRD either way**, since (a) and (b) both mean state that outlives a screen, and (b) touches
+  every screen that pushes to Detail.
+- **The shared list page reads too small. Raised by the user 2026-11-10 from a browser screenshot,
+  having had to zoom in**, during the same sitting. The page is `app/s/[slug].tsx`, and the sizes
+  are not an accident of theming — **every line of a row is at the small end of the scale**:
+  the title is `titleSmall`, and the genres, the status phrase and the counts are all `bodySmall`,
+  against a `MAX_WIDTH` of **920** with a **232px** sidebar and a **64×90** thumb. A reader at arm's
+  length is being handed four small faces on a nine-hundred-pixel measure.
+  **What makes this more than a font bump:** those three numbers were each set deliberately and
+  **gate line 9 is still unticked and still names them** — "the measure is ~900–960 and the thumb
+  64×90, so the void between genres and figures is gone", with its own one-show-and-fifty-show
+  look. Growing the type without re-running that line would clear this complaint by reopening the
+  one line 9 closed. **And this is the one screen written for a stranger** (the file's own header
+  says so), so it is also the screen where the owner's eye is the least reliable judge.
+  **A PRD**, scoped to the share page alone — the Library's own scale is check 23's business and
+  must not move with it.
+- **A dropped show should take more than one reason. Raised by the user 2026-11-10**, mid-check-6,
+  looking at the six chips: "Boring" and "Too long" are not alternatives, and today picking the
+  second clears the first. **Not a chip change — a column change.** `drop_reason` is a single
+  `text` column with a `check (drop_reason in (...))` constraint
+  (`20261019020000_series_drop_reason.sql`:33-34), so this is a **migration**, and by the standing
+  rule it is one deploy with the client change, not two. `src/domain/dropReason.ts` stays the
+  vocabulary either way; what moves is the cardinality, through `DropReason | null` at every one of
+  its consumers: `series.ts`'s model field, `seriesMapping.ts`, `AnimeRepository.setSeriesDropReason`
+  (one optimistic update), `DiscoverRepository`'s add path, `addChoice.ts`, `reconcileSeries.ts`,
+  `DropReasonChips` (whose `selected`/`onSelect` pair becomes a set and a toggle), `DropSheet` and
+  `AddSeriesDialog`. The share payload **does not carry it**, checked — so `/s/<slug>` and the
+  shared-library mapping are untouched.
+  **Two consequences that are not mechanical, and are why this is a PRD.** First, **the taste
+  profile reads it twice**: `tasteProfile.ts`:221 builds one prose line per dropped show from a
+  single reason, and :290 stamps the profile cache key with `:dropped:<reason>:`. Both have to
+  decide what several reasons read as — and the stamp decides whether every existing profile
+  invalidates on the day this ships. Second, **the storage shape is a real choice**: a `jsonb`
+  array (like `watched_arc_keys`) loses the `check` constraint that currently makes an impossible
+  code a 400 at write time rather than a surprise at read time, which is a property
+  `__tests__/dropReason.test.ts` was written to protect. A side table keeps the constraint and
+  costs a join on the hottest query in the app.
+  **Open before design:** whether the chips cap at some number, whether order is kept or the
+  canonical `DROP_REASONS` order is imposed on read, and what an existing single reason migrates
+  to. **And the user's own rule applies — no code before a signed-off `prd/N`.**
+- **"For you"'s poster grid has a narrow left gutter and a wide right one. Raised by the user
+  2026-11-10 with a marked-up screenshot**, mid-check-23, asking for them equal "or at least more
+  aesthetic size wise". **The cause is arithmetic, not a stray margin**, read off the file: the grid
+  is `webCardGrid` (`app/(tabs)/recommend.tsx`:1296) — `flexDirection: 'row'`, `flexWrap: 'wrap'`,
+  `gap: 16` — holding **fixed-width** 178px cards (`webCard`: `width: 158 + 20`, the 158px cover
+  column plus a 10px gutter each side, a size its own comment calls deliberate) inside
+  `webContainer`'s `paddingHorizontal: 24`. A wrapped flex row packs from the left, so the **left
+  gutter is a constant 24px** while the **right is 24px plus whatever did not fit** — up to 193px
+  (one card plus one gap) short of the next column. The gap the user marked is therefore
+  window-width-dependent and the left one is not, which is exactly what the screenshot shows at
+  eight columns. **This is the only wrapped grid in the app** — grepped: `webCardGrid` is the sole
+  `flexWrap: 'wrap'` grid under `app/` and `src/`, so nothing else inherits the fix or the bug.
+  **Four fixes, none free, which is why this is a decision rather than a one-liner.** (i)
+  `justifyContent: 'space-between'` equalises the outer edges but makes the *inter-card* gaps vary
+  by row and blows a two-card final row across the full width — rejected on sight. (ii) **Centre the
+  grid**, splitting the remainder evenly: one property, cards keep their exact 158px cover, but the
+  grid's left edge then **no longer aligns with the section heading above it** ("Series (56)" is
+  flush left), which trades one asymmetry for another and is the half check 23 just passed on.
+  (iii) **Let the card width flex** so cards absorb the remainder — symmetric and aligned, but it
+  changes the cover column off 158px, against that comment's stated intent. (iv) **Cap the
+  container at a measured multiple** of 178+16 so the remainder is always near zero — keeps both
+  the alignment and the cover size, at the cost of a max-width that has to be chosen and that
+  leaves the whole grid narrower than the page on wide windows.
+  **The real question for the user is (ii) vs (iv): whether the grid's left edge must stay aligned
+  with its heading.** Everything else follows from that answer. **A PRD**, small, and it must name
+  which window widths were looked at — the defect is width-dependent, so a single screenshot
+  cannot show it fixed.
 - **Arc tracking covers one show, and three more have the same shape. Raised by the user
   2026-11-10 and deferred the same day** — "skip it for now", so this is a candidate for a future
   asking round, not scheduled work. `src/domain/arcs.ts` is hardcoded to One Piece (MAL id 21);
@@ -1439,7 +1544,8 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Ten sections as of 2026-11-10, and exactly one of them has unbuilt code in it: plan 37**, whose
+**Eleven sections as of 2026-11-10, and two of them have unbuilt code: plan 37 and plan 38**
+(the latter raised by the user mid-check-32, whose step 1 is a fix and so needs no sign-off), whose
 step 1 is its sign-off, so a session cannot take it until that lands. The other nine — plans 3, 31,
 32, 33, 34, 35 and 36, plus 26g and plan 27 step 6 — are **checks, decisions or conditions only**.
 The last code built was plan 36 step 3, on 2026-11-10. (The count in this sentence said "six"
@@ -1473,6 +1579,80 @@ one-turn-per-series property, the unknown multiplier, and the real price of merg
 into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new category of MAL-obtained
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
+
+# Plan 38 — The genre dialog does not scroll · **raised by the user 2026-11-10 with a screenshot, mid-check-32; step 1 is a fix and needs no PRD**
+
+**What was seen:** in "Filter by genre", the last row ("Delinquents" and its checkbox) sits
+**underneath** the "Clear all" / "Done" row, text over text, and the list below it cannot be
+reached at all.
+
+**The cause, verified in the installed package rather than recalled.**
+`node_modules/react-native-paper/src/components/Dialog/DialogScrollArea.tsx` renders a plain
+`View`, and its own doc comment says so: *"The component only provides appropriate styling. For the
+scrollable content you can use `ScrollView`, `FlatList` etc."* The genre dialog
+(`app/(tabs)/recommend.tsx`:476) wraps `GenreFilterControl` in a `Dialog.ScrollArea` carrying
+`maxHeight: 400` — **and nothing that scrolls**. `GenreFilterControl` is a bare
+`<>{genres.map(…)}</>`, so a genre list longer than 400px simply overflows its own box and runs
+under `Dialog.Actions`.
+
+**It is a regression with its cause written in the code.** `GenreFilterControl`'s comment states
+it *"was a `FlatList` while it owned its dialog's scroll area"* and was flattened so it could sit
+inside the phone sheet's `ScrollView`. That conversion was right for the sheet and left this dialog
+with no scroller. **The phone sheet at :548 is correct** — it wraps its children in a real
+`<ScrollView>` — so this is **one call site, not a pattern**: :476 is the only `Dialog.ScrollArea`
+in the file without a scroller inside it.
+
+**The overlap and the unreachable rows are one defect, not two** (asked 2026-11-10, answered
+here so it is not re-derived). `Dialog.Actions` is the next sibling after the 400px box and is laid
+out at its bottom edge; the unclipped rows keep going past that edge, so they pass *under* the
+actions row. Bounding the content at 400px removes both symptoms at once — there is no second fix
+owed for the overlay.
+
+**Step 1 — the fix.** Wrap `GenreFilterControl` at :476 in a `ScrollView`, matching :548. **A fix,
+so no PRD**, per the standing rule. **The check must use a long genre list and a short one** — this
+is the flex/overflow shape the standing lesson about short-list states exists for, and a two-genre
+library would show nothing either way. Read three things on the long list: the actions row sits on
+**empty space**, the last genre is **reachable by scrolling**, and the dialog has not grown past
+its 400px box. On the short list: no scrollbar, no gap, actions still directly under the last row.
+
+**Step 2 — search within the genre list. The user asked for it in the same breath, and it is a
+feature, so it is PRD-first.** Note it may read as less urgent once step 1 makes the list
+reachable — but the list is long enough on a real library that the ask stands on its own. Open
+questions for that PRD: whether the Library and the share page's genre filters get the same box
+(they present the same long list and were **not** part of this report), whether it filters the
+chips live or on submit, and what it does to the "Clear all" affordance while a query narrows the
+list. **The empty state must name the query**, which is exactly what check 27 just established for
+the other three lists.
+
+**Step 3 — an any/all toggle on the genre filter. Asked for by the user 2026-11-10**, in the same
+dialog as step 2 and therefore **the same PRD and the same sign-off**: one screen, one decision.
+Today the filter is **OR**, and that is a *recorded* choice, not a default — `recommend.tsx`:285-289
+carries the comment *"OR, not AND — a show tagged both Action and Comedy should show up whichever
+of those two the user picked… Matches how the genre chips read"*. So **this step amends a
+documented decision, and the PRD has to say why the choice is now the user's rather than ours**
+instead of quietly flipping a predicate.
+
+**The predicate is one line; everything expensive is downstream of it**, and these are what the PRD
+must settle:
+  - **The empty state.** `genreButtonLabel` reads "3 genres". In **all** mode an empty list is the
+    *normal* outcome of picking three, and "3 genres" alone does not say why nothing matched — it
+    has to quote the mode. **This is check 27's rule** ("name what emptied them"), which passed
+    2026-11-10 and would be reopened by shipping step 3 without it.
+  - **The filter badge.** Check 33's rule is that the badge counts only controls that **narrow**.
+    A mode toggle narrows when it is on `all` and not when it is on `any`, so it is the first
+    control that is sometimes a filter and sometimes not. **Decide this explicitly** — it is the
+    exact distinction check 33 was written to protect.
+  - **`clearFilters`.** It resets the three narrowing controls and deliberately leaves sort alone.
+    If `all` survives a clear, "Clear filters" can leave the list still empty — which **check 27
+    forbids** ("restores the list in one press"). So either the mode resets with them, or it is not
+    a filter and the badge must agree.
+  - **Where else it applies.** The Library has its own genre filter with its own `clearFilters`
+    (`app/(tabs)/index.tsx`), and the share page has a genre chip row. The user asked about the
+    Recommend dialog only; whether the other two gain the toggle is open, and **three screens
+    disagreeing about what selecting two genres means is the thing to avoid**.
+  - **The trap:** `all` with three or more genres returns almost nothing on a normal library. Not a
+    reason to refuse it — it is what the user asked for — but the empty state above is what keeps
+    it from reading as a broken filter.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
