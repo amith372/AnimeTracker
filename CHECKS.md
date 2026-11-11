@@ -4,8 +4,8 @@
 check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in the same sitting. If
 the two ever disagree, `build_plan.md` is right.
 
-**13 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
-*(Both files said "36" until 2026-11-10 — the lines are numbered 1–37 with no gaps, and 24 clear + 13 left = 37.)*
+**12 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+*(Both files said "36" until 2026-11-10 — the lines are numbered 1–37 with no gaps, and 25 clear + 12 left = 37.)*
 
 **Check against a local dev server, not the deployed site.** `origin/master` is three weeks behind
 your working tree, so the live site would fail most of these for the wrong reason.
@@ -46,6 +46,7 @@ welcome — Claude compares it against the stored captures in `.design-review/ca
 - [x] **31.** No dead exits on cold screens: `/reconcile` and `/onboarding/new-shows` both exit to the Library after a cold refresh *(cleared 2026-11-11 — **both halves ran locally on `localhost:8081`**, so 2026-11-10's deployed-site split was unnecessary: localhost web MAL OAuth works, as `_shared/oauthOrigin.ts` intends. 31 is **no longer paired with 35**.)*
 - [x] **26.** `DESIGN.md` read against the app, both widths and both appearances — no claim the app contradicts, no rule it keeps that the document omits, no second red *(cleared 2026-11-11 — the look half; the source-checkable half cleared 2026-11-10. **`prd/10-the-second-register.md` is not deletable yet**: plan 28 still owes check 15, Sitting D.)*
 - [x] **11.** The phone register of 4–10 and 20, plus press feedback, real Paper icons, unclipped tab labels and the status-dot split *(cleared 2026-11-12, on the clean build from 28's three commands. Two items were also measured off a `uiautomator` dump rather than eyeballed: the three tab labels occupy **identical 42px boxes** — `Library [125,2257][235,2299]`, `Discover [469,2257][610,2299]`, `For you [841,2257][959,2299]` — so the two labels carrying a "y" get exactly the box the descender-free one does, with 53px of container below them; and `"Data from MyAnimeList"` appears **once**, at `[0,2073][1080,2157]`.)*
+- [x] **12.** Empty states: an empty Library offers somewhere to go, Clear filters resets the search box and the count lens too, and the guest-exit dialog's number matches the Library *(cleared 2026-11-12, as a guest)*
 
 ---
 
@@ -61,8 +62,6 @@ Nothing left here. Every browser-only check is ticked; what remains is the emula
 ```bash
 npx expo run:android
 ```
-
-- [ ] **12. Empty states.** An empty Library offers somewhere to go. "Clear filters" resets the search box and the count lens too. The guest-exit dialog's number matches the Library.
 
 - [ ] **13. "Check for new shows".** Rows read `Season 1` / `Movie 1`; a tap in a row's right-edge padding ticks it; no row reads "· 0 episodes" beside an airing badge. **One Piece draws with no checkbox at all**, long titles truncate to one line, and **"Mark all" leaves One Piece alone**.
   **Fails if:** the count includes One Piece — it'd be added watched with an empty arc list.

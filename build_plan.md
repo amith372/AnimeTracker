@@ -86,7 +86,7 @@ nothing missing, and it was **the primary source behind it** that had never been
 **The candidates — now one, plans 2 and 25 both having cleared:**
 - **Plan 3** — the region move. `prd/8-closer-region.md` is written, `scripts/region-cutover/`
   now holds the wizard that runs it, and it stays **last behind the gate** regardless. It is not a
-  candidate a session can take: the gate has 13 checks left and the move is pinned behind all of them.
+  candidate a session can take: the gate has 12 checks left and the move is pinned behind all of them.
 
 **Round eight, 2026-11-08's fifth sitting, produced the §4(f) comparison** —
 `docs/research/mal-privacy-policy.md`, MAL's own privacy policy read end to end against our notice,
@@ -319,7 +319,7 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
   publish, a product call, anything outward-facing. Simplify the question, never the decision, and
   never resolve a real ambiguity by picking quietly.
 
-## The check gate — all thirty-seven clear before plan 3 starts · **24 of 37 clear, 2026-11-12** — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07*
+## The check gate — all thirty-seven clear before plan 3 starts · **25 of 37 clear, 2026-11-12** — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07*
 
 **`CHECKS.md` is this gate rewritten for the person running it** (2026-11-10), grouped by sitting
 and written as open / look for / fails if. **A tick lands in both files in the same sitting**, and
@@ -410,7 +410,8 @@ check.
 **Android emulator, light appearance**
 - [x] 11. The phone register of 4–10 and 20 above, plus the emulator half of the Paper-icon fix. Plus plan 28: **nothing is silent under a finger** — press and hold the **tick row** on Detail and the row changes before the mark does, then every card, row and chip; the three tab-bar labels are no longer clipped mid-glyph (the "y" descender is back); and the Library filter chip carries its **status dot** while the Detail chip row still carries **none**
   > **Cleared 2026-11-12**, on the freshly built APK from line 28's three commands — the ordering this line always wanted, since a stale bundle would have had it checking August. **Two of its four phone-only items were measured rather than eyeballed** (`uiautomator dump`, per the standing lesson): the three tab labels occupy **identical 42px boxes** at the same top and bottom — `Library [125,2257][235,2299]`, `Discover [469,2257][610,2299]`, `For you [841,2257][959,2299]` — so the two labels carrying a "y" get exactly the box the descender-free one gets, and the tab container runs to 2352, leaving 53px below the text; and `"Data from MyAnimeList"` resolves to **one** node, `[0,2073][1080,2157]`. The press-feedback and status-dot items are the user's own look, as they have to be.
-- [ ] 12. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
+- [x] 12. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
+  > **Cleared 2026-11-12**, run as a guest — which is the account that reaches all three items in one pass, the zero-state and the exit dialog's count both needing a session with no library behind it.
 - [ ] 13. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it. Plus plan 28: no row reads "· 0 episodes" beside an airing badge. Plus prd/12 step 3: an arc-tracked entry (**One Piece**) draws **non-tickable with no checkbox**, long season titles now **truncate to one line** (they did not before, and this screen adopted the shared row to get the arc branch), and **Mark all leaves that entry alone** — a count that includes it means the narrowing did not take, and the show would be added watched with an empty arc set
 - [ ] 14. The four onboarding screens full width, nothing clipped, no margins that were not there before
 
