@@ -102,22 +102,22 @@ The only sitting needing a clean account.
 
 - [ ] **19. The model's error path.** Set `GROQ_API_KEY=invalid`, redeploy both model functions (`--use-api --yes`). "For you" must show **the function's own sentence with its HTTP status**, not a generic error. **Restore the real key afterwards.** Also: with a library too small to profile, the "Describe your taste above" notice is **gone**, and no text anywhere says "deterministic ranking".
 
-- [ ] **28. A clean native build.** — **STARTED 2026-11-10 AND NOT FINISHED; a decision is waiting
-  on the user.** The emulator sitting hit the stale-bundle trap now written up in `build_plan.md`'s
-  Standing lessons, and this is the line that clears it. **Nothing of 28 has been run.** The blocker
-  is that `npm ci` wipes `node_modules` while a Metro server (`expo start --web`, **PID 12216** at
-  the time) holds those files open on Windows; stopping that process was **denied to the agent**, so
-  it is the user's one manual step (`taskkill /PID 12216 /F` in any terminal, or Ctrl+C in that
-  window — **re-find the PID with `netstat -ano | grep ":8081"`, it will have changed**).
-  **The user asked to skip this line and mark it done; that was declined**, because 28 is precisely
-  the check that deletes the stale artifact that had just cost an hour. **The two options put to
-  them, still open:** (1) **partial** — run only `npx expo prebuild --clean && npx expo run:android`,
-  which needs no `node_modules` and so has no conflict, clears the August bundle and unblocks
-  Sitting C, leaving 28 unticked for want of its `npm ci` half and the MAL sign-in; or (2) **full**
-  — the user frees the port, the agent runs all three commands, and the user signs in with
-  MyAnimeList. **The emulator shut down on its own at the end of that session and must be rebooted
-  either way** (`emulator -avd Samsung_Galaxy_S21` — it is the only working AVD; `Medium_Phone_API_36.1`
-  is ARM and refuses to start, `Medium_S21`'s config.ini is unreadable).
+- [ ] **28. A clean native build.** — **THREE OF ITS FOUR PARTS PASSED 2026-11-12. One thing
+  left, and it is yours: sign in with MyAnimeList on the emulator.** Nothing is blocking it — you
+  said this sitting simply was not the time, and no failure was seen. What ran, all clean:
+  `npm ci` (exit 0), `npx expo prebuild --clean` (exit 0 — `android/` deleted and regenerated,
+  which is what **deleted the stale August bundle**), and `npx expo run:android`
+  (**BUILD SUCCESSFUL in 5m 18s**, APK installed as `com.amith.animetracker`, Metro bundled 1892
+  modules, **no module could not be resolved** — so plan 22g's three deletions are proven clean).
+  **Yesterday's `npm ci` blocker is gone for good**: port 8081 was free, nothing held
+  `node_modules`, and no manual step was needed. The emulator was booted by the agent
+  (`Samsung_Galaxy_S21`, `emulator-5554`) and the app is loading from Metro on a **pinned dev URL**,
+  not an embedded bundle.
+  **Consequence worth having: Sittings C and D are unblocked.** The artifact that cost an hour on
+  2026-11-10 no longer exists on the device.
+  **Still true of the one remaining part:** it is the only flow the three removed packages were ever
+  near, so the line cannot be ticked without it. If sign-in ever *fails* rather than going unrun,
+  that is this check failing and it blocks Sitting E too.
   Original line follows.
 
 - [ ] **28 (as written).** Its own sitting — nothing else here rebuilds the native project.
