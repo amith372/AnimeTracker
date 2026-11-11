@@ -4,8 +4,8 @@
 check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in the same sitting. If
 the two ever disagree, `build_plan.md` is right.
 
-**15 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
-*(Both files said "36" until 2026-11-10 — the lines are numbered 1–37 with no gaps, and 22 clear + 15 left = 37.)*
+**14 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+*(Both files said "36" until 2026-11-10 — the lines are numbered 1–37 with no gaps, and 23 clear + 14 left = 37.)*
 
 **Check against a local dev server, not the deployed site.** `origin/master` is three weeks behind
 your working tree, so the live site would fail most of these for the wrong reason.
@@ -44,14 +44,14 @@ welcome — Claude compares it against the stored captures in `.design-review/ca
 - [x] **32.** Every chip is the same chip: visible ticks, matching fills, live press states, and the Catch up / Recommended toggle unchanged *(cleared 2026-11-10)*
 - [x] **34.** Supabase Redirect URLs list holds both reset-password entries *(cleared 2026-11-10 — it was **empty**, both added)*
 - [x] **31.** No dead exits on cold screens: `/reconcile` and `/onboarding/new-shows` both exit to the Library after a cold refresh *(cleared 2026-11-11 — **both halves ran locally on `localhost:8081`**, so 2026-11-10's deployed-site split was unnecessary: localhost web MAL OAuth works, as `_shared/oauthOrigin.ts` intends. 31 is **no longer paired with 35**.)*
+- [x] **26.** `DESIGN.md` read against the app, both widths and both appearances — no claim the app contradicts, no rule it keeps that the document omits, no second red *(cleared 2026-11-11 — the look half; the source-checkable half cleared 2026-11-10. **`prd/10-the-second-register.md` is not deletable yet**: plan 28 still owes check 15, Sitting D.)*
 
 ---
 
-## Sitting B — browser, the awkward ones
+## Sitting B — browser, the awkward ones · **CLEARED 2026-11-11**
 
-- [ ] **26. Read `DESIGN.md` against the app** — both widths, both light/dark. *(**The source-checkable half was re-run 2026-11-10 and passes in full** — the 22 dark colour values, the nine Dark neutrals rows, the Warm Hairline and Faint-Ink wording, and both deliberately-unflattering bullets, with 52/52 contrast tests green. It also caught the gate line's own `3.80:1` as a stale copy of a figure the document corrected to **3.82:1**. **Only the look is left.**)*
-  **Look for:** no claim the app contradicts, and no rule the app follows that the document leaves out.
-  **Fails if:** a paragraph describes something not built, or a second red appears anywhere.
+Nothing left here. Every browser-only check is ticked; what remains is the emulator
+(Sittings C and D), a fresh MAL account (E), and the odds and ends (F, G).
 
 ---
 
