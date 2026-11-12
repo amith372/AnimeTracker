@@ -5,9 +5,9 @@ check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in 
 the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
 including the reasoning this file compresses away.
 
-**10 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+**9 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Cleared, 27 of them:** 1–12, 15, 20–27, 30, 31, 32, 33, 34, 36. *(Rewritten 2026-11-12: the per-line
+**Cleared, 28 of them:** 1–12, 15, 20–28, 30, 31, 32, 33, 34, 36. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
@@ -74,26 +74,24 @@ than ticked, and that is the system working.
 
 # What is left
 
-## One MyAnimeList sitting clears four lines at once
+## The MyAnimeList group — one cleared, three waiting on a different account
 
-**Nothing here is blocked by a bug**, and 2026-11-12 narrowed what each one waits on.
-**The emulator's account turned out to be MAL-linked already**, so the gate on this group was never
-sign-in as such — it is a MAL *password*, which a session cannot type for you. Attempting check 28
-reached **MAL's own login page on `myanimelist.net` over HTTPS**, which is as far as the app's side
-of the flow goes; the credential step is yours. If sign-in ever *fails* rather than going unrun,
-**that is check 28 failing**, and it blocks this whole group. **The emulator is signed out and
-sitting on the login gate** — one tap on "Continue with MyAnimeList" and a password resumes all
-four.
+**Nothing here is blocked by a bug.** Check 28 passed 2026-11-12, so the MAL flow itself is proven on this build and nothing here is waiting on
+it any more. **The emulator is signed in and MAL-linked**, so anything needing *this* account is
+ready to run right now. What each of the three below actually waits on is a **different list or a
+different account**: 13 needs a MAL list with a show on it this app is not already tracking, and
+16/17/18 need a **fresh** MAL account — one that has never imported — which this one is not.
 
-- [ ] **28. A clean native build.** **Three of four parts passed 2026-11-12** — `npm ci` (exit 0),
+- [x] **28. A clean native build. All four parts passed 2026-11-12.** The build half — `npm ci` (exit 0),
   `npx expo prebuild --clean` (exit 0, which is what deleted the stale bundle), and
   `npx expo run:android` (**BUILD SUCCESSFUL in 5m 18s**, APK installed, 1892 modules bundled, **no
-  module failed to resolve** — so plan 22g's three deletions are proven clean).
-  **What is left: sign in with MyAnimeList — attempted 2026-11-12 and stopped where it must.**
-  "Continue with MyAnimeList" opened a Chrome Custom Tab on MAL's real login page, so the PKCE
-  request builds, the Client ID resolves server-side and the redirect is registered — the three
-  deleted packages are provably nowhere near it. **Type your password and let it land back in the
-  app, and this line ticks.**
+  module failed to resolve**).
+  Then the sign-in half: you signed in to MAL on the emulator and the round trip completed — MAL's
+  login → the `animetracker://auth` redirect → a Supabase session on the device. The Library came
+  back with all 77 series, Account reads "MyAnimeList is linked to this account", and the three
+  MAL-gated menu actions are present again. Confirmed on disk too: the auth-token key is back and
+  the query cache refilled to 123,190 bytes. **So plan 22g's three deletions are proven clean
+  against the one flow they were ever near.**
 
 - [ ] **13. "Check for new shows".** Rows read `Season 1` / `Movie 1`; a tap in a row's right-edge
   padding ticks it; no row reads "· 0 episodes" beside an airing badge. **One Piece draws with no
