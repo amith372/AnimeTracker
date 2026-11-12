@@ -917,11 +917,35 @@ mostly; none needs a device.
   `SPECS.md`'s Data model and status-derivation table: every status name, every `watch_state` value
   and every derived label appears exactly once, and nothing contradicts that table. Failure is a
   second definition of "Watched X/Y", or a term the code no longer uses.
+  **CLEARED 2026-11-12, and it FAILED first — on two counts, each the other document's fault.**
+  The six statuses, the three `watch_state` values and every derived label each appear exactly once
+  (`WATCHED` twice on purpose, disambiguated as "of an entry" and "of a series"; `NONE` carrying its
+  own "Not a seventh status"). Two real contradictions, both fixed in the same commit:
+  **(1) `GLOSSARY.md`'s "Display name" still led with the MyAnimeList username**, which plan 31
+  step 4 removed on 2026-11-08 under MAL §3(c) — `src/domain/displayName.ts` resolves email
+  local-part → "Guest" → null and reads no `user_metadata` at all. The glossary was stale against
+  both the code and `CLAUDE.md` guardrail #6.
+  **(2) `SPECS.md` called the drop point "a coarse three-way drop point"; it has four buckets** —
+  `DropPointBucket = 'none' | 'early' | 'half' | 'most'` (`src/domain/tasteProfile.ts:76`). Here the
+  glossary was right and `SPECS.md` was wrong, which is the direction the "lookup, never a second
+  opinion" rule does not anticipate: the rule settles *conflicts of authority*, not *errors of
+  fact*, and an error of fact is corrected wherever it is.
+  **The lesson:** reading the two against each other catches staleness in whichever one is stale,
+  so do not read only the glossary for faults.
 - **Plan 34 step 2 — the consent decision is right on paper.** `npx jest` and `npx tsc --noEmit`:
   both clean, and `__tests__/consentGate.test.ts`'s names read as prd/18's own table — including the
   row that must never fire, a device record plus an account stamp writing nothing. **Failure** is a
   test whose expected value was read off the implementation rather than off
   `prd/18-consent-before-signup.md`.
+  **CLEARED 2026-11-12.** `npx jest` 1078/75 and `npx tsc --noEmit` both clean. The table in
+  `__tests__/consentGate.test.ts` is eight rows for 2x2x2 with a set-size assertion that no
+  combination is missing, and each row carries the clause it comes from rather than a value: the two
+  no-session rows are doubled *because* `accountConsented` is unknowable with no `user_id` to read,
+  which is reasoning the implementation could not have supplied. The row that must never fire —
+  session + device record + account stamp → `app`, writing nothing — is pulled out as its own test
+  (criterion 2). All twelve names map onto criteria 1-4; criteria 5 and 7 are covered next door in
+  `__tests__/consentBeforeSignup.test.ts` ("what stays ungated", "says nothing new"), so the pair is
+  complete rather than this file being short.
 - **Plan 34 step 3 — the notice comes before the account, on every path.** On a local dev server
   (`npx expo start --web`), in a **private window** so there is no session and no stored record: the
   app opens on the notice, leading with the mark and the name, scrollable, with one action. Accept →
@@ -943,6 +967,17 @@ mostly; none needs a device.
   in that PRD's Problem table: both now say six and both name them. **Failure** is an expected value
   read off the implementation rather than off the PRD. (Step 2 touched no screen; step 3 then did,
   so "nothing has moved" is now step 3's check to make, not this one's.)
+  **CLEARED 2026-11-12.** `npx jest` 1078/75 and `npx tsc --noEmit` both clean. The first 21 names
+  are exactly the behaviour tests — names 22-26 begin the source sweep, so the boundary the check
+  names is a real one. Every one maps to `prd/19`: the four announcing kinds are the six statuses
+  minus `WATCHED_PARTIAL` (its label already counts) and minus `WATCHED_FORGOT` (open question 1's
+  answer, "return `''`"), each of those two getting its own "announces nothing" test; the four
+  silent shapes are the PRD's own edge cases, with "a wholly skipped series" an implied fourth
+  rather than a written one; and the count-lens trio is its "seasons only" edge case. The second
+  half passed too: `src/components/ProgressMeter.tsx`'s two comments both say **six** call sites and
+  both name all six, splitting them 3/3 exactly as the PRD's Problem table splits "reaches a screen
+  reader?" — share page and both Series Detail registers yes, Library list row, grid card and
+  reconcile row no.
 - **Plan 35 step 3 — the three rows say their progress, once, and nothing looks different. Needs
   TalkBack.** `prd/19-the-track-nobody-hears.md` states it in full; in short: on the Android
   emulator with **TalkBack on**, swipe to a **"Currently watching" series that is part-way through**

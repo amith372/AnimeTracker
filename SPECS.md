@@ -78,7 +78,8 @@ description: `profile jsonb`, `generated_at`, `source_fingerprint`. RLS is owner
 (`auth.uid() = user_id`) — it is a description of the reader, not of a show, and the most personal
 thing the app stores. The fingerprint is `src/domain/tasteProfile.ts`'s `tasteFingerprint` —
 which series are liked / finished / dropped, plus, for a dropped one, *why* and roughly how far in
-(`drop_reason` and a coarse three-way drop point) — and comparing it against the live library is
+(`drop_reason` and a coarse drop point — four buckets, `none | early | half | most`,
+`src/domain/tasteProfile.ts`'s `DropPointBucket`) — and comparing it against the live library is
 what makes a profile stale. So a like, a drop, a *finishing* episode tick, a drop-reason chip, or a
 tick that crosses a third on a show already dropped each cost one model call, and every other tick
 costs none. The **"For you" list is filed under a narrower digest** and is deliberately not

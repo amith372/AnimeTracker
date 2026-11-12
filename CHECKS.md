@@ -179,7 +179,8 @@ failing**, and it blocks this whole group.
 # Not part of the gate, but still owed
 
 These do not block the region move. Clear them whenever. **I is the one that matters** — it is all
-that stands between plan 36 and being closed.
+that stands between plan 36 and being closed. **D, E and G were cleared 2026-11-12** (D found two
+real contradictions; see `build_plan.md` for what they were).
 
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
@@ -191,18 +192,22 @@ that stands between plan 36 and being closed.
   `select key from api_cache where key like 'browse:%' order by key` — **three rows** after one visit.
 - [ ] **C.** `bash scripts/region-cutover/wizard.sh`, answer **n** — must print "19 stages", show
   the gate, and exit saying nothing was touched. *(Mostly done 2026-11-10; just confirm "19 stages".)*
-- [ ] **D.** Read `GLOSSARY.md` term by term against `SPECS.md`'s data model — every status name
-  appears exactly once, nothing contradicts. *(Claude can do the reading half — ask.)*
-- [ ] **E.** `npx jest && npx tsc --noEmit`, then read `__tests__/consentGate.test.ts`'s names
-  against `prd/18`'s table. *(Claude can do the reading half — ask.)*
+- [x] **D.** ~~Read `GLOSSARY.md` term by term against `SPECS.md`'s data model.~~ **Done
+  2026-11-12 — and it found two contradictions, both now fixed.** `GLOSSARY.md`'s "Display name"
+  still led with the MyAnimeList username (removed 2026-11-08 under MAL §3(c)); `SPECS.md` called
+  the drop point "three-way" when it has four buckets. Every status name appears exactly once.
+- [x] **E.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/consentGate.test.ts`.~~ **Done
+  2026-11-12.** Both clean (1078 tests / 75 suites). Eight rows for 2x2x2, each carrying the clause
+  it comes from; the row that must never write is its own test.
 - [ ] **F.** In a **private window**: the app opens on the privacy notice *before* any account
   exists. Accept → login. Sign in, then Account → "What this app stores" says you accepted. Sign out
   and back in — **the stored date must not move**. Then a share link in another private window: no
   notice, no gate. Then the emulator, fresh install, once through "Continue without an account".
   *(Its first clause was seen incidentally on 2026-11-12 — a fresh Playwright profile landed on the
   privacy notice — but that is one clause of six, and the line stays open.)*
-- [ ] **G.** `npx jest && npx tsc --noEmit`, then read `__tests__/meterAnnouncement.test.ts`'s first
-  21 names against `prd/19`'s tables. *(Claude can do the reading half — ask.)*
+- [x] **G.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/meterAnnouncement.test.ts`.~~
+  **Done 2026-11-12.** Both clean. The first 21 names are exactly the behaviour tests and all map to
+  `prd/19`; `ProgressMeter.tsx`'s two comments both say six call sites and name all six.
 - [ ] **H. Needs TalkBack.** On the emulator with TalkBack on, swipe to a part-way "Currently
   watching" show: it reads **title, status, progress**, in that order, **once**. Same in the grid.
   Same on Reconcile. Then a finished show and a "Watched (forgot details)" one — **neither

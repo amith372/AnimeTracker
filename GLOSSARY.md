@@ -242,5 +242,8 @@ The unguessable token in a share link that stands for the library. The client ca
 change one.
 
 **Display name**:
-The name the app greets the signed-in user by — their MyAnimeList username, else their email's
-local part, else "Guest", else nothing rather than a guess.
+The name the app greets the signed-in user by — their email's local part, else "Guest" for a guest,
+else nothing rather than a guess. **The MyAnimeList username used to win here and was removed**
+(plan 31 step 4, 2026-11-08): it is personal information of a MAL user held on our server, one of
+the three things `CLAUDE.md` guardrail #6 puts inside MAL §3(c)'s scope. So an account created by
+"Continue with MyAnimeList" has no name to show and is greeted "Welcome back".
