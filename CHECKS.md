@@ -66,7 +66,14 @@ npx expo run:android
 - [ ] **13. "Check for new shows".** Rows read `Season 1` / `Movie 1`; a tap in a row's right-edge padding ticks it; no row reads "· 0 episodes" beside an airing badge. **One Piece draws with no checkbox at all**, long titles truncate to one line, and **"Mark all" leaves One Piece alone**.
   **Fails if:** the count includes One Piece — it'd be added watched with an empty arc list.
 
-- [ ] **14. The four onboarding screens** at full width, nothing clipped, no new margins.
+- [ ] **14. The onboarding screens at full width** — nothing clipped, no margin that was not
+  there before. **THREE OF FIVE PASSED 2026-11-12: `login`, `privacy`, `account`.**
+  **The line said "four" and there are five** — a stale count, corrected here to name them.
+  **What is left is `import` and `new-shows`, and neither is reachable without MAL linked:**
+  `app/(tabs)/index.tsx:345` routes a non-MAL account straight past `onboarding/import`, and
+  `new-shows` is only ever pushed from the "Check for new shows" result, which
+  `SyncRepository.ts:25` makes return 0 when MAL is not linked. **So those two pin to check 13**
+  and run in the same sitting as the MAL sign-in that line 28 is also waiting on.
 
 ---
 
