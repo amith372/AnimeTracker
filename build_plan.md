@@ -1064,7 +1064,30 @@ mostly; none needs a device.
 
 ## What is still owed
 
-Carried forward from finished work. None of these is a defect, and none is scheduled.
+Carried forward from finished work. None of these is scheduled. **All but the first are wants rather than defects** — the tab-bar clipping added 2026-11-12 is a real visual bug, and this sentence used to say none of them was.
+
+- **A short browser window clips the tab-bar labels. Raised by the user 2026-11-12 with a
+  screenshot, while check 33 was being run** — shrinking the window (they described it as
+  minimizing) cuts the bottom off `Library` and `For you`, and squeezes the
+  `Data from MyAnimeList` line above them. **This does not contradict check 11 and 11 stays
+  ticked:** 11 measured the *emulator* at its own height, where the three labels occupy identical
+  42px boxes with 53px of container below them. This is **web at a reduced viewport height**, a
+  surface 11 never covered.
+- **It is also not a check-33 failure**, so 33 remains open on its own three clauses — none of
+  which mentions the tab bar.
+- **Why the obvious fix is wrong, which is the point of this entry.**
+  `app/(tabs)/_layout.tsx`:57 already carries a clipping fix — `lineHeight: 14` against an 11px
+  font, added because "the default clipped all three labels mid-glyph on every phone capture in
+  both appearances". That fix governs the glyph inside its label box, and the box is fine; what is
+  too short here is **the bar**. And the comment directly above it forecloses the first thing
+  anyone would reach for: a `tabBarStyle.height` is **deliberately absent**, because
+  `getTabBarHeight` returns a literal height and drops `insets.bottom`, so hardcoding one "would
+  push the labels back under the system nav bar on a gesture-nav device — trading a clipped
+  descender for a clipped row." **So a blanket height is a regression on native**, and any fix has
+  to be web-only, or a `minHeight` that cannot shrink below icon + label, never a fixed height.
+- **Why it was never caught:** `.design-review/capture/` holds 390×844 and 1440×900 and nothing
+  else. **There is no short-viewport frame in the set**, in either register. Whatever fix lands
+  wants one added, or the next change re-breaks it unseen.
 
 - **The × should land you where you were last. Raised by the user 2026-11-10, while check 4 was
   passing** — the control works everywhere it was asked to, which is why 4 is ticked; this is a want
