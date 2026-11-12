@@ -499,11 +499,29 @@ check.
 
 - [x] 32. **Every chip is the same chip** (plan 30a and 30b, one sitting, a browser is enough). All eleven chip sites are now one `AppChip` and **five of them stopped being Paper `Chip`s** — the Library's filter chips, Recommended's genre row and sort chip, the drop-reason chips, Detail's status row, `preview.tsx`'s chips. Visit each in **both registers and both appearances** and read three things: a **selected** chip's **checkmark is visible** (30b's finding was a tick painted `textPrimary` on `primaryDark`, 1.07:1, i.e. invisible); the chip still **looks like the others around it** now that Paper is not drawing it; and it still **responds under a finger** with its press state. Then glance at the **Catch up / Recommended** toggle: it must read exactly as it did before, because 30b's prescribed fix would have taken it to **1.175:1** and was deliberately **not applied** — if that toggle's label has gone pale, someone applied it anyway. Failure looks like a selected chip with no visible tick, a chip whose fill or border no longer matches its neighbours, a chip that no longer reacts to a press, or an unreadable segmented toggle.
 
-- [ ] 33. **What the owner's own screens now say** (`prd/14`, its steps 1, 4 and 5, one sitting, both registers). Three looks, in this order:
+- [x] 33. **What the owner's own screens now say** (`prd/14`, its steps 1, 4 and 5, one sitting, both registers). Three looks, in this order:
   - **Recommended on a phone**, unfiltered, both appearances: a **complete result card in the first viewport**, with no scrolling. One **Filters** button where there were four, still reaching all four controls — genre, sort, type, length — in a single sheet, and its count naming only the filters that *narrow*: setting a **sort** must never move the badge, because sort reorders a list and never shortens one.
   - **The Library header**, phone and wide, both appearances: a rollup reading like "48 series · 112/180 seasons, 24/40 movies watched", whose **figure matches your own `/s/<slug>` subheading exactly**. The two are read off one function now, so a disagreement is the failure rather than a discrepancy to reconcile. The count noun is deliberately *not* the same ("48 series" here, "18 shows" there) — only the figure is.
   - **Library → Part-way through**: one sentence beside the `Count` row saying why a show carries two numbers. It must be there the **moment the row is**, on a phone and in a browser, with nothing to hover and nothing to dismiss — `useHover` is a no-op off web, which is the whole reason this line exists.
   Failure looks like a first viewport that still needs a scroll; a filters badge that disagrees with what is actually filtered, or that counts the sort; a header figure that differs from the share page's; a library of only TV series reading "0/0 movies"; an empty library rendering a count line above its onboarding card; or that sentence appearing only on hover, or on only one of the two registers.
+  **Cleared 2026-11-12, in two halves — and the split is worth keeping.** The *mechanical* half was
+  measured with Playwright on a **guest** account (empty library) at 390x844 and 1440x900, light and
+  dark, and the four runs were identical: one **Filters** button on the phone register with zero
+  separate controls, the three wide-register buttons (Best match / Series & movies / Any length)
+  with no "Filters" among them, the one sheet carrying Sort by, Show and Minimum episodes, and
+  **the badge clause the line exists for** — sort set to "Highest rated" left it reading `Filters`,
+  then type set to "Movies only" moved it to `Filters (1)` with the sort still uncounted. The
+  empty-library clause passed on both registers: no "0 series" over the onboarding card.
+  `npx jest __tests__/libraryRollup.test.ts` is 16/16 alongside it, pinning both surfaces to
+  `libraryTotals` -> `progressPhrase`.
+  **The other half needed a populated library and was the user's**, confirmed the same day: a whole
+  result card in the first viewport with Genre present in the sheet (the fourth control, which a
+  guest cannot produce — `genreOptions` is empty with no recommendations); the header rollup
+  matching the `/s/<slug>` subheading's figures; and the two-numbers sentence present the moment
+  the Count row is, with nothing to hover.
+  **The lesson:** a guest account reaches every clause about *what the chrome does* and none about
+  *what the data says* — so a line mixing the two splits cleanly into a measured half and a looked-at
+  half, rather than waiting entirely on a person.
 
 **A cold start and a second account — the one check in this list whose failure is a revert, not a fix**
 - [ ] 37. **The persisted cache paints, refreshes, and never crosses accounts** (plan 19 step 3, added 2026-11-07). Sign in, let the Library paint, then **force-close and reopen**: the Library is **on screen immediately** and refreshes underneath — no spinner first. Reload the **web** app with the network throttled in the Network tab: content first. Then the half that must not fail — **sign out and sign in as a different account** (a guest will do), watching the whole way in: **no trace of the first account's library, and no share link, at any moment.** Open the share dialog on the second account and confirm it *fetches* rather than showing something already there. Both registers. Worth knowing while you look: only the library and its meta row are ever written to disk, the bound is 24 hours, and the second account's queries key by a different `auth.uid()` — so a leak would mean the allowlist in `src/domain/persistedQueries.ts` is wrong, not that a purge was forgotten. **Failure looks like** any flash of the first account's library or share link (**stop and say so — that is a revert, not a tweak**), a Library that paints and then never refreshes, a spinner on a warm start (nothing is being restored), or a crash where storage is blocked — try a private window.

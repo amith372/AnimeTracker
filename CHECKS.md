@@ -5,9 +5,9 @@ check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in 
 the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
 including the reasoning this file compresses away.
 
-**12 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+**11 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Cleared, 25 of them:** 1–12, 20–27, 30, 31, 32, 34, 36. *(Rewritten 2026-11-12: the per-line
+**Cleared, 26 of them:** 1–12, 20–27, 30, 31, 32, 33, 34, 36. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
@@ -139,20 +139,6 @@ failing**, and it blocks this whole group.
   empty arcs.
   **Caveat:** the reconcile queue was drained for check 31, so its second half may have nothing to
   act on. If `/reconcile` is empty, say so and it gets recorded as blocked rather than hunted for.
-
-- [ ] **33. What the owner's screens say.** Both widths, both appearances.
-  - **Recommended at phone width**, unfiltered: a **complete result card in the first viewport**, no
-    scrolling. One **Filters** button reaching all four controls — genre, sort, type, length — and
-    its badge counting only filters that **narrow**: setting a **sort** must never move it.
-  - **The Library header**: a rollup like "48 series · 112/180 seasons, 24/40 movies watched", whose
-    **figures match your `/s/<slug>` subheading exactly**. The nouns differ on purpose ("48 series"
-    vs "18 shows") — only the figures must agree.
-  - **Library → Part-way through**: one sentence beside the Count row explaining why a show carries
-    two numbers, present the moment the row is, on phone **and** browser, **with nothing to hover**.
-  **Fails if:** a first viewport needing a scroll; a badge that counts the sort; a header figure
-  differing from the share page's; a TV-only library reading "0/0 movies"; an empty library drawing
-  a count line above its onboarding card; or that sentence appearing only on hover.
-  *(Playwright can measure the badge, the rollup and the first viewport — ask.)*
 
 - [ ] **19. The model's error path.** Set `GROQ_API_KEY=invalid`, redeploy both model functions
   (`--use-api --yes`). "For you" must show **the function's own sentence with its HTTP status**, not
