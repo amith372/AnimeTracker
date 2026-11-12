@@ -28,6 +28,16 @@ npx expo run:android                 # or: npx expo start --dev-client
 
 `Medium_Phone_API_36.1` is ARM and refuses to start; `Medium_S21`'s `config.ini` is unreadable.
 
+> **State at the end of the 2026-11-12 sitting — verify it, do not assume it.** The emulator
+> (`Samsung_Galaxy_S21`) was left **running and signed in** on the MAL-linked account, and Metro was
+> already up as `expo start --web` on **`192.168.1.204:8081`**. If both are still true, rule 1 is
+> satisfied without starting anything — `adb devices` and `netstat -ano | grep ":8081"` answer it in
+> two commands. If they are not, rule 1 applies again in full and you ask.
+> Two other facts from that sitting that cost time to learn: **TalkBack is not installed on this
+> AVD** (so check H cannot run here at all), and **`adb shell input tap` often needs a second tap
+> plus `adb shell sleep` after a navigation** — the first tap frequently lands before the screen has
+> settled, which silently reads as "the control did nothing".
+
 **2. Never relaunch the app from the launcher icon.** That silently loads whatever bundle is
 embedded in the APK — on 2026-11-10 it was three months old and cost an hour. Relaunch with the dev
 URL pinned:
@@ -73,6 +83,23 @@ than ticked, and that is the system working.
 ---
 
 # What is left
+
+**Start here, because the lowest number is not the next one to run.** Told "continue the checks",
+the usual rule is *first unticked line, in order* — that rule misleads now. **13 is first and 13 is
+blocked**, and three more below it wait on an account or a list nobody has yet. In order of what is
+actually runnable:
+
+| Order | Line | What it needs from you first |
+|---|---|---|
+| **1st** | **37**, web half | Sign in to the **web** app (`localhost:8081`) so there is a library to paint, then throttle the Network tab and reload. Both widths. Both *native* halves already passed. |
+| 2nd | **19** | `GROQ_API_KEY=invalid`, redeploy both model functions, read the sentence, restore the key. A live-project write, so yours. |
+| 3rd | **35** | A push first — the deploy is 131 commits behind. |
+| — | **13** | **Blocked.** Needs a MAL list carrying a show this app does not already track. Nothing to do until then. |
+| — | **14** | `import` is unreachable on an account that has imported; `new-shows` has no rows (same cause as 13). |
+| — | **16, 17, 18** | A **fresh** MAL account, never imported. |
+
+So: **37 is the next real one**, and it is the only remaining line a session can help with directly
+once you are signed in on web.
 
 ## The MyAnimeList group — one cleared, three waiting on a different account
 
