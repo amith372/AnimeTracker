@@ -156,12 +156,16 @@ function SharedListPage() {
     // uses, so the page and the rows beneath it can never drift apart in wording or in which half
     // they drop.
     //
-    // `libraryTotals` since prd/14 step 4, where it was an accumulator written out here: the
+    // plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+    // Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+    // landed all five of its steps.
+    //
+    // `libraryTotals` since plan 14 step 4, where it was an accumulator written out here: the
     // owner's own Library header now states the same figure, and the two surfaces summing it
     // separately is the one way they could come to disagree about one library (criterion 3). The
     // halves it hands back are `entryProgress`'s, which is what `series.progress` already is, so
     // the figure is unchanged by the move — including for a Dropped or Watched-forgot show, whose
-    // marks this rollup has always counted as they stand (prd/14 §5 case 4).
+    // marks this rollup has always counted as they stand (plan 14 §5 case 4).
     const totals = libraryTotals(all);
     return { counts, kinds, totals };
   }, [all]);

@@ -1,6 +1,10 @@
 // What a phone sees before it sees a recommendation.
 //
-// prd/14 §1a: the Recommended tab stacked five blocks above its first result on a 390dp phone —
+// plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+// Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+// landed all five of its steps.
+//
+// plan 14 §1a: the Recommended tab stacked five blocks above its first result on a 390dp phone —
 // the header band, the Catch up / Recommended toggle, four filter buttons wrapping to two rows,
 // the taste profile card, and up to two notice lines. Step 1 collapsed the four buttons into one.
 //
@@ -11,7 +15,7 @@
 // reasoning as __tests__/sectionLabel.test.ts, which guards a property of the source for the same
 // reason: no snapshot of one screen can hold it.
 //
-// Every expected figure here is derived from prd/14 §1a's inventory and from how many controls
+// Every expected figure here is derived from plan 14 §1a's inventory and from how many controls
 // narrow the list, not read off what the implementation happens to render.
 /// <reference types="node" />
 import { readFileSync } from 'fs';
@@ -61,7 +65,7 @@ describe('the blocks above the first recommendation', () => {
   })();
 
   test('there are three of them, in this order', () => {
-    // Derived from prd/14 §1a minus the two blocks that are outside this fragment (the header band
+    // Derived from plan 14 §1a minus the two blocks that are outside this fragment (the header band
     // and the toggle) and minus the filter row, which step 1 shrank but did not move: the taste
     // profile card, then the recompute message, then the generator notice. Three.
     //

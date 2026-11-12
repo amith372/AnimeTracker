@@ -1,4 +1,8 @@
-// The one place the app explains why a show carries two numbers — prd/14 step 5, criterion 4.
+// The one place the app explains why a show carries two numbers — plan 14 step 5, criterion 4.
+//
+// plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+// Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+// landed all five of its steps.
 //
 // The dual count is the product's one real idea, and until this line the app stated it per show on
 // two screens and nowhere said why it was two numbers. What regresses is not the wording, it is
@@ -36,7 +40,7 @@ function occurrences(haystack: string, needle: string): number {
 describe('the sentence beside the Count scope row', () => {
   it('is rendered once per register, so neither a phone nor a wide window is left without it', () => {
     // Two, derived from the two header/filter registers this screen renders — not from counting
-    // what is in the file. A line in one and not the other is the drift prd/14 §4 names.
+    // what is in the file. A line in one and not the other is the drift plan 14 §4 names.
     expect(occurrences(rendered, SENTENCE)).toBe(2);
   });
 

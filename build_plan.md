@@ -377,7 +377,7 @@ here. Eight sittings, ordered so each setup is paid for once.
 >
 > **Check against a local dev server, not the deployed site — `origin/master` is three weeks behind
 > `HEAD`.** It sits at `6c9bd9f`, 2026-10-16, while nearly every line here covers work built after
-> that: plans 22, 23, 26, 28, 29, 30, `prd/14`, 21 and all of 19. Lines 1 and 2 were clearable
+> that: plans 22, 23, 26, 28, 29, 30, plan 14, 21 and all of 19. Lines 1 and 2 were clearable
 > precisely because they are terminal reads with no screen in them. Checked against the deploy, most
 > of this list would fail **for the wrong reason**. `npx expo start --web` on `localhost:8081` is
 > current; so is a Metro reload on the emulator, since plan 19's two new packages are pure JS and
@@ -499,7 +499,7 @@ check.
 
 - [x] 32. **Every chip is the same chip** (plan 30a and 30b, one sitting, a browser is enough). All eleven chip sites are now one `AppChip` and **five of them stopped being Paper `Chip`s** — the Library's filter chips, Recommended's genre row and sort chip, the drop-reason chips, Detail's status row, `preview.tsx`'s chips. Visit each in **both registers and both appearances** and read three things: a **selected** chip's **checkmark is visible** (30b's finding was a tick painted `textPrimary` on `primaryDark`, 1.07:1, i.e. invisible); the chip still **looks like the others around it** now that Paper is not drawing it; and it still **responds under a finger** with its press state. Then glance at the **Catch up / Recommended** toggle: it must read exactly as it did before, because 30b's prescribed fix would have taken it to **1.175:1** and was deliberately **not applied** — if that toggle's label has gone pale, someone applied it anyway. Failure looks like a selected chip with no visible tick, a chip whose fill or border no longer matches its neighbours, a chip that no longer reacts to a press, or an unreadable segmented toggle.
 
-- [x] 33. **What the owner's own screens now say** (`prd/14`, its steps 1, 4 and 5, one sitting, both registers). Three looks, in this order:
+- [x] 33. **What the owner's own screens now say** (plan 14, its steps 1, 4 and 5, one sitting, both registers). Three looks, in this order:
   - **Recommended on a phone**, unfiltered, both appearances: a **complete result card in the first viewport**, with no scrolling. One **Filters** button where there were four, still reaching all four controls — genre, sort, type, length — in a single sheet, and its count naming only the filters that *narrow*: setting a **sort** must never move the badge, because sort reorders a list and never shortens one.
   - **The Library header**, phone and wide, both appearances: a rollup reading like "48 series · 112/180 seasons, 24/40 movies watched", whose **figure matches your own `/s/<slug>` subheading exactly**. The two are read off one function now, so a disagreement is the failure rather than a discrepancy to reconcile. The count noun is deliberately *not* the same ("48 series" here, "18 shows" there) — only the figure is.
   - **Library → Part-way through**: one sentence beside the `Count` row saying why a show carries two numbers. It must be there the **moment the row is**, on a phone and in a browser, with nothing to hover and nothing to dismiss — `useHover` is a no-op off web, which is the whole reason this line exists.
@@ -522,6 +522,20 @@ check.
   **The lesson:** a guest account reaches every clause about *what the chrome does* and none about
   *what the data says* — so a line mixing the two splits cleanly into a measured half and a looked-at
   half, rather than waiting entirely on a person.
+  **`prd/14-what-the-owners-screens-dont-say.md` was deleted in the same commit**, per the standing
+  rule — all five of its steps were built and this was its last check. Its twenty-four citations in
+  source and tests were re-pointed from `prd/14` to `plan 14` first, each citing file carrying the
+  one line that makes a `§` resolvable: `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md`.
+  **That commit is an unusual citation target and the reason is worth keeping:** 00fbc8d is the
+  catch-all "Land everything built since plan 22" commit, which *added the PRD and all five steps'
+  code at once*, so for this plan the PRD text and its implementation share one hash. The usual rule
+  — reasoning lives in the commit that changed it — would have lost §1a's block inventory and §5's
+  seven edge cases here, because that commit's message names plan 14 without restating any of it.
+  What makes the deletion safe is that the citing comments already restate what they rely on:
+  `__tests__/firstViewport.test.ts` carries §1a's five-block inventory in its own header, which is
+  why its figures stay derivable. **Check that before deleting the next PRD**, rather than assuming
+  the landing commit holds the reasoning. `public/robots.txt`'s dangling pointer at the deleted
+  `prd/2-public-share.md` is this mistake already made once.
 
 **A cold start and a second account — the one check in this list whose failure is a revert, not a fix**
 - [ ] 37. **The persisted cache paints, refreshes, and never crosses accounts** (plan 19 step 3, added 2026-11-07). Sign in, let the Library paint, then **force-close and reopen**: the Library is **on screen immediately** and refreshes underneath — no spinner first. Reload the **web** app with the network throttled in the Network tab: content first. Then the half that must not fail — **sign out and sign in as a different account** (a guest will do), watching the whole way in: **no trace of the first account's library, and no share link, at any moment.** Open the share dialog on the second account and confirm it *fetches* rather than showing something already there. Both registers. Worth knowing while you look: only the library and its meta row are ever written to disk, the bound is 24 hours, and the second account's queries key by a different `auth.uid()` — so a leak would mean the allowlist in `src/domain/persistedQueries.ts` is wrong, not that a purge was forgotten. **Failure looks like** any flash of the first account's library or share link (**stop and say so — that is a revert, not a tweak**), a Library that paints and then never refreshes, a spinner on a warm start (nothing is being restored), or a crash where storage is blocked — try a private window.
@@ -551,7 +565,7 @@ of, and 29 by plan 26b, whose migration was pushed 2026-10-24. Line 30 was added
 plan 26c — the only line on this list that passes by checking that **nothing happens**, which is
 why it names the progress line to watch for rather than a thing to read. Line 31 was added the
 same day by plan 26d, and is browser-only: the bug it checks cannot occur on a phone, where no
-route is linkable. Line 33 was added 2026-11-07 by `prd/14`, and is the one line here whose first
+route is linkable. Line 33 was added 2026-11-07 by plan 14, and is the one line here whose first
 clause is about a **phone** specifically: the finding it closes was that Recommended stacked five
 blocks above its first result at 390dp, which a wide window never showed. Line 21 was added 2026-10-21 by plan 27 step 2's two fixes; line 9
 grew a clause the same day rather than becoming a line of its own, since it sends you to the same
@@ -1630,7 +1644,7 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 - **Plan 29 — What the correctness review found, wave 2** · `prd/13-three-fixes-wave-2.md`, all
   three steps built 2026-10-25. Its three checks are in that PRD, listed above.
 - **Plan 30 — What the finished critique found** · 30a, 30b and 30c built 2026-11-06; 30d
-  re-verified the same day and its two live items became `prd/14-what-the-owners-screens-dont-say.md`,
+  re-verified the same day and its two live items became plan 14's PRD (deleted 2026-11-12),
   signed off and built in full 2026-11-06/07. Checks are gate lines 32 and 33, plus 30c's read above.
 
 ---

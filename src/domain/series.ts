@@ -90,7 +90,11 @@ export function entryProgress(entries: { kind: EntryKind; watchState: WatchState
 
 /**
  * The whole library's two backlogs, as one pair of resolved-of-total halves — what the Library
- * header's rollup and the share page's subheading are both built from (prd/14 step 3).
+ * header's rollup and the share page's subheading are both built from (plan 14 step 3).
+ *
+ * plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+ * Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+ * landed all five of its steps.
  *
  * **Accumulated within each half and never across them.** A sum over both halves would be the
  * collapse the dual count exists to prevent (DESIGN.md's "Progress — two forms"): a reader given
@@ -100,7 +104,7 @@ export function entryProgress(entries: { kind: EntryKind; watchState: WatchState
  * drops an empty half by itself, so a library of only TV series reads "112/180 seasons" with no
  * "0/0 movies" after it.
  *
- * Four decisions, each of which is "do what the share page already does" (prd/14 §5):
+ * Four decisions, each of which is "do what the share page already does" (plan 14 §5):
  *
  * - **Every show counts, whatever its status.** `manualStatus` is not read and is not in the
  *   parameter type, so a Dropped or Watched-forgot show contributes its marks exactly as they

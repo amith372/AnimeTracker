@@ -214,9 +214,13 @@ export default function LibraryScreen() {
   // they commit to it. Same decision logic the push itself uses (SPECS.md §8), just previewed.
   const pushTargetCount = useMemo(() => seriesList.flatMap(buildPushTargets).length, [seriesList]);
 
+  // plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+  // Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+  // landed all five of its steps.
+  //
   // The library's headline figure, in the same words the share page's subheading gives a stranger:
   // both surfaces reach it through `libraryTotals` and then `progressPhrase`, so the owner and a
-  // visitor reading the same library can never be told different things about it (prd/14 §1b,
+  // visitor reading the same library can never be told different things about it (plan 14 §1b,
   // criterion 3 — `__tests__/libraryRollup.test.ts` fails if either surface stops going through
   // those two).
   //
@@ -224,7 +228,7 @@ export default function LibraryScreen() {
   // That is the collapse DESIGN.md:416 bans and that the share page itself was fixed for on
   // 2026-10-21: a single number cannot tell five finished seasons with three outstanding films
   // from a show abandoned half way, and without a total it cannot say how far through anything you
-  // are either. (prd/14 §1b described this header as having no rollup. It had the wrong one, which
+  // are either. (plan 14 §1b described this header as having no rollup. It had the wrong one, which
   // is the better reason to change it — re-read before building, per plan 30b's lesson.)
   //
   // Memoized for the reason the figure it replaced was: the wide-web header renders it beside the
@@ -553,7 +557,7 @@ export default function LibraryScreen() {
           {(syncing || pushing) && <ActivityIndicator style={styles.headerSpinner} />}
           {/* Stays on the header row rather than becoming a second line under the title: both
               this header and Recommend's are "a surface strip closed by one hairline", and a
-              second line in one and not the other is exactly the drift prd/14 §4 names. The phone
+              second line in one and not the other is exactly the drift plan 14 §4 names. The phone
               register has no room on its row, which is why that one stacks. */}
           {seriesList.length > 0 && (
             <Text style={styles.webHeaderCount}>
@@ -597,7 +601,7 @@ export default function LibraryScreen() {
                   ))}
                   {/* The same sentence, verbatim — see the phone register below for why it exists
                       and why it is plain permanent text. Both registers carry it because a line in
-                      one and not the other is the drift prd/14 §4 names, and because this column
+                      one and not the other is the drift plan 14 §4 names, and because this column
                       is where a wide window's reader meets the lens. A point smaller than the
                       phone's, matching this 200px column's own small type (`webFilterCount`)
                       rather than the phone's body scale. */}
@@ -678,7 +682,7 @@ export default function LibraryScreen() {
             Library
           </Text>
           {/* Gone entirely on an empty library, rather than reading "0 series" over the empty
-              state that already owns that screen and says what to do about it (prd/14 §5 case 1).
+              state that already owns that screen and says what to do about it (plan 14 §5 case 1).
               One show with nothing marked is *not* that case: it reads "1 series · 0/5 seasons",
               which is true and is the figure asked for (§5 case 2). The " · … watched" half drops
               itself when there is nothing to count, because `progressPhrase` returns "" — a
@@ -782,7 +786,7 @@ export default function LibraryScreen() {
               />
             ))}
           </ScrollView>
-          {/* The one place the app explains why a show carries two numbers (prd/14 §1b, q2=A).
+          {/* The one place the app explains why a show carries two numbers (plan 14 §1b, q2=A).
               It sits here because this row is the control the sentence is about — the lens for
               reading the two counts apart — and until now that lens was reachable only by someone
               who had already worked out that there were two.

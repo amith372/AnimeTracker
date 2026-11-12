@@ -1,4 +1,8 @@
-// prd/14 step 3 — the library-wide rollup the Library header states and the share page's
+// plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+// Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+// landed all five of its steps.
+//
+// plan 14 step 3 — the library-wide rollup the Library header states and the share page's
 // subheading already states. Every figure below is derived from the entries listed beside it, on
 // paper, and never read off what the implementation returned.
 import { entryProgress, libraryTotals, type SeriesEntry } from '@/domain/series';

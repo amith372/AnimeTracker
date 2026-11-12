@@ -156,7 +156,11 @@ export default function RecommendScreen() {
   // and type filters: it's only read on "Recommended", so a stale value can't affect Catch up.
   const [minEpisodes, setMinEpisodes] = useState<MinEpisodeThreshold>(0);
   const [lengthDialogVisible, setLengthDialogVisible] = useState(false);
-  // The phone register's one filter entry point (prd/14 step 1). Wide web keeps the four separate
+  // plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+  // Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+  // landed all five of its steps.
+  //
+  // The phone register's one filter entry point (plan 14 step 1). Wide web keeps the four separate
   // buttons — it has the width, and the finding was about a phone's first viewport.
   const [filtersDialogVisible, setFiltersDialogVisible] = useState(false);
 
@@ -430,7 +434,7 @@ export default function RecommendScreen() {
               {genreButtonLabel}
             </Button>
           )}
-          {/* One button instead of four (prd/14 step 1). The four buttons wrapped to two rows at
+          {/* One button instead of four (plan 14 step 1). The four buttons wrapped to two rows at
               390dp and were the largest purely-navigational block above the list, which is what
               put the first result card below the fold. The count is the badge's whole job: without
               it a collapsed row hides *that* a filter is on as well as which, and an empty list
@@ -528,7 +532,7 @@ export default function RecommendScreen() {
         </Dialog>
       </Portal>
 
-      {/* The phone register's one sheet (prd/14 step 1). It holds the same four controls the four
+      {/* The phone register's one sheet (plan 14 step 1). It holds the same four controls the four
           wide-web dialogs hold, through the same four components, so neither register can drift
           into offering a filter the other does not — the drift plan 28 and 30a both exist because
           of. All four inline rather than four rows that open four more dialogs: setting two
@@ -1032,7 +1036,7 @@ function EmptyList({ empty, onClearFilters }: { empty: EmptyListState; onClearFi
  * The four filter controls, each its own component so that the wide register's four dialogs and the
  * phone register's one sheet render *the same* control rather than two copies of it.
  *
- * Extracted by prd/14 step 1. Before it each control's markup lived inline in its own `Dialog`,
+ * Extracted by plan 14 step 1. Before it each control's markup lived inline in its own `Dialog`,
  * which was fine while there was exactly one place to put it; a second register meant either this
  * or a duplicate, and a duplicated radio group is how one appearance ends up offering an option the
  * other does not.

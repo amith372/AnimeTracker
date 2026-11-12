@@ -210,7 +210,11 @@ describe('the brand field, damped in dark', () => {
 
 describe('Muted Ink as a supporting sentence on the page', () => {
   // The token every secondary line on the Library sits in: the header's rollup figure, and — since
-  // prd/14 step 5 — the sentence beside the `Count` scope row that explains why a show carries two
+  // plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+  // Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+  // landed all five of its steps.
+  //
+  // plan 14 step 5 — the sentence beside the `Count` scope row that explains why a show carries two
   // numbers. Both registers draw it on `background` (`container` and `webContainer` both set it),
   // so this is the one pair of numbers behind "legible in both appearances", and neither of those
   // lines is large-scale text: 4.5:1 is the floor that applies, not 3:1.

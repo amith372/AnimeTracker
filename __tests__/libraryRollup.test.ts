@@ -1,4 +1,8 @@
-// One rollup, two surfaces — prd/14 step 4, criterion 3.
+// One rollup, two surfaces — plan 14 step 4, criterion 3.
+//
+// plan 14's PRD was deleted 2026-11-12, its last check (gate line 33) having cleared.
+// Its § numbers resolve with `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md` — the same commit that
+// landed all five of its steps.
 //
 // The owner's Library header and the share page's subheading state the same library's headline
 // figure. They are rendered by different files, from different shapes (`Series` off Postgres,
@@ -203,7 +207,7 @@ describe('both surfaces reach the rollup through the same two functions', () => 
 
   it.each(SUFFIX_SITES)('%s suffixes the figure the same way, on each of its registers', (path, source, sites) => {
     // " · <figure> watched". Pinned because the figure matching while the words around it do not
-    // is the failure prd/14 §8 describes as "the two disagree": the check is run by eye, against a
+    // is the failure plan 14 §8 describes as "the two disagree": the check is run by eye, against a
     // share link, and a different affix makes two identical figures look like two figures.
     expect([path, (source.match(/ · \$\{[A-Za-z.()\s]+\} watched/g) ?? []).length]).toEqual([path, sites]);
   });
@@ -228,7 +232,7 @@ describe('the figure the Library header replaced does not come back', () => {
   });
 
   it('suppresses the whole line on an empty library rather than reading "0 series"', () => {
-    // prd/14 §5 case 1. Guarded on the library's length, not on the phrase: the phrase is also ""
+    // plan 14 §5 case 1. Guarded on the library's length, not on the phrase: the phrase is also ""
     // for a library whose shows have no entries at all, and that is not the empty-state case.
     expect((library.match(/seriesList\.length > 0 && \(/g) ?? []).length).toBe(2);
   });
