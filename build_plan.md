@@ -1064,7 +1064,7 @@ mostly; none needs a device.
 
 ## What is still owed
 
-Carried forward from finished work. None of these is scheduled. **All but the first are wants rather than defects** — the tab-bar clipping added 2026-11-12 is a real visual bug, and this sentence used to say none of them was.
+Carried forward from finished work. None of these is scheduled, and none is a confirmed defect — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such.
 
 - **A short browser window clips the tab-bar labels. Raised by the user 2026-11-12 with a
   screenshot, while check 33 was being run** — shrinking the window (they described it as
@@ -1085,9 +1085,28 @@ Carried forward from finished work. None of these is scheduled. **All but the fi
   push the labels back under the system nav bar on a gesture-nav device — trading a clipped
   descender for a clipped row." **So a blanket height is a regression on native**, and any fix has
   to be web-only, or a `minHeight` that cannot shrink below icon + label, never a fixed height.
-- **Why it was never caught:** `.design-review/capture/` holds 390×844 and 1440×900 and nothing
-  else. **There is no short-viewport frame in the set**, in either register. Whatever fix lands
-  wants one added, or the next change re-breaks it unseen.
+- **Why no capture would have caught it:** `.design-review/capture/` holds 390×844 and 1440×900
+  and nothing else. **There is no short-viewport frame in the set**, in either register.
+- **NOT REPRODUCED under measurement, 2026-11-12 — read this before fixing anything.** Playwright
+  was added (devDependency; `scripts/capture/shot.mjs`, committed this time) and the bar was
+  measured against the local dev server at 880px wide — below the 900px `WEB_WIDE_BREAKPOINT`,
+  since at or above it the bar is `display: none` and the sidebar replaces it. At **every** height
+  from 900 down to 240, the label boxes sit a **constant 17px above the viewport bottom**
+  (`bottom=303` at a 320 viewport, `bottom=223` at 240), their only clipping ancestor is `<body>`,
+  and nothing is cut. **Loading short and resizing from tall to short give byte-identical bounds**,
+  so a stale `useWindowDimensions` — the obvious culprit for a symptom that appears on resize — is
+  ruled out too.
+- **So the entry stands on the screenshot alone, and what it needs is the window's own numbers:**
+  the browser's inner width and height when it happens (`window.innerWidth/innerHeight` in the
+  console), the zoom level, and whether the text is cut **on screen** or only inside the crop that
+  was shared. The likeliest remaining explanation is the window bottom sitting under the Windows
+  taskbar or below the screen edge, which would be an OS window-size artifact and not this app's
+  bug — but that is a guess, and it is recorded as one.
+- **One real thing the sweep did turn up**, worth knowing though not worth fixing: the
+  `Data from MyAnimeList` line is absolutely positioned at the bottom (`r-position-u8s1d`,
+  `r-bottom-1u8kdu`) and **intercepts pointer events over whatever is beneath it**. At a 200px
+  viewport it covered the privacy notice's own "I understand — continue" button and no click could
+  reach it. 200px is not a viewport anyone has, so this is a note rather than a defect.
 
 - **The × should land you where you were last. Raised by the user 2026-11-10, while check 4 was
   passing** — the control works everywhere it was asked to, which is why 4 is ticked; this is a want
