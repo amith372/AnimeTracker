@@ -131,20 +131,27 @@ failing**, and it blocks this whole group.
 
 ## Browser only
 
-- [ ] **29. "Mark all" is one transaction.** Series Detail → **Mark all** on a part-way show with at
-  least one film. Then reconcile → **Watched everything** on another. Each reports a count matching
-  what was outstanding and leaves every row ticked. Then the same on **One Piece** — open it
-  afterwards and **every arc checkbox must be ticked**, not just the entry.
-  **Fails if:** a missing-function error, a count that disagrees, or One Piece reading watched with
-  empty arcs.
+- [ ] **29. "Mark all" is one transaction.** **Part-done 2026-11-12 — all three failure modes are
+  now ruled out on paper, so only the click-through is left.** The remote has all 21 migrations with
+  no drift (`mark_entries_watched` is live, so **the missing-function error is unreachable**); the
+  count you are shown is the *server's* row count, not the client's list; and
+  `fullyWatchedArcKeys` fills **all 12** One Piece arcs inside the same call.
+  **What to do:** Series Detail → **Mark all** on a part-way show with at least one film. Then
+  reconcile → **Watched everything** on another. Each reports a count matching what was outstanding
+  and leaves every row ticked. Then the same on **One Piece** — open it afterwards and **every arc
+  checkbox must be ticked**, not just the entry.
   **Caveat:** the reconcile queue was drained for check 31, so its second half may have nothing to
   act on. If `/reconcile` is empty, say so and it gets recorded as blocked rather than hunted for.
 
-- [ ] **19. The model's error path.** Set `GROQ_API_KEY=invalid`, redeploy both model functions
-  (`--use-api --yes`). "For you" must show **the function's own sentence with its HTTP status**, not
-  a generic error. **Restore the real key afterwards.** Also: with a library too small to profile,
-  the "Describe your taste above" notice is **gone**, and no text anywhere says "deterministic
-  ranking". *(Live-project writes are yours, so this is a joint sitting.)*
+- [ ] **19. The model's error path.** **Part-done 2026-11-12 — the second half passed.** No
+  user-facing text says "deterministic ranking" (every hit is a comment), and the "Describe your
+  taste above" notice is gone: it is `null` in source, and a guest account — a library too small to
+  profile, which is exactly this case — shows the taste card explaining the state with nothing
+  repeating it underneath.
+  **Left, and it is yours because it writes to the live project:** set `GROQ_API_KEY=invalid`,
+  redeploy both model functions (`--use-api --yes`), open "For you" and confirm it shows **the
+  function's own sentence with its HTTP status**, not a generic error. **Restore the real key
+  afterwards.**
 
 ## Deployed site — and it needs a push first
 
