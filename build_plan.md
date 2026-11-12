@@ -250,6 +250,34 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
 
 ## Standing lessons, kept because each was learned the expensive way
 
+- **The emulator is the user's to start, and so is Metro. Established 2026-11-12, after an agent
+  booted the AVD unasked.** The user had chosen "run check 28 in full", and the agent read that as
+  covering the boot; it did not, and the two options put to them the day before had said as much —
+  the agent runs the commands, the device is theirs. **So: never run `emulator`, never start a dev
+  server or a native build against a device, on any general-sounding go-ahead.** Say the check needs
+  a device and wait. The narrow exception is an explicit yes to that specific thing, asked for in
+  the moment. Related, and the reason this is cheap to honour: **check whether a server is already
+  up before starting one** (`netstat -ano | grep ":8081"`) — on 2026-11-12 one was, and an agent's
+  `expo start --web` found the port taken and skipped, which is the good outcome only by luck.
+
+- **A stopped tool call may have already done its work, and git can be left mid-write.
+  2026-11-12.** A `git commit` interrupted between writing the object and updating the ref left
+  `.git/refs/heads/master` as **41 bytes of blank space** — the right length for a ref, no content —
+  and every git command answered "your current branch appears to be broken". Nothing was lost: the
+  commit object, its tree and the reflog were all intact. **The repair is to read `.git/logs/HEAD`
+  for the last SHA and write it back**, and it has to be a direct write of the file, because
+  `git update-ref` reads the existing ref first and refuses one it cannot parse. **The general
+  lesson is the first sentence**: after an interrupt, check what landed before redoing it.
+
+- **Playwright is installed and `scripts/capture/shot.mjs` is committed, 2026-11-12 — and the
+  committing is the point.** The October capture set was driven by a `cdp.mjs` that was never
+  committed, so the tooling vanished and `.design-review/capture/` has only 390×844 and 1440×900 in
+  it to this day. The script prints a label's box **and its nearest clipping ancestor**, because a
+  clipped label keeps the box its text wants — the container is what is short, so measuring the
+  label alone is how a clipping bug hides from a capture run. It earned itself immediately by
+  **failing to reproduce** a reported tab-bar clip at every height from 900 down to 240, which
+  turned a confident defect entry into an honest open question.
+
 - **An emulator can run a three-month-old bundle while Metro serves the current one, and nothing
   on screen says so. Cost an hour on 2026-11-10, mid-Sitting-C.** The device rendered
   `Or create/log into an account` — a string the source replaced on **2026-10-22** — and the Library
