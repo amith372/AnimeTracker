@@ -392,7 +392,13 @@ here. Eight sittings, ordered so each setup is paid for once.
 >
 > **Two things that are not lines here:** 26g is answered on the emulator during line 17, and line
 > 26 **cleared 2026-11-11** on its look half (read half 2026-11-10, having first cleared
-> 2026-11-07). Plan 28 still owes **line 15**, so `prd/10-the-second-register.md` stays.
+> 2026-11-07). Plan 28 still owes **line 13's clause** — "no row reads
+> '· 0 episodes' beside an airing badge" — so `prd/10-the-second-register.md` stays. **Corrected
+> 2026-11-12:** this sentence named line 15, and line 15 is now ticked. Line 13 is *blocked* rather
+> than open (the MAL list has no new shows, so the screen draws no rows at all), which means the
+> PRD is held by a line nobody can currently run. Worth deciding deliberately rather than letting
+> it sit: either that clause moves somewhere it can be checked, or the PRD goes on the strength of
+> the other nine lines.
 
 **Grown 2026-10-22 by plan 28** (`prd/10-the-second-register.md`), from 21 lines / 20 checks to
 **26 lines / 25 checks**. Nine existing lines were *amended* rather than duplicated, because eight
@@ -441,6 +447,14 @@ check.
 - [x] 12. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
   > **Cleared 2026-11-12**, run as a guest — which is the account that reaches all three items in one pass, the zero-state and the exit dialog's count both needing a session with no library behind it.
 - [ ] 13. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it. Plus plan 28: no row reads "· 0 episodes" beside an airing badge. Plus prd/12 step 3: an arc-tracked entry (**One Piece**) draws **non-tickable with no checkbox**, long season titles now **truncate to one line** (they did not before, and this screen adopted the shared row to get the arc branch), and **Mark all leaves that entry alone** — a count that includes it means the narrowing did not take, and the show would be added watched with an empty arc set
+  > **BLOCKED 2026-11-12, and not by a bug.** Run on the emulator with MAL linked, so
+  > `SyncRepository.ts:25` did **not** short-circuit: the screen fetched for real (25/25 season and
+  > movie details) and returned **"You're up to date — No new shows on your MyAnimeList."** The
+  > checklist therefore has **no rows**, and every clause on this line is about a row. Nothing
+  > failed; there is simply nothing on the account's MAL list that is not already tracked. Same
+  > shape as line 29's drained-queue caveat. The empty state itself is correct — themed header,
+  > centred copy, a Done button, nothing clipped. **This line needs a MAL list with an untracked
+  > show on it**, so it waits for one rather than for a fix.
 - [ ] 14. The four onboarding screens full width, nothing clipped, no margins that were not there before
   > **Three of five passed 2026-11-12** — `login`, `privacy`, `account`, each read at full width with nothing clipped and no margin that was not there before. **This line says "four" and there are five screens**; the count is stale, and `CHECKS.md` now names them rather than counting them. **`import` and `new-shows` are what is left, and neither is reachable on an account without MAL:** `app/(tabs)/index.tsx:345` routes a non-MAL account past `onboarding/import` by design, and `new-shows` is only pushed from the "Check for new shows" result, which `SyncRepository.ts:25` short-circuits to 0 without a link — deliberately, per its own comment: sync is "an opted-into-MAL-account feature, not something guests get for free". **So this line pins to 13**, and both run in the sitting that does the MAL sign-in line 28 also wants.
 
@@ -452,7 +466,35 @@ check.
 > switching the emulator to dark twice to look at one file's two halves. Tick the line only when the
 > whole of it passes; a failure in either step's clauses fails the line.
 
-- [ ] 15. Library → Series Detail (hardest look at the hero) → Discover → For you, in both appearances. **This is plan 28 steps 1 and 2's whole check**: the **native header bar** is themed (no `#FFFFFF` over `#17130F`), the Discover hero is **no longer the brightest thing on screen** with its search field legible rather than a void and the **"AT" mark unchanged**, an open dialog's scrim is **warm, not violet-grey**, and the depth scale reads as **three distinguishable levels** — page, then a Library row or For-you card, then an open dialog — with **no lighter-than-the-page halo** around any card. (Amended 2026-10-22 when step 2 was built: this clause used to say "a card's ground never lighter than the page", which q3's answer contradicts by construction. In dark the three steps **are** the card grounds and climb off the page on purpose, at 1.10 / 1.21 / 1.39; what may never be lighter than the page is the **cast**, which is why the halo is what you look at. A card's ground being lighter than its page is not a failure here — a card level with the dialog over it is.) Then switch to light: **byte-identical to the pre-step-1 capture except at three named pixels**, all three ruled deliberate on 2026-10-22 — (i) the native header's title/back-arrow ink, `#1C1C1E` → `#1F1A16`, React Navigation's own near-black giving way to the app's; (ii) For you's selected segment, `#E8DEF8` → `#E9EDF3`, Paper's unthemed MD3 lavender giving way to the selection wash; (iii) an open dialog's scrim, `rgba(51,47,55,.4)` → `rgba(58,42,28,.4)`, cool violet-grey giving way to warm. **Nothing else may move in light**, and a dark fix that moves a fourth light pixel is still a failed step. The carve-out is three values, not a licence — if you find a light change this list does not name, the step failed
+- [x] 15. Library → Series Detail (hardest look at the hero) → Discover → For you, in both appearances. **This is plan 28 steps 1 and 2's whole check**: the **native header bar** is themed (no `#FFFFFF` over `#17130F`), the Discover hero is **no longer the brightest thing on screen** with its search field legible rather than a void and the **"AT" mark unchanged**, an open dialog's scrim is **warm, not violet-grey**, and the depth scale reads as **three distinguishable levels** — page, then a Library row or For-you card, then an open dialog — with **no lighter-than-the-page halo** around any card. (Amended 2026-10-22 when step 2 was built: this clause used to say "a card's ground never lighter than the page", which q3's answer contradicts by construction. In dark the three steps **are** the card grounds and climb off the page on purpose, at 1.10 / 1.21 / 1.39; what may never be lighter than the page is the **cast**, which is why the halo is what you look at. A card's ground being lighter than its page is not a failure here — a card level with the dialog over it is.) Then switch to light: **byte-identical to the pre-step-1 capture except at three named pixels**, all three ruled deliberate on 2026-10-22 — (i) the native header's title/back-arrow ink, `#1C1C1E` → `#1F1A16`, React Navigation's own near-black giving way to the app's; (ii) For you's selected segment, `#E8DEF8` → `#E9EDF3`, Paper's unthemed MD3 lavender giving way to the selection wash; (iii) an open dialog's scrim, `rgba(51,47,55,.4)` → `rgba(58,42,28,.4)`, cool violet-grey giving way to warm. **Nothing else may move in light**, and a dark fix that moves a fourth light pixel is still a failed step. The carve-out is three values, not a licence — if you find a light change this list does not name, the step failed
+  > **Cleared 2026-11-12**, on the emulator, and **every clause settled with measured pixels rather
+  > than a look** — `adb exec-out screencap` plus a scanline, against figures derived on paper from
+  > the tokens first. **Dark:** the native header bar (Account) draws `#221C16` with `#F3EDE4` ink —
+  > themed, no `#FFFFFF` slab. The Discover hero's stops render `#6B3330` / `#59384A` / `#344864`
+  > against the declared `#6E322C` / `#55394F` / `#23506F`, and its brightest **text-free** pixel
+  > anywhere is **L=0.067** while the cover-art row below reaches **L=1.0000** — the hero is not the
+  > brightest thing on screen by a factor of fifteen. The search well is `#17130F` (`onGradient`),
+  > placeholder at **15.88:1**, legible rather than a void. The **"AT" mark is byte-identical**
+  > between appearances — 0 of 7,744 interior pixels differ; only the rounded corner blends with the
+  > page. The ladder reads **three** levels: page `#17130F` → card `#221C16` (1.10:1) → dialog
+  > `#382E24` (1.39:1), which is `lg.ground` exactly. **No halo anywhere:** the cast below a For-you
+  > card measures `#14100E` (L=0.0055) and below the header `#14110E`, both **darker** than the
+  > `#17130F` page (L=0.0068) — the `#080604` cast darkens, as the arithmetic said it must.
+  > **The scrim is warm twice over:** `#251C14` over the page and `#2B2218` over the tab bar, which
+  > is `rgba(58,42,28,.4)` composited over `#17130F` and over `#221C16` respectively; Paper's own
+  > default would have given `#221E1F`, blue-dominant.
+  > **Light moved at the three named pixels and nowhere else.** (i) header bar `#FFFFFF` — the hex
+  > React Navigation already drew — with ink `#1F1A16`, so only the ink moved; (ii) For you's
+  > selected segment `#E9EDF3`, not MD3's `#E8DEF8`; (iii) scrim `#AAA297`, warm, against Paper's
+  > `#A7A3A2`. **A fourth light pixel is ruled out by construction, not by looking:** `theme.ts` now
+  > also sets `primaryContainer`, `tertiaryContainer`, `secondary`, `tertiary`, `surfaceVariant` and
+  > `elevation.level4/5`, every one of which previously fell through to an MD3 lavender — and **not
+  > one has a consumer in this app.** There is no `contained-tonal` Button or IconButton anywhere in
+  > `app/` or `src/`; the single Paper `<Chip>` (index.tsx:987, the NEW badge) sets its own
+  > `amberTint` ground and is not selectable; all four `TextInput`s are `mode="outlined"`, never
+  > `flat`; `Card` is elevated or outlined, never contained; and light's five elevation levels all
+  > resolve to `#FFFFFF`, which is what `palette.surface` resolved to before. `secondaryContainer`
+  > is the one that draws, and it is named change (ii).
 
 **A fresh MAL-linked account** — the only sitting needing a clean account
 - [ ] 16. Import runs behind a progress bar to a populated Library, no checklist, banner names a real N, and a relaunch does not re-import
@@ -500,8 +542,21 @@ check.
   both appearances
 - [x] 27. **Empty lists name what emptied them** (plan 22e), one sitting in a browser. Discover: search nonsense ("zzzxqq") and read the sentence, then search a show you already track in full and read it again — the two must differ, and only the second may mention your library. Recommended: set **Movies only** and **50+ episodes** until the list empties; the sentence must quote both of those and **not** the genre chip, and "Clear filters" below it must restore the list in one press without touching the sort chip. Catch up: the same with a genre picked. Failure looks like a nonsense search claiming everything is already in your library, a sentence naming a chip sitting at its default, or a Clear filters that leaves the list empty.
 - [ ] 28. **A clean native build after the dead-code deletions** (plan 22g), its own sitting because nothing else on this list rebuilds the native project: `npm ci`, `npx expo prebuild --clean`, `npx expo run:android`. Then **sign in with MyAnimeList** — the one flow the three removed packages were ever near. Failure looks like a build that cannot resolve a module, or a MAL sign-in that no longer completes.
+  > **Still three of four, 2026-11-12 — the sign-in was attempted and stopped at the credential
+  > step, which is the user's to type.** "Continue with MyAnimeList" on the freshly built APK opens
+  > a Chrome Custom Tab on **`myanimelist.net` over HTTPS showing MAL's own login page**, so the
+  > PKCE request is built, the Client ID resolves server-side and the registered redirect is
+  > accepted — the three removed packages are nowhere near a failure. What is unverified is the
+  > password step and the redirect back into `animetracker://auth`. **The emulator is signed out
+  > and sitting on the login gate**, one tap from finishing this line.
   > **2026-11-12: `npm ci`, `npx expo prebuild --clean` and `npx expo run:android` all ran clean** — exit 0, exit 0, and **BUILD SUCCESSFUL in 5m 18s** with the APK installed and 1892 modules bundled. **No module failed to resolve, so the dead-code half of this line is answered** and plan 22g is clear of it. `prebuild --clean` is also what finally deleted the three-month-old bundle behind the Standing-lessons trap, so **Sittings C and D are unblocked**. **What is left is the MAL sign-in, and only that** — not run 2026-11-12 because the user said it was not the sitting for it, **with no failure observed**. It stays unticked: that sign-in is the one flow the three removed packages were near, which is the whole reason this line exists. A sign-in that *fails* rather than going unrun is this check failing, and would block Sitting E as well. Noted in passing: `prebuild` warns that `app.json`'s `userInterfaceStyle: automatic` needs `expo-system-ui`, which **has never been a dependency** (`git log -S` finds no commit) — so it is not one of plan 22g's deletions and not a regression; the generated theme parent is `Theme.AppCompat.DayNight.NoActionBar`, which follows system night mode on its own. Worth remembering at line 15, not before.
 - [ ] 29. **Mark all is one transaction** (plan 26b). Its 21st migration was pushed 2026-10-24 and `supabase migration list` shows no drift, so the function is live and the missing-function failure below should no longer be reachable — if you see it, the push did not take. Series Detail → **Mark all** on a part-way show with at least one film, and the reconcile screen → **Watched everything** on another — each reports a count matching what was outstanding and leaves every row ticked. Then the same on **One Piece**, the one arc-tracked entry and the whole reason there were two statements: open it afterwards and every arc checkbox must be ticked, not just the entry. Failure looks like the missing-function error, a count that disagrees with what was outstanding, or One Piece reading watched with its arcs empty.
+  > **Caveat corrected 2026-11-12: the reconcile queue is NOT drained.** `CHECKS.md` warned its
+  > second half might have nothing to act on. On the emulator the Library banner reads **"20 shows
+  > look unfinished"** and `/reconcile` lists real rows — Pokémon (10/12 seasons, 25/43 movies), My
+  > Hero Academia (1/8, 0/5), The Seven Deadly Sins (6/7, 0/2), Is It Wrong to Try to Pick Up Girls
+  > in a Dungeon? (3/7, 0/1). **Both halves of this line are runnable**, and "Watched everything"
+  > has plenty to act on.
   **PART-DONE 2026-11-12 — every failure mode this line names is ruled out on paper; the
   click-through is the user's.** `npx supabase migration list --remote` shows all 21 migrations with
   `local == remote` and no drift, `20261023010000_mark_entries_watched` among them, so
@@ -562,6 +617,24 @@ check.
 
 **A cold start and a second account — the one check in this list whose failure is a revert, not a fix**
 - [ ] 37. **The persisted cache paints, refreshes, and never crosses accounts** (plan 19 step 3, added 2026-11-07). Sign in, let the Library paint, then **force-close and reopen**: the Library is **on screen immediately** and refreshes underneath — no spinner first. Reload the **web** app with the network throttled in the Network tab: content first. Then the half that must not fail — **sign out and sign in as a different account** (a guest will do), watching the whole way in: **no trace of the first account's library, and no share link, at any moment.** Open the share dialog on the second account and confirm it *fetches* rather than showing something already there. Both registers. Worth knowing while you look: only the library and its meta row are ever written to disk, the bound is 24 hours, and the second account's queries key by a different `auth.uid()` — so a leak would mean the allowlist in `src/domain/persistedQueries.ts` is wrong, not that a purge was forgotten. **Failure looks like** any flash of the first account's library or share link (**stop and say so — that is a revert, not a tweak**), a Library that paints and then never refreshes, a spinner on a warm start (nothing is being restored), or a crash where storage is blocked — try a private window.
+  > **PART-DONE 2026-11-12 — both native halves pass, measured on disk as well as on screen. The
+  > web half (throttled reload, both registers) is what is left.**
+  > **Part one.** Force-stop and relaunch: the **first frame the app paints is the fully populated
+  > Library** — 77 series, the banner, the lens counts, three rows with cover art — with **no
+  > spinner frame before it**. (The white frames ahead of it are expo-dev-client fetching the bundle
+  > from Metro, which a release build does not show.) It really is the disk copy: AsyncStorage's
+  > `RKStorage` held **`animetracker-query-cache` at 123,194 bytes**, `buster: "v1"`, and **exactly
+  > two queries — `['library', <uid>]` and `['library', <uid>, 'meta']`**. The allowlist held: no
+  > share link, no taste profile, no For-you list, no `discover`, no `shared-library`.
+  > **Part two — no leak, at any moment.** Signed out, then in as a guest, capturing frames
+  > throughout. At sign-out the auth-token key **vanishes from AsyncStorage entirely** and the cache
+  > blob collapses from 123,194 bytes to **85** — `{"buster":"v1","timestamp":…,"clientState":
+  > {"mutations":[],"queries":[]}}` — so `resubscribeRealtime(null)`'s `clearPersistedQueries()`
+  > really ran. No frame of the sign-out or the sign-in showed cover art. The guest Library draws
+  > **All (0)** and "Nothing here yet", with no banner and no subtitle. **The share dialog fetched**:
+  > it opened on the "Share your list?" creation prompt with no link and no copy button — and there
+  > was never a `share` key on disk to show. Incidentally correct: the guest's menu offers only
+  > "Share your list" and "Create account", with the three MAL actions absent.
 
 **One Discover sitting, both registers**
 - [x] 36. **Discover remembers what it already fetched** (plan 19 step 2, added 2026-11-07). Open Discover and let all three rows load. **Leave the tab and come back: the rows are already there — no spinner, no "Fetching details (12/25)..." line.** Then submit a search, leave it, and come back to it. Then make a section fail (airplane mode, or throttle to offline in the browser's Network tab) and press **Retry**, which must refetch rather than sit there. Then **add a show from Discover** and confirm it leaves the row at once, **with no new request in the Network tab** — the tracked filter runs outside the cache, and that is the half of the design this proves. Both registers. **Failure looks like** a flash of empty state or a spinner on return (the cache is not being read), a Retry that does nothing (the refetch was lost in the rewrite), a newly-added show still listed (the filter moved inside the query), or a failed section reading as an empty category rather than as an error (the rethrow is gone).
@@ -1011,6 +1084,23 @@ mostly; none needs a device.
   says its counts exactly once. Last, TalkBack **off**: nothing visible may have moved. **Failure**
   is a row announcing its progress twice, a row announcing two numbers that disagree, a changed
   `WATCHED_PARTIAL` announcement, a track that has become focusable, or any visible difference.
+  **PART-DONE 2026-11-12 — the strings and the "once" are settled; hearing them is not.**
+  **TalkBack is not installed on `Samsung_Galaxy_S21`** (`pm list packages` finds no `talkback` or
+  `marvin`, and `enabled_accessibility_services` is `null`), so this AVD cannot run the line as
+  written. What *was* read is the live accessibility tree, which is the thing TalkBack reads from:
+  `uiautomator dump` on the real screens gives **`"Black Clover, Watched 1/2 seasons, 1/1 movies"`**
+  — title, status, progress, in that order, and the counts appear **once**, not twice, so
+  `meterAnnouncement` correctly returned `''` for a `WATCHED_PARTIAL` whose label already counts.
+  Reconcile matches: **`"Pokémon, Watched 10/12 seasons, 25/43 movies"`**,
+  `"My Hero Academia, Watched 1/8 seasons, 0/5 movies"`. Neither of the two that must not change
+  has: a finished series reads **`"Assassination Classroom, Watched"`** and a forgot-details one
+  **`"Gurren Lagann, Watched (forgot details)"`**, both title+status with no progress appended.
+  The track is not focusable — `ProgressMeter` carries `accessibilityElementsHidden` and
+  `importantForAccessibility="no-hide-descendants"`, and the row's own `accessibilityLabel` is
+  `[title, statusLabel, meterAnnouncement, isNew].filter(Boolean).join(', ')`, which replaces the
+  subtree. **Left: the grid row (wide web only — a phone draws the list), and hearing it with
+  TalkBack on**, which needs a device that has it. TalkBack was never switched on, so "nothing
+  visible has moved" is trivially true and still owed.
 - ~~**Plan 36 step 2 — the number the rest of the plan is worth building in proportion to.**~~
   **Superseded 2026-11-10 by step 3's check below, and not because it was run.** Step 3 landed first
   on the user's instruction, so the baseline this line asked for no longer exists to be read: the

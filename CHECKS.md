@@ -5,9 +5,9 @@ check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in 
 the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
 including the reasoning this file compresses away.
 
-**11 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+**10 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Cleared, 26 of them:** 1–12, 20–27, 30, 31, 32, 33, 34, 36. *(Rewritten 2026-11-12: the per-line
+**Cleared, 27 of them:** 1–12, 15, 20–27, 30, 31, 32, 33, 34, 36. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
@@ -76,28 +76,41 @@ than ticked, and that is the system working.
 
 ## One MyAnimeList sitting clears four lines at once
 
-**Nothing here is blocked by a bug.** All four wait on one MAL sign-in on the emulator, deferred
-2026-11-12 with no failure seen. If sign-in ever *fails* rather than going unrun, **that is check 28
-failing**, and it blocks this whole group.
+**Nothing here is blocked by a bug**, and 2026-11-12 narrowed what each one waits on.
+**The emulator's account turned out to be MAL-linked already**, so the gate on this group was never
+sign-in as such — it is a MAL *password*, which a session cannot type for you. Attempting check 28
+reached **MAL's own login page on `myanimelist.net` over HTTPS**, which is as far as the app's side
+of the flow goes; the credential step is yours. If sign-in ever *fails* rather than going unrun,
+**that is check 28 failing**, and it blocks this whole group. **The emulator is signed out and
+sitting on the login gate** — one tap on "Continue with MyAnimeList" and a password resumes all
+four.
 
 - [ ] **28. A clean native build.** **Three of four parts passed 2026-11-12** — `npm ci` (exit 0),
   `npx expo prebuild --clean` (exit 0, which is what deleted the stale bundle), and
   `npx expo run:android` (**BUILD SUCCESSFUL in 5m 18s**, APK installed, 1892 modules bundled, **no
   module failed to resolve** — so plan 22g's three deletions are proven clean).
-  **What is left: sign in with MyAnimeList.** It is the one flow those removed packages were near,
-  which is why the line cannot be ticked without it.
+  **What is left: sign in with MyAnimeList — attempted 2026-11-12 and stopped where it must.**
+  "Continue with MyAnimeList" opened a Chrome Custom Tab on MAL's real login page, so the PKCE
+  request builds, the Client ID resolves server-side and the redirect is registered — the three
+  deleted packages are provably nowhere near it. **Type your password and let it land back in the
+  app, and this line ticks.**
 
 - [ ] **13. "Check for new shows".** Rows read `Season 1` / `Movie 1`; a tap in a row's right-edge
   padding ticks it; no row reads "· 0 episodes" beside an airing badge. **One Piece draws with no
   checkbox at all**, long titles truncate to one line, and **"Mark all" leaves One Piece alone**.
   **Fails if:** the count includes One Piece — it would be added watched with an empty arc list.
-  *(Needs MAL: `SyncRepository.ts:25` returns 0 without a link, so the screen never draws.)*
+  **BLOCKED 2026-11-12, and not by a bug.** Run with MAL linked, so the screen did draw and did
+  fetch for real (25/25 details) — and came back **"You're up to date — No new shows on your
+  MyAnimeList."** Every clause here is about a row, and there are no rows. The empty state itself is
+  correct. **This one needs a MAL list with an untracked show on it**, so it waits for one rather
+  than for a fix — same shape as check 29's caveat.
 
 - [ ] **14. The onboarding screens at full width** — nothing clipped, no margin that was not there
   before. **Three of five passed 2026-11-12:** `login`, `privacy`, `account`.
-  **Left: `import` and `new-shows`**, neither reachable without MAL — `app/(tabs)/index.tsx:345`
-  routes a non-MAL account straight past `import`, and `new-shows` is only pushed from the "Check
-  for new shows" result.
+  **Left: `import` and `new-shows`.** 2026-11-12 reached `new-shows` on the emulator, but only in
+  its **empty** state (see check 13), which is not what this line is about — and this is a
+  **full-width** check, so it belongs in a browser anyway. `import` stays unreachable on an account
+  that has already imported: `app/(tabs)/index.tsx:345` routes it straight past.
   *(The line said "four screens" and there are five. Corrected 2026-11-12 to name them: a count
   cannot say which screen it is short of.)*
 
@@ -110,9 +123,24 @@ failing**, and it blocks this whole group.
   - **18. Nothing gets overwritten.** A won't-watch, a manual status and a like all survive "Check
     for new shows", and nothing anywhere offers to **replace** your library.
 
-## Emulator, no MAL needed
+## Emulator, no MAL needed — *this section is now empty*
 
-- [ ] **15. Dark mode: Library → Series Detail → Discover → For you, in both appearances.**
+- [x] **15. Dark mode: Library → Series Detail → Discover → For you, in both appearances.**
+  **PASSED 2026-11-12**, every clause settled with measured pixels rather than a look. In dark: the
+  native header bar draws `#221C16` with `#F3EDE4` ink (no white slab); the Discover hero's
+  brightest text-free pixel is **L=0.067** against cover art at **L=1.0000**, so it is nowhere near
+  the brightest thing, and its search well is `#17130F` with the placeholder at **15.88:1**; the
+  **"AT" mark is byte-identical** across appearances (0 of 7,744 interior pixels differ); the ladder
+  reads three levels — page `#17130F` → card `#221C16` → dialog `#382E24`; and **there is no halo**,
+  the cast measuring `#14100E` against a `#17130F` page, i.e. darker. The scrim is warm twice over
+  (`#251C14` over the page, `#2B2218` over the tab bar). In light, exactly the three named pixels
+  moved — header ink `#1F1A16`, segment `#E9EDF3`, scrim `#AAA297` — and a fourth is ruled out by
+  construction: of the Paper slots `theme.ts` newly sets, only `secondaryContainer` has any consumer
+  in this app. **`prd/10-the-second-register.md` is no longer held by this line** — see
+  `build_plan.md`, which now records that line 13's clause holds it instead, and that this is worth
+  a deliberate decision.
+
+<details><summary>the original wording, for reference</summary>
   ```bash
   adb shell cmd uimode night yes      # then reload Metro
   adb shell cmd uimode night no       # to switch back
@@ -127,7 +155,8 @@ failing**, and it blocks this whole group.
   **Worth knowing:** `prebuild` warns that `app.json`'s `userInterfaceStyle: automatic` wants
   `expo-system-ui`, which has never been a dependency here. Not a regression — the generated theme
   parent is `Theme.AppCompat.DayNight.NoActionBar` and follows system night mode on its own.
-  **This is the line still holding `prd/10-the-second-register.md` open.**
+  **This was the line holding `prd/10-the-second-register.md` open.**
+</details>
 
 ## Browser only
 
@@ -140,8 +169,11 @@ failing**, and it blocks this whole group.
   reconcile → **Watched everything** on another. Each reports a count matching what was outstanding
   and leaves every row ticked. Then the same on **One Piece** — open it afterwards and **every arc
   checkbox must be ticked**, not just the entry.
-  **Caveat:** the reconcile queue was drained for check 31, so its second half may have nothing to
-  act on. If `/reconcile` is empty, say so and it gets recorded as blocked rather than hunted for.
+  **Caveat withdrawn 2026-11-12 — the queue is NOT drained.** The Library banner reads **"20 shows
+  look unfinished"** and `/reconcile` lists real rows: Pokémon (10/12 seasons, 25/43 movies), My
+  Hero Academia (1/8, 0/5), The Seven Deadly Sins (6/7, 0/2), Is It Wrong to Try to Pick Up Girls in
+  a Dungeon? (3/7, 0/1). **Both halves of this check are runnable**, and "Watched everything" has
+  plenty to act on.
 
 - [ ] **19. The model's error path.** **Part-done 2026-11-12 — the second half passed.** No
   user-facing text says "deterministic ranking" (every hit is a comment), and the "Describe your
@@ -171,6 +203,19 @@ failing**, and it blocks this whole group.
 ## Last, and treat it as a stop
 
 - [ ] **37. The cache paints and never crosses accounts.**
+  **BOTH NATIVE HALVES PASSED 2026-11-12 — only the web half is left: reload the web app with the
+  network throttled (content first), at both widths.** On the emulator, part one: the **first frame
+  the app paints is the fully populated Library**, 77 series with cover art, **no spinner before
+  it** — and it genuinely came from disk, AsyncStorage holding `animetracker-query-cache` at
+  **123,194 bytes** with **exactly the two allowlisted queries** in it, `['library', <uid>]` and its
+  `meta`. No share link, no taste profile, no For-you list. Part two: signing out **emptied the blob
+  to 85 bytes** (`"queries":[]`) and removed the auth-token key outright; no frame of the sign-out
+  or of signing in as a guest showed any cover art; the guest Library drew **All (0)** / "Nothing
+  here yet"; and **the share dialog fetched**, opening on the "Share your list?" creation prompt
+  with no link and nothing to copy. **No flash, at any moment.**
+
+<details><summary>the original wording, for the web half that remains</summary>
+
   **Part one:** sign in, let the Library paint, then **force-close and reopen** — the Library is on
   screen **immediately** and refreshes underneath, no spinner first. Reload the web app with the
   network throttled — content first.
@@ -180,6 +225,7 @@ failing**, and it blocks this whole group.
   already there. Both widths.
   **If you see any flash of the first account's data — stop everything and say so.** That is the one
   failure on this list that means reverting code, not fixing it.
+</details>
 
 ---
 
@@ -210,15 +256,23 @@ real contradictions; see `build_plan.md` for what they were).
   exists. Accept → login. Sign in, then Account → "What this app stores" says you accepted. Sign out
   and back in — **the stored date must not move**. Then a share link in another private window: no
   notice, no gate. Then the emulator, fresh install, once through "Continue without an account".
-  *(Its first clause was seen incidentally on 2026-11-12 — a fresh Playwright profile landed on the
-  privacy notice — but that is one clause of six, and the line stays open.)*
+  *(Two clauses seen incidentally on 2026-11-12. A fresh Playwright profile landed on the privacy
+  notice; and on the emulator, after signing out, the app opened on the notice **before** the login
+  gate, and "I understand — continue" → login → "Continue without an account" went through to a
+  guest Library drawing All (0). That is the last clause too, bar the words "fresh install" — this
+  was a signed-out existing install, not a wiped one. Still one line of six, so it stays open.)*
 - [x] **G.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/meterAnnouncement.test.ts`.~~
   **Done 2026-11-12.** Both clean. The first 21 names are exactly the behaviour tests and all map to
   `prd/19`; `ProgressMeter.tsx`'s two comments both say six call sites and name all six.
-- [ ] **H. Needs TalkBack.** On the emulator with TalkBack on, swipe to a part-way "Currently
-  watching" show: it reads **title, status, progress**, in that order, **once**. Same in the grid.
-  Same on Reconcile. Then a finished show and a "Watched (forgot details)" one — **neither
-  announcement may have changed**. TalkBack off: nothing visible has moved.
+- [ ] **H. Needs TalkBack — and this emulator does not have it.** Checked 2026-11-12:
+  `Samsung_Galaxy_S21` has no TalkBack package installed, so the line cannot be run here at all.
+  **The strings themselves are settled**, read from the live accessibility tree (which is what
+  TalkBack reads): `"Black Clover, Watched 1/2 seasons, 1/1 movies"` — title, status, progress, in
+  that order, counts **once**; Reconcile the same (`"Pokémon, Watched 10/12 seasons, 25/43
+  movies"`); and neither of the two that must not change has — `"Assassination Classroom, Watched"`
+  and `"Gurren Lagann, Watched (forgot details)"`, both with no progress appended. The track is not
+  focusable (`accessibilityElementsHidden` on `ProgressMeter`). **What is left needs a device with
+  TalkBack**: hearing it, and the grid row (wide web — a phone draws the list).
 
 ---
 
