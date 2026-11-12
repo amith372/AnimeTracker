@@ -93,7 +93,7 @@ actually runnable:
 |---|---|---|
 | **1st** | **37**, web half | Sign in to the **web** app (`localhost:8081`) so there is a library to paint, then throttle the Network tab and reload. Both widths. Both *native* halves already passed. |
 | 2nd | **19** | `GROQ_API_KEY=invalid`, redeploy both model functions, read the sentence, restore the key. A live-project write, so yours. |
-| 3rd | **35** | A push first — the deploy is 131 commits behind. |
+| 3rd | **35** | A push first. How far behind the deploy is: `git rev-list --count origin/master..HEAD` — count it, never quote a number written down earlier. |
 | — | **13** | **Blocked.** Needs a MAL list carrying a show this app does not already track. Nothing to do until then. |
 | — | **14** | `import` is unreachable on an account that has imported; `new-shows` has no rows (same cause as 13). |
 | — | **16, 17, 18** | A **fresh** MAL account, never imported. |
