@@ -5,9 +5,9 @@ check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in 
 the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
 including the reasoning this file compresses away.
 
-**9 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+**8 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Cleared, 28 of them:** 1–12, 15, 20–28, 30, 31, 32, 33, 34, 36. *(Rewritten 2026-11-12: the per-line
+**Cleared, 29 of them:** 1–12, 15, 20–34, 36 — i.e. everything but **13, 14, 16, 17, 18, 19, 35, 37**. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
@@ -158,7 +158,7 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
 
 ## Browser only
 
-- [ ] **29. "Mark all" is one transaction.** **Part-done 2026-11-12 — all three failure modes are
+- [x] **29. "Mark all" is one transaction.** **Part-done 2026-11-12 — all three failure modes are
   now ruled out on paper, so only the click-through is left.** The remote has all 21 migrations with
   no drift (`mark_entries_watched` is live, so **the missing-function error is unreachable**); the
   count you are shown is the *server's* row count, not the client's list; and
@@ -167,7 +167,15 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
   reconcile → **Watched everything** on another. Each reports a count matching what was outstanding
   and leaves every row ticked. Then the same on **One Piece** — open it afterwards and **every arc
   checkbox must be ticked**, not just the entry.
-  **Caveat withdrawn 2026-11-12 — the queue is NOT drained.** The Library banner reads **"20 shows
+  **PASSED 2026-11-12 on the emulator**, every count derived on paper before the tap and matched
+  exactly: Seven Deadly Sins via Series Detail → Mark all reported **3** (1 season + 2 movies
+  outstanding); Is It Wrong via reconcile → Watched everything reported **5** (4 + 1); One Piece
+  reported **23** (1 + 22) and came back with **all twelve arcs individually ticked**, checked after
+  reopening the screen. The Library header tracked each one to the unit — 121/210 → 122 → 126 → 127
+  seasons, 100/176 → 102 → 103 → 125 movies — and the unfinished count fell 20 → 18. No
+  missing-function error. *(One Piece still reads "Currently watching" in the Library afterwards:
+  that is its manual status winning over derivation, which is correct, not a stale label.)*
+  **Earlier caveat withdrawn — the queue was NOT drained.** The Library banner reads **"20 shows
   look unfinished"** and `/reconcile` lists real rows: Pokémon (10/12 seasons, 25/43 movies), My
   Hero Academia (1/8, 0/5), The Seven Deadly Sins (6/7, 0/2), Is It Wrong to Try to Pick Up Girls in
   a Dungeon? (3/7, 0/1). **Both halves of this check are runnable**, and "Watched everything" has

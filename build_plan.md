@@ -557,13 +557,33 @@ check.
   > refilled to **123,190 bytes**. **So all four parts pass**, and plan 22g's three deletions are
   > proven clean against the one flow they were ever near.
   > **2026-11-12: `npm ci`, `npx expo prebuild --clean` and `npx expo run:android` all ran clean** — exit 0, exit 0, and **BUILD SUCCESSFUL in 5m 18s** with the APK installed and 1892 modules bundled. **No module failed to resolve, so the dead-code half of this line is answered** and plan 22g is clear of it. `prebuild --clean` is also what finally deleted the three-month-old bundle behind the Standing-lessons trap, so **Sittings C and D are unblocked**. **What is left is the MAL sign-in, and only that** — not run 2026-11-12 because the user said it was not the sitting for it, **with no failure observed**. It stays unticked: that sign-in is the one flow the three removed packages were near, which is the whole reason this line exists. A sign-in that *fails* rather than going unrun is this check failing, and would block Sitting E as well. Noted in passing: `prebuild` warns that `app.json`'s `userInterfaceStyle: automatic` needs `expo-system-ui`, which **has never been a dependency** (`git log -S` finds no commit) — so it is not one of plan 22g's deletions and not a regression; the generated theme parent is `Theme.AppCompat.DayNight.NoActionBar`, which follows system night mode on its own. Worth remembering at line 15, not before.
-- [ ] 29. **Mark all is one transaction** (plan 26b). Its 21st migration was pushed 2026-10-24 and `supabase migration list` shows no drift, so the function is live and the missing-function failure below should no longer be reachable — if you see it, the push did not take. Series Detail → **Mark all** on a part-way show with at least one film, and the reconcile screen → **Watched everything** on another — each reports a count matching what was outstanding and leaves every row ticked. Then the same on **One Piece**, the one arc-tracked entry and the whole reason there were two statements: open it afterwards and every arc checkbox must be ticked, not just the entry. Failure looks like the missing-function error, a count that disagrees with what was outstanding, or One Piece reading watched with its arcs empty.
+- [x] 29. **Mark all is one transaction** (plan 26b). Its 21st migration was pushed 2026-10-24 and `supabase migration list` shows no drift, so the function is live and the missing-function failure below should no longer be reachable — if you see it, the push did not take. Series Detail → **Mark all** on a part-way show with at least one film, and the reconcile screen → **Watched everything** on another — each reports a count matching what was outstanding and leaves every row ticked. Then the same on **One Piece**, the one arc-tracked entry and the whole reason there were two statements: open it afterwards and every arc checkbox must be ticked, not just the entry. Failure looks like the missing-function error, a count that disagrees with what was outstanding, or One Piece reading watched with its arcs empty.
   > **Caveat corrected 2026-11-12: the reconcile queue is NOT drained.** `CHECKS.md` warned its
   > second half might have nothing to act on. On the emulator the Library banner reads **"20 shows
   > look unfinished"** and `/reconcile` lists real rows — Pokémon (10/12 seasons, 25/43 movies), My
   > Hero Academia (1/8, 0/5), The Seven Deadly Sins (6/7, 0/2), Is It Wrong to Try to Pick Up Girls
   > in a Dungeon? (3/7, 0/1). **Both halves of this line are runnable**, and "Watched everything"
   > has plenty to act on.
+  > **CLEARED 2026-11-12 on the emulator, and every count was derived on paper before the tap.**
+  > Baseline: 77 series, **121/210 seasons, 100/176 movies**, 20 unfinished.
+  > **(1) Series Detail → Mark all**, The Seven Deadly Sins (6/7 seasons, 0/2 movies, so 1+2 = **3**
+  > outstanding): reported **"Marked 3 entries watched."**, counter went to 7/7 and 2/2, all seven
+  > seasons and both movies read `checked=true` in the hierarchy, and the header moved to
+  > **122/210, 102/176** — 121+1 and 100+2 exactly.
+  > **(2) Reconcile → Watched everything**, Is It Wrong to Try to Pick Up Girls in a Dungeon? (3/7,
+  > 0/1, so 4+1 = **5**): reported **"Marked 5 entries watched on …"**, header moved to
+  > **126/210, 103/176**, and the queue counter fell 20 → **18** as both settled shows left it.
+  > **(3) One Piece**, the arc-tracked entry and the whole reason there were two statements
+  > (0/1 seasons, 0/22 movies, so **23**): reported **"Marked 23 entries watched."**, counter 1/1
+  > and 22/22, header **127/210, 125/176** — 126+1 and 103+22. Then, reopening the screen as the
+  > line requires and expanding the entry, **all twelve arcs read `checked=true` individually** —
+  > East Blue, Alabasta, Sky Island, Water 7, Thriller Bark, Summit War, Fish-Man Island, Dressrosa,
+  > Whole Cake Island, Wano Country, Egghead, Elbaf. Not just the entry.
+  > **No missing-function error at any point**, as the migration check predicted.
+  > **One thing that is correct and could be misread as a fault:** One Piece still reads "Currently
+  > watching" in the Library afterwards, because its *manual* status is set and manual always wins
+  > over derivation (`SPECS.md`'s status-derivation table). The entry and its arcs are fully ticked;
+  > the series label is the user's own mark, not a stale derivation.
   **PART-DONE 2026-11-12 — every failure mode this line names is ruled out on paper; the
   click-through is the user's.** `npx supabase migration list --remote` shows all 21 migrations with
   `local == remote` and no drift, `20261023010000_mark_entries_watched` among them, so
