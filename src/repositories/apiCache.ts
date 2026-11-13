@@ -32,9 +32,14 @@ const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
  * call at all; otherwise `fetcher` runs and the result is written back.
  *
  * The write-back is fire-and-forget with errors swallowed — this is the one line in this file that
- * must not be gotten wrong. For a guest (`anon`) caller the write always fails (RLS grants `anon`
- * select only), and Discover/Recommendations must keep working with an unwarmed cache rather than
- * break because the write couldn't happen. `bypass: true` skips the read (not the write) — used by
+ * must not be gotten wrong, and it was wrong from plan 19 until 2026-11-13: see the comment on the
+ * `.then()` below for why discarding the builder without it sent nothing at all.
+ * Fire-and-forget because a caller with no write access must keep working on an unwarmed cache
+ * rather than break. **That caller is the `anon` role — a session-less reader, i.e. the public
+ * share page — not a guest *account*:** an anonymous sign-in carries `role=authenticated` with
+ * `is_anonymous: true`, which `api_cache_write_auth` admits, so a guest's writes do land. The
+ * distinction is worth keeping straight, because reading "a guest cannot write this table" is part
+ * of what made an empty table look expected for two plans. `bypass: true` skips the read (not the write) — used by
  * the manual "refresh" action so it fetches fresh data without wiping what everyone else has cached.
  *
  * `ttlMs` overrides the 30-day default for a key space whose data ages differently — see
@@ -53,7 +58,21 @@ async function cached<T>(
   }
 
   const fresh = await fetcher();
-  void supabase.from('api_cache').upsert({ key, json: fresh as object }, { onConflict: 'key' });
+  // `.then()` is not decoration: a postgrest-js builder is a *lazy thenable* and issues its
+  // `fetch` inside `then`, so a bare `void supabase.from(...).upsert(...)` never sends the request
+  // at all. That is what it said here from plan 19 until 2026-11-13, which is why no client has
+  // ever written a row to this table — every `browse:`/`resolve:` key space shipped and stayed
+  // empty, and the only rows in `api_cache` came from the Edge Function half, which awaits.
+  // Still fire-and-forget: the promise is not awaited and both outcomes are swallowed, because a
+  // caller with no write access (the share page's `anon` reader) must keep working on an unwarmed
+  // cache. Found by owed check B; `__tests__/apiCacheWriteIssued.test.ts` is the net.
+  void supabase
+    .from('api_cache')
+    .upsert({ key, json: fresh as object }, { onConflict: 'key' })
+    .then(
+      () => {},
+      () => {},
+    );
   return fresh;
 }
 
@@ -77,8 +96,10 @@ const CACHE_WRITE_CHUNK_SIZE = 200;
  *
  * Semantics deliberately match `cached()` key for key:
  *  - `bypass` skips the read, never the write (the manual "refresh" action).
- *  - the write-back is one array upsert, fire-and-forget with errors swallowed, because an `anon`
- *    guest can never write this table and must keep working with an unwarmed cache.
+ *  - the write-back is one array upsert, fire-and-forget with errors swallowed, because a
+ *    session-less (`anon`) reader can never write this table and must keep working with an
+ *    unwarmed cache — and terminated with `.then()`, without which it sends nothing (see
+ *    `cached()` above).
  *  - `fetchOne` failures are best-effort: the key simply doesn't appear in the returned map, which
  *    is what every per-anime caller here already did with its own try/catch.
  *
@@ -132,7 +153,15 @@ async function cachedMany<T>(
   });
 
   for (const part of chunk(fetched, CACHE_WRITE_CHUNK_SIZE)) {
-    void supabase.from('api_cache').upsert(part, { onConflict: 'key' });
+    // Terminated with `.then()` for the reason given in `cached()` above — without it the builder
+    // is never executed and the bulk write-back is a no-op.
+    void supabase
+      .from('api_cache')
+      .upsert(part, { onConflict: 'key' })
+      .then(
+        () => {},
+        () => {},
+      );
   }
   return resolved;
 }

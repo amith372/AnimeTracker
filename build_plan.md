@@ -1094,15 +1094,27 @@ mostly; none needs a device.
   check A fails for the same cause**, and the comment claiming a guest cannot write is a red herring
   twice over: the guest session reads `role=authenticated, is_anonymous=true`, which the RLS insert
   policy admits, and the request is not reaching RLS at all.
-  **What this costs, and why it is not cosmetic:** guardrail #3's "cache results" is the whole of
-  our answer to §6's no-unreasonable-burden duty, and on the client it has never happened. Every
-  Discover visit pays ~84 MAL calls, every time, for every user. CLAUDE.md's "turns a repeat
-  Recommendations visit from minutes into seconds" is currently false of the client path.
-  **The fix is to make the write fire while staying fire-and-forget** — `void builder.then(() => {},
-  () => {})`, or `.then()` with the existing swallow — at both sites. **Not applied: flagged to the
-  user first, since it is the caching layer and a guardrail depends on it.** It also wants a
-  regression test, because `__tests__/apiCacheKeyShape.test.ts` asserts the key *shape* and nothing
-  asserts the write is ever *issued* — which is exactly how this survived.
+  **What it cost, and why it was not cosmetic:** guardrail #3's "cache results" is the whole of our
+  answer to §6's no-unreasonable-burden duty, and on the client it had never once happened. Every
+  Discover visit paid ~84 MAL calls, every time, for every user, and CLAUDE.md's "turns a repeat
+  Recommendations visit from minutes into seconds" was false of the client path for two plans.
+  **FIXED AND RE-RUN THE SAME DAY, so this line is CLEARED.** Both sites now terminate the builder
+  with `.then(() => {}, () => {})` — the request is issued, the promise is still not awaited and
+  both outcomes are still swallowed, because a session-less reader must keep working on an unwarmed
+  cache. The re-run wrote **exactly the three predicted keys and no others**, and the visit's
+  network log gained **17 `POST api_cache`** where it had none.
+  **The number that makes the point: a second visit straight after made 0 MAL calls** — 17 cache
+  reads and nothing else, against 84 before. That is plan 19 step 1's whole claim, measured.
+  **Netted by `__tests__/apiCacheWriteIssued.test.ts`**, which asserts the one thing a source read
+  cannot: that `then` is reached on the builder, for the single and the bulk path. **Mutation-checked
+  — reverting either site to a bare `void` fails exactly that site's test.** `apiCacheKeyShape.test.ts`
+  could never have caught this; it asserts the key *string*, and both headers now say which
+  invariant belongs where.
+  **Two comments were corrected in the same commit, because they are part of why this hid.** "An
+  `anon` guest cannot write this table" conflates the `anon` *role* (a session-less reader — the
+  public share page) with a guest *account*, which signs in as `role=authenticated` with
+  `is_anonymous: true` and which `api_cache_write_auth` admits. An empty table therefore read as
+  expected for two plans.
 - **Plan 25 step 1 — the region wizard's gate holds.** `bash scripts/region-cutover/wizard.sh`,
   then answer **n** at the first question: it must print "19 stages", show the stage-1 gate, and
   exit saying nothing was touched, and `ls .env.region-cutover.local` must then report no such

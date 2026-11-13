@@ -298,19 +298,24 @@ real contradictions; see `build_plan.md` for what they were).
   shorter or `ungroupableGenerated` is above zero.
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
-- [ ] **B. RAN 2026-11-13 BY SCRIPT — and it FAILED, on a real bug.** No SQL editor was needed:
-  `api_cache` is `anon`-readable by policy, so `scripts/capture/check-browse-cache.mjs` drives the
-  visit and reads the rows itself. The three expected keys were derived on paper first.
-  **0 `browse:` rows before the visit and 0 after**, while the visit made 3 `mal-discover` + 81
-  `mal-anime-detail` calls — and **a second visit straight after made the same 84 calls**.
-  **Cause:** `src/repositories/apiCache.ts:55` and `:135` write back with
-  `void supabase.from(...).upsert(...)`, and a postgrest-js builder only issues its `fetch` inside
-  `then()` — so the request is never made. Every row in the table is a `detail:` one written by the
-  **server** half, which `await`s. **Owed check A fails for the same cause** (no `resolve:` row has
-  ever existed either).
-  **Nothing has been changed.** The fix is one keyword at two sites, but it is the caching layer
-  that guardrail #3 leans on, so it is yours to say go. This line stays unticked until it is fixed
-  and the three rows actually appear.
+- [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script
+  (`scripts/capture/check-browse-cache.mjs`: Playwright for the visit, PostgREST for the rows,
+  since `api_cache` is `anon`-readable by policy and needs no SQL editor). The three expected keys
+  were derived from the season arithmetic **before** the visit.
+  **It failed first, and the failure was real:** 0 `browse:` rows before *and* after, while the
+  visit made 3 `mal-discover` + 81 `mal-anime-detail` calls — and a second visit straight after made
+  the same 84. The client had **never** written this table: both write-backs in
+  `src/repositories/apiCache.ts` were `void supabase.from(...).upsert(...)`, and a postgrest-js
+  builder only issues its `fetch` inside `then()`, so nothing was ever sent. Every row in the table
+  was a `detail:` one written by the Edge Function half, which `await`s.
+  **After the fix** (`.then()` at both sites, still fire-and-forget): the visit wrote **exactly the
+  three predicted keys and no others** — `browse:v1:season:2026:fall:0`,
+  `browse:v1:season:2027:winter:0`, `browse:v1:ranking:all:0`, with 17 `POST api_cache` now in the
+  network log. **And the second visit made 0 MAL calls** — 84 → 0, which is what this line was
+  always about. Netted by `__tests__/apiCacheWriteIssued.test.ts`, mutation-checked: reverting
+  either site fails exactly its own test.
+  **Owed check A was failing for the same cause** and is now unblocked — but it still needs your
+  own account, since a guest library is too small to profile and so generates no title to resolve.
 - [x] **C.** ~~`bash scripts/region-cutover/wizard.sh`, answer **n**.~~ **Done 2026-11-13.**
   Printed `19 stages` in the banner, then `Stage 1/19 - Read this first - and the gate`, and on **n**
   exited 0 with "Nothing was touched: no .env write, no supabase invocation, no project created."

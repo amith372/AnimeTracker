@@ -1,12 +1,16 @@
 // Plan 19 step 1's regression net, and the test plan 26a should have had.
 //
 // `api_cache` carries a check constraint on `key`. The client writes that key through
-// `cached()`/`cachedMany()`, whose write-back is `void supabase.from('api_cache').upsert(...)` with
-// the promise discarded — deliberately, because an `anon` guest cannot write the table at all and
+// `cached()`/`cachedMany()`, whose write-back is fire-and-forget with the promise discarded and
+// errors swallowed — deliberately, because a session-less reader cannot write the table at all and
 // Discover must keep working with an unwarmed cache. The consequence is that **a key the
 // constraint rejects produces no error anywhere**: the write 23514s into the void, every read
 // misses, and the only symptom is a screen that is merely slow. That is exactly how
 // `resolve:v1:<title>` went from the day it shipped to plan 26a without one row ever landing.
+//
+// A second way to send nothing was live alongside this one until 2026-11-13: the discarded builder
+// was never executed either, so no key of any shape was written. That is a different invariant and
+// `__tests__/apiCacheWriteIssued.test.ts` holds it — this file asserts only the string.
 //
 // So the invariant is asserted here instead of discovered: every key space `apiCache.ts` writes
 // must be admitted by the live constraint, and the constraint must still refuse what it is there
