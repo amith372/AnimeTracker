@@ -347,7 +347,7 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
   publish, a product call, anything outward-facing. Simplify the question, never the decision, and
   never resolve a real ambiguity by picking quietly.
 
-## The check gate — all thirty-seven clear before plan 3 starts · **25 of 37 clear, 2026-11-12** — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07*
+## The check gate — all thirty-seven clear before plan 3 starts · **30 of 37 clear, 2026-11-13** — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07. The count drifted again and was recounted off the boxes on 2026-11-13: it read "25 of 37" while 29 lines were ticked, so **count the `- [x]` lines rather than editing this number by hand**. The seven left are 13, 14, 16, 17, 18, 19, 35.*
 
 **`CHECKS.md` is this gate rewritten for the person running it** (2026-11-10), grouped by sitting
 and written as open / look for / fails if. **A tick lands in both files in the same sitting**, and
@@ -643,7 +643,7 @@ check.
   `prd/2-public-share.md` is this mistake already made once.
 
 **A cold start and a second account — the one check in this list whose failure is a revert, not a fix**
-- [ ] 37. **The persisted cache paints, refreshes, and never crosses accounts** (plan 19 step 3, added 2026-11-07). Sign in, let the Library paint, then **force-close and reopen**: the Library is **on screen immediately** and refreshes underneath — no spinner first. Reload the **web** app with the network throttled in the Network tab: content first. Then the half that must not fail — **sign out and sign in as a different account** (a guest will do), watching the whole way in: **no trace of the first account's library, and no share link, at any moment.** Open the share dialog on the second account and confirm it *fetches* rather than showing something already there. Both registers. Worth knowing while you look: only the library and its meta row are ever written to disk, the bound is 24 hours, and the second account's queries key by a different `auth.uid()` — so a leak would mean the allowlist in `src/domain/persistedQueries.ts` is wrong, not that a purge was forgotten. **Failure looks like** any flash of the first account's library or share link (**stop and say so — that is a revert, not a tweak**), a Library that paints and then never refreshes, a spinner on a warm start (nothing is being restored), or a crash where storage is blocked — try a private window.
+- [x] 37. **The persisted cache paints, refreshes, and never crosses accounts** (plan 19 step 3, added 2026-11-07). Sign in, let the Library paint, then **force-close and reopen**: the Library is **on screen immediately** and refreshes underneath — no spinner first. Reload the **web** app with the network throttled in the Network tab: content first. Then the half that must not fail — **sign out and sign in as a different account** (a guest will do), watching the whole way in: **no trace of the first account's library, and no share link, at any moment.** Open the share dialog on the second account and confirm it *fetches* rather than showing something already there. Both registers. Worth knowing while you look: only the library and its meta row are ever written to disk, the bound is 24 hours, and the second account's queries key by a different `auth.uid()` — so a leak would mean the allowlist in `src/domain/persistedQueries.ts` is wrong, not that a purge was forgotten. **Failure looks like** any flash of the first account's library or share link (**stop and say so — that is a revert, not a tweak**), a Library that paints and then never refreshes, a spinner on a warm start (nothing is being restored), or a crash where storage is blocked — try a private window.
   > **PART-DONE 2026-11-12 — both native halves pass, measured on disk as well as on screen. The
   > web half (throttled reload, both registers) is what is left.**
   > **Part one.** Force-stop and relaunch: the **first frame the app paints is the fully populated
@@ -662,6 +662,40 @@ check.
   > it opened on the "Share your list?" creation prompt with no link and no copy button — and there
   > was never a `share` key on disk to show. Incidentally correct: the guest's menu offers only
   > "Share your list" and "Create account", with the three MAL actions absent.
+  >
+  > **CLEARED 2026-11-13 — the web half, driven and measured by script** (`scripts/capture/check37-seed.mjs`
+  > + `check37-stage2.mjs`, Playwright against `localhost:8081`). Run on **guest accounts the script
+  > created**, not the owner's MAL-linked library: a guest is a real `auth.uid()` taking the identical
+  > code path, and nothing this line tests reads the account's kind. Two clauses were already settled
+  > on the owner's own account — its persisted blob held **exactly the two allowlisted keys**
+  > (`['library', <uid>]` and its `meta`, 19 series) and nothing else.
+  > **Phase one, both registers.** Library text on screen at **1442ms** (1280px) / **1450ms** (820px),
+  > after **~400ms / ~480ms** of empty body. `series` + `series_entries` were not issued until
+  > **60402ms / 60426ms** and answered at **66802 / 66777** — so it **painted 65.4s / 65.3s before the
+  > network answered, and then refreshed**. The library reads were delayed 6s and every other Supabase
+  > call 0.5s, deliberately rather than blanket-throttling: at Slow 3G the Metro bundle dominates the
+  > clock and what gets measured is Metro.
+  > **Two things this pinned down that the line above does not say.** The spinner before the paint is
+  > the **MAL-link gate**, not the cache — `index.tsx:312` blocks on `malLinked === null` and
+  > `useMalLinkStatus` is not on the allowlist, so it is one round trip on every cold start, and the
+  > paint followed 56ms after it resolved. And **"paints and then never refreshes" needs a window past
+  > 60s**: `staleTime: Infinity` means a restored query is never stale, so nothing refetches on mount,
+  > and `realtime.ts`'s `PERIODIC_MS` backstop is what revalidates. A 9s look reported a defect that is
+  > not one. Any future run of this line must watch past a minute or it will mis-report.
+  > **Phase two, both registers.** Guest #1 (6 shows, live share link) → guest exit → guest #2,
+  > sampling `document.innerText` every 40ms against the 6 titles plus the slug, with a frame every
+  > 300ms. **33 dirty samples (1280) / 32 (820), every one before leaving the Library; 0 from the
+  > Account screen onward** — through sign-out, the signed-out screen, and all 410 samples of the
+  > second sign-in. Blob after sign-out: **85 bytes, `keys=[]`**, the native half's figure exactly.
+  > Guest #2's cache: its own uid, two keys, **0 series**; its share dialog opened on **"Share your
+  > list?"** with no link and nothing to copy. A guest's exit deletes rather than merely signing out,
+  > but it ends at the same `supabase.auth.signOut()`, so `resubscribeRealtime(null)`'s `removeQueries`
+  > + `clearPersistedQueries` is the identical teardown — which is the thing this phase tests.
+  > **One finding, not a failure, and owed somewhere:** `shared_libraries` is fetched on **every
+  > Library page load** (1416→2333ms in phase one), because `ShareListDialog` stays mounted and
+  > `useShareLink()` is not gated on `visible`. Nothing is persisted, so there is no leak — it is a
+  > wasted round trip per load, and it makes "the dialog fetches when opened" really "it already
+  > fetched at load".
 
 **One Discover sitting, both registers**
 - [x] 36. **Discover remembers what it already fetched** (plan 19 step 2, added 2026-11-07). Open Discover and let all three rows load. **Leave the tab and come back: the rows are already there — no spinner, no "Fetching details (12/25)..." line.** Then submit a search, leave it, and come back to it. Then make a section fail (airplane mode, or throttle to offline in the browser's Network tab) and press **Retry**, which must refetch rather than sit there. Then **add a show from Discover** and confirm it leaves the row at once, **with no new request in the Network tab** — the tracked filter runs outside the cache, and that is the half of the design this proves. Both registers. **Failure looks like** a flash of empty state or a spinner on return (the cache is not being read), a Retry that does nothing (the refetch was lost in the rewrite), a newly-added show still listed (the filter moved inside the query), or a failed section reading as an empty category rather than as an error (the rethrow is gone).

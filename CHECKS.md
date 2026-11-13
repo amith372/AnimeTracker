@@ -5,9 +5,9 @@ check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in 
 the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
 including the reasoning this file compresses away.
 
-**8 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+**7 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Cleared, 29 of them:** 1–12, 15, 20–34, 36 — i.e. everything but **13, 14, 16, 17, 18, 19, 35, 37**. *(Rewritten 2026-11-12: the per-line
+**Cleared, 30 of them:** 1–12, 15, 20–34, 36, 37 — i.e. everything but **13, 14, 16, 17, 18, 19, 35**. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
@@ -91,15 +91,16 @@ actually runnable:
 
 | Order | Line | What it needs from you first |
 |---|---|---|
-| **1st** | **37**, web half | Sign in to the **web** app (`localhost:8081`) so there is a library to paint, then throttle the Network tab and reload. Both widths. Both *native* halves already passed. |
-| 2nd | **19** | `GROQ_API_KEY=invalid`, redeploy both model functions, read the sentence, restore the key. A live-project write, so yours. |
-| 3rd | **35** | A push first. How far behind the deploy is: `git rev-list --count origin/master..HEAD` — count it, never quote a number written down earlier. |
+| **1st** | **19** | `GROQ_API_KEY=invalid`, redeploy both model functions, read the sentence, restore the key. A live-project write, so yours. |
+| 2nd | **35** | A push first. How far behind the deploy is: `git rev-list --count origin/master..HEAD` — count it, never quote a number written down earlier. |
 | — | **13** | **Blocked.** Needs a MAL list carrying a show this app does not already track. Nothing to do until then. |
 | — | **14** | `import` is unreachable on an account that has imported; `new-shows` has no rows (same cause as 13). |
 | — | **16, 17, 18** | A **fresh** MAL account, never imported. |
 
-So: **37 is the next real one**, and it is the only remaining line a session can help with directly
-once you are signed in on web.
+So: **19 is the next real one**, and it is yours — it writes to the live project. **37 cleared
+2026-11-13**, driven end to end by script (see below), which is also the pattern to reach for when a
+line needs a browser: a Playwright run that makes its own guest account measures more than a look
+can, and needs nobody at the keyboard.
 
 ## The MyAnimeList group — one cleared, three waiting on a different account
 
@@ -233,11 +234,32 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
   **When 35 is ticked, `prd/11-forgot-password.md` is deleted** — and the same edit turns
   `CLAUDE.md` §1's citation of it into the commits that built it.
 
-## Last, and treat it as a stop
+## Last, and treat it as a stop — now cleared
 
-- [ ] **37. The cache paints and never crosses accounts.**
-  **BOTH NATIVE HALVES PASSED 2026-11-12 — only the web half is left: reload the web app with the
-  network throttled (content first), at both widths.** On the emulator, part one: the **first frame
+- [x] **37. The cache paints and never crosses accounts. PASSED — native 2026-11-12, web 2026-11-13.**
+  **The web half was driven and measured by script** (`scripts/capture/check37-seed.mjs` +
+  `check37-stage2.mjs`), on **guest accounts the script created** rather than your MAL-linked one —
+  a guest is a real `auth.uid()` on the identical code path. Your own account settled two clauses
+  directly: its blob held **exactly the two allowlisted keys** and nothing else.
+  **Phase one, both widths:** the Library's text was on screen at **1442ms** (wide) / **1450ms**
+  (narrow) after only ~400–480ms of empty body, while `series`/`series_entries` were not even issued
+  until **60.4s** (the `PERIODIC_MS` backstop) and answered at **66.8s** — i.e. it **painted ~65s
+  before the network answered, then refreshed**. Two things worth carrying forward: the brief
+  spinner is the **MAL-link gate** (`index.tsx:312`, not on the allowlist, one round trip per cold
+  start), and **a run that watches less than 60s will wrongly report "never refreshes"**, because
+  `staleTime: Infinity` means nothing refetches on mount.
+  **Phase two, both widths:** guest #1 (6 shows + a live share link) → guest exit → guest #2, text
+  sampled every 40ms and a frame every 300ms. **33 / 32 samples held the first account's titles,
+  every one before leaving the Library; 0 afterwards**, through sign-out and all 410 samples of the
+  second sign-in. Blob after sign-out **85 bytes, `keys=[]`** (the native figure exactly), and guest
+  #2's share dialog opened on **"Share your list?"** with nothing to copy.
+  **One finding, not a failure:** `shared_libraries` is fetched on *every* Library load, because
+  `ShareListDialog` stays mounted and `useShareLink()` is not gated on `visible`. Nothing is
+  persisted, so no leak — just a wasted round trip per load.
+
+<details><summary>the native halves, 2026-11-12</summary>
+
+  **BOTH NATIVE HALVES PASSED 2026-11-12.** On the emulator, part one: the **first frame
   the app paints is the fully populated Library**, 77 series with cover art, **no spinner before
   it** — and it genuinely came from disk, AsyncStorage holding `animetracker-query-cache` at
   **123,194 bytes** with **exactly the two allowlisted queries** in it, `['library', <uid>]` and its
@@ -247,7 +269,7 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
   here yet"; and **the share dialog fetched**, opening on the "Share your list?" creation prompt
   with no link and nothing to copy. **No flash, at any moment.**
 
-<details><summary>the original wording, for the web half that remains</summary>
+  **The original wording, for reference:**
 
   **Part one:** sign in, let the Library paint, then **force-close and reopen** — the Library is on
   screen **immediately** and refreshes underneath, no spinner first. Reload the web app with the
