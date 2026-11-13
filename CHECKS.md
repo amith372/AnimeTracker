@@ -289,8 +289,11 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
 # Not part of the gate, but still owed
 
 These do not block the region move. Clear them whenever. **I is the one that matters** — it is all
-that stands between plan 36 and being closed. **D, E and G were cleared 2026-11-12** (D found two
-real contradictions; see `build_plan.md` for what they were).
+that stands between plan 36 and being closed. **B and C were cleared 2026-11-13, D, E and G on
+2026-11-12**, and two of those five found something: B found that the client had never written
+`api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
+**Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
+reason to read each of these for what it actually needs before assuming it needs you.
 
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
