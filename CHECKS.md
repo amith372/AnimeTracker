@@ -332,15 +332,22 @@ reason to read each of these for what it actually needs before assuming it needs
 - [x] **E.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/consentGate.test.ts`.~~ **Done
   2026-11-12.** Both clean (1078 tests / 75 suites). Eight rows for 2x2x2, each carrying the clause
   it comes from; the row that must never write is its own test.
-- [ ] **F.** In a **private window**: the app opens on the privacy notice *before* any account
-  exists. Accept → login. Sign in, then Account → "What this app stores" says you accepted. Sign out
-  and back in — **the stored date must not move**. Then a share link in another private window: no
-  notice, no gate. Then the emulator, fresh install, once through "Continue without an account".
-  *(Two clauses seen incidentally on 2026-11-12. A fresh Playwright profile landed on the privacy
-  notice; and on the emulator, after signing out, the app opened on the notice **before** the login
-  gate, and "I understand — continue" → login → "Continue without an account" went through to a
-  guest Library drawing All (0). That is the last clause too, bar the words "fresh install" — this
-  was a signed-out existing install, not a wiped one. Still one line of six, so it stays open.)*
+- [ ] **F. FOUR OF SIX CLAUSES PASSED 2026-11-13, plus half of a fifth, by script** —
+  `scripts/capture/check-privacy-gate.mjs`, which is also how the next run should go: a fresh
+  Playwright profile *is* a private window, and it reads the consent date out of
+  `user_library_meta` with the session’s own token, so **the SQL editor is not needed**.
+  On a guest account: a fresh profile opened **on the notice with no session**, login nowhere on
+  it; accepting reached login and wrote the device record; Account → "What this app stores"
+  **reported** the acceptance with no button to accept again; a cold start **did not re-ask and did
+  not move the date** (`2026-11-13T18:02:31.993+00:00` both times, to the millisecond); and a share
+  link in a **second** fresh profile drew the list with **no notice, no gate and no session**.
+  **What is left is two clauses, and both need something this session cannot make:**
+  - the **literal sign out and sign back in** with the date unchanged. A guest is destroyed on
+    sign-out, so a second guest sign-in is a different user and the comparison says nothing. This
+    wants a durable account — about a minute for you in a browser, or say the word and I will make
+    a throwaway one.
+  - the **emulator, fresh install**, once through "Continue without an account". 2026-11-12 saw
+    that path on a *signed-out existing* install, which is not the same thing.
 - [x] **G.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/meterAnnouncement.test.ts`.~~
   **Done 2026-11-12.** Both clean. The first 21 names are exactly the behaviour tests and all map to
   `prd/19`; `ProgressMeter.tsx`'s two comments both say six call sites and name all six.

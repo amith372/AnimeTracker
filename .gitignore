@@ -59,3 +59,5 @@ supabase/.temp/
 
 # Check-B capture output (scripts/capture/check-browse-cache.mjs)
 discover-checkB.png
+checkF-share.png
+checkF-sharedview.png

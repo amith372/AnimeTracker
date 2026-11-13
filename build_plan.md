@@ -1174,6 +1174,29 @@ mostly; none needs a device.
   account that exists before the notice was accepted on any of the three paths, a consent timestamp
   that moves on a later sign-in, a notice shown to a share-page viewer, a notice that cannot be
   scrolled to its button, or a private window that skips the notice because storage came back empty.
+  **RUN 2026-11-13 BY SCRIPT — four of six clauses PASS outright, plus the live half of a fifth.**
+  `scripts/capture/check-privacy-gate.mjs` drives it: a fresh Playwright profile *is* a private
+  window, and the date is read out of `user_library_meta` with the session’s own access token
+  rather than from the SQL editor, which the check only ever named because nothing else could read
+  it. **The account is a guest**, as in check 37 — a real `auth.uid()` on the identical path.
+  (1) A fresh profile opened on the notice with **no session at all** and the login screen nowhere
+  on it. (2) Accepting led to login and wrote the device record,
+  `animetracker-privacy-consent=2026-11-13T18:02:27.459Z`. (3) Account → "What this app stores"
+  reached the notice and it **reported** the acceptance — "You accepted this notice on this
+  account." — with the "I understand — continue" button **absent**, and the account carried a real
+  stamp. (4) A cold start on the same session **did not re-ask and did not move the date**:
+  `2026-11-13T18:02:31.993+00:00` before and after, to the millisecond — the `app`-not-`flush` row
+  of `consentDestination`, live. (5) A share link opened in a **second** fresh profile drew the list
+  with **no notice, no login gate and no session**, down to the attribution line and the repository
+  URL that stands in for the address on that page.
+  **Worth knowing, not a defect:** the account stamp is ~4.5s later than the device record, because
+  `markPrivacyConsent()` writes `now()` at flush time rather than replaying the device’s timestamp.
+  Nothing surfaces either value, and the clause is about the date not *moving*, which it does not.
+  **STILL OWED, and neither is scriptable here:** the **literal sign-out and sign back in** (a guest
+  is destroyed on sign-out, so a second sign-in is a different user and the comparison would be
+  meaningless — this wants a durable account, which is a minute’s work in a browser), and the
+  **emulator fresh install**, which needs a wiped install rather than the signed-out one seen on
+  2026-11-12.
 - **Plan 35 step 2 — the silent track has a phrase, and nothing has moved yet.** `npx jest` and
   `npx tsc --noEmit`: both clean, and `__tests__/meterAnnouncement.test.ts`'s first 21 names read as
   `prd/19-the-track-nobody-hears.md`'s tables — including the two rows that must come back empty, a
