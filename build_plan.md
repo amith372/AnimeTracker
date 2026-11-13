@@ -457,6 +457,16 @@ check.
   > show on it**, so it waits for one rather than for a fix.
 - [ ] 14. The four onboarding screens full width, nothing clipped, no margins that were not there before
   > **Three of five passed 2026-11-12** — `login`, `privacy`, `account`, each read at full width with nothing clipped and no margin that was not there before. **This line says "four" and there are five screens**; the count is stale, and `CHECKS.md` now names them rather than counting them. **`import` and `new-shows` are what is left, and neither is reachable on an account without MAL:** `app/(tabs)/index.tsx:345` routes a non-MAL account past `onboarding/import` by design, and `new-shows` is only pushed from the "Check for new shows" result, which `SyncRepository.ts:25` short-circuits to 0 without a link — deliberately, per its own comment: sync is "an opted-into-MAL-account feature, not something guests get for free". **So this line pins to 13**, and both run in the sitting that does the MAL sign-in line 28 also wants.
+  > **Corrected 2026-11-13, and the two screens are NOT equally blocked.** "Neither is reachable"
+  > is about the cold-start router, not the route: on the web build both `/onboarding/import` and
+  > `/onboarding/new-shows` open straight from the URL, and `index.tsx:348` only decides where a
+  > cold start lands. Probed on a guest, both draw the error state cleanly — "Error while fetching
+  > your list: MyAnimeList is not linked to this account." with a **Retry** — which is guardrail
+  > #5 on two screens nobody had looked at for it, but is not what this line measures.
+  > **So `import` is runnable today** in a browser signed in to the MAL-linked account: it fetches
+  > that account’s real list, and this line is a layout check, not a content one. **Only
+  > `new-shows` is still pinned to 13**, because its rows need a MAL list carrying an untracked
+  > show. This line therefore does **not** wait on the same thing in both halves.
 
 **Android emulator, dark appearance** — `adb shell cmd uimode night yes`, reload Metro, then `night no`
 

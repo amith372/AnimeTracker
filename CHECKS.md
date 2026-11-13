@@ -139,6 +139,16 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
   *(The line said "four screens" and there are five. Corrected 2026-11-12 to name them: a count
   cannot say which screen it is short of.)*
 
+  **2026-11-13, one thing settled and one ruled out.** Both routes **are** reachable by URL on the
+  web build (`/onboarding/import`, `/onboarding/new-shows`) — `app/(tabs)/index.tsx:348` only
+  decides where a *cold start* goes, it does not block the route — so this check does not need the
+  router to cooperate, just a session with a MAL list. On a **guest** both render the error state
+  cleanly: "Error while fetching your list: MyAnimeList is not linked to this account." with a
+  **Retry**, which is guardrail #5 observed on two screens nobody had checked for it. But an error
+  state is not what this line measures, so **14 still needs a MAL-linked session in a browser** —
+  which the user’s own account is. That is the precise unblock condition: open those two URLs at
+  full width while signed in to the MAL-linked account, not a fresh account and not the emulator.
+
 - [ ] **16, 17, 18 — and these three need a *fresh* MAL account**, not just a linked one.
   - **16. Import** runs behind a progress bar to a populated Library; no checklist; the banner names
     a real number; a relaunch does **not** re-import.
