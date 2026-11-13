@@ -1184,7 +1184,7 @@ mostly; none needs a device.
   account that exists before the notice was accepted on any of the three paths, a consent timestamp
   that moves on a later sign-in, a notice shown to a share-page viewer, a notice that cannot be
   scrolled to its button, or a private window that skips the notice because storage came back empty.
-  **RUN 2026-11-13 BY SCRIPT — four of six clauses PASS outright, plus the live half of a fifth.**
+  **RUN 2026-11-13 BY SCRIPT — five of six clauses PASS. Only the emulator fresh install is left.**
   `scripts/capture/check-privacy-gate.mjs` drives it: a fresh Playwright profile *is* a private
   window, and the date is read out of `user_library_meta` with the session’s own access token
   rather than from the SQL editor, which the check only ever named because nothing else could read
@@ -1202,11 +1202,30 @@ mostly; none needs a device.
   **Worth knowing, not a defect:** the account stamp is ~4.5s later than the device record, because
   `markPrivacyConsent()` writes `now()` at flush time rather than replaying the device’s timestamp.
   Nothing surfaces either value, and the clause is about the date not *moving*, which it does not.
-  **STILL OWED, and neither is scriptable here:** the **literal sign-out and sign back in** (a guest
-  is destroyed on sign-out, so a second sign-in is a different user and the comparison would be
-  meaningless — this wants a durable account, which is a minute’s work in a browser), and the
-  **emulator fresh install**, which needs a wiped install rather than the signed-out one seen on
-  2026-11-12.
+  **The sign-out clause then PASSED the same day, by a second script** —
+  `scripts/capture/check-privacy-signout.mjs`, which exists because this clause needs a **durable**
+  account: an anonymous one is destroyed on sign-out, so a second guest sign-in is a different
+  `auth.uid()` and the comparison would be meaningless rather than wrong. So it creates a throwaway
+  email/password account through the app (`@example.com`, the reserved domain, so nothing is ever
+  delivered), signs out of it and signs back in. **The date did not move:**
+  `2026-11-13T20:31:06.43+00:00` before and after, to the millisecond, same uid, and the notice was
+  shown at neither point. That is `consentDestination`’s `app` row — line 72 tests
+  `accountConsented` **before** `deviceAccepted`, so this holds even if a sign-out were to clear the
+  device record, which it does not (`deviceRecordKept=true`).
+  **Two things the run taught, and both are now in the script’s comments rather than anyone’s head.**
+  First, **the stamp is written by the Library, not by signing up**: `flushPendingPrivacyConsent` has
+  exactly one caller, `app/(tabs)/index.tsx:304`, and sign-up leaves you on the Account screen
+  ("Signed in as …"), which never mounts it. A first run read the row straight after sign-up, saw
+  `null`, and recorded a failure that was the script’s route and not the app’s behaviour — no defect,
+  since the Library is the root tab, but a later run that skips it will fail for the wrong reason.
+  Second, **Paper’s `label` is not an accessible label on web**: the two fields carry no id, no
+  placeholder and no aria, so `getByLabel(‘Email’)` finds nothing and
+  `input[type="email"]`/`input[type="password"]` (which RN Web maps from `keyboardType` and
+  `secureTextEntry`) are the only handles there are.
+  **STILL OWED, and it is the one clause no script here can reach:** the **emulator fresh install**,
+  which needs a wiped install rather than the signed-out one seen on 2026-11-12.
+  *Left behind on the project: two throwaway `animetracker-checkf-*@example.com` accounts, deletable
+  whenever.*
 - **Plan 35 step 2 — the silent track has a phrase, and nothing has moved yet.** `npx jest` and
   `npx tsc --noEmit`: both clean, and `__tests__/meterAnnouncement.test.ts`'s first 21 names read as
   `prd/19-the-track-nobody-hears.md`'s tables — including the two rows that must come back empty, a
