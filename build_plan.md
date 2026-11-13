@@ -502,16 +502,24 @@ check.
 - [ ] 18. A won't-watch, a manual status and a like all survive "Check for new shows", and nothing anywhere offers to *replace* a library
 
 **Its own sitting, last** — `GROQ_API_KEY=invalid`, redeploy both model functions with `--use-api`
-- [ ] 19. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards.** Plus plan 28: with a library too small to profile, the "Describe your taste above" notice is **gone** (the card above already explains it) and no user-facing copy says "deterministic ranking"
-  **PART-DONE 2026-11-12 — the plan-28 half passes, the key-swap half is the user's.**
+- [x] 19. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards.** Plus plan 28: with a library too small to profile, the "Describe your taste above" notice is **gone** (the card above already explains it) and no user-facing copy says "deterministic ranking"
+  **PASSED — the plan-28 half 2026-11-12, the key-swap half 2026-11-13.**
   Confirmed in source and live: the third notice ("Describe your taste above to get fresh picks the
   deterministic ranking can't find") is now `null` in `src/repositories/GeneratedCandidateRepository.ts`,
   and the two notices that remain say "standard recommendations" instead. No user-facing string
   anywhere says "deterministic ranking" — every hit is a comment or the pipeline's internal word for
   itself. Seen live too, on a guest account (a library too small to profile is exactly this case):
   the taste card explains the state and no notice repeats it underneath.
-  **Left: set `GROQ_API_KEY=invalid`, redeploy both model functions, read the sentence, restore the
-  key.** That is a live-project write and stays the user's.
+  **The key-swap half, 2026-11-13, run by the user because it writes to the live project.** With
+  `GROQ_API_KEY=invalid` and both model functions redeployed, “For you” drew **“The model provider
+  refused the request (401).”** — the function’s own sentence with the provider’s status in it,
+  which is the whole point of the line: a 401 is distinguishable from a 429 at a glance. It reaches
+  the screen because both functions answer a provider refusal with **502** and
+  `isUserFacingEdgeStatus` (`src/repositories/errorMessage.ts:76`) passes every 4xx/5xx but 500
+  through verbatim; the stored profile stayed drawn above it, the degrade path rather than a stale
+  card. **One thing to carry forward:** *unsetting* the key is a different branch with a different
+  sentence and no status at all (“no model key is configured”, 503), so a future run of this line
+  must use a **bad** key, never a missing one.
 
 **Plan 28's own two sittings, both last** — one needs code thrown away afterwards, one is a read
 - [x] 24. Temporarily `throw` in a render body: the root boundary gives a **readable screen with a working retry**, not a white one, and a throw inside `/s/<slug>` gives a message that names **reloading**. **Remove the throws afterwards**, and check the log carries no PII
@@ -921,8 +929,9 @@ step 2 (its two-track and skipped cases; see its bullet), and the two fixes that
   in both, and that the page still renders at all. Needs the deployed web build or a local dev
   server, not the emulator. (`npx tsc --noEmit` and the `grep` for orphaned style keys both ran
   clean in-session; the page load is the half a terminal cannot do.)
-- **Plan 5's Edge Function error messages** — needs the deliberate `GROQ_API_KEY=invalid` deploy
-  and a restore afterwards, so it is its own sitting.
+- **Plan 5's Edge Function error messages** — **CLEARED 2026-11-13** as gate line 19's key-swap
+  half: with a deliberately bad key, “For you” showed “The model provider refused the request
+  (401).” — the function’s own sentence and status, not a generic error. See line 19 above.
 
 Each one's **Check:** block says what to open and what failure looks like. Nothing is pushed until
 they are confirmed.
@@ -1070,6 +1079,14 @@ mostly; none needs a device.
   exit saying nothing was touched, and `ls .env.region-cutover.local` must then report no such
   file. Failure is any mutation before a confirmation gate, a `supabase` invocation before it, or
   the script assuming the region instead of making you pick it.
+  **CLEARED 2026-11-13.** Banner read `19 stages`; stage 1 drew as ‘Stage 1/19 · Read this first
+  — and the gate’; **n** exited 0 printing “Nothing was touched: no .env write, no supabase
+  invocation, no project created.” All three failure modes ruled out, not assumed: `git status` was
+  clean afterwards and `.env.region-cutover.local` absent (no mutation); the only `curl` above the
+  gate line is inside a function body nothing calls before it, and the first real `npx supabase` is
+  in stage 5 (no invocation before the gate); and stage 5 has the human pick ‘West EU (Paris)’ by
+  name behind two `warn` lines about general regions, then re-reads it back from the Management API
+  — the region is never assumed. Run by Claude, since the whole check is a local script’s stdout.
 - **Plan 25 step 2 — `GLOSSARY.md` agrees with the data model.** Read it term by term against
   `SPECS.md`'s Data model and status-derivation table: every status name, every `watch_state` value
   and every derived label appears exactly once, and nothing contradicts that table. Failure is a

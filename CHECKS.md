@@ -5,9 +5,9 @@ check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in 
 the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
 including the reasoning this file compresses away.
 
-**7 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+**6 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Cleared, 30 of them:** 1–12, 15, 20–34, 36, 37 — i.e. everything but **13, 14, 16, 17, 18, 19, 35**. *(Rewritten 2026-11-12: the per-line
+**Cleared, 31 of them:** 1–12, 15, 19–34, 36, 37 — i.e. everything but **13, 14, 16, 17, 18, 35**. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
@@ -86,21 +86,20 @@ than ticked, and that is the system working.
 
 **Start here, because the lowest number is not the next one to run.** Told "continue the checks",
 the usual rule is *first unticked line, in order* — that rule misleads now. **13 is first and 13 is
-blocked**, and three more below it wait on an account or a list nobody has yet. In order of what is
-actually runnable:
+blocked**, and every line but one waits on an account, a list or a push nobody has yet. In order of
+what is actually runnable:
 
 | Order | Line | What it needs from you first |
 |---|---|---|
-| **1st** | **19** | `GROQ_API_KEY=invalid`, redeploy both model functions, read the sentence, restore the key. A live-project write, so yours. |
-| 2nd | **35** | A push first. How far behind the deploy is: `git rev-list --count origin/master..HEAD` — count it, never quote a number written down earlier. |
+| **1st** | **35** | A push first — and Claude will not push unasked. How far behind the deploy is: `git rev-list --count origin/master..HEAD`, counted now, never a number written down earlier. |
 | — | **13** | **Blocked.** Needs a MAL list carrying a show this app does not already track. Nothing to do until then. |
 | — | **14** | `import` is unreachable on an account that has imported; `new-shows` has no rows (same cause as 13). |
 | — | **16, 17, 18** | A **fresh** MAL account, never imported. |
 
-So: **19 is the next real one**, and it is yours — it writes to the live project. **37 cleared
-2026-11-13**, driven end to end by script (see below), which is also the pattern to reach for when a
-line needs a browser: a Playwright run that makes its own guest account measures more than a look
-can, and needs nobody at the keyboard.
+So: **every gate line left needs something from outside this repo** — a push, a MAL list, or a MAL
+account that has never imported. **37 was cleared end to end by script** (2026-11-13), which is the
+pattern to reach for whenever a line needs a browser: a Playwright run that makes its own guest
+account measures more than a look can, and needs nobody at the keyboard.
 
 ## The MyAnimeList group — one cleared, three waiting on a different account
 
@@ -184,7 +183,7 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
   **This was the line holding `prd/10-the-second-register.md` open.**
 </details>
 
-## Browser only
+## Browser only — *this section is now empty too*
 
 - [x] **29. "Mark all" is one transaction.** **Part-done 2026-11-12 — all three failure modes are
   now ruled out on paper, so only the click-through is left.** The remote has all 21 migrations with
@@ -209,15 +208,18 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
   a Dungeon? (3/7, 0/1). **Both halves of this check are runnable**, and "Watched everything" has
   plenty to act on.
 
-- [ ] **19. The model's error path.** **Part-done 2026-11-12 — the second half passed.** No
-  user-facing text says "deterministic ranking" (every hit is a comment), and the "Describe your
-  taste above" notice is gone: it is `null` in source, and a guest account — a library too small to
-  profile, which is exactly this case — shows the taste card explaining the state with nothing
-  repeating it underneath.
-  **Left, and it is yours because it writes to the live project:** set `GROQ_API_KEY=invalid`,
-  redeploy both model functions (`--use-api --yes`), open "For you" and confirm it shows **the
-  function's own sentence with its HTTP status**, not a generic error. **Restore the real key
-  afterwards.**
+- [x] **19. The model’s error path. PASSED — second half 2026-11-12, first half 2026-11-13.**
+  The key-swap half: with `GROQ_API_KEY=invalid` and both model functions redeployed, **“For you”
+  showed “The model provider refused the request (401).”** — the function’s own sentence carrying
+  the provider’s status, not a generic error. It reaches the screen because both functions return
+  **502** for a provider refusal and `isUserFacingEdgeStatus` (`src/repositories/errorMessage.ts:76`)
+  passes every 4xx/5xx but 500 through verbatim. The stored profile stayed drawn above it, which is
+  the degrade path working rather than a stale card. **Worth carrying forward:** *unsetting* the key
+  is a different path with a different sentence and no status (“no model key is configured”, 503),
+  so this line has to be run with a **bad** key, never a missing one.
+  The second half, 2026-11-12: no user-facing text says “deterministic ranking” (every hit is a
+  comment), and the “Describe your taste above” notice is gone — `null` in source, and a guest
+  account shows the taste card explaining the state with nothing repeating it underneath.
 
 ## Deployed site — and it needs a push first
 
@@ -298,8 +300,12 @@ real contradictions; see `build_plan.md` for what they were).
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [ ] **B.** Open Discover with the Network tab open; then
   `select key from api_cache where key like 'browse:%' order by key` — **three rows** after one visit.
-- [ ] **C.** `bash scripts/region-cutover/wizard.sh`, answer **n** — must print "19 stages", show
-  the gate, and exit saying nothing was touched. *(Mostly done 2026-11-10; just confirm "19 stages".)*
+- [x] **C.** ~~`bash scripts/region-cutover/wizard.sh`, answer **n**.~~ **Done 2026-11-13.**
+  Printed `19 stages` in the banner, then `Stage 1/19 - Read this first - and the gate`, and on **n**
+  exited 0 with "Nothing was touched: no .env write, no supabase invocation, no project created."
+  Verified rather than taken on trust: `git status` clean afterwards, `.env.region-cutover.local`
+  still absent, the only `curl` above the gate sits inside an uncalled function body, and stage 5
+  makes **you** pick the region by name (two warn lines against a general region), not assuming it.
 - [x] **D.** ~~Read `GLOSSARY.md` term by term against `SPECS.md`'s data model.~~ **Done
   2026-11-12 — and it found two contradictions, both now fixed.** `GLOSSARY.md`'s "Display name"
   still led with the MyAnimeList username (removed 2026-11-08 under MAL §3(c)); `SPECS.md` called
