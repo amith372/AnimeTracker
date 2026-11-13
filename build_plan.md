@@ -1074,6 +1074,35 @@ mostly; none needs a device.
   `select key from api_cache where key like 'browse:%' order by key` — three rows after one Discover
   visit, two seasons and the ranking, each at offset 0. The full check is
   `prd/9-faster-loading.md` step 1; it needs a Network tab.
+  **RUN 2026-11-13, AND IT FAILED — the cache is not being written at all, by any client path.**
+  Driven by `scripts/capture/check-browse-cache.mjs` (Playwright for the visit, PostgREST for the
+  rows: `api_cache` is `anon`-readable by policy, so no SQL editor is needed). The three expected
+  keys were derived from `currentSeason`/`nextSeason` arithmetic **before** the visit —
+  `browse:v1:season:2026:fall:0`, `browse:v1:season:2027:winter:0`, `browse:v1:ranking:all:0`.
+  **0 browse rows before, 0 after.** All three sections drew, and the visit made **3 `mal-discover`
+  + 81 `mal-anime-detail`** calls — and **a second, immediately following visit made exactly the
+  same 84 calls**, so nothing warmed anything.
+  **The cause is one keyword, in two places.** `src/repositories/apiCache.ts:55` and `:135` both
+  write back with `void supabase.from('api_cache').upsert(...)`. A postgrest-js builder is a **lazy
+  thenable** — `PostgrestBuilder.then()` is where the `fetch` is issued (postgrest-js 2.112.2,
+  `src/PostgrestBuilder.ts:465`) — so `void` on it never calls `then` and **no HTTP request is ever
+  made**. The Playwright network log is the direct evidence: 17 `GET api_cache` (the reads, which
+  are awaited) and **zero POSTs**.
+  **Corroborated by the table itself:** all 62 rows in `api_cache` are `detail:` and were written in
+  one burst on 2026-11-12T17:22 by the **server** half, `supabase/functions/_shared/apiCache.ts:70`,
+  which `await`s its upsert. There has never been a `browse:` row or a `resolve:` row — so **owed
+  check A fails for the same cause**, and the comment claiming a guest cannot write is a red herring
+  twice over: the guest session reads `role=authenticated, is_anonymous=true`, which the RLS insert
+  policy admits, and the request is not reaching RLS at all.
+  **What this costs, and why it is not cosmetic:** guardrail #3's "cache results" is the whole of
+  our answer to §6's no-unreasonable-burden duty, and on the client it has never happened. Every
+  Discover visit pays ~84 MAL calls, every time, for every user. CLAUDE.md's "turns a repeat
+  Recommendations visit from minutes into seconds" is currently false of the client path.
+  **The fix is to make the write fire while staying fire-and-forget** — `void builder.then(() => {},
+  () => {})`, or `.then()` with the existing swallow — at both sites. **Not applied: flagged to the
+  user first, since it is the caching layer and a guardrail depends on it.** It also wants a
+  regression test, because `__tests__/apiCacheKeyShape.test.ts` asserts the key *shape* and nothing
+  asserts the write is ever *issued* — which is exactly how this survived.
 - **Plan 25 step 1 — the region wizard's gate holds.** `bash scripts/region-cutover/wizard.sh`,
   then answer **n** at the first question: it must print "19 stages", show the stage-1 gate, and
   exit saying nothing was touched, and `ls .env.region-cutover.local` must then report no such

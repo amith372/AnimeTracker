@@ -298,8 +298,19 @@ real contradictions; see `build_plan.md` for what they were).
   shorter or `ungroupableGenerated` is above zero.
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
-- [ ] **B.** Open Discover with the Network tab open; then
-  `select key from api_cache where key like 'browse:%' order by key` — **three rows** after one visit.
+- [ ] **B. RAN 2026-11-13 BY SCRIPT — and it FAILED, on a real bug.** No SQL editor was needed:
+  `api_cache` is `anon`-readable by policy, so `scripts/capture/check-browse-cache.mjs` drives the
+  visit and reads the rows itself. The three expected keys were derived on paper first.
+  **0 `browse:` rows before the visit and 0 after**, while the visit made 3 `mal-discover` + 81
+  `mal-anime-detail` calls — and **a second visit straight after made the same 84 calls**.
+  **Cause:** `src/repositories/apiCache.ts:55` and `:135` write back with
+  `void supabase.from(...).upsert(...)`, and a postgrest-js builder only issues its `fetch` inside
+  `then()` — so the request is never made. Every row in the table is a `detail:` one written by the
+  **server** half, which `await`s. **Owed check A fails for the same cause** (no `resolve:` row has
+  ever existed either).
+  **Nothing has been changed.** The fix is one keyword at two sites, but it is the caching layer
+  that guardrail #3 leans on, so it is yours to say go. This line stays unticked until it is fixed
+  and the three rows actually appear.
 - [x] **C.** ~~`bash scripts/region-cutover/wizard.sh`, answer **n**.~~ **Done 2026-11-13.**
   Printed `19 stages` in the banner, then `Stage 1/19 - Read this first - and the gate`, and on **n**
   exited 0 with "Nothing was touched: no .env write, no supabase invocation, no project created."
