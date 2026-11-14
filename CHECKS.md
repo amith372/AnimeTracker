@@ -28,9 +28,12 @@ npx expo run:android                 # or: npx expo start --dev-client
 
 `Medium_Phone_API_36.1` is ARM and refuses to start; `Medium_S21`'s `config.ini` is unreadable.
 
-> **State at the end of the 2026-11-12 sitting — verify it, do not assume it.** The emulator
-> (`Samsung_Galaxy_S21`) was left **running and signed in** on the MAL-linked account, and Metro was
-> already up as `expo start --web` on **`192.168.1.204:8081`**. If both are still true, rule 1 is
+> **State at the end of the 2026-11-14 sitting — verify it, do not assume it.** The emulator
+> (`Samsung_Galaxy_S21`) is **no longer signed in to MyAnimeList**: check F’s last clause required a
+> fresh install, so `adb shell pm clear com.amith.animetracker` wiped it and the device is now a
+> **guest**. Restoring the MAL-linked account needs **your MAL password typed on the device** — a
+> session cannot do it. Metro was last up as `expo start --web` on **`192.168.1.204:8081`** (and
+> never pipe `expo start` into `head`: the closed pipe SIGPIPEs it, which killed it twice here). If both are still true, rule 1 is
 > satisfied without starting anything — `adb devices` and `netstat -ano | grep ":8081"` answer it in
 > two commands. If they are not, rule 1 applies again in full and you ask.
 > Two other facts from that sitting that cost time to learn: **TalkBack is not installed on this
