@@ -60,17 +60,31 @@ check the user runs, and stop.
 >   named: **`discover.tsx` and `recommend.tsx` have no session or consent gate**, so the obvious
 >   one-line version of "remember where they were" would walk a cold start around the login gate and
 >   the privacy notice.
-> - **§4(f)'s minimum-age gap** — the one open compliance row that is a product decision. *Finding:*
->   the entry predates plan 34, which shipped the exact mechanism it needs (a pre-session notice
->   held in `deviceConsent.ts`, flushed onto the account), and an age is content generated here, so
->   guardrail #6 does not reach it. Open on email/password and guest only.
-> - **§4(f)'s policy-change version** — needs a migration. *Finding:* the entry misses that
->   `taste-candidates` and `taste-profile` both gate server-side on `privacy_consented_at` as a bare
->   presence check, so a version has to reach two Edge Functions as well; and `deviceConsent.ts`
->   stores a bare timestamp string, so that format would have to migrate too.
+> - **§4(f)'s minimum-age gap** — the one open compliance row that is a product decision. *Round
+>   thirteen's finding:* the entry predates plan 34, which shipped the exact mechanism it needs (a
+>   pre-session notice held in `src/repositories/deviceConsent.ts`, flushed onto the account), and an
+>   age is content generated here, so guardrail #6 does not reach it. *Round fifteen's finding,
+>   verified in code:* **that gate is auth-path-agnostic** — `consentDestination` fires on
+>   no-session-no-device-record before `/onboarding/login`, i.e. on **all three** auth paths — so
+>   "open on email/password and guest only" is a **decision about where to ask, not something the
+>   mechanism gives you.** An age field riding the existing notice reaches the MAL path too unless
+>   the screen branches, and it has no other reason to.
+> - **§4(f)'s policy-change version** — needs a migration. *Round thirteen's finding, re-verified in
+>   round fifteen:* `taste-candidates/index.ts:194` and `taste-profile/index.ts:146` **both** gate
+>   server-side on `privacy_consented_at` as a bare presence check, so a version has to reach two
+>   Edge Functions as well; and `deviceConsent.ts` stores a bare ISO string (`recordDeviceConsent`
+>   writes `new Date().toISOString()`), so that format would have to migrate too. Round ten declined
+>   this one on exactly that cost — it is the most expensive of the three left.
 > - **The share row prints its figures twice for `WATCHED_PARTIAL`** — new 2026-11-14, found while
->   writing `prd/27` and deliberately left out of it. Small, and it wants the same sitting as
->   `DESIGN.md`'s screen-reader bullet, since both want the same restructure.
+>   writing `prd/27` and deliberately left out of it. *Round fifteen's finding: the entry names the
+>   wrong entanglement.* It says the work wants the same sitting as `DESIGN.md`'s screen-reader
+>   bullet; the actual tangle is that **removing the counts line breaks that bullet's own warrant**
+>   — it reads "the warrant holds on the share page, which draws the meter inside its counts
+>   branch", so deleting the text adds a **fourth** screen-reader hole to the three it already
+>   records, on top of reopening the `WATCHED_FORGOT` meter hole the *other* bullet describes
+>   ("by accident of structure rather than by rule"). **Two `DESIGN.md` bullets move, not one** —
+>   `### Progress — two forms`'s `WATCHED_FORGOT` bullet and its screen-reader bullet. Still the
+>   smallest of the three.
 >
 > **Not a PRD candidate: the tab-bar label clipping.** Measurement has not reproduced it at any
 > height from 900 down to 240, so what it needs is the user's own `window.innerWidth/innerHeight`
