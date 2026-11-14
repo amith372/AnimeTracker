@@ -21,17 +21,20 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Five sign-offs are waiting and none is a session's own work: plan 40 step 1 (`prd/26`, drop
+> **Six sign-offs are waiting and none is a session's own work: plan 40 step 1 (`prd/26`, drop
 > reasons), plan 41 step 1 (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking
-> for three more shows), plan 43 step 1 (`prd/29`, where the × lands) and plan 44 step 1 (`prd/30`,
-> the share row's doubled figures).** All five PRDs are written, all unsigned, every question carries
-> a recommendation — except `prd/29`'s first, which is the one question a session cannot answer and
-> the thing that plan is waiting on. They need the user's answers, so a session that opens one and
-> stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer **43**:
-> its question 1 is a single choice between two named symptoms, it is the cheapest of the five to
-> answer, and the answer may close the entry with no code at all. Then **44**, whose question 1 is a
-> two-way choice with a precedent attached and whose answer also decides plan 41's shape (`prd/30`
-> q3) — so **44 before 41**. After that **42**, which fixes a measured defect.
+> for three more shows), plan 43 step 1 (`prd/29`, where the × lands), plan 44 step 1 (`prd/30`, the
+> share row's doubled figures) and plan 45 step 1 (`prd/31`, the taste profile that says presence).**
+> All six PRDs are written, all unsigned, every question carries a recommendation — except `prd/29`'s
+> first, which is the one question a session cannot answer and the thing that plan is waiting on.
+> They need the user's answers, so a session that opens one and stops has delivered nothing — **open
+> one only if the user asks for it.** If they do, prefer **43**: its question 1 is a single choice
+> between two named symptoms, it is the cheapest of the six to answer, and the answer may close the
+> entry with no code at all. Then **44**, whose question 1 is a two-way choice with a precedent
+> attached and whose answer also decides plan 41's shape (`prd/30` q3) — so **44 before 41**. After
+> that **42** or **45**, each of which fixes a measured defect; **45's question 3 is the only one of
+> the six that is a compliance decision** (guardrail #6 reaches one of its four options), so read it
+> before answering rather than picking off the recommendations.
 >
 > ### The candidates for round seventeen, with round sixteen's findings attached
 >
@@ -74,16 +77,15 @@ check the user runs, and stop.
 >   finding:* it wants **the same `deviceConsent.ts` format change the minimum-age gap wants** (one
 >   key holding one bare ISO string, which neither a version nor an age fits beside), so the two
 >   §4(f) rows are cheaper taken together than apart — an entanglement neither entry names.
-> - **The taste profile's positive half flattens to 1.0** — raised as a candidate by round sixteen
->   out of its own "What is still owed" entry, which had never been put up before. *Round sixteen's
->   findings, verified in code:* the entry says "the positive half", but `buildTagAffinity` is shared
->   by **genre, studio and source**, and studio/source pass no dropped series — so those two axes are
->   **entirely** the flattened half. And `scoreTagOverlap` is a **mean** over the candidate's tags
->   (`total / candidateTags.length`), so with every library tag at exactly 1.0 the score becomes the
->   *fraction* of a candidate's tags the library has met: **tag count becomes the discriminator**, a
->   one-studio match scoring 1.0 where a two-studio co-production scores 0.5, and `source` (a single
->   string) going binary. The entry calls this "not a defect"; that judgement was made about genre
->   alone.
+> - ~~**The taste profile's positive half flattens to 1.0**~~ — **promoted 2026-11-14, round
+>   sixteen's second pick** (the user asked for a second PRD the same sitting). It is
+>   `prd/31-the-profile-that-says-presence.md` and **plan 45**, written and awaiting sign-off.
+>   **Round sixteen's own finding was overstated and `prd/31` corrects it**: "tag count becomes the
+>   discriminator" is too strong — the score becomes the *fraction* of a candidate's tags the library
+>   has met, so the axis degrades from a **preference** measure to a **familiarity** one rather than
+>   stopping. And the entry's prescription ("a behaviour change to the positive half") is the one
+>   thing the plan must not do: `positive >= 1` is **step 1 of `DROPPED_GENRE_WEIGHT`'s proof**, so
+>   lowering it ships the `Shounen` wipe-out the negative half was built to prevent.
 >
 > **Not a PRD candidate: the tab-bar label clipping.** Measurement has not reproduced it at any
 > height from 900 down to 240, so what it needs is the user's own `window.innerWidth/innerHeight`
@@ -2130,15 +2132,18 @@ Carried forward from finished work. None of these is scheduled, and none is a co
   code; and merging `recommendations` into `DETAIL_FIELDS` — documented as one call by MAL's own
   sample — is **not free**, because it would bump `detail:` to v6 across a shared cache and tax 160
   candidate rows with a field no candidate reads.
-- **`buildGenreAffinity`'s positive half cancels tag frequency rather than correcting for it**
-  (found while building step 3). Dividing a tag's accumulated weight by how many of *the user's*
-  series carry it yields the mean weight per carrying series, so in a library with no `liked`
-  series every watched tag lands at exactly 1.0 and the profile only distinguishes which tags
-  appear at all. Its comment claims a TF-IDF-style correction, which needs the tag's frequency in
-  the *corpus*, not in the user's own list. Not a defect — "which tags appear in your library,
-  weighted by what you liked" is a real if blunt signal, and step 3's negative half is built to be
-  frequency-sensitive on its own terms. Fixing it is a behaviour change to the positive half and
-  wants its own step, probably folded into step 5 when the other taste axes land.
+- **`buildGenreAffinity`'s positive half cancels tag frequency rather than correcting for it —
+  PROMOTED, 2026-11-14.** It is `prd/31-the-profile-that-says-presence.md` and **plan 45** now,
+  written and awaiting sign-off. Everything this entry said is in that file, and the two things it
+  got wrong are corrected there: **its prescription is the one thing the plan must not do**
+  (`positive >= 1` is step 1 of `DROPPED_GENRE_WEIGHT`'s proof, so changing the positive half ships
+  the `Shounen` wipe-out), and a real TF-IDF correction **is not available** because the only tag
+  population in memory is a pool built from the user's own library, where an IDF would suppress
+  their favourite genres hardest. **What the plan builds instead is a finding neither this entry nor
+  the asking had:** `addAxis` drops an axis with *no data* but not one that is **constant**, so a
+  flat `source` axis spends 0.15 of the taste half on an ordering it cannot produce — taking the
+  taste half's range to ~65% and the 60/40 split to about 70/30. Six open questions, each with a
+  recommendation.
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -2227,11 +2232,12 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Seventeen sections as of 2026-11-14's seventh sitting, and six have unbuilt code: plan 37, plan 38,
-plan 40, plan 41, plan 42 and plan 44 — plan 43 may turn out to have none.** Plans 40 to 44 are the
-newest and are the only five a session can move on, each one's step 1 being a sign-off. **Plan 44
-and plan 41 are the one pair with an order between them: 44 first** (`prd/30` q3 — 44 closes the
-truncation that is plan 41's bug-fix warrant, so signing 41 first wastes its status-line work).
+**Eighteen sections as of 2026-11-14's seventh sitting, and seven have unbuilt code: plan 37, plan
+38, plan 40, plan 41, plan 42, plan 44 and plan 45 — plan 43 may turn out to have none.** Plans 40 to
+45 are the newest and are the only six a session can move on, each one's step 1 being a sign-off.
+**Plan 44 and plan 41 are the one pair with an order between them: 44 first** (`prd/30` q3 — 44
+closes the truncation that is plan 41's bug-fix warrant, so signing 41 first wastes its status-line
+work).
 Plan 38 is complete in code and plan 37's step 3
 waits on the user reading step 2's probe, so those two are not takeable.
 Plan 39 was signed off and built out entire on 2026-11-14 and has only its check left.
@@ -2769,6 +2775,63 @@ that matters.**
   `WATCHED_FORGOT` as the public word "Watched" to avoid "something slightly embarrassing", while
   every row in that bucket then publishes "Watched (forgot details)" anyway — q7, recommended left
   alone, because de-duplicating removes a redundant statement where that would remove a true one.
+
+# Plan 45 — The taste profile says "you have met this", not "you like this" · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: six questions, each with a recommendation, and q3 is a compliance decision**
+
+`prd/31-the-profile-that-says-presence.md`. The carried "What is still owed" entry on
+`buildGenreAffinity`'s positive half, open since plan 1 step 3 built it and **never put up as a
+candidate until round sixteen**, which added it to the asking and then took it as the sitting's
+second PRD at the user's request.
+
+**Three steps: the sign-off, one predicate plus four comments, and the tests.** Pure domain code in
+one file. No payload, no network, no migration, no Edge Function.
+
+**What writing it found. The entry's prescription is the one thing the plan must not do, and the
+thing worth building was in neither the entry nor the asking.**
+
+- **`positive >= 1` is step 1 of `DROPPED_GENRE_WEIGHT`'s proof** (`recommendations.ts`:368-386), so
+  the flattening the entry wants fixed is what guarantees that a tag with any watched series can be
+  neutralised by drops but never **inverted**. Lower it and `Shounen` can go negative on a few
+  drops — the exact wipe-out the negative half was designed around, and which
+  `__tests__/recommendations.test.ts`:702 exists to prevent. **The positive half is load-bearing for
+  the negative half's safety**, which the entry does not know.
+- **A real TF-IDF correction is not available.** Its own comment says why without noticing: the
+  correction needs the tag's frequency in the **corpus**, and this app has none. The only tag
+  population in memory is the candidate pool, built from MAL's recommendations *for the user's own
+  shows* — so an IDF against it would **suppress their favourite genres hardest**. Not a cheap
+  approximation of the right answer; a sign-flip on it.
+- **The obvious substitute — a volume term — reverses a tested decision by name.**
+  `__tests__/recommendations.test.ts`:312 asserts a genre on nearly every watched series counts for
+  **less** than a rare one, because ubiquity "says nothing about taste".
+- **Round sixteen's own finding was overstated, and correcting it located the fix.** "Tag count
+  becomes the discriminator" is too strong: the score becomes the **fraction** of a candidate's tags
+  the library has met, so the axis degrades from a *preference* measure to a *familiarity* one. Per-
+  tag sensitivity is `1/n`, so `source` (one element) is binary and a two-studio co-production
+  scores 0.5 against a one-studio match's 1.0.
+- **What the plan builds: `addAxis` drops an axis with no data but not one that is constant.** Its
+  own comment states the doctrine — an axis that "says nothing about anybody" must not take "a fifth
+  of the taste half" — but the test is `profile non-empty && some candidate carries a value`, which a
+  constant passes. `normalize` then maps every equal score to exactly 1.0, so the axis changes no
+  ordering while still consuming its share of `axisWeightTotal`. **Derived:** with `source` flat the
+  taste half's spread falls to **78.6%** of intended; with `studio` and `source` both flat (the
+  no-`liked` case) to **65%**, taking the 60/40 split to about **70/30** — against
+  `MAL_TALLY_WEIGHT`'s own "This split is deliberately *unchanged*".
+- **The all-zero case is worse, because it is the case the doctrine names.** A library of studios
+  {A,B} against a pool entirely from {C} passes both halves of the "has data" test and scores every
+  candidate 0 — "a flat zero", the thing redistribution exists to avoid. So `normalize`'s claim that
+  `max === 0` is "only reachable on the genre side" is **false**: studio and source reach it with no
+  negative number anywhere.
+- **The real cause is an empty input, not a wrong formula, and that is q3 — the user's.** `liked` is
+  written from exactly one place (the heart in Series Detail's hero), nothing prompts for it, and
+  **`mal-import` never sets it** — it asks for `list_status` and reads only `.status`. So the flat
+  profile is where every account starts and stays. Four options are named; **(d), MAL's
+  `list_status.score`, rides along in the import response today and is discarded**, so using it costs
+  no new request — but storing it is a new category of MAL-obtained user data in Postgres, which
+  **guardrail #6 sends back to the user**. Recommended (a) for this plan, (c) if a follow-up is
+  wanted, and **not (d) without a deliberate §3(c) decision.**
+- **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
+  every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
+  the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
