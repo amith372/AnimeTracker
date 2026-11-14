@@ -57,7 +57,7 @@ supabase/.temp/
 # files by the review sub-agents and by nothing else. Dies with design_review.md (plan 27 step 6).
 .design-review/
 
-# Check-B capture output (scripts/capture/check-browse-cache.mjs)
-discover-checkB.png
-checkF-share.png
-checkF-sharedview.png
+# Screenshots written by scripts/capture/* -- a pattern rather than one line per file, which is
+# how this grew to three entries and still missed the next script's two.
+check*.png
+discover-check*.png

@@ -1284,6 +1284,34 @@ mostly; none needs a device.
   subtree. **Left: the grid row (wide web only — a phone draws the list), and hearing it with
   TalkBack on**, which needs a device that has it. TalkBack was never switched on, so "nothing
   visible has moved" is trivially true and still owed.
+  **The grid clause then PASSED 2026-11-14, by script — `scripts/capture/check-grid-announcement.mjs`.**
+  The thing TalkBack reads is the accessibility tree, and on web that is `aria-label`, which
+  Playwright reads exactly — so the half of this line that is about *what is there to be read* needs
+  no TalkBack, only the wide register a phone never draws. On a **guest** with Black Clover added as
+  "Currently watching", one of its two seasons ticked in the add dialog’s own picker:
+  the grid card read **`"Black Clover, Currently watching, 1 of 2 seasons"`**, matching a string
+  **derived on paper from the picker’s row count before the Add was pressed**, and the narrow-width
+  list row read **the identical string**. So "the same row in the grid reads the same" is settled.
+  Third clause, worth having separately: the label contains **no `/`** — `spokenProgressPhrase` says
+  "1 of 2" where the visible meter says "1/2", and a leak of the eye’s wording into the ear is the
+  exact failure the two-wordings split exists to prevent.
+  **Mutation-checked, as a new assertion must be:** swapping `statusLabel` and `meterAnnouncement`
+  in `LibraryGridCard`’s label failed clauses 1 and 3 and left clause 2 passing, so the three are
+  independent rather than one string compare in three costumes. Reverted.
+  **Three script bugs were found before any result was, and all three presented as a refusal to
+  produce a verdict rather than a false pass** — worth keeping, since each would have read as a
+  clean answer: the add dialog’s five status choices are RN-Web **radios** (a click on the label text
+  is swallowed, so step 2 never opened and every multi-season series read as single-entry — it
+  reported Black Clover, which Discover itself labels "2 seasons"); step 1’s primary button is
+  **"Next"**, not "Add", whenever a second step is needed (`AddSeriesDialog.tsx:293`); and the
+  Discover tiles **stay in the DOM behind the modal** reading "…, 2 seasons · Fall 2017", which a
+  case-insensitive `/season/` counted as entry rows and would have inflated the very total the
+  expected string is derived from.
+  **STILL OWED, and not reachable on this machine at all:** hearing it with TalkBack on, plus the
+  "nothing visible moved with TalkBack off" clause that is trivially true until it has been on.
+  `Samsung_Galaxy_S21` **cannot install TalkBack**: `PlayStore.enabled=false` and the image is
+  `google_apis`, not `google_apis_playstore`, so there is no Store on it — a firmer answer than
+  2026-11-12’s "no package found", and one that rules out the AVD rather than its current state.
 - ~~**Plan 36 step 2 — the number the rest of the plan is worth building in proportion to.**~~
   **Superseded 2026-11-10 by step 3's check below, and not because it was run.** Step 3 landed first
   on the user's instruction, so the baseline this line asked for no longer exists to be read: the

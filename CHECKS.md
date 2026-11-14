@@ -362,15 +362,20 @@ reason to read each of these for what it actually needs before assuming it needs
 - [x] **G.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/meterAnnouncement.test.ts`.~~
   **Done 2026-11-12.** Both clean. The first 21 names are exactly the behaviour tests and all map to
   `prd/19`; `ProgressMeter.tsx`'s two comments both say six call sites and name all six.
-- [ ] **H. Needs TalkBack — and this emulator does not have it.** Checked 2026-11-12:
-  `Samsung_Galaxy_S21` has no TalkBack package installed, so the line cannot be run here at all.
-  **The strings themselves are settled**, read from the live accessibility tree (which is what
-  TalkBack reads): `"Black Clover, Watched 1/2 seasons, 1/1 movies"` — title, status, progress, in
-  that order, counts **once**; Reconcile the same (`"Pokémon, Watched 10/12 seasons, 25/43
-  movies"`); and neither of the two that must not change has — `"Assassination Classroom, Watched"`
-  and `"Gurren Lagann, Watched (forgot details)"`, both with no progress appended. The track is not
-  focusable (`accessibilityElementsHidden` on `ProgressMeter`). **What is left needs a device with
-  TalkBack**: hearing it, and the grid row (wide web — a phone draws the list).
+- [ ] **H. The grid clause PASSED 2026-11-14. What is left needs TalkBack, which this AVD cannot
+  install.** `scripts/capture/check-grid-announcement.mjs` settled the half that is about *what is
+  there to be read*: on a guest with Black Clover added as "Currently watching" and one of its two
+  seasons ticked, the **grid card** read `"Black Clover, Currently watching, 1 of 2 seasons"` —
+  matching a string derived on paper from the picker’s row count **before** Add was pressed — and the
+  narrow-width **list row** read the identical string. The label also carries **no `/`**: the spoken
+  wording says "1 of 2" where the meter shows "1/2", and that split is the point. Mutation-checked
+  by swapping the label’s two middle elements, which failed two of the three clauses and left the
+  third passing.
+  **Left, and not runnable here:** hearing it with TalkBack on, and the "nothing visible moved with
+  TalkBack off" clause that cannot mean anything until it has been on. `Samsung_Galaxy_S21` has
+  **no Play Store** (`PlayStore.enabled=false`, image `google_apis` rather than
+  `google_apis_playstore`), so TalkBack cannot be installed on it — this needs a different device,
+  or a sideloaded APK nobody has asked for.
 
 ---
 
