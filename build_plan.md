@@ -8,7 +8,7 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-14's fifth sitting
+> ## What a session told "continue" does, as of 2026-11-14's sixth sitting
 >
 > **Write the next PRD. One per sitting, from the candidates below — that is the user's standing
 > instruction this week, given 2026-11-14 in those words: "set it so i could clear and then tell u
@@ -17,25 +17,27 @@ check the user runs, and stop.
 > writes that PRD.
 >
 > **Do not pick the candidate yourself. Put them up with `AskUserQuestion` and let the user choose**
-> — that is how the last five PRDs were chosen, and the choosing is also when the entry's errors
+> — that is how the last six PRDs were chosen, and the choosing is also when the entry's errors
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Three sign-offs are waiting and none is a session's own work: plan 40 step 1 (`prd/26`, drop
-> reasons, seven questions), plan 41 step 1 (`prd/27`, the share page's type, seven questions) and
-> plan 42 step 1 (`prd/28`, arc tracking for three more shows, seven questions).** All three PRDs
-> are written, all unsigned, every question carries a recommendation. They need the user's answers,
-> so a session that opens one and stops has delivered nothing — **open one only if the user asks for
-> it.** If they do, prefer **41** or **42**: each one's own steps fix a *measured* defect (41: the
-> share page's status label already ellipsizes at 12px, cutting the movies half of a dual count;
-> 42: the import path writes a `WATCHED` arc-tracked entry with an empty arc set, today, and the
-> first arc tap then sends the series backwards) rather than only adding a capability.
+> **Four sign-offs are waiting and none is a session's own work: plan 40 step 1 (`prd/26`, drop
+> reasons), plan 41 step 1 (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking
+> for three more shows) and plan 43 step 1 (`prd/29`, where the × lands).** All four PRDs are
+> written, all unsigned, every question carries a recommendation — except `prd/29`'s first, which is
+> the one question a session cannot answer and the thing that plan is waiting on. They need the
+> user's answers, so a session that opens one and stops has delivered nothing — **open one only if
+> the user asks for it.** If they do, prefer **43**: its question 1 is a single choice between two
+> named symptoms, it is the cheapest of the four to answer, and the answer may close the entry with
+> no code at all. After that **41** or **42**, each of which fixes a measured defect.
 >
-> ### The candidates for round fifteen, with round fourteen's findings attached
+> ### The candidates for round sixteen, with round fifteen's findings attached
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
-> out to be factually wrong or incomplete when read closely — four rounds running — so check the
-> claims against the repo before designing from them.**
+> out to be factually wrong or incomplete when read closely — five rounds running — so check the
+> claims against the repo before designing from them. **Round fifteen is the one to copy: two of its
+> candidate's three branches were settled by reading the code, so the user is left with one real
+> question instead of three.****
 >
 > - ~~**Arc tracking for three more shows**~~ — **promoted 2026-11-14, round fourteen's pick. It is
 >   `prd/28-more-arc-tracked-shows.md` and plan 42**, written and awaiting sign-off. The round
@@ -47,10 +49,17 @@ check the user runs, and stop.
 >   reading:** the "zero watched entries" claim depends on what `groupIntoSeries` puts in the group,
 >   which only MAL's relation data can say, so `prd/28` step 2 is a measurement the user runs before
 >   any arc list is written.
-> - **The × should land you where you were last** — *finding:* the entry's three-way (a)/(b)/(c)
->   question is probably two-way. Every piece of Library state is plain `useState` on a screen the
->   root stack keeps mounted, so `router.back()` loses nothing and only the cold load does —
->   collapsing (a) and (b) into one piece of work. Unverified; measure before designing.
+> - ~~**The × should land you where you were last**~~ — **promoted 2026-11-14, round fifteen's pick.
+>   It is `prd/29-back-where-you-were.md` and plan 43**, written and awaiting sign-off. The round
+>   **settled two of the entry's three branches by reading the code**: the vague-caption branch is
+>   **unreachable** (only two screens push to Detail and both are mapped; preview hands off with
+>   `replace`, and Discover's Add never navigates at all), and the lost-state branch mostly
+>   **evaporates** — `app/(tabs)/index.tsx:134-143` already documents, with a shipped bug as the
+>   evidence, that the Library stays mounted when a screen is pushed over it, so every `useState` on
+>   it survives `router.back()`. What is left is two candidates, and a constraint the entry never
+>   named: **`discover.tsx` and `recommend.tsx` have no session or consent gate**, so the obvious
+>   one-line version of "remember where they were" would walk a cold start around the login gate and
+>   the privacy notice.
 > - **§4(f)'s minimum-age gap** — the one open compliance row that is a product decision. *Finding:*
 >   the entry predates plan 34, which shipped the exact mechanism it needs (a pre-session notice
 >   held in `deviceConsent.ts`, flushed onto the account), and an age is content generated here, so
@@ -1798,23 +1807,12 @@ Carried forward from finished work. None of these is scheduled, and none is a co
   viewport it covered the privacy notice's own "I understand — continue" button and no click could
   reach it. 200px is not a viewport anyone has, so this is a note rather than a defect.
 
-- **The × should land you where you were last. Raised by the user 2026-11-10, while check 4 was
-  passing** — the control works everywhere it was asked to, which is why 4 is ticked; this is a want
-  about *where* it goes, not a dead button. **What the code does today**, read rather than recalled:
-  `src/hooks/useBackDestination.ts` calls `router.back()` whenever there is a route underneath, and
-  `router.replace('/')` only when `routePathBelow` returns `null` — a cold load, where there is
-  nothing to pop and a bare back would be the dead control plans 11/17 were built to fix. So "where
-  you were last" is already the behaviour in every case the navigator can answer, and the gap is in
-  one of three places, **which one is not yet recorded**: (a) the cold-load fallback, where the only
-  way to do better is a remembered destination outside the navigator, (b) a *route* that is right
-  while its **state** is lost — the Library's scroll position, filter chip and count lens are not
-  restored by `router.back()`, so "back to the Library" can be the right screen at the wrong place,
-  or (c) the caption, where `src/domain/backDestination.ts`'s `LABELS` maps exactly two routes
-  (`(tabs)/index`, `(tabs)/recommend`) and every other origin falls back to the deliberately vague
-  "Back". **Ask the user which before anything is designed** — (a) and (b) are different pieces of
-  work with different costs, and (c) is a two-line map entry.
-  **A PRD either way**, since (a) and (b) both mean state that outlives a screen, and (b) touches
-  every screen that pushes to Detail.
+- **The × should land you where you were last — PROMOTED, 2026-11-14.** It is
+  `prd/29-back-where-you-were.md` and **plan 43** now, written and awaiting sign-off; the two
+  branches the reading **settled** (the caption is unreachable, the lost state mostly evaporates),
+  the two candidates that are left, the ungated sibling tabs that constrain the remaining one and
+  the six open questions are all there rather than here. **Its question 1 is the user's alone** —
+  which of the two symptoms they saw — and the answer may close the entry with no code.
 - **The shared list page reads too small — PROMOTED, 2026-11-14.** It is
   `prd/27-share-page-scale.md` and **plan 41** now, written and awaiting sign-off; the row's real
   278px measure, the status label that **already truncates at 12px**, the two things this entry had
@@ -2222,9 +2220,9 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Fifteen sections as of 2026-11-14's fifth sitting, and five have unbuilt code: plan 37, plan 38,
-plan 40, plan 41 and plan 42.** Plans 40, 41 and 42 are the newest and are the only three a session
-can move on, each one's step 1 being a sign-off. Plan 38 is complete in code and plan 37's step 3
+**Sixteen sections as of 2026-11-14's sixth sitting, and five have unbuilt code: plan 37, plan 38,
+plan 40, plan 41 and plan 42 — plan 43 may turn out to have none.** Plans 40 to 43 are the newest
+and are the only four a session can move on, each one's step 1 being a sign-off. Plan 38 is complete in code and plan 37's step 3
 waits on the user reading step 2's probe, so those two are not takeable.
 Plan 39 was signed off and built out entire on 2026-11-14 and has only its check left.
 **Eleven sections as of 2026-11-10, and two of them had unbuilt code: plan 37 and plan 38**
@@ -2638,6 +2636,61 @@ and an arc row has **no won't-watch control**, so any arc a real viewer legitima
 that season permanently un-`WATCHED` — which is why the recommendation is to **fold filler into the
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
+
+# Plan 43 — The × should land you where you were · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: six questions, and the first one is the only thing this plan is waiting on**
+
+`prd/29-back-where-you-were.md`. Raised by the user 2026-11-10 while gate line 4 was passing — the
+control works everywhere it was asked to, which is why 4 is ticked; this is a want about *where* it
+goes. Promoted 2026-11-14, round fifteen's pick, over §4(f)'s minimum-age gap, §4(f)'s
+policy-change version and the share row's double-printed figures.
+
+**Three steps, and the plan may legitimately end at step 2 with no code.** The sign-off; a probe the
+user runs **by hand with nothing built**; then the fix, deliberately left unspecified because the
+answer to question 1 picks between three different pieces of work and writing all three now would be
+three designs for a problem that has one.
+
+**What writing it found. The entry's three-way question is two-way, and two branches were settled by
+reading the code rather than by asking.**
+- **The vague-caption branch is unreachable in the shipped app.** Traced exhaustively: only
+  `(tabs)/index` and `(tabs)/recommend` push to `/series/<id>` and **both are mapped**;
+  `series/preview` is pushed from `recommend` alone and hands off with `router.replace`, so the
+  route left under Detail is `(tabs)/recommend`; and **Discover never navigates at all** — its Add
+  is a dialog, `handleAdd` does `setPendingAdd(null)` and nothing else, and its search and expanded
+  grid are local state rather than routes. `reconcile` and `new-shows` are pushed only from the
+  Library. So every reachable origin of all four `useBackDestination` callers is already in
+  `LABELS`, and `?? 'Back'` is a guard that cannot fire. **`backDestination.ts`'s own comment is
+  right and the PRD's first draft doubted it**; `backDestination.test.ts` pinning
+  `(tabs)/discover` → `"Back"` tests the guard, not a thing a user sees. **There is no map entry to
+  add.**
+- **The lost-state branch mostly evaporates, and the repo already said so.**
+  `app/(tabs)/index.tsx:134-143` documents it in its own words — *"the Account screen, which is
+  pushed on top of this one — so the Library never unmounts and never re-fetched"* — with a shipped
+  bug as the evidence and a `useFocusEffect` as the fix. So `searchQuery`, `statusFilter`,
+  `countScope` and `gridWidth` are all plain `useState` on a screen that stays mounted, and
+  `router.back()` loses none of them. **What is left of the branch is one thing: the FlatList's
+  scroll offset**, which this app does not hold at all — the one claim in the file that is an
+  expectation rather than a read fact, and the one thing the probe measures.
+- **Round thirteen's finding was half right for the wrong reason.** It said (a) and (b) collapse
+  into one piece of work. (b) does not collapse into (a); it **evaporates**, and the remainder is a
+  different kind of problem (a view's own scroll offset) from what (a) is (a destination the
+  navigator cannot supply).
+- **The binding constraint the entry never named: the sibling tabs have no gate.**
+  `(tabs)/index` is the only tab that tests `session`, `consentDestination`, `malLinked` and
+  `hasImported`; greps of `discover.tsx` and `recommend.tsx` for any of them return nothing. So
+  `router.replace('/')` is what routes a cold load through the app's only front door, and the
+  one-line version of "remember where they were" — `router.replace(remembered)` — would walk a cold
+  start **around the login gate and around the privacy notice**, the ordering `consentGate.ts`'s
+  header calls "the compliance property". The only gate-safe shape is a hand-off the **Library**
+  performs after its own gate clears, which is real machinery on a cold-start path for a rare case.
+  **Hence the recommendation on question 2 is to leave the cold-load fallback alone**: the caption
+  says "Back to library", the action goes there, and gate line 4 ticked exactly that.
+- **Gate line 4 already passed on six origins including both candidates**, the cold `/series/<id>`
+  tab among them. So the behaviour is known and confirmed and the want is about whether it is the
+  behaviour we should have — which is why **"which did you see?" is the whole of step 1.**
+
+**The most valuable outcome available** is the probe reporting something correction 1 or 2 says is
+impossible — a lost filter, or an exit reading just "Back". Either would mean a navigation shape
+this repo does not account for, and finding it is worth more than any of the three fixes.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
