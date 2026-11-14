@@ -88,9 +88,12 @@ than ticked, and that is the system working.
 # What is left
 
 **Plan 39 was signed off and built out entire on 2026-11-14, and it is the grid gutters you
-reported** — owed check **N**, new below, is the whole of what it has left. Its second step was
-briefly blocked: the mechanism its own PRD specified turned out to render pixel-for-pixel what the
-screen already did, and the decision that unblocked it was yours.
+reported.** Its check **N** is new below and **eight of its nine clauses are already measured and
+passed** by `scripts/capture/check-grid-gutters.mjs` on a self-made guest — only the "For you"
+Recommended tab is left, which a guest cannot reach. Its second step was briefly blocked: the
+mechanism its own PRD specified turned out to render pixel-for-pixel what the screen already did,
+which the script then **measured** (the same box width, placed differently), and the decision that
+unblocked it was yours.
 
 **All of plan 38 is now built — steps 1, 2a and 2b, all 2026-11-14.** The genre dialog's missing
 `ScrollView` (check J, **ticked** — run by script on a guest and mutation-checked against the
@@ -104,8 +107,9 @@ That is the whole of this section: do one of the four things below, then say **"
 Claude picks up the checks that thing unblocks.
 
 **K, L, M and N are the cheap ones** — no secret, no push, no MAL account, no device: your own
-library in a browser is enough for all four, and **N is the one you raised** (the poster grid's
-uneven gutters, from the 2026-11-10 screenshot) — it is built, and N is all that is left of it. **K is also the only check anywhere that decides whether more
+library in a browser is enough for all four, and **N is nearly done already**: it is the poster grid
+you raised on 2026-11-10, and eight of its nine clauses were measured and passed by script on
+2026-11-14. One tab is left on it. **K is also the only check anywhere that decides whether more
 code gets written**: plan 37 step 3 is built or abandoned on what its two numbers say.
 
 ## The four things, cheapest first
@@ -402,23 +406,32 @@ reason to read each of these for what it actually needs before assuming it needs
   **One thing was decided beyond the seven questions you signed off:** "Clear all" resets the mode,
   not just "Clear filters". Same reasoning, applied to the genre filter's own clear. **Say so if
   you want it left alone** — it is one line.
-- [ ] **N. The poster grid's gutters — the one you sent the marked-up screenshot of.** Browser,
-  full width, no MAL and no secret needed. Open **For you → Recommended**, then **Catch up**.
-  **Look at the two edges:** the space to the left of the first card and to the right of the last
-  must now look **equal**. Before this they were 24px and up to 217px.
-  **Then drag the window slowly** from about 900px out to full screen, watching as the grid gains
-  and loses columns. Three things must hold at every width, not just at the two ends:
-  the first card's left edge stays **under its section heading** ("Series (56)"; in Catch up, under
-  the **Series/Movies** tabs); the gap **between** cards never changes (it is a constant 16px); and
-  the Catch up band's tinted background **ends where its cards end** rather than running on past
-  them to the right.
-  **Fails if** the gutters are even because the grid lost two or three columns at once (it should
-  lose at most one card's worth of width to the cap), if a heading and its first card come apart, if
-  the gaps within a row start varying, or if a **single-column** grid flashes for a frame as the
-  page loads.
-  **What you are accepting if it passes:** the whole "For you" column now sits slightly inboard of
-  where it did, by up to about 96px on a wide window — that is the cost of the option you chose
-  (alignment over density) and is not a failure.
+- [ ] **N. The poster grid's gutters — eight of nine clauses are already measured and PASSED by
+  script 2026-11-14. What is left is one tab.** `scripts/capture/check-grid-gutters.mjs`, run on a
+  self-made guest against the local dev server, so nobody was at the keyboard. It measured the
+  **Catch up** band — the identical `webCardGrid` in the identical capped box — at **14 window
+  widths from 900 to 2560**, and all eight of these held at every one of them: gutters **equal to
+  the pixel** (0 skew at all 14, against 24-vs-up-to-217 before), box width **exactly** `194n − 16`
+  plus the band's padding, leftover always inside one column pitch, cards still **178px**, in-row
+  gaps still **16px**, the tabs row and the grid sharing a left edge, no capped box at all below
+  900px, and **no one-column flash** (78 samples through the load, narrowest 998px).
+  **It was mutation-checked, which is what makes that a pass rather than a green tick.** Setting the
+  band back to the mechanism the PRD originally specified (`alignSelf: 'flex-start'`) produced the
+  defect exactly — left gutter **0**, right gutter up to **162px**, clause 1 failing **14 of 14**
+  — while the box arithmetic and the cards stayed correct. That is also the measured proof that the
+  original mechanism changed nothing: the box came out the same width in both runs, and only its
+  placement moved.
+  **What is left for you, and it is the only thing: the "For you" → Recommended grid.** A guest has
+  no recommendation supply (that needs a linked MyAnimeList account), so the script skipped it and
+  it cannot be scripted. Open **For you** at full width on your own library and look at the
+  **Recommended** sections: the space left of the first card and right of the last should be
+  **equal**, and the first card's left edge should sit **under the "Series (56)" heading**. Drag the
+  window once across a column change and the gap **between** cards must not move.
+  **Fails if** the gutters are uneven there, if the heading and the first card come apart, or if the
+  gaps within a row vary — any of which would mean the one style used twice reached only one of its
+  two call sites, which is the drift `prd/25`'s criterion 6 exists for.
+  **What a pass accepts:** that column now sits inboard by up to ≈96px more on a wide window — the
+  trade you chose, not a failure.
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script

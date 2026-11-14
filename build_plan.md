@@ -1666,6 +1666,25 @@ mostly; none needs a device.
   **What a pass accepts:** the "For you" column now sits inboard by up to ≈96px more than it did on
   a wide window. That is the chosen trade (alignment over density, answered 2026-11-14) and is not a
   failure.
+  **EIGHT OF NINE CLAUSES PASSED BY SCRIPT, 2026-11-14.** `scripts/capture/check-grid-gutters.mjs`
+  on a self-made guest, measuring the **Catch up** band — the same `webCardGrid` in the same capped
+  box — at **14 widths from 900 to 2560**: gutter skew **0 at every one of them**, box width exactly
+  `194n − 16` plus padding at every one, leftover always inside one pitch, cards 178px, in-row gaps
+  16px, tabs and grid sharing a left edge, no capped box below 900px, and no one-column flash (78
+  samples, narrowest 998px). **Mutation-checked against the PRD's original mechanism**
+  (`alignSelf: 'flex-start'`): left gutter 0, right gutter up to 162px, clause 1 failing 14 of 14,
+  with the box arithmetic and the cards still correct — which is the **measured** proof that capping
+  a left-aligned box changes nothing, since the box came out identical in both runs and only its
+  placement moved.
+  **What is left is the one clause a guest cannot reach: the Recommended grid**, which needs a
+  recommendation supply and so needs the user's own MAL-linked library. That is the whole of owed
+  check N now, and it is criterion 6's "both grids" half.
+  **One thing the script got wrong first, worth keeping.** Its For-you clause originally "passed" on
+  gutters of 81/81 — which is arithmetically the *band's* number at 1440px and cannot be the
+  section's (6/6). It had re-measured the band after a tab switch that had not happened. The clause
+  now identifies the box it measures (a `Series (n)` heading and no band padding) and **skips**
+  rather than passing on the wrong element. A check that cannot tell which thing it measured is not
+  a check.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
@@ -2394,7 +2413,10 @@ promoted to a plan by round thirteen of the asking.
 PRD's own criteria answered differently from its chosen mechanism; that was put to the user and
 answered the same day.
 
-**Check N (the user's), the only thing left.** On wide web, open **For you → Recommended** and
+**Check N — eight of its nine clauses passed by script 2026-11-14; only the Recommended grid is
+left, and that needs the user's own library.** Full detail is on the owed-check line in "Checks that
+are not gate lines" above. The check as originally written, for reference: on wide web, open
+**For you → Recommended** and
 **Catch up** and look at a few window widths, including a slow drag from about 900px out to full
 screen. The space to the left of the first card and to the right of the last must look **equal**;
 the first card's left edge must stay **under its section heading** ("Series (56)"), and in Catch up
