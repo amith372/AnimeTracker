@@ -338,27 +338,22 @@ reason to read each of these for what it actually needs before assuming it needs
 - [x] **E.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/consentGate.test.ts`.~~ **Done
   2026-11-12.** Both clean (1078 tests / 75 suites). Eight rows for 2x2x2, each carrying the clause
   it comes from; the row that must never write is its own test.
-- [ ] **F. FIVE OF SIX CLAUSES PASSED 2026-11-13, by two scripts — only the emulator is left.**
-  `scripts/capture/check-privacy-gate.mjs` cleared four and the live half of the fifth, and
-  `scripts/capture/check-privacy-signout.mjs` closed the other half. Both are how the next run
-  should go: a fresh Playwright profile *is* a private window, and the consent date is read out of
-  `user_library_meta` with the session’s own token, so **the SQL editor is not needed**.
-  On a guest: a fresh profile opened **on the notice with no session**, login nowhere on it;
-  accepting reached login and wrote the device record; Account → "What this app stores" **reported**
-  the acceptance with no button to accept again; a cold start **did not re-ask and did not move the
-  date**; and a share link in a **second** fresh profile drew the list with **no notice, no gate and
-  no session**.
-  Then the sign-out clause, on a **throwaway email account** (a guest is destroyed on sign-out, so a
-  second guest sign-in is a different user and proves nothing): signed out, signed back in, and the
-  date was **identical to the millisecond** — `2026-11-13T20:31:06.43+00:00` both times, same uid,
-  notice shown at neither point. The device record survived the sign-out, and would not have
-  mattered either way: `consentDestination` tests the account stamp **before** the device record.
-  **Worth knowing for the next run:** the stamp is written by the **Library**, not by signing up —
-  `flushPendingPrivacyConsent` has one caller, `app/(tabs)/index.tsx:304`, and sign-up leaves you on
-  the Account screen, which never mounts it.
-  **What is left is one clause, and it needs a device:**
-  - the **emulator, fresh install**, once through "Continue without an account". 2026-11-12 saw that
-    path on a *signed-out existing* install, which is not the same thing.
+- [x] **F. DONE — all six clauses. Five by script 2026-11-13, the last on the emulator 2026-11-14.**
+  The five browser clauses: `scripts/capture/check-privacy-gate.mjs` (a fresh Playwright profile *is*
+  a private window) plus `check-privacy-signout.mjs` for the sign-out round trip, which needed a
+  **durable** account — a guest is destroyed on sign-out, so a second guest sign-in is a different
+  user and proves nothing. The date held **to the millisecond** across signing out and back in
+  (`2026-11-13T20:31:06.43+00:00` both times). **The SQL editor was never needed**: the stamp reads
+  out of `user_library_meta` with the session’s own token.
+  The sixth, 2026-11-14: `adb shell pm clear` left the app’s data directory **empty** (the
+  143,360-byte AsyncStorage gone — 2026-11-12 had only a signed-out install, which is why this stayed
+  open). The notice drew **first**, with **zero** login controls on it; its accept button started
+  **below the fold** and was reached in **2 swipes**, which tests the "cannot be scrolled to its
+  button" failure rather than assuming it; accepting reached login on the first tap; and
+  "Continue without an account" reached the guest Library at **All (0)**. The account stamp was
+  written too — `2026-11-14T08:53:44.645+00:00` — so native flushes exactly as web does.
+  *Two throwaway `animetracker-checkf-*@example.com` accounts are left on the project, deletable
+  whenever.*
 - [x] **G.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/meterAnnouncement.test.ts`.~~
   **Done 2026-11-12.** Both clean. The first 21 names are exactly the behaviour tests and all map to
   `prd/19`; `ProgressMeter.tsx`'s two comments both say six call sites and name all six.

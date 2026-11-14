@@ -1196,7 +1196,7 @@ mostly; none needs a device.
   account that exists before the notice was accepted on any of the three paths, a consent timestamp
   that moves on a later sign-in, a notice shown to a share-page viewer, a notice that cannot be
   scrolled to its button, or a private window that skips the notice because storage came back empty.
-  **RUN 2026-11-13 BY SCRIPT — five of six clauses PASS. Only the emulator fresh install is left.**
+  **ALL SIX CLAUSES PASS — five by script 2026-11-13, the emulator fresh install 2026-11-14. DONE.**
   `scripts/capture/check-privacy-gate.mjs` drives it: a fresh Playwright profile *is* a private
   window, and the date is read out of `user_library_meta` with the session’s own access token
   rather than from the SQL editor, which the check only ever named because nothing else could read
@@ -1238,6 +1238,27 @@ mostly; none needs a device.
   which needs a wiped install rather than the signed-out one seen on 2026-11-12.
   *Left behind on the project: two throwaway `animetracker-checkf-*@example.com` accounts, deletable
   whenever.*
+  **AND THE LAST CLAUSE PASSED 2026-11-14 — the emulator, genuinely fresh. CHECK F IS COMPLETE.**
+  Run on `Samsung_Galaxy_S21` after `adb shell pm clear com.amith.animetracker`, which is a fresh
+  install in substance rather than in name: the app’s data directory came back **empty**, the
+  143,360-byte `RKStorage` gone, where 2026-11-12 had only a *signed-out existing* install — the
+  difference this clause was left open over. Launched with the dev URL pinned, never the launcher
+  icon.
+  (1) The **first screen is the privacy notice**, and the dump holds **zero** login controls — no
+  "Continue with MyAnimeList", no "Continue without an account" — so the notice precedes any account
+  on native as on web. (2) **The accept button starts below the fold** and is reached after **2
+  swipes** of the scrollable node at `[0,240][1080,2352]`, landing at `[293,2106][787,2166]`: that is
+  the "a notice that cannot be scrolled to its button" failure mode **tested rather than assumed**,
+  and it passes because the scroll works, not because the button was already visible. (3) Accepting
+  reached the **login screen on the first tap**. (4) "Continue without an account" reached the guest
+  Library — **All (0)**, "Nothing here yet". (5) The device then held exactly three keys:
+  `animetracker-privacy-consent` (24 bytes, a timestamp), the auth token
+  (`is_anonymous=true`), and a 1,008-byte query cache — against 143,360 before the wipe.
+  (6) **And the account stamp was written**: `privacy_consented_at = 2026-11-14T08:53:44.645+00:00`,
+  read over PostgREST with the device session’s own token. So the native fresh-install path runs the
+  same flush the web path does, which is what makes the two halves of this check one check.
+  *Every coordinate came from a `uiautomator` dump, never from a screenshot; the RKStorage file was
+  pulled with `adb exec-out`, not `shell cat`, which is what keeps a SQLite file intact.*
 - **Plan 35 step 2 — the silent track has a phrase, and nothing has moved yet.** `npx jest` and
   `npx tsc --noEmit`: both clean, and `__tests__/meterAnnouncement.test.ts`'s first 21 names read as
   `prd/19-the-track-nobody-hears.md`'s tables — including the two rows that must come back empty, a
