@@ -14,8 +14,10 @@ check the user runs, and stop.
 > **Plan 37 steps 1 and 2 also landed 2026-11-14** — the sign-off (four answers in `prd/21`, Q3
 > taken *against* the recommendation) and the `[plan37 probe]`. **Step 3 is gated on the user
 > reading the probe's numbers off their own library: owed check K.** Plan 38 steps 2 and 3
-> (genre search, an any/all toggle) share one PRD and need a sign-off — and step 3 **amends a
-> recorded OR decision**, so it is not a free change.
+> (genre search, an any/all toggle) now have that PRD — **`prd/22-genre-dialog.md`, written
+> 2026-11-14, seven questions awaiting the user's sign-off**. Step 3 **amends a recorded OR
+> decision**, so it is not a free change; the PRD frames it as *adding* the second meaning with OR
+> still the default, which is the honest version.
 > **Then the checks, and all five remaining ones are blocked on the user.** `CHECKS.md`’s "What is
 > left" names the four things only they can do, cheapest first: restore the real `GROQ_API_KEY`
 > (unblocks owed **A** and **I**, which then run unattended), push (unblocks **35**), add an
@@ -2179,7 +2181,7 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 38 — The genre dialog does not scroll · **raised by the user 2026-11-10 with a screenshot, mid-check-32; step 1 is a fix and needs no PRD**
+# Plan 38 — The genre dialog does not scroll · **raised by the user 2026-11-10 with a screenshot, mid-check-32; step 1 landed 2026-11-14, steps 2-3 are `prd/22-genre-dialog.md`, unsigned**
 
 **What was seen:** in "Filter by genre", the last row ("Delinquents" and its checkbox) sits
 **underneath** the "Clear all" / "Done" row, text over text, and the list below it cannot be
@@ -2217,14 +2219,30 @@ and `npx jest` (1080 tests / 76 suites) both clean. **Its check is the user's an
 — a long genre list *and* a short one, since this is the flex/overflow shape the standing
 short-list lesson exists for and a two-genre library would show nothing either way.
 
-**Step 2 — search within the genre list. The user asked for it in the same breath, and it is a
-feature, so it is PRD-first.** Note it may read as less urgent once step 1 makes the list
-reachable — but the list is long enough on a real library that the ask stands on its own. Open
-questions for that PRD: whether the Library and the share page's genre filters get the same box
-(they present the same long list and were **not** part of this report), whether it filters the
-chips live or on submit, and what it does to the "Clear all" affordance while a query narrows the
-list. **The empty state must name the query**, which is exactly what check 27 just established for
-the other three lists.
+**Steps 2 and 3 now have their PRD: `prd/22-genre-dialog.md`, written 2026-11-14, unsigned — seven
+open questions, each with a recommendation.** Read it rather than the summaries below, which are
+kept only because they are what the PRD was written against. **Three of the worries stated here
+turned out not to hold, and the PRD's "What reading the code corrected" section is the authority:**
+  - **"The Library has its own genre filter" — it does not.** `grep -ic genre` on
+    `app/(tabs)/index.tsx` returns **0**; its three narrowing controls are the status chip, the
+    search box and the count lens. Nothing is owed there.
+  - **"Three screens disagreeing" — only one can.** The share page's genre filter is
+    **single-select** (`app/s/[slug].tsx`:133, `useState<string | null>`), so any/all is meaningless
+    there. The Recommend dialog is the app's only multi-select genre filter.
+  - **"`all` surviving a clear can leave the list empty, which check 27 forbids" — it cannot.**
+    `matchesGenre` short-circuits on `selectedGenres.length === 0`, so with nothing selected the
+    mode is inert. Still worth deciding, but as tidiness, not as a broken button.
+  **And two things this section never said:** the genre filter applies to **Catch up as well as
+  Recommended** (so a mode changes both tabs), and **`genreButtonLabel` is read by the button and
+  by both empty states**, so quoting the mode in that one string satisfies check 27 everywhere at
+  once.
+
+**Step 2 — search within the genre list.** The user asked for it in the same breath, and it is a
+feature, so it is PRD-first. Note it may read as less urgent once step 1 makes the list
+reachable — but the list is long enough on a real library that the ask stands on its own.
+**The empty state must name the query**, which is exactly what check 27 just established for
+the other three lists. **Reuse `src/components/AppSearchbar.tsx`** — it exists because three
+screens configured their own and drifted.
 
 **Step 3 — an any/all toggle on the genre filter. Asked for by the user 2026-11-10**, in the same
 dialog as step 2 and therefore **the same PRD and the same sign-off**: one screen, one decision.
