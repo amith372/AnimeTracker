@@ -1,6 +1,7 @@
 # prd/22 — Finding a genre, and meaning "all of them"
 
-**Plan 38 steps 2 and 3.** Written 2026-11-14, **unsigned**. Both steps are one screen and one
+**Plan 38 steps 2 and 3.** Written 2026-11-14, **signed off the same day** — all seven answers
+taken with the recommendation, recorded under "Open questions" below. Both steps are one screen and one
 decision, so they share this file and one sign-off — a search box and a mode toggle landing in the
 same dialog a week apart would be two chances to disagree about what that dialog is.
 
@@ -151,7 +152,34 @@ exist.
 - **Switching tabs with a query typed.** Catch up and Recommended have different genre sets, so the
   same query can match on one tab and not the other.
 
-## Open questions — what the sign-off is for
+## Open questions — ANSWERED 2026-11-14
+
+**All seven taken with the recommendation.** Written out as decisions rather than left as a pointer
+to the options, since the options are what the code is read against:
+
+1. **The search box appears only above a threshold** — 10 genres, roughly where the 400px box
+   starts to scroll at the measured ~52px per row. A short list keeps exactly the dialog owed
+   check J measured.
+2. **"Clear all" clears every selected genre**, not only the ones a query leaves visible. The
+   button says "all" and the selection is not scoped to the query.
+3. **A selected genre excluded by the query is filtered out like any other.** It stays *selected* —
+   only its row is gone — and the button's "N genres" is what says so. No pinned-selected section,
+   so an empty query gives back today's dialog exactly (criterion 3).
+4. **The mode applies to both tabs**, Catch up and Recommended, because it is one `selectedGenres`
+   and one dialog serving both. The cost is accepted: `all` narrows a Catch up list that is usually
+   short already.
+5. **`"all of 3 genres"` for two or more, the plain genre name for exactly one.** With one genre
+   selected the two modes are the same predicate, so the label claims no distinction: the empty
+   state still reads *Nothing here matches "Action".*
+6. **The mode resets with "Clear filters"** — not to avoid a stranded empty list (finding 3 shows
+   it cannot be stranded) but because "Clear filters" means the list comes back as it was found,
+   and a sticky `all` would change what the *next* genre picked means.
+7. **The badge never counts the mode.** It narrows nothing on its own, and when it does narrow, the
+   genre filter it modifies is already counted. Check 33's rule stays one sentence.
+
+---
+
+## Open questions — the original wording, kept because the answers are read against it
 
 1. **Does the search box appear always, or only once the list is long enough to need it?**
    *Recommended: only above a threshold* (10 rows, i.e. roughly the point the 400px box starts

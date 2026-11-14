@@ -40,6 +40,7 @@ import {
   useTheme,
 } from 'react-native-paper';
 import { AppChip } from '@/components/AppChip';
+import { AppSearchbar } from '@/components/AppSearchbar';
 import { CoverImage } from '@/components/CoverImage';
 import { SectionLabel } from '@/components/SectionLabel';
 import { MalAttribution } from '@/components/MalAttribution';
@@ -48,6 +49,7 @@ import { LoadFailure } from '@/components/LoadFailure';
 import { refetchLibrary, useTrackedMalIds } from '@/repositories/AnimeRepository';
 import { isSessionError, userFacingMessage } from '@/repositories/errorMessage';
 import { emptyListState, type EmptyListState } from '@/domain/emptyReason';
+import { filterGenres, genreSearchEmptyMessage, showsGenreSearch } from '@/domain/genreSearch';
 import { useHover } from '@/hooks/useHover';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { fetchRecommendations, useCatchUp, type RecommendProgress } from '@/repositories/RecommendationRepository';
@@ -1061,13 +1063,48 @@ function GenreFilterControl({
   selected: string[];
   onToggle: (genre: string) => void;
 }) {
+  const styles = useStyles();
+  // The query lives here rather than in the screen, so the wide dialog and the phone sheet get the
+  // same box from the same component (plan 14 step 1's whole point) without the screen holding a
+  // piece of state only this control reads. It resets when the control unmounts, which is what
+  // closing the dialog does — a remembered query would be a filter the user cannot see on reopen.
+  const [query, setQuery] = useState('');
+  const visible = filterGenres(genres, query);
+  const emptyMessage = genreSearchEmptyMessage(visible.length, query);
+
   // Mapped rather than virtualized. It was a `FlatList` while it owned its dialog's scroll area;
   // inside the phone sheet it is one section of a `ScrollView`, and a virtualized list nested in a
   // scroll view of the same orientation loses its windowing anyway while warning about it. The data
   // is bounded by the genres actually present in the current list, so there is nothing to window.
   return (
     <>
-      {genres.map((g) => (
+      {/* plan 38 step 2a / prd/22 Q1 — only above the threshold, and the threshold is read off
+          `genres` (the whole list) rather than `visible`. Reading it off the filtered list would
+          make the box delete itself the moment a query narrowed the list below ten, which is
+          precisely when the user is mid-word and still typing.
+
+          It sits *inside* the scroller rather than pinned above it, so it scrolls away with the
+          list. That is deliberate: in the phone sheet this control is one section in the middle of
+          a `ScrollView` with three other controls above it, where there is nothing to pin to — and
+          one component rendering two different shapes per register is the drift plan 14 step 1
+          exists to prevent. */}
+      {showsGenreSearch(genres.length) && (
+        <AppSearchbar
+          placeholder="Search genres"
+          value={query}
+          onChangeText={setQuery}
+          onClearIconPress={() => setQuery('')}
+          style={styles.genreSearch}
+        />
+      )}
+      {/* Check 27's rule on the one list that check did not reach: an empty list names what
+          emptied it. Rendered instead of the rows, never beside them. */}
+      {emptyMessage !== null && (
+        <Text variant="bodyMedium" style={styles.genreSearchEmpty}>
+          {emptyMessage}
+        </Text>
+      )}
+      {visible.map((g) => (
         <Checkbox.Item
           key={g}
           label={g}
@@ -1236,6 +1273,11 @@ const useStyles = makeStyles((colors) => ({
   kindTabText: { fontSize: 13 },
   filterButtonsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, paddingHorizontal: 12 },
   dialogScrollArea: { maxHeight: 400, paddingHorizontal: 0 },
+  // Inset to the gutter `Checkbox.Item` leaves its own label at, so the box lines up with the rows
+  // under it rather than sitting proud of them. `paddingHorizontal: 0` on the scroll area above is
+  // why this needs its own margin at all.
+  genreSearch: { marginHorizontal: spacing.md, marginBottom: spacing.sm },
+  genreSearchEmpty: { color: colors.textMuted, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   // The group headings inside the phone filter sheet. Horizontal padding because the sheet's scroll
   // area has none (Checkbox.Item and RadioButton.Item carry their own), and a little air above each
   // so four stacked groups read as four rather than as one long list.

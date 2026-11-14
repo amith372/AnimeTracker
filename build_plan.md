@@ -14,10 +14,11 @@ check the user runs, and stop.
 > **Plan 37 steps 1 and 2 also landed 2026-11-14** — the sign-off (four answers in `prd/21`, Q3
 > taken *against* the recommendation) and the `[plan37 probe]`. **Step 3 is gated on the user
 > reading the probe's numbers off their own library: owed check K.** Plan 38 steps 2 and 3
-> (genre search, an any/all toggle) now have that PRD — **`prd/22-genre-dialog.md`, written
-> 2026-11-14, seven questions awaiting the user's sign-off**. Step 3 **amends a recorded OR
-> decision**, so it is not a free change; the PRD frames it as *adding* the second meaning with OR
-> still the default, which is the honest version.
+> (genre search, an any/all toggle) have their PRD — **`prd/22-genre-dialog.md`, signed off
+> 2026-11-14, all seven answers as recommended.** Its **step 2a (the search box) is built**; owed
+> check L is the user's. **Its step 2b (the mode toggle) is signed off and buildable** — so, as of
+> this line, that is the one step a session told "continue" can take. It **amends a recorded OR
+> decision**, which the PRD frames as *adding* the second meaning with OR still the default.
 > **Then the checks, and all five remaining ones are blocked on the user.** `CHECKS.md`’s "What is
 > left" names the four things only they can do, cheapest first: restore the real `GROQ_API_KEY`
 > (unblocks owed **A** and **I**, which then run unattended), push (unblocks **35**), add an
@@ -1580,6 +1581,22 @@ mostly; none needs a device.
   36 landed step 3 before step 2's number was read, its baseline stopped existing, and the probe
   had to be rebuilt.
   **Then the probe lines come out** — with step 3 if it ships, or on its own if it does not.
+- **Plan 38 step 2a — the genre search box, on your own long list. This is owed check L.** Open
+  **For you** at full width (or **Catch up** at any width) → the genre button. **On your library**,
+  whose genre list is well past ten: a **search box** sits at the top of the list; typing three
+  letters leaves only the genres containing them, and the dialog **shrinks** to those rows rather
+  than holding its 400px; typing something that matches nothing draws **`No genre matches "…"`**
+  with your query in it; clearing the box gives back the whole list.
+  **Then the short list** (a guest with one or two shows added, so two or three genres): there is
+  **no search box at all** — that is `prd/22` Q1's threshold of ten, not a bug.
+  **Failure** is a search box on a three-genre list, a query that reorders the genres rather than
+  filtering them, an empty state that does not quote the query, or any of owed check J's
+  measurements coming back — text over the buttons, a list that cannot be scrolled.
+  **One thing to try deliberately, because it is the decision most likely to feel wrong:** select a
+  genre, then type a query that excludes it. The row disappears and the selection **stays** (the
+  button still counts it). That is `prd/22` Q3, answered that way on purpose — say so if it reads
+  badly in practice, because the alternative (pinning selected rows above the results) was a real
+  option and was declined for shape, not for merit.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
@@ -2237,14 +2254,37 @@ turned out not to hold, and the PRD's "What reading the code corrected" section 
   by both empty states**, so quoting the mode in that one string satisfies check 27 everywhere at
   once.
 
-**Step 2 — search within the genre list.** The user asked for it in the same breath, and it is a
-feature, so it is PRD-first. Note it may read as less urgent once step 1 makes the list
-reachable — but the list is long enough on a real library that the ask stands on its own.
-**The empty state must name the query**, which is exactly what check 27 just established for
-the other three lists. **Reuse `src/components/AppSearchbar.tsx`** — it exists because three
-screens configured their own and drifted.
+**`prd/22` was SIGNED OFF 2026-11-14 — all seven answers taken with the recommendation**, and the
+steps were renumbered by it: **2a is the search box, 2b is the mode toggle.**
 
-**Step 3 — an any/all toggle on the genre filter. Asked for by the user 2026-11-10**, in the same
+**Step 2a — the search box. BUILT 2026-11-14.** `AppSearchbar` inside `GenreFilterControl`, so the
+wide dialog and the phone sheet get it from one component and cannot drift (plan 14 step 1's point).
+`src/domain/genreSearch.ts` holds the three decisions as pure functions — the threshold
+(`GENRE_SEARCH_MIN_OPTIONS = 10`, read off the 400px box at the ~52px row check J measured), the
+substring filter, and the empty message that **quotes the query** (check 27's rule on the one list
+that check never reached). **12 tests, derived on paper** — and one of them caught its own author:
+the expected result for the query `"a"` was written by eye and included *Super Power*, which has no
+`a` in it. The test failed, the expectation was corrected, and the code was never touched. That is
+the rule about deriving figures on paper working exactly as intended.
+**Two details that are decisions, not defaults.** The threshold reads `genres.length`, **not** the
+filtered length — reading the filtered one would make the box delete itself the moment a query
+narrowed the list below ten, i.e. mid-word. And the box sits **inside** the scroller rather than
+pinned above it, because in the phone sheet this control is one section in the middle of a
+`ScrollView` with three controls above it and there is nothing to pin to.
+**Verified by script on a guest, mechanics only — the user's check is below.** 5 of 5: the box
+appears at exactly 10 genres and not at 3 (which is also why **check J still passes 9/9** — the
+short-list box is still 158px for 3 rows, so the search box really is absent there); typing `act`
+left exactly `Action`, derived before typing; the box shrank **400px → 116px**; `zzz` drew
+`No genre matches "zzz".`; clearing restored all 10.
+
+**Step 2b — the mode toggle. NOT BUILT.** Signed off, so a session can take it: `any`/`all`
+defaulting to `any`, the predicate moving to `src/domain/` as
+`matchesSelectedGenres(genres, selected, mode)`, and `genreButtonLabel` reading `"all of 3 genres"`
+for two or more and the plain genre name for exactly one. The badge never counts the mode; the mode
+resets with "Clear filters"; it applies to **both** tabs.
+
+**Step 3 — an any/all toggle. Now `prd/22`'s step 2b, signed off 2026-11-14; the wording below is
+what it was written against.** Asked for by the user 2026-11-10, in the same
 dialog as step 2 and therefore **the same PRD and the same sign-off**: one screen, one decision.
 Today the filter is **OR**, and that is a *recorded* choice, not a default — `recommend.tsx`:285-289
 carries the comment *"OR, not AND — a show tagged both Action and Comedy should show up whichever
