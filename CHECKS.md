@@ -324,15 +324,28 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever. **I is the one that matters** — it is all
-that stands between plan 36 and being closed. **L and M are both the genre dialog on your own
-library** and are worth doing in one sitting, since they are the same dialog; **N is a browser
+These do not block the region move. Clear them whenever. **O is the cheapest and newest** — two
+minutes, no build, and it is the only thing plan 43 is waiting on. **I is the one that matters** —
+it is all that stands between plan 36 and being closed. **L and M are both the genre dialog on your
+own library** and are worth doing in one sitting, since they are the same dialog; **N is a browser
 window and your eyes**, and needs no library of any particular shape. **B and C were cleared 2026-11-13, D, E and G on
 2026-11-12**, and two of those five found something: B found that the client had never written
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
+- [ ] **O. Where the × leaves you — two minutes, no build, and it is the whole of plan 43 step 2.**
+  Signed off 2026-11-15; this is the probe that decides whether there is any code in that plan.
+  On the Library: set the status filter to anything but **All**, type something in the search box,
+  switch the **count lens**, and scroll a long way down. Tap a show. Press **×**.
+  **Report four yes/nos and one fact:** is the filter still set? is the search text still there? is
+  the lens where you left it? is the list still scrolled where it was? — and **which register you
+  were in: phone, or browser at roughly what width** (above or below 900px).
+  **Nothing here passes or fails** — it delivers the cause. But one answer matters more than the
+  rest: **if the filter, the search or the lens is lost, that contradicts the code**
+  (`app/(tabs)/index.tsx:134-143` documents, with a shipped bug as the evidence, that the Library
+  stays mounted when a screen is pushed over it) and means the Library is unmounting, which is a
+  different and larger plan than restoring a scroll offset.
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got

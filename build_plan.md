@@ -21,20 +21,25 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Six sign-offs are waiting and none is a session's own work: plan 40 step 1 (`prd/26`, drop
+> **Plan 43 is signed off (2026-11-15) and five sign-offs are left: plan 40 step 1 (`prd/26`, drop
 > reasons), plan 41 step 1 (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking
-> for three more shows), plan 43 step 1 (`prd/29`, where the × lands), plan 44 step 1 (`prd/30`, the
-> share row's doubled figures) and plan 45 step 1 (`prd/31`, the taste profile that says presence).**
-> All six PRDs are written, all unsigned, every question carries a recommendation — except `prd/29`'s
-> first, which is the one question a session cannot answer and the thing that plan is waiting on.
-> They need the user's answers, so a session that opens one and stops has delivered nothing — **open
-> one only if the user asks for it.** If they do, prefer **43**: its question 1 is a single choice
-> between two named symptoms, it is the cheapest of the six to answer, and the answer may close the
-> entry with no code at all. Then **44**, whose question 1 is a two-way choice with a precedent
-> attached and whose answer also decides plan 41's shape (`prd/30` q3) — so **44 before 41**. After
-> that **42** or **45**, each of which fixes a measured defect; **45's question 3 is the only one of
-> the six that is a compliance decision** (guardrail #6 reaches one of its four options), so read it
-> before answering rather than picking off the recommendations.
+> for three more shows), plan 44 step 1 (`prd/30`, the share row's doubled figures) and plan 45 step
+> 1 (`prd/31`, the taste profile that says presence).** All five PRDs are written, all unsigned,
+> every question carries a recommendation. They need the user's answers, so a session that opens one
+> and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
+> **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
+> plan 41's shape (`prd/30` q3) — so **44 before 41**. After that **42** or **45**, each of which
+> fixes a measured defect; **45's question 3 is the only one of the five that is a compliance
+> decision** (guardrail #6 reaches one of its four options), so read it before answering rather than
+> picking off the recommendations.
+>
+> **What plan 43's sign-off taught, and it generalises to the other five: a question whose two
+> answers share a *symptom* has to be asked on the *cause*.** Its q1 offered "the cold load" against
+> "the lost scroll"; the answer given named the landing ("it went to the Library top"), which both
+> branches produce. One extra question — *how was the series page opened?* — flipped the answer from
+> the cold load to the scroll offset. Taking the first answer at face value would have closed the
+> plan with no code against a live complaint. **When an answer could have come from either option,
+> ask again on the distinguishing fact rather than proceeding.**
 >
 > ### The candidates for round seventeen, with round sixteen's findings attached
 >
@@ -2232,9 +2237,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Eighteen sections as of 2026-11-14's seventh sitting, and seven have unbuilt code: plan 37, plan
-38, plan 40, plan 41, plan 42, plan 44 and plan 45 — plan 43 may turn out to have none.** Plans 40 to
-45 are the newest and are the only six a session can move on, each one's step 1 being a sign-off.
+**Eighteen sections as of 2026-11-15, and seven have unbuilt code: plan 37, plan 38, plan 40, plan
+41, plan 42, plan 44 and plan 45 — plan 43's remaining code is scroll restoration or nothing, and
+its step 2 decides which.** Plans 40 to 45 are the newest; **43 is signed off and its step 2 is the
+user's**, and the other five are a session's only moves, each one's step 1 being a sign-off.
 **Plan 44 and plan 41 are the one pair with an order between them: 44 first** (`prd/30` q3 — 44
 closes the truncation that is plan 41's bug-fix warrant, so signing 41 first wastes its status-line
 work).
@@ -2665,17 +2671,32 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 43 — The × should land you where you were · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: six questions, and the first one is the only thing this plan is waiting on**
+# Plan 43 — The × should land you where you were · **SIGNED OFF 2026-11-15. Step 2 is a two-part probe the user runs by hand, with no code; step 3 waits on it**
 
 `prd/29-back-where-you-were.md`. Raised by the user 2026-11-10 while gate line 4 was passing — the
 control works everywhere it was asked to, which is why 4 is ticked; this is a want about *where* it
 goes. Promoted 2026-11-14, round fifteen's pick, over §4(f)'s minimum-age gap, §4(f)'s
 policy-change version and the share row's double-printed figures.
 
-**Three steps, and the plan may legitimately end at step 2 with no code.** The sign-off; a probe the
-user runs **by hand with nothing built**; then the fix, deliberately left unspecified because the
-answer to question 1 picks between three different pieces of work and writing all three now would be
-three designs for a problem that has one.
+**Three steps. Step 1 landed 2026-11-15; step 2 is the user's and has no code in it.**
+
+**Step 1 — SIGNED OFF 2026-11-15, and question 1 resolved to the scroll branch.** The six answers
+are written into `prd/29`. Q2 **decided** (leave the cold load alone — a refresh still sends × to
+the Library captioned "Back to library", which gate line 4 ticked and which is truthful), q3 measure
+first, q4 **moot** and q5 **closed** by the session on q1's answer, q6 by hand.
+
+**Getting q1 right took a second question, and that is the thing worth keeping.** The first answer
+named the *landing* — "it went to the Library top" — which **both** branches produce. The
+distinguishing fact is not where you land but **how the series page was opened**, so it was asked
+separately: tapped from a list, therefore a route existed underneath, `router.back()` ran, the
+destination was correct, and **what was lost is the scroll offset**. Had the first answer been taken
+at face value the plan would have gone to q2 and closed with no code, against a complaint that is
+live. **A question whose two answers share a symptom must be asked on the cause** — criterion 1's
+"a fix for the wrong one is worse than nothing", in practice.
+
+**What the sign-off removed:** two of the probe's four parts (the cold load, now decided; the
+caption, which correction 1 had already shown unreachable), and two of the three candidate fixes. So
+step 3 is scroll restoration or nothing.
 
 **What writing it found. The entry's three-way question is two-way, and two branches were settled by
 reading the code rather than by asking.**

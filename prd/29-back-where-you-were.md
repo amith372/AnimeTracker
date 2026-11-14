@@ -246,33 +246,54 @@ of two places and the entry never recorded which:
 
 ## Steps
 
-**Step 1 — the sign-off.** The six questions above, and question 1 is the one that decides whether
-there is a step 3 at all. Nothing is written until they are answered.
+**Step 1 — SIGNED OFF 2026-11-15.** All six answered or closed. **Question 1 resolved to the
+scroll branch**, and getting there took one extra exchange worth recording:
 
-**Step 2 — the probe, by hand, no code** (question 6). Four things, in the register where you saw
-the problem — say which, because the wide-web and phone layouts draw different exits:
+- **Q1 — the scroll position, not the cold load.** The first answer given named the *landing* ("it
+  went to the Library top"), which both branches produce, so the distinguishing fact was put
+  separately: **how was the series page opened?** Answer: **tapped from a list.** So there *was* a
+  route underneath, `router.back()` ran, the destination was right, and what was lost is the scroll
+  offset. **The lesson for the next sign-off in this file's shape: a question whose two answers
+  share a symptom has to be asked on the cause, not the symptom.** Criterion 1 is why it was worth
+  a second question rather than a guess — "a fix for the wrong one is worse than nothing".
+- **Q2 — leave the cold load as it is. DECIDED, not deferred.** A refresh or pasted URL still sends
+  × to the Library captioned "Back to library"; gate line 4 ticked that behaviour and it is
+  truthful. Recorded so a later round does not re-raise it.
+- **Q3 — measure first, and the probe is narrowed to two parts** (below). Q1's answer retired the
+  old parts 3 and 4 outright: the cold load is decided by q2 and the caption is q1's eliminated
+  third option.
+- **Q4 — moot.** It applies only to a remembered *destination*, which is the cold-load branch q2
+  just closed. Taken by the session, not asked, since q1's answer settles it.
+- **Q5 — no, nothing touches gate line 4's wording.** Scroll restoration moves no destination, so
+  none of its six clauses describes anything that changed. Taken with the recommendation.
+- **Q6 — by hand, no code.** Two minutes of pressing things against a build, a Metro start and a
+  removal commit.
 
-1. **Library state across the ×.** On the Library, set the status filter to something other than
-   All, type something in the search box, switch the count lens, and scroll a few rows down. Tap a
-   show, then press ×. **Report: is the filter still set, is the search text still there, is the
-   lens where you left it, and is the list still scrolled where it was?** Correction 2 predicts the
-   first three are kept and only the scroll is in doubt — **if any of the first three is lost, that
-   contradicts the code and is the most important thing this plan could find.**
-2. **The same from "For you"**, which is the other origin that pushes to Detail.
-3. **The cold load.** With Detail open in a browser, refresh the page, then press ×. **Report where
-   it lands and what the caption says** — expected: the Library, captioned "Back to library".
-4. **The caption, everywhere.** On each of the two origins and on the preview screen reached from
-   "For you", read the exit's words. **Report any that read just "Back"** — correction 1 says none
-   can, so one would mean a navigation shape this repo does not account for.
+**Step 2 — the probe, by hand, no code.** Two things, down from four:
 
-**Check (the user's):** the four answers above. There is nothing to pass or fail here; the step
-delivers the symptom, which is what step 3 needs and what the entry never recorded.
+1. **Library state across the ×.** Set the status filter to something other than All, type
+   something in the search box, switch the count lens, and scroll a long way down. Tap a show, then
+   press ×. **Report: filter still set? search text still there? lens where you left it? list still
+   scrolled where it was?** Correction 2 predicts the first three are kept and only the scroll is in
+   doubt — **if any of the first three is lost, that contradicts the code and is the most important
+   thing this plan could find**, because it means the Library is unmounting and the scroll is a
+   symptom rather than the cause.
+2. **Which register**, and this is now load-bearing rather than a footnote: **phone or browser, and
+   if browser, roughly how wide** (above or below the 900px `WEB_WIDE_BREAKPOINT`). The two
+   registers mount the Library differently, so the fix differs — and q1's answer means the probe no
+   longer has a second origin to visit, which is what makes naming the register the step's other
+   half rather than an aside.
 
-**Step 3 — the fix, whichever one step 1 and step 2 chose.** Deliberately not specified further
-here: under question 2's recommendation there is no code in it at all and this plan ends at step 2
-with the entry closed as "working as designed, and the design is right"; under the other answers it
-is one of three different pieces of work, and writing all three out now would be three designs for
-a problem that has one. **What is fixed regardless of the answer** is that this file replaces the
+**Check (the user's):** the two answers above. Nothing to pass or fail; the step delivers the cause,
+which is what step 3 needs and what the entry never recorded.
+
+**Step 3 — scroll restoration, shaped by step 2's answer.** Narrowed by step 1's sign-off from
+"one of three pieces of work" to one: the cold-load branch is decided (q2) and the caption branch
+was unreachable (correction 1), so the only fix left in this plan is the Library's scroll offset.
+Still deliberately unspecified, because step 2 decides *what* is restoring: if the filter, search
+and lens survive, it is a `FlatList` offset and nothing more; **if any of them is lost, the Library
+is unmounting** and the work is why, not where the list was. Those are different plans and only one
+of them is small. **What is fixed regardless of the answer** is that this file replaces the
 entry's three-way guess with two measured candidates and a named constraint, so step 3 is a day's
 work rather than a week's.
 **Check (the user's):** whatever step 3 turns out to be, written into the step and the commit when
