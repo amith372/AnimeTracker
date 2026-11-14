@@ -1518,9 +1518,17 @@ mostly; none needs a device.
   `docs/adr/`, reads `CLAUDE.md` for the data model (it is `SPECS.md`'s now), or never opens
   `docs/agents/` at all — that last one meaning the `## Agent skills` block is not doing its job,
   which is the whole mechanism. `__tests__/agentPointers.test.ts` holds the mechanical half.
-- **Plan 38 step 1 — the genre dialog scrolls, on a long list and on a short one. Needs a device
-  or a browser; this is owed check J.** Open **For you** → the genre filter. **On a library whose
-  genre list is longer than the 400px box:** the "Clear all"/"Done" row sits on **empty space**
+- **Plan 38 step 1 — the genre dialog scrolls, on a long list and on a short one. A browser is
+  enough and no emulator is needed; this is owed check J.**
+  **Where the dialog actually is, because naming the wrong register wastes a sitting** (corrected
+  2026-11-14, the first wording of this line having said "open For you → the genre filter", which
+  is the *sheet* on a phone and is not the defect). `recommend.tsx`:432 opens it on
+  `genreOptions.length > 0 && (tab === 'CATCH_UP' || isWideWeb)` — so the two reachable paths are
+  **Catch up, at any width**, and **For you at ≥900px** (`WEB_WIDE_BREAKPOINT`). On the phone
+  register's For you tab the genre control is inside the Filters sheet at :553, which already had
+  its `ScrollView` and was never broken. The screenshot that raised this came mid-check-32, itself
+  a "a browser is enough" line, which agrees.
+  **On a genre list longer than the 400px box:** the "Clear all"/"Done" row sits on **empty space**
   with no text under it, the **last** genre is reachable by scrolling inside the box, and the
   dialog itself has **not grown past** its 400px — the whole defect was a list that overflowed its
   own box and ran *under* the actions row. **Then on a short list** (two or three genres — a guest
@@ -1530,7 +1538,10 @@ mostly; none needs a device.
   alone does not clear this line:** a `ScrollView` inside a `maxHeight` box is exactly the
   flex/shrink shape the standing short-list lesson was learned on, and only the short state can
   fail that half. Measure the overlap with bounds rather than eyes if it is close —
-  `uiautomator dump` on native, `scripts/capture/shot.mjs --measure` on web.
+  `scripts/capture/shot.mjs --measure` on web, `uiautomator dump` if it is ever run on native.
+  **Runnable by a script on a self-made guest**, which is how 37, B, F and H's grid clause were
+  cleared — the only open question is whether a guest's Catch up/For you supplies enough genres to
+  overflow 400px, and if it does not, the long half needs the user's own library.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated

@@ -322,8 +322,10 @@ reason to read each of these for what it actually needs before assuming it needs
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got
   shorter or `ungroupableGenerated` is above zero.
 - [ ] **J. The genre dialog scrolls — and check it twice, on a long list and a short one.** This is
-  plan 38 step 1, the bug you reported on 2026-11-10 with the screenshot. Open **For you** → the
-  genre filter button.
+  plan 38 step 1, the bug you reported on 2026-11-10 with the screenshot. **A browser, not the
+  emulator** — and the dialog is only on two screens: **Catch up** (its own Genre button, any
+  width) or **For you in a window at least 900px wide**. On a narrow For you the genre list is
+  inside the Filters sheet, which was never the broken one.
   **On your own library** (a long genre list): the "Clear all"/"Done" row sits on **empty space**
   with no genre text under it, the **last** genre scrolls into view inside the box, and the dialog
   has **not** grown taller than it was.
@@ -333,6 +335,9 @@ reason to read each of these for what it actually needs before assuming it needs
   list, or the short list now sits in a tall half-empty box. **The short list is not optional**: a
   scroller inside a fixed-height box is the exact shape the "test the short-list state too" lesson
   came from, and only that half can catch it.
+  **Claude can run the short half itself** on a scripted guest, and the long half too if a guest's
+  own lists happen to carry enough genres — it needs a local web server up, which it will ask
+  about rather than start.
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script
