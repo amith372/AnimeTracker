@@ -8,14 +8,14 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **What a session told "continue" should build, as of 2026-11-14: `plan 38 step 1`** — wrap
-> `GenreFilterControl` at `app/(tabs)/recommend.tsx:476` in a `ScrollView`, matching the phone sheet
-> at :548. **A fix, so no PRD**, and it is the only unbuilt code anyone can take without a decision
-> first. Build that one step, end with the check it names — **a long genre list *and* a short one**,
-> which is the flex/overflow shape the standing short-list lesson exists for — and stop.
-> **Plan 37 step 1 is a sign-off, not code**: four questions needing the user’s answers, so a session
-> cannot take it. Plan 38 steps 2 and 3 (genre search, an any/all toggle) share one PRD and need the
-> same sign-off — and step 3 **amends a recorded OR decision**, so it is not a free change.
+> **There is no unbuilt code a session can take, as of 2026-11-14.** `plan 38 step 1` — the last
+> piece that needed no decision — **landed 2026-11-14**, and its check (**J**, in "Checks that are
+> not gate lines" and in `CHECKS.md`) is a device check the user runs: a long genre list *and* a
+> short one, which is the flex/overflow shape the standing short-list lesson exists for.
+> **Everything else needs the user before it is code.** **Plan 37 step 1 is a sign-off, not code**:
+> four questions needing the user’s answers, so a session cannot take it. Plan 38 steps 2 and 3
+> (genre search, an any/all toggle) share one PRD and need the same sign-off — and step 3
+> **amends a recorded OR decision**, so it is not a free change.
 > **Then the checks, and all five remaining ones are blocked on the user.** `CHECKS.md`’s "What is
 > left" names the four things only they can do, cheapest first: restore the real `GROQ_API_KEY`
 > (unblocks owed **A** and **I**, which then run unattended), push (unblocks **35**), add an
@@ -1518,6 +1518,19 @@ mostly; none needs a device.
   `docs/adr/`, reads `CLAUDE.md` for the data model (it is `SPECS.md`'s now), or never opens
   `docs/agents/` at all — that last one meaning the `## Agent skills` block is not doing its job,
   which is the whole mechanism. `__tests__/agentPointers.test.ts` holds the mechanical half.
+- **Plan 38 step 1 — the genre dialog scrolls, on a long list and on a short one. Needs a device
+  or a browser; this is owed check J.** Open **For you** → the genre filter. **On a library whose
+  genre list is longer than the 400px box:** the "Clear all"/"Done" row sits on **empty space**
+  with no text under it, the **last** genre is reachable by scrolling inside the box, and the
+  dialog itself has **not grown past** its 400px — the whole defect was a list that overflowed its
+  own box and ran *under* the actions row. **Then on a short list** (two or three genres — a guest
+  with one or two shows added): no scrollbar, no empty gap below the last row, and the actions row
+  still directly under it. **Failure** is any overlap remaining, a dialog that now scrolls the
+  *whole* dialog rather than the list, or a short list that gained a 400px-tall box. **A long list
+  alone does not clear this line:** a `ScrollView` inside a `maxHeight` box is exactly the
+  flex/shrink shape the standing short-list lesson was learned on, and only the short state can
+  fail that half. Measure the overlap with bounds rather than eyes if it is close —
+  `uiautomator dump` on native, `scripts/capture/shot.mjs --measure` on web.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
@@ -2117,12 +2130,15 @@ out at its bottom edge; the unclipped rows keep going past that edge, so they pa
 actions row. Bounding the content at 400px removes both symptoms at once — there is no second fix
 owed for the overlay.
 
-**Step 1 — the fix.** Wrap `GenreFilterControl` at :476 in a `ScrollView`, matching :548. **A fix,
-so no PRD**, per the standing rule. **The check must use a long genre list and a short one** — this
-is the flex/overflow shape the standing lesson about short-list states exists for, and a two-genre
-library would show nothing either way. Read three things on the long list: the actions row sits on
-**empty space**, the last genre is **reachable by scrolling**, and the dialog has not grown past
-its 400px box. On the short list: no scrollbar, no gap, actions still directly under the last row.
+**Step 1 — the fix. DONE 2026-11-14.** `GenreFilterControl` at `recommend.tsx`:480 is now wrapped
+in a bare `<ScrollView>`, the same shape as the phone sheet at :553 — one call site, with a comment
+recording why `Dialog.ScrollArea` is not itself a scroller so the next flattening does not undo it.
+Verified repo-wide first rather than assumed: **every other `Dialog.ScrollArea`** in `app/` and
+`src/` (`series/preview.tsx` ×2, `AddSeriesDialog`, `DropSheet`, `EntryImageDialog`) already holds
+a `ScrollView`, so the defect really was the single site this section claimed. `npx tsc --noEmit`
+and `npx jest` (1080 tests / 76 suites) both clean. **Its check is the user's and is owed check J**
+— a long genre list *and* a short one, since this is the flex/overflow shape the standing
+short-list lesson exists for and a two-genre library would show nothing either way.
 
 **Step 2 — search within the genre list. The user asked for it in the same breath, and it is a
 feature, so it is PRD-first.** Note it may read as less urgent once step 1 makes the list

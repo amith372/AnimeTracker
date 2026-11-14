@@ -87,14 +87,16 @@ than ticked, and that is the system working.
 
 # What is left
 
-**Say "continue" and a session builds `plan 38 step 1` first** — the genre dialog’s missing
-`ScrollView`, which is the one piece of unbuilt code left that needs no decision. The checks below
-come after it, and **none of them can be cleared without you.**
+**`plan 38 step 1` is built — 2026-11-14.** The genre dialog’s missing `ScrollView`, which was the
+one piece of unbuilt code left that needed no decision. **It is now owed check J below**, and it is
+the only check left that is not waiting on an account, a secret or a push — it needs the app open
+in front of you and nothing else. **Nothing is unpushed on your behalf:** the commit is local, as
+always.
 
-**Nothing here can be cleared without you first.** Five checks remain — three gate lines (13, 14,
-35) and two owed ones (A, I) — and every single one is waiting on something only you can provide.
-That is the whole of this section: do one of the four things below, then say **"continue"**, and
-Claude picks up the checks that thing unblocks.
+**Beyond J, nothing here can be cleared without you first.** Five checks remain — three gate lines
+(13, 14, 35) and two owed ones (A, I) — and every single one is waiting on something only you can
+provide. That is the whole of this section: do one of the four things below, then say
+**"continue"**, and Claude picks up the checks that thing unblocks.
 
 ## The four things, cheapest first
 
@@ -319,6 +321,18 @@ reason to read each of these for what it actually needs before assuming it needs
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got
   shorter or `ungroupableGenerated` is above zero.
+- [ ] **J. The genre dialog scrolls — and check it twice, on a long list and a short one.** This is
+  plan 38 step 1, the bug you reported on 2026-11-10 with the screenshot. Open **For you** → the
+  genre filter button.
+  **On your own library** (a long genre list): the "Clear all"/"Done" row sits on **empty space**
+  with no genre text under it, the **last** genre scrolls into view inside the box, and the dialog
+  has **not** grown taller than it was.
+  **Then on a short list** — a guest with one or two shows added, so there are two or three
+  genres: no scrollbar, no empty gap under the last row, actions still directly beneath it.
+  **Fails if** any text still overlaps the buttons, the *whole dialog* scrolls instead of just the
+  list, or the short list now sits in a tall half-empty box. **The short list is not optional**: a
+  scroller inside a fixed-height box is the exact shape the "test the short-list state too" lesson
+  came from, and only that half can catch it.
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script

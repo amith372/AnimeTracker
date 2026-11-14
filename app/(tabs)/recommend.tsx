@@ -477,8 +477,19 @@ export default function RecommendScreen() {
             taps so picking several genres in a row doesn't mean reopening it each time. */}
         <Dialog visible={genreDialogVisible} onDismiss={() => setGenreDialogVisible(false)} style={dialogStyle}>
           <Dialog.Title>Filter by genre</Dialog.Title>
+          {/* The `ScrollView` is the scroller `Dialog.ScrollArea` deliberately is not: Paper's
+              component only styles the box (its own doc comment says to supply `ScrollView`,
+              `FlatList` etc. yourself), so `dialogScrollArea`'s maxHeight:400 clips nothing by
+              itself — a genre list taller than that overflowed its own box and ran *under*
+              `Dialog.Actions`, which is why the last row overlapped the buttons and every row
+              past it was unreachable. `GenreFilterControl` was a `FlatList` while it owned this
+              scroll area and was flattened so it could sit inside the phone sheet's `ScrollView`
+              below — right for the sheet, and this was the one call site left with no
+              scroller. Matches that sheet exactly. */}
           <Dialog.ScrollArea style={styles.dialogScrollArea}>
-            <GenreFilterControl genres={genreOptions} selected={selectedGenres} onToggle={toggleGenre} />
+            <ScrollView>
+              <GenreFilterControl genres={genreOptions} selected={selectedGenres} onToggle={toggleGenre} />
+            </ScrollView>
           </Dialog.ScrollArea>
           <Dialog.Actions>
             <Button onPress={() => setSelectedGenres([])}>Clear all</Button>
