@@ -5,9 +5,9 @@ check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in 
 the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
 including the reasoning this file compresses away.
 
-**6 of 37 gate checks left.** Nothing of the region move starts until they are all ticked.
+**3 of 34 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Cleared, 31 of them:** 1–12, 15, 19–34, 36, 37 — i.e. everything but **13, 14, 16, 17, 18, 35**. *(Rewritten 2026-11-12: the per-line
+**Cleared, 31 of them:** 1–12, 15, 19–34, 36, 37 — i.e. everything but **13, 14, 35**. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 31 of 34 is the whole gate rather than 31 of 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
@@ -86,7 +86,7 @@ than ticked, and that is the system working.
 
 **Start here, because the lowest number is not the next one to run.** Told "continue the checks",
 the usual rule is *first unticked line, in order* — that rule misleads now. **13 is first and 13 is
-blocked**, and every line but one waits on an account, a list or a push nobody has yet. In order of
+blocked**, and the two lines beside it wait on a MAL list and a push. In order of
 what is actually runnable:
 
 | Order | Line | What it needs from you first |
@@ -94,20 +94,19 @@ what is actually runnable:
 | **1st** | **35** | A push first — and Claude will not push unasked. How far behind the deploy is: `git rev-list --count origin/master..HEAD`, counted now, never a number written down earlier. |
 | — | **13** | **Blocked.** Needs a MAL list carrying a show this app does not already track. Nothing to do until then. |
 | — | **14** | `import` is unreachable on an account that has imported; `new-shows` has no rows (same cause as 13). |
-| — | **16, 17, 18** | A **fresh** MAL account, never imported. |
 
-So: **every gate line left needs something from outside this repo** — a push, a MAL list, or a MAL
-account that has never imported. **37 was cleared end to end by script** (2026-11-13), which is the
+So: **all three gate lines left need something from outside this repo** — a push, or a MAL list
+carrying an untracked show. **37 was cleared end to end by script** (2026-11-13), which is the
 pattern to reach for whenever a line needs a browser: a Playwright run that makes its own guest
 account measures more than a look can, and needs nobody at the keyboard.
 
-## The MyAnimeList group — one cleared, three waiting on a different account
+## The MyAnimeList group — one cleared, two left, three dropped
 
 **Nothing here is blocked by a bug.** Check 28 passed 2026-11-12, so the MAL flow itself is proven on this build and nothing here is waiting on
 it any more. **The emulator is signed in and MAL-linked**, so anything needing *this* account is
-ready to run right now. What each of the three below actually waits on is a **different list or a
-different account**: 13 needs a MAL list with a show on it this app is not already tracking, and
-16/17/18 need a **fresh** MAL account — one that has never imported — which this one is not.
+ready to run right now. What 13 waits on is a **different list**: a MAL list with a show
+on it this app is not already tracking. **16, 17 and 18 are no longer here** — dropped from the gate
+2026-11-14, since all three needed a fresh never-imported MAL account and none will be created.
 
 - [x] **28. A clean native build. All four parts passed 2026-11-12.** The build half — `npm ci` (exit 0),
   `npx expo prebuild --clean` (exit 0, which is what deleted the stale bundle), and
@@ -149,14 +148,11 @@ different account**: 13 needs a MAL list with a show on it this app is not alrea
   which the user’s own account is. That is the precise unblock condition: open those two URLs at
   full width while signed in to the MAL-linked account, not a fresh account and not the emulator.
 
-- [ ] **16, 17, 18 — and these three need a *fresh* MAL account**, not just a linked one.
-  - **16. Import** runs behind a progress bar to a populated Library; no checklist; the banner names
-    a real number; a relaunch does **not** re-import.
-  - **17. The review screen.** Settle a show two different ways; search narrows the list but **not
-    the counter**; a relaunch holds every settlement. **One Piece** still reads "Tracked by story
-    arc" and still does not tick.
-  - **18. Nothing gets overwritten.** A won't-watch, a manual status and a like all survive "Check
-    for new shows", and nothing anywhere offers to **replace** your library.
+**16, 17 and 18 — DROPPED 2026-11-14, not owed.** All three needed a **fresh MAL account, never
+imported**, and none will be created. The region move no longer waits on them. What that leaves
+unverified, and what still nets each one, is recorded under the same heading in
+`build_plan.md`; the original wording of all three is in `git log`.
+
 
 ## Emulator, no MAL needed — *this section is now empty*
 

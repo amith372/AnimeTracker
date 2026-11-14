@@ -347,7 +347,7 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
   publish, a product call, anything outward-facing. Simplify the question, never the decision, and
   never resolve a real ambiguity by picking quietly.
 
-## The check gate — all thirty-seven clear before plan 3 starts · **30 of 37 clear, 2026-11-13** — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07. The count drifted again and was recounted off the boxes on 2026-11-13: it read "25 of 37" while 29 lines were ticked, so **count the `- [x]` lines rather than editing this number by hand**. The seven left are 13, 14, 16, 17, 18, 19, 35.*
+## The check gate — all thirty-seven clear before plan 3 starts · **31 of 34 clear, 2026-11-14** — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07. The count drifted again and was recounted off the boxes on 2026-11-13: it read "25 of 37" while 29 lines were ticked, so **count the `- [x]` lines rather than editing this number by hand**. The three left are 13, 14 and 35 — 16, 17 and 18 were dropped from the gate on 2026-11-14 (see below), which is why the denominator moved from 37 to 34.*
 
 **`CHECKS.md` is this gate rewritten for the person running it** (2026-11-10), grouped by sitting
 and written as open / look for / fails if. **A tick lands in both files in the same sitting**, and
@@ -506,10 +506,22 @@ check.
   > resolve to `#FFFFFF`, which is what `palette.surface` resolved to before. `secondaryContainer`
   > is the one that draws, and it is named change (ii).
 
-**A fresh MAL-linked account** — the only sitting needing a clean account
-- [ ] 16. Import runs behind a progress bar to a populated Library, no checklist, banner names a real N, and a relaunch does not re-import
-- [ ] 17. The review surface: settle a show two ways, search narrows the list but not the counter, and a relaunch holds every settlement. Plus prd/12 steps 1-2: **One Piece** still draws "Tracked by story arc" and still does not tick, and these rows are the shared `EntryRow` at **comfortable** density (52px, `bodyLarge`, its own left inset)
-- [ ] 18. A won't-watch, a manual status and a like all survive "Check for new shows", and nothing anywhere offers to *replace* a library
+**A fresh MAL-linked account — dropped, not owed**
+**16, 17 and 18 were DROPPED from the gate on 2026-11-14, by the user’s decision.** All three needed
+a **fresh MyAnimeList account, never imported**, and no second MAL account will be created — not by
+the user and not by a session. So they are not "blocked", they are **off the list**: the region move
+no longer waits on them.
+**What goes unverified, stated rather than glossed:** 16 was the only check of the **initial import
+path** (the progress bar, the absent checklist, the banner’s N, and a relaunch not re-importing), and
+nothing else covers it — that path now reaches the region cutover unverified on this build, which
+matters because the wizard’s stage 17 re-links MyAnimeList. 17 is thinner than it looks: its
+`EntryRow` **comfortable**-density clause was the only part unique to it, since checks 5 and 7
+(both ticked) settled the compact density and `__tests__/entryRowShape.test.ts` nets the row shape,
+and check 29 exercised the reconcile queue on a populated account. 18 keeps a net in
+`__tests__/noLibraryWipe.test.ts`, which is the "nothing offers to replace your library" half.
+**`prd/12-one-entry-row.md` is NOT orphaned** — line 13 cites it too, so it stays held open.
+**The original wording of all three is in this commit’s parent**, and in `git log` under the lines
+they used to be.
 
 **Its own sitting, last** — `GROQ_API_KEY=invalid`, redeploy both model functions with `--use-api`
 - [x] 19. "For you" shows the function's own sentence with its HTTP status, not a generic error. **Restore the real key afterwards.** Plus plan 28: with a library too small to profile, the "Describe your taste above" notice is **gone** (the card above already explains it) and no user-facing copy says "deterministic ranking"
