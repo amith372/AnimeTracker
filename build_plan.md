@@ -11,10 +11,11 @@ check the user runs, and stop.
 > **There is no unbuilt code a session can take, as of 2026-11-14.** `plan 38 step 1` — the last
 > piece that needed no decision — **landed 2026-11-14 and its check J passed the same day**, by
 > script on a guest and mutation-checked against the broken code (9 of 9 fixed, 4 of 9 broken).
-> **Everything else needs the user before it is code.** **Plan 37 step 1 is a sign-off, not code**:
-> four questions needing the user’s answers, so a session cannot take it. Plan 38 steps 2 and 3
-> (genre search, an any/all toggle) share one PRD and need the same sign-off — and step 3
-> **amends a recorded OR decision**, so it is not a free change.
+> **Plan 37 steps 1 and 2 also landed 2026-11-14** — the sign-off (four answers in `prd/21`, Q3
+> taken *against* the recommendation) and the `[plan37 probe]`. **Step 3 is gated on the user
+> reading the probe's numbers off their own library: owed check K.** Plan 38 steps 2 and 3
+> (genre search, an any/all toggle) share one PRD and need a sign-off — and step 3 **amends a
+> recorded OR decision**, so it is not a free change.
 > **Then the checks, and all five remaining ones are blocked on the user.** `CHECKS.md`’s "What is
 > left" names the four things only they can do, cheapest first: restore the real `GROQ_API_KEY`
 > (unblocks owed **A** and **I**, which then run unattended), push (unblocks **35**), add an
@@ -1560,6 +1561,23 @@ mostly; none needs a device.
   in principle: a working scroller's overflowed children still *lay out* below the box, so the
   clause failed against correct code. **Clipping is visual, so the measurement is a hit test**, and
   only the hit test separates the fixed build from the broken one.
+- **Plan 37 step 2 — the supply numbers, from the user's own library. This is owed check K, and
+  plan 37 step 3 does not get built until it is read.** Open **For you** and refresh once with a
+  console visible — the **browser DevTools console** on web, the **Metro terminal** on native —
+  then report both `[plan37 probe]` lines. They read
+  `sources=… entrySeeds=… rootIds=… unionIds=… pooled=…` and `rows=…/60 grouped=…`.
+  **What the numbers decide** (`prd/21` Q4): `unionIds` meaningfully above `rootIds` means the
+  union is worth building and step 3 ships; roughly equal means the plan **closes on the
+  measurement** and step 3 is never built. `rows` against 60 is the symptom the whole plan is
+  about.
+  **Failure** is `unionIds` **below** `rootIds` (the union must be a superset — it is
+  `seedMalIds`, which always returns the root first), or `rows` differing from the run before this
+  step landed: step 2 must change nothing a user can see. **A cold first refresh is slower by
+  design** — the probe makes one extra cached `recs:` call per watched non-root entry, which is
+  what step 3 would pay anyway. **Both lines come from one run**, and that is not negotiable: plan
+  36 landed step 3 before step 2's number was read, its baseline stopped existing, and the probe
+  had to be rebuilt.
+  **Then the probe lines come out** — with step 3 if it ships, or on its own if it does not.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
@@ -2108,17 +2126,47 @@ else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the
 32 on 2026-11-09** — what is left of those two is checks and the decision to send a notice, both in
 the sections above.
 
-# Plan 37 — the list that cannot fill itself · **written 2026-11-10, unsigned; step 1 is the sign-off**
+# Plan 37 — the list that cannot fill itself · **signed off and probed 2026-11-14; step 3 waits on the user reading the probe**
 
 `prd/21-recommendation-supply.md`. The carried "What is still owed" entry on `MAX_RECOMMENDATIONS`
 being a ceiling the pool cannot reach, taken by round twelve of the asking over arc tracking and the
 minimum-age gap.
 
-**Three steps.** Step 1 is the sign-off, four questions, each with a recommendation. Step 2 is a
-`[plan37 probe]` console line and **nothing else** — `rootIds`, `unionIds`, `pooled`, `rows` from one
-run, so the supply gain is a measured number before any code spends a MAL call on it. Step 3 is the
-union itself, **gated on step 2's numbers**, and question 4 is explicitly whether it ships at all if
-the measurement comes back flat.
+**Three steps. Steps 1 and 2 landed 2026-11-14; step 3 is gated on the user reading step 2's
+numbers.**
+
+**Step 1 — SIGNED OFF 2026-11-14.** The four answers are written into `prd/21`. Two were taken with
+the recommendation (Q1 option A, Q2 the maximum), Q4 was taken as recommended (no ship on a flat
+measurement), and **Q3 was not**: the PRD recommended `watchState === 'WATCHED'` and nothing else,
+which **shrinks** the pool on two reachable libraries and so contradicts its own success criterion 5.
+`isResolved` is `!== 'UNWATCHED'`, so a `WONT_WATCH` root seeds today; and `deriveSeriesStatus`
+returns `WATCHED_PARTIAL` even when **nothing** is watched, so a "Track marks" series with zero marks
+is a source today. The answer taken is **the root always, plus every `WATCHED` entry** — additive by
+construction, which makes criterion 5 true without a test having to assert it. One fact found in the
+same reading and recorded in the PRD rather than acted on: the source stage already makes **two**
+bulk reads over the same `rootMalIds`, so option B would have collapsed them into one — a real point
+in B's favour the PRD never counted, and still not enough against a `v5`→`v6` bump of a cache shared
+by every account.
+
+**Step 2 — BUILT 2026-11-14, and it is a probe and nothing else.** Two `[plan37 probe]` lines in
+`fetchRecommendations`: `sources`/`entrySeeds`/`rootIds`/`unionIds`/`pooled` after
+`selectCandidatePool`, and `rows=N/60`/`grouped` after the final slice. **The union is computed and
+deliberately not used** — `deterministicIds` is untouched, so the list is identical to the run
+before, which is this step's own check. `src/domain/seedMalIds` (in `recommendations.ts`) holds Q3's
+rule as a pure function with **7 tests derived on paper**, mutation-checked: swapping in the PRD's
+literal rule fails 5 of the 7, including both shrink cases by name. The extra `recs:` calls are
+exactly what option A would pay in step 3 — one per watched non-root entry, same shared 30-day
+cache, same concurrency, no field change and no version bump — and the probe's bulk read is
+deliberately **not** wired into `countSettled`, which expects exactly two settles per root id and
+would drive the progress bar past its total.
+**Smoke-tested on a scripted guest** (mechanics only — a 2-series guest decides nothing): both lines
+fired, the screen rendered, Catch up and Recommended both intact. `sources=2 entrySeeds=4
+rootIds=20 unionIds=21 pooled=20`, `rows=19/60`. **A hint, not a result:** 4 extra seeds bought
+**one** new candidate id, which is the direction the PRD's finding 2 suspected. The decision needs
+the user's own library.
+
+**Step 3 — the union itself, NOT STARTED and gated on step 2's numbers** (owed check K below).
+Question 4's answer is that it does **not** ship if the measurement is flat.
 
 **Why the probe is its own step, and why its ordering is not negotiable this time.** Plan 36 paid for
 getting this wrong: its step 3 landed on instruction before step 2's number was read, the baseline

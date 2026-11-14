@@ -22,6 +22,7 @@ import {
   isExcludedCandidate,
   isRecommendationSource,
   rankCandidates,
+  seedMalIds,
   selectCandidatePool,
   tallyMalRecommendations,
   type CatchUpItem,
@@ -263,6 +264,50 @@ export async function fetchRecommendations(
     MAX_CANDIDATE_DETAILS,
   );
 
+  // ---------------------------------------------------------------------------------------------
+  // TEMPORARY — `[plan37 probe]`, plan 37 step 2. Delete with step 3, which is gated on what this
+  // measures (prd/21 Q4: if the union adds almost nothing, the plan closes here and nothing ships).
+  //
+  // **It computes the union and deliberately does not use it.** `deterministicIds` above is
+  // untouched, so this run produces exactly the list the run before it did — that is step 2's own
+  // check, and a changed `rows` is its failure. Both numbers have to come from ONE run on ONE
+  // library, which is why the union is computed here rather than measured by building it: plan 36
+  // landed step 3 before step 2's number was read, the baseline stopped existing, and the probe
+  // had to be rebuilt to answer both questions at once. This is that lesson applied in advance.
+  //
+  // The extra `recs:` calls are exactly the cost option A would pay in step 3 — one per watched
+  // non-root entry, same 30-day shared cache, same concurrency, no new field and no version bump.
+  // It is deliberately NOT wired into `countSettled`: that counter expects exactly two settles per
+  // root id, and feeding it a third key space would drive the progress bar past its total.
+  const probeEntryIds = [
+    ...new Set(sourceSeries.flatMap((series) => seedMalIds(series).filter((id) => id !== series.rootMalId))),
+  ];
+  const probeEntryRecs = await getAnimeRecommendationsCachedMany(probeEntryIds, {
+    concurrency: SOURCE_FETCH_CONCURRENCY,
+    bypass: opts?.bypassCache,
+  });
+  // Post-exclusion on both sides, so the two numbers are comparable: the pool is chosen from ids
+  // that survive the tracked/dropped filter, and a raw count would flatter the union by including
+  // shows the user already has.
+  const admissible = (id: number) => !trackedMalIds.has(id) && !droppedMalIds.has(id);
+  const probeRootIds = new Set<number>();
+  for (const series of sourceSeries) {
+    for (const ref of recommendedBySeries.get(series.id) ?? []) {
+      if (admissible(ref.id)) probeRootIds.add(ref.id);
+    }
+  }
+  const probeUnionIds = new Set(probeRootIds);
+  for (const id of probeEntryIds) {
+    for (const ref of probeEntryRecs.get(id)?.recommendations ?? []) {
+      if (admissible(ref.node.id)) probeUnionIds.add(ref.node.id);
+    }
+  }
+  console.log(
+    `[plan37 probe] sources=${sourceSeries.length} entrySeeds=${probeEntryIds.length}` +
+      ` rootIds=${probeRootIds.size} unionIds=${probeUnionIds.size} pooled=${deterministicIds.length}`,
+  );
+  // ---------------------------------------------------------------------------------------------
+
   // The generator's ids join the pool rather than forming a list of their own: they then go
   // through the same detail fetch, exclusion, ranking, diversification and grouping as every other
   // candidate, and the only thing that marks them out downstream is MODEL_PICK_BONUS. A separate
@@ -431,6 +476,11 @@ export async function fetchRecommendations(
   const series = recommendable
     .sort((a, b) => bestOrderKey(b, orderById) - bestOrderKey(a, orderById))
     .slice(0, MAX_RECOMMENDATIONS);
+  // TEMPORARY — the second half of `[plan37 probe]`, read together with the line above. `rows`
+  // against MAX_RECOMMENDATIONS is the number the whole plan is about: a pool that cannot fill 60
+  // is supply-limited, and `rootIds` vs `unionIds` says whether widening the seed would help.
+  // Deleted with step 3.
+  console.log(`[plan37 probe] rows=${series.length}/${MAX_RECOMMENDATIONS} grouped=${recommendable.length}`);
   finish(series, generated.notice);
 }
 

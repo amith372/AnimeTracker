@@ -1,6 +1,8 @@
 # prd/21 — The list that cannot fill itself
 
-**Plan 37.** Written 2026-11-10, **unsigned**. Step 1 is the sign-off.
+**Plan 37.** Written 2026-11-10, **signed off 2026-11-14** — step 1's four answers are recorded
+under "Open questions" below. Two of the four were taken with the recommendation; **Q3 was not**,
+and the correction came from reading the code rather than the PRD.
 
 Carried in `build_plan.md`'s "What is still owed" since plan 1 step 8 landed (2026-10-14), offered
 in round eleven of the asking and not taken, taken in **round twelve** (2026-11-10).
@@ -151,7 +153,47 @@ one that changes the design.
 - A library with **zero** watched series still returns early at `sourceSeries.length === 0`,
   untouched.
 
-## Open questions — what the sign-off is for
+## Open questions — ANSWERED 2026-11-14 (step 1)
+
+**Q1 — Option A.** Separate `recs:` calls per entry. B was declined, and so was the offered
+"A now, B as a follow-up", so **B is out of this plan and is not scheduled elsewhere**.
+**One fact found during the sign-off, recorded so it is not re-derived as if it were new:** the
+source stage already makes **two** bulk reads over the *same* `rootMalIds` —
+`getAnimeRecommendationsCachedMany` and `getAnimeDetailCachedMany`, concurrently
+(`RecommendationRepository.ts`:184-195) — so a merge would collapse two cache round trips into one
+for every source series. That is a real point in B's favour which the PRD's own analysis never
+counted, and it still did not carry the decision: the `v5`→`v6` bump discards a shared 30-day
+`detail:` cache for **every account**, and the 160-candidate tax is paid on the hot path to save
+calls on the cold one.
+
+**Q2 — the maximum.** `log1p` of the strongest endorsement. Summing would let a five-entry series
+inflate a candidate past what any single endorsement supports — finding 1's multiple-vote problem
+moved inside one pool.
+
+**Q3 — every `WATCHED` entry, PLUS the root always, whatever the root's own watch state.** **Not the
+PRD's literal recommendation, which was `watchState === 'WATCHED'` and nothing else.** That rule
+**shrinks** the pool on two reachable libraries, and **success criterion 5 forbids a shorter list**:
+  - `isResolved` is `state !== 'UNWATCHED'` (`src/domain/types.ts`:20), so **`WONT_WATCH` counts as
+    resolved**. A series whose season 1 is skipped and whose season 2 is watched is
+    `WATCHED_PARTIAL` with a `WONT_WATCH` root — which seeds today and would stop.
+  - `deriveSeriesStatus` returns `WATCHED_PARTIAL` whenever anything is unresolved, **including a
+    series with nothing watched at all**. A `NONE` / "Track marks" series with zero marks is a
+    recommendation source today (`isRecommendationSource` admits `WATCHED_PARTIAL`) and would seed
+    nothing, dropping out of the pool entirely.
+  So the rule is **additive by construction**: the root's pool is exactly today's, and watched
+  non-root entries only ever add to it. That makes criterion 5 true by construction rather than by
+  test, which is the reason to prefer it over amending the criterion.
+  **A consequence to state plainly rather than discover later:** a show the user has not watched at
+  all still seeds "shows like the ones you watched", because it does today. That is a supply
+  *quality* question, it is **out of this plan's scope**, and it is not a bug introduced here.
+
+**Q4 — no.** Step 3 does not ship if step 2's numbers are flat; the plan closes on the measurement,
+exactly as plan 36 was prepared to. **Step 2 is read before step 3 lands** — plan 36's ordering
+lesson, which this plan exists partly to avoid repeating.
+
+---
+
+## Open questions — the original wording, kept because the answers are read against it
 
 1. **Option A (separate `recs:` calls per entry) or option B (merge `recommendations` into
    `DETAIL_FIELDS`)?** *Recommended: A.* B's warm-at-import appeal is real but it discards the

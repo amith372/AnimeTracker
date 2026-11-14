@@ -7,6 +7,46 @@ export function isRecommendationSource(series: Series): boolean {
   return series.status.kind === 'WATCHED' || series.status.kind === 'WATCHED_PARTIAL';
 }
 
+/**
+ * Which of a source series' MAL ids seed its recommendation pool — plan 37, `prd/21` Q3,
+ * answered 2026-11-14.
+ *
+ * **The root always, plus every entry the user has resolved as `WATCHED`.** Today only the root
+ * seeds (`RecommendationRepository.ts` fetches `recs:` on `series.rootMalId` alone), so this is
+ * additive by construction: the ids this returns are always a superset of today's one.
+ *
+ * **The root is unconditional, and that is the answer to the question rather than a defensive
+ * default.** The PRD's own recommendation was "`watchState === 'WATCHED'` and nothing else", which
+ * **shrinks** the pool on two libraries that really exist — and `prd/21`'s success criterion 5
+ * forbids a shorter list:
+ *
+ *  - `isResolved` is `state !== 'UNWATCHED'` (`types.ts`), so **`WONT_WATCH` counts as resolved**.
+ *    A series whose season 1 is skipped and whose season 2 is watched is `WATCHED_PARTIAL` with a
+ *    `WONT_WATCH` root — a seed today, and a strict rule would drop it.
+ *  - `deriveSeriesStatus` returns `WATCHED_PARTIAL` whenever anything is unresolved, **including a
+ *    series with nothing watched at all**. A `NONE` / "Track marks" series with zero marks is a
+ *    recommendation source today and would seed nothing, leaving the pool entirely.
+ *
+ * Keeping the root in makes "no library's list gets shorter" true **by construction**, which is
+ * worth more than a test asserting it after the fact.
+ *
+ * Order is the root first, then watched entries in their own order, and ids are de-duplicated —
+ * the root is commonly also an entry, and a pool must not count one id twice.
+ */
+export function seedMalIds(series: {
+  rootMalId: number;
+  entries: readonly { malId: number; watchState: WatchState }[];
+}): number[] {
+  const seeds = [series.rootMalId];
+  for (const entry of series.entries) {
+    if (entry.watchState !== 'WATCHED') continue;
+    if (entry.malId === series.rootMalId) continue;
+    if (seeds.includes(entry.malId)) continue;
+    seeds.push(entry.malId);
+  }
+  return seeds;
+}
+
 /** An unresolved season or movie inside an otherwise Watched/Watched X/Y series — "Catch up". */
 export interface CatchUpItem {
   series: Series;

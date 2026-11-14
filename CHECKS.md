@@ -92,10 +92,15 @@ than ticked, and that is the system working.
 is ticked**, run by script on a guest and mutation-checked against the broken code, so it needed
 nobody at the keyboard. Nothing is pushed.
 
-**With J done, nothing here can be cleared without you first.** Five checks remain — three gate lines
-(13, 14, 35) and two owed ones (A, I) — and every single one is waiting on something only you can
-provide. That is the whole of this section: do one of the four things below, then say
+**With J done, nothing here can be cleared without you first.** Six checks remain — three gate
+lines (13, 14, 35) and three owed ones (A, I, K) — and every single one is waiting on something
+only you can provide. That is the whole of this section: do one of the four things below, then say
 **"continue"**, and Claude picks up the checks that thing unblocks.
+
+**K is new and is the cheapest of the six by a long way** — it needs no secret, no push and no MAL
+account, just one refresh of **For you** with a console open on your own library. It is also the
+only one that decides whether more code gets written: plan 37 step 3 is built or abandoned on what
+it says.
 
 ## The four things, cheapest first
 
@@ -335,6 +340,18 @@ reason to read each of these for what it actually needs before assuming it needs
   below the box *and* below the buttons — answered with the genre row **"Team Sports"**, which is
   your screenshot, measured. `scrollTop` stayed 0. **Both short-list clauses passed on the broken
   code as well**, which is exactly why the short half can never stand in for the long one.
+- [ ] **K. The supply numbers — one refresh of "For you", and it decides whether plan 37 step 3
+  gets built at all.** Open **For you** and refresh once with a console open — **browser DevTools**
+  on web, the **Metro terminal** on native — then tell me both `[plan37 probe]` lines:
+  `sources=… entrySeeds=… rootIds=… unionIds=… pooled=…` and `rows=…/60 grouped=…`.
+  **What they decide:** if `unionIds` is meaningfully bigger than `rootIds`, widening the pool is
+  worth building and step 3 ships. If the two are roughly equal, the plan **closes on the
+  measurement** and step 3 is never built — that was your Q4 answer.
+  **The first refresh is slower than usual by design** (one extra cached call per watched non-root
+  season). **Fails if** `unionIds` is *below* `rootIds`, or if the list itself changed — this step
+  is a measurement and must change nothing you can see.
+  *(On a 2-series guest it printed `rootIds=20 unionIds=21`, `rows=19/60` — mechanics only; a guest
+  library decides nothing here.)*
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script
