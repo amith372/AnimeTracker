@@ -8,30 +8,58 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **What a session told "continue" should build, as of 2026-11-14's fourth sitting: a sign-off, and
-> there are now two waiting — plan 40 step 1 (`prd/26`, seven questions) and plan 41 step 1
-> (`prd/27`, seven questions). Put one set to the user; if they are already answered, build that
-> plan's step 2.** Both PRDs were written 2026-11-14 and both are **unsigned**, and every question
-> in each carries a recommendation. **Plan 41 is the one to prefer if the user does not say**, because
-> its step 2 fixes a measured defect rather than only adding a capability: the share page's status
-> label already ellipsizes at 12px, cutting the movies half of a dual count. Nothing else in this
-> file is buildable, so after those it is `CHECKS.md`.
-> **`prd/27-share-page-scale.md` was written 2026-11-14** (round thirteen of the asking; the user
-> chose the share page's type sizes over arc tracking, the ×'s destination and §4(f)'s minimum-age
-> gap). **What round thirteen found that the candidates had not said**, one per candidate, the taken
-> one's being in plan 41's entry below: the **×** entry's three-way question is probably two-way,
-> since every piece of Library state is plain `useState` on a screen the root stack keeps mounted,
-> so `router.back()` loses nothing and only the cold load does — collapsing its (a) and (b) into one
-> piece of work. The **arc** entry misses that `defaultWatchedMalIds` filters by `isTickableOnAdd`,
-> so Naruto and Shippuden being *both* arc-tracked means adding that series from Discover as
-> "Watched" would record **zero** watched entries and no manual status; One Piece survives this
-> today only because its films carry the tick. The **minimum-age** entry predates plan 34, which
-> shipped the exact mechanism it needs (a pre-session notice held in `deviceConsent.ts` and flushed
-> onto the account), and an age is content generated here, so guardrail #6 does not reach it. And
-> the **policy-change** entry misses that `taste-candidates` and `taste-profile` both gate
-> server-side on `privacy_consented_at` as a bare presence check, so a version has to reach two Edge
-> Functions as well as a migration — and `deviceConsent.ts` stores a bare timestamp string, so the
-> format would have to migrate too.
+> ## What a session told "continue" does, as of 2026-11-14's fourth sitting
+>
+> **Write the next PRD. One per sitting, from the candidates below — that is the user's standing
+> instruction this week, given 2026-11-14 in those words: "set it so i could clear and then tell u
+> to continue to another prd".** So a cleared session does **not** open a sign-off and does not go
+> to `CHECKS.md`; it runs the next round of the asking, picks up the candidate the user names, and
+> writes that PRD.
+>
+> **Do not pick the candidate yourself. Put them up with `AskUserQuestion` and let the user choose**
+> — that is how the last four PRDs were chosen, and the choosing is also when the entry's errors
+> surface. **The findings below are already paid for: start the asking from them rather than
+> re-deriving them**, and read the candidate closely enough to add one more.
+>
+> **Two sign-offs are waiting and neither is a session's own work: plan 40 step 1 (`prd/26`, drop
+> reasons, seven questions) and plan 41 step 1 (`prd/27`, the share page's type, seven questions).**
+> Both PRDs are written, both unsigned, every question carries a recommendation. They need the
+> user's answers, so a session that opens one and stops has delivered nothing — **open one only if
+> the user asks for it.** If they do, prefer **41**: its step 2 fixes a measured defect (the share
+> page's status label already ellipsizes at 12px, cutting the movies half of a dual count) rather
+> than only adding a capability.
+>
+> ### The candidates for round fourteen, with round thirteen's findings attached
+>
+> All are in "What is still owed", which holds each one's full entry. **Three of these five entries
+> have been found factually wrong or incomplete when read closely, so check the claims against the
+> repo before designing from them.**
+>
+> - **Arc tracking for three more shows** (HxH 2011, Naruto Shippuden, Bleach) — biggest feature
+>   value, four questions in the entry, no migration. *Round thirteen's finding:* the entry misses
+>   that `defaultWatchedMalIds` filters by `isTickableOnAdd`, so Naruto and Shippuden being **both**
+>   arc-tracked means adding that series from Discover as "Watched" records **zero** watched entries
+>   and no manual status. One Piece survives this today only because its films carry the tick.
+> - **The × should land you where you were last** — *finding:* the entry's three-way (a)/(b)/(c)
+>   question is probably two-way. Every piece of Library state is plain `useState` on a screen the
+>   root stack keeps mounted, so `router.back()` loses nothing and only the cold load does —
+>   collapsing (a) and (b) into one piece of work. Unverified; measure before designing.
+> - **§4(f)'s minimum-age gap** — the one open compliance row that is a product decision. *Finding:*
+>   the entry predates plan 34, which shipped the exact mechanism it needs (a pre-session notice
+>   held in `deviceConsent.ts`, flushed onto the account), and an age is content generated here, so
+>   guardrail #6 does not reach it. Open on email/password and guest only.
+> - **§4(f)'s policy-change version** — needs a migration. *Finding:* the entry misses that
+>   `taste-candidates` and `taste-profile` both gate server-side on `privacy_consented_at` as a bare
+>   presence check, so a version has to reach two Edge Functions as well; and `deviceConsent.ts`
+>   stores a bare timestamp string, so that format would have to migrate too.
+> - **The share row prints its figures twice for `WATCHED_PARTIAL`** — new 2026-11-14, found while
+>   writing `prd/27` and deliberately left out of it. Small, and it wants the same sitting as
+>   `DESIGN.md`'s screen-reader bullet, since both want the same restructure.
+>
+> **Not a PRD candidate: the tab-bar label clipping.** Measurement has not reproduced it at any
+> height from 900 down to 240, so what it needs is the user's own `window.innerWidth/innerHeight`
+> and zoom level — ask for those, do not design a fix.
+> ~~**a sign-off, and there are now two waiting.**~~
 > ~~**plan 40 step 1 — put `prd/26`'s seven questions to the user.**~~
 > **Owed check N is 8 of its 9 clauses already cleared by script** — only the Recommended grid is
 > left, which needs the user's own MAL-linked library.
