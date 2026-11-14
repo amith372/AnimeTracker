@@ -8,10 +8,18 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **What a session told "continue" should build, as of 2026-11-14: nothing — go to `CHECKS.md`.**
+> **What a session told "continue" should build, as of 2026-11-14's second sitting: nothing in code
+> — put plan 39 step 2's one decision to the user, or go to `CHECKS.md`.**
+> **Plan 39 (`prd/25-even-gutters.md`) was signed off and its step 1 landed 2026-11-14** — the
+> poster grid's column arithmetic as a pure function, `src/domain/cardGrid.ts`, ten paper-derived
+> tests, mutation-checked, no user check because it draws nothing. **Its step 2 is blocked, and not
+> on sign-off:** the mechanism the PRD specified (cap the grid's `maxWidth`, left-aligned) renders
+> pixel-for-pixel what the screen renders today, so the PRD's own criterion 1 is unreachable by it.
+> The three candidate answers are in `prd/25`'s "Step 2 is blocked" and the choice is the user's.
+> **That is the next thing to put up; if they have already answered it, build step 2.**
+> ~~**nothing — go to `CHECKS.md`.**~~
 > `prd/22` step 2b (the any/all toggle) **landed 2026-11-14**, and it was the last step anyone could
-> take without a decision first. Plan 38 is now complete in code; `prd/22` has no step left, and the
-> next thing a session does is read `CHECKS.md` and give the user its first unticked line.
+> take without a decision first. Plan 38 is now complete in code; `prd/22` has no step left.
 > **Everything else that landed 2026-11-14, for context:** `plan 38 step 1` (the genre dialog's
 > missing `ScrollView`) landed and **its check J passed the same day**, by script on a guest and
 > mutation-checked against the broken code (9 of 9 fixed, 4 of 9 broken).
@@ -1747,33 +1755,10 @@ Carried forward from finished work. None of these is scheduled, and none is a co
   **Open before design:** whether the chips cap at some number, whether order is kept or the
   canonical `DROP_REASONS` order is imposed on read, and what an existing single reason migrates
   to. **And the user's own rule applies — no code before a signed-off `prd/N`.**
-- **"For you"'s poster grid has a narrow left gutter and a wide right one. Raised by the user
-  2026-11-10 with a marked-up screenshot**, mid-check-23, asking for them equal "or at least more
-  aesthetic size wise". **The cause is arithmetic, not a stray margin**, read off the file: the grid
-  is `webCardGrid` (`app/(tabs)/recommend.tsx`:1296) — `flexDirection: 'row'`, `flexWrap: 'wrap'`,
-  `gap: 16` — holding **fixed-width** 178px cards (`webCard`: `width: 158 + 20`, the 158px cover
-  column plus a 10px gutter each side, a size its own comment calls deliberate) inside
-  `webContainer`'s `paddingHorizontal: 24`. A wrapped flex row packs from the left, so the **left
-  gutter is a constant 24px** while the **right is 24px plus whatever did not fit** — up to 193px
-  (one card plus one gap) short of the next column. The gap the user marked is therefore
-  window-width-dependent and the left one is not, which is exactly what the screenshot shows at
-  eight columns. **This is the only wrapped grid in the app** — grepped: `webCardGrid` is the sole
-  `flexWrap: 'wrap'` grid under `app/` and `src/`, so nothing else inherits the fix or the bug.
-  **Four fixes, none free, which is why this is a decision rather than a one-liner.** (i)
-  `justifyContent: 'space-between'` equalises the outer edges but makes the *inter-card* gaps vary
-  by row and blows a two-card final row across the full width — rejected on sight. (ii) **Centre the
-  grid**, splitting the remainder evenly: one property, cards keep their exact 158px cover, but the
-  grid's left edge then **no longer aligns with the section heading above it** ("Series (56)" is
-  flush left), which trades one asymmetry for another and is the half check 23 just passed on.
-  (iii) **Let the card width flex** so cards absorb the remainder — symmetric and aligned, but it
-  changes the cover column off 158px, against that comment's stated intent. (iv) **Cap the
-  container at a measured multiple** of 178+16 so the remainder is always near zero — keeps both
-  the alignment and the cover size, at the cost of a max-width that has to be chosen and that
-  leaves the whole grid narrower than the page on wide windows.
-  **The real question for the user is (ii) vs (iv): whether the grid's left edge must stay aligned
-  with its heading.** Everything else follows from that answer. **A PRD**, small, and it must name
-  which window widths were looked at — the defect is width-dependent, so a single screenshot
-  cannot show it fixed.
+- **"For you"'s poster grid has a narrow left gutter and a wide right one — PROMOTED, 2026-11-14.**
+  It is `prd/25-even-gutters.md` and **plan 39** now, signed off with step 1 landed; the cause
+  (fixed-width cards in a wrapped row pack from the left, so the right gutter carries the whole
+  remainder), the four candidate fixes and the one open decision are all there rather than here.
 - **Arc tracking covers one show, and three more have the same shape. Raised by the user
   2026-11-10 and deferred the same day** — "skip it for now", so this is a candidate for a future
   asking round, not scheduled work. `src/domain/arcs.ts` is hardcoded to One Piece (MAL id 21);
@@ -2175,7 +2160,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Eleven sections as of 2026-11-10, and two of them have unbuilt code: plan 37 and plan 38**
+**Twelve sections as of 2026-11-14, and three of them have unbuilt code: plan 37, plan 38 and
+plan 39** (plan 39 signed off and its step 1 landed 2026-11-14; its step 2 is blocked on one
+decision, which is the asking round's next question rather than a step).
+**Eleven sections as of 2026-11-10, and two of them had unbuilt code: plan 37 and plan 38**
 (the latter raised by the user mid-check-32, whose step 1 is a fix and so needs no sign-off), whose
 step 1 is its sign-off, so a session cannot take it until that lands. The other nine — plans 3, 31,
 32, 33, 34, 35 and 36, plus 26g and plan 27 step 6 — are **checks, decisions or conditions only**.
@@ -2378,6 +2366,42 @@ must settle:
   - **The trap:** `all` with three or more genres returns almost nothing on a normal library. Not a
     reason to refuse it — it is what the user asked for — but the empty state above is what keeps
     it from reading as a broken filter.
+
+# Plan 39 — The poster grid's uneven gutters · **signed off and step 1 landed 2026-11-14; step 2 needs one decision from the user before it can be built**
+
+`prd/25-even-gutters.md`. The carried "What is still owed" entry on "For you"'s narrow left gutter
+and wide right one, raised by the user 2026-11-10 with a marked-up screenshot mid-check-23 and
+promoted to a plan by round thirteen of the asking.
+
+**Two steps. Step 1 landed 2026-11-14. Step 2 is blocked — not on sign-off, which it has, but on a
+question the PRD's own criteria answer differently from its chosen mechanism.**
+
+**Step 1 — the arithmetic, DONE 2026-11-14.** `src/domain/cardGrid.ts`'s `gridWidthForCards`, ten
+paper-derived tests in `__tests__/cardGrid.test.ts`, mutation-checked against four broken variants
+(5, 2, 7 and 10 of 10 failing). No user check — the step draws nothing.
+
+**Step 2 — BLOCKED on one decision.** The PRD said to set the computed width as the grid's
+`maxWidth` with `alignSelf: 'flex-start'`. **That renders exactly what the screen renders today**:
+the box wraps at the same column count it already wrapped at, the cards sit at the same x positions,
+and the box draws nothing, so the leftover stays entirely on the right. Capping only moves the
+leftover if the capped box is **centred** — which the PRD lists as explicitly out, by conflating
+*centring the grid alone* (declined 2026-11-14, and rightly: it pulls the first card off its
+heading) with *centring the heading and the grid together as one capped column*, which keeps them
+flush and meets every criterion. The three candidate answers, and why each costs something, are in
+`prd/25`'s "Step 2 is blocked"; the question is what the page should look like, so it is the
+user's. **Step 1 is unaffected by the answer** — every variant needs the same `194n − 16`.
+
+**What the sign-off found, beyond that.** Three of the PRD's four claims about the code were wrong
+and are corrected in place: the Catch up band has no `marginHorizontal: -24` (that is `webHeader`;
+the band has `padding: 22`, so its available width is `W − 92` against Recommended's `W − 48` — the
+conclusion survives on corrected arithmetic), `webCardGrid` is not the only `flexWrap: 'wrap'` style
+in the app (four others, none of them card grids, so the point holds and the grep does not), and the
+Catch up band has no `SectionLabel` for its grid to align with (it sits under `CatchUpKindTabs`).
+**And one hazard the PRD never named, which this repo has hit twice before:** `maxWidth` needs
+`width: '100%'` beside it, or `alignSelf: 'flex-start'` shrink-wraps a `flexWrap` row to max-content
+and it never wraps — see `webTabs`' and `webGridContent`' own comments. A fifth sign-off question
+the PRD had not asked was answered too: the new function does **not** replace the Library's inline
+`gridColumns`, which answers a different question.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
