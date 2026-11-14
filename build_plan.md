@@ -8,7 +8,7 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-14's sixth sitting
+> ## What a session told "continue" does, as of 2026-11-14's seventh sitting
 >
 > **Write the next PRD. One per sitting, from the candidates below — that is the user's standing
 > instruction this week, given 2026-11-14 in those words: "set it so i could clear and then tell u
@@ -17,49 +17,45 @@ check the user runs, and stop.
 > writes that PRD.
 >
 > **Do not pick the candidate yourself. Put them up with `AskUserQuestion` and let the user choose**
-> — that is how the last six PRDs were chosen, and the choosing is also when the entry's errors
+> — that is how the last seven PRDs were chosen, and the choosing is also when the entry's errors
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Four sign-offs are waiting and none is a session's own work: plan 40 step 1 (`prd/26`, drop
+> **Five sign-offs are waiting and none is a session's own work: plan 40 step 1 (`prd/26`, drop
 > reasons), plan 41 step 1 (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking
-> for three more shows) and plan 43 step 1 (`prd/29`, where the × lands).** All four PRDs are
-> written, all unsigned, every question carries a recommendation — except `prd/29`'s first, which is
-> the one question a session cannot answer and the thing that plan is waiting on. They need the
-> user's answers, so a session that opens one and stops has delivered nothing — **open one only if
-> the user asks for it.** If they do, prefer **43**: its question 1 is a single choice between two
-> named symptoms, it is the cheapest of the four to answer, and the answer may close the entry with
-> no code at all. After that **41** or **42**, each of which fixes a measured defect.
+> for three more shows), plan 43 step 1 (`prd/29`, where the × lands) and plan 44 step 1 (`prd/30`,
+> the share row's doubled figures).** All five PRDs are written, all unsigned, every question carries
+> a recommendation — except `prd/29`'s first, which is the one question a session cannot answer and
+> the thing that plan is waiting on. They need the user's answers, so a session that opens one and
+> stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer **43**:
+> its question 1 is a single choice between two named symptoms, it is the cheapest of the five to
+> answer, and the answer may close the entry with no code at all. Then **44**, whose question 1 is a
+> two-way choice with a precedent attached and whose answer also decides plan 41's shape (`prd/30`
+> q3) — so **44 before 41**. After that **42**, which fixes a measured defect.
 >
-> ### The candidates for round sixteen, with round fifteen's findings attached
+> ### The candidates for round seventeen, with round sixteen's findings attached
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
-> out to be factually wrong or incomplete when read closely — five rounds running — so check the
-> claims against the repo before designing from them. **Round fifteen is the one to copy: two of its
-> candidate's three branches were settled by reading the code, so the user is left with one real
-> question instead of three.****
+> out to be factually wrong or incomplete when read closely — six rounds running — so check the
+> claims against the repo before designing from them. **Round sixteen is the one to copy: the entry
+> it picked described a repetition and prescribed a fix, and reading the code showed it was a
+> *contradiction* and that the repo had already decided the identical case the other way round. An
+> entry can be wrong about the defect and wrong about the fix in the same sentence.****
 >
-> - ~~**Arc tracking for three more shows**~~ — **promoted 2026-11-14, round fourteen's pick. It is
->   `prd/28-more-arc-tracked-shows.md` and plan 42**, written and awaiting sign-off. The round
->   found six things the entry had wrong or missing, two of which changed the work: the import path
->   writes an arc-tracked entry `WATCHED` with no arc set (a live defect, and these three finished
->   shows are far likelier to arrive `completed` than One Piece is), and the arc key space is a
->   one-way door — `allArcsWatched` matches only current keys, so re-splitting a list later silently
->   un-watches every show already ticked. **Round thirteen's own finding did not survive the
->   reading:** the "zero watched entries" claim depends on what `groupIntoSeries` puts in the group,
->   which only MAL's relation data can say, so `prd/28` step 2 is a measurement the user runs before
->   any arc list is written.
-> - ~~**The × should land you where you were last**~~ — **promoted 2026-11-14, round fifteen's pick.
->   It is `prd/29-back-where-you-were.md` and plan 43**, written and awaiting sign-off. The round
->   **settled two of the entry's three branches by reading the code**: the vague-caption branch is
->   **unreachable** (only two screens push to Detail and both are mapped; preview hands off with
->   `replace`, and Discover's Add never navigates at all), and the lost-state branch mostly
->   **evaporates** — `app/(tabs)/index.tsx:134-143` already documents, with a shipped bug as the
->   evidence, that the Library stays mounted when a screen is pushed over it, so every `useState` on
->   it survives `router.back()`. What is left is two candidates, and a constraint the entry never
->   named: **`discover.tsx` and `recommend.tsx` have no session or consent gate**, so the obvious
->   one-line version of "remember where they were" would walk a cold start around the login gate and
->   the privacy notice.
+> - ~~**Arc tracking for three more shows**~~ (round fourteen → `prd/28`, plan 42) and
+>   ~~**the × should land you where you were last**~~ (round fifteen → `prd/29`, plan 43) — both
+>   **promoted 2026-11-14**, both written and awaiting sign-off. What each round found is in its PRD
+>   rather than here, which is what keeps this banner from growing a paragraph per round.
+> - ~~**The share row prints its figures twice for `WATCHED_PARTIAL`**~~ — **promoted 2026-11-14,
+>   round sixteen's pick. It is `prd/30-doubled-figures.md` and plan 44**, written and awaiting
+>   sign-off. **Both halves of the entry were wrong, which is why this round is the one to copy.**
+>   It is not a repetition but a **contradiction** — `statusLabel` prints the consecutive run from
+>   season 1, the line beneath prints the plain tally, so seasons 1 and 3 watched reads
+>   "Watched 1/3 seasons" above "2/3 seasons". And the prescribed fix was backwards: the **wide
+>   Detail hero already decided this identical case the other way** (plan 28 step 9 — the status
+>   *pill* dropped to the kind, the figures stayed), so no `DESIGN.md` bullet moves, the meter's gate
+>   does not move either, and `prd/27`'s measured truncation closes for free. Round fifteen's "two
+>   `DESIGN.md` bullets move" was right **only for the branch that is not recommended**.
 > - **§4(f)'s minimum-age gap** — the one open compliance row that is a product decision. *Round
 >   thirteen's finding:* the entry predates plan 34, which shipped the exact mechanism it needs (a
 >   pre-session notice held in `src/repositories/deviceConsent.ts`, flushed onto the account), and an
@@ -74,17 +70,20 @@ check the user runs, and stop.
 >   server-side on `privacy_consented_at` as a bare presence check, so a version has to reach two
 >   Edge Functions as well; and `deviceConsent.ts` stores a bare ISO string (`recordDeviceConsent`
 >   writes `new Date().toISOString()`), so that format would have to migrate too. Round ten declined
->   this one on exactly that cost — it is the most expensive of the three left.
-> - **The share row prints its figures twice for `WATCHED_PARTIAL`** — new 2026-11-14, found while
->   writing `prd/27` and deliberately left out of it. *Round fifteen's finding: the entry names the
->   wrong entanglement.* It says the work wants the same sitting as `DESIGN.md`'s screen-reader
->   bullet; the actual tangle is that **removing the counts line breaks that bullet's own warrant**
->   — it reads "the warrant holds on the share page, which draws the meter inside its counts
->   branch", so deleting the text adds a **fourth** screen-reader hole to the three it already
->   records, on top of reopening the `WATCHED_FORGOT` meter hole the *other* bullet describes
->   ("by accident of structure rather than by rule"). **Two `DESIGN.md` bullets move, not one** —
->   `### Progress — two forms`'s `WATCHED_FORGOT` bullet and its screen-reader bullet. Still the
->   smallest of the three.
+>   this one on exactly that cost — it is the most expensive of the three left. *Round sixteen's
+>   finding:* it wants **the same `deviceConsent.ts` format change the minimum-age gap wants** (one
+>   key holding one bare ISO string, which neither a version nor an age fits beside), so the two
+>   §4(f) rows are cheaper taken together than apart — an entanglement neither entry names.
+> - **The taste profile's positive half flattens to 1.0** — raised as a candidate by round sixteen
+>   out of its own "What is still owed" entry, which had never been put up before. *Round sixteen's
+>   findings, verified in code:* the entry says "the positive half", but `buildTagAffinity` is shared
+>   by **genre, studio and source**, and studio/source pass no dropped series — so those two axes are
+>   **entirely** the flattened half. And `scoreTagOverlap` is a **mean** over the candidate's tags
+>   (`total / candidateTags.length`), so with every library tag at exactly 1.0 the score becomes the
+>   *fraction* of a candidate's tags the library has met: **tag count becomes the discriminator**, a
+>   one-studio match scoring 1.0 where a two-studio co-production scores 0.5, and `source` (a single
+>   string) going binary. The entry calls this "not a defect"; that judgement was made about genre
+>   alone.
 >
 > **Not a PRD candidate: the tab-bar label clipping.** Measurement has not reproduced it at any
 > height from 900 down to 240, so what it needs is the user's own `window.innerWidth/innerHeight`
@@ -1832,20 +1831,14 @@ Carried forward from finished work. None of these is scheduled, and none is a co
   278px measure, the status label that **already truncates at 12px**, the two things this entry had
   wrong (gate line 9 is **ticked**, since 2026-11-11) and the seven open questions are all there
   rather than here.
-- **The share row prints its figures twice for one status, and untangling it reopens a documented
-  hole. Found 2026-11-14 while writing `prd/27`, and deliberately left out of it.** For
-  `WATCHED_PARTIAL` the row draws `statusLabel` — which *contains* the phrase, "Watched 12/18
-  seasons, 2/4 movies" — and then `progressPhrase` again on the line under the meter. The owner's
-  own Library row draws no counts line at all, so the repetition is this page's alone, and it is
-  also what **masks** the truncation `prd/27` found: the figures the status line cuts are printed in
-  full directly beneath it. **Why it is not a two-line deletion:** the meter lives *inside* the
-  `counts.length > 0` branch, and `DESIGN.md` records that this branch is the only reason the share
-  page is the one surface where a `WATCHED_FORGOT` series does not draw a meter under no counts —
-  "by accident of structure rather than by rule". Removing the counts line means gating the meter
-  separately, which reopens that hole here on three other surfaces' behalf. **A PRD, and the same
-  sitting as the screen-reader half of that `DESIGN.md` bullet**, which wants the same restructure.
-  Not scheduled, and it may arrive on its own the moment `prd/27` step 2's check puts a readable row
-  in front of the user.
+- **The share row prints its figures twice for one status — PROMOTED, 2026-11-14.** It is
+  `prd/30-doubled-figures.md` and **plan 44** now, written and awaiting sign-off. Everything this
+  entry used to say is in that file, corrected: it is a **contradiction** rather than a repetition
+  (the two lines use two different counting rules and disagree on any show watched out of order),
+  the fix direction is the **opposite** of what this entry prescribed (the wide Detail hero settled
+  the identical case in plan 28 step 9 by dropping the *label* to the kind), the `DESIGN.md`
+  entanglement **does not arise** under that branch, and it closes `prd/27`'s measured truncation
+  instead of being blocked by it. Seven open questions, each with a recommendation.
 - **A dropped show should take more than one reason — PROMOTED, 2026-11-14.** It is
   `prd/26-many-drop-reasons.md` and **plan 40** now, written and awaiting sign-off; the eleven
   consumers, the storage decision (and the false claim this entry used to make about it), the
@@ -2234,9 +2227,12 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Sixteen sections as of 2026-11-14's sixth sitting, and five have unbuilt code: plan 37, plan 38,
-plan 40, plan 41 and plan 42 — plan 43 may turn out to have none.** Plans 40 to 43 are the newest
-and are the only four a session can move on, each one's step 1 being a sign-off. Plan 38 is complete in code and plan 37's step 3
+**Seventeen sections as of 2026-11-14's seventh sitting, and six have unbuilt code: plan 37, plan 38,
+plan 40, plan 41, plan 42 and plan 44 — plan 43 may turn out to have none.** Plans 40 to 44 are the
+newest and are the only five a session can move on, each one's step 1 being a sign-off. **Plan 44
+and plan 41 are the one pair with an order between them: 44 first** (`prd/30` q3 — 44 closes the
+truncation that is plan 41's bug-fix warrant, so signing 41 first wastes its status-line work).
+Plan 38 is complete in code and plan 37's step 3
 waits on the user reading step 2's probe, so those two are not takeable.
 Plan 39 was signed off and built out entire on 2026-11-14 and has only its check left.
 **Eleven sections as of 2026-11-10, and two of them had unbuilt code: plan 37 and plan 38**
@@ -2553,6 +2549,18 @@ shared component, no compliance surface — four `variant` props, a line clamp a
 **No width moves at all** under the recommended answer, which is what keeps line 9 re-runnable as
 written rather than re-worded.
 
+> **Take plan 44 first, and re-read this PRD before signing it** — added 2026-11-14's seventh
+> sitting, and the one thing this section has learned since it was written. `prd/30-doubled-figures.md`
+> drops the share row's `WATCHED_PARTIAL` label to the status *kind*, and that **closes this file's
+> finding 3 outright**: every label that exceeded the measured 196px was a `WATCHED_PARTIAL` one
+> (204.6–247.3px), and the longest remaining **kind** label is `Watched (forgot details)` at 149.1px
+> at 12px / 168.8px at 14px. So the truncation that "turns the plan from a font bump into a bug fix"
+> is gone before step 2 starts, and this file's recommended answer for the status line — wrap to two
+> lines, delete the `spacer` — would be solving it twice. **Findings 1, 2, 4 and 6 are untouched**
+> and are what is left: the page set one step smaller than the owner's own row while carrying two
+> more lines, the 278px column, the narrow register, the cover. See `prd/30` q3, which is where this
+> ordering is the user's to confirm.
+
 **What writing it found, and the first one changes the plan's shape.**
 - **Gate line 9 is ticked, and the entry said it was not.** It went `- [x]` in `6d2215c`, dated
   **2026-11-11 — the day after the complaint.** So the user passed the check that blesses the 920px
@@ -2705,6 +2713,62 @@ reading the code rather than by asking.**
 **The most valuable outcome available** is the probe reporting something correction 1 or 2 says is
 impossible — a lost filter, or an exit reading just "Back". Either would mean a navigation shape
 this repo does not account for, and finding it is worth more than any of the three fixes.
+
+# Plan 44 — The share row prints its figures twice, in two different numbers · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation**
+
+`prd/30-doubled-figures.md`. The carried "What is still owed" entry, found 2026-11-14 while writing
+`prd/27` and deliberately left out of it. Promoted the same day, round sixteen's pick, over §4(f)'s
+minimum-age gap, §4(f)'s policy-change version and the taste profile's flattened positive half.
+
+**Three steps: the sign-off, one expression plus two comments, and a test.** The surface is one
+function — `SeriesRow` in `app/s/[slug].tsx`. No payload, migration or Edge Function is involved.
+
+**What writing it found. Both halves of the carried entry were wrong, and the second half is the one
+that matters.**
+
+- **It is not a repetition, it is a contradiction.** `statusLabel` reads
+  `leadingResolvedRun(seasons)` (`src/domain/seriesStatus.ts`:85) — the **consecutive run from
+  season 1**. The counts line reads `progressPhrase` over the published tally
+  (`src/domain/progressMeter.ts`:41-46) — the **plain count**. Derived on paper: seasons 1 and 3
+  watched of 3 is a run of **1** and a tally of **2**, so a stranger reads "Watched 1/3 seasons"
+  above "2/3 seasons" with no way to know which is which.
+- **The entry's prescribed fix — delete the counts line — is backwards, and the repo says so.**
+  `app/series/[id].tsx`:389-396 (plan 28 step 9, `prd/10` q2) dropped the **wide Detail hero's
+  status pill** to `statusKindLabel` on these exact facts, in these exact words, and kept the
+  figures. `__tests__/detailHeroFigures.test.ts` holds it with both arithmetic cases, and its
+  comment is the sentence this plan inherits: *"printing them 20px apart is worse than printing
+  either twice."* On the share row the two lines sit **15–23px apart**, so the 20px that test calls
+  unacceptable is inside the range.
+- **Deleting the counts line would strip information from five statuses to fix one.** Only
+  `WATCHED_PARTIAL`'s label carries figures; for the other five the counts line is the **only**
+  place they appear, and `DESIGN.md` keeps `DROPPED`'s deliberately. Whatever is done has to be
+  keyed on the status, like the `WATCHED_FORGOT` suppression one line above it.
+- **Round fifteen's "two `DESIGN.md` bullets move" is right only for the branch that is not
+  recommended.** Under the recommended branch the `counts.length > 0` wrapper is untouched, so both
+  bullets stay true unedited. And the gate-move hazard is smaller than either entry says in any
+  case: `ProgressMeter` gates **inside the component** (`src/components/ProgressMeter.tsx`:58), so
+  an ordinary `WATCHED_FORGOT` series draws no track whatever the call site does — the hole is only
+  the stray-resolved-entry configuration.
+- **It closes `prd/27`'s measured truncation for free, which reverses the two plans' order.**
+  `prd/27` finding 3 — "the finding that turns the plan from a font bump into a bug fix" — measured
+  196px of usable width and showed every part-way label exceeding it. Every one of those is a
+  `WATCHED_PARTIAL` label, and the longest **kind** label is 149.1px at 12px / 168.8px at 14px. So
+  after this plan nothing on that page truncates at either size, without a width, font or wrap
+  change. **`prd/30` q3 is therefore a question about plan 41**, and the recommendation is **44
+  before 41**, then re-read `prd/27` before signing it.
+- **The page's own filter bar already rejected this wording, in writing.** `app/s/[slug].tsx`:71-75
+  says "Part-way through" was reached **on this page first**, because "the app's 'Watched X/Y' was
+  shorthand its owner had learned and a puzzle to a stranger". The chip says "Part-way through"; the
+  rows under it say "Watched 12/18 seasons, 2/4 movies". The row is the one place on this page still
+  using the wording the page argued against — and the same comment's "the per-series row still shows
+  the real figures" is honoured exactly, since the figures stay on the counts line.
+- **Two things found and deliberately scoped out, each with a question so neither is lost.**
+  `src/repositories/sharedLibraryMapping.ts`:69-73 is **stale in its warrant** (it cites Series
+  Detail as "already pairing" the run and the tally, true of the phone register and false of the
+  wide one since plan 28 step 9) — fixed in step 2, q6. And the `BUCKETS` comment publishes
+  `WATCHED_FORGOT` as the public word "Watched" to avoid "something slightly embarrassing", while
+  every row in that bucket then publishes "Watched (forgot details)" anyway — q7, recommended left
+  alone, because de-duplicating removes a redundant statement where that would remove a true one.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 

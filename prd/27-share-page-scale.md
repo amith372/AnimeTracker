@@ -85,6 +85,17 @@ three of them change what the work is.
    duplicate cannot be deleted ahead of fixing the label. **It is out of scope anyway**; see Scope
    and question 6 for why removing it is its own plan.
 
+   **That plan now exists, and it inverts this paragraph's ordering — added 2026-11-14's seventh
+   sitting.** `prd/30-doubled-figures.md` (plan 44) resolves the duplicate by dropping the row's
+   `WATCHED_PARTIAL` label to the status *kind*, not by deleting the counts line. "The duplicate
+   cannot be deleted ahead of fixing the label" is true of the deletion branch and **moot** under
+   that one: the label stops carrying figures, so there is nothing left to mask. It also **closes
+   finding 3 above** — every label in the table that exceeded 196px is a `WATCHED_PARTIAL` one, and
+   the longest remaining kind label is `Watched (forgot details)` at **149.1px at 12px / 168.8px at
+   14px**. So if plan 44 lands first, this file's status-line recommendation (wrap to two lines,
+   delete the `spacer`) is solving a truncation that no longer exists, and findings 1, 2, 4 and 6
+   are what remains of this plan. `prd/30` q3 is where that ordering is decided.
+
 6. **Missed: the page is set one step smaller than the owner's own list row, on both faces, while
    carrying more.** Read from source, not recalled:
 
