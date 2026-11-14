@@ -8,15 +8,14 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **What a session told "continue" should build, as of 2026-11-14's second sitting: nothing in code
-> — put plan 39 step 2's one decision to the user, or go to `CHECKS.md`.**
-> **Plan 39 (`prd/25-even-gutters.md`) was signed off and its step 1 landed 2026-11-14** — the
-> poster grid's column arithmetic as a pure function, `src/domain/cardGrid.ts`, ten paper-derived
-> tests, mutation-checked, no user check because it draws nothing. **Its step 2 is blocked, and not
-> on sign-off:** the mechanism the PRD specified (cap the grid's `maxWidth`, left-aligned) renders
-> pixel-for-pixel what the screen renders today, so the PRD's own criterion 1 is unreachable by it.
-> The three candidate answers are in `prd/25`'s "Step 2 is blocked" and the choice is the user's.
-> **That is the next thing to put up; if they have already answered it, build step 2.**
+> **What a session told "continue" should build, as of 2026-11-14's second sitting: nothing — go to
+> `CHECKS.md`.** **Plan 39 (`prd/25-even-gutters.md`) was signed off and built out entire that day**,
+> both steps: the column arithmetic as a pure function (`src/domain/cardGrid.ts`) and the capped,
+> centred column wired into both wide-web grids. **Owed check N is the user's**, and it is the only
+> thing plan 39 has left. Its step 2 was briefly blocked on a decision the PRD's chosen mechanism
+> had got wrong — capping a left-aligned box renders pixel-for-pixel what an uncapped one does —
+> and that decision was taken the same day (cap and centre the column; the Catch up band narrows
+> itself).
 > ~~**nothing — go to `CHECKS.md`.**~~
 > `prd/22` step 2b (the any/all toggle) **landed 2026-11-14**, and it was the last step anyone could
 > take without a decision first. Plan 38 is now complete in code; `prd/22` has no step left.
@@ -1127,6 +1126,7 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
+more have been added since — check N, 2026-11-14, is the newest. And
 "the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
 mostly; none needs a device.
@@ -1648,6 +1648,24 @@ mostly; none needs a device.
   badge that counts the mode, "all of 1 genre", a register missing the toggle, or anything from
   owed check J coming back (text over the buttons, a list that cannot be scrolled) — the toggle
   takes room inside the same 400px box, which is why that last one is on this list.
+- **Plan 39 step 2 — the poster grid's gutters, which the user raised from a screenshot. This is
+  owed check N.** Browser, full width; no MAL, no secret, no device, and no library of any
+  particular shape. Open **For you → Recommended**, then **Catch up**. The space left of the first
+  card and right of the last must now look **equal** — it was 24px against up to 217px.
+  **Then drag the window slowly** from ≈900px out to full screen, through several column changes.
+  Three things must hold at every width rather than at the two ends: the first card's left edge stays
+  **under its section heading** ("Series (56)"; under the **Series/Movies** tabs in Catch up), the
+  gap **between** cards never changes (a constant 16px — this is what `justifyContent:'space-between'`
+  would have broken), and the Catch up band's **tint ends where its cards end** rather than running
+  on to the right.
+  **Failure** is any of: gutters that are even because the grid dropped two or three columns at once
+  (the cap costs at most one column's width), a heading and its first card coming apart, inter-card
+  gaps that vary within a row, or a **one-column** grid flashing for a frame on load — the last of
+  which is what `useCappedGridWidth` returning `undefined` before its first measurement exists to
+  prevent, so it is worth watching for deliberately.
+  **What a pass accepts:** the "For you" column now sits inboard by up to ≈96px more than it did on
+  a wide window. That is the chosen trade (alignment over density, answered 2026-11-14) and is not a
+  failure.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
@@ -2160,9 +2178,8 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Twelve sections as of 2026-11-14, and three of them have unbuilt code: plan 37, plan 38 and
-plan 39** (plan 39 signed off and its step 1 landed 2026-11-14; its step 2 is blocked on one
-decision, which is the asking round's next question rather than a step).
+**Twelve sections as of 2026-11-14, and two of them have unbuilt code: plan 37 and plan 38.**
+Plan 39 was signed off and built out entire on 2026-11-14 and has only its check left.
 **Eleven sections as of 2026-11-10, and two of them had unbuilt code: plan 37 and plan 38**
 (the latter raised by the user mid-check-32, whose step 1 is a fix and so needs no sign-off), whose
 step 1 is its sign-off, so a session cannot take it until that lands. The other nine — plans 3, 31,
@@ -2367,29 +2384,52 @@ must settle:
     reason to refuse it — it is what the user asked for — but the empty state above is what keeps
     it from reading as a broken filter.
 
-# Plan 39 — The poster grid's uneven gutters · **signed off and step 1 landed 2026-11-14; step 2 needs one decision from the user before it can be built**
+# Plan 39 — The poster grid's uneven gutters · **signed off and BUILT OUT 2026-11-14, both steps. Owed check N is all that is left**
 
 `prd/25-even-gutters.md`. The carried "What is still owed" entry on "For you"'s narrow left gutter
 and wide right one, raised by the user 2026-11-10 with a marked-up screenshot mid-check-23 and
 promoted to a plan by round thirteen of the asking.
 
-**Two steps. Step 1 landed 2026-11-14. Step 2 is blocked — not on sign-off, which it has, but on a
-question the PRD's own criteria answer differently from its chosen mechanism.**
+**Two steps, both landed 2026-11-14.** Step 2 was blocked for part of the sitting on a question the
+PRD's own criteria answered differently from its chosen mechanism; that was put to the user and
+answered the same day.
+
+**Check N (the user's), the only thing left.** On wide web, open **For you → Recommended** and
+**Catch up** and look at a few window widths, including a slow drag from about 900px out to full
+screen. The space to the left of the first card and to the right of the last must look **equal**;
+the first card's left edge must stay **under its section heading** ("Series (56)"), and in Catch up
+under the Series/Movies tabs; the gap **between** cards must not change as the window moves; and the
+Catch up band's tint must **end where its cards end** rather than running on past them. **Fails if**
+the gutters are even because the grid lost several columns at once, if a heading and its first card
+come apart, if the gaps within a row vary, or if a one-column grid flashes on load.
 
 **Step 1 — the arithmetic, DONE 2026-11-14.** `src/domain/cardGrid.ts`'s `gridWidthForCards`, ten
 paper-derived tests in `__tests__/cardGrid.test.ts`, mutation-checked against four broken variants
 (5, 2, 7 and 10 of 10 failing). No user check — the step draws nothing.
 
-**Step 2 — BLOCKED on one decision.** The PRD said to set the computed width as the grid's
-`maxWidth` with `alignSelf: 'flex-start'`. **That renders exactly what the screen renders today**:
+**Step 2 — the capped column, DONE 2026-11-14.** `useCappedGridWidth` measures an uncapped wrapper
+inside each scroll's content and hands back a `maxWidth` for the caller's own box, `undefined` until
+the first layout so nothing flashes at one column. Recommended caps each `webBandSection` (heading
+and grid as one column); Catch up caps the tinted band itself, adding its own 22px padding back, so
+the tint ends where the cards do. Both carry `alignSelf: 'center'` and `width: '100%'`. Four
+source-level tests pin criterion 6, mutation-checked — and the first version of that test file
+**failed its own mutation check** (a style-body slice that ran forward into later styles, so
+deleting `webBandSection`'s `width: '100%'` passed on a neighbour's copy of the string). It
+brace-matches now, and that is the second time this month a test needed checking for whether it
+*could* fail.
+
+**What it was blocked on, kept because the mistake is instructive.** The PRD said to set the
+computed width as the grid's `maxWidth` with `alignSelf: 'flex-start'`. **That renders exactly what
+the screen renders today**:
 the box wraps at the same column count it already wrapped at, the cards sit at the same x positions,
 and the box draws nothing, so the leftover stays entirely on the right. Capping only moves the
 leftover if the capped box is **centred** — which the PRD lists as explicitly out, by conflating
 *centring the grid alone* (declined 2026-11-14, and rightly: it pulls the first card off its
 heading) with *centring the heading and the grid together as one capped column*, which keeps them
 flush and meets every criterion. The three candidate answers, and why each costs something, are in
-`prd/25`'s "Step 2 is blocked"; the question is what the page should look like, so it is the
-user's. **Step 1 is unaffected by the answer** — every variant needs the same `194n − 16`.
+`prd/25`'s "Step 2 is blocked"; the question was what the page should look like, so it was the
+user's. **Answered 2026-11-14: cap and centre the column, and the Catch up band narrows itself**
+rather than leaving a strip of empty tint on its right.
 
 **What the sign-off found, beyond that.** Three of the PRD's four claims about the code were wrong
 and are corrected in place: the Catch up band has no `marginHorizontal: -24` (that is `webHeader`;

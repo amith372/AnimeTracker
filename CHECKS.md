@@ -87,19 +87,25 @@ than ticked, and that is the system working.
 
 # What is left
 
+**Plan 39 was signed off and built out entire on 2026-11-14, and it is the grid gutters you
+reported** — owed check **N**, new below, is the whole of what it has left. Its second step was
+briefly blocked: the mechanism its own PRD specified turned out to render pixel-for-pixel what the
+screen already did, and the decision that unblocked it was yours.
+
 **All of plan 38 is now built — steps 1, 2a and 2b, all 2026-11-14.** The genre dialog's missing
 `ScrollView` (check J, **ticked** — run by script on a guest and mutation-checked against the
 broken code), its search box (owed check **L**) and its any/all toggle (owed check **M**, new
 below). That was the last unbuilt step anyone could take without a decision first, so **there is no
 code queued behind these checks**. Nothing is pushed.
 
-**Nothing here can be cleared without you.** Eight checks remain — three gate lines (13, 14, 35)
-and five owed ones (A, I, K, L, M) — and every one is waiting on something only you can provide.
+**Nothing here can be cleared without you.** Nine checks remain — three gate lines (13, 14, 35)
+and six owed ones (A, I, K, L, M, N) — and every one is waiting on something only you can provide.
 That is the whole of this section: do one of the four things below, then say **"continue"**, and
 Claude picks up the checks that thing unblocks.
 
-**K, L and M are the cheap ones** — no secret, no push, no MAL account, no device: your own library
-in a browser is enough for all three. **K is also the only check anywhere that decides whether more
+**K, L, M and N are the cheap ones** — no secret, no push, no MAL account, no device: your own
+library in a browser is enough for all four, and **N is the one you raised** (the poster grid's
+uneven gutters, from the 2026-11-10 screenshot) — it is built, and N is all that is left of it. **K is also the only check anywhere that decides whether more
 code gets written**: plan 37 step 3 is built or abandoned on what its two numbers say.
 
 ## The four things, cheapest first
@@ -316,7 +322,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 These do not block the region move. Clear them whenever. **I is the one that matters** — it is all
 that stands between plan 36 and being closed. **L and M are both the genre dialog on your own
-library** and are worth doing in one sitting, since they are the same dialog. **B and C were cleared 2026-11-13, D, E and G on
+library** and are worth doing in one sitting, since they are the same dialog; **N is a browser
+window and your eyes**, and needs no library of any particular shape. **B and C were cleared 2026-11-13, D, E and G on
 2026-11-12**, and two of those five found something: B found that the client had never written
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
@@ -395,6 +402,23 @@ reason to read each of these for what it actually needs before assuming it needs
   **One thing was decided beyond the seven questions you signed off:** "Clear all" resets the mode,
   not just "Clear filters". Same reasoning, applied to the genre filter's own clear. **Say so if
   you want it left alone** — it is one line.
+- [ ] **N. The poster grid's gutters — the one you sent the marked-up screenshot of.** Browser,
+  full width, no MAL and no secret needed. Open **For you → Recommended**, then **Catch up**.
+  **Look at the two edges:** the space to the left of the first card and to the right of the last
+  must now look **equal**. Before this they were 24px and up to 217px.
+  **Then drag the window slowly** from about 900px out to full screen, watching as the grid gains
+  and loses columns. Three things must hold at every width, not just at the two ends:
+  the first card's left edge stays **under its section heading** ("Series (56)"; in Catch up, under
+  the **Series/Movies** tabs); the gap **between** cards never changes (it is a constant 16px); and
+  the Catch up band's tinted background **ends where its cards end** rather than running on past
+  them to the right.
+  **Fails if** the gutters are even because the grid lost two or three columns at once (it should
+  lose at most one card's worth of width to the cap), if a heading and its first card come apart, if
+  the gaps within a row start varying, or if a **single-column** grid flashes for a frame as the
+  page loads.
+  **What you are accepting if it passes:** the whole "For you" column now sits slightly inboard of
+  where it did, by up to about 96px on a wide window — that is the cost of the option you chose
+  (alignment over density) and is not a failure.
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script

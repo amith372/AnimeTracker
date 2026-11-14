@@ -25,7 +25,7 @@
 // draws.
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, SectionList, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import {
   ActivityIndicator,
   Button,
@@ -48,6 +48,7 @@ import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { LoadFailure } from '@/components/LoadFailure';
 import { refetchLibrary, useTrackedMalIds } from '@/repositories/AnimeRepository';
 import { isSessionError, userFacingMessage } from '@/repositories/errorMessage';
+import { gridWidthForCards } from '@/domain/cardGrid';
 import { emptyListState, type EmptyListState } from '@/domain/emptyReason';
 import {
   DEFAULT_GENRE_MATCH_MODE,
@@ -902,35 +903,45 @@ function WebCatchUpSections({
   const styles = useStyles();
   // The band's gradient edge is a palette entry now, damped in dark — see src/theme/colors.ts.
   const colors = useThemeColors();
+  // The band is the capped box here, not the grid inside it: the tint, the border and the gradient
+  // edge are visible, so a full-width band around a capped grid would leave a strip of tinted
+  // nothing on its right that the Recommended grid below has no equivalent of. Decided with the
+  // user 2026-11-14. `WEB_BAND_PADDING * 2` is the inset, because it is the band's own padding the
+  // cards have to fit inside.
+  const band = useCappedGridWidth(WEB_BAND_PADDING * 2);
   const activeSection = sections.find((s) => s.title === active) ?? sections[0];
   if (sections.length === 0) {
     return <EmptyList empty={empty} onClearFilters={onClearFilters} />;
   }
   return (
     <ScrollView style={styles.webCatchUpScroll} contentContainerStyle={styles.webCatchUpScrollContent}>
-      <View style={styles.webCatchUpBand}>
-        <LinearGradient
-          colors={colors.brandHeroGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.webBandGradientEdge}
-        />
-        {/* No "Catch up" title here: the segmented button directly above already says it, and its
-            16px repeat sat *below* that control while claiming to head the section — the inverted
-            step the whole stack-collapse was about. The tinted band is what marks the grouping now,
-            which is the job a band is actually good at. */}
-        <CatchUpKindTabs sections={sections} active={activeSection?.title} onSelect={onSelectKind} />
-        <View style={styles.webCardGrid}>
-          {(activeSection?.data ?? []).map((item) => (
-            <WebRecCard
-              key={String(item.entry.id)}
-              coverUrl={item.series.coverUrl}
-              title={item.series.title}
-              meta={item.entry.title}
-              genres={item.series.genres.join(' · ')}
-              onPress={() => onPress(item)}
-            />
-          ))}
+      {/* An uncapped wrapper, purely to measure — see useCappedGridWidth on why the capped box
+          cannot measure itself. */}
+      <View onLayout={band.onLayout}>
+        <View style={[styles.webCatchUpBand, { maxWidth: band.maxWidth }]}>
+          <LinearGradient
+            colors={colors.brandHeroGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.webBandGradientEdge}
+          />
+          {/* No "Catch up" title here: the segmented button directly above already says it, and its
+              16px repeat sat *below* that control while claiming to head the section — the inverted
+              step the whole stack-collapse was about. The tinted band is what marks the grouping now,
+              which is the job a band is actually good at. */}
+          <CatchUpKindTabs sections={sections} active={activeSection?.title} onSelect={onSelectKind} />
+          <View style={styles.webCardGrid}>
+            {(activeSection?.data ?? []).map((item) => (
+              <WebRecCard
+                key={String(item.entry.id)}
+                coverUrl={item.series.coverUrl}
+                title={item.series.title}
+                meta={item.entry.title}
+                genres={item.series.genres.join(' · ')}
+                onPress={() => onPress(item)}
+              />
+            ))}
+          </View>
         </View>
       </View>
     </ScrollView>
@@ -958,34 +969,96 @@ function WebForYouSections({ series, onPress }: { series: ReconcileSeries[]; onP
     { title: 'Series', data: split.shows },
     { title: 'Movies', data: split.movies },
   ]);
+  // Each section's heading and grid are capped and centred *together* as one column, so the first
+  // card stays flush under "Series (56)" while the page's two gutters come out equal — see
+  // useCappedGridWidth. Inset 0: the section itself has no padding, so its box and its grid are the
+  // same width.
+  const column = useCappedGridWidth(0);
   return (
     <ScrollView style={styles.webForYouScroll} contentContainerStyle={styles.webForYouSections}>
-      {sections.map((section) => (
-        <View key={section.title} style={styles.webBandSection}>
-          <SectionLabel style={styles.webBandSectionLabel}>
-            {section.title} ({section.data.length})
-          </SectionLabel>
-          <View style={styles.webCardGrid}>
-            {section.data.map((item) => (
-              <WebRecCard
-                key={item.rootMalId}
-                coverUrl={item.coverUrl}
-                title={item.title}
-                // Rating and the "TV · 3 seasons" descriptor share one line here rather than the
-                // mobile card's badge-plus-subtitle pair — a 158px column has no room beside the
-                // title for a badge, but the information is the same.
-                meta={[item.rating != null ? `★ ${item.rating.toFixed(2)}` : null, recommendationSubtitle(item)]
-                  .filter(Boolean)
-                  .join(' · ')}
-                genres={item.genres.join(' · ')}
-                onPress={() => onPress(item)}
-              />
-            ))}
+      {/* An uncapped wrapper, purely to measure. It carries the gap the scroll's content container
+          used to, since it is now the only child of that container. */}
+      <View style={styles.webForYouMeasure} onLayout={column.onLayout}>
+        {sections.map((section) => (
+          <View key={section.title} style={[styles.webBandSection, { maxWidth: column.maxWidth }]}>
+            <SectionLabel style={styles.webBandSectionLabel}>
+              {section.title} ({section.data.length})
+            </SectionLabel>
+            <View style={styles.webCardGrid}>
+              {section.data.map((item) => (
+                <WebRecCard
+                  key={item.rootMalId}
+                  coverUrl={item.coverUrl}
+                  title={item.title}
+                  // Rating and the "TV · 3 seasons" descriptor share one line here rather than the
+                  // mobile card's badge-plus-subtitle pair — a 158px column has no room beside the
+                  // title for a badge, but the information is the same.
+                  meta={[item.rating != null ? `★ ${item.rating.toFixed(2)}` : null, recommendationSubtitle(item)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  genres={item.genres.join(' · ')}
+                  onPress={() => onPress(item)}
+                />
+              ))}
+            </View>
           </View>
-        </View>
-      ))}
+        ))}
+      </View>
     </ScrollView>
   );
+}
+
+/**
+ * The wide-web card grid's geometry, as named constants because **two places have to agree on
+ * them**: the styles that draw the cards, and `useCappedGridWidth` below, which works out how wide
+ * a box made of whole columns is. A second copy of either number would drift, and the first symptom
+ * would be a grid capped one column short at exactly one window width
+ * (prd/25-even-gutters.md, Constraints).
+ */
+const WEB_CARD_WIDTH = 158 + 20;
+const WEB_CARD_GAP = 16;
+/** The Catch up band's horizontal padding, which its grid sits inside of. */
+const WEB_BAND_PADDING = 22;
+
+/**
+ * Caps a wide-web card grid's column to a whole number of cards, and centres it.
+ *
+ * **Why both halves.** A wrapping row of fixed-width cards packs from the left, so the left gutter
+ * is a constant while the right one carries the whole remainder — up to one full column short of
+ * the next card, which at eight columns reads as a mistake (prd/25-even-gutters.md, raised by the
+ * user from a screenshot). Capping the box to `pitch x n - gap` alone would change **nothing
+ * visible**: the cards wrap at the same count and sit at the same x positions, and the box draws
+ * nothing. It is the centring that moves the remainder, splitting it evenly between the two sides.
+ *
+ * **And it is the heading's column that is capped, not the grid inside it.** Centring the grid on
+ * its own would pull the first card off the section heading above it, which is the asymmetry the
+ * user declined when asked; moving heading and grid together as one column keeps them flush with
+ * each other and still evens the page's gutters. That distinction is the whole design and was
+ * decided 2026-11-14.
+ *
+ * **The width is measured, never computed from the window.** The two grids this serves sit at
+ * different insets — the Catch up band inside its own 22px padding as well as the page's 24px
+ * gutter, the Recommended sections inside the gutter alone — so there is no single "window minus
+ * chrome" that is right for both, and the error would be silent (a grid capped one column early).
+ * `inset` is what the caller's own box costs; the returned cap includes it again, so it is a
+ * maxWidth for that box rather than for the grid.
+ *
+ * The measurement has to come from an **uncapped** wrapper, which is why `onLayout` goes on a
+ * parent rather than on the capped box itself: a box measuring its own capped width would hold that
+ * cap forever and never grow back when the window did.
+ *
+ * Returns `undefined` until the first measurement arrives, which leaves the box uncapped for that
+ * frame. Deliberate: a cap computed from a zero width would flash a single-column grid on load,
+ * which is worse than the defect being fixed.
+ */
+function useCappedGridWidth(inset: number): { onLayout: (e: LayoutChangeEvent) => void; maxWidth: number | undefined } {
+  const [room, setRoom] = useState(0);
+  const onLayout = useCallback((e: LayoutChangeEvent) => setRoom(e.nativeEvent.layout.width), []);
+  const maxWidth = useMemo(
+    () => (room > 0 ? gridWidthForCards(room - inset, WEB_CARD_WIDTH, WEB_CARD_GAP) + inset : undefined),
+    [room, inset],
+  );
+  return { onLayout, maxWidth };
 }
 
 /**
@@ -1391,9 +1464,17 @@ const useStyles = makeStyles((colors) => ({
   // gradient appears somewhere other than the Discover hero and reads as a system rather than one
   // screen's flourish. A 3px rule, not a gradient fill: the cards on top of it need a calm ground.
   webCatchUpBand: {
+    // width + alignSelf + maxWidth, all three: the maxWidth is the cap, alignSelf:'center' is what
+    // splits the remainder between the two gutters instead of leaving it all on the right, and
+    // width:'100%' is load-bearing rather than redundant — alignSelf alone makes this box
+    // shrink-wrap its content, which for the wrapping grid inside it resolves to max-content (every
+    // card on one line, no wrapping at all). webTabs above and index.tsx's webGridContent each
+    // carry a comment about having hit exactly this.
+    width: '100%',
+    alignSelf: 'center',
     marginTop: 20,
     gap: 14,
-    padding: 22,
+    padding: WEB_BAND_PADDING,
     paddingTop: 25,
     borderRadius: radii.xl,
     backgroundColor: colors.bandTint,
@@ -1405,13 +1486,24 @@ const useStyles = makeStyles((colors) => ({
   webBandGradientEdge: { position: 'absolute', top: 0, left: 0, right: 0, height: 3 },
   // Spacing lives on the two parents (gap) rather than here, so the first section doesn't carry a
   // leading margin now that the band's own title is gone.
-  webBandSection: {},
+  //
+  // The heading and the grid are capped and centred as one column (the maxWidth arrives inline from
+  // useCappedGridWidth), which is what keeps the first card flush under "Series (56)" while the
+  // page's gutters come out equal. See webCatchUpBand above on why width:'100%' is required beside
+  // an alignSelf that is not 'stretch'.
+  webBandSection: { width: '100%', alignSelf: 'center' },
   webBandSectionLabel: { marginBottom: 8 },
   webForYouScroll: { flex: 1, marginTop: 8 },
-  webForYouSections: { paddingBottom: 24, gap: 14 },
+  webForYouSections: { paddingBottom: 24 },
+  // The gap between sections lives here rather than on the scroll's content container, which now
+  // has this single measuring wrapper as its only child. Uncapped by design — it is what the cap is
+  // measured from.
+  webForYouMeasure: { width: '100%', gap: 14 },
   // Wraps to as many 158px cards as the window fits, rather than running off the right edge — see
-  // WebForYouSections for why this list scrolls down and Catch up's still scrolls sideways.
-  webCardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  // WebForYouSections for why this list scrolls down and Catch up's still scrolls sideways. The
+  // ragged right edge this used to leave is dealt with by capping the *column* around it, never by
+  // touching the grid or the cards — prd/25-even-gutters.md.
+  webCardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: WEB_CARD_GAP },
   // overflow:hidden + a self-width on the title keep a long show name inside the column instead of
   // spilling into the next card in the row.
   //
@@ -1421,8 +1513,10 @@ const useStyles = makeStyles((colors) => ({
   // gutter on both sides, so the cover keeps its exact size.
   webCard: {
     // The 158px cover column plus a 10px gutter on each side — cover and text share one inset, so
-    // neither sits flush against the card edge.
-    width: 158 + 20,
+    // neither sits flush against the card edge. **Read by useCappedGridWidth as well as drawn
+    // here**, via WEB_CARD_WIDTH: the column arithmetic that evens the page's gutters is a multiple
+    // of this number plus the grid's gap, so changing it changes where the grid wraps.
+    width: WEB_CARD_WIDTH,
     padding: 10,
     borderRadius: radii.lg,
     backgroundColor: colors.shadows.md.ground,

@@ -218,7 +218,7 @@ trailing `− gap` (10 of 10) — so the suite is known to be able to fail. **Ch
 
 ---
 
-## Step 2 is blocked — its mechanism does not do anything
+## Step 2 was blocked — its mechanism did not do anything · **RESOLVED 2026-11-14**
 
 **Found at sign-off, 2026-11-14, before any of it was built.** Step 2 as written below says to set
 the computed width as the grid's `maxWidth` with `alignSelf: 'flex-start'` "so the left edge stays
@@ -242,25 +242,39 @@ column**, which keeps them flush with each other and satisfies criteria 1, 2, 3,
 That second thing is also the natural reading of the answer actually given — "cap **the
 container**", not "cap the grid".
 
-**So step 2 needs one decision before it is built**, and it is the user's, being a question about
-what the page should look like rather than about code:
+**So step 2 needed one decision before it could be built**, and it was the user's, being a question
+about what the page should look like rather than about code. **Answered 2026-11-14: (a), cap and
+centre the column** — and, asked separately because the band is a *visible* tinted box with two
+places the cap could bite, **the Catch up band narrows itself** rather than staying full width
+around a capped inner column. The three candidates were:
 
 (a) **Cap and centre the content column** — heading and grid move together, equal page gutters,
-first card still under its heading. The cost: the column no longer starts at the page's left edge,
-so on a wide window the whole "For you" content sits inboard of the sidebar by up to 96px more than
-it does now.
+first card still under its heading. **CHOSEN.** The cost, accepted: the column no longer starts at
+the page's left edge, so on a wide window the whole "For you" content sits inboard of the sidebar by
+up to 96px more than it does now.
 (b) **Cap and centre only inside each grid's own container**, leaving the containers where they are.
 For Recommended this is the same as (a). For the Catch up band it is not: the band is a *visible*
 tinted box with a border and a gradient top edge, so centring its inner column leaves the band
 full-width and pulls the tabs inboard with the cards, whereas capping the band itself narrows the
-tint.
+tint. **Declined for the band** — a full-width band with a strip of empty tint on its right, above a
+Recommended grid with no equivalent, is a worse inconsistency than the one being fixed.
 (c) **Let the card width flex after all** (option 3, declined at the first asking) — symmetric and
 aligned with nothing moved, at the cost of the 158px cover column being 158px only at some widths.
 
 Step 1 is unaffected by the answer: every variant needs `194n − 16`, which is what it computes.
 
-**Step 2 — wire it into both grids.** *Superseded in part by the block above — the placement of
-the capped box is undecided, and nothing here is built until it is.* `onLayout` on the grids' parent,
+**Step 2 — wire it into both grids. DONE 2026-11-14, on answer (a).** `useCappedGridWidth` in
+`app/(tabs)/recommend.tsx` measures an **uncapped wrapper** inside each scroll's content and returns
+a `maxWidth` for the caller's own box, `undefined` until the first layout. Recommended caps each
+`webBandSection` — heading and grid as one column, inset 0; Catch up caps `webCatchUpBand` itself,
+inset `WEB_BAND_PADDING * 2`, so the tint ends where the cards do. Both boxes carry
+`alignSelf: 'center'` (what moves the leftover) and `width: '100%'` (what stops the shrink-wrap).
+The three geometry numbers are now named constants read by both the styles and the arithmetic.
+Four source-level tests in `__tests__/cappedCardGrid.test.ts` pin criterion 6 and the two
+properties the cap does nothing without, mutation-checked — and **the first version of that file
+failed its own mutation check**: its style-body slice ran forward into later styles, so deleting
+`webBandSection`'s `width: '100%'` passed on a neighbour's copy of the string. It brace-matches now.
+*The original wording follows, for what it got right:* `onLayout` on the grids' parent,
 the measured width through the function, the result as the box's `maxWidth`. Uncapped until the
 first measurement arrives (edge case above). **Two mechanics this file had not recorded, both of
 them precedents in the same files.** First, `maxWidth` needs **`width: '100%'` beside it**: on
