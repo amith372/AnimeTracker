@@ -8,9 +8,12 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **There is no unbuilt code a session can take, as of 2026-11-14.** `plan 38 step 1` — the last
-> piece that needed no decision — **landed 2026-11-14 and its check J passed the same day**, by
-> script on a guest and mutation-checked against the broken code (9 of 9 fixed, 4 of 9 broken).
+> **What a session told "continue" should build, as of 2026-11-14: `prd/22` step 2b** — the genre
+> filter's any/all toggle, signed off the same day and the only unbuilt code anyone can take
+> without a decision first. Build that one step, end with the check it names, and stop.
+> **Everything else that landed 2026-11-14, for context:** `plan 38 step 1` (the genre dialog's
+> missing `ScrollView`) landed and **its check J passed the same day**, by script on a guest and
+> mutation-checked against the broken code (9 of 9 fixed, 4 of 9 broken).
 > **Plan 37 steps 1 and 2 also landed 2026-11-14** — the sign-off (four answers in `prd/21`, Q3
 > taken *against* the recommendation) and the `[plan37 probe]`. **Step 3 is gated on the user
 > reading the probe's numbers off their own library: owed check K.** Plan 38 steps 2 and 3
