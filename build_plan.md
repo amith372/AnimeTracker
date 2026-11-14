@@ -8,7 +8,7 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-14's fourth sitting
+> ## What a session told "continue" does, as of 2026-11-14's fifth sitting
 >
 > **Write the next PRD. One per sitting, from the candidates below — that is the user's standing
 > instruction this week, given 2026-11-14 in those words: "set it so i could clear and then tell u
@@ -17,29 +17,36 @@ check the user runs, and stop.
 > writes that PRD.
 >
 > **Do not pick the candidate yourself. Put them up with `AskUserQuestion` and let the user choose**
-> — that is how the last four PRDs were chosen, and the choosing is also when the entry's errors
+> — that is how the last five PRDs were chosen, and the choosing is also when the entry's errors
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Two sign-offs are waiting and neither is a session's own work: plan 40 step 1 (`prd/26`, drop
-> reasons, seven questions) and plan 41 step 1 (`prd/27`, the share page's type, seven questions).**
-> Both PRDs are written, both unsigned, every question carries a recommendation. They need the
-> user's answers, so a session that opens one and stops has delivered nothing — **open one only if
-> the user asks for it.** If they do, prefer **41**: its step 2 fixes a measured defect (the share
-> page's status label already ellipsizes at 12px, cutting the movies half of a dual count) rather
-> than only adding a capability.
+> **Three sign-offs are waiting and none is a session's own work: plan 40 step 1 (`prd/26`, drop
+> reasons, seven questions), plan 41 step 1 (`prd/27`, the share page's type, seven questions) and
+> plan 42 step 1 (`prd/28`, arc tracking for three more shows, seven questions).** All three PRDs
+> are written, all unsigned, every question carries a recommendation. They need the user's answers,
+> so a session that opens one and stops has delivered nothing — **open one only if the user asks for
+> it.** If they do, prefer **41** or **42**: each one's own steps fix a *measured* defect (41: the
+> share page's status label already ellipsizes at 12px, cutting the movies half of a dual count;
+> 42: the import path writes a `WATCHED` arc-tracked entry with an empty arc set, today, and the
+> first arc tap then sends the series backwards) rather than only adding a capability.
 >
-> ### The candidates for round fourteen, with round thirteen's findings attached
+> ### The candidates for round fifteen, with round fourteen's findings attached
 >
-> All are in "What is still owed", which holds each one's full entry. **Three of these five entries
-> have been found factually wrong or incomplete when read closely, so check the claims against the
-> repo before designing from them.**
+> All are in "What is still owed", which holds each one's full entry. **These entries keep turning
+> out to be factually wrong or incomplete when read closely — four rounds running — so check the
+> claims against the repo before designing from them.**
 >
-> - **Arc tracking for three more shows** (HxH 2011, Naruto Shippuden, Bleach) — biggest feature
->   value, four questions in the entry, no migration. *Round thirteen's finding:* the entry misses
->   that `defaultWatchedMalIds` filters by `isTickableOnAdd`, so Naruto and Shippuden being **both**
->   arc-tracked means adding that series from Discover as "Watched" records **zero** watched entries
->   and no manual status. One Piece survives this today only because its films carry the tick.
+> - ~~**Arc tracking for three more shows**~~ — **promoted 2026-11-14, round fourteen's pick. It is
+>   `prd/28-more-arc-tracked-shows.md` and plan 42**, written and awaiting sign-off. The round
+>   found six things the entry had wrong or missing, two of which changed the work: the import path
+>   writes an arc-tracked entry `WATCHED` with no arc set (a live defect, and these three finished
+>   shows are far likelier to arrive `completed` than One Piece is), and the arc key space is a
+>   one-way door — `allArcsWatched` matches only current keys, so re-splitting a list later silently
+>   un-watches every show already ticked. **Round thirteen's own finding did not survive the
+>   reading:** the "zero watched entries" claim depends on what `groupIntoSeries` puts in the group,
+>   which only MAL's relation data can say, so `prd/28` step 2 is a measurement the user runs before
+>   any arc list is written.
 > - **The × should land you where you were last** — *finding:* the entry's three-way (a)/(b)/(c)
 >   question is probably two-way. Every piece of Library state is plain `useState` on a screen the
 >   root stack keeps mounted, so `router.back()` loses nothing and only the cold load does —
@@ -1835,32 +1842,11 @@ Carried forward from finished work. None of these is scheduled, and none is a co
   It is `prd/25-even-gutters.md` and **plan 39** now, signed off with step 1 landed; the cause
   (fixed-width cards in a wrapped row pack from the left, so the right gutter carries the whole
   remainder), the four candidate fixes and the one open decision are all there rather than here.
-- **Arc tracking covers one show, and three more have the same shape. Raised by the user
-  2026-11-10 and deferred the same day** — "skip it for now", so this is a candidate for a future
-  asking round, not scheduled work. `src/domain/arcs.ts` is hardcoded to One Piece (MAL id 21);
-  **Hunter x Hunter (2011), Naruto Shippuden and Bleach** are each one MAL entry of hundreds of
-  episodes with no season split, so each draws a single useless "Season 1" checkbox today.
-  **The mechanism already generalizes and the data does not.** Every surface asks
-  `arcsForMalId(entry.malId)` rather than "is this One Piece" — Detail's row renderer, reconcile's
-  non-tickable row, `allArcKeysForMalId` on Mark all, and the derivation in `seriesMapping.ts`
-  — so adding a show is one array plus turning that id equality into a map lookup. **No migration
-  and no schema change** (`watched_arc_keys` is a jsonb array of keys), and the only test needing a
-  touch is `arcs.test.ts`'s "returns undefined for any other malId", whose sample ids would have to
-  avoid the new ones.
-  **What makes it a PRD rather than three arrays, in four questions.** **Filler**, which One Piece
-  does not have: Shippuden and Bleach's original run both carry long filler stretches, so do those
-  become rows a user can leave unticked, or get folded into the neighbouring saga the way One
-  Piece's Reverie/Zou run was folded into Whole Cake Island? **Naruto is two arc-tracked entries in
-  one series** — Naruto and Shippuden are sequel-linked, so grouping already makes them one show
-  whose two seasons would *both* be arc lists and whose Detail screen would have no tickable season
-  at all. **Bleach is a mix**: the original run is one long entry while Thousand-Year Blood War is
-  separate cour entries that already behave like ordinary seasons, so season 1 would be arcs and
-  seasons 2+ checkboxes (the row renderer is per-entry, so it renders — whether it *reads* as
-  coherent is the question). And **which shows qualify at all** — a hand-picked list, or a rule?
-  **One thing in its favour:** all three are finished (HxH 2011 ended 2014, Shippuden 2017, Bleach's
-  original run 2012), so unlike One Piece's Elbaf entry their ranges never go stale. **And one
-  standing rule: no episode range gets written from memory** — One Piece's were hand-checked against
-  named sources and cited in the file, and these have to be sourced the same way.
+- **Arc tracking covers one show, and three more have the same shape — PROMOTED, 2026-11-14.** It is
+  `prd/28-more-arc-tracked-shows.md` and **plan 42** now, written and awaiting sign-off; the four
+  consumers (one of which this entry named by a function that does not exist), the import path's
+  live arc-set defect, the one-way door in the key space, the three things this entry had wrong and
+  the seven open questions are all there rather than here.
 - **`CoverImage` sets no `cachePolicy`, and the fix is native-only. Offered 2026-11-10 and declined
   the same day**, on the ground that web is what wants to be faster. Recorded so the next session
   neither re-proposes it as a web win nor re-derives the reading. `expo-image` **57.0.2** defaults
@@ -2236,10 +2222,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Fourteen sections as of 2026-11-14's fourth sitting, and four have unbuilt code: plan 37, plan 38,
-plan 40 and plan 41.** Plans 40 and 41 are the newest and are the only two a session can move on,
-each one's step 1 being a sign-off. Plan 38 is complete in code and plan 37's step 3 waits on the
-user reading step 2's probe, so those two are not takeable.
+**Fifteen sections as of 2026-11-14's fifth sitting, and five have unbuilt code: plan 37, plan 38,
+plan 40, plan 41 and plan 42.** Plans 40, 41 and 42 are the newest and are the only three a session
+can move on, each one's step 1 being a sign-off. Plan 38 is complete in code and plan 37's step 3
+waits on the user reading step 2's probe, so those two are not takeable.
 Plan 39 was signed off and built out entire on 2026-11-14 and has only its check left.
 **Eleven sections as of 2026-11-10, and two of them had unbuilt code: plan 37 and plan 38**
 (the latter raised by the user mid-check-32, whose step 1 is a fix and so needs no sign-off), whose
@@ -2596,6 +2582,62 @@ written rather than re-worded.
 which reopens the `WATCHED_FORGOT` "meter under no counts" hole that `DESIGN.md` says this page is
 the only surface to close — and closes "by accident of structure". It may arrive on its own the
 moment step 2's check puts a readable row in front of the user.
+
+# Plan 42 — Arc tracking for three more shows · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation**
+
+`prd/28-more-arc-tracked-shows.md`. The carried "What is still owed" entry, raised by the user
+2026-11-10 and deferred the same day ("skip it for now"). Promoted 2026-11-14 when the user chose it
+over the ×'s destination, §4(f)'s minimum-age gap and the share row's double-printed figures.
+
+**Seven steps, and only two of them are the feature.** The sign-off; a measurement the user runs
+with no code in it; the registry generalized with no new show; the import defect; then one show per
+step, HxH first, Naruto second, Bleach last — in order of structural difficulty, so the
+generalization is confirmed before either hard case is written. **No migration and no schema
+change** (`watched_arc_keys` is already a jsonb array of keys), and the share page, the push, the
+monthly sync and the taste profile are untouched: none of them reads an arc key.
+
+**What writing it found. Six things, and two change the work.**
+- **The import path writes a `WATCHED` arc-tracked entry with no arc set, and it does it today.**
+  `ImportRepository.ts:284` is a bare `COMPLETED ? 'WATCHED' : 'UNWATCHED'` with no
+  `isTickableOnAdd` guard, and `toSeriesPayload` carries no `watched_arc_keys` key at all — so an
+  imported-complete One Piece lands as a watched season over twelve unticked arcs, which is
+  **exactly the lie three other code paths were written to prevent**. And the first arc tap makes it
+  worse: `setArcWatched` recomputes the entry from the resulting key set, so ticking East Blue
+  writes `UNWATCHED` and the series goes **backwards**. One Piece rarely hits it because it is still
+  airing; **HxH 2011, Shippuden and Bleach are all finished**, so the feature roughly guarantees the
+  latent defect fires. It is step 4, not a deferral.
+- **The arc key space is a one-way door.** `series.ts:264` matches only the keys *currently* in a
+  list and silently ignores stored ones, so re-splitting or re-keying a show after anyone has ticked
+  it **flips a fully-watched season back to `UNWATCHED`** and orphans keys nothing will clean. No
+  versioning, no migration path. One Piece never felt it because every revision kept its keys. That
+  is what makes the filler question worth answering *before* any code, and it is the decisive weight
+  on the recommendation.
+- **Round thirteen's own finding did not survive the reading.** Its "zero watched entries" claim
+  depends on what `groupIntoSeries` actually puts in each group, and that is a fact about MAL's
+  relation data: TV entries join on `sequel`/`prequel` only, **movies on any relation type**. So if
+  Boruto is sequel-linked the Naruto group has a plain tickable season and the case does not exist
+  there; HxH 1999 is an *alternative version* and stays a separate series. **This repo cannot see
+  any of it** — no MAL credential on the client, and guardrail #3 forbids reading MAL HTML for data
+  — so **step 2 is a measurement the user runs in Discover's preview**, and no arc list is written
+  until it reports back.
+- **`allArcKeysForMalId`, which the entry named as a consumer, does not exist.** The function is
+  `fullyWatchedArcKeys`, in `seriesMapping.ts:161`.
+- **Nothing in the suite needs a touch, and that is the problem.** `arcs.test.ts`'s sample ids (`1`,
+  `5114`) already avoid all three, but its three invariants are written against the
+  `ONE_PIECE_ARCS` literal by name — so a second show could ship with a duplicate key or an
+  overlapping range and the suite would pass in full. Moving the invariants onto the registry is
+  step 3, and it comes **before** any show.
+- **`episodeStart`/`episodeEnd` are never read.** Nothing renders them, nothing computes with them;
+  the only reader outside `arcs.ts` is that ordering assertion. It does not retire the standing rule
+  that no range is written from memory, but it reframes the cost: the expensive decision is where
+  the **boundaries** fall, and the ranges are the evidence for it rather than a feature. Rendering
+  them would be a legible improvement to the Detail row and is explicitly out of scope.
+
+**One constraint that decides the hardest question.** `allArcsWatched` demands **every** current key
+and an arc row has **no won't-watch control**, so any arc a real viewer legitimately skips makes
+that season permanently un-`WATCHED` — which is why the recommendation is to **fold filler into the
+neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
+(an arc row would need a skip state).
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
