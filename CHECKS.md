@@ -87,13 +87,12 @@ than ticked, and that is the system working.
 
 # What is left
 
-**`plan 38 step 1` is built — 2026-11-14.** The genre dialog’s missing `ScrollView`, which was the
-one piece of unbuilt code left that needed no decision. **It is now owed check J below**, and it is
-the only check left that is not waiting on an account, a secret or a push — it needs the app open
-in front of you and nothing else. **Nothing is unpushed on your behalf:** the commit is local, as
-always.
+**`plan 38 step 1` is built and its check passed — both 2026-11-14.** The genre dialog’s missing
+`ScrollView`, which was the one piece of unbuilt code left that needed no decision. **Check J below
+is ticked**, run by script on a guest and mutation-checked against the broken code, so it needed
+nobody at the keyboard. Nothing is pushed.
 
-**Beyond J, nothing here can be cleared without you first.** Five checks remain — three gate lines
+**With J done, nothing here can be cleared without you first.** Five checks remain — three gate lines
 (13, 14, 35) and two owed ones (A, I) — and every single one is waiting on something only you can
 provide. That is the whole of this section: do one of the four things below, then say
 **"continue"**, and Claude picks up the checks that thing unblocks.
@@ -321,23 +320,21 @@ reason to read each of these for what it actually needs before assuming it needs
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got
   shorter or `ungroupableGenerated` is above zero.
-- [ ] **J. The genre dialog scrolls — and check it twice, on a long list and a short one.** This is
-  plan 38 step 1, the bug you reported on 2026-11-10 with the screenshot. **A browser, not the
-  emulator** — and the dialog is only on two screens: **Catch up** (its own Genre button, any
-  width) or **For you in a window at least 900px wide**. On a narrow For you the genre list is
-  inside the Filters sheet, which was never the broken one.
-  **On your own library** (a long genre list): the "Clear all"/"Done" row sits on **empty space**
-  with no genre text under it, the **last** genre scrolls into view inside the box, and the dialog
-  has **not** grown taller than it was.
-  **Then on a short list** — a guest with one or two shows added, so there are two or three
-  genres: no scrollbar, no empty gap under the last row, actions still directly beneath it.
-  **Fails if** any text still overlaps the buttons, the *whole dialog* scrolls instead of just the
-  list, or the short list now sits in a tall half-empty box. **The short list is not optional**: a
-  scroller inside a fixed-height box is the exact shape the "test the short-list state too" lesson
-  came from, and only that half can catch it.
-  **Claude can run the short half itself** on a scripted guest, and the long half too if a guest's
-  own lists happen to carry enough genres — it needs a local web server up, which it will ask
-  about rather than start.
+- [x] **J. PASSED 2026-11-14, both halves, 9 clauses out of 9.** The genre dialog you reported on
+  2026-11-10 with the screenshot. Run by script on a self-made guest
+  (`scripts/capture/check-genre-scroll.mjs`), so nobody was at the keyboard — and on **Catch up**,
+  which is where that dialog lives at any width (For you needs ≥900px; the narrow For you keeps
+  its genres in the Filters sheet, which was never the broken one).
+  **The long half:** 10 genres, 520px of content in a 398px viewport. The box held its **400px**
+  budget, the actions row sat at y=701 below a box ending at y=668, scrolling moved the list's own
+  `scrollTop` to 122, and the last genre came fully inside the box. **The short half:** a second
+  guest with one series, 3 genres — a 158px box rather than a reserved 400, nothing to scroll
+  (`scrollHeight == clientHeight`), no gap above the actions.
+  **What makes this a real pass rather than a green tick: it was run against the broken code too**,
+  and 4 of the 9 clauses failed there. With the `ScrollView` removed, a hit test at (566, 763) —
+  below the box *and* below the buttons — answered with the genre row **"Team Sports"**, which is
+  your screenshot, measured. `scrollTop` stayed 0. **Both short-list clauses passed on the broken
+  code as well**, which is exactly why the short half can never stand in for the long one.
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script

@@ -9,9 +9,8 @@ check the user runs, and stop.
 > file is corrected.
 
 > **There is no unbuilt code a session can take, as of 2026-11-14.** `plan 38 step 1` — the last
-> piece that needed no decision — **landed 2026-11-14**, and its check (**J**, in "Checks that are
-> not gate lines" and in `CHECKS.md`) is a device check the user runs: a long genre list *and* a
-> short one, which is the flex/overflow shape the standing short-list lesson exists for.
+> piece that needed no decision — **landed 2026-11-14 and its check J passed the same day**, by
+> script on a guest and mutation-checked against the broken code (9 of 9 fixed, 4 of 9 broken).
 > **Everything else needs the user before it is code.** **Plan 37 step 1 is a sign-off, not code**:
 > four questions needing the user’s answers, so a session cannot take it. Plan 38 steps 2 and 3
 > (genre search, an any/all toggle) share one PRD and need the same sign-off — and step 3
@@ -1518,8 +1517,8 @@ mostly; none needs a device.
   `docs/adr/`, reads `CLAUDE.md` for the data model (it is `SPECS.md`'s now), or never opens
   `docs/agents/` at all — that last one meaning the `## Agent skills` block is not doing its job,
   which is the whole mechanism. `__tests__/agentPointers.test.ts` holds the mechanical half.
-- **Plan 38 step 1 — the genre dialog scrolls, on a long list and on a short one. A browser is
-  enough and no emulator is needed; this is owed check J.**
+- **Plan 38 step 1 — the genre dialog scrolls, on a long list and on a short one. CLEARED
+  2026-11-14 (owed check J); a browser was enough and no emulator was needed.**
   **Where the dialog actually is, because naming the wrong register wastes a sitting** (corrected
   2026-11-14, the first wording of this line having said "open For you → the genre filter", which
   is the *sheet* on a phone and is not the defect). `recommend.tsx`:432 opens it on
@@ -1539,9 +1538,28 @@ mostly; none needs a device.
   flex/shrink shape the standing short-list lesson was learned on, and only the short state can
   fail that half. Measure the overlap with bounds rather than eyes if it is close —
   `scripts/capture/shot.mjs --measure` on web, `uiautomator dump` if it is ever run on native.
-  **Runnable by a script on a self-made guest**, which is how 37, B, F and H's grid clause were
-  cleared — the only open question is whether a guest's Catch up/For you supplies enough genres to
-  overflow 400px, and if it does not, the long half needs the user's own library.
+  **CLEARED 2026-11-14, 9 clauses of 9, by script on a self-made guest** —
+  `scripts/capture/check-genre-scroll.mjs`, the pattern 37, B, F and H's grid clause were cleared
+  with. The open question in the line above is answered: a guest **can** overflow the box. Three
+  part-way series supplied **10 genres / 520px of content in a 398px viewport**; the box held
+  400.0px, `actions.top=701` sat below `box.bottom=668`, `scrollTop` moved to 122, and the last
+  genre came fully inside the box. The short state (a second guest, one series, 3 genres) measured
+  a **158px** box, `scrollHeight == clientHeight`, and a 48px gap to the actions.
+  **Mutation-checked against the broken code, which is what makes it a result:** with the
+  `ScrollView` removed, **4 of the 9 failed**, and the hit test at (566, 763) — below the box and
+  below the buttons — answered `<DIV> "Team Sports"`, i.e. the user's screenshot reproduced as a
+  measurement, with `scrollTop` stuck at 0. **Both short-list clauses passed on the broken code
+  too**, which is the standing short-list lesson stated as evidence rather than as advice: the
+  short half cannot stand in for the long one in either direction.
+  **Two things the script got wrong first, both worth keeping** because each cost a full run:
+  **(1)** it seeded `CURRENTLY_WATCHING`, and Catch up is `isRecommendationSource`
+  (`src/domain/recommendations.ts`:34), which admits only `WATCHED`/`WATCHED_PARTIAL` — so the tab
+  was empty, `genreOptions` empty, and there was no button to press. "Watched" is the one
+  **derived** choice in `ADD_STATUS_CHOICES`, so one tick of two rows gives `WATCHED_PARTIAL` and
+  a Catch up row. **(2)** it compared rects — `lastRow.bottom <= box.bottom` — and that is wrong
+  in principle: a working scroller's overflowed children still *lay out* below the box, so the
+  clause failed against correct code. **Clipping is visual, so the measurement is a hit test**, and
+  only the hit test separates the fixed build from the broken one.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
