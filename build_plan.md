@@ -8,17 +8,27 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **What a session told "continue" should do, as of 2026-11-14: go to `CHECKS.md`’s "What is left".**
-> There is **no unbuilt code in this file** — every remaining section is checks, decisions or
-> conditions — so the usual "first step not marked done" finds nothing, and that is not a sign the
-> file is stale. Five checks remain: gate lines **13, 14, 35** and owed **A** and **I**. **All five
-> are blocked on one of four things only the user can do**, listed in that order in `CHECKS.md`:
-> restore the real `GROQ_API_KEY` (unblocks A and I, which then run unattended), push (unblocks 35),
-> add an untracked show to their MAL list (unblocks 13 and half of 14), or sign in to MAL in a
-> browser (the other half of 14). **If they have just done one, run what it unblocks and nothing
-> else. If they have not said, name the four and ask — do not pick one.** Owed check **H**’s hearing
-> clause is not on that list because no device here can run it: `Samsung_Galaxy_S21` has no Play
-> Store, so TalkBack cannot be installed on it.
+> **What a session told "continue" should build, as of 2026-11-14: `plan 38 step 1`** — wrap
+> `GenreFilterControl` at `app/(tabs)/recommend.tsx:476` in a `ScrollView`, matching the phone sheet
+> at :548. **A fix, so no PRD**, and it is the only unbuilt code anyone can take without a decision
+> first. Build that one step, end with the check it names — **a long genre list *and* a short one**,
+> which is the flex/overflow shape the standing short-list lesson exists for — and stop.
+> **Plan 37 step 1 is a sign-off, not code**: four questions needing the user’s answers, so a session
+> cannot take it. Plan 38 steps 2 and 3 (genre search, an any/all toggle) share one PRD and need the
+> same sign-off — and step 3 **amends a recorded OR decision**, so it is not a free change.
+> **Then the checks, and all five remaining ones are blocked on the user.** `CHECKS.md`’s "What is
+> left" names the four things only they can do, cheapest first: restore the real `GROQ_API_KEY`
+> (unblocks owed **A** and **I**, which then run unattended), push (unblocks **35**), add an
+> untracked show to their MAL list (unblocks **13** and half of **14**), or sign in to MAL in a
+> browser (the other half of **14**). **If they have just done one, run what it unblocks and nothing
+> else; if they have not said, name the four and ask — do not pick one.** Owed **H**’s hearing clause
+> is on none of those lists: `Samsung_Galaxy_S21` has no Play Store, so TalkBack cannot be installed.
+> **The five things the user raised on 2026-11-10/12 are all in "What is still owed"** — the ×
+> landing where you were last, the share page reading too small, multiple drop reasons per show,
+> "For you"’s uneven grid gutters, and the tab-bar label clipping that measurement has **not**
+> reproduced. **None is scheduled, and that is deliberate, not forgotten**: each needs a PRD or a
+> decision before it becomes a step. Only the genre dialog was promoted to a plan, because it was a
+> plain defect with its cause in the code.
 
 **How this file is kept.** It holds only work that is **not yet done**, plus the debts a finished
 step handed forward. **A step that lands is compressed to one line the same day** — its name, its

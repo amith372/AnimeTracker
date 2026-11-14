@@ -87,6 +87,10 @@ than ticked, and that is the system working.
 
 # What is left
 
+**Say "continue" and a session builds `plan 38 step 1` first** — the genre dialog’s missing
+`ScrollView`, which is the one piece of unbuilt code left that needs no decision. The checks below
+come after it, and **none of them can be cleared without you.**
+
 **Nothing here can be cleared without you first.** Five checks remain — three gate lines (13, 14,
 35) and two owed ones (A, I) — and every single one is waiting on something only you can provide.
 That is the whole of this section: do one of the four things below, then say **"continue"**, and
