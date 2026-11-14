@@ -87,21 +87,28 @@ than ticked, and that is the system working.
 
 # What is left
 
-**Start here, because the lowest number is not the next one to run.** Told "continue the checks",
-the usual rule is *first unticked line, in order* — that rule misleads now. **13 is first and 13 is
-blocked**, and the two lines beside it wait on a MAL list and a push. In order of
-what is actually runnable:
+**Nothing here can be cleared without you first.** Five checks remain — three gate lines (13, 14,
+35) and two owed ones (A, I) — and every single one is waiting on something only you can provide.
+That is the whole of this section: do one of the four things below, then say **"continue"**, and
+Claude picks up the checks that thing unblocks.
 
-| Order | Line | What it needs from you first |
+## The four things, cheapest first
+
+| Do this | Unblocks | How |
 |---|---|---|
-| **1st** | **35** | A push first — and Claude will not push unasked. How far behind the deploy is: `git rev-list --count origin/master..HEAD`, counted now, never a number written down earlier. |
-| — | **13** | **Blocked.** Needs a MAL list carrying a show this app does not already track. Nothing to do until then. |
-| — | **14** | `import` is unreachable on an account that has imported; `new-shows` has no rows (same cause as 13). |
+| **1. Put the real `GROQ_API_KEY` back** | **A** and **I** — both then run unattended, no device, no MAL | Supabase dashboard → Edge Functions → Secrets. Check 19 deliberately set it to `invalid`; a code deploy does **not** restore a secret, and both functions were already redeployed 2026-11-13T17:09Z. Say the word and Claude redeploys the two after you set it. |
+| **2. Push** | **35**, the whole password reset | 145 commits unpushed; `origin/master` has not moved since 2026-10-16, so the deployed site is a month behind and a pass there would prove nothing. Claude will not push unasked. Also confirm Render actually rebuilds — nothing in the repo can tell. |
+| **3. Add a show to your MyAnimeList list that this app does not track** | **13**, and **14**’s `new-shows` half | 13 is not failing, it is empty: the screen fetched 25/25 for real and said "You’re up to date". One untracked show on the list and every clause on that line has a row to be about. |
+| **4. Type your MAL password on a device** | **14**’s `import` half — and it is also what the emulator now needs | Both onboarding routes open by URL on web, so this wants a MAL-linked **browser** session at full width. Note dev MAL sign-in is currently broken by a stale deploy, not a bug: the deployed `mal-oauth-start` (2026-10-14T15:17Z) predates `d65eada`, which taught it to accept a loopback origin. One command fixes it — `npx supabase functions deploy mal-oauth-start --use-api --yes` — ask and Claude runs it. |
 
-So: **all three gate lines left need something from outside this repo** — a push, or a MAL list
-carrying an untracked show. **37 was cleared end to end by script** (2026-11-13), which is the
-pattern to reach for whenever a line needs a browser: a Playwright run that makes its own guest
-account measures more than a look can, and needs nobody at the keyboard.
+**What nobody can do here: H’s hearing clause.** `Samsung_Galaxy_S21` has **no Play Store**
+(`PlayStore.enabled=false`, image `google_apis` not `google_apis_playstore`), so TalkBack cannot be
+installed on it. That clause needs a different device, and it blocks nothing.
+
+**And the pattern worth reaching for when a line needs a browser:** a Playwright run that makes its
+own **guest** account measures more than a look can and needs nobody at the keyboard — a guest is a
+real `auth.uid()` on the identical code path. Checks 37, B, F and H’s grid clause were all cleared
+that way. The scripts are in `scripts/capture/`.
 
 ## The MyAnimeList group — one cleared, two left, three dropped
 

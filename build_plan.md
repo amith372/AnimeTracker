@@ -8,6 +8,18 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
+> **What a session told "continue" should do, as of 2026-11-14: go to `CHECKS.md`’s "What is left".**
+> There is **no unbuilt code in this file** — every remaining section is checks, decisions or
+> conditions — so the usual "first step not marked done" finds nothing, and that is not a sign the
+> file is stale. Five checks remain: gate lines **13, 14, 35** and owed **A** and **I**. **All five
+> are blocked on one of four things only the user can do**, listed in that order in `CHECKS.md`:
+> restore the real `GROQ_API_KEY` (unblocks A and I, which then run unattended), push (unblocks 35),
+> add an untracked show to their MAL list (unblocks 13 and half of 14), or sign in to MAL in a
+> browser (the other half of 14). **If they have just done one, run what it unblocks and nothing
+> else. If they have not said, name the four and ask — do not pick one.** Owed check **H**’s hearing
+> clause is not on that list because no device here can run it: `Samsung_Galaxy_S21` has no Play
+> Store, so TalkBack cannot be installed on it.
+
 **How this file is kept.** It holds only work that is **not yet done**, plus the debts a finished
 step handed forward. **A step that lands is compressed to one line the same day** — its name, its
 date, nothing else. What it found, what its tests would catch, and the check the user ran belong in
