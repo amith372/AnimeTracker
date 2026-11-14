@@ -549,6 +549,12 @@ matters because the wizard’s stage 17 re-links MyAnimeList. 17 is thinner than
 and check 29 exercised the reconcile queue on a populated account. 18 keeps a net in
 `__tests__/noLibraryWipe.test.ts`, which is the "nothing offers to replace your library" half.
 **`prd/12-one-entry-row.md` is NOT orphaned** — line 13 cites it too, so it stays held open.
+**One thing this note missed, added 2026-11-14 when a sweep found it:** plan **26g** rode on line 17
+("check it on the emulator during gate line 17") and was its only instruction, so dropping 17
+orphaned it. It is not blocked and it is not dropped; it is unattached, which is worse than either.
+See "Plan 26's one remaining item" below, which now carries the two ways out. **The lesson for the
+next time a gate line is dropped: grep the file for its number before dropping it** — a check can
+be load-bearing for an item that is nowhere near it.
 **The original wording of all three is in this commit’s parent**, and in `git log` under the lines
 they used to be.
 
@@ -2850,12 +2856,36 @@ and the §4(b) notice must not come to claim otherwise.
 26a-26f are built and their checks are on the gate or above. What the correctness review left that
 no amount of reading can settle is this:
 
-### 26g — `removeClippedSubviews` on rows that grow when expanded · **plausible, needs a device**
-`app/reconcile.tsx:294`. On Android the flag clips children against previously-measured cell frames,
-and tapping a `QueuedShow` header mounts its whole entry list *inside* an already-measured cell — a
-6-season show grows by hundreds of px while clipped bounds stay stale, the classic blank-row /
-dead-touch symptom. The Library's lists use the flag safely because their cells are fixed height;
-these are not. **Not statically confirmable** — check it on the emulator during gate line 17.
+### 26g — `removeClippedSubviews` on rows that grow when expanded · **plausible, needs a device, and as of 2026-11-14 it has NO check left to ride on**
+`app/reconcile.tsx:309` (the line was :294 when this was written; the flag moved, the claim did
+not). On Android the flag clips children against previously-measured cell frames, and tapping a
+`QueuedShow` header mounts its whole entry list *inside* an already-measured cell — a 6-season show
+grows by hundreds of px while clipped bounds stay stale, the classic blank-row / dead-touch
+symptom. The Library's lists use the flag safely because their cells are fixed height; these are
+not. **Not statically confirmable.**
+
+**ORPHANED 2026-11-14, and that is why this paragraph exists.** This item's only instruction was
+"check it on the emulator during gate line 17" — and **17 was dropped from the gate that day**, by
+the user's decision, along with 16 and 18, because all three needed a fresh MyAnimeList account that
+will not be created. The note recording that drop lists what goes unverified (16's initial-import
+path, 17's `EntryRow` comfortable density, 18's net in `noLibraryWipe.test.ts`) and **does not
+mention 26g at all**, so this was a silent loss rather than a decided one. It is recorded here
+rather than fixed because **nothing about it has changed except its carrier**: it was never a
+confirmed defect, and it is still not one.
+
+**Re-verified against the code 2026-11-14 rather than carried on trust**, since the standing lesson
+is that a plan file's stated hazards are often not true of the code any more. All three premises
+hold: `removeClippedSubviews` is still on the reconcile list (`reconcile.tsx`:309) **and** on the
+Library's (`app/(tabs)/index.tsx`:656); `QueuedShow` still mounts its entry list conditionally on
+`expanded` (`reconcile.tsx`:438), so the row really does grow in place; and the Library's cells
+really are the fixed-height kind the flag is safe on. So the item is live, not stale.
+
+**What it now needs, and it is one of two things — the user's call, not a session's.** Either
+**(a)** a device sitting: open **Reconcile** with a queue of several shows, tap a 4+ season show's
+header, and scroll past it and back — failure is a blank row, a row that does not grow, or taps
+landing on nothing; **or (b)** a decision to drop it the way 16/17/18 were dropped, stated here with
+its reason. **What it must not do is sit unattached to either**, which is the state this paragraph
+found it in. It blocks nothing: the region move's gate is 13, 14 and 35, and 26g is not on it.
 
 ---
 
