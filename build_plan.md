@@ -8,8 +8,14 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **What a session told "continue" should build, as of 2026-11-14's second sitting: nothing — go to
-> `CHECKS.md`.** **Plan 39 (`prd/25-even-gutters.md`) was signed off and built out entire that day**,
+> **What a session told "continue" should build, as of 2026-11-14's third sitting: plan 40 step 1 —
+> put `prd/26`'s seven questions to the user. If they are already answered, build step 2.**
+> `prd/26-many-drop-reasons.md` was written 2026-11-14 (the user chose it over three other owed
+> PRDs) and is **unsigned**; its step 1 is the sign-off and every one of its seven questions carries
+> a recommendation. Nothing else in this file is buildable, so after that it is `CHECKS.md`.
+> **Owed check N is 8 of its 9 clauses already cleared by script** — only the Recommended grid is
+> left, which needs the user's own MAL-linked library.
+> ~~nothing — go to `CHECKS.md`.~~ **Plan 39 (`prd/25-even-gutters.md`) was signed off and built out entire that day**,
 > both steps: the column arithmetic as a pure function (`src/domain/cardGrid.ts`) and the capped,
 > centred column wired into both wide-web grids. **Owed check N is the user's**, and it is the only
 > thing plan 39 has left. Its step 2 was briefly blocked on a decision the PRD's chosen mechanism
@@ -1768,30 +1774,10 @@ Carried forward from finished work. None of these is scheduled, and none is a co
   says so), so it is also the screen where the owner's eye is the least reliable judge.
   **A PRD**, scoped to the share page alone — the Library's own scale is check 23's business and
   must not move with it.
-- **A dropped show should take more than one reason. Raised by the user 2026-11-10**, mid-check-6,
-  looking at the six chips: "Boring" and "Too long" are not alternatives, and today picking the
-  second clears the first. **Not a chip change — a column change.** `drop_reason` is a single
-  `text` column with a `check (drop_reason in (...))` constraint
-  (`20261019020000_series_drop_reason.sql`:33-34), so this is a **migration**, and by the standing
-  rule it is one deploy with the client change, not two. `src/domain/dropReason.ts` stays the
-  vocabulary either way; what moves is the cardinality, through `DropReason | null` at every one of
-  its consumers: `series.ts`'s model field, `seriesMapping.ts`, `AnimeRepository.setSeriesDropReason`
-  (one optimistic update), `DiscoverRepository`'s add path, `addChoice.ts`, `reconcileSeries.ts`,
-  `DropReasonChips` (whose `selected`/`onSelect` pair becomes a set and a toggle), `DropSheet` and
-  `AddSeriesDialog`. The share payload **does not carry it**, checked — so `/s/<slug>` and the
-  shared-library mapping are untouched.
-  **Two consequences that are not mechanical, and are why this is a PRD.** First, **the taste
-  profile reads it twice**: `tasteProfile.ts`:221 builds one prose line per dropped show from a
-  single reason, and :290 stamps the profile cache key with `:dropped:<reason>:`. Both have to
-  decide what several reasons read as — and the stamp decides whether every existing profile
-  invalidates on the day this ships. Second, **the storage shape is a real choice**: a `jsonb`
-  array (like `watched_arc_keys`) loses the `check` constraint that currently makes an impossible
-  code a 400 at write time rather than a surprise at read time, which is a property
-  `__tests__/dropReason.test.ts` was written to protect. A side table keeps the constraint and
-  costs a join on the hottest query in the app.
-  **Open before design:** whether the chips cap at some number, whether order is kept or the
-  canonical `DROP_REASONS` order is imposed on read, and what an existing single reason migrates
-  to. **And the user's own rule applies — no code before a signed-off `prd/N`.**
+- **A dropped show should take more than one reason — PROMOTED, 2026-11-14.** It is
+  `prd/26-many-drop-reasons.md` and **plan 40** now, written and awaiting sign-off; the eleven
+  consumers, the storage decision (and the false claim this entry used to make about it), the
+  `add_series` hazard and the seven open questions are all there rather than here.
 - **"For you"'s poster grid has a narrow left gutter and a wide right one — PROMOTED, 2026-11-14.**
   It is `prd/25-even-gutters.md` and **plan 39** now, signed off with step 1 landed; the cause
   (fixed-width cards in a wrapped row pack from the left, so the right gutter carries the whole
@@ -2197,7 +2183,8 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Twelve sections as of 2026-11-14, and two of them have unbuilt code: plan 37 and plan 38.**
+**Thirteen sections as of 2026-11-14, and three have unbuilt code: plan 37, plan 38 and plan 40.**
+Plan 40 is the newest and is the only one a session can move on, its step 1 being a sign-off.
 Plan 39 was signed off and built out entire on 2026-11-14 and has only its check left.
 **Eleven sections as of 2026-11-10, and two of them had unbuilt code: plan 37 and plan 38**
 (the latter raised by the user mid-check-32, whose step 1 is a fix and so needs no sign-off), whose
@@ -2464,6 +2451,42 @@ Catch up band has no `SectionLabel` for its grid to align with (it sits under `C
 and it never wraps — see `webTabs`' and `webGridContent`' own comments. A fifth sign-off question
 the PRD had not asked was answered too: the new function does **not** replace the Library's inline
 `gridColumns`, which answers a different question.
+
+# Plan 40 — A dropped show takes more than one reason · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation**
+
+`prd/26-many-drop-reasons.md`. The carried "What is still owed" entry, raised by the user
+2026-11-10 mid-check-6: "Boring" and "Too long" are not alternatives, and today picking the second
+clears the first. Promoted 2026-11-14 when the user chose it over the share page's type sizes, the
+×'s destination and arc tracking.
+
+**Four steps, and steps 2 and 3 are one deploy.** A migration (new column, containment constraint,
+backfill, and `create or replace add_series`), then `DropReason[]` through eleven client consumers,
+then the taste profile's two readers. A session cannot take any of it until step 1 lands.
+
+**What writing it found, and the first one matters most.**
+- **The owed entry's storage argument was false, and it was the whole case for a side table.** It
+  said a `jsonb` array "loses the `check` constraint that currently makes an impossible code a 400
+  at write time". It does not: jsonb containment is one immutable expression over the row's own
+  column and a literal, and the PostgreSQL docs were read rather than recalled to confirm it
+  (`datatype-json.html` §8.14.3 — "Order of array elements is not significant", "duplicate array
+  elements are effectively considered only once"; `ddl-constraints.html` §5.5.1 — the only
+  restriction is on referencing *other* rows; `functions-array.html` Table 9.56 for the `text[]`
+  equivalent). So the side table, which would have cost a join on the hottest query in the app to
+  buy a guarantee the array keeps for free, is recommended **against** rather than weighed.
+- **`add_series` has to be re-created a second time.** The owed entry listed nine client consumers
+  and no SQL beyond the column, but that function enumerates its insert columns by name — which is
+  why the 2026-10-19 migration already had to replace its whole body once. Left alone, it inserts a
+  row **successfully, with no reason on it**, and `__tests__/dropReason.test.ts` already carries a
+  clause for exactly that failure, which is evidence the hazard is real.
+- **Eleven consumers, not nine.** `app/(tabs)/discover.tsx` and `app/series/[id].tsx` were both
+  missing from the entry's list. And **the test reads its migration by filename**, so it has to be
+  re-pointed as well as extended.
+- **The fingerprint's `v2:` prefix already anticipates this change** in its own comment, so Q6 is a
+  decision with a precedent rather than an open worry — and criterion 6 (an order-insensitive
+  stamp) is what stops a reordering the user cannot see costing them a model call.
+
+**One thing a source-reading test cannot do**, so it is in step 2's check: the containment operator
+has to be seen to bite, by one rejected `insert` and one accepted one in the SQL editor.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
