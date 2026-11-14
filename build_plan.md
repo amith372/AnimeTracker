@@ -8,11 +8,31 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **What a session told "continue" should build, as of 2026-11-14's third sitting: plan 40 step 1 —
-> put `prd/26`'s seven questions to the user. If they are already answered, build step 2.**
-> `prd/26-many-drop-reasons.md` was written 2026-11-14 (the user chose it over three other owed
-> PRDs) and is **unsigned**; its step 1 is the sign-off and every one of its seven questions carries
-> a recommendation. Nothing else in this file is buildable, so after that it is `CHECKS.md`.
+> **What a session told "continue" should build, as of 2026-11-14's fourth sitting: a sign-off, and
+> there are now two waiting — plan 40 step 1 (`prd/26`, seven questions) and plan 41 step 1
+> (`prd/27`, seven questions). Put one set to the user; if they are already answered, build that
+> plan's step 2.** Both PRDs were written 2026-11-14 and both are **unsigned**, and every question
+> in each carries a recommendation. **Plan 41 is the one to prefer if the user does not say**, because
+> its step 2 fixes a measured defect rather than only adding a capability: the share page's status
+> label already ellipsizes at 12px, cutting the movies half of a dual count. Nothing else in this
+> file is buildable, so after those it is `CHECKS.md`.
+> **`prd/27-share-page-scale.md` was written 2026-11-14** (round thirteen of the asking; the user
+> chose the share page's type sizes over arc tracking, the ×'s destination and §4(f)'s minimum-age
+> gap). **What round thirteen found that the candidates had not said**, one per candidate, the taken
+> one's being in plan 41's entry below: the **×** entry's three-way question is probably two-way,
+> since every piece of Library state is plain `useState` on a screen the root stack keeps mounted,
+> so `router.back()` loses nothing and only the cold load does — collapsing its (a) and (b) into one
+> piece of work. The **arc** entry misses that `defaultWatchedMalIds` filters by `isTickableOnAdd`,
+> so Naruto and Shippuden being *both* arc-tracked means adding that series from Discover as
+> "Watched" would record **zero** watched entries and no manual status; One Piece survives this
+> today only because its films carry the tick. The **minimum-age** entry predates plan 34, which
+> shipped the exact mechanism it needs (a pre-session notice held in `deviceConsent.ts` and flushed
+> onto the account), and an age is content generated here, so guardrail #6 does not reach it. And
+> the **policy-change** entry misses that `taste-candidates` and `taste-profile` both gate
+> server-side on `privacy_consented_at` as a bare presence check, so a version has to reach two Edge
+> Functions as well as a migration — and `deviceConsent.ts` stores a bare timestamp string, so the
+> format would have to migrate too.
+> ~~**plan 40 step 1 — put `prd/26`'s seven questions to the user.**~~
 > **Owed check N is 8 of its 9 clauses already cleared by script** — only the Recommended grid is
 > left, which needs the user's own MAL-linked library.
 > ~~nothing — go to `CHECKS.md`.~~ **Plan 39 (`prd/25-even-gutters.md`) was signed off and built out entire that day**,
@@ -1760,20 +1780,25 @@ Carried forward from finished work. None of these is scheduled, and none is a co
   work with different costs, and (c) is a two-line map entry.
   **A PRD either way**, since (a) and (b) both mean state that outlives a screen, and (b) touches
   every screen that pushes to Detail.
-- **The shared list page reads too small. Raised by the user 2026-11-10 from a browser screenshot,
-  having had to zoom in**, during the same sitting. The page is `app/s/[slug].tsx`, and the sizes
-  are not an accident of theming — **every line of a row is at the small end of the scale**:
-  the title is `titleSmall`, and the genres, the status phrase and the counts are all `bodySmall`,
-  against a `MAX_WIDTH` of **920** with a **232px** sidebar and a **64×90** thumb. A reader at arm's
-  length is being handed four small faces on a nine-hundred-pixel measure.
-  **What makes this more than a font bump:** those three numbers were each set deliberately and
-  **gate line 9 is still unticked and still names them** — "the measure is ~900–960 and the thumb
-  64×90, so the void between genres and figures is gone", with its own one-show-and-fifty-show
-  look. Growing the type without re-running that line would clear this complaint by reopening the
-  one line 9 closed. **And this is the one screen written for a stranger** (the file's own header
-  says so), so it is also the screen where the owner's eye is the least reliable judge.
-  **A PRD**, scoped to the share page alone — the Library's own scale is check 23's business and
-  must not move with it.
+- **The shared list page reads too small — PROMOTED, 2026-11-14.** It is
+  `prd/27-share-page-scale.md` and **plan 41** now, written and awaiting sign-off; the row's real
+  278px measure, the status label that **already truncates at 12px**, the two things this entry had
+  wrong (gate line 9 is **ticked**, since 2026-11-11) and the seven open questions are all there
+  rather than here.
+- **The share row prints its figures twice for one status, and untangling it reopens a documented
+  hole. Found 2026-11-14 while writing `prd/27`, and deliberately left out of it.** For
+  `WATCHED_PARTIAL` the row draws `statusLabel` — which *contains* the phrase, "Watched 12/18
+  seasons, 2/4 movies" — and then `progressPhrase` again on the line under the meter. The owner's
+  own Library row draws no counts line at all, so the repetition is this page's alone, and it is
+  also what **masks** the truncation `prd/27` found: the figures the status line cuts are printed in
+  full directly beneath it. **Why it is not a two-line deletion:** the meter lives *inside* the
+  `counts.length > 0` branch, and `DESIGN.md` records that this branch is the only reason the share
+  page is the one surface where a `WATCHED_FORGOT` series does not draw a meter under no counts —
+  "by accident of structure rather than by rule". Removing the counts line means gating the meter
+  separately, which reopens that hole here on three other surfaces' behalf. **A PRD, and the same
+  sitting as the screen-reader half of that `DESIGN.md` bullet**, which wants the same restructure.
+  Not scheduled, and it may arrive on its own the moment `prd/27` step 2's check puts a readable row
+  in front of the user.
 - **A dropped show should take more than one reason — PROMOTED, 2026-11-14.** It is
   `prd/26-many-drop-reasons.md` and **plan 40** now, written and awaiting sign-off; the eleven
   consumers, the storage decision (and the false claim this entry used to make about it), the
@@ -2183,8 +2208,10 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Thirteen sections as of 2026-11-14, and three have unbuilt code: plan 37, plan 38 and plan 40.**
-Plan 40 is the newest and is the only one a session can move on, its step 1 being a sign-off.
+**Fourteen sections as of 2026-11-14's fourth sitting, and four have unbuilt code: plan 37, plan 38,
+plan 40 and plan 41.** Plans 40 and 41 are the newest and are the only two a session can move on,
+each one's step 1 being a sign-off. Plan 38 is complete in code and plan 37's step 3 waits on the
+user reading step 2's probe, so those two are not takeable.
 Plan 39 was signed off and built out entire on 2026-11-14 and has only its check left.
 **Eleven sections as of 2026-11-10, and two of them had unbuilt code: plan 37 and plan 38**
 (the latter raised by the user mid-check-32, whose step 1 is a fix and so needs no sign-off), whose
@@ -2487,6 +2514,60 @@ then the taste profile's two readers. A session cannot take any of it until step
 
 **One thing a source-reading test cannot do**, so it is in step 2's check: the containment operator
 has to be seen to bite, by one rejected `insert` and one accepted one in the SQL editor.
+
+# Plan 41 — The shared list page reads too small · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation**
+
+`prd/27-share-page-scale.md`. The carried "What is still owed" entry, raised by the user 2026-11-10
+from a browser screenshot, having had to zoom in to read the page. Promoted 2026-11-14 when the user
+chose it over arc tracking, the ×'s destination and §4(f)'s minimum-age gap.
+
+**Three steps, and step 2 is a style sheet.** The sign-off, then one commit that pins the current
+numbers in a test and then moves them, then gate line 9 re-run. No data change, no Edge Function, no
+shared component, no compliance surface — four `variant` props, a line clamp and a deleted `<View>`.
+**No width moves at all** under the recommended answer, which is what keeps line 9 re-runnable as
+written rather than re-worded.
+
+**What writing it found, and the first one changes the plan's shape.**
+- **Gate line 9 is ticked, and the entry said it was not.** It went `- [x]` in `6d2215c`, dated
+  **2026-11-11 — the day after the complaint.** So the user passed the check that blesses the 920px
+  measure and the 64×90 thumb *after* saying the page reads too small, and growing the type reopens
+  a line that is **closed with their own confirmation on it**, not one still open. That is why
+  step 3 exists as its own step rather than as a sentence in step 2's check.
+- **The status label already truncates, today, at 12px — so this is a bug fix wearing a font bump.**
+  The 216px `statusColumn` leaves `statusText` 196px, and `Watched 12/18 seasons, 2/4 movies`
+  measures **214.6px**; the two-digit worst case, `Watched 00/00 seasons, 00/00 movies`, measures
+  **247.3px**, overflowing by 51px. Measured by summing `hmtx` advances out of the shipped
+  `PlusJakartaSans_400Regular`, so no browser and no dev server were needed to find it. The half that
+  gets cut is the **movies** half — the collapse the dual count exists to prevent, on the one surface
+  that already got it wrong once (2026-10-18).
+- **Plus Jakarta Sans has proportional digits, and that killed this file's own first answer.** `0`
+  is 0.732em against `1`'s 0.371em, so two labels of the same character count differ by 20px. The
+  PRD's first draft recommended widening `statusColumn` to 280px, sized against `10/15` — which
+  would **still have truncated the `00/00` case by 15px.** The recommendation is now to let the label
+  **wrap to two lines and move no width at all**: the longest unbreakable chunk is the word
+  `Watched` at 63.3px against 202px available, so there is no cliff at any digit width, `MAX_WIDTH`
+  and the thumb stay where gate line 9 left them, the title keeps its full 278px, and the 90px cover
+  still sets the wide row's height. **Any answer that sizes a fixed box to a measured string has
+  this cliff in it somewhere** — the lesson, and the reason the first draft is recorded rather than
+  quietly replaced.
+- **The text measure is 278px, not the 920 the entry argued from.** The wide row is three columns;
+  `MAX_WIDTH` constrains none of them directly. The PRD carries the derivation as a table.
+- **The page is set one step smaller than the owner's own Library row on both faces, while carrying
+  two more lines** — and its cover is *bigger* (64×90 against 56×80). That comparison is the whole
+  argument for the new sizes: they are not a new scale, they are the one this app already uses for a
+  list row.
+- **Only the wide register is tight.** Below the 900px breakpoint the status block moves inside
+  `rowText` and gets 250px, where 14px fits with ~7px spare. The register the user was reading in is
+  the one that is short, which is not a coincidence.
+- **One stale comment, fixed in passing:** the style sheet claims the sidebar's chip labels "read at
+  `bodySmall`". They do not — `filterText` sets `color` only, so they are already at `AppChip`'s
+  14px, and the sidebar is not part of the complaint.
+
+**One thing deliberately left out**, and it is now its own line in "What is still owed": the
+`WATCHED_PARTIAL` double-print. Removing it means gating the meter separately from the counts text,
+which reopens the `WATCHED_FORGOT` "meter under no counts" hole that `DESIGN.md` says this page is
+the only surface to close — and closes "by accident of structure". It may arrive on its own the
+moment step 2's check puts a readable row in front of the user.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 
