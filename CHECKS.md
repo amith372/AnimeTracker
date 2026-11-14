@@ -87,20 +87,20 @@ than ticked, and that is the system working.
 
 # What is left
 
-**`plan 38 step 1` is built and its check passed — both 2026-11-14.** The genre dialog’s missing
-`ScrollView`, which was the one piece of unbuilt code left that needed no decision. **Check J below
-is ticked**, run by script on a guest and mutation-checked against the broken code, so it needed
-nobody at the keyboard. Nothing is pushed.
+**All of plan 38 is now built — steps 1, 2a and 2b, all 2026-11-14.** The genre dialog's missing
+`ScrollView` (check J, **ticked** — run by script on a guest and mutation-checked against the
+broken code), its search box (owed check **L**) and its any/all toggle (owed check **M**, new
+below). That was the last unbuilt step anyone could take without a decision first, so **there is no
+code queued behind these checks**. Nothing is pushed.
 
-**With J done, nothing here can be cleared without you first.** Seven checks remain — three gate
-lines (13, 14, 35) and four owed ones (A, I, K, L) — and every single one is waiting on something
-only you can provide. That is the whole of this section: do one of the four things below, then say
-**"continue"**, and Claude picks up the checks that thing unblocks.
+**Nothing here can be cleared without you.** Eight checks remain — three gate lines (13, 14, 35)
+and five owed ones (A, I, K, L, M) — and every one is waiting on something only you can provide.
+That is the whole of this section: do one of the four things below, then say **"continue"**, and
+Claude picks up the checks that thing unblocks.
 
-**K and L are new, and both are cheap** — it needs no secret, no push and no MAL
-account, just one refresh of **For you** with a console open on your own library. It is also the
-only one that decides whether more code gets written: plan 37 step 3 is built or abandoned on what
-it says.
+**K, L and M are the cheap ones** — no secret, no push, no MAL account, no device: your own library
+in a browser is enough for all three. **K is also the only check anywhere that decides whether more
+code gets written**: plan 37 step 3 is built or abandoned on what its two numbers say.
 
 ## The four things, cheapest first
 
@@ -315,7 +315,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 # Not part of the gate, but still owed
 
 These do not block the region move. Clear them whenever. **I is the one that matters** — it is all
-that stands between plan 36 and being closed. **B and C were cleared 2026-11-13, D, E and G on
+that stands between plan 36 and being closed. **L and M are both the genre dialog on your own
+library** and are worth doing in one sitting, since they are the same dialog. **B and C were cleared 2026-11-13, D, E and G on
 2026-11-12**, and two of those five found something: B found that the client had never written
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
@@ -368,6 +369,32 @@ reason to read each of these for what it actually needs before assuming it needs
   and the selection stays — the button still counts it. That was a deliberate call and the
   alternative (keeping selected rows pinned at the top) was declined for shape. **If it reads badly
   in your hands, say so** — that is the one answer here worth revisiting.
+- [ ] **M. "Any of these" vs "All of these" — the new toggle at the top of the same dialog.** Open
+  **For you** at full width (or **Catch up** at any width) → the genre button. Above the search box
+  there is now a two-option row, with **Any of these** selected. That is the filter you have always
+  had; an untouched library sees exactly the list it saw yesterday.
+  **Pick two genres some of your shows share.** On *Any of these* the list is anything tagged
+  either and the button reads **"2 genres"**. Press *All of these*: the list shrinks to the shows
+  tagged **both**, and the button reads **"all of 2 genres"**. Try it on **both tabs** — the mode
+  changes Catch up as well as Recommended, on purpose.
+  **Then the clause that matters.** Pick **three** genres on *All of these*. The list will probably
+  be empty — that is the normal outcome of asking for all three, not a broken filter — so the empty
+  state has to read **`Nothing here matches "all of 3 genres".`**, with the *"all of"* in it. Read
+  it on both tabs. If it says only "3 genres", that is a **fail**.
+  **One genre selected:** both modes are the same filter, so the button must read the genre's own
+  name — never "all of 1 genre".
+  **Narrow the window** (so For you shows the single **Filters** button): two genres on *All of
+  these* must still read **Filters (1)**, not (2) — the mode is not a filter of its own. And open
+  **Filters → Genre**: the same toggle must be in there too.
+  **Both clears put it back on *Any of these***: "Clear filters" in the sheet, and **"Clear all"**
+  in the genre dialog.
+  **Fails if** the mode survives a clear, an empty list does not say "all of", the badge counts the
+  mode, you see "all of 1 genre", one register has the toggle and the other does not, or anything
+  from check J comes back (text over the buttons, a list you cannot scroll — the toggle takes room
+  in that same 400px box).
+  **One thing was decided beyond the seven questions you signed off:** "Clear all" resets the mode,
+  not just "Clear filters". Same reasoning, applied to the genre filter's own clear. **Say so if
+  you want it left alone** — it is one line.
 - [ ] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script

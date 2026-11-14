@@ -49,6 +49,12 @@ import { LoadFailure } from '@/components/LoadFailure';
 import { refetchLibrary, useTrackedMalIds } from '@/repositories/AnimeRepository';
 import { isSessionError, userFacingMessage } from '@/repositories/errorMessage';
 import { emptyListState, type EmptyListState } from '@/domain/emptyReason';
+import {
+  DEFAULT_GENRE_MATCH_MODE,
+  genreFilterLabel,
+  matchesSelectedGenres,
+  type GenreMatchMode,
+} from '@/domain/genreFilter';
 import { filterGenres, genreSearchEmptyMessage, showsGenreSearch } from '@/domain/genreSearch';
 import { useHover } from '@/hooks/useHover';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
@@ -149,6 +155,11 @@ export default function RecommendScreen() {
   // Empty selection means "no filter" (every genre matches) rather than "match nothing" — a
   // dedicated ALL_GENRES sentinel would need constant special-casing everywhere this is read.
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
+  // Whether those genres mean "any of these" or "all of these" (plan 38 step 2b). Held here rather
+  // than inside GenreFilterControl, unlike that control's search query: the predicate below reads
+  // it, `clearFilters` resets it (prd/22 Q6), and the button label quotes it — three things outside
+  // the dialog, where the query is read by nothing but the list it narrows.
+  const [genreMode, setGenreMode] = useState<GenreMatchMode>(DEFAULT_GENRE_MATCH_MODE);
   const [genreDialogVisible, setGenreDialogVisible] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('RECOMMENDED');
   const [sortDialogVisible, setSortDialogVisible] = useState(false);
@@ -288,11 +299,11 @@ export default function RecommendScreen() {
     setSelectedGenres((current) => (current.includes(g) ? current.filter((x) => x !== g) : [...current, g]));
   }
 
-  // OR, not AND — a show tagged both Action and Comedy should show up whichever of those two the
-  // user picked, not require both. Matches how the genre chips read ("Action" + "Comedy" selected
-  // means "show me either").
-  const matchesGenre = (genres: string[]) =>
-    selectedGenres.length === 0 || genres.some((g) => selectedGenres.includes(g));
+  // OR *by default*, and now AND on request — plan 38 step 2b. The predicate and the "any"/"all"
+  // wording both live in src/domain/genreFilter.ts; this is one wrapper so that both tabs below
+  // cannot end up asking the question two different ways (prd/22 Q4: the mode applies to Catch up
+  // as well as Recommended, because it is one selection and one dialog serving both).
+  const matchesGenre = (genres: string[]) => matchesSelectedGenres(genres, selectedGenres, genreMode);
   const filteredCatchUp = catchUp.filter((item) => matchesGenre(item.series.genres));
   const matchesType = (s: ReconcileSeries) =>
     typeFilter === 'ALL' ||
@@ -305,12 +316,10 @@ export default function RecommendScreen() {
     sortMode === 'RATING'
       ? [...filteredRecommended].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1))
       : filteredRecommended;
-  const genreButtonLabel =
-    selectedGenres.length === 0
-      ? 'All genres'
-      : selectedGenres.length === 1
-        ? selectedGenres[0]
-        : `${selectedGenres.length} genres`;
+  // Keeps its name: it is read by the button, by `activeForYouFilters` and by `catchUpEmpty`, and
+  // the mode now rides inside it rather than being handled again at each of those three
+  // (prd/22 finding 5).
+  const genreButtonLabel = genreFilterLabel(selectedGenres, genreMode);
 
   // Resets the three controls that can *hide* a row, and deliberately not the sort: sorting
   // reorders the list, it never shortens it, so clearing it would undo a choice that had nothing
@@ -318,6 +327,11 @@ export default function RecommendScreen() {
   // clearFilters follows (app/(tabs)/index.tsx) — "clear filters" means the things filtering.
   const clearFilters = useCallback(() => {
     setSelectedGenres([]);
+    // The mode goes back with them (prd/22 Q6) — not because a sticky "all" could strand an empty
+    // list (it cannot: the predicate is inert with nothing selected), but because "Clear filters"
+    // means the list comes back as it was found, and a surviving "all" would silently change what
+    // the *next* genre the user picks means.
+    setGenreMode(DEFAULT_GENRE_MATCH_MODE);
     setTypeFilter('ALL');
     setMinEpisodes(0);
   }, []);
@@ -490,11 +504,27 @@ export default function RecommendScreen() {
               scroller. Matches that sheet exactly. */}
           <Dialog.ScrollArea style={styles.dialogScrollArea}>
             <ScrollView>
-              <GenreFilterControl genres={genreOptions} selected={selectedGenres} onToggle={toggleGenre} />
+              <GenreFilterControl
+                genres={genreOptions}
+                selected={selectedGenres}
+                onToggle={toggleGenre}
+                mode={genreMode}
+                onModeChange={setGenreMode}
+              />
             </ScrollView>
           </Dialog.ScrollArea>
           <Dialog.Actions>
-            <Button onPress={() => setSelectedGenres([])}>Clear all</Button>
+            {/* Resets the mode along with the selection, for the same reason `clearFilters` does
+                (prd/22 Q6): this is the genre filter's own clear, the mode is part of that filter,
+                and the two clears disagreeing about it is exactly the drift to avoid. */}
+            <Button
+              onPress={() => {
+                setSelectedGenres([]);
+                setGenreMode(DEFAULT_GENRE_MATCH_MODE);
+              }}
+            >
+              Clear all
+            </Button>
             <Button onPress={() => setGenreDialogVisible(false)}>Done</Button>
           </Dialog.Actions>
         </Dialog>
@@ -577,6 +607,8 @@ export default function RecommendScreen() {
                     genres={genreOptions}
                     selected={selectedGenres}
                     onToggle={toggleGenre}
+                    mode={genreMode}
+                    onModeChange={setGenreMode}
                   />
                 </>
               )}
@@ -1058,10 +1090,14 @@ function GenreFilterControl({
   genres,
   selected,
   onToggle,
+  mode,
+  onModeChange,
 }: {
   genres: string[];
   selected: string[];
   onToggle: (genre: string) => void;
+  mode: GenreMatchMode;
+  onModeChange: (mode: GenreMatchMode) => void;
 }) {
   const styles = useStyles();
   // The query lives here rather than in the screen, so the wide dialog and the phone sheet get the
@@ -1078,6 +1114,28 @@ function GenreFilterControl({
   // is bounded by the genres actually present in the current list, so there is nothing to window.
   return (
     <>
+      {/* plan 38 step 2b / prd/22 — the two meanings of a multi-genre selection, with "any" (the
+          OR this filter has always been) as the default. `SegmentedButtons` rather than a third
+          radio group: it is one ~40px row instead of two ~52px ones inside a box capped at 400px,
+          and a radio pair stacked directly above a column of checkboxes asks the user to work out
+          which of the two shapes they are choosing between.
+
+          "Any of these" / "All of these" rather than "Any"/"All genres" — the latter collides with
+          the button's own zero-selection label, which already means "no genre filter at all".
+
+          Always rendered, including above a one-genre list where the two modes are the same
+          predicate. The search box has a threshold because a box over three rows is a control for
+          a problem the user does not have; this one is the dialog's own question, and a control
+          that comes and goes is harder to find than one that is always in the same place. */}
+      <SegmentedButtons
+        value={mode}
+        onValueChange={(v) => onModeChange(v as GenreMatchMode)}
+        style={styles.genreMode}
+        buttons={[
+          { value: 'ANY', label: 'Any of these' },
+          { value: 'ALL', label: 'All of these' },
+        ]}
+      />
       {/* plan 38 step 2a / prd/22 Q1 — only above the threshold, and the threshold is read off
           `genres` (the whole list) rather than `visible`. Reading it off the filtered list would
           make the box delete itself the moment a query narrowed the list below ten, which is
@@ -1277,6 +1335,9 @@ const useStyles = makeStyles((colors) => ({
   // under it rather than sitting proud of them. `paddingHorizontal: 0` on the scroll area above is
   // why this needs its own margin at all.
   genreSearch: { marginHorizontal: spacing.md, marginBottom: spacing.sm },
+  // The any/all toggle above that box, on the same inset for the same reason. First element in
+  // the scroll area, so it carries a top margin the search box does not need.
+  genreMode: { marginHorizontal: spacing.md, marginTop: spacing.sm, marginBottom: spacing.sm },
   genreSearchEmpty: { color: colors.textMuted, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   // The group headings inside the phone filter sheet. Horizontal padding because the sheet's scroll
   // area has none (Checkbox.Item and RadioButton.Item carry their own), and a little air above each

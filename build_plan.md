@@ -8,9 +8,10 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> **What a session told "continue" should build, as of 2026-11-14: `prd/22` step 2b** — the genre
-> filter's any/all toggle, signed off the same day and the only unbuilt code anyone can take
-> without a decision first. Build that one step, end with the check it names, and stop.
+> **What a session told "continue" should build, as of 2026-11-14: nothing — go to `CHECKS.md`.**
+> `prd/22` step 2b (the any/all toggle) **landed 2026-11-14**, and it was the last step anyone could
+> take without a decision first. Plan 38 is now complete in code; `prd/22` has no step left, and the
+> next thing a session does is read `CHECKS.md` and give the user its first unticked line.
 > **Everything else that landed 2026-11-14, for context:** `plan 38 step 1` (the genre dialog's
 > missing `ScrollView`) landed and **its check J passed the same day**, by script on a guest and
 > mutation-checked against the broken code (9 of 9 fixed, 4 of 9 broken).
@@ -19,10 +20,10 @@ check the user runs, and stop.
 > reading the probe's numbers off their own library: owed check K.** Plan 38 steps 2 and 3
 > (genre search, an any/all toggle) have their PRD — **`prd/22-genre-dialog.md`, signed off
 > 2026-11-14, all seven answers as recommended.** Its **step 2a (the search box) is built**; owed
-> check L is the user's. **Its step 2b (the mode toggle) is signed off and buildable** — so, as of
-> this line, that is the one step a session told "continue" can take. It **amends a recorded OR
-> decision**, which the PRD frames as *adding* the second meaning with OR still the default.
-> **Then the checks, and all five remaining ones are blocked on the user.** `CHECKS.md`’s "What is
+> check L is the user's. **Its step 2b (the mode toggle) is built** — owed check M, also the
+> user's. It **amended a recorded OR decision**, as *adding* the second meaning with OR still the
+> default, so a library that never touches the toggle sees exactly the list it saw before.
+> **Then the checks, and all six remaining ones are blocked on the user.** `CHECKS.md`’s "What is
 > left" names the four things only they can do, cheapest first: restore the real `GROQ_API_KEY`
 > (unblocks owed **A** and **I**, which then run unattended), push (unblocks **35**), add an
 > untracked show to their MAL list (unblocks **13** and half of **14**), or sign in to MAL in a
@@ -1600,6 +1601,39 @@ mostly; none needs a device.
   button still counts it). That is `prd/22` Q3, answered that way on purpose — say so if it reads
   badly in practice, because the alternative (pinning selected rows above the results) was a real
   option and was declined for shape, not for merit.
+- **Plan 38 step 2b — what picking two genres means. This is owed check M.** Open **For you** at
+  full width (or **Catch up** at any width) → the genre button. At the top of the dialog, above the
+  search box, there is now a two-option row: **"Any of these" / "All of these"**, with **Any**
+  selected — that is the OR this filter has always been, and nothing about an untouched library
+  changes.
+  **The main clause.** Pick two genres that some of your shows share. On **Any of these** the list
+  is what it has always been (anything tagged either) and the button reads **"2 genres"**. Press
+  **All of these**: the list shrinks to the shows tagged **both**, and the button reads **"all of 2
+  genres"**. Do it on **both tabs** — the mode applies to Catch up as well as Recommended
+  (`prd/22` Q4), which is a decision, not an oversight.
+  **The empty clause, which is the one that matters.** Pick three genres on **All of these**. On a
+  normal library that list will be empty, and that is the expected outcome, not a broken filter —
+  so the empty state must read **`Nothing here matches "all of 3 genres".`**, with the *"all of"*
+  in it. Read it on **both** tabs. An empty list that says only "3 genres" is a **failure**: that
+  is check 27's rule ("name what emptied them") reopened, and it is the whole reason the mode is
+  quoted in the label.
+  **One genre.** With exactly one selected the two modes are the same filter, so the button must
+  read the **plain genre name** in both — never "all of 1 genre".
+  **The badge (`prd/22` Q7).** On a **narrow** window, For you's single **Filters (N)** button must
+  **not** count the mode: two genres on "All of these" is still **Filters (1)**, because the mode
+  narrows nothing on its own and the genre filter it modifies is already counted. A count of 2 is a
+  failure.
+  **Both clears.** "Clear filters" in the phone sheet and **"Clear all"** in the genre dialog must
+  each put the toggle back on **Any of these**. (Q6 answered this for "Clear filters" only;
+  extending it to "Clear all" was the one decision taken beyond the PRD's seven — **say so if you
+  disagree**, it is one line to change.)
+  **Also check the phone register has it at all**: at narrow width, For you → **Filters** → the
+  Genre section, and the same toggle must be there. One component feeds both (plan 14 step 1), so a
+  toggle in one register and not the other would mean that has come apart.
+  **Failure** is any of: a mode that survives a clear, an empty list that does not say "all of", a
+  badge that counts the mode, "all of 1 genre", a register missing the toggle, or anything from
+  owed check J coming back (text over the buttons, a list that cannot be scrolled) — the toggle
+  takes room inside the same 400px box, which is why that last one is on this list.
 - **Plan 30c — the dark-neutral document.** Read `DESIGN.md`'s new `colors-dark:` frontmatter block
   and the `#### Dark neutrals` table under `### Neutral`, plus the corrected Warm Hairline line
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
@@ -2201,7 +2235,7 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 38 — The genre dialog does not scroll · **raised by the user 2026-11-10 with a screenshot, mid-check-32; step 1 landed 2026-11-14, steps 2-3 are `prd/22-genre-dialog.md`, unsigned**
+# Plan 38 — The genre dialog · **raised by the user 2026-11-10 with a screenshot, mid-check-32. COMPLETE IN CODE 2026-11-14 — all three steps landed that day. Owed checks J (passed), L and M.** `prd/22-genre-dialog.md` is kept until L and M clear, the way `prd/14` was kept until its last check did.
 
 **What was seen:** in "Filter by genre", the last row ("Delinquents" and its checkbox) sits
 **underneath** the "Clear all" / "Done" row, text over text, and the list below it cannot be
@@ -2280,14 +2314,36 @@ short-list box is still 158px for 3 rows, so the search box really is absent the
 left exactly `Action`, derived before typing; the box shrank **400px → 116px**; `zzz` drew
 `No genre matches "zzz".`; clearing restored all 10.
 
-**Step 2b — the mode toggle. NOT BUILT.** Signed off, so a session can take it: `any`/`all`
-defaulting to `any`, the predicate moving to `src/domain/` as
-`matchesSelectedGenres(genres, selected, mode)`, and `genreButtonLabel` reading `"all of 3 genres"`
-for two or more and the plain genre name for exactly one. The badge never counts the mode; the mode
-resets with "Clear filters"; it applies to **both** tabs.
+**Step 2b — the mode toggle. BUILT 2026-11-14.** `src/domain/genreFilter.ts` holds all three
+decisions as pure functions: `matchesSelectedGenres(genres, selected, mode)`, `genreFilterLabel`
+(`"all of 3 genres"` for two or more, the plain genre name for exactly one — Q5), and
+`DEFAULT_GENRE_MATCH_MODE`, which is `'ANY'` and is read by both the initial state and every reset
+so the default and the reset cannot come apart. A `SegmentedButtons` row inside
+`GenreFilterControl` — so the wide dialog and the phone sheet get it from the one component (plan
+14 step 1) — labelled **"Any of these" / "All of these"**, which is a decision: "All genres"
+collides with the button's own zero-selection label, which already means *no genre filter at all*.
+Rendered unconditionally, unlike the search box, which has a threshold; the toggle is the dialog's
+own question and a control that comes and goes is harder to find than one that is always there.
+**26 tests derived on paper**, and the five mutations that should break them do (ALL collapsed to
+ANY: 3 fail; the direction reversed: 6; the empty-selection short-circuit removed: 2; the label
+claiming a distinction at one genre: 3; the default flipped to ALL: 1). 1137 tests / 79 suites,
+`npx tsc --noEmit` clean.
+**One decision beyond the seven the PRD answered, and it is flagged rather than buried:** the genre
+dialog's own **"Clear all"** resets the mode too, not just `clearFilters`. Q6 answered only for
+"Clear filters"; the same reasoning applies to the genre filter's own clear, and two clears
+disagreeing about the mode is the drift to avoid. Say so if you want it back.
+**Verified by script on a guest, mechanics only** (`scripts/capture/check-genre-mode.mjs`,
+11 of 11) — and the *first* run of that script proved nothing and was rewritten: it picked two
+genres off the same single card, where the union and the intersection are the same row, so ANY and
+ALL returned identical lists and every clause passed without ever telling them apart. With a pair
+that discriminates: ANY over two genres returned the derived union (2 cards), ALL returned the
+derived intersection (0), and the empty state read **`Nothing here matches "all of 2 genres".`** —
+criterion 6, live. The 400px box still measured 400.0 with the toggle in it, so owed check J's
+budget survives. **The user's check is owed check M.**
 
-**Step 3 — an any/all toggle. Now `prd/22`'s step 2b, signed off 2026-11-14; the wording below is
-what it was written against.** Asked for by the user 2026-11-10, in the same
+**Step 3 — an any/all toggle. Built as `prd/22`'s step 2b, 2026-11-14 (see above); the wording
+below is what the PRD was written against, kept because the answers are read against it.** Asked
+for by the user 2026-11-10, in the same
 dialog as step 2 and therefore **the same PRD and the same sign-off**: one screen, one decision.
 Today the filter is **OR**, and that is a *recorded* choice, not a default — `recommend.tsx`:285-289
 carries the comment *"OR, not AND — a show tagged both Action and Comedy should show up whichever
