@@ -272,12 +272,19 @@ scroll branch**, and getting there took one extra exchange worth recording:
 **Step 2 — the probe, by hand, no code.** Two things, down from four:
 
 1. **Library state across the ×.** Set the status filter to something other than All, type
-   something in the search box, switch the count lens, and scroll a long way down. Tap a show, then
-   press ×. **Report: filter still set? search text still there? lens where you left it? list still
-   scrolled where it was?** Correction 2 predicts the first three are kept and only the scroll is in
-   doubt — **if any of the first three is lost, that contradicts the code and is the most important
-   thing this plan could find**, because it means the Library is unmounting and the scroll is a
-   symptom rather than the cause.
+   something in the search box, and scroll a long way down. Tap a show, then press ×. **Report:
+   filter still set? search text still there? list still scrolled where it was?** Correction 2
+   predicts the first two are kept and only the scroll is in doubt — **if either of the first two is
+   lost, that contradicts the code and is the most important thing this plan could find**, because
+   it means the Library is unmounting and the scroll is a symptom rather than the cause.
+
+   **The count lens was in this list and was cut 2026-11-15, while writing the check out in plain
+   language.** The "Count" control renders only when `statusFilter === 'WATCHED_PARTIAL'`
+   (`app/(tabs)/index.tsx`:590 wide, :770 phone), so asking for it forces the filter to one specific
+   value and makes a two-step instruction conditional — for no extra information, since the question
+   this part answers is "did the screen keep *anything*", which the filter and the search box settle
+   between them. **A check the user cannot follow without a branch is a check that gets run wrong**,
+   and `CHECKS.md` is the copy that is actually followed.
 2. **Which register**, and this is now load-bearing rather than a footnote: **phone or browser, and
    if browser, roughly how wide** (above or below the 900px `WEB_WIDE_BREAKPOINT`). The two
    registers mount the Library differently, so the fix differs — and q1's answer means the probe no
