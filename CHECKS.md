@@ -324,9 +324,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever. **P is the cheapest and the most urgent** —
-thirty seconds, no build, and plan 43 cannot move a line without it; **O, which it follows from,
-passed 2026-11-15 by failing**, which is the best thing a check can do. **I is the one that matters** —
+These do not block the region move. Clear them whenever. **Q is the newest and verifies a real
+fix** — and its second clause shows you a label this app has never drawn in its life. **O and P both
+ran 2026-11-15**: O passed by failing, which is the best thing a check can do, and P named the cause
+in thirty seconds. **I is the one that matters** —
 it is all that stands between plan 36 and being closed. **L and M are both the genre dialog on your
 own library** and are worth doing in one sitting, since they are the same dialog; **N is a browser
 window and your eyes**, and needs no library of any particular shape. **B and C were cleared 2026-11-13, D, E and G on
@@ -351,27 +352,25 @@ reason to read each of these for what it actually needs before assuming it needs
   (`app/(tabs)/index.tsx`:590 and :770), so including it would have forced the filter to one
   specific value for no extra information.*
 
-- [ ] **P. Which of two causes is it? Thirty seconds, and plan 43 cannot move without it.**
-  Check O proved the Library loses everything. Two things could do that, **both produce exactly
-  what you saw, and both show the same "Back to library" caption** — so neither reading the code
-  nor looking at the screen can separate them.
+- [x] **P. RUN 2026-11-15 — "everything comes back."** The browser's Back button restores the
+  filter, the search and the scroll, so the Library stays mounted and the **×** was the bug. Cause
+  found and fixed the same hour: `useRootNavigationState()` is not the root Stack but Expo Router's
+  one-route `__root` slot, so `routePathBelow` returned `null` on **every** call and the exit always
+  ran `router.replace('/')` — which rebuilds the Library. **Now check Q.**
 
-  **Do this, on the web app:**
-  1. From the Library, set a filter and type in the search box as before. Scroll down.
-  2. Tap a show.
-  3. **Press your browser's own Back button** — the arrow in the browser toolbar, **not** the × in
-     the app.
+- [ ] **Q. The × fix — three things, and the second one shows you a label this app has never
+  drawn.** Plan 43 step 3, built 2026-11-15.
+  1. **The one you reported.** Library → set a filter, type in the search box, scroll down → tap a
+     show → press **×**. **Expected: filter still set, text still in the box, still scrolled where
+     you were.** Fails if any of the three resets.
+  2. **From "For you", tap a show and read the back control's words.** **Expected: "Back to
+     recommended".** It has said "Back to library" from every screen since the feature was written,
+     because the lookup it reads was unreachable. Fails if it still says "Back to library".
+  3. **A cold load still works.** Paste a `/series/<id>` URL straight into the address bar, then
+     press **×**. **Expected: it goes to the Library, captioned "Back to library".** Fails if the
+     control does nothing — that dead end is what plans 11 and 17 existed to fix, and this is the
+     branch that could regress it.
 
-  **Tell Claude:**
-  - Did the filter, the search text and the scroll come back this time?
-  - And finally: **phone or browser** (check O asked and it was not answered). On this question it
-    decides which framework default applies, so it is no longer a nicety.
-
-  **What each answer means.** *Everything comes back* → the Library stays mounted and the **×** is
-  the bug: it is calling `router.replace('/')`, which rebuilds the screen from scratch, where it
-  should be popping. Small fix, in `src/domain/backDestination.ts`. *Everything is lost that way
-  too* → the Library really is being thrown away when a screen opens over it, and the fix is about
-  where that state lives rather than about the ×.
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got

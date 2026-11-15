@@ -26,14 +26,13 @@ check the user runs, and stop.
 > picking. Then a test in `__tests__/touchTargets.test.ts`' shape, which pinned the same class of
 > ordering guarantee for the height floor.
 >
-> **2. The × loses the Library's filter, search and scroll — needs ONE 30-second observation from
-> the user first.** Plan 43, step 2a. The probe came back "everything is lost", which overturned
-> that plan's central premise and the comment it rested on. **Do not build scroll restoration.**
-> Ask the user for step 2a's discriminator — from Series Detail, press the *browser's* Back button
-> instead of the × — and the register (phone or browser), then fix (a) or (b) as that answer says.
-> The two candidates and why neither reading nor looking separates them are in plan 43's section.
+> ~~**2. The × loses the Library's filter, search and scroll.**~~ **FIXED 2026-11-15, same sitting.**
+> `routePathBelow` could only ever return `null` — `useRootNavigationState()` is Expo Router's
+> one-route `__root` slot, not the root Stack — so the × had **never once** called `router.back()`,
+> and "Back to recommended" had never once been drawn. Plan 43's section has the full account and
+> the three checks it owes (**check Q**). Nothing is owed from a cleared session but those checks.
 >
-> **When both are done**, the instruction below resumes.
+> **So one defect is left: the AppChip label.** When it is done, the instruction below resumes.
 >
 > **Write the next PRD. One per sitting, from the candidates below — the user's standing
 > instruction, given 2026-11-14 in those words: "set it so i could clear and then tell u
@@ -2757,7 +2756,7 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 43 — The × should land you where you were · **SIGNED OFF and PROBED 2026-11-15. The probe overturned the plan's central premise: the Library loses everything, not just its scroll. Step 2a is a 30-second observation that picks the cause; then it is a fix**
+# Plan 43 — The × should land you where you were · **BUILT 2026-11-15. `routePathBelow` could only ever return `null`, so the × had never once called `router.back()`. Three user checks outstanding**
 
 `prd/29-back-where-you-were.md`. Raised by the user 2026-11-10 while gate line 4 was passing — the
 control works everywhere it was asked to, which is why 4 is ticked; this is a want about *where* it
@@ -2821,11 +2820,60 @@ the ×. That is a pure history pop with none of this app's code in it. **State c
 `routePathBelow`/`useBackDestination`. **State lost either way → cause is (a)**, the Library is being
 unmounted and the fix is about where that state lives.
 
-**Step 3 — the fix, once 2a says which.** Unspecified until then: (a) and (b) are different work in
-different files and only one is small. **Scroll restoration is out of scope entirely** — it was the
-whole of this step and is now the least of what is wrong. If (b) is the cause and the fix restores
-the filter and the search, the scroll offset becomes a separate and much smaller want, worth
-**re-asking** about rather than assuming.
+**Step 2a — RUN 2026-11-15. "everything comes back."** The browser's Back button restores the
+filter, the search and the scroll. So **the Library stays mounted** — candidate (a) is dead,
+`app/(tabs)/index.tsx:134-143` is vindicated, and the bug is **(b): the × was never calling
+`router.back()` at all.**
+
+**Step 3 — BUILT 2026-11-15, and the cause is one word.**
+
+`useRootNavigationState()` is **not** the root Stack. It resolves to
+`useNavigation().getParent('__root').getState()`
+(`expo-router/build/hooks/useRootNavigationState.js`), and that navigator is built in
+`expo-router/build/ExpoRoot.js`:138-148 with **exactly one child** — `<Screen name="__root">` —
+under `id: '__root'`. Expo Router says so in its own source: *"INTERNAL_SLOT_NAME, which is the only
+route in the root navigator in Expo Router"* (`fork/useLinking.js`:106).
+
+So the state `routePathBelow` was handed was always `{ index: 0, routes: [{ name: '__root', state:
+<the real Stack> }] }`, its `focused <= 0` guard fired **every single time**, and the function
+**could only ever return `null`** — on every platform, from every origin, since the day it was
+written. Three consequences, all of them live until today:
+
+1. **The exit always ran `router.replace('/')`**, and a replace **remounts** the Library. That is
+   the whole of check O's symptom: filter, search and scroll reset together because the screen was
+   rebuilt, not returned to.
+2. **"Back to recommended" has never been displayed.** `LABELS`, `SHORT_LABELS` and the entire
+   nested descent were unreachable code. The caption read "Back to library" everywhere because
+   `backDestinationLabel(null)` returns that string — right by coincidence from the Library, and
+   **wrong from "For you"**, where `series/preview`'s exit also sent the user to the Library.
+3. **`prd/29`'s correction 1 was true and beside the point.** It proved the `?? 'Back'` fallback
+   unreachable because every origin is in the map. The map itself was unreachable.
+
+**The fix** is `unwrapInternalRoot` in `src/domain/backDestination.ts`: step past the `__root` slot,
+then run the existing descent, which was correct all along. One level, not a loop — Expo Router
+wraps exactly once and a `while` would walk into a real single-screen navigator. Guarded on **both**
+the name and the presence of nested state, so a slot that has not mounted its child yet and a real
+single-screen stack are both left alone.
+
+**Why eight weeks of tests missed it, and this is the part worth keeping.**
+`__tests__/backDestination.test.ts` hand-built every fixture from Expo Router's route tree — and the
+route tree is *right*: the Stack really does hold `(tabs)` and `series/[id]` as siblings. But the
+function is never handed the Stack. **The expected values were derived on paper exactly as this
+repo requires; the *input shape* was assumed, and nothing in the discipline catches that.** Four
+pre-existing tests now fail against the old code once fed the real shape — verified by reverting the
+fix and re-running — which is the proof that they were testing a state production never produces.
+**`CLAUDE.md`'s rule should be read as covering the inputs too, not only the expected figures.**
+
+**Check (the user's), and it has a second clause that has never been checkable before:**
+1. From the Library, set a filter, type in the search box, scroll down, tap a show, press **×**.
+   **Expected: the filter, the search text and the scroll are all still there.** Failure is any of
+   the three resetting.
+2. **From "For you", tap a show and read the exit's words.** **Expected: "Back to recommended"** —
+   a string the app has never once drawn. Failure is "Back to library", which would mean the unwrap
+   is not reaching the tab group.
+3. **A cold load still works**: open a `/series/<id>` URL directly, press **×**, and expect the
+   Library with the caption "Back to library". Failure is a control that does nothing — the
+   dead-end plans 11/17 existed to fix.
 
 **What writing it found. The entry's three-way question is two-way, and two branches were settled by
 reading the code rather than by asking.**

@@ -8,6 +8,17 @@
 // expected path of each case is read off that tree by hand — "which route is one below the focused
 // one, then which of its children is focused" — not off what the function returned.
 //
+// **That tree was right and these fixtures were still wrong, which is the lesson of 2026-11-15.**
+// Hand-building from the route tree gave the shape of the *Stack*, and the function is never handed
+// the Stack: `useRootNavigationState()` resolves to `getParent('__root').getState()`, a navigator
+// with exactly one route (`expo-router/build/ExpoRoot.js`:138-148, and its own
+// `fork/useLinking.js`:106 — "the only route in the root navigator in Expo Router"). So every case
+// below passed against a shape production never produces, while in the app `routePathBelow`
+// returned `null` on every call and the Series Detail exit silently ran `router.replace('/')`
+// instead of `router.back()` — rebuilding the Library and losing its filter, search and scroll.
+// **Deriving the expected value on paper is not enough if the *input* is assumed**; `wrapped()`
+// below is now the shape the hook actually passes, and the unwrapped cases are kept deliberately.
+//
 // The last block is plan 26d's, and it reads source rather than state: the pure module can only be
 // right about where "back" goes if the screens that offer an exit actually call it. Three did and
 // two did not, and the two that did not were the two reachable-cold routes with no sidebar and no
@@ -28,9 +39,19 @@ function tabsRoute(focusedTab: number) {
   };
 }
 
-/** The root Stack with Series Detail pushed on top of whatever `below` is. */
+/**
+ * Expo Router's internal slot, wrapped around a navigator — **the shape
+ * `useRootNavigationState()` actually returns**, and the one the production hook passes in.
+ * One route, index 0, the real Stack nested inside it.
+ */
+function wrapped(stack: BackNavigatorNode): BackNavigatorNode {
+  return { index: 0, routes: [{ name: '__root', state: stack }] };
+}
+
+/** The root Stack with Series Detail pushed on top of whatever `below` is, inside the `__root`
+ * wrapper — i.e. exactly what the hook hands the function at runtime. */
 function rootWithDetailOver(below: BackNavigatorNode['routes'][number]): BackNavigatorNode {
-  return { index: 1, routes: [below, { name: 'series/[id]' }] };
+  return wrapped({ index: 1, routes: [below, { name: 'series/[id]' }] });
 }
 
 describe('routePathBelow', () => {
@@ -54,8 +75,35 @@ describe('routePathBelow', () => {
   });
 
   it('is null on a cold load, where Detail is the only route in the stack', () => {
-    // A shared /series/<id> link or a browser refresh: index 0, nothing underneath.
-    expect(routePathBelow({ index: 0, routes: [{ name: 'series/[id]' }] })).toBeNull();
+    // A shared /series/<id> link or a browser refresh: index 0, nothing underneath. Wrapped,
+    // because a cold load gets the same `__root` slot as any other — the emptiness is one level in.
+    expect(routePathBelow(wrapped({ index: 0, routes: [{ name: 'series/[id]' }] }))).toBeNull();
+  });
+
+  // The regression itself. Each of these three failed before 2026-11-15 and is the reason the
+  // Series Detail exit rebuilt the Library instead of stepping back to it.
+  describe('the __root wrapper — what useRootNavigationState actually hands over', () => {
+    it('steps past the single __root route instead of reading it as "nothing underneath"', () => {
+      // The whole bug in one assertion. The outer navigator is index 0 with one route, which the
+      // `focused <= 0` guard reads as a cold load; the Library is one level in and plainly there.
+      const stack = { index: 1, routes: [tabsRoute(0), { name: 'series/[id]' }] };
+      expect(routePathBelow({ index: 0, routes: [{ name: '__root', state: stack }] })).toBe('(tabs)/index');
+    });
+
+    it('still reads an already-unwrapped navigator, so both shapes work', () => {
+      // Not a convenience: it is what lets these tests state the inner shape directly while
+      // production passes the outer one, and it keeps the unwrap a guard rather than a requirement.
+      expect(routePathBelow({ index: 1, routes: [tabsRoute(2), { name: 'series/[id]' }] })).toBe('(tabs)/recommend');
+    });
+
+    it('does not unwrap a single-route navigator that merely looks like the slot', () => {
+      // Both halves of the guard, each on its own. A route named __root with no nested state has
+      // not mounted its child navigator yet; a nested state under any other name is a real
+      // single-screen stack, and unwrapping it would report the route under the wrong navigator.
+      expect(routePathBelow({ index: 0, routes: [{ name: '__root' }] })).toBeNull();
+      const nested = { index: 1, routes: [tabsRoute(0), { name: 'series/[id]' }] };
+      expect(routePathBelow({ index: 0, routes: [{ name: 'not-the-slot', state: nested }] })).toBeNull();
+    });
   });
 
   it('is null for an absent or empty state', () => {
