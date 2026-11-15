@@ -1,7 +1,32 @@
 # PRD 32 — The mark that weighs four megabytes
 
-**Plan 46. Written 2026-11-15 by round eighteen of the asking. UNSIGNED — the open questions at the
-bottom are the sign-off.**
+**Plan 46. Written 2026-11-15 by round eighteen of the asking. SIGNED OFF 2026-11-15, all seven
+questions, every answer as recommended.**
+
+| | answer |
+|---|---|
+| **Q1** format | **WebP at 512** — `assets/mark.webp`, 28,446 bytes |
+| **Q2** drift guard | **a test pinning both files' hashes** |
+| **Q3** asset size | **512px — headroom for a future larger mark** |
+| **Q4** `splash-icon.png` | **delete it** |
+| **Q5** the other three copies | **not in this plan**; recorded as a follow-up with its ~12 MB costed |
+| **Q6** test shape | **per-file, by reachability**, ceiling 64 KiB |
+| **Q7** baseline | **re-run the export**, before and after |
+
+**Two things the asking changed, and both are corrections to this document rather than choices
+within it.**
+
+1. **Q3's answer collided with success criterion 1, and the collision is what decided Q1.** 512 was
+   taken for the headroom; a 512 RGB PNG is 275,491 bytes, which lands the export's images at
+   303.0 K — a **93.14%** fall against a criterion written at ≥95%. There is **no PNG route that
+   keeps 512px of headroom and clears 220 K**. So the choice was WebP (98.60%) or moving the
+   criterion, and WebP was taken. **Criterion 1 therefore stands unchanged at ≥95%**; nothing in
+   this PRD was relaxed to fit the answer.
+2. **This document overstated WebP's platform risk, and the installed package says so.** The
+   Constraints section said rendering "has not been verified here" and that iOS "cannot be verified
+   on this machine at all". The first half was true of this document and is now false of the repo —
+   see the corrected constraint below. Only a *runtime* look on an iOS device remains undone, which
+   is true of every change this project makes and is not specific to the format.
 
 One line of source puts a 2048×2048, 4,489,518-byte PNG into the bundle so the app can draw a 34px
 icon. This is `prd/17-font-payload.md`'s finding in the other half of the bundle, and nothing in
@@ -154,11 +179,25 @@ it.
 - **`DESIGN.md`'s Signature Gradient, use 1: the mark is pinned in both appearances** — "an icon
   that changes with the system appearance is a different icon." Nothing here may make the mark
   appearance-dependent.
-- **`webp` resolves.** It is in Metro's default `assetExts` — read off the installed package,
-  `node_modules/metro-config/src/defaults/defaults.js`:36, not recalled. But *resolving* is not
-  *rendering*: whether `expo-image` draws a bundled `.webp` on Android, iOS and web alike has not
-  been verified here, and **iOS cannot be verified on this machine at all** (`CLAUDE.md`, "What this
-  is"). Any webp answer carries a verification step.
+- **`webp` resolves *and* renders, on all three targets. Read off the installed packages during the
+  sign-off, not recalled** — this constraint used to say the rendering half was unverified, which was
+  true of this document and false of the repo:
+  - **Resolution:** `webp` is in Metro's default `assetExts`
+    (`node_modules/metro-config/src/defaults/defaults.js`:36).
+  - **iOS:** `node_modules/expo-image/ios/ExpoImage.podspec`:34 declares
+    `s.dependency 'SDWebImageWebPCoder', '~> 0.14.6'`, and
+    `node_modules/expo-image/ios/ImageModule.swift`:353 calls
+    `SDImageCodersManager.shared.addCoder(WebPCoder.shared)` **unconditionally** at module init — not
+    behind a flag, an option or a platform test. `ios/Coders/WebPCoder.swift` is the composite coder
+    it registers.
+  - **Android:** `node_modules/expo-image/android/build.gradle`:44 — Glide, which decodes WebP
+    through the platform's own `BitmapFactory`.
+  - **Web:** `node_modules/expo-image/src/web/ImageWrapper.tsx`:72 renders a plain `<img>`, so it is
+    whatever the browser decodes.
+  - **What is still undone** is an iOS *runtime* look, and this machine has no Mac or Xcode
+    (`CLAUDE.md`, "What this is"). That is true of every change this project makes, so it is not a
+    cost of this format in particular — but it is why step 3's check says to look at the mark rather
+    than to trust the byte count.
 - **Android is the only platform live-verified in this project.** A format or pipeline change has to
   be correct on iOS by construction rather than by test.
 - **The alpha channel is dead weight.** Fully opaque at every pixel, so RGB is lossless here and
@@ -219,10 +258,11 @@ Three things fall out of it:
 
 ---
 
-## Open questions — the sign-off
+## The seven questions, and the answers taken 2026-11-15
 
-Seven. Each carries a recommendation; **question 3's answer changes question 1's**, so take them in
-order.
+**All seven as recommended.** They were put in two rounds, question 3 first and question 1 second,
+because question 3's answer changes question 1's — and it did: see correction 1 at the top. Each
+question's answer is recorded under it.
 
 **Q1. What does `AtLogoMark` read from?**
 - **(a) A new `assets/mark.png`, RGB, at the size question 3 picks.** 78.8 K at 256, 269.0 K at 512.
@@ -241,6 +281,13 @@ order.
   difference — and the honest way to take it is as a follow-up step gated on the verification,
   rather than as the thing this plan bets on.
 
+  > **ANSWER: (b), WebP, at the 512 question 3 chose — `assets/mark.webp`, 28,446 bytes.** And the
+  > recommendation above was *wrong on its own terms*: it hedged on a verification that the installed
+  > package already answers, and reading `ExpoImage.podspec` and `ImageModule.swift` during the
+  > sign-off removed the risk it was hedging against (see the corrected constraint). The gating step
+  > it proposed is not needed. **Nor was (a) still available on the criterion**, since question 3's
+  > 512 puts RGB PNG at 93.14%.
+
 **Q2. What replaces the "always match" guarantee that question 1 (a) or (b) gives up?**
 - **(a) A test pinning both files' hashes.** `__tests__/` already reads files and asserts on their
   contents; a recorded sha of `icon.png` beside a recorded sha of `mark.png` means redrawing the
@@ -255,6 +302,9 @@ order.
   name the exact command to regenerate. (b) is right if the icon is ever expected to change more
   than once.
 
+  > **ANSWER: (a).** A recorded sha of `assets/icon.png` beside one of `assets/mark.webp`. No new
+  > dependency, and the failure message names the regeneration command.
+
 **Q3. What drawn size must the asset support — today's, or the deferred large mark's?**
 - **(a) Today's.** Largest draw 76px → a 256 asset. 78.8 K as PNG.
 - **(b) Headroom for "Let the mark be large".** If that decision later takes the login mark to
@@ -265,6 +315,11 @@ order.
   blocker. (a) at 256 if Q1 takes PNG**, where the same headroom costs 190 KB and would eat most of
   the win. This is the interaction worth deciding deliberately rather than by default.
 
+  > **ANSWER: (b), 512px.** Asked first and answered first, which is what forced question 1 to WebP:
+  > the headroom costs **16,849 bytes** in WebP (11,283 → 28,446) and **196,706** in PNG (78,785 →
+  > 275,491). **So "let the mark be large" is no longer blocked on the asset** — up to 170px drawn at
+  > 3× is already covered, and `build_plan.md`'s entry for it can say so.
+
 **Q4. Is `assets/splash-icon.png` deleted?** It is 4.28 MB, byte-identical to three other files, and
 referenced by nothing — not `app.json`, not any source file, and there is no splash plugin
 configured.
@@ -272,6 +327,8 @@ configured.
   **Recommendation: yes, delete it.** If a splash screen is ever configured it will want an asset
   sized for a splash, which a 2048 opaque RGBA copy of the icon is not. It is in git history if it
   is ever wanted back.
+
+  > **ANSWER: delete it**, in step 3.
 
 **Q5. Are the other three 4.28 MB copies rebuilt at a sane size?** `favicon.png` costs nothing at
 runtime (Expo converts it to a 14.5 KB `.ico`) but 4.28 MB of repository;
@@ -282,6 +339,11 @@ Rebuilding the three would recover ~12 MB of repository and change no runtime by
   the store artwork this PRD put out of scope, and it needs a vendor fact nobody here has read yet
   (what Expo and the two stores actually require of an icon). Record it as a follow-up candidate
   with the 12 MB figure attached, so the next round can pick it up already costed.
+
+  > **ANSWER: not in this plan.** Carried to `build_plan.md`'s "What is still owed" as a candidate
+  > for a later round, with its two costs attached: **~12.8 MB of repository recovered** (three files
+  > at 4,489,518 bytes, rebuilt small) and **one unread vendor fact** — what Expo and the two stores
+  > require of an icon — which is what it is blocked on, not the work.
 
 **Q6. Where does the payload test draw its line?**
 - **(a) A per-file ceiling on any image reachable by a `require()` from `app/` or `src/`.** Today
@@ -295,11 +357,22 @@ Rebuilding the three would recover ~12 MB of repository and change no runtime by
   below anything that would be a regression. The export-level figure is the step-5 check's job,
   where a real export exists.
 
+  > **ANSWER: (a), and the ceiling is 64 KiB (65,536 bytes), not the 128 KB recommended above** —
+  > because question 1 took WebP, so the 128 K figure's own justification ("comfortably above a 256
+  > PNG") no longer describes anything this plan ships. **Derived rather than picked:** the chosen
+  > asset is 28,446 bytes, so 64 KiB is **2.30× headroom** — loose enough to admit a legitimate
+  > second small asset without an argument, and **1/68th of the 4,489,518-byte file it replaces**, so
+  > nothing of the old order of magnitude can pass it. The export-level budget stays out of the
+  > suite, where it cannot be read, and stays in step 5's script.
+
 **Q7. Does the check re-run the export, or trust the 2026-11-10 one?**
 
   **Recommendation: re-run.** Step 2 takes a fresh baseline on today's tree before anything changes
   and step 5 re-takes it after, both through the same script, so the pair is comparable and neither
   number is inherited from a five-day-old build. Both runs are terminal-only.
+
+  > **ANSWER: re-run, both ends.** The 2026-11-10 figures in this document stay as what motivated the
+  > plan; step 2's fresh export is what step 5 is measured against.
 
 ---
 
@@ -307,8 +380,11 @@ Rebuilding the three would recover ~12 MB of repository and change no runtime by
 
 Five steps. Each ends with a check, and nothing is pushed until the user confirms it.
 
-**Step 1 — Sign-off.** Put the seven questions above to the user. No code.
-*Check: none — this step is the answers.*
+**Step 1 — Sign-off.** ✅ **DONE 2026-11-15.** All seven answered, every one as recommended; the
+table at the top of this file is the record. Two corrections came out of it rather than out of the
+code: question 3's answer collided with success criterion 1 and that collision decided question 1,
+and this document's claim that WebP's rendering was unverified was false of the repo.
+*Check: none — this step was the answers.*
 
 **Step 2 — The baseline, on today's tree.** Add `scripts/capture/check-image-payload.mjs`, in the
 shape of the five `check-*.mjs` already in that directory: run `npx expo export --platform web`,
@@ -318,10 +394,13 @@ largest first. Record the before figures in the commit.
 a few KB of 4.31 MB and names `icon.<hash>.png` as the largest. If it does not, the tree has changed
 something this PRD did not measure and the plan stops here.*
 
-**Step 3 — The asset, and the deletion.** Generate the mark at the size and format questions 1 and 3
-decide, commit it, point `AtLogoMark` at it, and rewrite the component's header comment so the
-"always match" sentence describes whatever question 2 chose rather than the guarantee it no longer
-has. Delete `assets/splash-icon.png` if question 4 says so. **No drawn size changes.**
+**Step 3 — The asset, and the deletion.** Generate `assets/mark.webp` — **512×512, RGB (the source
+alpha is fully opaque, so dropping it is lossless), WebP q90, 28,446 bytes** — commit it, and point
+`AtLogoMark` at it. Rewrite the component's header comment so the "always match" sentence describes
+the **test** that now holds the guarantee rather than the single file that used to hold it by
+construction, and record in it that the asset covers a drawn size up to 170px at 3× so the next
+person does not have to re-derive the headroom. Delete `assets/splash-icon.png`. **No drawn size
+changes** — this step is a visual no-op.
 *Check (the user's, and it is the one that matters): open the app and look at the mark on the login
 screen, the privacy notice, the Library header and the wide-web sidebar, in both appearances. It must
 be indistinguishable from before — same colours, same gradient with no banding, same rounded corners,
@@ -329,17 +408,28 @@ no softness. Then **zoom the browser to 200% and look at the login mark again**,
 the arithmetic says is tightest. Failure is any visible banding in the gradient, a soft or blocky
 edge, or a mark that has changed shape.*
 
-**Step 4 — The two tests.** The payload ceiling (question 6) and the drift guard (question 2), both
-in `__tests__/fontPayload.test.ts`' shape and both with their expected figures derived from this
-PRD's table rather than read off the files. **Mutation-check both**: point `AtLogoMark` back at
-`icon.png` and confirm the ceiling test fails; change one of the two recorded hashes and confirm the
-drift test fails.
+**Step 4 — The two tests.** Both in `__tests__/fontPayload.test.ts`' shape — walk the source, read
+the file, assert the bytes — and both with their figures derived from this PRD's table rather than
+read off what the implementation produced:
+- **The payload ceiling.** Every image reachable by a `require()` from `app/` or `src/` is under
+  **65,536 bytes**, with the derivation in the comment: 2.30× the chosen asset, 1/68th of the file it
+  replaces. Scoped by reachability, so `assets/icon.png` staying 4.28 MB is correct and invisible to
+  it.
+- **The drift guard.** A recorded sha-256 of `assets/icon.png` beside one of `assets/mark.webp`, with
+  the regeneration command in the failure message.
+
+**Mutation-check both, and the memory of this repo is that an assumed *input shape* passes a test
+that is derived on paper** (plan 43): point `AtLogoMark` back at `icon.png` and confirm the ceiling
+test fails and the drift test does not; then change one recorded hash and confirm the reverse. Each
+mutation must fail its own test **and no other**, or the two are not measuring two things.
 *Check (terminal): `npx jest && npx tsc --noEmit` green, and the two mutations above each fail their
 own test and no other.*
 
 **Step 5 — Re-measure.** Re-run step 2's script and record the after figures beside the before ones.
-*Check (terminal): image bytes ≤ 220 KB, i.e. a ≥ 95% fall, and the total export down by ≥ 4 MB. Then
-one last look at the app, because a passing byte count on a mark nobody can read is not the goal.*
+*Check (terminal): image bytes ≤ 220 KiB — the derived expectation is **63,217 bytes** (28,446 for the
+mark plus the 34,771 of expo-router's own nineteen images, which this plan does not touch), a 98.60%
+fall — and the total export down by ≥ 4 MB. Then one last look at the app, because a passing byte
+count on a mark nobody can read is not the goal.*
 
 ---
 
@@ -350,7 +440,9 @@ Stated rather than guessed, so the next session does not treat any of it as sett
 - **The native install-size win is unmeasured.** Step 2 measures web only. The APK carries the
   `require()`d copy at full size, but how prebuild treats the three `app.json` icons has not been
   read, and `/android` is gitignored and generated.
-- **Whether `expo-image` renders a bundled `.webp` on iOS** — and this machine cannot find out.
+- ~~**Whether `expo-image` renders a bundled `.webp` on iOS.**~~ **Answered during the sign-off from
+  the installed package** — the coder is declared in the podspec and registered unconditionally at
+  module init. What remains is an iOS *runtime* look, which this machine cannot do for any change.
 - **What Expo and the two stores require of an icon**, which question 5 declines to need.
 - **Whether the gradient bands at 256 colours.** The table reports the byte count; nobody has looked
   at the image. That is why the 256-colour column carries a warning rather than a recommendation.

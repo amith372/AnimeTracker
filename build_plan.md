@@ -41,19 +41,31 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Six sign-offs are waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1 (`prd/27`,
-> the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows), plan 44 step
-> 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste profile that
-> says presence) and plan 46 step 1 (`prd/32`, the 4 MB logo mark — round eighteen's, 2026-11-15).**
-> All six PRDs are written, all unsigned, every question carries a recommendation. They need the
-> user's answers, so a session that opens one and stops has delivered nothing — **open one only if
-> the user asks for it.** If they do, prefer **44**: its question 1 is a two-way choice with a
-> precedent attached, and its answer also decides plan 41's shape (`prd/30` q3) — so **44 before
-> 41**. After that **42**, **45** or **46**. Two to read before answering rather than picking off the
-> recommendations: **45's question 3 is a compliance decision** (guardrail #6 reaches one of its four
-> options), and **46's question 3 changes its own question 1's answer** (the headroom for a larger
-> mark costs 190 KB in PNG and 17 KB in WebP, so the format decision and the size decision are one
-> decision).
+> **Plan 46 was signed off 2026-11-15 and five sign-offs are left: plan 40 step 1 (`prd/26`, drop
+> reasons), plan 41 step 1 (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking
+> for three more shows), plan 44 step 1 (`prd/30`, the share row's doubled figures) and plan 45 step
+> 1 (`prd/31`, the taste profile that says presence).** All five PRDs are written, all unsigned,
+> every question carries a recommendation. They need the user's answers, so a session that opens one
+> and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
+> **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
+> plan 41's shape (`prd/30` q3) — so **44 before 41**. After that **42** or **45**; **45's question 3
+> is the only one of the five that is a compliance decision** (guardrail #6 reaches one of its four
+> options), so read it before answering rather than picking off the recommendations.
+>
+> **Plan 46's step 2 is the one buildable step on this file right now** — a baseline
+> `npx expo export --platform web` plus `scripts/capture/check-image-payload.mjs`, terminal-only,
+> nobody at the keyboard. Steps 3–5 follow it: the 512px `mark.webp`, two tests, a re-measure.
+>
+> **What plan 46's sign-off taught, and it is a sharper form of plan 43's lesson.** Plan 43 said a
+> question whose two answers share a *symptom* must be asked on the *cause*. Plan 46 adds: **when one
+> question's answer changes what another question costs, ask them in separate rounds, dependency
+> first.** Its q3 (headroom) and q1 (format) were asked that way, and it mattered — the 512px answer
+> made RGB PNG a 93.14% fall against a criterion written at ≥95%, so asking both at once would have
+> produced a 512 PNG and a success criterion quietly relaxed to fit it. **A criterion that moves to
+> accommodate an answer is the failure this ordering prevents.** The other half of that sitting:
+> **the PRD's own recommendation hedged on a fact four greps of `node_modules` settled** — the
+> standing "read the source, never answer from memory" rule applies to our own installed packages,
+> not only to vendors' pages.
 >
 > **What plan 43's sign-off taught, and it generalises to the other five: a question whose two
 > answers share a *symptom* has to be asked on the *cause*.** Its q1 offered "the cold load" against
@@ -134,9 +146,12 @@ check the user runs, and stop.
 > raised and did not take: **a third `EntryKind`** for ova/ona/special (a `SPECS.md` change reaching
 > the dual counts, status derivation, the meter, the push and the share payload — and plan 36 already
 > established it does **not** recover recommendation yield, so the case for it is that the shows
-> exist), **"let the mark be large"** (now coupled to plan 46's asset size), and **rebuilding the
-> three remaining 4.28 MB duplicates** (`prd/32` q5 declines it here, with ~12 MB of repository and
-> the unread vendor fact both costed).
+> exist), **"let the mark be large"** — which plan 46's sign-off **unblocked**: the 512px asset covers
+> a drawn size up to 170px at 3× DPR against today's 76px, so that decision is now purely a design
+> one with no asset work attached — and **rebuilding the three remaining 4.28 MB duplicates**, which
+> `prd/32` q5 declined with both costs attached: **~12.8 MB of repository recovered** and **one
+> unread vendor fact** (what Expo and the two stores require of an icon), which is what it is blocked
+> on rather than the work.
 >
 > **Not a PRD candidate: the tab-bar label clipping.** Measurement has not reproduced it at any
 > height from 900 down to 240, so what it needs is the user's own `window.innerWidth/innerHeight`
@@ -2158,9 +2173,16 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   screen as the app's least-designed arrival surface and attaches its own answer to half of it: do
   **not** add a fifth gradient use, and the two free fixes (two text links at different weights,
   and the slash in "Or create/log into an account") are plan 28 step 10's copy work. What is
-  deferred is the rest — **96px on a 390px screen is a favicon**, and making the mark large is a
+  deferred is the rest — ~~96px on a 390px screen is a favicon~~ — and making the mark large is a
   real option that wants the user's signature rather than a lens's. Carried here 2026-10-22 as
   `design_review.md` §5 item 22's clause (b).
+  **Two corrections, 2026-11-15, from `prd/32`'s reading.** The number is wrong: the login mark is
+  `AtLogoMark size={76}`, not 96 — and 76 is the app's largest draw of it, against 64 on the privacy
+  notice and 34/36 in the headers. **And the thing that would have blocked it is now paid:** the mark
+  used to be a 2048×2048, 4.28 MB raster, so "make it large" came with an asset question; plan 46's
+  512px `mark.webp` covers a drawn size up to **170px at 3× DPR**, so any size up to there is a
+  one-line change with no asset work at all. What is left of this entry is the design decision
+  itself.
 - ~~**`src/theme/colors.ts`'s `shadows` use the deprecated `shadow*` style props.**~~ **Paid
   2026-10-22** by plan 28 step 2, in the same sitting as moving `shadows` into `Palette`, as that
   step said it would. It is a `depth()` resolver, not the find-and-replace ruled out here:
@@ -3006,7 +3028,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 46 — The mark that weighs four megabytes · **PRD written 2026-11-15, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation, and q3's answer changes q1's**
+# Plan 46 — The mark that weighs four megabytes · **SIGNED OFF 2026-11-15, all seven answers as recommended. Step 1 done; step 2 (the baseline export) is next and needs nobody at the keyboard**
 
 `prd/32-the-mark-that-weighs-four-megabytes.md`. **Round eighteen's pick, and the candidate was new
 that sitting** — found while checking the three the list already held, which is the first time the
@@ -3021,6 +3043,36 @@ image import across `app/` and `src/`.
 that asset at its full size: **16.5% of a 25.88 MB web export, and 99.3% of all its image bytes**.
 Every other image in the export is under 10 KB. Five steps: the sign-off, a baseline script, the
 asset plus a deletion, two tests, and a re-measure.
+
+**Step 1 landed 2026-11-15: all seven questions answered, every one as recommended.**
+`assets/mark.webp` at **512×512, 28,446 bytes**, replacing a 4,489,518-byte `require()`;
+`splash-icon.png` deleted; the "always match" guarantee re-held by a test pinning both files' hashes;
+a per-file payload ceiling of **64 KiB**, derived as 2.30× the asset and 1/68th of the file it
+replaces; and the export re-run at both ends rather than compared against a five-day-old `dist/`.
+**Two corrections came out of the asking and neither came out of the code** — which is the thing
+worth keeping from this sign-off:
+- **The two questions were asked in two rounds on purpose, q3 before q1, and it changed the answer.**
+  q3 (how much headroom) decides what q1 (what format) costs. 512 was taken — and a 512 RGB PNG is
+  275,491 bytes, landing the export's images at 303.0 K, a **93.14%** fall against a success
+  criterion written at ≥95%. **There is no PNG route that keeps 512px of headroom and clears 220 K.**
+  So the real choice was WebP or moving the criterion, and WebP was taken at **98.60%** —
+  **criterion 1 stands unchanged, and nothing was relaxed to fit an answer.** Asking them in one
+  round would have produced a 512 PNG and a quietly weakened criterion.
+- **The PRD overstated WebP's platform risk and the installed package settled it in four greps.**
+  It said rendering "has not been verified here" and iOS "cannot be verified on this machine at all",
+  and recommended PNG on that basis. `expo-image` **57.0.2** declares
+  `SDWebImageWebPCoder ~> 0.14.6` (`ios/ExpoImage.podspec`:34) and registers `WebPCoder.shared`
+  **unconditionally** at module init (`ios/ImageModule.swift`:353); Android decodes through Glide
+  (`android/build.gradle`:44); web renders a plain `<img>` (`src/web/ImageWrapper.tsx`:72); and
+  `webp` is in Metro's default `assetExts`. **A recommendation that hedges on a fact the repo already
+  contains is a recommendation that has not been checked** — the standing rule about reading the
+  source rather than answering from memory applies to our own `node_modules`, not only to vendors'
+  web pages.
+
+**One thing the sign-off freed: "let the mark be large" is no longer blocked on the asset.** A 512
+mark covers a drawn size up to **170px at 3× DPR**, against the 76px the login screen draws today —
+so that deferred decision can be taken on its design merits whenever, with no asset work attached.
+That is the one reason the headroom was worth 16,849 bytes.
 
 **What writing it found, including two errors in my own candidate description.** The round's standing
 warning is that these entries are usually wrong; this one was mine and was wrong twice, both caught
