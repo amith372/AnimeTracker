@@ -8,10 +8,35 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-14's seventh sitting
+> ## What a session told "continue" does, as of 2026-11-15
 >
-> **Write the next PRD. One per sitting, from the candidates below — that is the user's standing
-> instruction this week, given 2026-11-14 in those words: "set it so i could clear and then tell u
+> **FIX THE TWO DEFECTS BELOW. The user said so on 2026-11-15 — "i want to clear and then fix
+> those" — which suspends the write-the-next-PRD instruction until both are done.** Both are
+> **fixes**, so neither needs a PRD (`CLAUDE.md`: "A fix, or a step the plan already names, needs no
+> PRD"). Both are written up in full in "What is still owed" and in their plan sections. Take them
+> in this order:
+>
+> **1. The selected Catch-up kind tab draws no label — buildable right now, nothing is owed first.**
+> Full entry and diagnosis in "What is still owed", first item. White text on a white fill, 1.00:1
+> in light. One call site (`recommend.tsx`'s `kindTab`) overrides the selected fill while the label
+> keeps the foreground that fill was paired with. **The three-line deletion fixes the symptom; the
+> decision to make is whether `AppChip`'s container array should put `selected && activeFill` after
+> the caller's `style` — symmetric with how the label array already treats `labelStyle` — so the
+> twelfth call site cannot do this again.** That decision is the user's; put it up rather than
+> picking. Then a test in `__tests__/touchTargets.test.ts`' shape, which pinned the same class of
+> ordering guarantee for the height floor.
+>
+> **2. The × loses the Library's filter, search and scroll — needs ONE 30-second observation from
+> the user first.** Plan 43, step 2a. The probe came back "everything is lost", which overturned
+> that plan's central premise and the comment it rested on. **Do not build scroll restoration.**
+> Ask the user for step 2a's discriminator — from Series Detail, press the *browser's* Back button
+> instead of the × — and the register (phone or browser), then fix (a) or (b) as that answer says.
+> The two candidates and why neither reading nor looking separates them are in plan 43's section.
+>
+> **When both are done**, the instruction below resumes.
+>
+> **Write the next PRD. One per sitting, from the candidates below — the user's standing
+> instruction, given 2026-11-14 in those words: "set it so i could clear and then tell u
 > to continue to another prd".** So a cleared session does **not** open a sign-off and does not go
 > to `CHECKS.md`; it runs the next round of the asking, picks up the candidate the user names, and
 > writes that PRD.
@@ -2732,7 +2757,7 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 43 — The × should land you where you were · **SIGNED OFF 2026-11-15. Step 2 is a two-part probe the user runs by hand, with no code; step 3 waits on it**
+# Plan 43 — The × should land you where you were · **SIGNED OFF and PROBED 2026-11-15. The probe overturned the plan's central premise: the Library loses everything, not just its scroll. Step 2a is a 30-second observation that picks the cause; then it is a fix**
 
 `prd/29-back-where-you-were.md`. Raised by the user 2026-11-10 while gate line 4 was passing — the
 control works everywhere it was asked to, which is why 4 is ticked; this is a want about *where* it
@@ -2758,6 +2783,49 @@ live. **A question whose two answers share a symptom must be asked on the cause*
 **What the sign-off removed:** two of the probe's four parts (the cold load, now decided; the
 caption, which correction 1 had already shown unreachable), and two of the three candidate fixes. So
 step 3 is scroll restoration or nothing.
+
+**Step 2 — RUN 2026-11-15, and it overturned the plan. Read this before touching anything.**
+
+The user's report, verbatim: *"the filter is no longer selected, its back to all, the search is
+empty and its back to the top of the library with no filters basically"*. **All three are lost.**
+
+**This is the outcome the plan named as the most valuable thing it could find, and it found it.**
+`prd/29`'s correction 2 — that the Library stays mounted so every `useState` survives
+`router.back()` — is **overturned**, and so is the comment it was built on,
+`app/(tabs)/index.tsx:134-143`, which asserts in the repo's own words that "the Library never
+unmounts". **Scroll restoration is now the wrong fix**: putting the user back at row 200 of a list
+that has lost its filter and its search box is worse than leaving it alone, and building it was the
+expensive mistake step 2 existed to prevent.
+
+**Step 2a — the 30-second observation that picks the cause. Do this before any code.** Two
+candidates survive and **nothing in the source separates them** — both produce exactly this symptom
+and **both show the same caption**:
+
+- **(a) The Library unmounts** when a screen is pushed over it on this register. `router.back()`
+  then runs correctly and the state was already gone. No `unmountOnBlur`, `freezeOnBlur` or
+  `detachInactiveScreens` is set anywhere (`app/_layout.tsx`, `app/(tabs)/_layout.tsx`), so this
+  would be framework default — **and the native-stack's default differs between native and web**,
+  which is why the register matters and is **still unreported**.
+- **(b) `router.back()` never runs.** `useBackDestination` calls `router.replace('/')` whenever
+  `routePathBelow()` returns `null`, and **a replace remounts the Library by definition**.
+  `routePathBelow` returns `null` on `root.index <= 0` (`src/domain/backDestination.ts`), silently.
+
+**Why looking cannot tell you:** `backDestinationLabel(null)` returns `'Back to library'` — the
+**same string** as `LABELS['(tabs)/index')]`. A user who came from the Library sees identical words
+on both branches while the action differs. Not a defect (both wordings are true), but it is why this
+plan could not diagnose itself, and it wants a comment wherever the fix lands.
+
+**The discriminator, on web:** from Series Detail press the **browser's own Back button** instead of
+the ×. That is a pure history pop with none of this app's code in it. **State comes back → cause is
+(b)**, the × is replacing when it should be popping, and the fix is small and lives in
+`routePathBelow`/`useBackDestination`. **State lost either way → cause is (a)**, the Library is being
+unmounted and the fix is about where that state lives.
+
+**Step 3 — the fix, once 2a says which.** Unspecified until then: (a) and (b) are different work in
+different files and only one is small. **Scroll restoration is out of scope entirely** — it was the
+whole of this step and is now the least of what is wrong. If (b) is the cause and the fix restores
+the filter and the search, the scroll offset becomes a separate and much smaller want, worth
+**re-asking** about rather than assuming.
 
 **What writing it found. The entry's three-way question is two-way, and two branches were settled by
 reading the code rather than by asking.**

@@ -324,8 +324,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever. **O is the cheapest and newest** — two
-minutes, no build, and it is the only thing plan 43 is waiting on. **I is the one that matters** —
+These do not block the region move. Clear them whenever. **P is the cheapest and the most urgent** —
+thirty seconds, no build, and plan 43 cannot move a line without it; **O, which it follows from,
+passed 2026-11-15 by failing**, which is the best thing a check can do. **I is the one that matters** —
 it is all that stands between plan 36 and being closed. **L and M are both the genre dialog on your
 own library** and are worth doing in one sitting, since they are the same dialog; **N is a browser
 window and your eyes**, and needs no library of any particular shape. **B and C were cleared 2026-11-13, D, E and G on
@@ -334,32 +335,43 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **O. Does the Library remember anything when you come back from a show? Two minutes, no
-  build, and it is the whole of plan 43 step 2.** Signed off 2026-11-15.
+- [x] **O. RUN 2026-11-15, and it found the thing it was written to find.** Does the Library
+  remember anything when you come back from a show? **No — it remembers nothing.** The user's
+  report: *"the filter is no longer selected, its back to all, the search is empty and its back to
+  the top of the library with no filters basically"*.
 
-  **Do this:**
-  1. Open the Library.
-  2. Tap one of the status filters — **Currently watching**, say. Anything but **All**.
-  3. Type a letter or two in the search box ("Search your library").
-  4. Scroll down a long way.
-  5. Tap any show, then press the **×** to come back.
+  **That contradicts the code.** `app/(tabs)/index.tsx:134-143` documents, with a shipped bug as its
+  evidence, that the Library stays mounted when a screen opens over it — so its filter and search
+  should have survived. They did not. **Plan 43's central premise is overturned and scroll
+  restoration is off the table**: putting someone back at row 200 of a list that has lost its filter
+  is worse than leaving it alone. Plan 43 step 2a (check P) is what picks the cause.
 
-  **Tell Claude three things:**
-  - Is that status filter still selected, or back on **All**?
-  - Is your text still in the search box, or is it empty?
-  - Is the list still scrolled down, or back at the top?
-  - And: **phone, or browser?** If browser, roughly how wide the window was.
-
-  **Nothing passes or fails here.** The expected answer is *filter kept, search kept, scroll lost* —
-  that is the small fix. **If the filter or the search box is also empty, that is the finding**: it
-  contradicts `app/(tabs)/index.tsx:134-143`, which documents (with a shipped bug as the evidence)
-  that the Library stays mounted when a screen opens over it. That would mean the screen is being
-  thrown away and rebuilt, which is a larger plan than remembering a scroll position.
-
-  **The count lens is deliberately not in this check**, though `prd/29` step 2 listed it: the
+  *The count lens was deliberately left out of this check, though `prd/29` step 2 listed it: the
   "Count" control only renders when the status filter is `WATCHED_PARTIAL`
-  (`app/(tabs)/index.tsx`:590 and :770), so including it would force the filter to one specific
-  value and add a conditional step that answers nothing the other two do not.
+  (`app/(tabs)/index.tsx`:590 and :770), so including it would have forced the filter to one
+  specific value for no extra information.*
+
+- [ ] **P. Which of two causes is it? Thirty seconds, and plan 43 cannot move without it.**
+  Check O proved the Library loses everything. Two things could do that, **both produce exactly
+  what you saw, and both show the same "Back to library" caption** — so neither reading the code
+  nor looking at the screen can separate them.
+
+  **Do this, on the web app:**
+  1. From the Library, set a filter and type in the search box as before. Scroll down.
+  2. Tap a show.
+  3. **Press your browser's own Back button** — the arrow in the browser toolbar, **not** the × in
+     the app.
+
+  **Tell Claude:**
+  - Did the filter, the search text and the scroll come back this time?
+  - And finally: **phone or browser** (check O asked and it was not answered). On this question it
+    decides which framework default applies, so it is no longer a nicety.
+
+  **What each answer means.** *Everything comes back* → the Library stays mounted and the **×** is
+  the bug: it is calling `router.replace('/')`, which rebuilds the screen from scratch, where it
+  should be popping. Small fix, in `src/domain/backDestination.ts`. *Everything is lost that way
+  too* → the Library really is being thrown away when a screen opens over it, and the fix is about
+  where that state lives rather than about the ×.
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got

@@ -47,7 +47,15 @@ one of the two is cheap to settle.
    accounts for, and finding it is worth more than the map entry.
 
 2. **(b) is mostly false, and the repo already documents why — with a shipped bug as the
-   evidence.** `app/(tabs)/index.tsx:134-143`, the comment above the Library's `useFocusEffect`,
+   evidence.**
+   > **OVERTURNED 2026-11-15 by step 2's own probe — read step 2 before believing anything in this
+   > correction.** The user ran it and reported the status filter, the search box **and** the scroll
+   > all reset. This correction is left standing rather than deleted because it is a *correct
+   > reading of a comment that is itself wrong*, and knowing which comment misled this file is worth
+   > more than a tidy page. Either the Library does unmount on this register, or the × never calls
+   > `router.back()` at all — step 2a is the 30-second observation that picks between them.
+
+   `app/(tabs)/index.tsx:134-143`, the comment above the Library's `useFocusEffect`,
    says it in the repo's own words: *"the Account screen, which is pushed on top of this one — so
    the Library never unmounts and never re-fetched."* That was a real defect (a freshly linked MAL
    account showing as unlinked until relaunch), and the fix was a focus effect precisely **because
@@ -294,13 +302,62 @@ scroll branch**, and getting there took one extra exchange worth recording:
 **Check (the user's):** the two answers above. Nothing to pass or fail; the step delivers the cause,
 which is what step 3 needs and what the entry never recorded.
 
-**Step 3 — scroll restoration, shaped by step 2's answer.** Narrowed by step 1's sign-off from
-"one of three pieces of work" to one: the cold-load branch is decided (q2) and the caption branch
-was unreachable (correction 1), so the only fix left in this plan is the Library's scroll offset.
-Still deliberately unspecified, because step 2 decides *what* is restoring: if the filter, search
-and lens survive, it is a `FlatList` offset and nothing more; **if any of them is lost, the Library
-is unmounting** and the work is why, not where the list was. Those are different plans and only one
-of them is small. **What is fixed regardless of the answer** is that this file replaces the
+**Step 2 — RUN 2026-11-15, and it returned the answer this plan was most afraid of.**
+
+> **"the filter is no longer selected, its back to all, the search is empty and its back to the top
+> of the library with no filters basically"**
+
+**All three are lost. Correction 2 is overturned, and with it the premise the whole plan was built
+on.** This file said the Library "stays mounted when a screen is pushed over it, so every `useState`
+on it survives `router.back()`", citing `app/(tabs)/index.tsx:134-143`, which documents that claim
+with a shipped bug as its evidence. The observation says otherwise. **Success criterion 1 is met —
+the symptom is named before anything was built — and what it named is not the scroll offset.**
+
+**Scroll restoration is now the wrong fix, and building it would have been the expensive mistake
+this plan existed to avoid.** Restoring an offset onto a screen that has thrown away its filter and
+its search box would put the user back at row 200 of a list that is no longer the list they were
+looking at.
+
+### Step 2a — the one observation that picks between the two causes. **Do this first; it is 30 seconds and there is no code in it.**
+
+Two candidates remain, and **nothing in the source distinguishes them** — both produce exactly the
+reported symptom, and both show the same caption, so neither reading nor looking at the screen can
+tell them apart:
+
+- **(a) The Library unmounts** when a screen is pushed over it, on this register. Then
+  `router.back()` runs correctly and the state was gone before it was asked for.
+  `app/(tabs)/_layout.tsx` and `app/_layout.tsx` set no `unmountOnBlur`, `freezeOnBlur` or
+  `detachInactiveScreens`, so this would be framework default behaviour — and the native-stack's
+  default differs between native and web, which is why the register matters and is still unreported.
+- **(b) `router.back()` never runs.** `useBackDestination` calls `router.replace('/')` whenever
+  `routePathBelow()` returns `null`, and **a replace remounts the Library by definition**, losing
+  every `useState` on it. `routePathBelow` returns `null` when `root.index <= 0`
+  (`src/domain/backDestination.ts`), so a root state that does not have the Library underneath — for
+  whatever reason on this register — takes that branch silently.
+
+**The caption cannot tell you which.** `backDestinationLabel(null)` returns `'Back to library'`, the
+**same string** as `LABELS['(tabs)/index']`. So a user who came from the Library sees identical words
+on both branches while the *action* differs — `replace` against `back`. That collision is not a
+defect in itself (both wordings are true) but it is why this plan could not diagnose itself by
+looking, and it is worth a comment wherever the fix lands.
+
+**The discriminator, on web:** from Series Detail, press the **browser's own Back button** instead
+of the ×. That is a pure history pop with none of this app's code in it.
+- **State comes back** → the Library stays mounted, so the cause is **(b)**: the × is replacing when
+  it should be popping. The fix is in `routePathBelow`/`useBackDestination`, and it is small.
+- **State is lost either way** → the cause is **(a)**: the Library is being unmounted and the fix is
+  about where that state lives, not about the ×.
+
+**On native** the browser Back does not exist; the OS back gesture is the equivalent, and it routes
+through the same navigator, so it is a weaker discriminator. **Report the register with the answer** —
+it was asked for in step 2 and not given, and on this question it decides which default applies.
+
+**Step 3 — the fix, once 2a says which.** Deliberately unspecified until then, because (a) and (b)
+are different pieces of work in different files and only one of them is small. **What is no longer
+in scope at all is scroll restoration**: it was the whole of this step an hour ago and it is now the
+least of what is wrong. If (b) turns out to be the cause and the fix restores the filter and the
+search, the scroll offset becomes a separate, much smaller want — and one worth re-asking about
+rather than assuming, since a user who gets their filter back may not care where the list sat. **What is fixed regardless of the answer** is that this file replaces the
 entry's three-way guess with two measured candidates and a named constraint, so step 3 is a day's
 work rather than a week's.
 **Check (the user's):** whatever step 3 turns out to be, written into the step and the commit when
