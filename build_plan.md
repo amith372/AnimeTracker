@@ -10,29 +10,25 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-15
 >
-> **FIX THE TWO DEFECTS BELOW. The user said so on 2026-11-15 — "i want to clear and then fix
-> those" — which suspends the write-the-next-PRD instruction until both are done.** Both are
-> **fixes**, so neither needs a PRD (`CLAUDE.md`: "A fix, or a step the plan already names, needs no
-> PRD"). Both are written up in full in "What is still owed" and in their plan sections. Take them
-> in this order:
+> ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
+> PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
+> and **check R**, both the user's, both in "Checks that are not gate lines" and in `CHECKS.md`.
+> Nothing else is owed from them, so **the instruction below resumes in full.**
 >
-> **1. The selected Catch-up kind tab draws no label — buildable right now, nothing is owed first.**
-> Full entry and diagnosis in "What is still owed", first item. White text on a white fill, 1.00:1
-> in light. One call site (`recommend.tsx`'s `kindTab`) overrides the selected fill while the label
-> keeps the foreground that fill was paired with. **The three-line deletion fixes the symptom; the
-> decision to make is whether `AppChip`'s container array should put `selected && activeFill` after
-> the caller's `style` — symmetric with how the label array already treats `labelStyle` — so the
-> twelfth call site cannot do this again.** That decision is the user's; put it up rather than
-> picking. Then a test in `__tests__/touchTargets.test.ts`' shape, which pinned the same class of
-> ordering guarantee for the height floor.
->
-> ~~**2. The × loses the Library's filter, search and scroll.**~~ **FIXED 2026-11-15, same sitting.**
-> `routePathBelow` could only ever return `null` — `useRootNavigationState()` is Expo Router's
-> one-route `__root` slot, not the root Stack — so the × had **never once** called `router.back()`,
-> and "Back to recommended" had never once been drawn. Plan 43's section has the full account and
-> the three checks it owes (**check Q**). Nothing is owed from a cleared session but those checks.
->
-> **So one defect is left: the AppChip label.** When it is done, the instruction below resumes.
+> - ~~**The × loses the Library's filter, search and scroll.**~~ `routePathBelow` could only ever
+>   return `null` — `useRootNavigationState()` is Expo Router's one-route `__root` slot, not the root
+>   Stack — so the × had **never once** called `router.back()`, and "Back to recommended" had never
+>   once been drawn. Plan 43's section has the full account; it owes **check Q**.
+> - ~~**The selected Catch-up kind tab drew no label.**~~ `AppChip`'s container array now applies
+>   `selected && activeFill` **after** the caller's `style`, symmetric with how the label array
+>   already treats `labelStyle`, so a call site can no longer take the fill away and leave the label
+>   wearing the foreground that fill was paired with — the user's choice of the four offered, over a
+>   call-site ban and over the bare deletion. `recommend.tsx`'s `kindTab` lost its three fill and
+>   hairline keys in the same commit, making a comment that already claimed shape-only true.
+>   `__tests__/touchTargets.test.ts` pins both orderings in one test, beside the floor's;
+>   **mutation-checked against each ordering turned round separately**, and each fails it alone. It
+>   owes **check R**, whose last clause is the one that matters: the ordering move touches all eleven
+>   chip sites.
 >
 > **Write the next PRD. One per sitting, from the candidates below — the user's standing
 > instruction, given 2026-11-14 in those words: "set it so i could clear and then tell u
@@ -88,16 +84,9 @@ check the user runs, and stop.
 >   *pill* dropped to the kind, the figures stayed), so no `DESIGN.md` bullet moves, the meter's gate
 >   does not move either, and `prd/27`'s measured truncation closes for free. Round fifteen's "two
 >   `DESIGN.md` bullets move" was right **only for the branch that is not recommended**.
-> - **The selected Catch-up kind tab has no label** — new 2026-11-15, raised by the user with a
->   screenshot **and confirmed the same hour**, which makes it the only candidate here that is a
->   defect rather than a want. White on white: **1.00:1** in light, 1.10:1 in dark, against the
->   5.30:1 the pairing is supposed to give. The cause is an ordering asymmetry inside `AppChip` — the
->   container array lets a call site override the selected **fill**, the label array does not let it
->   override the selected **foreground** — and `recommend.tsx`'s `kindTab` overrides the fill while
->   the label keeps the colour that fill was paired with. **The same bug class was found and fixed
->   one layer short in 30b** (the checkmark was made immune; the label was not). **Only one call site
->   offends, verified by enumerating all eight `style` props passed to an `AppChip`**, so the PRD is
->   small and is really about stopping the twelfth site.
+> - ~~**The selected Catch-up kind tab has no label**~~ — **FIXED 2026-11-15, the same day it was
+>   raised, as a fix rather than a PRD.** It never reached a round: it was a defect, not a want, and
+>   the sweep that confirmed it also sized it. See the banner above.
 > - **§4(f)'s minimum-age gap** — the one open compliance row that is a product decision. *Round
 >   thirteen's finding:* the entry predates plan 34, which shipped the exact mechanism it needs (a
 >   pre-session notice held in `src/repositories/deviceConsent.ts`, flushed onto the account), and an
@@ -1255,6 +1244,20 @@ more have been added since — check N, 2026-11-14, is the newest. And
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
 mostly; none needs a device.
 
+- **The selected Catch-up kind tab's label — check R, the newest line here (2026-11-15).** Open
+  **For you → Catch up** and read the **selected** chip in the Seasons / Movies / Future releases
+  row: it must say its own name and count, white on Control Blue. Before the fix it was a blank
+  white pill — `onPrimary` `#FFFFFF` on `surface` `#FFFFFF`, **1.00:1**, and `#17130F` on `#221C16`,
+  **1.10:1**, in dark. Tap each kind in turn, in **both appearances**.
+  **The clause that matters is the last one, and it is why this check is not just a look at one
+  row:** the fix moved `selected && activeFill` after the caller's `style` inside `AppChip`, which
+  is **all eleven chip sites at once** — the Library's filter and scope rows, Series Detail's and
+  Preview's status chips, the drop-reason chips, the share page's three rows, Recommended's genre
+  and sort chips. Every one of them must look **exactly as it did before**. Failure is a blank or
+  pale selected chip anywhere, or a chip whose fill or border has changed.
+  *Terminal half, already green: `npx tsc --noEmit` clean and `npx jest` 1155/1155 over 81 suites,
+  with the new ordering test mutation-checked against each of the two arrays turned round
+  separately — each fails it on its own.*
 - **Plan 26a — the title-resolution cache can finally be written.** Refresh "For you" once, then
   `select count(*) from api_cache where key like 'resolve:%'` — invariably zero before the widened
   constraint, non-zero after. Both migrations are pushed and `migration list` shows no drift, so
@@ -1817,58 +1820,7 @@ mostly; none needs a device.
 
 ## What is still owed
 
-Carried forward from finished work. Most are not scheduled and most are not confirmed defects — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such. **The Catch-up tab entry added 2026-11-15 is the opposite**: reported with a screenshot and confirmed in code and arithmetic the same hour, so it is the one entry here that is a defect rather than a candidate.
-
-- **The selected Catch-up kind tab draws no label at all — CONFIRMED DEFECT, raised by the user
-  2026-11-15 with a screenshot.** On "For you" → Catch up, the Seasons / Movies / Future releases
-  selector draws the **selected** chip as a blank pill: `Movies (2)` and `Future releases (2)` read
-  normally beside an empty white one. **It is not a missing string.** `CatchUpKindTabs`
-  (`app/(tabs)/recommend.tsx`:751) builds every label as
-  `section.title + ' (' + section.data.length + ')'`, which cannot be empty. **It is white text on
-  a white fill**, and the arithmetic is exact:
-  - **Light: 1.00:1.** The label resolves to `onPrimary` `#FFFFFF`; the fill resolves to `surface`
-    `#FFFFFF`. Not faint — identical.
-  - **Dark: 1.10:1.** `onPrimary` `#17130F` on `surface` `#221C16`. Both appearances, not one.
-  - **What it should be: 5.30:1** — `onPrimary` on `primary` `#3B6EA5`, which is what
-    `__tests__/themeContrast.test.ts` already asserts clears AA.
-  - **The cause is an ordering asymmetry inside `AppChip`** (`src/components/AppChip.tsx`), and it
-    is the component's own two style arrays disagreeing about who wins:
-    the **container** array puts the caller's `style` **after** `selected && activeFill`, so a call
-    site can override the selected fill; the **label** array puts `selected && activeLabel`
-    **after** the caller's `labelStyle`, so a call site cannot override the selected foreground.
-    `styles.kindTab` (`recommend.tsx`:1396-1400) sets `backgroundColor: colors.surface` and
-    `borderColor: colors.border`, which lands after `activeFill` and undoes it — while the label
-    goes on taking the foreground that fill was paired with.
-  - **The comment directly above `kindTab` says the fix out loud and the code did not follow it:**
-    "Shape only now — the fill, the hairline, the selected Control Blue and the 48dp floor are
-    AppChip's". Three of the five properties in that style are the fill and the hairline it says it
-    no longer owns. So the likely fix is deleting `backgroundColor`, `borderWidth` and `borderColor`
-    from `kindTab` — making the comment true — **but the asymmetry above is the real defect**, since
-    nothing stops the twelfth chip site doing the same thing.
-  - **This exact bug class has been found here before and was fixed one layer short.**
-    `src/theme/theme.ts`:60-63 records 30b: "That finding was about a Paper `Chip` whose *call site*
-    overrode the fill and the label and left the check glyph reading this token — a pairing broken
-    one level up, fixed by `src/components/AppChip.tsx` colouring its own checkmark." 30b made the
-    **checkmark** immune by colouring it inside the component. It did not make the **label** immune,
-    and `AppChip`'s own header states the rule it is still breaking: "a fill without its foreground
-    is how a chip ends up with an invisible mark on it."
-  - **Why no test caught it.** `__tests__/themeContrast.test.ts` asserts the **pair** is legible
-    (`onPrimary` on `primary`, both appearances). Nothing asserts that a call site **keeps them
-    paired**, which is the thing that broke — the same gap, one component along, that
-    `__tests__/touchTargets.test.ts` closed for the height floor by pinning that `styles.target` is
-    applied last. **A test in that shape is the generalisable fix**, and is why this wants a PRD
-    rather than a three-line deletion: the question is whether `activeFill` should move after
-    `style` (symmetry with the label, and it would make `minHeight`'s precedent apply to colour
-    too), or whether call sites should be unable to pass a fill at all.
-  - **Checked the same hour, and the answer narrows the work: `kindTab` is the only offender.**
-    Every `style` prop passed to an `AppChip` anywhere was enumerated — `kindTab`,
-    `webStatusChip` (×2), `sectionLabelRow` (×2), `synopsisRow`, `addingSpinner`,
-    `webAddingSpinner` — and **only `kindTab` sets a fill or a hairline**; the rest are padding,
-    radius and flex direction. So this is **one bad call site, not a pattern**, the three-line
-    deletion really does fix the symptom, and the component-level question is purely about
-    **preventing the twelfth site from doing it again** rather than about fixing a tenth one. That
-    is what makes the PRD small: one deletion, one decision about `AppChip`'s two style arrays, and
-    one test in `touchTargets.test.ts`' shape.
+Carried forward from finished work. Most are not scheduled and most are not confirmed defects — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such. **Nothing here is a confirmed defect as of 2026-11-15**: the one entry that was — the selected Catch-up kind tab with no label, reported with a screenshot and confirmed in code and arithmetic the same hour — was fixed the same day and is gone from this list rather than sitting in it, which is what the entry above it being *un*reproduced is meant to contrast with.
 
 - **A short browser window clips the tab-bar labels. Raised by the user 2026-11-12 with a
   screenshot, while check 33 was being run** — shrinking the window (they described it as

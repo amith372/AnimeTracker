@@ -324,8 +324,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever. **Q is the newest and verifies a real
-fix** — and its second clause shows you a label this app has never drawn in its life. **O and P both
+These do not block the region move. Clear them whenever. **Q and R are the newest and each verifies
+a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
+the blank Catch-up tab you sent the screenshot of. **O and P both
 ran 2026-11-15**: O passed by failing, which is the best thing a check can do, and P named the cause
 in thirty seconds. **I is the one that matters** —
 it is all that stands between plan 36 and being closed. **L and M are both the genre dialog on your
@@ -370,6 +371,28 @@ reason to read each of these for what it actually needs before assuming it needs
      press **×**. **Expected: it goes to the Library, captioned "Back to library".** Fails if the
      control does nothing — that dead end is what plans 11 and 17 existed to fix, and this is the
      branch that could regress it.
+
+- [ ] **R. The blank Catch-up tab — the one you sent the screenshot of, fixed 2026-11-15. Four
+  things, and the fourth is the real one.**
+  1. **Open "For you" → Catch up** and look at the kind row (Seasons / Movies / Future releases).
+     **Expected: the selected chip says its own name and count** — `Seasons (4)` or whatever yours
+     reads — in white on Control Blue. Fails if it is still a blank white pill.
+  2. **Tap each kind in turn.** Expected: whichever one is selected is the readable one, and the
+     others stay readable too. Fails if the label disappears at any point in the cycle.
+  3. **Both appearances.** Switch the system theme to dark and do it again. The dark case was a
+     different flavour of the same bug — near-black on near-black, 1.10:1 rather than 1.00:1 — so a
+     light-only look would only have caught half of it.
+  4. **Then glance at every other chip in the app, because the fix is component-wide.** What
+     changed is `AppChip`'s own style order, which is **all eleven chip sites**: the Library's filter
+     chips and its scope row, Series Detail's status chips, a show's preview, the drop-reason chips,
+     the shared-list page's three rows, Recommended's genre and sort chips. **Expected: all of them
+     look exactly as they did before.** Fails if any selected chip is blank or pale, or if any
+     chip's fill or border has changed — and that is a stop, not a tweak, since it would mean the
+     ordering move reached a site that was relying on the old one.
+
+  *Nothing here needs a device, a secret, a push or a MAL account — a browser is enough. The
+  terminal half is already green: typecheck clean, 1155/1155 tests, and the new ordering test was
+  run against the broken code both ways round and fails each one on its own.*
 
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both

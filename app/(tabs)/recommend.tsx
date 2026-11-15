@@ -1391,14 +1391,15 @@ const useStyles = makeStyles((colors) => ({
   kindTabs: { flexGrow: 0, flexShrink: 0, minHeight: minTouchTarget + spacing.xs, marginTop: spacing.sm },
   kindTabsContent: { paddingHorizontal: 12, gap: spacing.sm, alignItems: 'center' },
   // Shape only now — the fill, the hairline, the selected Control Blue and the 48dp floor are
-  // AppChip's, so the two numbers left are the ones this row chose for itself. The height note that
+  // AppChip's, so the one number left is the one this row chose for itself. The height note that
   // used to sit here moved into the component, where it holds for all eleven chip sites at once.
-  kindTab: {
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
+  //
+  // It said all of that while still setting `backgroundColor`, `borderWidth` and `borderColor`, and
+  // those three landed after `activePrimary` and undid it: the *selected* tab drew a white label on
+  // a white fill, 1.00:1, which is a tab with no label on it. Deleted 2026-11-15 — and AppChip now
+  // applies the selected fill after the caller's style, so this comment cannot come apart from this
+  // code a second time.
+  kindTab: { paddingHorizontal: 14 },
   // The one key left of four: the active fill, the active foreground and the press wash are all
   // AppChip's, and only the 13px size is this row's own.
   kindTabText: { fontSize: 13 },

@@ -21,6 +21,17 @@
 // it a floor rather than a default: `minTouchTarget` cannot be lowered from a call site, so a
 // twelfth chip cannot be written wrong. `__tests__/touchTargets.test.ts` pins that ordering.
 //
+// **The selected fill is applied after the caller's `style` too, and for the same reason.** It used
+// to come *before* it, while the label array has always put `selected && activeLabel` after
+// `labelStyle` — an asymmetry that let a call site override the selected **fill** but never the
+// selected **foreground**. `recommend.tsx`'s `kindTab` did exactly that: its
+// `backgroundColor: colors.surface` landed after `activePrimary` and undid it, so the selected
+// Catch-up kind tab drew `onPrimary` white on `surface` white — 1.00:1 in light and 1.10:1 in dark,
+// against the 5.30:1 the pairing gives (build_plan.md, 2026-11-15). That is the same bug class as
+// 30b's invisible checkmark, which was fixed one layer short: the glyph was made immune, the label
+// was not. Both halves of the pair are the component's now, and `tone` is the only way to choose
+// between them.
+//
 // What it deliberately does *not* unify is colour. Two selected fills are in use — `primaryDark`
 // for the filters that narrow a list, `primary` for the chips that set a status — and collapsing
 // them is a design decision, not a touch-target fix.
@@ -70,7 +81,8 @@ export function AppChip({
    * Catch-up kind tabs pass `tab` — each keeps the role it already announced. */
   accessibilityRole = 'button',
   accessibilityLabel,
-  /** Shape only — padding, radius, width, margins. The height floor is not overridable. */
+  /** Shape only — padding, radius, width, margins. Neither the height floor nor the selected fill
+   * is overridable: both are applied after this. */
   style,
   /** Size and resting colour of the label, where a site wants something other than the default. */
   labelStyle,
@@ -126,11 +138,13 @@ export function AppChip({
       style={({ pressed }) => [
         styles.chip,
         variant === 'row' ? styles.row : styles.pill,
-        selected && activeFill,
         !selected && hover && hovered && styles.hovered,
         !selected && pressed && press,
         disabled && styles.disabled,
         style,
+        // After the caller's `style`, so a call site cannot take the selected fill away while the
+        // label goes on wearing the foreground that fill was paired with. See the header comment.
+        selected && activeFill,
         // Last, so the floor is a floor. See the header comment.
         styles.target,
       ]}

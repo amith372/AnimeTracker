@@ -187,6 +187,35 @@ describe('AppChip is the one thing that draws a chip', () => {
     expect(styleLine(body, 'target')).toContain('minHeight: minTouchTarget');
   });
 
+  test('the selected fill is applied after the caller style, so a call site cannot unpair it', () => {
+    // The same ordering guarantee as the floor above, for colour instead of height — and the gap it
+    // closes is the one the Catch-up kind tab fell through on 2026-11-15. The label array has always
+    // put `selected && activeLabel` after the caller's `labelStyle`; the container array used to put
+    // `selected && activeFill` *before* the caller's `style`, so a call site could override the
+    // selected fill while the label went on asking for the foreground that fill was paired with.
+    // `recommend.tsx`'s `kindTab` set `backgroundColor: colors.surface` and the selected tab drew
+    // white on white.
+    //
+    // Nothing a type can express, and `__tests__/themeContrast.test.ts` cannot see it either: that
+    // file proves the *pair* is legible, not that a call site keeps the two halves together. Which
+    // is why the assertion is on the order of one array, exactly as the floor's is.
+    const arrayAt = body.indexOf('style={({ pressed }) => [');
+    const order = body.slice(arrayAt, body.indexOf(']}', arrayAt));
+    expect(order).toContain('selected && activeFill,');
+    expect(order.indexOf('style,')).toBeLessThan(order.indexOf('selected && activeFill,'));
+    // Still inside the floor, which stays last of all: a fill applied after `styles.target` would
+    // be free to carry a height with it, and `activePrimary` happens not to only today.
+    expect(order.indexOf('selected && activeFill,')).toBeLessThan(order.indexOf('styles.target,'));
+
+    // And the label half, which was already this way round. Asserted here beside the fill rather
+    // than on its own, because the defect was not either ordering in isolation — it was the two
+    // disagreeing, and a test per array would pass on both the day one of them is turned round.
+    const textAt = body.indexOf('<Text');
+    const label = body.slice(textAt, body.indexOf('{label}', textAt));
+    expect(label).toContain('labelStyle,');
+    expect(label.indexOf('labelStyle,')).toBeLessThan(label.indexOf('selected && activeLabel'));
+  });
+
   test('the floor carries justifyContent with it', () => {
     // A minHeight with no main-axis rule leaves one line of label pinned to the top of the taller
     // box — a control that measures 48 and looks misaligned. The pairing belongs with the height,
