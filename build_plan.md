@@ -41,17 +41,19 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Plan 43 is signed off (2026-11-15) and five sign-offs are left: plan 40 step 1 (`prd/26`, drop
-> reasons), plan 41 step 1 (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking
-> for three more shows), plan 44 step 1 (`prd/30`, the share row's doubled figures) and plan 45 step
-> 1 (`prd/31`, the taste profile that says presence).** All five PRDs are written, all unsigned,
-> every question carries a recommendation. They need the user's answers, so a session that opens one
-> and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
-> **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
-> plan 41's shape (`prd/30` q3) — so **44 before 41**. After that **42** or **45**, each of which
-> fixes a measured defect; **45's question 3 is the only one of the five that is a compliance
-> decision** (guardrail #6 reaches one of its four options), so read it before answering rather than
-> picking off the recommendations.
+> **Six sign-offs are waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1 (`prd/27`,
+> the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows), plan 44 step
+> 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste profile that
+> says presence) and plan 46 step 1 (`prd/32`, the 4 MB logo mark — round eighteen's, 2026-11-15).**
+> All six PRDs are written, all unsigned, every question carries a recommendation. They need the
+> user's answers, so a session that opens one and stops has delivered nothing — **open one only if
+> the user asks for it.** If they do, prefer **44**: its question 1 is a two-way choice with a
+> precedent attached, and its answer also decides plan 41's shape (`prd/30` q3) — so **44 before
+> 41**. After that **42**, **45** or **46**. Two to read before answering rather than picking off the
+> recommendations: **45's question 3 is a compliance decision** (guardrail #6 reaches one of its four
+> options), and **46's question 3 changes its own question 1's answer** (the headroom for a larger
+> mark costs 190 KB in PNG and 17 KB in WebP, so the format decision and the size decision are one
+> decision).
 >
 > **What plan 43's sign-off taught, and it generalises to the other five: a question whose two
 > answers share a *symptom* has to be asked on the *cause*.** Its q1 offered "the cold load" against
@@ -114,6 +116,27 @@ check the user runs, and stop.
 >   stopping. And the entry's prescription ("a behaviour change to the positive half") is the one
 >   thing the plan must not do: `positive >= 1` is **step 1 of `DROPPED_GENRE_WEIGHT`'s proof**, so
 >   lowering it ships the `Shounen` wipe-out the negative half was built to prevent.
+>
+> **Round eighteen ran 2026-11-15 and promoted a candidate it brought rather than one it
+> inherited** — the first time that has happened. Checking the three entries left on the list turned
+> up a fourth that none of them named: **`AtLogoMark` `require()`s the 2048×2048, 4.28 MB store icon
+> to draw a 34px mark**, which the web export measures at **16.5% of 25.88 MB and 99.3% of all its
+> image bytes**. It is `prd/32-the-mark-that-weighs-four-megabytes.md` and **plan 46**. **Two of my
+> own claims about it were wrong and the export caught both** — the favicon is converted to a 14.5 KB
+> `.ico` and costs nothing at runtime, and the 19 MB of fonts is plan 33's intended "drawn" set to
+> the kilobyte, not a second finding. The round also corrected the **"Let the mark be large"** entry,
+> which says 96px where the login mark is `size={76}`, and found **`assets/splash-icon.png`** — 4.28
+> MB, byte-identical to three other files, referenced by nothing in the repo.
+>
+> **So two candidates are left for round nineteen**, both compliance and both §4(f): the
+> **minimum-age gate** and the **policy-change version**, which round sixteen found want the same
+> `deviceConsent.ts` format change and are cheaper together than apart. Plus the two this round
+> raised and did not take: **a third `EntryKind`** for ova/ona/special (a `SPECS.md` change reaching
+> the dual counts, status derivation, the meter, the push and the share payload — and plan 36 already
+> established it does **not** recover recommendation yield, so the case for it is that the shows
+> exist), **"let the mark be large"** (now coupled to plan 46's asset size), and **rebuilding the
+> three remaining 4.28 MB duplicates** (`prd/32` q5 declines it here, with ~12 MB of repository and
+> the unread vendor fact both costed).
 >
 > **Not a PRD candidate: the tab-bar label clipping.** Measurement has not reproduced it at any
 > height from 900 down to 240, so what it needs is the user's own `window.innerWidth/innerHeight`
@@ -2982,6 +3005,59 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 46 — The mark that weighs four megabytes · **PRD written 2026-11-15, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation, and q3's answer changes q1's**
+
+`prd/32-the-mark-that-weighs-four-megabytes.md`. **Round eighteen's pick, and the candidate was new
+that sitting** — found while checking the three the list already held, which is the first time the
+asking has promoted something it brought rather than something it inherited.
+
+**One line of source is the whole defect.** `src/components/AtLogoMark.tsx`:10 `require()`s
+`assets/icon.png` — 2048×2048, RGBA, **4,489,518 bytes** — and the app draws it at 34, 36, 64 and
+76 px. It is **the only image `require()` in the entire client source**, verified by sweeping every
+image import across `app/` and `src/`.
+
+**Measured in the export, which is what makes this a plan rather than a suspicion.** `dist/` holds
+that asset at its full size: **16.5% of a 25.88 MB web export, and 99.3% of all its image bytes**.
+Every other image in the export is under 10 KB. Five steps: the sign-off, a baseline script, the
+asset plus a deletion, two tests, and a re-measure.
+
+**What writing it found, including two errors in my own candidate description.** The round's standing
+warning is that these entries are usually wrong; this one was mine and was wrong twice, both caught
+by measuring the export instead of reasoning about it.
+
+- **The favicon is not a 4.28 MB download, and the candidate said it was.** `expo export` *converts*
+  `expo.web.favicon` rather than copying it — `dist/favicon.ico` is **14,510 bytes**. So
+  `favicon.png` costs 4.28 MB of repository and nothing at runtime, which moves it out of the
+  performance problem and into the housekeeping one (`prd/32` q5, declined with the figure attached).
+- **The fonts are not a second finding, and they look like one.** 19.02 MB of the export is fonts —
+  73% — but 15.49 MB of it is `ShipporiMincho_700Bold` plus three `ZenKakuGothicNew` faces, which is
+  **plan 33's measured "15,497.9 KB drawn" to the kilobyte**. `prd/17` is right about the fonts and
+  nothing here reopens it.
+- **The repo holds four byte-identical copies of the file** (md5 `ea8a3abd…`): `icon.png`,
+  `favicon.png`, `splash-icon.png`, `android-icon-foreground.png` — 17.1 MB of one picture. And
+  **`splash-icon.png` is referenced by nothing at all**: not `app.json` (which names `icon`,
+  `favicon` and the three `adaptiveIcon` images and no splash), not any source file, and no
+  `expo-splash-screen` plugin is configured. It is the Expo template's leftover and q4 deletes it.
+- **The size is the resolution, not the encoder.** Re-encoding at 2048 with `optimize` saves 8%. The
+  file is large because the image is large, and it compresses at only **3.7×** because the artwork is
+  `DESIGN.md`'s Signature Gradient — the smooth three-hue blend PNG is worst at.
+- **The alpha channel is dead weight**, `getextrema()` `(255, 255)` at every pixel, so RGB is
+  lossless here and saves ~11% at every size. `AtLogoMark` rounds its own corners with
+  `borderRadius`, so transparency is not what makes the mark's shape.
+- **The one part that is not arithmetic is the invariant the component states in its own comment** —
+  *"Same source image as the real app icon … so this mark and the installed app icon always match"* —
+  which holds **by construction** today because there is one file. Every answer that shrinks the
+  bundle trades that guarantee for a convention, and q2 is what replaces it (recommended: a test
+  pinning both files' hashes, which is this repo's own idiom and needs no dependency).
+- **The whole table is measured bytes**, resize-and-re-encode, not estimates: 256px RGB PNG is
+  **78.8 K** and the same at 512 is **269.0 K**, while WebP is **11.0 K** and **27.8 K**. That
+  spread is why q3 — how much headroom to leave for the deferred "let the mark be large" decision —
+  **changes q1's answer**: the headroom costs 190 KB in PNG and 17 KB in WebP.
+- **It also corrects the "Let the mark be large" entry's number.** That entry says "96px on a 390px
+  screen is a favicon"; the login mark is `size={76}`. This plan deliberately changes **no drawn
+  size**, so that decision stays available on its own merits — but it is coupled to this one through
+  the asset size, which neither entry named.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 

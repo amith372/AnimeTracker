@@ -1,0 +1,356 @@
+# PRD 32 — The mark that weighs four megabytes
+
+**Plan 46. Written 2026-11-15 by round eighteen of the asking. UNSIGNED — the open questions at the
+bottom are the sign-off.**
+
+One line of source puts a 2048×2048, 4,489,518-byte PNG into the bundle so the app can draw a 34px
+icon. This is `prd/17-font-payload.md`'s finding in the other half of the bundle, and nothing in
+this repo had named it.
+
+---
+
+## Problem
+
+`src/components/AtLogoMark.tsx`:10 is **the only image `require()` in the entire client source** —
+verified by sweeping every `require()` and `import` of a `.png`/`.jpg`/`.webp`/`.svg`/`.gif` across
+`app/` and `src/`, which returns exactly one hit. It requires `assets/icon.png`, the app's store
+icon:
+
+| | |
+|---|---|
+| dimensions | 2048 × 2048 |
+| colour type | 6 — truecolour **RGBA**, 8 bits per channel |
+| size on disk | 4,489,518 bytes (4.28 MB) |
+| distinct colours | 154,302 |
+| alpha channel | **fully opaque everywhere** — `getextrema()` is `(255, 255)` |
+| compression ratio | 3.7× against raw RGBA |
+
+`AtLogoMark` is then drawn at **34px** (Library header), **36px** (header and wide-web sidebar),
+**64px** (the privacy notice) and **76px** (the login screen). The largest of those at a 3× device
+pixel ratio is **228 device pixels**. The asset is 2048, so it carries **9× the pixels per axis and
+81× the area** that the biggest call site can use.
+
+**Measured in the web export, not inferred.** `dist/` (exported 2026-11-10) holds
+`assets/assets/icon.ea8a3abd….png` at its full 4,489,518 bytes:
+
+```
+total      25.88 MB
+fonts      19.02 MB   (73%)
+images      4.31 MB   (16%)
+js          2.54 MB   (9%)
+```
+
+So the one asset is **16.5% of the whole web export** and **99.3% of all its image bytes**. Every
+other image in the export — nineteen of them, all expo-router's own chrome — is **under 10 KB**;
+the next largest after `icon.png` is a 9,456-byte arrow.
+
+**The repo holds four byte-identical copies of it.** All four share md5 `ea8a3abd…`:
+
+```
+assets/icon.png                     4.28 MB   store icon; required by AtLogoMark
+assets/favicon.png                  4.28 MB   app.json expo.web.favicon
+assets/splash-icon.png              4.28 MB   referenced by NOTHING
+assets/android-icon-foreground.png  4.28 MB   app.json android.adaptiveIcon.foregroundImage
+```
+
+17.1 MB of this repository is one picture, and one of the four copies is reachable from nowhere at
+all — not from `app.json` (which names `icon`, `favicon`, and the three `adaptiveIcon` images, and
+no splash), not from any source file, and there is no `expo-splash-screen` plugin configured. It is
+the Expo template's leftover.
+
+**The size is the resolution, not the encoder.** Re-encoding the existing 2048 image with
+`optimize=True` saves 8% — 4,124,132 bytes. There is no compression win to be had at this size; the
+file is large because the image is large, and it compresses badly (3.7×) because the artwork is the
+brand gradient, which is `DESIGN.md`'s Signature Gradient use 1 and is exactly the kind of smooth
+three-hue blend PNG is worst at.
+
+### Two things this is *not*, and both were in the candidate description I put up
+
+Recorded because this round's standing instruction is that these entries are usually wrong, and
+mine was too, in two places. Both were caught by measuring the export rather than reasoning about
+it.
+
+1. **The favicon is not a 4.28 MB download.** I said it was. `expo export` *converts*
+   `expo.web.favicon` rather than copying it: `dist/favicon.ico` is **14,510 bytes**. So
+   `favicon.png` costs 4.28 MB of repository and nothing at all at runtime, which moves it out of
+   the performance problem and into the housekeeping one.
+2. **The fonts are not a second finding here.** 19.02 MB of the export is fonts, which is 73% and
+   looks alarming next to a 4 MB image — but 15.49 MB of it is `ShipporiMincho_700Bold` (8.55 MB)
+   plus three `ZenKakuGothicNew` faces (2.33 / 2.31 / 2.30 MB), which is **exactly plan 33's
+   measured "15,497.9 KB drawn"** figure to the kilobyte. The remaining 3.4 MB is
+   `@expo/vector-icons`. `prd/17-font-payload.md` is right about the fonts and nothing here reopens
+   it.
+
+### What it costs, concretely
+
+- **Web, first paint of the arrival surface.** The login screen is where an unauthenticated visitor
+  lands, and `AtLogoMark size={76}` is above the fold on it. The Library header draws the same asset
+  at 34/36 on every subsequent screen. `expo-image` defaults `loading` to `'lazy'` on web, which
+  does not help an above-the-fold image.
+- **Native install size.** The APK carries the `require()`d copy at full size, in addition to
+  whatever prebuild generates from the `app.json` icons. Unmeasured here — step 2 measures it.
+- **Every clone, every fetch, every working copy.** 17.1 MB, of which 4.28 MB is reachable from
+  nothing.
+
+---
+
+## Success criteria
+
+1. **The web export's image bytes fall by ≥ 95%**, measured by re-running the same breakdown. From
+   4.31 MB, that is a ceiling of 220 KB.
+2. **Nothing on any screen looks different**, at any device pixel ratio, in either appearance, in
+   both registers. This plan is a visual no-op by design — see "Explicitly out of scope".
+3. **The store artwork is untouched** — `icon.png`, `favicon.png` and the three `adaptiveIcon`
+   images are byte-identical afterwards, so there is no route by which this plan changes the
+   installed app icon.
+4. **A test fails** if a future change puts a large raster back into the bundle, and a second test
+   fails if the in-app mark and the app icon are allowed to drift apart. Both in
+   `__tests__/fontPayload.test.ts`' shape — read the files, assert the bytes — because the way this
+   comes undone is one `require()` that typechecks, renders identically and silently adds 4 MB, and
+   no check a user runs can see it.
+
+---
+
+## Scope
+
+### In
+
+- What `AtLogoMark` reads its artwork from, and at what size and in what format.
+- Deleting `assets/splash-icon.png`, which is reachable from nothing.
+- The two tests in criterion 4.
+- A measurement script, `scripts/capture/check-image-payload.mjs`, in the shape of the five
+  `check-*.mjs` already there — so the before and after figures are produced the same way by
+  anybody, and the check needs nobody at the keyboard.
+
+### Explicitly out
+
+- **The drawn size of the mark on any screen.** "Let the mark be large" is a separate deferred
+  decision, carried since 2026-10-22, which `build_plan.md` records as wanting the user's signature
+  rather than a lens's opinion. It is also where that entry's own number is wrong: it says "96px on
+  a 390px screen is a favicon" and the login mark is `size={76}`. This plan must not change it, so
+  that decision is still available to be taken on its merits — **but it constrains the asset's
+  size, which is open question 3.**
+- **The store artwork itself.** `icon.png` at 2048 is what gets submitted; rebuilding it is a
+  separate piece of work with a vendor fact in it (what Expo and the two stores actually require),
+  and it is not worth coupling to a bundle fix. See open question 5 for the repository-size
+  argument, deliberately declined here.
+- **The font payload.** Settled by plan 33, re-verified above.
+- **`CoverImage`'s missing `cachePolicy`** — offered and declined 2026-11-10, with the reading
+  recorded so it is not re-proposed. Still declined; it is a different asset class (remote MAL
+  posters) and a native-only win.
+- **Any new runtime dependency.** `CLAUDE.md` requires explicit sign-off for adding a library, and
+  an SVG mark would need `react-native-svg`. It appears as an option in question 1 so it is
+  declined with a reason rather than unconsidered.
+
+---
+
+## Constraints
+
+- **`AtLogoMark`'s own comment is an invariant, and it is load-bearing:** *"Same source image as the
+  real app icon (`assets/icon.png`), so this mark and the installed app icon always match."* Today
+  that guarantee holds **by construction** — there is one file. Any answer that gives the in-app
+  mark its own file trades a guarantee for a convention, and must say what replaces it. That is open
+  question 2, and it is the only part of this plan that is not arithmetic.
+- **`DESIGN.md`'s Signature Gradient, use 1: the mark is pinned in both appearances** — "an icon
+  that changes with the system appearance is a different icon." Nothing here may make the mark
+  appearance-dependent.
+- **`webp` resolves.** It is in Metro's default `assetExts` — read off the installed package,
+  `node_modules/metro-config/src/defaults/defaults.js`:36, not recalled. But *resolving* is not
+  *rendering*: whether `expo-image` draws a bundled `.webp` on Android, iOS and web alike has not
+  been verified here, and **iOS cannot be verified on this machine at all** (`CLAUDE.md`, "What this
+  is"). Any webp answer carries a verification step.
+- **Android is the only platform live-verified in this project.** A format or pipeline change has to
+  be correct on iOS by construction rather than by test.
+- **The alpha channel is dead weight.** Fully opaque at every pixel, so RGB is lossless here and
+  saves ~11% at every size (measured below). `AtLogoMark` rounds the corners itself with
+  `borderRadius: size * (radii.md / 40)`, so transparency is not what makes the mark's shape.
+
+---
+
+## The measurement that decides question 1
+
+Every figure below was produced by resizing `assets/icon.png` with Lanczos and re-encoding it, in a
+scratch directory. **These are measured bytes, not estimates.** Read down the column you are
+considering, not across.
+
+| drawn at | asset | RGBA PNG | RGB PNG | 256-colour PNG | WebP q90 | WebP lossless |
+|---|---|---|---|---|---|---|
+| | **2048 (today)** | **4,384.3 K** | — | — | — | — |
+| ≤ 341px @3× | 1024 | 1,185.1 K | 1,044.6 K | 265.7 K | 69.1 K | 807.0 K |
+| ≤ 170px @3× | **512** | 304.2 K | **269.0 K** | 75.4 K | **27.8 K** | 206.2 K |
+| ≤ 128px @3× | 384 | 179.9 K | 159.2 K | 48.1 K | 19.1 K | 119.2 K |
+| ≤ 85px @3× | **256** | 88.6 K | **78.8 K** | 25.8 K | **11.0 K** | 58.3 K |
+| ≤ 64px @3× | 192 | 54.4 K | 48.4 K | 17.0 K | 7.5 K | 35.9 K |
+| ≤ 53px @3× | 160 | 40.0 K | 35.7 K | 13.0 K | 5.9 K | 26.5 K |
+
+Three things fall out of it:
+
+1. **256 is the smallest asset that covers today's call sites.** The largest draw is 76px, which at
+   3× is 228 device pixels; 256 clears it with 12% to spare and 192 does not clear it at all.
+2. **The 256-colour column is a trap.** 25.8 K is tempting, but the artwork has 154,302 distinct
+   colours and is a three-hue gradient — quantising to 256 is exactly where a smooth blend bands,
+   and `DESIGN.md` calls this gradient the app's signature. Not recommended at any size without
+   looking at it.
+3. **WebP's headroom is nearly free.** Going from a 256 asset to a 512 one costs 190 KB in PNG and
+   **17 KB** in WebP — which is what makes question 3 (how much headroom to leave for a future
+   large mark) cheap under one answer to question 1 and expensive under the other.
+
+---
+
+## Edge cases
+
+- **A zoomed-in browser.** A desktop user at 200% zoom with a 2× display asks for the mark at 4×
+  CSS pixels. At 76px drawn that is 304 device pixels, which a 256 asset does **not** cover — it
+  will be upscaled and soften. This is the one case where the chosen size is visible, and it is the
+  reason the step-5 check says to zoom in rather than only to look.
+- **A 4× DPR phone.** Exists (some Android flagships report `PixelRatio.get() === 4`). 76 × 4 = 304,
+  same arithmetic, same answer.
+- **The privacy notice at 64px** is the second-largest draw and lands on the same asset; no separate
+  handling.
+- **A future call site larger than anything today.** The payload test's ceiling is what stops the
+  asset being quietly regenerated at 2048 to serve it; the correct response is a second asset or a
+  decision, not a bigger one.
+- **The mark and the icon drifting.** If the app icon is ever redrawn and the mark is not, the app
+  shows one logo in the launcher and a different one in its own header. Question 2 exists for this,
+  and it is why "just use a smaller file" is not the whole plan.
+- **`expo export` is not reproducible across tree states.** The 25.88 MB baseline is from an export
+  taken 2026-11-10 and the tree has moved since. Step 2 re-takes it before anything changes, so the
+  before/after pair is measured on one tree.
+
+---
+
+## Open questions — the sign-off
+
+Seven. Each carries a recommendation; **question 3's answer changes question 1's**, so take them in
+order.
+
+**Q1. What does `AtLogoMark` read from?**
+- **(a) A new `assets/mark.png`, RGB, at the size question 3 picks.** 78.8 K at 256, 269.0 K at 512.
+  No new dependency, no format risk on any platform, and the store icon is untouched.
+- **(b) The same, as `.webp`.** 11.0 K at 256, 27.8 K at 512 — seven to ten times smaller. Metro
+  resolves it; whether `expo-image` renders a bundled webp on all three targets needs a verification
+  step, and iOS cannot be checked here.
+- **(c) Re-encode `icon.png` itself to 1024 and keep one file.** 1,044.6 K — a 76% cut while keeping
+  the "always match" guarantee by construction, so question 2 disappears. But it fails success
+  criterion 1 (1 MB is not ≤ 220 KB), and it changes the store icon, which is out of scope.
+- **(d) An SVG mark.** Smallest of all and resolution-independent, but needs `react-native-svg` and
+  the artwork re-authored as vectors. A dependency and a design task, not a payload fix.
+
+  **Recommendation: (a).** It meets the criterion with zero platform risk, and this repo cannot
+  verify iOS. **(b) is the better answer if you want it** — 11 KB against 78.8 KB is not a rounding
+  difference — and the honest way to take it is as a follow-up step gated on the verification,
+  rather than as the thing this plan bets on.
+
+**Q2. What replaces the "always match" guarantee that question 1 (a) or (b) gives up?**
+- **(a) A test pinning both files' hashes.** `__tests__/` already reads files and asserts on their
+  contents; a recorded sha of `icon.png` beside a recorded sha of `mark.png` means redrawing the
+  icon fails the suite until the mark is regenerated and both hashes updated. No new dependency.
+- **(b) A generator script** that rebuilds `mark.png` from `icon.png`, run by hand or in pre-commit.
+  Stronger — it makes the right thing automatic rather than merely required — but it needs an image
+  library in `devDependencies` (there is no `sharp` here; `@expo/image-utils` is present as a
+  transitive dep and is not an API this repo should lean on).
+- **(c) Accept the drift**, and let the comment say "regenerated from" rather than "same as".
+
+  **Recommendation: (a).** It is the repo's own idiom, it costs nothing, and the failure message can
+  name the exact command to regenerate. (b) is right if the icon is ever expected to change more
+  than once.
+
+**Q3. What drawn size must the asset support — today's, or the deferred large mark's?**
+- **(a) Today's.** Largest draw 76px → a 256 asset. 78.8 K as PNG.
+- **(b) Headroom for "Let the mark be large".** If that decision later takes the login mark to
+  ~160px, a 256 asset no longer covers it at 3× and has to be regenerated. A 512 asset covers up to
+  170px drawn. 269.0 K as PNG, **27.8 K as WebP**.
+
+  **Recommendation: (b) at 512 if Q1 takes WebP — the headroom costs 17 KB and removes a future
+  blocker. (a) at 256 if Q1 takes PNG**, where the same headroom costs 190 KB and would eat most of
+  the win. This is the interaction worth deciding deliberately rather than by default.
+
+**Q4. Is `assets/splash-icon.png` deleted?** It is 4.28 MB, byte-identical to three other files, and
+referenced by nothing — not `app.json`, not any source file, and there is no splash plugin
+configured.
+
+  **Recommendation: yes, delete it.** If a splash screen is ever configured it will want an asset
+  sized for a splash, which a 2048 opaque RGBA copy of the icon is not. It is in git history if it
+  is ever wanted back.
+
+**Q5. Are the other three 4.28 MB copies rebuilt at a sane size?** `favicon.png` costs nothing at
+runtime (Expo converts it to a 14.5 KB `.ico`) but 4.28 MB of repository;
+`android-icon-foreground.png` is resized by prebuild into mipmaps; `icon.png` is the store icon.
+Rebuilding the three would recover ~12 MB of repository and change no runtime byte.
+
+  **Recommendation: no, not in this plan.** It is housekeeping rather than the problem, it touches
+  the store artwork this PRD put out of scope, and it needs a vendor fact nobody here has read yet
+  (what Expo and the two stores actually require of an icon). Record it as a follow-up candidate
+  with the 12 MB figure attached, so the next round can pick it up already costed.
+
+**Q6. Where does the payload test draw its line?**
+- **(a) A per-file ceiling on any image reachable by a `require()` from `app/` or `src/`.** Today
+  that set has exactly one member. `assets/` also holds store artwork that is legitimately large, so
+  the ceiling has to follow reachability, not the directory.
+- **(b) A total image budget for the export.** Truer to the success criterion, but it needs a built
+  `dist/` to assert against, which a unit test does not have.
+- **(c) Both.**
+
+  **Recommendation: (a), with a 128 KB ceiling** — comfortably above a 256 PNG (78.8 K) and far
+  below anything that would be a regression. The export-level figure is the step-5 check's job,
+  where a real export exists.
+
+**Q7. Does the check re-run the export, or trust the 2026-11-10 one?**
+
+  **Recommendation: re-run.** Step 2 takes a fresh baseline on today's tree before anything changes
+  and step 5 re-takes it after, both through the same script, so the pair is comparable and neither
+  number is inherited from a five-day-old build. Both runs are terminal-only.
+
+---
+
+## Implementation plan
+
+Five steps. Each ends with a check, and nothing is pushed until the user confirms it.
+
+**Step 1 — Sign-off.** Put the seven questions above to the user. No code.
+*Check: none — this step is the answers.*
+
+**Step 2 — The baseline, on today's tree.** Add `scripts/capture/check-image-payload.mjs`, in the
+shape of the five `check-*.mjs` already in that directory: run `npx expo export --platform web`,
+then walk `dist/` and print the total / fonts / images / js breakdown plus every image over 1 KB,
+largest first. Record the before figures in the commit.
+*Check (terminal, nobody at the keyboard): the script prints a breakdown whose image total is within
+a few KB of 4.31 MB and names `icon.<hash>.png` as the largest. If it does not, the tree has changed
+something this PRD did not measure and the plan stops here.*
+
+**Step 3 — The asset, and the deletion.** Generate the mark at the size and format questions 1 and 3
+decide, commit it, point `AtLogoMark` at it, and rewrite the component's header comment so the
+"always match" sentence describes whatever question 2 chose rather than the guarantee it no longer
+has. Delete `assets/splash-icon.png` if question 4 says so. **No drawn size changes.**
+*Check (the user's, and it is the one that matters): open the app and look at the mark on the login
+screen, the privacy notice, the Library header and the wide-web sidebar, in both appearances. It must
+be indistinguishable from before — same colours, same gradient with no banding, same rounded corners,
+no softness. Then **zoom the browser to 200% and look at the login mark again**, which is the case
+the arithmetic says is tightest. Failure is any visible banding in the gradient, a soft or blocky
+edge, or a mark that has changed shape.*
+
+**Step 4 — The two tests.** The payload ceiling (question 6) and the drift guard (question 2), both
+in `__tests__/fontPayload.test.ts`' shape and both with their expected figures derived from this
+PRD's table rather than read off the files. **Mutation-check both**: point `AtLogoMark` back at
+`icon.png` and confirm the ceiling test fails; change one of the two recorded hashes and confirm the
+drift test fails.
+*Check (terminal): `npx jest && npx tsc --noEmit` green, and the two mutations above each fail their
+own test and no other.*
+
+**Step 5 — Re-measure.** Re-run step 2's script and record the after figures beside the before ones.
+*Check (terminal): image bytes ≤ 220 KB, i.e. a ≥ 95% fall, and the total export down by ≥ 4 MB. Then
+one last look at the app, because a passing byte count on a mark nobody can read is not the goal.*
+
+---
+
+## What this PRD does not know
+
+Stated rather than guessed, so the next session does not treat any of it as settled:
+
+- **The native install-size win is unmeasured.** Step 2 measures web only. The APK carries the
+  `require()`d copy at full size, but how prebuild treats the three `app.json` icons has not been
+  read, and `/android` is gitignored and generated.
+- **Whether `expo-image` renders a bundled `.webp` on iOS** — and this machine cannot find out.
+- **What Expo and the two stores require of an icon**, which question 5 declines to need.
+- **Whether the gradient bands at 256 colours.** The table reports the byte count; nobody has looked
+  at the image. That is why the 256-colour column carries a warning rather than a recommendation.
