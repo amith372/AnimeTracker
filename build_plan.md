@@ -11,15 +11,17 @@ check the user runs, and stop.
 > ## What a session told "continue" does, as of 2026-11-16
 >
 > **There is still no buildable step with code in it, and that is because everything is waiting on
-> the user.** Plan 46 went complete 2026-11-16; round nineteen ran the same day and wrote
-> **`prd/33` / plan 47**, whose **q1 is answered and whose step 2 — the vendor read — is done**, so
-> it is the one PRD of the six that is part-signed and the one closest to buildable. So the routes
-> are:
-> **"continue"** → the asking again, for the next PRD, from the candidates below.
+> the user.** Plan 46 went complete 2026-11-16; rounds nineteen and twenty both ran the same day and
+> wrote **`prd/33` / plan 47** and **`prd/34` / plan 48**. Plan 47's **q1 is answered and its step 2
+> — the vendor read — is done**, so it is the one PRD of the seven that is part-signed and the one
+> closest to buildable. So the routes are:
+> **"continue"** → the asking again, for the next PRD, from the candidates below — **two are left**.
 > **"continue to the sign-off"** → **prefer `prd/33`**, whose q1 is answered and whose step 2 (the
 > vendor read) is **done** — what is left is q2, q3, q5, q6, q7, all now costed against a real
 > safe-zone number, with **q4 answered by the read itself** (PNG, not WebP). After that the
-> ordering among the rest is unchanged (**44 before 41**, then **42** or **45**).
+> ordering among the rest is unchanged (**44 before 41**, then **42** or **45**), with **48** placed
+> wherever the user likes: its q1 is a yes/no on one cheap measurement and nothing else is asked
+> that sitting, so it is the shortest sign-off of the seven to open.
 > **"continue the checks"** → `CHECKS.md`, where **Q, R and S are the first three unticked** and all
 > three are browser-only, needing no device, no secret and no MAL account.
 >
@@ -54,17 +56,21 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Six sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> **Seven sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
 > (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
 > plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
-> profile that says presence) and plan 47 step 1 (`prd/33`, the launcher icon) — the newest, from
-> round nineteen.** All five PRDs are written, all unsigned,
+> profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon) and plan 48 step 1
+> (`prd/34`, the mark's size and its radius) — the newest, from round twenty.** All seven PRDs are
+> written, all unsigned,
 > every question carries a recommendation. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
 > plan 41's shape (`prd/30` q3) — so **44 before 41**. After that **42** or **45**; **45's question 3
 > is the only one of the five that is a compliance decision** (guardrail #6 reaches one of its four
-> options), so read it before answering rather than picking off the recommendations.
+> options), so read it before answering rather than picking off the recommendations. **48 is the
+> cheapest to open** — step 1 asks q1 alone, a yes/no on one measurement — and **its q5 is a second
+> compliance-shaped question of a different kind**: not the agreement, but a decision `DESIGN.md` and
+> `src/theme/colors.ts` both argue for in writing, which one of its three options contradicts.
 >
 > **Plan 46 is done and owes only check S.** Steps 3–5 all landed 2026-11-16: the 28,446-byte
 > `assets/mark.webp`, `__tests__/imagePayload.test.ts` (seven cases, both mutations each failing
@@ -95,7 +101,7 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round seventeen, with round sixteen's findings attached
+> ### The candidates for round twenty-one, with every earlier round's findings attached
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — six rounds running — so check the
@@ -171,15 +177,48 @@ check the user runs, and stop.
 > this round the errors were all in *my own* candidate description instead (`prd/32`'s "96px", its
 > favicon claim, its font claim).
 >
-> **So three candidates are left for round twenty.** The **minimum-age gate** and the
+> **Round twenty ran 2026-11-16 and took an inherited candidate — "let the mark be large" — then
+> found the thing that changes its conclusion.** It is `prd/34-one-mark-six-roundnesses.md` and
+> **plan 48**. The user chose it from four, over the two §4(f) rows and the third `EntryKind`, and
+> over a narrower version of the same finding. **Three claims in the entry were wrong, and the entry
+> was the one round nineteen had just corrected:**
+> - **"Any size up to 170 is a one-line change"** — the line is
+>   `borderRadius: size * (radii.md / 40)`, so the one line changes the **corner radius** too, at a
+>   fixed 0.3 of the side. At a drawn 150 that is **45px**, against the 16 a banded rule gives and
+>   against `DESIGN.md`:318's two sanctioned one-offs of 30 and 20. It would be the largest radius in
+>   the app, decided by nobody.
+> - **"four draw sites at three sizes"** — there are **seven sites at six sizes** (76, 64, 48, 36,
+>   36, 34, 26), and the two the entry omits are on the **share page**, the one surface a stranger
+>   lands on. Not one of the six radii the formula yields (7.8, 10.2, 10.8, 14.4, 19.2, 22.8) is on
+>   the `radii` scale, which is the **Scale-First Rule** (`DESIGN.md`:321) broken six times.
+> - **`DESIGN.md`:318 is itself false** — *"two observed one-offs sit outside the scale"*. There are
+>   **eight**. A design review reads rendered screens, and this radius is never written down to be
+>   read; it is a multiplication.
+>
+> **The measurement that makes it a decision rather than an opinion**, derived from the asset and not
+> from the implementation: of 29,955 ink pixels in `mark.webp`, radius fractions 0.08 / 0.107 / 0.158
+> / 0.20 / 0.25 clip **zero**, and **0.30 — the current formula — clips 48**, all in the bottom-left
+> corner. **The formula sits at the one value tested that cuts the artwork at all**, and its 0.3 is
+> `radii.md / 40` where **40 is `AtLogoMark`'s default `size`, which no call site passes.** The
+> fraction is anchored to a number the app never draws. Three constraints the PRD found and nothing
+> else named: `imagePayload.test.ts` asserts **exactly one** bundled image (so a damped dark variant
+> fails a test), `consentBeforeSignup.test.ts`:194 **pins `size={64}`** on the privacy notice, and
+> the login screen **does not scroll** — a plain centred `View` with no `ScrollView`, whose lowest
+> control is already approaching an absolutely-positioned attribution that intercepts pointer events.
+>
+> **So two candidates are left for round twenty-one.** The **minimum-age gate** and the
 > **policy-change version**, both §4(f), which round sixteen found want the same `deviceConsent.ts`
 > format change and are cheaper together than apart — re-verified in code 2026-11-16 and still
-> accurate. **A third `EntryKind`** for ova/ona/special (a `SPECS.md` change reaching the dual
+> accurate. And **a third `EntryKind`** for ova/ona/special (a `SPECS.md` change reaching the dual
 > counts, status derivation, the meter, the push and the share payload — and plan 36 already
 > established it does **not** recover recommendation yield, so the case for it is that the shows
-> exist). And **"let the mark be large"**, which plan 46's sign-off **unblocked**: the 512px asset
-> covers a drawn size up to 170px at 3× DPR against today's 76px, so that decision is now purely a
-> design one with no asset work attached.
+> exist; re-verified in code 2026-11-16: `EntryKind` is still literally `'TV_SEASON' | 'MOVIE'` at
+> `src/domain/types.ts`:7, and grouping is still an allowlist of two). **Round twenty-one is
+> therefore the last round the inherited list can supply**, which is worth knowing before it arrives:
+> after it, the asking has to bring its own candidate or there is none. Rounds eighteen and nineteen
+> both did exactly that, and round twenty took an inherited candidate but brought the finding that
+> reversed its conclusion — so three rounds running have been carried by what the reading turned up
+> rather than by the list.
 >
 > **`prd/32` q5's duplicate-icon cleanup is no longer a candidate of its own — plan 47 absorbed
 > it.** It was blocked on one unread vendor fact (what Expo and the two stores require of an icon),
@@ -2225,20 +2264,17 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   **`retro`** — worth running, at the wrong moment: its output is proposals for more checks and
   steering files, which is what to spend *after* the gate is empty, not while 34 checks wait.
 - **Phase 13's list-performance cleanup** is still open in `PLAN.md` and untouched by this plan.
-- **"Let the mark be large" on the login screen.** `high-end-visual-design` f7 reads the login
-  screen as the app's least-designed arrival surface and attaches its own answer to half of it: do
-  **not** add a fifth gradient use, and the two free fixes (two text links at different weights,
-  and the slash in "Or create/log into an account") are plan 28 step 10's copy work. What is
-  deferred is the rest — ~~96px on a 390px screen is a favicon~~ — and making the mark large is a
-  real option that wants the user's signature rather than a lens's. Carried here 2026-10-22 as
-  `design_review.md` §5 item 22's clause (b).
-  **Two corrections, 2026-11-15, from `prd/32`'s reading.** The number is wrong: the login mark is
-  `AtLogoMark size={76}`, not 96 — and 76 is the app's largest draw of it, against 64 on the privacy
-  notice and 34/36 in the headers. **And the thing that would have blocked it is now paid:** the mark
-  used to be a 2048×2048, 4.28 MB raster, so "make it large" came with an asset question; plan 46's
-  512px `mark.webp` covers a drawn size up to **170px at 3× DPR**, so any size up to there is a
-  one-line change with no asset work at all. What is left of this entry is the design decision
-  itself.
+- **"Let the mark be large" on the login screen — PROMOTED, 2026-11-16.** It is
+  `prd/34-one-mark-six-roundnesses.md` and **plan 48** now, written and awaiting sign-off. Round
+  twenty's pick, chosen by the user from four candidates. **Everything this entry used to say is in
+  that file, and three of its claims are corrected there:** "any size up to 170 is a one-line change"
+  (the line also sets the **corner radius**, at a fixed 0.3 of the side — 45px at a drawn 150);
+  "four draw sites at three sizes" (there are **seven at six**, two of them on the share page); and
+  `DESIGN.md`:318's own inventory of radius one-offs, which says two and should say eight. The two
+  free copy fixes it named **both landed 2026-10-22** and are confirmed in the PRD rather than
+  carried on. The asset half of the correction stands: 512px covers a drawn size up to **170px at
+  3× DPR**, so no q3 answer at or below 170 costs any asset work. Seven questions, each with a
+  recommendation, **q1 to be asked alone.**
 - ~~**`src/theme/colors.ts`'s `shadows` use the deprecated `shadow*` style props.**~~ **Paid
   2026-10-22** by plan 28 step 2, in the same sitting as moving `shadows` into `Palette`, as that
   step said it would. It is a `depth()` resolver, not the find-and-replace ruled out here:
@@ -3083,6 +3119,79 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 48 — One mark, six roundnesses · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
+
+`prd/34-one-mark-six-roundnesses.md`. **Round twenty's pick**, chosen by the user from four
+candidates — over the two §4(f) rows, over a third `EntryKind`, and over a narrower version of this
+same finding — on the ground that the radius question becomes unavoidable the moment the size moves,
+so the two are one decision about one component.
+
+**The size half is inherited** (`design_review.md` §5 item 22 clause (b), carried since 2026-10-22,
+and plan 46's sign-off **unblocked** it by removing the asset work). **The radius half is new this
+round**, found by reading that entry closely enough to add a finding, and it reverses the entry's
+conclusion.
+
+**The entry said the change is now one line. It is two things, and the second is undecided.**
+`src/components/AtLogoMark.tsx`:28 is `borderRadius: size * (radii.md / 40)` — the radius is a fixed
+**0.3 of the side** at every site. Consequences, all derived rather than observed:
+
+- **Six roundnesses of one object, none of them on the scale.** Seven draw sites at six sizes — 76
+  login, 64 privacy, **48 the share page's "isn't being shared" state**, 36 sidebar, 36 phone
+  Library header, 34 wide-web Library header, **26 the share page's brand row** — yielding 7.8,
+  10.2, 10.8, 14.4, 19.2 and 22.8 against a `radii` scale of 8/12/16/22. **The Scale-First Rule**
+  (`DESIGN.md`:321) broken six times, and the entry named neither share-page site.
+- **`DESIGN.md`:318 is false.** It says *"two observed one-offs sit outside the scale"*; there are
+  **eight**. It was missed because a design review reads rendered screens and this radius is never
+  written down — it is a multiplication.
+- **The formula is the one value tested that cuts the artwork.** Of 29,955 ink pixels in
+  `assets/mark.webp`, fractions 0.08 / 0.107 / 0.158 / 0.20 / 0.25 clip **zero**; **0.30 clips 48**,
+  all four in the bottom-left corner. 0.16% and nobody has complained — it is cited as evidence the
+  fraction was never derived, not as a visible defect.
+- **Its `40` is a dead default.** `radii.md / 40` takes its denominator from `AtLogoMark`'s own
+  `size = 40` default, **which no call site passes.** The fraction is anchored to a size the app
+  never draws.
+- **At the sizes "large" means, it is the largest radius in the app.** 33 at a 110px draw, **45 at
+  150**, 51 at 170 — against the 30px banner and 20px `DetailHeroCard` that `DESIGN.md` sanctions as
+  its only exceptions.
+
+**The repo already built the rule this breaks, for this exact failure.** The **Cover-Art Shape
+Rule** — *"The same object drawn at three roundnesses reads as three objects"* — exists because
+thirteen cover sites carried four unrelated radii. The reason transfers verbatim; **the mechanism
+does not**, because `coverRadius` is documented as the cover-art rule applied by `CoverImage` alone.
+That gap is q2's whole content.
+
+**Three constraints the PRD found that nothing else in this file names:**
+
+- **`__tests__/imagePayload.test.ts` asserts the bundle holds exactly one image**, by deep equality,
+  with both `icon.png` and `mark.webp` pinned by sha-256 and an error message forbidding a hash
+  edit. A damped dark-appearance variant is the only mechanism that could damp a baked raster, and
+  **it fails that test by construction** — which is the cost in q5, where one of three options
+  contradicts a decision `colors.ts`:171-175 and `DESIGN.md` both argue for in writing.
+- **`__tests__/consentBeforeSignup.test.ts`:194 pins the literal `<AtLogoMark size={64} />`.** The
+  privacy notice's size is already load-bearing for another plan's test.
+- **The login screen does not scroll.** `login.tsx`:66 is a plain `View`, `flex: 1`,
+  `justifyContent: 'center'`, over eight children, and `MalAttribution` sits absolutely positioned at
+  `bottom: 24` **intercepting pointer events** — the owed short-viewport entry recorded it covering a
+  button at a 200px viewport. A taller column pushes the lowest control toward that line.
+
+**q1 is asked alone, and it is a yes/no on one measurement**: measure the column's real height
+before any size is chosen. This is plan 46's ordering lesson in the form that sitting left it — *a
+criterion that moves to accommodate an answer is the failure this ordering prevents* — and the
+criterion at risk is named: **4 would quietly become "fits on a phone" if a size were chosen first.**
+**The asymmetry kept from `prd/33`: success criterion 1 does not depend on q1**, so a declined
+measurement still leaves the radius half standing. **The measurement needs the dev server and the
+user's own go-ahead**, which is why it is a question and not a step already taken.
+
+**One thing the PRD is careful to say it does not know:** where between 36 and 200 a mark becomes a
+field. `colors.ts` draws that line with two numbers and no threshold, and **unlike `prd/33` there is
+nothing to go and read** — it is this project's own judgement, made once at 36 and never revisited.
+q5's area arithmetic (a 150px mark is under 30% of the area that produced the damping decision) is
+an argument, and is labelled one.
+
+**Steps 4 and 5 are deliberately separate commits:** the radius rule is a correctness-shaped change
+with a test behind it, the size a taste decision with a signature behind it. They fail differently
+and should revert independently.
 
 # Plan 47 — The icon that covers its own background · **PRD WRITTEN 2026-11-16; q1 answered and step 2 (the vendor read) DONE the same day. q2–q3 and q5–q7 are the sign-off that is left — q4 the read answered on its own**
 
