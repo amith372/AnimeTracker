@@ -13,13 +13,15 @@ check the user runs, and stop.
 > **There is still no buildable step with code in it, and that is because everything is waiting on
 > the user.** Plan 46 went complete 2026-11-16; rounds nineteen through twenty-four all ran the same
 > day and wrote **`prd/33` / plan 47**, **`prd/34` / plan 48**, **`prd/35` / plan 49**,
-> **`prd/36` / plan 50**, **`prd/37` / plan 51** and **`prd/38` / plan 52**. Plan 47's **q1 is answered and its step 2 — the
+> **`prd/36` / plan 50**, **`prd/37` / plan 51**, **`prd/38` / plan 52** and **`prd/39` / plan 53**. Plan 47's **q1 is answered and its step 2 — the
 > vendor read — is done**, so it is the one PRD of the ten that is part-signed and the one closest to
 > buildable. So the routes are:
 > **"continue"** → the asking again, for the next PRD, from the candidates below. **The inherited
-> list is down to two, and both have now been offered and passed over four times** — a third
-> `EntryKind` and the `kind` collision — so the next round has to bring its own candidate. **Seven
-> rounds running have been carried by one it brought**, so that is the expectation, not a fallback.
+> list is down to **one** — a third `EntryKind`, offered and passed over five times — because round
+> twenty-five took the `kind` collision (`prd/39`, plan 53), the first inherited candidate in seven
+> rounds. **So the next round has to bring its own candidate, or take the last one on the list.**
+> Seven of the last eight rounds were carried by one the round brought, so that is the expectation,
+> not a fallback.
 > **Two of the last five PRDs are documentation-accuracy plans** (50, 51), which is worth noticing
 > before a third: the reading keeps finding them because `CLAUDE.md` and `SPECS.md` are large and
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
@@ -67,14 +69,15 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Eleven sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> **Twelve sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
 > (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
 > plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
 > profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon), plan 48 step 1
 > (`prd/34`, the mark's size and its radius), plan 49 step 1 (`prd/35`, an age and a version),
 > plan 50 step 1 (`prd/36`, the comments that cite deleted code), plan 51 step 1 (`prd/37`, the
-> grant guardrail #2 does not mention) and plan 52 step 1 (`prd/38`, the link that deletes the way
-> back) — the newest, from round twenty-four.** All eleven PRDs are
+> grant guardrail #2 does not mention), plan 52 step 1 (`prd/38`, the link that deletes the way
+> back) and plan 53 step 1 (`prd/39`, the word that names two unions) — the newest, from round
+> twenty-five.** All twelve PRDs are
 > written, all unsigned, every question carries a recommendation. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
@@ -119,6 +122,14 @@ check the user runs, and stop.
 > delete your own `mal_accounts` row in the SQL editor, sign out, press "Continue with
 > MyAnimeList" — and its cost is stated before it is run: the tokens go, re-linking puts them back,
 > the library is in other tables and is not touched.
+> **53 is the cheapest of the twelve to open and the second whose check cannot be a look** (plan 50
+> is the other): its **q1 alone** decides whether it is a two-file plan or an eleven-file one, and
+> **its recommendation is to declare rather than rename** on the glossary's own precedent — so a
+> sign-off that takes the recommendations closes it in one commit with no code. Two things in it are
+> decisions rather than recommendations: **q3 is only reachable if q1 says rename**, and the honest
+> options there are `status.status` or a coinage, because `type` and `state` are both taken by
+> DB-backed vocabulary; and **q6 says not to write the test unless it fails on each file's
+> declaration removed separately**, which is the mutation bar applied to a test over prose.
 >
 > **Plan 46 is done and owes only check S.** Steps 3–5 all landed 2026-11-16: the 28,446-byte
 > `assets/mark.webp`, `__tests__/imagePayload.test.ts` (seven cases, both mutations each failing
@@ -149,11 +160,12 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-five, with every earlier round's findings attached
+> ### The candidates for round twenty-six, with every earlier round's findings attached
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
-> out to be factually wrong or incomplete when read closely — six rounds running — so check the
-> claims against the repo before designing from them. **Round sixteen is the one to copy: the entry
+> out to be factually wrong or incomplete when read closely — seven rounds running, and round
+> twenty-five's was the first that was *accurate* yet still incomplete in the half that decided the
+> plan — so check the claims against the repo before designing from them. **Round sixteen is the one to copy: the entry
 > it picked described a repetition and prescribed a fix, and reading the code showed it was a
 > *contradiction* and that the repo had already decided the identical case the other way round. An
 > entry can be wrong about the defect and wrong about the fix in the same sentence.****
@@ -335,6 +347,20 @@ check the user runs, and stop.
 > not exploitable as things stand — no cookie auth, and a JWT in `AsyncStorage`/`localStorage` is not
 > reachable cross-origin — but which sits oddly beside `oauthOrigin.ts`'s "never a wildcard host"
 > rule. **Recorded here as a note, not as a candidate**, exactly as the tab-bar entry is.
+>
+> **Round twenty-five ran 2026-11-16 and took an inherited candidate — the first in seven
+> rounds.** It is `prd/39-the-word-that-names-two-unions.md` and **plan 53**; the user chose the
+> `kind` collision over the one other entry left. **The entry was accurate and incomplete, in that
+> order** — the reservation at `GLOSSARY.md`:114 is real, `seriesStatus.ts`:15 does collide with it,
+> and the documented error it cites holds. What it misses: **the two unions share their values, not
+> just the word** (four of `ManualStatus`'s five strings are character-identical to four of
+> `SeriesStatus['kind']`'s six), which is why its "148 occurrences" measures nothing; and **the
+> glossary already owns the word** (:71's **Status** headword) *and* already answered this question
+> the other way (its header declares *Watched* as one word in two namespaces). **The asymmetry is
+> the thing to carry forward:** the status discriminant is never persisted, so it is the only
+> renameable side — and `type` and `state` are both taken, so it is also the side with no better
+> name. **A round can be carried by an entry that was right, if the reading finds what the entry
+> left out.**
 >
 > **What round twenty-two's own candidate got wrong, recorded because the standing warning is about
 > the list and this is the third round running where the error was mine instead.** The description I
@@ -2181,24 +2207,18 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   never-right / 4 present-tense / 5 correctly-marked / 1 legitimate vendor path), **and the SQLite
   sweep too** (12 mentions, 8 correct history, 4 false). Re-running either before plan 50 lands is
   paying twice for the same grep.
-- **`kind` names two different unions, and `GLOSSARY.md` reserves the word for one of them.
-  Brought by round twenty-one, 2026-11-16, offered as a candidate and not picked** — recorded here so
-  it is not re-derived. `GLOSSARY.md`:114, under **Half**, says *"_Avoid_: category, kind (that is an
-  entry's season-or-movie)"* — so the word is reserved for `EntryKind`. But
-  `src/domain/seriesStatus.ts`:15 discriminates the **status** union on a field literally named
-  `kind` (`{ kind: 'PLAN' }`), and `src/domain/series.ts`:10 names the entry's `EntryKind` field
-  `kind` too. `docs/agents/domain.md` records **two** term pairs this repo distinguishes on purpose
-  (`WATCHED` in two namespaces; "Part-way through" vs "Watched X/Y"); this is an **undeclared third,
-  and it is a collision rather than a distinction.**
-  **It has already caused one documented error, in this file.** The third-`EntryKind` entry above
-  named "the meter" and "the push" among six consumers; neither switches on `EntryKind` and neither
-  file imports it. The field name is the whole reason that was an easy mistake.
-  **Honest about the cost:** `status.kind` and its literals are **148 occurrences across 10 non-test
-  files plus 26 test files**, and nothing a user can see changes. So it is a domain-modeling fix with
-  a large mechanical diff, which is a poor trade while eight sign-offs wait — but it is cheap to
-  *decide* and the glossary has already decided it, so the cheaper version is **one line in
-  `GLOSSARY.md` declaring the collision deliberate**, if that is what it is. Either answer closes the
-  entry; leaving it is what keeps costing.
+- **`kind` names two different unions — PROMOTED, 2026-11-16.** It is
+  `prd/39-the-word-that-names-two-unions.md` and **plan 53**, round twenty-five's pick and the first
+  inherited candidate in seven rounds. One line, because the PRD and plan 53's section hold the rest
+  — **what a future round needs is only what this entry had wrong or missing**: its "148 occurrences"
+  measures nothing, because **four of `ManualStatus`'s five values are character-identical to four of
+  `SeriesStatus['kind']`'s six**, so a literal grep cannot tell a manual override from a derived
+  status (the real figures are `status.kind` 28× in 10 non-test files, 12 non-test constructions, 78
+  in tests, plus a 38-occurrence identifier tail). And **the cheaper answer than either rename was
+  already in the glossary** — :71 owns the word *Status*, and the header declares *Watched* as one
+  word in two namespaces, which is the precedent. **The status discriminant is never persisted**, so
+  it is the only renameable side, and `type`/`state` are both taken.
+
 - **`CoverImage` sets no `cachePolicy`, and the fix is native-only. Offered 2026-11-10 and declined
   the same day**, on the ground that web is what wants to be faster. Recorded so the next session
   neither re-proposes it as a web win nor re-derives the reading. `expo-image` **57.0.2** defaults
@@ -2284,8 +2304,19 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   union with the same field name, and **neither file imports `EntryKind` at all.** The hazard this
   entry misses is elsewhere — `supabase/functions/shared-library/index.ts`:55 types the entry kind as
   a bare **`string`** server-side, so a third value crosses the server untyped and lands in the
-  client's union as an unhandled case. See the `kind`-collision entry below for why the mistake was
-  available to make.
+  client's union as an unhandled case. See the `kind`-collision entry above (now `prd/39`) for why
+  the mistake was available to make.
+  **Two more things round twenty-five established while writing `prd/39`, 2026-11-16, and they both
+  cost this entry something.** The DB side is a **check constraint** —
+  `20260807000000_series_schema.sql`:44 is `kind text not null check (kind in ('TV_SEASON',
+  'MOVIE'))` — so a third value needs an append-only migration altering a constraint that **cannot
+  be read back from this machine** (`db dump` needs Docker), which no version of this entry has
+  named. Against that, one thing got **cheaper**: plan 36 centralised the media-type allowlist
+  (`GROUPABLE_MEDIA_TYPES` / `isGroupableMediaType`, `seriesGrouping.ts`:39-70), so the grouping side
+  is now one seam rather than the three scattered `mediaType ===` filters at :85, :137 and :302.
+  **It is also now the last entry on the list**, and `prd/39`'s Scope names the dependency in the
+  right direction: a third kind would make the `kind` collision worse, so plan 53 wants settling
+  first.
 - ~~**Step 7's degrade path has never been exercised.**~~ **Observed in the wild 2026-10-15**, and
   it held: Groq decommissioned `llama-3.3-70b-versatile`, the card reported the provider's 404 on
   its own line, and the rest of the screen carried on — which is exactly what the branch was
@@ -3311,6 +3342,47 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 53 — The word that names two unions · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is to be asked and answered alone before the other six are put at all**
+
+`prd/39-the-word-that-names-two-unions.md`. **Round twenty-five's pick, and the first inherited
+candidate in seven rounds** — the user chose it over a third `EntryKind`, the only other entry left
+on the list, both having been offered and passed over four times before this.
+
+**The collision, re-verified:** `GLOSSARY.md`:114 *reserves* the word *kind* for an entry's
+season-or-movie (*"_Avoid_: category, kind"*), `series.ts`:10 uses it that way and is backed by a
+Postgres column with a check constraint (`20260807000000_series_schema.sql`:44), and
+`seriesStatus.ts`:15 discriminates the **status** union on a field of the same name. **Its sharpest
+form is inside one file sixteen lines apart** — the union opens `{ kind: 'PLAN' }` at :15 and
+`EntryStatusInput { kind: EntryKind }` is declared at :30, with no comment telling them apart. The
+documented error the entry names was re-checked and holds: `progressMeter.ts`:157 and
+`malPush.ts`:25 read `status.kind` and **neither imports `EntryKind`**.
+
+**What the entry gets wrong, and it undersells it.** Its *"148 occurrences across 10 non-test files
+plus 26 test files"* is not a measure of anything, because **the two unions share their values, not
+just the word**: `ManualStatus` (`types.ts`:35) is `'PLAN' | 'CURRENTLY_WATCHING' | 'DROPPED' |
+'WATCHED_FORGOT' | 'NONE'`, and **four of those five strings are character-identical to four of
+`SeriesStatus['kind']`'s six**, so a grep for `'DROPPED'` cannot tell a manual override from a
+derived status. Measured properly: **`status.kind` is 28 occurrences in 10 non-test files**, status
+constructions are **12 non-test (all inside `seriesStatus.ts`) and 78 in tests**, and the identifier
+tail (`statusKindLabel`, `STATUS_FILTER_KINDS`, `LIKEABLE_STATUS_KINDS`, `StatusFilter`,
+`statusDotColor`'s parameter) is **38 occurrences across 10 files**. Entry-kind constructions, for
+contrast: 4 non-test, 56 in tests.
+
+**The finding that decides the plan, and it is why this is not just a rename.** `GLOSSARY.md`:71
+already holds the word — *"**Status**: Where the user stands on a whole series. Six of them"* — and
+there is **no glossary term "status kind" at all**, so the code coined a word for a concept the
+vocabulary already names, the one thing `docs/agents/domain.md` says not to do. **And the glossary
+has already answered this exact question once, the other way:** its header declares *Watched* as one
+word in two namespaces, "deliberately and unavoidably", defined once each. Meanwhile **the asymmetry
+settles which side could even move** — the status discriminant is **never persisted** (no `status`
+column exists; only `manual_status` is stored), so renaming it touches no migration and no payload;
+but `type` is taken by `series.type` and `state` by `watch_state`, leaving `status.status` or a
+coinage. **The side that is cheap to rename is the side with no better name; the side with the right
+name cannot be renamed.** That is the argument for declaring it, and it is not in the entry.
+
+**Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
+finish: two files and no code if q1 answers "declare".
 
 # Plan 52 — The link that deletes the way back · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is a vendor read and is to be asked and answered alone before the other six are put at all**
 
