@@ -52,9 +52,14 @@ check the user runs, and stop.
 > is the only one of the five that is a compliance decision** (guardrail #6 reaches one of its four
 > options), so read it before answering rather than picking off the recommendations.
 >
-> **Plan 46's step 2 is the one buildable step on this file right now** — a baseline
-> `npx expo export --platform web` plus `scripts/capture/check-image-payload.mjs`, terminal-only,
-> nobody at the keyboard. Steps 3–5 follow it: the 512px `mark.webp`, two tests, a re-measure.
+> **Plan 46's step 3 is the one buildable step on this file right now** — generate
+> `assets/mark.webp` (512×512, RGB, q90, **28,446 bytes**), point `AtLogoMark` at it, delete
+> `assets/splash-icon.png`, and change **no drawn size**. **It is the first step of this plan that
+> ends with a check the user runs**, so it stops for them: the mark on four surfaces, both
+> appearances, then at 200% browser zoom. Steps 4–5 follow — the two tests (a 64 KiB per-file
+> ceiling by reachability, and the sha pair), then a re-measure with
+> `node scripts/capture/check-image-payload.mjs --baseline 4524289`. **Step 2 landed 2026-11-16 and
+> that baseline is its number**, re-derived on today's tree rather than inherited.
 >
 > **What plan 46's sign-off taught, and it is a sharper form of plan 43's lesson.** Plan 43 said a
 > question whose two answers share a *symptom* must be asked on the *cause*. Plan 46 adds: **when one
@@ -3028,7 +3033,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 46 — The mark that weighs four megabytes · **SIGNED OFF 2026-11-15, all seven answers as recommended. Step 1 done; step 2 (the baseline export) is next and needs nobody at the keyboard**
+# Plan 46 — The mark that weighs four megabytes · **SIGNED OFF 2026-11-15, all seven answers as recommended. Steps 1–2 done; step 3 (the 512px `mark.webp`) is next and is the first step with a user check on it**
 
 `prd/32-the-mark-that-weighs-four-megabytes.md`. **Round eighteen's pick, and the candidate was new
 that sitting** — found while checking the three the list already held, which is the first time the
@@ -3068,6 +3073,10 @@ worth keeping from this sign-off:
   contains is a recommendation that has not been checked** — the standing rule about reading the
   source rather than answering from memory applies to our own `node_modules`, not only to vendors'
   web pages.
+
+**Step 2 landed 2026-11-16: `scripts/capture/check-image-payload.mjs`, and the baseline it printed
+is `--baseline 4524289`** — the web export's image bytes on today's tree, which is what step 5's
+≥95% is measured against. Figures and the two things the re-export settled are in `prd/32`'s step 2.
 
 **One thing the sign-off freed: "let the mark be large" is no longer blocked on the asset.** A 512
 mark covers a drawn size up to **170px at 3× DPR**, against the 76px the login screen draws today —

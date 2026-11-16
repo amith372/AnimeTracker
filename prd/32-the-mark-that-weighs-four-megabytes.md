@@ -55,7 +55,8 @@ icon:
 pixel ratio is **228 device pixels**. The asset is 2048, so it carries **9× the pixels per axis and
 81× the area** that the biggest call site can use.
 
-**Measured in the web export, not inferred.** `dist/` (exported 2026-11-10) holds
+**Measured in the web export, not inferred.** `dist/` (**re-exported 2026-11-16 by step 2** — the
+date this paragraph first carried, 2026-11-10, was wrong; see step 2) holds
 `assets/assets/icon.ea8a3abd….png` at its full 4,489,518 bytes:
 
 ```
@@ -113,7 +114,10 @@ it.
   at 34/36 on every subsequent screen. `expo-image` defaults `loading` to `'lazy'` on web, which
   does not help an above-the-fold image.
 - **Native install size.** The APK carries the `require()`d copy at full size, in addition to
-  whatever prebuild generates from the `app.json` icons. Unmeasured here — step 2 measures it.
+  whatever prebuild generates from the `app.json` icons. **Measured by step 2 on 2026-11-16:** the
+  android export carries the asset at its full **4,489,518 bytes — 20.8% of a 21,593,222-byte
+  export and 99.5% of all its image bytes**, the same share as on web. (An export, not an APK: the
+  installed app additionally carries prebuild's own icon mipmaps, which this plan does not touch.)
 - **Every clone, every fetch, every working copy.** 17.1 MB, of which 4.28 MB is reachable from
   nothing.
 
@@ -386,13 +390,52 @@ code: question 3's answer collided with success criterion 1 and that collision d
 and this document's claim that WebP's rendering was unverified was false of the repo.
 *Check: none — this step was the answers.*
 
-**Step 2 — The baseline, on today's tree.** Add `scripts/capture/check-image-payload.mjs`, in the
-shape of the five `check-*.mjs` already in that directory: run `npx expo export --platform web`,
-then walk `dist/` and print the total / fonts / images / js breakdown plus every image over 1 KB,
-largest first. Record the before figures in the commit.
+**Step 2 — The baseline, on today's tree.** ✅ **DONE 2026-11-16.**
+`scripts/capture/check-image-payload.mjs` runs the export itself and prints the breakdown; **the
+check passed** — images 4,524,289 bytes (+4.8 K of 4.31 MB, inside the 50 K tolerance) with
+`icon.<hash>.png` the largest at 99.2% of them.
+
+```
+total       25.88 MB     27,140,445 bytes
+fonts       19.02 MB     19,946,640 bytes   (73.5%)
+images       4.31 MB      4,524,289 bytes   (16.7%)   <- criterion 1's baseline
+js           2.54 MB      2,667,318 bytes   (9.8%)
+other        0.00 MB          2,198 bytes   (0.0%)
+
+  4384.3 K   99.2% of images   assets/assets/icon.ea8a3abd….png
+    14.2 K    0.3%             favicon.ico
+     9.2 K    0.2%             expo-router/assets/arrow_down….png
+     4.6 K    0.1%             expo-router/assets/unmatched….png
+     5.9 K                     the remaining 16 images, all under 1 KB
+```
+
+**So step 5 runs `--baseline 4524289`**, and criterion 1's ceiling is **226,214 bytes** (5% of it),
+derived by the script rather than from this document's "220 KB" prose.
+
+**Three things the re-export settled that the plan did not expect:**
+
+1. **This document's own baseline was mislabelled, and only re-exporting could show it.** The
+   figures above are byte-identical — to the byte, in all four buckets — to the ones this PRD was
+   written from. That is impossible if the `dist/` they came from was exported 2026-11-10 as the
+   Problem section said, because `9cd4c35` (`AppChip.tsx`, `recommend.tsx`) and `e19ceaf`
+   (`backDestination.ts`, `useBackDestination.ts`) both changed bundled source on 2026-11-15 and
+   would have moved the 2,667,318-byte entry bundle. The dist measured during the writing sitting
+   was therefore a *later* export, not the one its label claimed. **Question 7 was answered
+   correctly for a reason better than the one given**: the risk was not that the figures were stale,
+   it was that nobody could tell which tree they described.
+2. **The baseline is reproducible.** Two independent exports of the same tree, minutes apart,
+   produced identical totals in every bucket — so a non-zero delta at step 5 is the change, not the
+   bundler.
+3. **A native export reports zero images unless the sidecars are read.** Metro names native assets
+   by content hash with **no extension** (`dist-android/assets/ea8a3abd…`), so classifying by
+   extension alone reported the android export as holding no images at all — the exact opposite of
+   the finding. The script reads `metadata.json`'s `{path, ext}` for every asset and, off web, asks
+   for `--dump-assetmap` so the hash can be printed under its real name. That is how the native
+   figure above was taken.
+
 *Check (terminal, nobody at the keyboard): the script prints a breakdown whose image total is within
 a few KB of 4.31 MB and names `icon.<hash>.png` as the largest. If it does not, the tree has changed
-something this PRD did not measure and the plan stops here.*
+something this PRD did not measure and the plan stops here.* — **passed.**
 
 **Step 3 — The asset, and the deletion.** Generate `assets/mark.webp` — **512×512, RGB (the source
 alpha is fully opaque, so dropping it is lossless), WebP q90, 28,446 bytes** — commit it, and point

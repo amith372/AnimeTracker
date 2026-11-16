@@ -61,3 +61,6 @@ supabase/.temp/
 # how this grew to three entries and still missed the next script's two.
 check*.png
 discover-check*.png
+
+# Measurement exports from scripts/capture/check-image-payload.mjs (dist-android, dist-ios)
+dist-*/
