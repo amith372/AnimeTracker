@@ -10,9 +10,11 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-16
 >
-> **There is still no buildable step with code in it, and that is now because everything is waiting
-> on the user.** Plan 46 went complete 2026-11-16; round nineteen ran the same day and wrote
-> **`prd/33` / plan 47**, which is unsigned like the other five. So the routes are:
+> **There is still no buildable step with code in it, and that is because everything is waiting on
+> the user.** Plan 46 went complete 2026-11-16; round nineteen ran the same day and wrote
+> **`prd/33` / plan 47**, whose **q1 is answered and whose step 2 — the vendor read — is done**, so
+> it is the one PRD of the six that is part-signed and the one closest to buildable. So the routes
+> are:
 > **"continue"** → the asking again, for the next PRD, from the candidates below.
 > **"continue to the sign-off"** → **prefer `prd/33`**, whose q1 is answered and whose step 2 (the
 > vendor read) is **done** — what is left is q2, q3, q5, q6, q7, all now costed against a real
