@@ -10,9 +10,9 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-16
 >
-> **Two routes, and the words choose between them.** "Continue" → **plan 46 step 3**, named below.
+> **Two routes, and the words choose between them.** "Continue" → **plan 46 step 4**, named below.
 > "Continue to another PRD" → the asking, also below. "Continue the checks" → `CHECKS.md`, where
-> **Q and R are the first two unticked.**
+> **Q, R and S are the first three unticked.**
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
 > PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
@@ -56,14 +56,19 @@ check the user runs, and stop.
 > is the only one of the five that is a compliance decision** (guardrail #6 reaches one of its four
 > options), so read it before answering rather than picking off the recommendations.
 >
-> **Plan 46's step 3 is the one buildable step on this file right now** — generate
-> `assets/mark.webp` (512×512, RGB, q90, **28,446 bytes**), point `AtLogoMark` at it, delete
-> `assets/splash-icon.png`, and change **no drawn size**. **It is the first step of this plan that
-> ends with a check the user runs**, so it stops for them: the mark on four surfaces, both
-> appearances, then at 200% browser zoom. Steps 4–5 follow — the two tests (a 64 KiB per-file
-> ceiling by reachability, and the sha pair), then a re-measure with
-> `node scripts/capture/check-image-payload.mjs --baseline 4524289`. **Step 2 landed 2026-11-16 and
-> that baseline is its number**, re-derived on today's tree rather than inherited.
+> **Plan 46's step 4 is the one buildable step on this file right now** — the two tests, both in
+> `__tests__/fontPayload.test.ts`' shape: a **64 KiB** per-file payload ceiling scoped **by
+> reachability** from a `require()` in `app/` or `src/` (so `assets/icon.png` staying 4.28 MB is
+> correct and invisible to it), and a drift guard pinning a sha-256 of `assets/icon.png` beside one
+> of `assets/mark.webp`, with `python scripts/assets/generate-mark.py` in the failure message.
+> **Mutation-check both and each must fail its own test and no other** — point `AtLogoMark` back at
+> `icon.png` (ceiling fails, drift does not), then change one recorded hash (the reverse). Then
+> step 5 re-measures with `node scripts/capture/check-image-payload.mjs --baseline 4524289`;
+> **the derived expectation is 63,217 bytes, a 98.60% fall**, and it is derived on paper (28,446 for
+> the mark plus expo-router's untouched 34,771) rather than read off the script.
+> **Step 3 landed 2026-11-16 and owes check S, the user's** — the mark on four surfaces, both
+> appearances, then at 200% zoom. **Step 4 does not wait on it**: a test over bytes cannot tell
+> whether the gradient bands, which is exactly why S is a look and not a script.
 >
 > **What plan 46's sign-off taught, and it is a sharper form of plan 43's lesson.** Plan 43 said a
 > question whose two answers share a *symptom* must be asked on the *cause*. Plan 46 adds: **when one
@@ -1286,12 +1291,30 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
-more have been added since — check N, 2026-11-14, is the newest. And
+more have been added since — check S, 2026-11-16, is the newest. And
 "the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
 mostly; none needs a device.
 
-- **The selected Catch-up kind tab's label — check R, the newest line here (2026-11-15).** Open
+- **The mark after the asset swap — check S, the newest line here (2026-11-16).** Plan 46 step 3.
+  `AtLogoMark` draws `assets/mark.webp` (512×512, RGB, WebP q90, **28,446 bytes**) in place of the
+  2048×2048, 4,489,518-byte `assets/icon.png` it used to `require()`, at **no change to any drawn
+  size** — so the check is whether the step is the visual no-op it is meant to be. The mark on the
+  login screen (76px, the largest), the privacy notice, the Library header and the wide-web sidebar,
+  **in both appearances**, then **the login mark at 200% browser zoom**, which is the tightest case
+  the arithmetic knows about (304 real pixels of 512 at 2× DPR). Failure is visible banding or
+  stepping in the gradient — the artwork is `DESIGN.md`'s smooth three-hue Signature Gradient, which
+  is what a lossy encoder damages first — a soft, blurred or blocky edge, or a mark that has changed
+  shape or colour. A pass is "I cannot see any difference".
+  **Why this check carries more than usual:** step 4's two tests (the 64 KiB reachability ceiling
+  and the sha pair) are **not built yet**, so nothing but this look stands between the change and a
+  wrong asset. The fallback is costed and reversible — a 512px RGB PNG at 269.0 K, which still
+  clears a 95% fall on the total but not the ≥95% image criterion.
+  *Terminal half, already green: `npx tsc --noEmit` clean and `npx jest` 1155/1155 over 81 suites.
+  `webp` is in Metro's default `assetExts` and there is no `metro.config.js` overriding it;
+  `expo-image` 57.0.2 decodes WebP on all three platforms (the sign-off's four greps, recorded in
+  plan 46's section).*
+- **The selected Catch-up kind tab's label — check R (2026-11-15).** Open
   **For you → Catch up** and read the **selected** chip in the Seasons / Movies / Future releases
   row: it must say its own name and count, white on Control Blue. Before the fix it was a blank
   white pill — `onPrimary` `#FFFFFF` on `surface` `#FFFFFF`, **1.00:1**, and `#17130F` on `#221C16`,
@@ -3037,7 +3060,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 46 — The mark that weighs four megabytes · **SIGNED OFF 2026-11-15, all seven answers as recommended. Steps 1–2 done; step 3 (the 512px `mark.webp`) is next and is the first step with a user check on it**
+# Plan 46 — The mark that weighs four megabytes · **SIGNED OFF 2026-11-15, all seven answers as recommended. Steps 1–3 done; step 3 owes check S, the user's, and step 4 (the two tests) is next and does not wait on it**
 
 `prd/32-the-mark-that-weighs-four-megabytes.md`. **Round eighteen's pick, and the candidate was new
 that sitting** — found while checking the three the list already held, which is the first time the
@@ -3081,6 +3104,23 @@ worth keeping from this sign-off:
 **Step 2 landed 2026-11-16: `scripts/capture/check-image-payload.mjs`, and the baseline it printed
 is `--baseline 4524289`** — the web export's image bytes on today's tree, which is what step 5's
 ≥95% is measured against. Figures and the two things the re-export settled are in `prd/32`'s step 2.
+
+**Step 3 landed 2026-11-16, and the only thing it found was a parameter the PRD's own figure
+depended on and did not name.** `assets/mark.webp` is **28,446 bytes to the byte** — but only at
+Pillow's `method=6`. The encoder's default `method=4` from the same source, same filter, same
+quality gives **28,842**, and the PRD's table reports 28,446, so the figure was taken at 6 without
+saying so. **Reproducing a measured byte count is how an unstated parameter surfaces**; a step that
+had accepted "about 28 KB" would have shipped a different file than the one step 4 is about to pin a
+hash of. All four parameters — 512×512, RGB, LANCZOS, q90/method=6 — are now named in
+`scripts/assets/generate-mark.py`'s header **with why each is what it is**, which is also the
+regeneration command step 4's failure message names.
+Also in the step: `splash-icon.png` deleted (referenced by nothing, confirmed again by grep over
+`app.json`, `app/`, `src/` and `__tests__/`); `AtLogoMark`'s header comment rewritten so the "always
+match" sentence points at the test that will hold the guarantee rather than the one file that used
+to hold it by construction, and carrying the 170px-at-3× headroom so nobody re-derives it; and
+`src/theme/colors.ts`'s `brandGradient` comment corrected, which **named `assets/icon.png` as "the
+mark itself"** and would have been false the moment this step landed. The asset is verified RGB,
+512×512, no alpha channel. **No drawn size changed.** Owed **check S**.
 
 **One thing the sign-off freed: "let the mark be large" is no longer blocked on the asset.** A 512
 mark covers a drawn size up to **170px at 3× DPR**, against the 76px the login screen draws today —

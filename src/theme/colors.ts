@@ -163,8 +163,9 @@ export const colors = {
   // The app icon's own gradient, as the wordmark draws it (src/components/web/WebSidebar.tsx).
   // **Pinned in both appearances on purpose**: this is the mark, and the mark is the app icon
   // (DESIGN.md:146 use 1) — an icon that changes with the system appearance is a different icon.
-  // The "AT" mark itself is assets/icon.png and cannot drift at all; this token is the wordmark
-  // beside it, which has to match it.
+  // The "AT" mark itself is assets/mark.webp - the store icon's own artwork, cut to drawn size
+  // (src/components/AtLogoMark.tsx) - and cannot drift at all; this token is the wordmark beside
+  // it, which has to match it.
   brandGradient: ['#FF6F61', '#C58FC0', '#4FA3F7'],
   // The same three hues as a large *field* — the Discover hero and the For-you catch-up band.
   // Its own token rather than a second reader of `brandGradient` precisely because the two roles

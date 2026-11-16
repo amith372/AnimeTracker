@@ -449,7 +449,19 @@ screen, the privacy notice, the Library header and the wide-web sidebar, in both
 be indistinguishable from before — same colours, same gradient with no banding, same rounded corners,
 no softness. Then **zoom the browser to 200% and look at the login mark again**, which is the case
 the arithmetic says is tightest. Failure is any visible banding in the gradient, a soft or blocky
-edge, or a mark that has changed shape.*
+edge, or a mark that has changed shape.* — **built 2026-11-16, owed as check S.**
+
+**What step 3 landed, and the one thing it found.** `assets/mark.webp` is **28,446 bytes to the
+byte** — but only at Pillow's `method=6`. The same source, filter and quality at the encoder's
+default `method=4` gives **28,842**, so the table above was measured at 6 without recording it. That
+matters because **step 4 pins this file's hash**: a step that had accepted "about 28 KB" would have
+pinned a different file than the one this document costed. All four parameters are now named in
+`scripts/assets/generate-mark.py` with the reason for each, and that script is the regeneration
+command step 4's failure message names. Alongside: `splash-icon.png` deleted; `AtLogoMark`'s header
+rewritten to point the "always match" sentence at the test rather than at the single file, and to
+carry the 170px-at-3× headroom; and `src/theme/colors.ts`'s `brandGradient` comment corrected, which
+called `assets/icon.png` "the mark itself" and this step made false. The asset verifies as 512×512,
+RGB, no alpha. No drawn size changed.
 
 **Step 4 — The two tests.** Both in `__tests__/fontPayload.test.ts`' shape — walk the source, read
 the file, assert the bytes — and both with their figures derived from this PRD's table rather than

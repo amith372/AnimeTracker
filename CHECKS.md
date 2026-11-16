@@ -394,6 +394,34 @@ reason to read each of these for what it actually needs before assuming it needs
   terminal half is already green: typecheck clean, 1155/1155 tests, and the new ordering test was
   run against the broken code both ways round and fails each one on its own.*
 
+- [ ] **S. The mark, after its image got 158 times smaller — and the whole check is "can you tell?"**
+  Plan 46 step 3, built 2026-11-16. `AtLogoMark` used to draw the 2048x2048, 4.28 MB store icon at
+  34-76 px; it now draws `assets/mark.webp`, the same artwork at 512x512, RGB, WebP q90, 28,446
+  bytes. **No drawn size changed**, so this step is meant to be a visual no-op and the check is
+  whether it is one.
+  1. **Look at the mark on all four surfaces it appears on**: the **login screen** (the big one,
+     76px), the **privacy notice**, the **Library header**, and the **wide-web sidebar** (widen the
+     browser until the sidebar appears). **Expected: indistinguishable from before** - same three
+     hues, same smooth gradient, same rounded corners, same crispness.
+  2. **Both appearances.** Switch the system theme to dark and look again. The mark is pinned across
+     appearances on purpose, so it should look identical in both - which also means a fault shows up
+     in both.
+  3. **Then zoom the browser to 200% and look at the login mark again.** This is the tightest case
+     the arithmetic knows about: 76px drawn at 200% on a 2x screen asks for 304 real pixels out of
+     512, and it is the one place a 512px source could show. Fails if the edge goes soft or blocky
+     here while it was fine at 100%.
+
+  **Failure, for all three, is any of:** visible banding or stepping in the gradient (the artwork is
+  a smooth three-hue blend, which is exactly what a lossy encoder damages first), a soft or blurred
+  edge, blockiness, or a mark that has changed shape or colour. **A pass is "I cannot see any
+  difference".** If you can see one, say which surface and which appearance - the format decision is
+  reversible and the fallback (a 512px RGB PNG, 269 KB) is costed.
+
+  *Nothing here needs a device, a secret, a push or a MAL account - a browser is enough, and the
+  mark draws for a guest. The terminal half is already green: typecheck clean and 1155/1155 tests
+  over 81 suites. The two tests that hold this asset in place are **step 4, not yet built**, so this
+  check is the only thing standing between the change and a wrong asset.*
+
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got
