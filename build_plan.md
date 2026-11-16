@@ -11,15 +11,18 @@ check the user runs, and stop.
 > ## What a session told "continue" does, as of 2026-11-16
 >
 > **There is still no buildable step with code in it, and that is because everything is waiting on
-> the user.** Plan 46 went complete 2026-11-16; rounds nineteen through twenty-two all ran the same
-> day and wrote **`prd/33` / plan 47**, **`prd/34` / plan 48**, **`prd/35` / plan 49** and
-> **`prd/36` / plan 50**. Plan 47's **q1 is answered and its step 2 — the vendor read — is done**, so
-> it is the one PRD of the nine that is part-signed and the one closest to buildable. So the routes
-> are:
+> the user.** Plan 46 went complete 2026-11-16; rounds nineteen through twenty-three all ran the same
+> day and wrote **`prd/33` / plan 47**, **`prd/34` / plan 48**, **`prd/35` / plan 49**,
+> **`prd/36` / plan 50** and **`prd/37` / plan 51**. Plan 47's **q1 is answered and its step 2 — the
+> vendor read — is done**, so it is the one PRD of the ten that is part-signed and the one closest to
+> buildable. So the routes are:
 > **"continue"** → the asking again, for the next PRD, from the candidates below. **The inherited
-> list is down to two, and both have now been offered and passed over once** — a third `EntryKind`
-> and the `kind` collision — so the next round has to bring its own candidate. **Five rounds running
-> have been carried by one it brought**, so that is the expectation, not a fallback.
+> list is down to two, and both have now been offered and passed over three times** — a third
+> `EntryKind` and the `kind` collision — so the next round has to bring its own candidate. **Six
+> rounds running have been carried by one it brought**, so that is the expectation, not a fallback.
+> **Two of the last four PRDs are documentation-accuracy plans** (50, 51), which is worth noticing
+> before a third: the reading keeps finding them because `CLAUDE.md` and `SPECS.md` are large and
+> load-bearing, not because they are the most valuable thing left.
 > **"continue to the sign-off"** → **prefer `prd/33`**, whose q1 is answered and whose step 2 (the
 > vendor read) is **done** — what is left is q2, q3, q5, q6, q7, all now costed against a real
 > safe-zone number, with **q4 answered by the read itself** (PNG, not WebP). After that the
@@ -62,14 +65,14 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Nine sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> **Ten sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
 > (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
 > plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
 > profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon), plan 48 step 1
-> (`prd/34`, the mark's size and its radius), plan 49 step 1 (`prd/35`, an age and a version) and
-> plan 50 step 1 (`prd/36`, the comments that cite deleted code) — the newest, from round
-> twenty-two.** All nine PRDs are written, all unsigned,
-> every question carries a recommendation. They need the user's answers, so a session that opens one
+> (`prd/34`, the mark's size and its radius), plan 49 step 1 (`prd/35`, an age and a version),
+> plan 50 step 1 (`prd/36`, the comments that cite deleted code) and plan 51 step 1 (`prd/37`, the
+> grant guardrail #2 does not mention) — the newest, from round twenty-three.** All ten PRDs are
+> written, all unsigned, every question carries a recommendation. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
 > plan 41's shape (`prd/30` q3) — so **44 before 41**. After that **42** or **45**; **45's question 3
@@ -83,13 +86,23 @@ check the user runs, and stop.
 > **Its q2 is the one recommendation in any of the nine that should be read rather than taken**: the
 > research file says in as many words that whether this app wants an age gate at all is the user's
 > question and not a wording fix, and "no gate, recorded as a decision" is a live option.
-> **50 is the cheapest of the nine to open and the only one that touches no behaviour at all** —
+> **50 is the cheapest of the ten to open and the only one that touches no behaviour at all** —
 > its q1 picks which of three measured classes of stale comment is in scope and asks nothing else,
 > and its own criterion 6 is zero behaviour change. Two things in it are decisions rather than
 > recommendations to take: **q5 cannot be answered without reading `SPECS.md` §1 in the sitting**
 > (two comments cite a "plan doc open question" that may be nowhere, and the alternative — writing
 > new spec text to justify a comment — is backwards), and **q2's rule is the plan's durable
 > deliverable**, since no test can reach a false present-tense claim about a deleted architecture.
+> **51 is the one of the ten that touches a security boundary, and its q1 is a vendor read** — the
+> whole threat model rests on whether a later table-level `GRANT SELECT` is broader than a column
+> list, and the PRD **deliberately does not assert that from memory**. Its q1 is asked alone for a
+> *shape* reason rather than a cost one: if privileges union, the test must scan every migration and
+> the plan is three steps; if not, it is a one-file pin and two. **Its q7 is the only check in the
+> ten that can test the deployed system rather than the repo** — the user, in the SQL editor, as
+> their own user, running `select access_token from mal_accounts`, where **a refusal is the pass**.
+> **And its criterion 7 is the thing to hold onto in any sign-off of it: the code is right and the
+> documentation is wrong**, so the one edit the plan must not make is the one that would vindicate
+> the sentence by dropping the policy.
 >
 > **Plan 46 is done and owes only check S.** Steps 3–5 all landed 2026-11-16: the 28,446-byte
 > `assets/mark.webp`, `__tests__/imagePayload.test.ts` (seven cases, both mutations each failing
@@ -120,7 +133,7 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-three, with every earlier round's findings attached
+> ### The candidates for round twenty-four, with every earlier round's findings attached
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — six rounds running — so check the
@@ -262,13 +275,27 @@ check the user runs, and stop.
 > must not be flagged** (postgrest-js's own path at a pinned version). Same shape in the SQLite half:
 > **8 of 12 mentions are correct history it would be a regression to delete, 4 are false** — which is
 > why that criterion carries a **floor** rather than a target.
-> **Five rounds running have been carried by what the reading turned up rather than by the list** —
+> **Six rounds running have been carried by what the reading turned up rather than by the list** —
 > eighteen and nineteen brought their candidates outright, twenty brought the finding that reversed
-> its inherited one, twenty-one found five omissions in two entries that were otherwise correct, and
-> twenty-two found a whole class the list did not name while confirming both entries it inherited.
-> **That is now the expected shape of a round, not a run of luck**, and it has a corollary worth
-> stating: **the two entries still on the list have each been offered twice and passed over twice**,
-> so the next round should treat its own reading as the source and those two as the floor.
+> its inherited one, twenty-one found five omissions in two entries that were otherwise correct,
+> twenty-two found a whole class the list did not name, and twenty-three found a non-negotiable
+> guardrail misdescribing its own security mechanism. **That is now the expected shape of a round,
+> not a run of luck**, and it has a corollary worth stating: **the two entries still on the list have
+> each been offered three times and passed over three times**, so the next round should treat its own
+> reading as the source and those two as the floor.
+>
+> **Round twenty-three ran 2026-11-16, the second PRD of the sitting at the user's request, and also
+> brought its own candidate — the sixth time running.** It is
+> `prd/37-the-grant-guardrail-2-does-not-mention.md` and **plan 51**. The user chose it over the same
+> two, which have now been passed over three times each. **The round's reading also cleared four
+> things it had suspected**, and they are recorded so they are not re-derived: `AnimeRepository.ts`'s
+> optimistic-write machinery is sound (`rollbackLibrary`'s `undefined` branch is deliberate, with the
+> `query-core` line number that makes it necessary); `addSeries` is non-optimistic on purpose, since
+> it needs the server-assigned id; the `api_cache` policies are sound, with **no delete policy at
+> all** so one user can never wipe a shared cache; and the four tables that withhold `delete` from
+> `authenticated` (`api_cache`, `user_library_meta`, `taste_profiles`, `recommendation_lists`) do all
+> withhold it, exactly as `shared_libraries`' comment claims. **The grant surface is one designed
+> boundary across seven tables and no test reads any of it.**
 >
 > **What round twenty-two's own candidate got wrong, recorded because the standing warning is about
 > the list and this is the third round running where the error was mine instead.** The description I
@@ -2087,6 +2114,15 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   consumers (one of which this entry named by a function that does not exist), the import path's
   live arc-set defect, the one-way door in the key space, the three things this entry had wrong and
   the seven open questions are all there rather than here.
+- **Guardrail #2 misdescribes the mechanism protecting the MAL tokens — PROMOTED, 2026-11-16.**
+  It is `prd/37-the-grant-guardrail-2-does-not-mention.md` and **plan 51**, round twenty-three's
+  pick, brought by that round. One line, because the PRD and plan 51's section hold the rest —
+  **what a future round needs is only that the grant surface has already been read**: column grants
+  are load-bearing in `mal_accounts` (:31) and `shared_libraries` (:72-73) and nothing tests either;
+  the four tables that withhold `delete` from `authenticated` all do withhold it; the `api_cache`
+  policies are sound with no delete policy at all; and `AnimeRepository.ts`'s optimistic writes and
+  non-optimistic `addSeries` are both deliberate and correct. **Do not re-audit any of that before
+  plan 51 lands.**
 - **Source comments cite deleted modules and a document's missing sections — PROMOTED, 2026-11-16.**
   It is `prd/36-the-comments-that-cite-deleted-code.md` and **plan 50**, round twenty-two's pick,
   brought by that round rather than inherited. Recorded as one line because the three measured
@@ -2513,14 +2549,14 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Twenty-three sections as of 2026-11-16, and ten have unbuilt code: plan 37, plan 40, plan 41,
-plan 42, plan 44, plan 45, plan 47, plan 48, plan 49 and plan 50 — plan 43's remaining code is
-scroll restoration or nothing, and its step 2 decides which.** (Plan 38 was on this list until
+**Twenty-four sections as of 2026-11-16, and eleven have unbuilt code: plan 37, plan 40, plan 41,
+plan 42, plan 44, plan 45, plan 47, plan 48, plan 49, plan 50 and plan 51 — plan 43's remaining code
+is scroll restoration or nothing, and its step 2 decides which.** (Plan 38 was on this list until
 2026-11-16 while the sentence below it already said it was complete in code; it is off it now.) **Count the `# Plan` headings
 below rather than editing this number by hand** — the same rule the check gate's headline carries,
 and for the same reason: this sentence read "eighteen" and "seven" for a day after plans 46 to 49
-were written. Plans 46 to 50 are the newest; **43 is signed off and its step 2 is the user's**, 46 is
-complete in code and owes only check S, and every one of the other nine is a session's only move,
+were written. Plans 46 to 51 are the newest; **43 is signed off and its step 2 is the user's**, 46 is
+complete in code and owes only check S, and every one of the other ten is a session's only move,
 each one's step 1 being a sign-off.
 **Plan 44 and plan 41 are the one pair with an order between them: 44 first** (`prd/30` q3 — 44
 closes the truncation that is plan 41's bug-fix warrant, so signing 41 first wastes its status-line
@@ -3226,6 +3262,79 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 51 — The grant guardrail #2 does not mention · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is a vendor read and is to be asked and answered alone before the other six are put at all**
+
+`prd/37-the-grant-guardrail-2-does-not-mention.md`. **Round twenty-three's pick, the second PRD of
+that sitting at the user's request, and a candidate the round brought — the sixth time running.** The
+user chose it over the two left on the list, both of which had then been offered and passed over
+twice.
+
+**Stated plainly: guardrail #2 is one of six non-negotiables, it describes the mechanism keeping a
+user's MAL tokens out of their own browser, and it names the wrong mechanism.** It credits the
+protection to an absence ("RLS is deny-all (no policy)") and to a view, when the thing doing the work
+is a **column-level `GRANT`** it never mentions.
+
+**What `20260807000002_mal_accounts.sql` actually does**, against what the guardrail claims:
+- **There is a policy** — `mal_accounts_owner_select` at :26, `for select using (auth.uid() =
+  user_id)`. "Deny-all (no policy)" describes `mal_oauth_sessions` in the same file, which genuinely
+  has none and whose comment says so.
+- **The base table is readable by the owning user** at :31 — `grant select (user_id, mal_user_id,
+  created_at)` — so "only [the view] is ever readable by the owning user" is false.
+- **The column list in that grant is the protection**, and the guardrail does not mention column
+  grants at all. Only its last clause (service_role alone reads or writes the tokens) is true.
+
+**The migration says what the guardrail got wrong, in advance**, at :23 — *"Column-level (below) is
+what actually keeps the tokens hidden — a row-only policy would otherwise let a client `select
+access_token from mal_accounts` for their own row, which defeats server-side custody entirely."*
+**The migration is right and `CLAUDE.md` is wrong**, and `CLAUDE.md` is the file every session loads.
+
+**Why the direction of the error is the risk, not the error itself.** It describes the real
+protection as redundant, and **the plausible wrong edit is one this repo performs three times** —
+`20260807000001_grants.sql`:8, `20261019000000_reconcile_reviewed_at.sql`:29 and
+`20261019020000_series_drop_reason.sql`:42 all issue the ordinary table-level `grant select, insert,
+update, delete on public.series to authenticated` after a column was added. Copy that onto
+`mal_accounts` and — **subject to q1, which this PRD deliberately does not assert from memory** —
+the token columns become readable from the owner's own browser. **No test fails, nothing logs, the
+symptom is nothing at all.**
+
+**`SPECS.md`:145 repeats it and cites the guardrail for it** ("RLS deny-all + column-restricted, see
+`CLAUDE.md` guardrail #2"), so the error propagates from one file rather than having been made twice.
+
+**The same mechanism holds up a second table, and is documented properly there.**
+`20261015010000_shared_libraries.sql`:72-73 grants `insert (user_id)` and `update (display_name)`
+only, and calls the grants *"a departure from every other table here and the point of this block
+rather than boilerplate"*, explaining that **a client that cannot name the `slug` column cannot
+choose a predictable one** and that **a slug can never be changed**, which is what makes a revoked
+URL permanently dead rather than reassignable. **So `SPECS.md` §9's two load-bearing properties rest
+on those two grants** — and that comment is the house style guardrail #2's replacement should copy.
+
+**Nothing tests any of it.** 82 suites, 1163 tests, **none reads a grant.** Both shapes needed are
+already in the repo: `noLibraryWipe.test.ts` walks the tree and rejects a client delete filtered by
+anything but one series id, and `markAllWatched.test.ts`:288 reads one named migration and asserts
+over its SQL. **The main design constraint is that migrations are append-only**, so the one-file
+shape is the wrong precedent here — a later widening grant leaves a single-file assertion green.
+
+**And the deployed state cannot be read back from this machine** (`db dump` needs Docker), which cuts
+both ways: the migration text is the only ground truth a session has, **and no test here can honestly
+claim the live grants are right.** Criterion 5 makes the test say so in its own comment, and q7's
+check is the only thing that can test the running system — the user, in the SQL editor, as their own
+user, running `select access_token from mal_accounts`, where **a refusal is the pass.**
+
+**Criterion 7 is the one to hold onto: the code is right and the documentation is wrong.** The
+temptation is to change the code so the documentation becomes true — here that means dropping the
+policy to make "deny-all" accurate, which would break `mal_link_status` for the owning user and
+remove a working feature to vindicate a sentence. **No migration is edited by this plan.**
+
+**Explicitly not in it:** whether `mal_user_id` should be client-readable at all (guardrail #6 puts it
+in §3(c)'s scope and `CLAUDE.md` makes that the user's decision — this plan describes where it is
+readable from, it does not propose moving it); the `api_cache` policies, read while measuring and
+found sound, no delete policy at all by design; and a broad RLS audit, which plan 24 already ran.
+
+**Adjacency, named rather than hidden:** this is the second documentation-accuracy plan of one
+sitting, after plan 50, and the user was told so before choosing. **Plan 50's sites are dead citations
+with no behaviour behind them; this is a live security boundary**, and its deliverable is a test over
+SQL rather than a convention.
 
 # Plan 50 — The comments that cite deleted code · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
 
