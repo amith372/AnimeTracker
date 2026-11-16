@@ -10,9 +10,11 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-16
 >
-> **Two routes, and the words choose between them.** "Continue" → **plan 46 step 4**, named below.
-> "Continue to another PRD" → the asking, also below. "Continue the checks" → `CHECKS.md`, where
-> **Q, R and S are the first three unticked.**
+> **There is no buildable step left on this file.** Plan 46 — the last one with code in it — went
+> complete 2026-11-16, all five steps. So **"continue" now means the asking**: run the next round
+> from the candidates below and write one PRD, which is the standing instruction a few lines down.
+> "Continue the checks" → `CHECKS.md`, where **Q, R and S are the first three unticked** and all
+> three are browser-only, needing no device, no secret and no MAL account.
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
 > PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
@@ -56,19 +58,15 @@ check the user runs, and stop.
 > is the only one of the five that is a compliance decision** (guardrail #6 reaches one of its four
 > options), so read it before answering rather than picking off the recommendations.
 >
-> **Plan 46's step 4 is the one buildable step on this file right now** — the two tests, both in
-> `__tests__/fontPayload.test.ts`' shape: a **64 KiB** per-file payload ceiling scoped **by
-> reachability** from a `require()` in `app/` or `src/` (so `assets/icon.png` staying 4.28 MB is
-> correct and invisible to it), and a drift guard pinning a sha-256 of `assets/icon.png` beside one
-> of `assets/mark.webp`, with `python scripts/assets/generate-mark.py` in the failure message.
-> **Mutation-check both and each must fail its own test and no other** — point `AtLogoMark` back at
-> `icon.png` (ceiling fails, drift does not), then change one recorded hash (the reverse). Then
-> step 5 re-measures with `node scripts/capture/check-image-payload.mjs --baseline 4524289`;
-> **the derived expectation is 63,217 bytes, a 98.60% fall**, and it is derived on paper (28,446 for
-> the mark plus expo-router's untouched 34,771) rather than read off the script.
-> **Step 3 landed 2026-11-16 and owes check S, the user's** — the mark on four surfaces, both
-> appearances, then at 200% zoom. **Step 4 does not wait on it**: a test over bytes cannot tell
-> whether the gradient bands, which is exactly why S is a look and not a script.
+> **Plan 46 is done and owes only check S.** Steps 3–5 all landed 2026-11-16: the 28,446-byte
+> `assets/mark.webp`, `__tests__/imagePayload.test.ts` (seven cases, both mutations each failing
+> their own test and no other), and the re-measure — **image bytes 4,524,289 → 63,217, a 98.60%
+> fall**, hitting a figure derived on paper **to the byte**, with the fonts byte-identical across
+> the two exports as the control. Its section below holds the four numbers other work cites and the
+> two lessons; everything else is in `prd/32`.
+> **Check S is the user's and it is the whole of what the measurement cannot say** — criterion 1 is
+> green and nobody has yet confirmed the mark renders. A test over bytes cannot tell whether the
+> gradient bands, which is why S is a look and not a script.
 >
 > **What plan 46's sign-off taught, and it is a sharper form of plan 43's lesson.** Plan 43 said a
 > question whose two answers share a *symptom* must be asked on the *cause*. Plan 46 adds: **when one
@@ -1306,14 +1304,19 @@ mostly; none needs a device.
   stepping in the gradient — the artwork is `DESIGN.md`'s smooth three-hue Signature Gradient, which
   is what a lossy encoder damages first — a soft, blurred or blocky edge, or a mark that has changed
   shape or colour. A pass is "I cannot see any difference".
-  **Why this check carries more than usual:** step 4's two tests (the 64 KiB reachability ceiling
-  and the sha pair) are **not built yet**, so nothing but this look stands between the change and a
-  wrong asset. The fallback is costed and reversible — a 512px RGB PNG at 269.0 K, which still
-  clears a 95% fall on the total but not the ≥95% image criterion.
-  *Terminal half, already green: `npx tsc --noEmit` clean and `npx jest` 1155/1155 over 81 suites.
-  `webp` is in Metro's default `assetExts` and there is no `metro.config.js` overriding it;
-  `expo-image` 57.0.2 decodes WebP on all three platforms (the sign-off's four greps, recorded in
-  plan 46's section).*
+  **Why this check carries more than usual, now that steps 4 and 5 are both in.** The two tests and
+  the re-measure are green — **63,217 image bytes, a 98.60% fall**, hitting the paper figure to the
+  byte — and **not one of them can see the thing this check is for.** A sha-256 says the file is the
+  one that was measured; a byte count says the budget was met; neither has looked at the picture. So
+  criterion 1 is green and whether the mark still *renders* is unestablished, which is the whole of
+  what is left. The fallback is costed and reversible — a 512px RGB PNG at 269.0 K, which still
+  clears a 95% fall on the total but **not** the ≥95% image criterion, so a failure here reopens
+  q1 rather than just swapping a file.
+  *Terminal half, all of it green: `npx tsc --noEmit` clean and `npx jest` **1162/1162 over 82
+  suites**, the new suite being `__tests__/imagePayload.test.ts` — whose two mutations each fail
+  their own test and no other. `webp` is in Metro's default `assetExts` and there is no
+  `metro.config.js` overriding it; `expo-image` 57.0.2 decodes WebP on all three platforms (the
+  sign-off's four greps, recorded in plan 46's section).*
 - **The selected Catch-up kind tab's label — check R (2026-11-15).** Open
   **For you → Catch up** and read the **selected** chip in the Seasons / Movies / Future releases
   row: it must say its own name and count, white on Control Blue. Before the fix it was a blank
@@ -3060,109 +3063,63 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 46 — The mark that weighs four megabytes · **SIGNED OFF 2026-11-15, all seven answers as recommended. Steps 1–3 done; step 3 owes check S, the user's, and step 4 (the two tests) is next and does not wait on it**
+# Plan 46 — The mark that weighs four megabytes · **COMPLETE IN CODE 2026-11-16, all five steps. Owes check S, the user's, and nothing else**
 
-`prd/32-the-mark-that-weighs-four-megabytes.md`. **Round eighteen's pick, and the candidate was new
-that sitting** — found while checking the three the list already held, which is the first time the
-asking has promoted something it brought rather than something it inherited.
+`prd/32-the-mark-that-weighs-four-megabytes.md` holds the whole of it — the seven answers, the
+measurement table, the three choices step 4 took that the PRD did not specify, and the before/after
+export. Round eighteen's pick, and the first candidate the asking ever **brought** rather than
+inherited.
 
-**One line of source is the whole defect.** `src/components/AtLogoMark.tsx`:10 `require()`s
-`assets/icon.png` — 2048×2048, RGBA, **4,489,518 bytes** — and the app draws it at 34, 36, 64 and
-76 px. It is **the only image `require()` in the entire client source**, verified by sweeping every
-image import across `app/` and `src/`.
+**What it did, in one line: `AtLogoMark` stopped `require()`ing the 4,489,518-byte store icon to
+draw a 34–76 px mark and started drawing `assets/mark.webp` — 512×512, RGB, WebP q90 at
+`method=6`, 28,446 bytes. No drawn size changed.** Also: `splash-icon.png` deleted (referenced by
+nothing), `scripts/assets/generate-mark.py` added, `__tests__/imagePayload.test.ts` added.
 
-**Measured in the export, which is what makes this a plan rather than a suspicion.** `dist/` holds
-that asset at its full size: **16.5% of a 25.88 MB web export, and 99.3% of all its image bytes**.
-Every other image in the export is under 10 KB. Five steps: the sign-off, a baseline script, the
-asset plus a deletion, two tests, and a re-measure.
+**The four numbers worth carrying forward, because other work cites them:**
 
-**Step 1 landed 2026-11-15: all seven questions answered, every one as recommended.**
-`assets/mark.webp` at **512×512, 28,446 bytes**, replacing a 4,489,518-byte `require()`;
-`splash-icon.png` deleted; the "always match" guarantee re-held by a test pinning both files' hashes;
-a per-file payload ceiling of **64 KiB**, derived as 2.30× the asset and 1/68th of the file it
-replaces; and the export re-run at both ends rather than compared against a five-day-old `dist/`.
-**Two corrections came out of the asking and neither came out of the code** — which is the thing
-worth keeping from this sign-off:
-- **The two questions were asked in two rounds on purpose, q3 before q1, and it changed the answer.**
-  q3 (how much headroom) decides what q1 (what format) costs. 512 was taken — and a 512 RGB PNG is
-  275,491 bytes, landing the export's images at 303.0 K, a **93.14%** fall against a success
-  criterion written at ≥95%. **There is no PNG route that keeps 512px of headroom and clears 220 K.**
-  So the real choice was WebP or moving the criterion, and WebP was taken at **98.60%** —
-  **criterion 1 stands unchanged, and nothing was relaxed to fit an answer.** Asking them in one
-  round would have produced a 512 PNG and a quietly weakened criterion.
-- **The PRD overstated WebP's platform risk and the installed package settled it in four greps.**
-  It said rendering "has not been verified here" and iOS "cannot be verified on this machine at all",
-  and recommended PNG on that basis. `expo-image` **57.0.2** declares
-  `SDWebImageWebPCoder ~> 0.14.6` (`ios/ExpoImage.podspec`:34) and registers `WebPCoder.shared`
-  **unconditionally** at module init (`ios/ImageModule.swift`:353); Android decodes through Glide
-  (`android/build.gradle`:44); web renders a plain `<img>` (`src/web/ImageWrapper.tsx`:72); and
-  `webp` is in Metro's default `assetExts`. **A recommendation that hedges on a fact the repo already
-  contains is a recommendation that has not been checked** — the standing rule about reading the
-  source rather than answering from memory applies to our own `node_modules`, not only to vendors'
-  web pages.
+- **The web export's image bytes fell 4,524,289 → 63,217, a 98.60% fall**, against criterion 1's
+  ≥95%. The total went 27,140,445 → 22,679,372 (**4.25 MB**). The fonts were **byte-identical across
+  the two exports**, which is the control that makes the 4.25 MB the image and nothing else.
+- **63,217 was derived on paper before the script ran** — 28,446 for the mark plus expo-router's
+  untouched 34,771 — so the measurement confirmed the arithmetic rather than supplying it.
+- **512px covers a drawn size up to 170px at 3× DPR**, against the 76px the login screen draws. This
+  is the number that **unblocks "let the mark be large"**: that decision now has no asset work
+  attached and can be taken on its design merits alone.
+- **`method=6` is load-bearing and the PRD's table did not name it.** The encoder's default
+  `method=4` gives **28,842** from the same source, filter and quality. Step 4 pins this file's
+  hash, so a step that had accepted "about 28 KB" would have pinned a different file than the one
+  the PRD costed. **Reproducing a measured byte count is how an unstated parameter surfaces** — all
+  four are now in `generate-mark.py`'s header with the reason for each.
 
-**Step 2 landed 2026-11-16: `scripts/capture/check-image-payload.mjs`, and the baseline it printed
-is `--baseline 4524289`** — the web export's image bytes on today's tree, which is what step 5's
-≥95% is measured against. Figures and the two things the re-export settled are in `prd/32`'s step 2.
+**Two lessons, and the first is the one to reuse.**
 
-**Step 3 landed 2026-11-16, and the only thing it found was a parameter the PRD's own figure
-depended on and did not name.** `assets/mark.webp` is **28,446 bytes to the byte** — but only at
-Pillow's `method=6`. The encoder's default `method=4` from the same source, same filter, same
-quality gives **28,842**, and the PRD's table reports 28,446, so the figure was taken at 6 without
-saying so. **Reproducing a measured byte count is how an unstated parameter surfaces**; a step that
-had accepted "about 28 KB" would have shipped a different file than the one step 4 is about to pin a
-hash of. All four parameters — 512×512, RGB, LANCZOS, q90/method=6 — are now named in
-`scripts/assets/generate-mark.py`'s header **with why each is what it is**, which is also the
-regeneration command step 4's failure message names.
-Also in the step: `splash-icon.png` deleted (referenced by nothing, confirmed again by grep over
-`app.json`, `app/`, `src/` and `__tests__/`); `AtLogoMark`'s header comment rewritten so the "always
-match" sentence points at the test that will hold the guarantee rather than the one file that used
-to hold it by construction, and carrying the 170px-at-3× headroom so nobody re-derives it; and
-`src/theme/colors.ts`'s `brandGradient` comment corrected, which **named `assets/icon.png` as "the
-mark itself"** and would have been false the moment this step landed. The asset is verified RGB,
-512×512, no alpha channel. **No drawn size changed.** Owed **check S**.
+- **When one question's answer changes what another question costs, ask them in separate rounds,
+  dependency first.** q3 (how much headroom) was asked before q1 (what format), and it decided the
+  answer: a 512px RGB PNG is 275,491 bytes, a **93.14%** fall against a criterion written at ≥95%,
+  and **there is no PNG route that keeps 512px of headroom and clears 220 K**. So the real choice
+  was WebP or moving the criterion. WebP was taken, **criterion 1 stood unchanged**, and asking both
+  in one round would have produced a 512 PNG and a success criterion quietly relaxed to fit it. **A
+  criterion that moves to accommodate an answer is the failure this ordering prevents.** This is the
+  sharper form of plan 43's lesson that a question whose two answers share a *symptom* must be asked
+  on the *cause*.
+- **The PRD's own recommendation hedged on a fact four greps of `node_modules` settled.** It said
+  WebP rendering "has not been verified here" and recommended PNG on that basis; `expo-image`
+  **57.0.2** declares `SDWebImageWebPCoder` in its podspec and registers it unconditionally at
+  module init, Android decodes through Glide, web renders a plain `<img>`, and `webp` is in Metro's
+  default `assetExts`. **The standing "read the source, never answer from memory" rule applies to
+  our own installed packages, not only to vendors' pages.**
 
-**One thing the sign-off freed: "let the mark be large" is no longer blocked on the asset.** A 512
-mark covers a drawn size up to **170px at 3× DPR**, against the 76px the login screen draws today —
-so that deferred decision can be taken on its design merits whenever, with no asset work attached.
-That is the one reason the headroom was worth 16,849 bytes.
+**Three corrections it made to things this file and that PRD had wrong**, all caught by measuring
+the export rather than reasoning about it: the favicon is **converted** by `expo export`, not copied
+(`dist/favicon.ico` is 14,510 bytes), so `favicon.png` costs 4.28 MB of *repository* and nothing at
+runtime; the export's 19.02 MB of fonts is **plan 33's intended drawn set to the kilobyte**, not a
+second finding, and `prd/17` is not reopened; and the "Let the mark be large" entry's "96px" is
+wrong — the login mark is `size={76}`.
 
-**What writing it found, including two errors in my own candidate description.** The round's standing
-warning is that these entries are usually wrong; this one was mine and was wrong twice, both caught
-by measuring the export instead of reasoning about it.
-
-- **The favicon is not a 4.28 MB download, and the candidate said it was.** `expo export` *converts*
-  `expo.web.favicon` rather than copying it — `dist/favicon.ico` is **14,510 bytes**. So
-  `favicon.png` costs 4.28 MB of repository and nothing at runtime, which moves it out of the
-  performance problem and into the housekeeping one (`prd/32` q5, declined with the figure attached).
-- **The fonts are not a second finding, and they look like one.** 19.02 MB of the export is fonts —
-  73% — but 15.49 MB of it is `ShipporiMincho_700Bold` plus three `ZenKakuGothicNew` faces, which is
-  **plan 33's measured "15,497.9 KB drawn" to the kilobyte**. `prd/17` is right about the fonts and
-  nothing here reopens it.
-- **The repo holds four byte-identical copies of the file** (md5 `ea8a3abd…`): `icon.png`,
-  `favicon.png`, `splash-icon.png`, `android-icon-foreground.png` — 17.1 MB of one picture. And
-  **`splash-icon.png` is referenced by nothing at all**: not `app.json` (which names `icon`,
-  `favicon` and the three `adaptiveIcon` images and no splash), not any source file, and no
-  `expo-splash-screen` plugin is configured. It is the Expo template's leftover and q4 deletes it.
-- **The size is the resolution, not the encoder.** Re-encoding at 2048 with `optimize` saves 8%. The
-  file is large because the image is large, and it compresses at only **3.7×** because the artwork is
-  `DESIGN.md`'s Signature Gradient — the smooth three-hue blend PNG is worst at.
-- **The alpha channel is dead weight**, `getextrema()` `(255, 255)` at every pixel, so RGB is
-  lossless here and saves ~11% at every size. `AtLogoMark` rounds its own corners with
-  `borderRadius`, so transparency is not what makes the mark's shape.
-- **The one part that is not arithmetic is the invariant the component states in its own comment** —
-  *"Same source image as the real app icon … so this mark and the installed app icon always match"* —
-  which holds **by construction** today because there is one file. Every answer that shrinks the
-  bundle trades that guarantee for a convention, and q2 is what replaces it (recommended: a test
-  pinning both files' hashes, which is this repo's own idiom and needs no dependency).
-- **The whole table is measured bytes**, resize-and-re-encode, not estimates: 256px RGB PNG is
-  **78.8 K** and the same at 512 is **269.0 K**, while WebP is **11.0 K** and **27.8 K**. That
-  spread is why q3 — how much headroom to leave for the deferred "let the mark be large" decision —
-  **changes q1's answer**: the headroom costs 190 KB in PNG and 17 KB in WebP.
-- **It also corrects the "Let the mark be large" entry's number.** That entry says "96px on a 390px
-  screen is a favicon"; the login mark is `size={76}`. This plan deliberately changes **no drawn
-  size**, so that decision stays available on its own merits — but it is coupled to this one through
-  the asset size, which neither entry named.
+**What it declined, with the cost attached** (`prd/32` q5): the repo still holds **three
+byte-identical 4.28 MB copies** of one picture — `icon.png`, `favicon.png`,
+`android-icon-foreground.png`. Rebuilding them recovers **~12.8 MB of repository** and is blocked
+not on the work but on **one unread vendor fact**: what Expo and the two stores require of an icon.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 

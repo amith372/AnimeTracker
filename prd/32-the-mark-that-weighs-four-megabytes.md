@@ -478,13 +478,69 @@ that is derived on paper** (plan 43): point `AtLogoMark` back at `icon.png` and 
 test fails and the drift test does not; then change one recorded hash and confirm the reverse. Each
 mutation must fail its own test **and no other**, or the two are not measuring two things.
 *Check (terminal): `npx jest && npx tsc --noEmit` green, and the two mutations above each fail their
-own test and no other.*
+own test and no other.* — **PASSED 2026-11-16.** `__tests__/imagePayload.test.ts`,
+seven cases in two `describe`s. `npx tsc --noEmit` clean, `npx jest` **1162/1162 over 82 suites**.
+Both mutations behaved exactly as this step requires:
+
+| Mutation | Failed | Passed |
+|---|---|---|
+| `AtLogoMark` back at `icon.png` | the **two ceiling cases** — and the first names the regression in its own words: `src/components/AtLogoMark.tsx -> assets/icon.png (4489518 bytes)` | the three drift cases, and **all 81 other suites** |
+| one recorded sha-256 altered by one character | the **drift case**, printing both hashes and `python scripts/assets/generate-mark.py` | the four ceiling cases, and **all 81 other suites** |
+
+**Three choices in the test that the step took and the PRD did not specify:**
+
+- **The sweep matches a static `import … from '…png'` as well as a `require()`.** Metro treats the
+  two identically for assets, so the regression costs the same written either way; the PRD names
+  only `require()` because that is the form the defect happened to have, which is a fact about the
+  bug rather than about the property being guarded.
+- **The ceiling test asserts the found set *both ways*** — not just "nothing is over 64 KiB" but
+  "the one image found is `assets/mark.webp` at 28,446 bytes". Without that, a sweep that silently
+  stopped resolving paths would pass the ceiling vacuously, which is this repo's recorded failure
+  mode for a test derived on paper (plan 43: an assumed *input shape* passes a paper-derived test).
+- **The drift guard pins a byte count beside each hash.** A hash alone says a file changed; the size
+  beside it says *how*, before anyone opens either file — a matching size with a different hash is a
+  re-encode, a different size is a different picture.
 
 **Step 5 — Re-measure.** Re-run step 2's script and record the after figures beside the before ones.
 *Check (terminal): image bytes ≤ 220 KiB — the derived expectation is **63,217 bytes** (28,446 for the
 mark plus the 34,771 of expo-router's own nineteen images, which this plan does not touch), a 98.60%
 fall — and the total export down by ≥ 4 MB. Then one last look at the app, because a passing byte
-count on a mark nobody can read is not the goal.*
+count on a mark nobody can read is not the goal.* — **RUN 2026-11-16, and it hit the derived
+figure to the byte.**
+
+```
+=== dist/  (platform web, 51 files) ===
+total       21.63 MB     22,679,372 bytes      (was 25.88 MB / 27,140,445)
+fonts       19.02 MB     19,946,640 bytes      (unchanged, to the byte - plan 33's drawn set)
+images       0.06 MB         63,217 bytes      (was 4,524,289)
+js           2.54 MB      2,667,317 bytes      (was 2,667,318)
+other        0.00 MB          2,198 bytes      (unchanged)
+
+largest image: assets/assets/mark.<hash>.webp at 28,446 bytes (45.0% of all image bytes)
+fall:          98.60%   (criterion 1 wants >= 95%, i.e. images <= 220.9 K)
+PASS: yes
+```
+
+**Criterion 1 passes at 98.60%, and the figure was derived before the script ran.** 63,217 is
+28,446 for the mark plus 34,771 for expo-router's own nineteen images, which this plan does not
+touch — so the expectation was arithmetic, and the script agreeing with it to the byte is the
+measurement confirming the arithmetic rather than supplying it. The total fell **4,461,073 bytes
+(4.25 MB)**, clearing the ≥ 4 MB clause.
+
+**Two things in that table are worth more than the headline.**
+
+1. **The fonts are byte-identical and that is the control.** 19,946,640 before and after, in a run
+   that re-exported from scratch. A change of this shape could plausibly have moved them; it did
+   not, so the 4.25 MB is the image and nothing else came along with it.
+2. **The JS bundle moved by exactly one byte**, 2,667,318 → 2,667,317 — the asset's registered
+   filename is one character shorter inside the bundle. Not worth anything in itself, but it is
+   direct evidence the measurement resolves to the byte, which is what makes the two identical font
+   figures above meaningful rather than lucky.
+
+**What is left is the look, and it is the whole of what this measurement cannot say.** Criterion 1
+is now green and nobody has yet confirmed the mark still renders. That is **check S**, and the last
+clause of this step's check is the reason it is not optional: a passing byte count on a mark nobody
+can read is not the goal.
 
 ---
 

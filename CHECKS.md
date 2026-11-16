@@ -418,9 +418,12 @@ reason to read each of these for what it actually needs before assuming it needs
   reversible and the fallback (a 512px RGB PNG, 269 KB) is costed.
 
   *Nothing here needs a device, a secret, a push or a MAL account - a browser is enough, and the
-  mark draws for a guest. The terminal half is already green: typecheck clean and 1155/1155 tests
-  over 81 suites. The two tests that hold this asset in place are **step 4, not yet built**, so this
-  check is the only thing standing between the change and a wrong asset.*
+  mark draws for a guest. **The terminal half is entirely green and that is the point of this
+  line:** typecheck clean, **1162/1162 tests over 82 suites**, and the re-measured web export is
+  down from 4,524,289 image bytes to **63,217, a 98.60% fall**, hitting a figure derived on paper to
+  the byte. **None of that has looked at the picture.** A hash says the file is the one that was
+  measured and a byte count says the budget was met; whether the mark still renders is the one thing
+  only you can say.*
 
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
