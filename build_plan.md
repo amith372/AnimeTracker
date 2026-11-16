@@ -8,7 +8,11 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-15
+> ## What a session told "continue" does, as of 2026-11-16
+>
+> **Two routes, and the words choose between them.** "Continue" → **plan 46 step 3**, named below.
+> "Continue to another PRD" → the asking, also below. "Continue the checks" → `CHECKS.md`, where
+> **Q and R are the first two unticked.**
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
 > PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
