@@ -8,16 +8,22 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-16
+> ## What a session told "continue" does, as of 2026-11-17
 >
-> **There is still no buildable step with code in it, and that is because everything is waiting on
-> the user.** Plan 46 went complete 2026-11-16; rounds nineteen through twenty-four all ran the same
-> day and wrote **`prd/33` / plan 47**, **`prd/34` / plan 48**, **`prd/35` / plan 49**,
-> **`prd/36` / plan 50**, **`prd/37` / plan 51**, **`prd/38` / plan 52**, **`prd/39` / plan 53** and
-> **`prd/40` / plan 54**. Plan 47's **q1 is answered and its step 2 — the
-> vendor read — is done**, so it is the one PRD of the ten that is part-signed and the one closest to
-> buildable. So the routes are:
-> **"continue"** → the asking again, for the next PRD, from the candidates below. **The inherited
+> **There is a buildable step with code in it again, for the first time since plan 46 closed:
+> `prd/33` / plan 47 was SIGNED OFF ENTIRE on 2026-11-17** — all seven questions, every one as
+> recommended, plus an eighth the sign-off itself raised (Q8, the pad's size). Its step 2 was
+> already done, so **step 3 is the first unbuilt step in this file**. Plan 46 went complete
+> 2026-11-16; rounds nineteen through twenty-four all ran that day and wrote **`prd/33` / plan 47**,
+> **`prd/34` / plan 48**, **`prd/35` / plan 49**, **`prd/36` / plan 50**, **`prd/37` / plan 51**,
+> **`prd/38` / plan 52**, **`prd/39` / plan 53** and **`prd/40` / plan 54**. Twelve of those remain
+> unsigned. So the routes are:
+> **"continue"** → **plan 47 step 3**, then 4, then 5 — the layers, the test, the look. One step,
+> its own check, stop. **The "write the next PRD instead" instruction below was written when nothing
+> was buildable**, and the user's own phrasing already distinguishes the two: *"continue to another
+> prd"* routes to the asking, plain *"continue"* now routes to plan 47. If that is the wrong reading
+> on any given sitting, the user says which and this banner is corrected.
+> **"continue to another prd"** → the asking again, for the next PRD, from the candidates below. **The inherited
 > list is **empty**. Round twenty-five took the `kind` collision (`prd/39`, plan 53) and round
 > twenty-six took the last entry, a third `EntryKind` (`prd/40`, plan 54), after five offers.
 > **So a round now has nothing to inherit: it brings its own candidate or there is nothing to ask
@@ -30,16 +36,30 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue to the sign-off"** → **prefer `prd/33`**, whose q1 is answered and whose step 2 (the
-> vendor read) is **done** — what is left is q2, q3, q5, q6, q7, all now costed against a real
-> safe-zone number, with **q4 answered by the read itself** (PNG, not WebP). After that the
-> ordering among the rest is unchanged (**44 before 41**, then **42** or **45**), with **48**, **49**
-> and **50** placed wherever the user likes: each asks **q1 alone** that sitting, so all three are
-> short to open. **50's q1 is the cheapest of the nine** — it picks which of three measured classes
-> is in scope and asks nothing else — and **50 is the only one of the nine whose check cannot be a
-> look**, since it is zero behaviour change by criterion.
+> **"continue with the sign-offs"** → **`prd/33` is done and out of the queue** (signed off
+> 2026-11-17, in three rounds). **Prefer `prd/30` / plan 44 next**: its q1 is a two-way choice with
+> a precedent attached, and its answer also decides plan 41's shape (`prd/30` q3) — so **44 before
+> 41**. After that **42** or **45**, with **48**, **49** and **50** placed wherever the user likes:
+> each asks **q1 alone** that sitting, so all three are short to open. **50's q1 is the cheapest of
+> the twelve** — it picks which of three measured classes is in scope and asks nothing else — and
+> **50 is the only one whose check cannot be a look**, since it is zero behaviour change by
+> criterion.
+> **What `prd/33`'s sign-off taught, and it is the third ordering lesson in a row:** plan 46 said
+> ask dependency-first across rounds; plan 47 found the dependency **inside its own seven**. q2(b)
+> would have deleted the background layer outright and made q3 moot, so q3 was **held out of the
+> round q2 went in** and asked only after q2 came back (a). **And the combination of two
+> as-recommended answers produced a decision neither question contained** — q2(a) pads the
+> foreground, q3(b) leaves flat colour behind it, and *how wide the pad is* was in neither. It was
+> found by measuring `android-icon-monochrome.png` instead of quoting the PRD's own figures: the
+> themed layer's content is **49dp of 108** where the safe zone permits **66dp**, so padding "into
+> the safe zone" would have shipped the colour mark at **1.35×** the themed one — **item two on that
+> PRD's own failure list, reached by taking every recommendation.** The lesson to carry: **after a
+> multi-answer sign-off, re-read the answers together and measure what they imply, because an
+> interaction is nobody's question.**
 > **"continue the checks"** → `CHECKS.md`, where **Q, R and S are the first three unticked** and all
-> three are browser-only, needing no device, no secret and no MAL account.
+> three are browser-only, needing no device, no secret and no MAL account. **Plan 47 step 5 will add
+> a fourth that is not** — it needs an uninstall, a `npx expo run:android` and a look at the
+> launcher (q7, answered as the full look: drawer, home, recents, and the themed icon).
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
 > PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
@@ -72,16 +92,20 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Thirteen sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> **Twelve sign-offs are now waiting** — **plan 47's is done** (`prd/33`, 2026-11-17, all seven as
+> recommended plus Q8), leaving: **plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
 > (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
 > plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
-> profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon), plan 48 step 1
+> profile that says presence), plan 48 step 1
 > (`prd/34`, the mark's size and its radius), plan 49 step 1 (`prd/35`, an age and a version),
 > plan 50 step 1 (`prd/36`, the comments that cite deleted code), plan 51 step 1 (`prd/37`, the
 > grant guardrail #2 does not mention), plan 52 step 1 (`prd/38`, the link that deletes the way
 > back), plan 53 step 1 (`prd/39`, the word that names two unions) and plan 54 step 1 (`prd/40`, a
-> third entry kind) — the newest, from round twenty-six.** All thirteen PRDs are
-> written, all unsigned, every question carries a recommendation. They need the user's answers, so a session that opens one
+> third entry kind) — the newest, from round twenty-six.** All twelve PRDs are
+> written, all unsigned, every question carries a recommendation. **The per-PRD paragraphs below
+> each count the queue as it stood the round they were written** — "the nine", "the ten", "the
+> eleven", "the thirteen" — and every one of those counts included plan 47, which has since left
+> it. Read them as descriptions of the PRD they name, not as a current total; the total is twelve. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
 > plan 41's shape (`prd/30` q3) — so **44 before 41**. After that **42** or **45**; **45's question 3
@@ -3752,7 +3776,7 @@ an argument, and is labelled one.
 with a test behind it, the size a taste decision with a signature behind it. They fail differently
 and should revert independently.
 
-# Plan 47 — The icon that covers its own background · **PRD WRITTEN 2026-11-16; q1 answered and step 2 (the vendor read) DONE the same day. q2–q3 and q5–q7 are the sign-off that is left — q4 the read answered on its own**
+# Plan 47 — The icon that covers its own background · **SIGNED OFF ENTIRE 2026-11-17, every answer as recommended, plus an eighth question the sign-off raised. Step 2 (the vendor read) was already done, so STEP 3 IS BUILDABLE — the first unbuilt step with code in it since plan 46 closed**
 
 `prd/33-the-icon-that-covers-its-own-background.md`. **Round nineteen's pick, and the candidate was
 new that sitting** — the second round running to promote something the asking brought rather than
@@ -3840,6 +3864,56 @@ have signed off a plan committing to a WebP asset the toolchain cannot read, cut
 3dp per side too generous. **`prd/32` q5's vendor blocker is now paid** — `favicon.png` is the
 only part of it left, and `prd/33` q6 names it as the follow-up.
 
+## The rest of the sign-off, 2026-11-17 — **all seven answered, every one as recommended, and an eighth that was not in the PRD**
+
+The answers are in `prd/33`'s table and under each question; what follows is only what a session
+about to build step 3 needs.
+
+- **q2 (a): the artwork is kept, padded, and cut with transparency outside the pad.** The two-layer
+  design the monochrome layer already shows was intended gets finished rather than overruled.
+- **q3 (b): `assets/android-icon-background.png` is deleted** and `backgroundImage` comes out of
+  `app.json`, leaving `backgroundColor: "#E6F4FE"` to be emitted as `@color/iconBackground`. That
+  is **544,703 repository bytes and 377,692 generated bytes** across five densities, none of which
+  could ever reach a screen.
+- **q5 (a): the test asserts the invariant** — a declared `backgroundImage` requires a transparent
+  foreground pixel — **not a hash pin**, which would have pinned the broken file.
+- **q6 (no): `favicon.png` is a follow-up**, to be named in "What is still owed" the day this plan
+  lands, carrying `prd/32` q5's 14,510-byte measurement with it.
+- **q7: the full look** — drawer, home screen, recents, and the themed icon.
+
+**q3 was deliberately held out of the round q2 went in**, because q2(b) would have deleted the
+background layer and made q3 moot. That is plan 46's dependency-first ordering applied **inside one
+plan's own question set**, not just across rounds, and it is the second thing this plan has now
+taught about ordering.
+
+**Q8 — the question the sign-off produced, and the reason to re-read answers together.** q2(a) pads
+the foreground; q3(b) puts flat colour behind it; **neither asked how wide the pad is.** Measured in
+the sitting from `assets/android-icon-monochrome.png` rather than quoted from the PRD:
+its alpha bbox is `(117, 123, 313, 299)` of 432 — insets of **27.1 / 28.5 / 27.5 / 30.8%** and a
+content box of **49 × 44 dp** of 108. The 66dp safe zone is **19.44%** per side. So padding "into
+the safe zone" draws the colour mark **66dp against the themed icon's 49dp — 1.35×**, which is
+**item two on this PRD's own q7 failure list.** Taking every recommendation would have shipped a
+known failure. **Answered (a): match the monochrome — 27.1% per side, 29.3dp of 108**, which is
+inside both the 66dp and 72dp readings and so does not stake the icon on the vendor discrepancy the
+read could not resolve. **The cost is accepted in writing: ~44% more linear margin than the
+platform requires.** If it reads too small at check time the fix is a safe-zone foreground *plus* a
+re-cut monochrome, never a silent widening of the foreground alone.
+
+**Two clauses of the plan changed in the sign-off, and step 3 and step 4 both moved:**
+
+- **Step 3's inset is 27.1% per side (29.3dp), not the 21dp the PRD had written.** The script header
+  must record all three numbers — 21dp (66dp safe zone), 18dp (the API reference's 72dp), 29.3dp
+  (the monochrome layer's measured box, which is what is matched) — and say which was taken and
+  why, citing `docs/research/android-adaptive-icon.md`. **A later reader must not "fix" 29.3 back
+  to 21 without re-cutting the monochrome in the same commit.**
+- **Step 4's mutation became two-part.** Because q3(b) leaves no `backgroundImage` at all, restoring
+  the opaque foreground *alone* must **not** fail the test; the mutation that proves it is restoring
+  **the opaque foreground and the `backgroundImage` together**. Run the one-part mutation too and
+  confirm it passes — a test that fails on the foreground by itself is testing the wrong thing.
+- **And one clause died: q7's "visible seam" is unlookable.** Flat colour behind a transparent pad
+  is one image, not two. What replaces it at check time: `#E6F4FE` reading as a flat field with the
+  mark centred in it.
+
 # Plan 46 — The mark that weighs four megabytes · **COMPLETE IN CODE 2026-11-16, all five steps. Owes check S, the user's, and nothing else**
 
 `prd/32-the-mark-that-weighs-four-megabytes.md` holds the whole of it — the seven answers, the
@@ -3900,7 +3974,10 @@ not on the work but on **one unread vendor fact**: what Expo and the two stores 
 **Plan 47 has since taken most of this over.** `prd/33` q1 is that exact vendor read, and
 `android-icon-foreground.png` — one of the three copies — is the thing it rewrites, for a reason
 that has nothing to do with bytes: it is in the wrong slot. What is left over for a follow-up is
-`favicon.png` alone, which `prd/33` q6 recommends naming here the day plan 47 lands.
+`favicon.png` alone, which `prd/33` q6 recommends naming here the day plan 47 lands — **q6 was
+answered "no, a follow-up" on 2026-11-17, so this line is now the standing instruction and not a
+recommendation: add `favicon.png`'s own entry here, with the 14,510-byte figure, the day plan 47's
+step 5 is ticked.**
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 

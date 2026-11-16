@@ -1,17 +1,25 @@
 # PRD 33 — The icon that covers its own background
 
-**Plan 47. Written 2026-11-16 by round nineteen of the asking. PARTLY SIGNED OFF — q1 answered
-2026-11-16 as recommended; q2–q7 are still open, each with a recommendation.**
+**Plan 47. Written 2026-11-16 by round nineteen of the asking. SIGNED OFF 2026-11-17 — all seven
+questions answered, every one as recommended, in three rounds (q1 alone on 2026-11-16, then
+q2/q5/q6/q7 together with q3 held back, then q3). An eighth question the sign-off raised was
+answered in the same sitting.**
 
 | | answer |
 |---|---|
 | **Q1** read the geometry first | **YES — done 2026-11-16: `docs/research/android-adaptive-icon.md`. It corrected the safe zone and reversed q4.** |
-| **Q2** what the foreground becomes | open |
-| **Q3** what the background becomes | open |
-| **Q4** new asset or rewrite in place | open |
-| **Q5** what holds criterion 1 | open |
-| **Q6** `favicon.png` in this plan | open |
-| **Q7** the check | open |
+| **Q2** what the foreground becomes | **(a) the existing artwork, padded, transparent outside it** |
+| **Q3** what the background becomes | **(b) `backgroundColor` alone — `android-icon-background.png` deleted** |
+| **Q4** new asset or rewrite in place | **rewrite `android-icon-foreground.png` in place, as a PNG** (answered by q1's read) |
+| **Q5** what holds criterion 1 | **(a) assert the invariant: a declared `backgroundImage` requires a transparent foreground pixel** |
+| **Q6** `favicon.png` in this plan | **no — follow-up, recorded as unblocked** |
+| **Q7** the check | **the full look: drawer, home, recents, and the themed icon** |
+| **Q8** how big the padded foreground is | **match the monochrome layer — 27.1% inset per side, ~49dp of 108, not the 66dp safe-zone boundary** |
+
+**Q8 did not exist when this PRD was written.** It was raised by the sign-off, out of the
+combination q2(a) + q3(b), and it is recorded below with the other seven. The shape of it is the one
+these sign-offs keep producing: **the answers interact, and the interaction is a decision nobody
+wrote down.** See Q8.
 
 **q1 was asked alone and answered alone, which is the ordering plan 46's sign-off taught — and it
 earned its keep twice over.** The read **corrected the safe zone** this document was written
@@ -320,6 +328,12 @@ Expo and the two stores require of an icon."* One read settles both.
 > bounds. (b) is the cheapest and is the honest fallback if q1's read says the background layer
 > cannot be made to work — it satisfies criterion 1 by deletion, which the criterion explicitly
 > allows.
+>
+> **ANSWER 2026-11-17: (a), as recommended.** The artwork is kept, padded, and cut with
+> transparency outside the pad. **Two consequences the answer carries, both live for step 3:** the
+> background layer becomes a layer that will actually be *seen*, which is what made q3 a real
+> question rather than a formality — it was held out of the same round for exactly that reason;
+> and the pad's size became a decision in its own right, which is **Q8**.
 
 ### Q3 — What does the background layer become?
 
@@ -337,6 +351,15 @@ mark drawn twice at two sizes.
 > used. (a) is the prettier answer and wants a design decision this plan has put out of scope — the
 > gradient field is `DESIGN.md`'s Signature Gradient and choosing a crop of it is not housekeeping.
 > **(c) is the only option that fails criterion 1** and is listed to be ruled out explicitly.
+>
+> **ANSWER 2026-11-17: (b), as recommended, and asked in its own round after q2.** The padded mark
+> sits on flat `#E6F4FE`; `assets/android-icon-background.png` is deleted and `backgroundImage`
+> comes out of `app.json`, so the plugin emits `@color/iconBackground`.
+> **Note what this does to the shipped set: after this plan there is no `backgroundImage` at all**,
+> so q5's test stops being a statement about the current files and becomes a guard against the pair
+> being reintroduced. That is the form it was recommended in and it does not change — but it is
+> worth saying plainly, because a reader who checks the test against `app.json` will find its
+> premise false by design.
 
 ### Q4 — Does the new foreground get its own asset, or is `android-icon-foreground.png` rewritten in place?
 
@@ -367,6 +390,14 @@ mark drawn twice at two sizes.
 > recorded: *an assumed input shape passes a test derived on paper.* Under q3's recommended (b) the
 > test still has work to do — it asserts the pair is never reintroduced, so it reads as "if there is
 > a background image, the foreground must be able to show it".
+>
+> **ANSWER 2026-11-17: (a), as recommended.** And since q3 went to (b), that last clause is now the
+> whole of the test's job: it is a reintroduction guard, vacuously true against the shipped
+> `app.json` and failing the moment someone pairs an opaque foreground with a background image
+> again. **The mutation in step 4 is therefore two-part** — restoring the opaque foreground *alone*
+> must **not** fail it, since there is no `backgroundImage` left to pair with, so the mutation that
+> proves the test is restoring **both**. Step 4 says so now; the one-part mutation the PRD
+> originally specified would have "passed" while testing nothing.
 
 ### Q6 — Does `favicon.png` get dealt with in this plan?
 
@@ -377,6 +408,10 @@ plan is about to pay for anyway.
 > holds this plan to one subject, and the saving is repository bytes only (`expo export` converts
 > the favicon to a 14,510-byte `.ico`, measured in `prd/32`). **But the blocker genuinely clears
 > here**, so it should be recorded as unblocked rather than left looking expensive.
+>
+> **ANSWER 2026-11-17: no, as recommended.** It goes into `build_plan.md`'s "What is still owed" as
+> **unblocked** the day plan 47 lands, carrying `prd/32` q5's measurement with it so the next reader
+> does not re-derive the 14,510 bytes.
 
 ### Q7 — What is the check, given it needs a device?
 
@@ -385,6 +420,45 @@ plan is about to pay for anyway.
 > icon if the device's launcher offers it. **The user starts the emulator and the build**, per rule
 > 1. Failure is a cropped head, a mark that has become noticeably smaller or larger than the
 > monochrome version, or a visible seam between the two layers.
+>
+> **ANSWER 2026-11-17: the full look, as recommended — all four surfaces, the themed icon
+> included.** The themed icon is not optional padding on this check: it is the surface **Q8 was
+> answered to protect**, and the only one that can show the colour and themed marks drawing at
+> different sizes. **One clause of the recommendation is now dead and should not be looked for** —
+> under q3(b) there is a flat colour behind a transparent pad, so there are no two images to seam.
+> What replaces it: `#E6F4FE` reading as a flat field, with the mark centred in it.
+
+### Q8 — How big is the padded foreground? *(raised by the sign-off, 2026-11-17)*
+
+**Not one of the original seven**, and it exists only because q2 went to (a). "Padded into the safe
+zone" names a *maximum*, not a size — and the set already contains a layer that answered the same
+question differently.
+
+**Measured in the sitting, from the file rather than from this document:**
+`assets/android-icon-monochrome.png`'s alpha bounding box is `(117, 123, 313, 299)` of 432, i.e.
+insets of **27.1 / 28.5 / 27.5 / 30.8%** and a content box of **49 × 44 dp** of the 108dp canvas.
+The 66dp safe zone is an inset of **19.44%** per side. So a foreground padded to the safe-zone
+boundary draws the mark **66dp wide against the themed icon's 49dp — 1.35×**, which is the second
+item on q7's own failure list. **The two numbers already in this PRD were never compatible**, and
+nothing said so because nothing had put them side by side.
+
+- **(a) Match the monochrome layer:** 27.1% per side, content ≈49dp.
+- **(b) Fill the safe zone:** 21dp per side (19.44%), content 66dp, monochrome untouched.
+- **(c) Fill the safe zone and re-cut the monochrome to 66dp as well.**
+
+> **RECOMMENDED: (a).** It is what the monochrome entry under Edge cases already asks for in words
+> ("the two layers should end up with *similar* insets"), and it is **inside both the 66dp and 72dp
+> readings** — the one option that does not stake the icon on the vendor discrepancy this plan could
+> not resolve. (b) ships a known q7 failure. (c) edits the one asset in the set that is currently
+> right, which Edge cases forbids, and doubles the assets to cut.
+>
+> **ANSWER 2026-11-17: (a), as recommended.** The foreground is padded to **27.1% per side**
+> (29.3dp of 108), **not** the 66dp safe-zone boundary. **The cost is accepted explicitly: the icon
+> carries ~44% more linear margin than the platform requires and will read smaller on the launcher
+> than most apps' icons.** That is the price of the colour and themed marks agreeing, and of not
+> betting on 66 over 72. **If it reads as too small at check time, the fix is (c) — safe-zone
+> foreground plus a re-cut monochrome — and not a silent widening of the foreground alone**, which
+> would reintroduce the mismatch this answer exists to prevent.
 
 ---
 
@@ -393,6 +467,14 @@ plan is about to pay for anyway.
 **Step 1 — The sign-off.** Put the seven questions above to the user, **q1 first and alone**, since
 q2, q3 and q4 are all costed against its answer. Record every answer in this file.
 *Check: the answers are written down here, and any that went against the recommendation says why.*
+— **DONE 2026-11-17, in three rounds, and no answer went against a recommendation.** q1 alone
+(2026-11-16, step 2 ran the same day); then q2, q5, q6 and q7 together with **q3 deliberately held
+back**, because q2(b) would have deleted the background layer and made q3 moot — plan 46's ordering
+lesson applied a second time inside one plan. q2 came back (a), so q3 was asked in its own round and
+went to (b). **The sign-off also produced an eighth question** (Q8, the pad's size), found by
+measuring the monochrome layer rather than quoting this PRD's own figures, and answered the same
+sitting. **One clause of the plan died in the sign-off and one grew:** q7's "visible seam" is
+unlookable under q3(b), and step 4's mutation became two-part.
 
 **Step 2 — The vendor read** (q1). One `research` run into `docs/research/`, primary sources only,
 plus its line in `docs/research/README.md` the same sitting. It must settle: the adaptive-icon
@@ -410,20 +492,31 @@ quotes are in the file, and the `.webp` failure was reproduced directly
 (`Sharp.isAvailableAsync() === false`; `generateImageAsync` on `assets/mark.webp` throws
 `Unsupported MIME type: image/webp`, on `assets/icon.png` succeeds).
 
-**Step 3 — The layers.** Cut the new foreground **as a PNG** (q4, corrected), apply q3's answer to
-the background, update `app.json`. Extend `scripts/assets/generate-mark.py` (or add a sibling) so
-the cut is reproducible and its parameters are recorded, exactly as plan 46 required of
-`mark.webp` — **and name the inset in the script's header as 21dp of 108 (19.4% per side), citing
-`docs/research/android-adaptive-icon.md` and saying in one line that the API reference's 72dp
-would give 18dp and was not taken.** A future reader finding 66 where Android's API reference says
-72 must not have to re-run this round's research to know why.
+**Step 3 — The layers.** Cut the new foreground **as a PNG** (q4, corrected), **delete
+`assets/android-icon-background.png` and `app.json`'s `backgroundImage`** (q3), leaving
+`backgroundColor: "#E6F4FE"` to be emitted as `@color/iconBackground`. Extend
+`scripts/assets/generate-mark.py` (or add a sibling) so the cut is reproducible and its parameters
+are recorded, exactly as plan 46 required of `mark.webp`.
+
+**The inset is 27.1% per side — 29.3dp of 108 — and not the safe zone's own 21dp** (Q8). **The
+script's header must record all three numbers and why this one was taken**, citing
+`docs/research/android-adaptive-icon.md`: the 66dp safe zone would give 21dp per side (19.44%); the
+API reference's 72dp would give 18dp; **what is actually matched is the existing monochrome layer's
+measured bounding box**, so the colour and themed icons draw at the same size and the result sits
+inside both vendor readings. A future reader finding 29.3 where Android says 21 must not have to
+re-run this round's research to know why — and must not "fix" it back to 21 without re-cutting the
+monochrome layer in the same commit.
 *Check (terminal): `npx expo prebuild --platform android` regenerates `mipmap-*`, and the generated
 `ic_launcher_foreground.webp` now has `alpha` extrema of `(0, 255)` rather than `(255, 255)` — or,
 under q3(b), `ic_launcher_background.webp` is gone from all five density folders.*
 
 **Step 4 — The test** (q5). In `__tests__/imagePayload.test.ts`, whose sweep already reads image
-bytes. Mutation-check it: restore the opaque foreground and confirm it fails, **and that it fails
-alone**.
+bytes. **The mutation is two-part, per q5's answer:** because q3(b) removes `backgroundImage`
+entirely, restoring the opaque foreground *alone* must **not** fail this test — there is nothing for
+it to pair with. The mutation that proves the test is **restoring the opaque foreground and the
+`backgroundImage` together**, which must fail it, **and fail it alone**. Run the one-part mutation
+as well and confirm it *passes*: a test that fails on the foreground by itself is testing the wrong
+thing.
 *Check (terminal): `npx jest && npx tsc --noEmit` green, and the mutation fails its own test and no
 other.*
 
