@@ -11,20 +11,23 @@ check the user runs, and stop.
 > ## What a session told "continue" does, as of 2026-11-16
 >
 > **There is still no buildable step with code in it, and that is because everything is waiting on
-> the user.** Plan 46 went complete 2026-11-16; rounds nineteen and twenty both ran the same day and
-> wrote **`prd/33` / plan 47** and **`prd/34` / plan 48**. Plan 47's **q1 is answered and its step 2
-> — the vendor read — is done**, so it is the one PRD of the seven that is part-signed and the one
-> closest to buildable. So the routes are:
+> the user.** Plan 46 went complete 2026-11-16; rounds nineteen through twenty-two all ran the same
+> day and wrote **`prd/33` / plan 47**, **`prd/34` / plan 48**, **`prd/35` / plan 49** and
+> **`prd/36` / plan 50**. Plan 47's **q1 is answered and its step 2 — the vendor read — is done**, so
+> it is the one PRD of the nine that is part-signed and the one closest to buildable. So the routes
+> are:
 > **"continue"** → the asking again, for the next PRD, from the candidates below. **The inherited
-> list is down to one** (a third `EntryKind`) plus **one round twenty-one brought and the user did not
-> pick** (the `kind` collision), so the next round has to bring its own candidate or work from those
-> two.
+> list is down to two, and both have now been offered and passed over once** — a third `EntryKind`
+> and the `kind` collision — so the next round has to bring its own candidate. **Five rounds running
+> have been carried by one it brought**, so that is the expectation, not a fallback.
 > **"continue to the sign-off"** → **prefer `prd/33`**, whose q1 is answered and whose step 2 (the
 > vendor read) is **done** — what is left is q2, q3, q5, q6, q7, all now costed against a real
 > safe-zone number, with **q4 answered by the read itself** (PNG, not WebP). After that the
-> ordering among the rest is unchanged (**44 before 41**, then **42** or **45**), with **48** placed
-> wherever the user likes: its q1 is a yes/no on one cheap measurement and nothing else is asked
-> that sitting, so it is the shortest sign-off of the seven to open.
+> ordering among the rest is unchanged (**44 before 41**, then **42** or **45**), with **48**, **49**
+> and **50** placed wherever the user likes: each asks **q1 alone** that sitting, so all three are
+> short to open. **50's q1 is the cheapest of the nine** — it picks which of three measured classes
+> is in scope and asks nothing else — and **50 is the only one of the nine whose check cannot be a
+> look**, since it is zero behaviour change by criterion.
 > **"continue the checks"** → `CHECKS.md`, where **Q, R and S are the first three unticked** and all
 > three are browser-only, needing no device, no secret and no MAL account.
 >
@@ -59,12 +62,13 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Eight sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> **Nine sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
 > (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
 > plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
 > profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon), plan 48 step 1
-> (`prd/34`, the mark's size and its radius) and plan 49 step 1 (`prd/35`, an age and a version) —
-> the newest, from round twenty-one.** All eight PRDs are written, all unsigned,
+> (`prd/34`, the mark's size and its radius), plan 49 step 1 (`prd/35`, an age and a version) and
+> plan 50 step 1 (`prd/36`, the comments that cite deleted code) — the newest, from round
+> twenty-two.** All nine PRDs are written, all unsigned,
 > every question carries a recommendation. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
@@ -76,9 +80,16 @@ check the user runs, and stop.
 > `src/theme/colors.ts` both argue for in writing, which one of its three options contradicts.
 > **49 is the one with a real external obligation in it**, and like 47 and 48 its step 1 asks q1
 > alone — here a yes/no on re-reading MAL's privacy policy §11 and §14 before designing against them.
-> **Its q2 is the one recommendation in any of the eight that should be read rather than taken**: the
+> **Its q2 is the one recommendation in any of the nine that should be read rather than taken**: the
 > research file says in as many words that whether this app wants an age gate at all is the user's
 > question and not a wording fix, and "no gate, recorded as a decision" is a live option.
+> **50 is the cheapest of the nine to open and the only one that touches no behaviour at all** —
+> its q1 picks which of three measured classes of stale comment is in scope and asks nothing else,
+> and its own criterion 6 is zero behaviour change. Two things in it are decisions rather than
+> recommendations to take: **q5 cannot be answered without reading `SPECS.md` §1 in the sitting**
+> (two comments cite a "plan doc open question" that may be nowhere, and the alternative — writing
+> new spec text to justify a comment — is backwards), and **q2's rule is the plan's durable
+> deliverable**, since no test can reach a false present-tense claim about a deleted architecture.
 >
 > **Plan 46 is done and owes only check S.** Steps 3–5 all landed 2026-11-16: the 28,446-byte
 > `assets/mark.webp`, `__tests__/imagePayload.test.ts` (seven cases, both mutations each failing
@@ -109,7 +120,7 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-one, with every earlier round's findings attached
+> ### The candidates for round twenty-three, with every earlier round's findings attached
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — six rounds running — so check the
@@ -232,16 +243,40 @@ check the user runs, and stop.
 > - **Round fifteen's open question is answered by the floor itself**: a floor means asking on all
 >   three paths is compliant, and branching would create a path that asks nothing.
 >
-> **So the inherited list is down to one, and a brought candidate has joined it.** **A third
-> `EntryKind`** for ova/ona/special remains (re-verified in code 2026-11-16: `EntryKind` is still
-> literally `'TV_SEASON' | 'MOVIE'` at `src/domain/types.ts`:7 and grouping is still an allowlist of
-> two — **but two of the six consumers that entry names are not consumers at all**, see its entry).
-> Beside it, the **`kind` collision** round twenty-one brought and the user did not pick, now written
-> into "What is still owed" so it is not re-derived.
-> **Four rounds running have been carried by what the reading turned up rather than by the list** —
+> **Round twenty-two ran 2026-11-16 and brought its own candidate too, the user choosing it over
+> both of the two left on the list.** It is `prd/36-the-comments-that-cite-deleted-code.md` and
+> **plan 50**. **Both inherited entries were checked in code first and both held** — `GLOSSARY.md`:114
+> does reserve "kind" for `EntryKind` while `seriesStatus.ts`:15 discriminates the status union on a
+> field of that name, and `EntryKind` is still literally two values with `shared-library/index.ts`:55
+> typing it as a bare `string`. One figure moved: the collision entry says **10** non-test files carry
+> `status.kind` or its literals; there are **11**.
+> **What the round found instead, and the measurement is what makes it a plan:** of **527** source-path
+> citations in comments across the `.ts`/`.tsx` tree, **12 name a file that is not there** — and the
+> half that matters was in neither entry nor in my own candidate description. **Seven comments send a
+> reader to "the plan doc's §1" or "§4", and `PLAN.md` has had neither section since plan 2 moved them
+> to `SPECS.md` on 2026-11-08.** They slipped under `specsPointers.test.ts` — which does work, finding
+> zero `CLAUDE.md §N` offenders today and correctly declining to flag `displayName.ts`:6 — **because
+> all seven name no file at all**, and `CLAUDE.md` uses the same "plan doc" nickname twice itself.
+> **The triage is the deliverable, not the count:** of the 12 paths, 2 were never right, 4 name a
+> deletion in the present tense, **5 name one and say so and are exemplary**, and **1 is correct and
+> must not be flagged** (postgrest-js's own path at a pinned version). Same shape in the SQLite half:
+> **8 of 12 mentions are correct history it would be a regression to delete, 4 are false** — which is
+> why that criterion carries a **floor** rather than a target.
+> **Five rounds running have been carried by what the reading turned up rather than by the list** —
 > eighteen and nineteen brought their candidates outright, twenty brought the finding that reversed
-> its inherited one, and twenty-one found five omissions in two entries that were otherwise correct.
-> **That is now the expected shape of a round, not a run of luck.**
+> its inherited one, twenty-one found five omissions in two entries that were otherwise correct, and
+> twenty-two found a whole class the list did not name while confirming both entries it inherited.
+> **That is now the expected shape of a round, not a run of luck**, and it has a corollary worth
+> stating: **the two entries still on the list have each been offered twice and passed over twice**,
+> so the next round should treat its own reading as the source and those two as the floor.
+>
+> **What round twenty-two's own candidate got wrong, recorded because the standing warning is about
+> the list and this is the third round running where the error was mine instead.** The description I
+> put up for the user named the 12 dangling paths and the 4 false SQLite claims and **missed Class A
+> entirely** — the seven "plan doc" citations, which on reading turned out to be the largest
+> reader-facing half of the three. It was found only after the user had already chosen, by following
+> one more citation in a file I was reading for a different reason. **The pick was right for a reason
+> the pitch did not contain.**
 >
 > **`prd/32` q5's duplicate-icon cleanup is no longer a candidate of its own — plan 47 absorbed
 > it.** It was blocked on one unread vendor fact (what Expo and the two stores require of an icon),
@@ -2052,6 +2087,15 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   consumers (one of which this entry named by a function that does not exist), the import path's
   live arc-set defect, the one-way door in the key space, the three things this entry had wrong and
   the seven open questions are all there rather than here.
+- **Source comments cite deleted modules and a document's missing sections — PROMOTED, 2026-11-16.**
+  It is `prd/36-the-comments-that-cite-deleted-code.md` and **plan 50**, round twenty-two's pick,
+  brought by that round rather than inherited. Recorded as one line because the three measured
+  classes, the triage inside each and the enforcement question all live in the PRD and in plan 50's
+  section — **what belongs here is only the part a future round needs so it does not re-derive it:
+  the dangling-path sweep has already been run** (527 citations, 12 dangling, triaged into 2
+  never-right / 4 present-tense / 5 correctly-marked / 1 legitimate vendor path), **and the SQLite
+  sweep too** (12 mentions, 8 correct history, 4 false). Re-running either before plan 50 lands is
+  paying twice for the same grep.
 - **`kind` names two different unions, and `GLOSSARY.md` reserves the word for one of them.
   Brought by round twenty-one, 2026-11-16, offered as a candidate and not picked** — recorded here so
   it is not re-derived. `GLOSSARY.md`:114, under **Half**, says *"_Avoid_: category, kind (that is an
@@ -2469,10 +2513,15 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 
 # The plans with work left
 
-**Eighteen sections as of 2026-11-15, and seven have unbuilt code: plan 37, plan 38, plan 40, plan
-41, plan 42, plan 44 and plan 45 — plan 43's remaining code is scroll restoration or nothing, and
-its step 2 decides which.** Plans 40 to 45 are the newest; **43 is signed off and its step 2 is the
-user's**, and the other five are a session's only moves, each one's step 1 being a sign-off.
+**Twenty-three sections as of 2026-11-16, and ten have unbuilt code: plan 37, plan 40, plan 41,
+plan 42, plan 44, plan 45, plan 47, plan 48, plan 49 and plan 50 — plan 43's remaining code is
+scroll restoration or nothing, and its step 2 decides which.** (Plan 38 was on this list until
+2026-11-16 while the sentence below it already said it was complete in code; it is off it now.) **Count the `# Plan` headings
+below rather than editing this number by hand** — the same rule the check gate's headline carries,
+and for the same reason: this sentence read "eighteen" and "seven" for a day after plans 46 to 49
+were written. Plans 46 to 50 are the newest; **43 is signed off and its step 2 is the user's**, 46 is
+complete in code and owes only check S, and every one of the other nine is a session's only move,
+each one's step 1 being a sign-off.
 **Plan 44 and plan 41 are the one pair with an order between them: 44 first** (`prd/30` q3 — 44
 closes the truncation that is plan 41's bug-fix warrant, so signing 41 first wastes its status-line
 work).
@@ -3177,6 +3226,67 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 50 — The comments that cite deleted code · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
+
+`prd/36-the-comments-that-cite-deleted-code.md`. **Round twenty-two's pick, and a candidate the round
+brought rather than inherited — the fifth time running.** The user chose it over the two left on the
+list: a third `EntryKind` and the `kind` collision.
+
+**Four steps if the sign-off takes all three classes, two if it takes A and B only** — q1 is what
+decides, which is why it is asked alone. Step 1 the sign-off; step 2 the citations (Classes A and B,
+one commit); step 3 the test; step 4 the claims (Class C, two commits) plus the rule into
+`CLAUDE.md`'s Conventions.
+
+**Three classes, all measured over the `.ts`/`.tsx` tree rather than estimated:**
+
+- **Class A — seven comments cite "the plan doc's §1/§4", and `PLAN.md` has neither section.** It is
+  now, by its own first line, *Phase 12 history + Phase 13 backlog*; the content moved to `SPECS.md`
+  §1 (:140) and §4 (:168) with plan 2 on 2026-11-08. **This is the half my own candidate description
+  did not name**, and it is the largest reader-facing cost of the three. **Why
+  `specsPointers.test.ts` does not catch them:** its arm bans a comment citing a `CLAUDE.md` section
+  number and works — zero offenders today, and it correctly declines to flag `displayName.ts`:6,
+  where a `§` sits near `CLAUDE.md` but belongs to the agreement. All seven say **"the plan doc"** and
+  name no file, so neither arm can see them — and **`CLAUDE.md` uses the same nickname twice**, so the
+  habit is not an accident and will recur.
+- **Class B — 12 of 527 source-path citations name a file that is not there.** Triaged, because the
+  triage is the decision: **2 were never right** and point at live files (`SynopsisRepository.ts`:2
+  says `src/app/series/preview.tsx`; `seriesGrouping.ts`:5 says `src/api/dto.ts`, and `src/api/` has
+  only `concurrency.ts`, `edgeFunctions.ts`, `malDataApi.ts`); **4 name a Phase 8/12 deletion in the
+  present tense** (`_shared/pkce.ts`:1 claims *"the two stay behaviorally identical"* about a pair
+  whose other half does not exist); **5 name a deletion and say so** and are exemplary, led by
+  `malLinkRepository.ts`:5's *"the old, now-deleted"*; and **1 is correct and must not be flagged** —
+  `apiCacheWriteIssued.test.ts`:6's `src/PostgrestBuilder.ts` is postgrest-js's own path at a pinned
+  2.112.2.
+- **Class C — 4 of 12 SQLite mentions are false in the present tense, and the other 8 are correct
+  history that it would be a regression to delete.** That split is why the PRD's criterion 3 has a
+  **floor**: it fails if the SQLite mention count drops below eight. The worst site is
+  `app/series/[id].tsx`:4 — the Detail screen's own file header — *"All writes go straight to SQLite,
+  which useSeries() picks back up reactively"*, where writes now go through an optimistic TanStack
+  cache to Postgres **with a rollback** the sentence does not mention.
+
+**The sharpest single site, and the reason this is a PRD and not a prose tidy:** `accountRepository.ts`
+holds two stale paragraphs, and :167 says `useIsGuest` *"only check[s] once on mount, since SecureStore
+has no change-notification API"*, attributing it to `src/auth` — a directory Phase 8 deleted. But
+**`useIsGuest` exists** (`guestMode.ts`:34), **`useIsLoggedIn` exists nowhere**, and
+**`guestMode.ts`:32 says the opposite about it** — *"fully reactive"*. One package, two authoritative
+comments disagreeing about a live hook, the wrong one resting on a storage API this app stopped using.
+Its file header adds a second: *"An app account gets sync once Phase 9/10 land"*, two phases Phase 12
+superseded.
+
+**What the enforcement question actually is.** `specsPointers.test.ts` already holds the walker —
+`citableSourceFiles()` walks `src`, `app`, `supabase`, `__tests__` for `.ts`/`.tsx`/`.sql`, skips
+`node_modules`, returns `[path, body]` pairs — so a source-path arm is a filter over a list that
+exists. **But no test can reach Class C at all**: a false present-tense claim about a deleted
+architecture is not a pattern. So the plan's durable deliverable is **the rule q2 settles — cite a
+file that exists, or say the thing is gone — written into `CLAUDE.md`'s Conventions**, with the test
+holding only the half that is mechanical. **q2 and q4 share one implementation**, since both
+exemptions are "a marker near the path."
+
+**One bookkeeping find, and both halves are written down as facts.** `CLAUDE.md`'s "Where to read"
+says *"All 34 citations were re-pointed"*; `specsPointers.test.ts`'s header says *"All 47 existing
+citations"*. The tree holds **28** today. At most one of 34 and 47 was ever right and neither is the
+count now — **so neither number should be cited again**, and step 2 deletes both.
 
 # Plan 49 — An age and a version · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
 
