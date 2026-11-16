@@ -15,7 +15,10 @@ check the user runs, and stop.
 > wrote **`prd/33` / plan 47** and **`prd/34` / plan 48**. Plan 47's **q1 is answered and its step 2
 > — the vendor read — is done**, so it is the one PRD of the seven that is part-signed and the one
 > closest to buildable. So the routes are:
-> **"continue"** → the asking again, for the next PRD, from the candidates below — **two are left**.
+> **"continue"** → the asking again, for the next PRD, from the candidates below. **The inherited
+> list is down to one** (a third `EntryKind`) plus **one round twenty-one brought and the user did not
+> pick** (the `kind` collision), so the next round has to bring its own candidate or work from those
+> two.
 > **"continue to the sign-off"** → **prefer `prd/33`**, whose q1 is answered and whose step 2 (the
 > vendor read) is **done** — what is left is q2, q3, q5, q6, q7, all now costed against a real
 > safe-zone number, with **q4 answered by the read itself** (PNG, not WebP). After that the
@@ -56,12 +59,12 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Seven sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> **Eight sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
 > (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
 > plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
-> profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon) and plan 48 step 1
-> (`prd/34`, the mark's size and its radius) — the newest, from round twenty.** All seven PRDs are
-> written, all unsigned,
+> profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon), plan 48 step 1
+> (`prd/34`, the mark's size and its radius) and plan 49 step 1 (`prd/35`, an age and a version) —
+> the newest, from round twenty-one.** All eight PRDs are written, all unsigned,
 > every question carries a recommendation. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
@@ -71,6 +74,11 @@ check the user runs, and stop.
 > cheapest to open** — step 1 asks q1 alone, a yes/no on one measurement — and **its q5 is a second
 > compliance-shaped question of a different kind**: not the agreement, but a decision `DESIGN.md` and
 > `src/theme/colors.ts` both argue for in writing, which one of its three options contradicts.
+> **49 is the one with a real external obligation in it**, and like 47 and 48 its step 1 asks q1
+> alone — here a yes/no on re-reading MAL's privacy policy §11 and §14 before designing against them.
+> **Its q2 is the one recommendation in any of the eight that should be read rather than taken**: the
+> research file says in as many words that whether this app wants an age gate at all is the user's
+> question and not a wording fix, and "no gate, recorded as a decision" is a live option.
 >
 > **Plan 46 is done and owes only check S.** Steps 3–5 all landed 2026-11-16: the 28,446-byte
 > `assets/mark.webp`, `__tests__/imagePayload.test.ts` (seven cases, both mutations each failing
@@ -206,19 +214,34 @@ check the user runs, and stop.
 > the login screen **does not scroll** — a plain centred `View` with no `ScrollView`, whose lowest
 > control is already approaching an absolutely-positioned attribution that intercepts pointer events.
 >
-> **So two candidates are left for round twenty-one.** The **minimum-age gate** and the
-> **policy-change version**, both §4(f), which round sixteen found want the same `deviceConsent.ts`
-> format change and are cheaper together than apart — re-verified in code 2026-11-16 and still
-> accurate. And **a third `EntryKind`** for ova/ona/special (a `SPECS.md` change reaching the dual
-> counts, status derivation, the meter, the push and the share payload — and plan 36 already
-> established it does **not** recover recommendation yield, so the case for it is that the shows
-> exist; re-verified in code 2026-11-16: `EntryKind` is still literally `'TV_SEASON' | 'MOVIE'` at
-> `src/domain/types.ts`:7, and grouping is still an allowlist of two). **Round twenty-one is
-> therefore the last round the inherited list can supply**, which is worth knowing before it arrives:
-> after it, the asking has to bring its own candidate or there is none. Rounds eighteen and nineteen
-> both did exactly that, and round twenty took an inherited candidate but brought the finding that
-> reversed its conclusion — so three rounds running have been carried by what the reading turned up
-> rather than by the list.
+> **Round twenty-one ran 2026-11-16 and took the two §4(f) rows together**, the user's choice over a
+> third `EntryKind` and over a `kind`-collision rename the round brought. It is
+> `prd/35-an-age-and-a-version.md` and **plan 49**. Both carried entries were **accurate** in code —
+> `deviceConsent.ts` does hold one bare ISO string under one key, both Edge Functions do gate on a
+> bare presence check — and the round's work was all in what they **omit**:
+> - **Five presence checks, not two.** Also `candidateGenerator.ts`:98, `tasteProfile.ts`:214, and
+>   **`consentDestination` itself**, which takes `accountConsented: boolean` on purpose.
+> - **§14's "data already collected stays under the rules in force when it was collected"** is the
+>   clause that makes a version necessary, and nothing in this repo had cited it.
+> - **The consent date has never been displayed to anyone** — `privacy.tsx`:225 shows the fact, not
+>   the date, and no date formatter exists in `app/` or `src/`. A **records** value, not a UI one,
+>   which is why round ten's cost estimate was high. `consentGate.ts`'s comment claiming otherwise is
+>   stale; `index.tsx`:298 has it right.
+> - **§14's email half is unavailable for two of three account kinds** — the MAL path's address is
+>   synthetic at a domain this project does not own, and a guest has none.
+> - **Round fifteen's open question is answered by the floor itself**: a floor means asking on all
+>   three paths is compliant, and branching would create a path that asks nothing.
+>
+> **So the inherited list is down to one, and a brought candidate has joined it.** **A third
+> `EntryKind`** for ova/ona/special remains (re-verified in code 2026-11-16: `EntryKind` is still
+> literally `'TV_SEASON' | 'MOVIE'` at `src/domain/types.ts`:7 and grouping is still an allowlist of
+> two — **but two of the six consumers that entry names are not consumers at all**, see its entry).
+> Beside it, the **`kind` collision** round twenty-one brought and the user did not pick, now written
+> into "What is still owed" so it is not re-derived.
+> **Four rounds running have been carried by what the reading turned up rather than by the list** —
+> eighteen and nineteen brought their candidates outright, twenty brought the finding that reversed
+> its inherited one, and twenty-one found five omissions in two entries that were otherwise correct.
+> **That is now the expected shape of a round, not a run of luck.**
 >
 > **`prd/32` q5's duplicate-icon cleanup is no longer a candidate of its own — plan 47 absorbed
 > it.** It was blocked on one unread vendor fact (what Expo and the two stores require of an icon),
@@ -2029,6 +2052,24 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   consumers (one of which this entry named by a function that does not exist), the import path's
   live arc-set defect, the one-way door in the key space, the three things this entry had wrong and
   the seven open questions are all there rather than here.
+- **`kind` names two different unions, and `GLOSSARY.md` reserves the word for one of them.
+  Brought by round twenty-one, 2026-11-16, offered as a candidate and not picked** — recorded here so
+  it is not re-derived. `GLOSSARY.md`:114, under **Half**, says *"_Avoid_: category, kind (that is an
+  entry's season-or-movie)"* — so the word is reserved for `EntryKind`. But
+  `src/domain/seriesStatus.ts`:15 discriminates the **status** union on a field literally named
+  `kind` (`{ kind: 'PLAN' }`), and `src/domain/series.ts`:10 names the entry's `EntryKind` field
+  `kind` too. `docs/agents/domain.md` records **two** term pairs this repo distinguishes on purpose
+  (`WATCHED` in two namespaces; "Part-way through" vs "Watched X/Y"); this is an **undeclared third,
+  and it is a collision rather than a distinction.**
+  **It has already caused one documented error, in this file.** The third-`EntryKind` entry above
+  named "the meter" and "the push" among six consumers; neither switches on `EntryKind` and neither
+  file imports it. The field name is the whole reason that was an easy mistake.
+  **Honest about the cost:** `status.kind` and its literals are **148 occurrences across 10 non-test
+  files plus 26 test files**, and nothing a user can see changes. So it is a domain-modeling fix with
+  a large mechanical diff, which is a poor trade while eight sign-offs wait — but it is cheap to
+  *decide* and the glossary has already decided it, so the cheaper version is **one line in
+  `GLOSSARY.md` declaring the collision deliberate**, if that is what it is. Either answer closes the
+  entry; leaving it is what keeps costing.
 - **`CoverImage` sets no `cachePolicy`, and the fix is native-only. Offered 2026-11-10 and declined
   the same day**, on the ground that web is what wants to be faster. Recorded so the next session
   neither re-proposes it as a web win nor re-derives the reading. `expo-image` **57.0.2** defaults
@@ -2105,6 +2146,17 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   delivers is a bonus-carrying slot no longer wasted (step 3, built 2026-11-10) and a Discover empty
   state that names the right cause (step 5, done) — not the yield.** The expensive half, the third
   `EntryKind`, is untouched and still wants deciding on its own merits.
+  **Measured and corrected 2026-11-16, round twenty-one, and two of the six consumers named above
+  are not consumers at all.** The real radius is **11 non-test files, 25 literal `'TV_SEASON'` /
+  `'MOVIE'` sites and 20 test files**, and it reaches **`supabase/functions/mal-monthly-sync`** — an
+  Edge Function this entry never named, which would widen `CLAUDE.md`'s one narrow "Edge Functions
+  are not a second home for domain logic" exception. But **"the meter" and "the push" do not switch
+  on `EntryKind`**: `progressMeter.ts`:157 and `malPush.ts`:25 read `series.status.kind`, a different
+  union with the same field name, and **neither file imports `EntryKind` at all.** The hazard this
+  entry misses is elsewhere — `supabase/functions/shared-library/index.ts`:55 types the entry kind as
+  a bare **`string`** server-side, so a third value crosses the server untyped and lands in the
+  client's union as an unhandled case. See the `kind`-collision entry below for why the mistake was
+  available to make.
 - ~~**Step 7's degrade path has never been exercised.**~~ **Observed in the wild 2026-10-15**, and
   it held: Groq decommissioned `llama-3.3-70b-versatile`, the card reported the provider's 404 on
   its own line, and the rest of the screen carried on — which is exactly what the branch was
@@ -2212,15 +2264,21 @@ Carried forward from finished work. Most are not scheduled and most are not conf
       §15's email *and* postal address plus §10's named officer, and ours is reachable only by
       someone who already has a session. `docs/research/mal-privacy-policy.md`'s step-3 note is
       where that shortfall is stated, and plan 32 step 3 put it in the §4(b) notice too.
-    - **children/minimum age** — still open, and **the one that is a *product* decision rather than
-      a wording fix**: MAL §11 has three thresholds, a parental route and deletion; we have no age
-      gate at all.
-    - **policy-change notification** — still open, and **no longer only notice text**: MAL §14
-      dates, posts and *emails* material changes, while `privacy_consented_at` holds a timestamp
-      with no version, so a changed notice is indistinguishable from the one consented to. Closing
-      it needs a version beside that column — a migration — and a decision about whether a changed
-      notice re-gates every existing account. Round ten declined it on exactly that cost.
-    **Neither remaining row is scheduled — both are plans the user has not called for.**
+    - ~~**children/minimum age**~~ and ~~**policy-change notification**~~ — **BOTH PROMOTED
+      2026-11-16, together, as round twenty-one's pick.** They are
+      `prd/35-an-age-and-a-version.md` and **plan 49**, written and awaiting sign-off, taken as one
+      plan because round sixteen's entanglement (the shared `deviceConsent.ts` format change) is
+      joined by three more: the same notice screen, the same `consentDestination`, and one §4(f)
+      comparison. Everything these two rows used to say is in that file, with five things they
+      omit — **five presence checks rather than two** (`consentDestination` itself takes
+      `accountConsented: boolean`); **§14's "data already collected stays under the rules in force
+      when it was collected"**, the clause that actually makes a version necessary and which nothing
+      here had cited; **the consent date has never been displayed to anyone**, so the column is a
+      records value and round ten's cost estimate was high; **§14's email half is unavailable for two
+      of three account kinds** (the MAL path's address is synthetic at a domain this project does not
+      own, a guest has none); and **round fifteen's "where to ask" question is answered by the floor
+      itself.** Seven questions, **q1 to be asked alone** — whether to re-read §11 and §14 first.
+    **Both rows are now scheduled as one plan.**
     **The policy is a dated fact, and this one has a short date.** `LAST UPDATED: October 16, 2026`
     — three weeks before the reading, against an agreement from 2019 — and §14 lets MAL amend at any
     time with no fixed notice period. Re-read before leaning on it, per `docs/research/README.md`.
@@ -3119,6 +3177,79 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 49 — An age and a version · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
+
+`prd/35-an-age-and-a-version.md`. **Round twenty-one's pick**, and the user chose the **two §4(f)
+rows together** — over a third `EntryKind` and over a `kind`-collision rename the round brought.
+These are the **last two open rows** of `docs/research/mal-privacy-policy.md`'s 21-protection
+comparison; plan 32 closed three of the five less-protective rows on 2026-11-09, and **round ten
+declined the policy-change row on cost.** This round's reading moves that estimate in both
+directions, which is why it is reopened rather than re-declined.
+
+**Why one plan.** Round sixteen's entanglement (both want the same `deviceConsent.ts` format change,
+one key holding one bare ISO string) plus three more found this round: they ride the same notice
+screen, they both change `consentDestination` — the function that in its own words **is** the
+compliance property — and they are rows 1 and 4 of one comparison. Split, the second pays the format
+change twice.
+
+**Five findings, all verified in code:**
+
+- **It is five presence checks, not two.** The entry names the two Edge Functions
+  (`taste-candidates`:194, `taste-profile`:146). It also reaches `candidateGenerator.ts`:98,
+  `tasteProfile.ts`:214, and — the one that matters — **`consentDestination`, which takes
+  `accountConsented: boolean` and collapses the device timestamp to a boolean too**, on purpose,
+  because "unknown is not a destination". A version turns that boolean into a comparison, changing
+  the signature of the one function the whole §4(f) ordering is tested through.
+- **The clause that says what the version is actually *for*, and nobody had cited it.** §14's "**data
+  already collected stays under the rules in force when it was collected**" is a floor that cannot be
+  met at all without knowing which version governed which data. The entry's reason (a changed notice
+  is indistinguishable from the consented one) is the weaker one.
+- **The consent date has never been displayed to anyone.** `privacy.tsx`:225 renders *"You accepted
+  this notice on this account."* with **no date**, and no date formatter appears anywhere in `app/`
+  or `src/`. So the column is a **records** value, not a UI value — which makes re-gating cheaper
+  than round ten thought (no copy, no second date on screen) while leaving the §4(b) duty binding.
+  **One stale comment to fix:** `consentGate.ts` says a flush would overwrite it "on the very screen
+  that reports that date back to the user"; **the call site at `index.tsx`:298 gets it right** —
+  "invisibly, since nothing on screen shows that date". `prd/18` criterion 2's first clause has the
+  same error.
+- **Two of the three account kinds have no address to notify, so §14's email half is unavailable.**
+  `mal-oauth-callback`:140 creates the MAL-path account with a **synthetic** address at
+  `mal-users.animetracker.app` — a domain this project does not own — with `email_confirm: true` so
+  nothing ever delivers to it; `guestMode.ts`:27 calls `signInAnonymously()` with no arguments at
+  all. **§14's "or by notice on the Sites" is the only universal mechanism, and the version column is
+  what makes it targetable**, there being no mailing list. Nothing in the repo sends mail except
+  Supabase's own auth templates.
+- **Round fifteen's open question is answered by the floor itself.** It found `consentDestination`
+  fires on all three auth paths and framed that as "a decision about where to ask". §4(f) asks us to
+  be **no less** protective, so asking on every path is compliant and branching would manufacture a
+  path that asks nothing. **Not a problem to solve — the right answer arriving for free.**
+
+**Guardrail #6 is checked rather than assumed and does not reach either value.** An age affirmation
+and a notice version are both content generated here, the same §4(f) qualifier guardrail #6 uses for
+a `watch_state` or a `drop_reason` — so its standing rule about a new category of MAL-obtained data
+going back to the user is **not triggered**, and the three things in §3(c)'s scope are untouched.
+
+**q1 is asked alone: re-read §11 and §14 before designing against them?** The page's own
+`LAST UPDATED` is 2026-10-16, the reading is 2026-11-08, §14 lets MAL amend at any time with no
+notice period — and **this is the plan designing against §14 itself**. Three age thresholds would be
+baked into user-facing copy, which is the exact shape of fact `prd/33` q1 found wrong by 3dp.
+**Scoped to two sections**, not the whole policy. **The asymmetry kept from `prd/33`: five of the
+seven success criteria do not depend on q1** — the version half stands whatever the re-read says, and
+only the age half's numbers move.
+
+**The recommendation that needs reading rather than taking off the list** is q2. The research file is
+explicit that whether this app wants an age gate **at all** is the user's question and not a wording
+fix, and **q2(d) — no gate, recorded as a decision — is live.** The recommendation is one affirmation
+at **16, the highest of §11's three thresholds taken globally**, which is what lets the plan skip
+geolocation entirely; a date of birth is declined as *more* personal data for no additional reach.
+
+**Scoped out with reasons:** geolocation of any kind; the nine `not-addressed` rows (the reading is
+explicit they do not breach the floor); §14's opt-out-before-a-new-purpose clause (no
+purpose-varying feature and no settings surface to put it on); a re-read of the *agreement*, already
+settled in `docs/research/mal-api-agreement.md`; and the contact/complaint shortfall plan 32 closed
+partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
+change — this plan changes it.
 
 # Plan 48 — One mark, six roundnesses · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
 
