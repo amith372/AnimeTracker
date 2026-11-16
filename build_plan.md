@@ -13,15 +13,18 @@ check the user runs, and stop.
 > **There is still no buildable step with code in it, and that is because everything is waiting on
 > the user.** Plan 46 went complete 2026-11-16; rounds nineteen through twenty-four all ran the same
 > day and wrote **`prd/33` / plan 47**, **`prd/34` / plan 48**, **`prd/35` / plan 49**,
-> **`prd/36` / plan 50**, **`prd/37` / plan 51**, **`prd/38` / plan 52** and **`prd/39` / plan 53**. Plan 47's **q1 is answered and its step 2 — the
+> **`prd/36` / plan 50**, **`prd/37` / plan 51**, **`prd/38` / plan 52**, **`prd/39` / plan 53** and
+> **`prd/40` / plan 54**. Plan 47's **q1 is answered and its step 2 — the
 > vendor read — is done**, so it is the one PRD of the ten that is part-signed and the one closest to
 > buildable. So the routes are:
 > **"continue"** → the asking again, for the next PRD, from the candidates below. **The inherited
-> list is down to **one** — a third `EntryKind`, offered and passed over five times — because round
-> twenty-five took the `kind` collision (`prd/39`, plan 53), the first inherited candidate in seven
-> rounds. **So the next round has to bring its own candidate, or take the last one on the list.**
-> Seven of the last eight rounds were carried by one the round brought, so that is the expectation,
-> not a fallback.
+> list is **empty**. Round twenty-five took the `kind` collision (`prd/39`, plan 53) and round
+> twenty-six took the last entry, a third `EntryKind` (`prd/40`, plan 54), after five offers.
+> **So a round now has nothing to inherit: it brings its own candidate or there is nothing to ask
+> about.** Seven of the last nine rounds were carried by one the round brought, so that is the
+> expectation and not a fallback — and the three sweeps already paid for
+> (`api_cache` fields, the persisted-cache version, accessibility labels on every `IconButton`) are
+> recorded as **cleared** below rather than left to re-run.
 > **Two of the last five PRDs are documentation-accuracy plans** (50, 51), which is worth noticing
 > before a third: the reading keeps finding them because `CLAUDE.md` and `SPECS.md` are large and
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
@@ -69,15 +72,15 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Twelve sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> **Thirteen sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
 > (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
 > plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
 > profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon), plan 48 step 1
 > (`prd/34`, the mark's size and its radius), plan 49 step 1 (`prd/35`, an age and a version),
 > plan 50 step 1 (`prd/36`, the comments that cite deleted code), plan 51 step 1 (`prd/37`, the
 > grant guardrail #2 does not mention), plan 52 step 1 (`prd/38`, the link that deletes the way
-> back) and plan 53 step 1 (`prd/39`, the word that names two unions) — the newest, from round
-> twenty-five.** All twelve PRDs are
+> back), plan 53 step 1 (`prd/39`, the word that names two unions) and plan 54 step 1 (`prd/40`, a
+> third entry kind) — the newest, from round twenty-six.** All thirteen PRDs are
 > written, all unsigned, every question carries a recommendation. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
@@ -130,6 +133,14 @@ check the user runs, and stop.
 > options there are `status.status` or a coinage, because `type` and `state` are both taken by
 > DB-backed vocabulary; and **q6 says not to write the test unless it fails on each file's
 > declaration removed separately**, which is the mutation bar applied to a test over prose.
+> **54 is the only one of the thirteen that carries a latent bug rather than a want**, and its step 2
+> lands under every answer to q1 including "decline": a series currently derives **`WATCHED` with an
+> unticked entry in it** if an unhandled kind ever reaches it, because all fifteen kind sites are
+> `===` tests and `everythingResolved` checks only the two filtered lists. **Its q1 recommendation is
+> deliberately not the entry's proposal** — report the skipped entries at import first, because
+> nobody knows how many of the user's own list this affects and option 3 is what produces the number.
+> **Do not let a sign-off of it reach the migration path without q7 check 2:** a widened `check`
+> constraint cannot be read back from this machine, so a live insert is the only verification.
 >
 > **Plan 46 is done and owes only check S.** Steps 3–5 all landed 2026-11-16: the 28,446-byte
 > `assets/mark.webp`, `__tests__/imagePayload.test.ts` (seven cases, both mutations each failing
@@ -160,7 +171,7 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-six, with every earlier round's findings attached
+> ### The candidates for round twenty-seven — **the carried list is empty, so a round brings its own**
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — seven rounds running, and round
@@ -361,6 +372,18 @@ check the user runs, and stop.
 > renameable side — and `type` and `state` are both taken, so it is also the side with no better
 > name. **A round can be carried by an entry that was right, if the reading finds what the entry
 > left out.**
+>
+> **Round twenty-six ran 2026-11-16 and took the last inherited candidate, emptying the list.** It
+> is `prd/40-a-third-entry-kind.md` and **plan 54**. **Both of the entry's framings were wrong in the
+> same direction — they understated it.** The cost is at **import**, not in recommendations (whose
+> yield argument plan 36 disproved and `SPECS.md`:166 still repeats); the dropped set is **five and
+> open-ended**, not the four the spec names, because the mechanism is an allowlist of two; and the
+> entry's own proposal — add the third kind — **cannot be done safely today**, since all fifteen kind
+> sites are boolean `===` tests, so a third value compiles clean and derives `WATCHED` for a series
+> with an unticked entry in it. **The one genuinely new reading is that the two kinds are roles, not
+> media** (chain-forming vs attaching), which is why ONA/OVA/special may need no third kind at all.
+> **Two sweeps are now paid for and should not be re-run:** the fifteen-site kind census and the
+> two-halves vocabulary radius (9 non-test, 14 test files).
 >
 > **What round twenty-two's own candidate got wrong, recorded because the standing warning is about
 > the list and this is the third round running where the error was mine instead.** The description I
@@ -2268,55 +2291,19 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   PRD; D2's **direction** is reopened there as decision 1, because blocking on the title face costs
   6,780.3 KB before first paint against the body face's 370.3 KB and that arithmetic was never in
   front of it.
-- **`groupIntoSeries` drops `ova`/`ona`/`special`/`music` entirely** rather than grouping them.
-  Fine for the library today, but it means an ONA recommendation silently produces no row — which
-  will quietly lower step 7's yield. Its own piece of work if it ever matters.
-  **Read properly 2026-11-09, and it is two pieces of work of very different sizes.** The mechanism
-  is not an exclusion list but an **allowlist of two**: `seriesGrouping.ts` filters
-  `mediaType === 'tv'` (twice) and `=== 'movie'` (once), so the dropped set is everything MAL's
-  `media_type` enum holds or ever adds — `tv_special`, `cm`, `pv` included — and not the four this
-  entry names. And **`EntryKind` is literally `'TV_SEASON' | 'MOVIE'`** (`src/domain/types.ts`:7),
-  so there is nowhere to put an ONA without either mapping it onto one of the two halves or adding a
-  third kind — and a third kind reaches the dual count, the status-derivation table, the meter, every
-  label, the push and the share payload. **So: the cheap half is recommendation-side** (do not offer
-  a candidate that cannot produce a row, which is the yield complaint this entry actually makes),
-  **and the expensive half is a third entry kind**, which is a `SPECS.md` change and wants to be
-  decided on its own.
-  **This became plan 36, and the sentence above is wrong in the way that matters** (found 2026-11-09
-  by that plan's own step 1 asking, then confirmed by steps 4 and 5). "Do not offer a candidate that
-  cannot produce a row" **does not recover the yield**: the candidate pool is chosen against
-  `MAX_CANDIDATE_DETAILS` from `anime/{id}?fields=recommendations`, whose edge nodes carry no media
-  type, so the budget slot is spent before the type is knowable — and `MAX_RECOMMENDATIONS` applies
-  to the **grouped rows** at the end, so an ONA that reaches ranking displaces no row either.
-  Filtering after the detail fetch saves a ranking slot and nothing a user can see.
-  **The loss is at pool selection, and it is now accepted rather than fixed** (`prd/20` open
-  question 6, signed off 2026-11-09): MAL's reference does not document whether `media_type` can
-  ride along on that call, and guessing would risk discarding the whole pool. **So what plan 36
-  delivers is a bonus-carrying slot no longer wasted (step 3, built 2026-11-10) and a Discover empty
-  state that names the right cause (step 5, done) — not the yield.** The expensive half, the third
-  `EntryKind`, is untouched and still wants deciding on its own merits.
-  **Measured and corrected 2026-11-16, round twenty-one, and two of the six consumers named above
-  are not consumers at all.** The real radius is **11 non-test files, 25 literal `'TV_SEASON'` /
-  `'MOVIE'` sites and 20 test files**, and it reaches **`supabase/functions/mal-monthly-sync`** — an
-  Edge Function this entry never named, which would widen `CLAUDE.md`'s one narrow "Edge Functions
-  are not a second home for domain logic" exception. But **"the meter" and "the push" do not switch
-  on `EntryKind`**: `progressMeter.ts`:157 and `malPush.ts`:25 read `series.status.kind`, a different
-  union with the same field name, and **neither file imports `EntryKind` at all.** The hazard this
-  entry misses is elsewhere — `supabase/functions/shared-library/index.ts`:55 types the entry kind as
-  a bare **`string`** server-side, so a third value crosses the server untyped and lands in the
-  client's union as an unhandled case. See the `kind`-collision entry above (now `prd/39`) for why
-  the mistake was available to make.
-  **Two more things round twenty-five established while writing `prd/39`, 2026-11-16, and they both
-  cost this entry something.** The DB side is a **check constraint** —
-  `20260807000000_series_schema.sql`:44 is `kind text not null check (kind in ('TV_SEASON',
-  'MOVIE'))` — so a third value needs an append-only migration altering a constraint that **cannot
-  be read back from this machine** (`db dump` needs Docker), which no version of this entry has
-  named. Against that, one thing got **cheaper**: plan 36 centralised the media-type allowlist
-  (`GROUPABLE_MEDIA_TYPES` / `isGroupableMediaType`, `seriesGrouping.ts`:39-70), so the grouping side
-  is now one seam rather than the three scattered `mediaType ===` filters at :85, :137 and :302.
-  **It is also now the last entry on the list**, and `prd/39`'s Scope names the dependency in the
-  right direction: a third kind would make the `kind` collision worse, so plan 53 wants settling
-  first.
+- **`groupIntoSeries` admits two of MAL's seven media types — PROMOTED, 2026-11-16.** It is
+  `prd/40-a-third-entry-kind.md` and **plan 54**, round twenty-six's pick and the **last entry on
+  this list**. One line, because the PRD and plan 54's section hold the rest — **what a future round
+  needs is only what six rounds of this entry had wrong**: the cost is at **import** (the one-time
+  seed silently omits part of the user's own list, where Discover names its cause), not in
+  recommendation yield, which plan 36 disproved and `SPECS.md`:166 still repeats; the dropped set is
+  **five and open-ended**, not four, the mechanism being an allowlist of two; and **the entry's own
+  proposal cannot be done safely today** — all fifteen kind sites are boolean `===` tests, so a third
+  value compiles clean and makes `everythingResolved` derive `WATCHED` for a series with an unticked
+  entry in it. **Two sweeps are paid for: the fifteen-site kind census and the two-halves vocabulary
+  radius (9 non-test, 14 test files).** The reading nobody had written down: the two kinds are
+  **roles** (chain-forming vs attaching), so ONA/OVA/special may need no third kind at all.
+
 - ~~**Step 7's degrade path has never been exercised.**~~ **Observed in the wild 2026-10-15**, and
   it held: Groq decommissioned `llama-3.3-70b-versatile`, the card reported the provider's 404 on
   its own line, and the rest of the screen carried on — which is exactly what the branch was
@@ -3343,6 +3330,58 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
+# Plan 54 — A third entry kind · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is to be asked and answered alone before the other six are put at all**
+
+`prd/40-a-third-entry-kind.md`. **Round twenty-six's pick, and the last entry on the carried
+list** — offered and passed over five times before this. **With it promoted the list is empty**, so a
+future round brings its own candidate or has nothing to ask about.
+
+**Where the cost actually is, and it is not where the entry or `SPECS.md` says.**
+`ImportRepository.ts`:168 and :230 run the user's whole MAL list through `groupIntoSeries`, so an
+ONA/OVA/special on that list produces **no series, no reconcile row and no mention** — the one-time
+seed silently omits part of the user's own list. Discover, by contrast, already names the cause
+(plan 36 step 5's `NONE_GROUPABLE`). **That asymmetry is the argument, and it is in neither the entry
+nor the spec.** The recommendation-yield framing both of them use was **settled and discarded by
+plan 36** (`prd/20` q6), yet `SPECS.md`:166 still carries it — and still names four dropped types
+when the mechanism is an **allowlist of two**, so the real dropped set is five and grows whenever MAL
+adds a value.
+
+**The finding that changes the shape of the work: adding a third value compiles clean and produces a
+wrong status.** `EntryKind` is a union of two, but **all fifteen sites that read it test it as a
+boolean** — no exhaustive switch anywhere. Six fall through to "season" (`series.ts`:170 numbers it
+as one, :214 files it under the Seasons heading, :234 **renders it "Season 3"**, `preview.tsx`:355
+and `[id].tsx`:795 treat it as episodic) and nine fall through to nothing (the `=== 'TV_SEASON'`
+filters at `recommendations.ts`:111/:187, `seriesShape.ts`:25, `seriesStatus.ts`:70,
+`ImportRepository.ts`:266, `recommend.tsx`:824). **Derived on paper from `seriesStatus.ts`:69-89:**
+`everythingResolved` tests only the two filtered lists, so a third-kind entry left `UNWATCHED` is in
+neither, the series returns `{ kind: 'WATCHED' }`, and the screen shows a **finished show with an
+unticked "Season 3" in it.** TypeScript cannot catch it, which is why `prd/40`'s step 2 — make the
+fifteen sites exhaustive and fix the derivation — **lands under every answer to q1, including
+"decline".**
+
+**What a third kind reaches, measured:** the two-halves vocabulary is **9 non-test and 14 test
+files**; `WATCHED_PARTIAL` carries exactly four numbers and would carry six; `CountScope` gains a
+fourth value and the Library a third chip; **`GLOSSARY.md`:110 defines Half as "one of the *two*
+independent backlogs"**, so the project's own headword goes false; `20260807000000_series_schema.sql`:44's
+`check (kind in ('TV_SEASON', 'MOVIE'))` needs an append-only migration **this machine cannot read
+back**; and `shared-library/index.ts`:55's bare `string` carries the new value across the share
+boundary untyped.
+
+**The cheaper reading nobody had written down.** The two kinds are not "television" and "film" but
+**two roles in the algorithm** — `tv` is chain-forming (seeds and orders the union-find), `movie` is
+attaching (joins by any relation or stands alone). An ONA is chain-forming; an OVA or special is
+attaching. **So "support ONAs" may need no third kind at all**, through plan 36's one seam, at the
+cost of an OVA reading "Movie 2".
+
+**No vendor read in this one** — MAL's seven `media_type` values are already settled in
+`docs/research/mal-api-v2-fields.md` (and it records that `tv_special`, `cm` and `pv` appear nowhere
+in that page), cited rather than re-fetched.
+
+**Its recommendation is deliberately not the entry's proposal:** report first (name the skipped
+entries at import, which produces the number six rounds of asking never had), then map if the number
+earns it, and **not a third kind** — which buys truthful labels at the price of a false glossary
+headword, six numbers across nine files and an unverifiable migration.
+
 # Plan 53 — The word that names two unions · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is to be asked and answered alone before the other six are put at all**
 
 `prd/39-the-word-that-names-two-unions.md`. **Round twenty-five's pick, and the first inherited
@@ -4232,9 +4271,14 @@ The filter recovers a bonus, a detail call and a ranking slot; the **prompt** re
 generator's own budget, all 12 of `MAX_GENERATED_TITLES` now being spendable on titles able to
 appear — and that half needs the function deployed, which is in the check.
 
-**A third `EntryKind` is explicitly out** — it reaches the dual count, the status table, the meter,
-every label and both payloads, which is a `SPECS.md` change that wants deciding on its own merits
-rather than arriving as the tail of a yield fix. **So is a replacement pass over the pool**, which is
+**A third `EntryKind` is explicitly out** — it reaches the dual count, the status table, every label
+and both payloads, which is a `SPECS.md` change that wants deciding on its own merits rather than
+arriving as the tail of a yield fix. **It is now `prd/40` / plan 54** (round twenty-six), and two
+corrections belong with this sentence: **the meter is not a consumer** — `progressMeter.ts`:157 reads
+`status.kind`, a different union with the same field name, and does not import `EntryKind` (round
+twenty-one) — and the change is **unsafe to make at all** until the fifteen boolean kind sites are
+exhaustive, since today a third value derives `WATCHED` for a series with an unticked entry in it
+(round twenty-six, `prd/40`'s step 2). **So is a replacement pass over the pool**, which is
 the only thing that recovers the selection-stage loss and doubles a MAL stage to do it: if the
 measurement says that loss is large, it is a plan of its own with guardrail #3 argued properly.
 
