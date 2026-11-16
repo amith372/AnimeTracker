@@ -1,7 +1,43 @@
 # PRD 33 — The icon that covers its own background
 
-**Plan 47. Written 2026-11-16 by round nineteen of the asking. UNSIGNED — seven questions below,
-each with a recommendation.**
+**Plan 47. Written 2026-11-16 by round nineteen of the asking. PARTLY SIGNED OFF — q1 answered
+2026-11-16 as recommended; q2–q7 are still open, each with a recommendation.**
+
+| | answer |
+|---|---|
+| **Q1** read the geometry first | **YES — done 2026-11-16: `docs/research/android-adaptive-icon.md`. It corrected the safe zone and reversed q4.** |
+| **Q2** what the foreground becomes | open |
+| **Q3** what the background becomes | open |
+| **Q4** new asset or rewrite in place | open |
+| **Q5** what holds criterion 1 | open |
+| **Q6** `favicon.png` in this plan | open |
+| **Q7** the check | open |
+
+**q1 was asked alone and answered alone, which is the ordering plan 46's sign-off taught — and it
+earned its keep twice over.** The read **corrected the safe zone** this document was written
+against and **reversed q4's recommendation outright**. Had q2–q4 been asked in the same round, this
+plan would have been signed off committing to a WebP asset the toolchain on this machine cannot
+read, sized to a safe zone 3dp per side too generous.
+
+**What the read returned, in full in `docs/research/android-adaptive-icon.md` (read 2026-11-16):**
+
+- **The 108dp canvas is confirmed** by three independent sources.
+- **The safe zone is a vendor discrepancy, not a number.** Android's *design guidance* (last
+  updated 2026-11-10) says the inner **66×66 dp**; the `AdaptiveIconDrawable` *API reference* (last
+  updated 2026-08-14) says the inner **72×72 dp**. Neither page mentions the other's figure or
+  explains the gap. **This PRD's 72 was therefore never invented — it is the API reference
+  verbatim** — but it is the older page and the non-design page, and the 66 page is the one Expo's
+  own documentation links to. **This plan adopts 66**, because 66 satisfies both and 72 satisfies
+  one. Every measurement below has been re-derived against it.
+- **Expo adds no inset of any kind.** `resizeMode: 'cover'` onto the full 108dp canvas; `inset`,
+  `padding`, `safeZone`, `72` and `66` occur **zero times** in
+  `@expo/prebuild-config/build/plugins/icons/`. **Any safe-zone margin must be transparent padding
+  baked into the source file.** This is the operative fact for step 3 and it comes from the source,
+  not the docs.
+- **`.webp` is unusable in these slots on this machine**, which is q4. See the corrected
+  constraint and q4 below.
+- **No source states a transparency requirement for the foreground**, and no source states a
+  padding instruction. Both are implied by the layering model and neither is written down.
 
 **The candidate was new this round**, found while finishing plan 46, and it is the second round
 running to promote something the asking brought rather than inherited. It is also the thing
@@ -77,7 +113,9 @@ screen.
 
 **`android-icon-monochrome.png` is correct, and it was made by someone who knew the rule the
 foreground breaks.** Its opaque bounding box is `(117, 123, 313, 299)` in a 432px canvas — an inset
-of **27.1% on each side**, comfortably inside the ~16.7% margin the adaptive-icon canvas reserves.
+of **27.1% on each side**, comfortably clear of the **19.4%** the canvas reserves at 66dp (and of
+the 16.7% the API reference's 72dp would reserve — it is inside *both* readings, which is itself
+some evidence that whoever drew it worked to the tighter one).
 It also has real transparency (`alpha=(0,255)`).
 
 So the set is not uniformly careless. One layer was drawn for the job and two were filled with a
@@ -87,11 +125,18 @@ monochrome layer and this plan is about meeting it.
 
 ### What the user actually sees
 
-Rendering the central region of the *generated* `ic_launcher_foreground.webp` — 288px of 432, which
-is the figure question 1 goes and checks — gives a crop that **cuts the character's head off above
-the eyes, slices through the circular brush stroke on both sides, and clips the cherry blossom at
-the right edge.** Then the launcher's own shape mask (circle, squircle, teardrop — the OEM chooses)
+Rendering the central region of the *generated* `ic_launcher_foreground.webp` — **264px of 432**,
+which is 66/108 and is **re-derived against the read rather than assumed** — gives a crop in which
+**the character's head is gone entirely, the circular brush stroke is sliced on both sides, the
+cherry blossom is clipped, and the "T" very nearly touches the edge.** Then the launcher's own
+shape mask (circle or squircle — the two Android names, and it is documented as varying by OEM)
 trims the corners *inside* that.
+
+**The correction made this worse, not better.** Written against 72dp the crop was 288px of 432 and
+cut the head *above the eyes*; at the 66dp the design guidance states, 84px per side comes off
+instead of 72 and the head is lost altogether. **The two readings differ by 3dp per side and that
+is the difference between a damaged subject and an absent one**, which is the clearest possible
+argument for having read the number before cutting any asset.
 
 **Nobody in this project has ever looked at the installed launcher icon**, which is the only reason
 a defect this plain survived to round nineteen. It is not on any screen the app draws, so no check
@@ -167,23 +212,40 @@ in `CHECKS.md` and no capture in `.design-review/` covers it.
 - **The check needs a device and it needs a fresh install.** A launcher icon is cached by the
   launcher; `adb shell pm clear` does not refresh it and in practice an uninstall/reinstall does.
   This is the only part of this plan that cannot be done in a terminal.
-- **The artwork compresses badly and that is known.** `prd/32` measured 3.7× on this picture, which
-  is what the Signature Gradient costs. Any new asset this plan cuts should be WebP for the same
-  reason plan 46's was, and the same four parameters apply —
-  `scripts/assets/generate-mark.py`'s header records them and is the obvious thing to generalise.
-- **Expo scales the foreground to the full adaptive canvas**, verified in
-  `withAndroidIcons.js`:364 — `iconSizePx = ADAPTIVE_BASELINE_PIXEL_SIZE * scale` with
-  `ADAPTIVE_BASELINE_PIXEL_SIZE = 108`. So padding has to be **inside the image**; there is no Expo
-  option that insets it for us.
+- **The new asset must be a PNG, and this corrects what this document said before the read.** It
+  said "any new asset this plan cuts should be WebP for the same reason plan 46's was". **That is
+  wrong here, and q1's read is what caught it.** Expo's icon guide says "Use **.png** files", and
+  the code agrees in practice on this machine: `@expo/image-utils` registers `webp` as a known MIME
+  type so the extension gate passes, but decoding needs `sharp`, which requires a global
+  `sharp-cli` that **is not installed here**, so it falls back to `jimp-compact` 0.16.1 whose
+  decoder list has no WebP. **Verified in this repo rather than inferred** —
+  `Sharp.isAvailableAsync()` returns `false`, and `generateImageAsync` on `assets/mark.webp` fails
+  with `Unsupported MIME type: image/webp` while `assets/icon.png` succeeds. Note the trap:
+  prebuild *writes* `ic_launcher_foreground.webp`, but every code path returns PNG bytes, so **the
+  `.webp` output filenames say nothing about WebP input support.** The artwork still compresses
+  badly — `prd/32` measured 3.7×, which is what the Signature Gradient costs — so a padded PNG
+  foreground will not be small, and criterion 1 does not ask it to be.
+- **Expo scales the foreground to the full adaptive canvas and adds no inset whatsoever**, which
+  q1's read confirmed by exhaustive search rather than by reading one line: `withAndroidIcons.js`
+  :364 is `iconSizePx = ADAPTIVE_BASELINE_PIXEL_SIZE * scale` with `ADAPTIVE_BASELINE_PIXEL_SIZE =
+  108`, the resize is `resizeMode: 'cover'`, and **`inset`, `padding`, `safeZone`, `72` and `66`
+  occur zero times anywhere in `@expo/prebuild-config/build/plugins/icons/`.** So padding has to be
+  **inside the image** and no Expo option will add it.
 - **`backgroundColor` loses to `backgroundImage` and the source says so**, twice:
   `generateMultiLayerImageAsync` passes `backgroundColor: backgroundImage ? 'transparent' : …`, and
   `createAdaptiveIconXmlString` emits `@mipmap/ic_launcher_background` whenever a `backgroundImage`
   exists, `@color/iconBackground` otherwise. So "keep the colour as a fallback behind the image" is
   not a thing the config can express.
-- **The legacy icon is a separate path and is unaffected.** `withAndroidIcons.js`:159 reads
-  `const legacyBackgroundImage = icon ? null : backgroundImage;` — because `app.json` sets `icon`,
-  the pre-Android-8 `ic_launcher.webp` is cut from `icon.png` with no background layer, and it is
-  not masked. It currently looks correct and must keep looking correct.
+- **The legacy icon is a separate path, on a different baseline, and is unaffected.**
+  `withAndroidIcons.js`:159 reads `const legacyBackgroundImage = icon ? null : backgroundImage;` —
+  because `app.json` sets `icon`, the pre-Android-8 `ic_launcher.webp` is cut from `icon.png` with
+  no background layer, and it is not masked. **Its baseline is 48dp, not 108** (q1's read), so it
+  is not scaled like the adaptive layers and none of the safe-zone arithmetic applies to it. It
+  currently looks correct and must keep looking correct.
+- **The round icon comes from the legacy icon, not the adaptive foreground** (q1's read):
+  `android:roundIcon` is written to the manifest **only when `android.adaptiveIcon` is configured**,
+  and is generated by circular-masking the *legacy* icon at `borderRadiusRatio: 0.5`. So q3(b)
+  — deleting `backgroundImage` while keeping the `adaptiveIcon` block — leaves it in place.
 
 ---
 
@@ -192,11 +254,16 @@ in `CHECKS.md` and no capture in `.design-review/` covers it.
 - **An OEM mask that is more aggressive than the spec's safe zone.** The guaranteed region is a
   guarantee, not a maximum; a launcher may show more. Designing to the guarantee is the only safe
   rule, and it means the icon will often appear with more margin than it strictly needs.
-- **Monochrome (themed icons, Android 13+).** Already correct and this plan must not disturb it. If
-  the foreground gains padding, the two layers should end up with *similar* insets — a themed icon
-  noticeably smaller or larger than the colour one is a new cosmetic defect introduced by the fix.
-- **The round icon.** `ic_launcher_round.webp` is generated from the legacy path too, so it is
-  unaffected, but it is a second thing to glance at during the check.
+- **Monochrome (themed icons, Android 13 / API 33+).** Already correct and this plan must not
+  disturb it. If the foreground gains padding, the two layers should end up with *similar* insets —
+  a themed icon noticeably smaller or larger than the colour one is a new cosmetic defect
+  introduced by the fix. **And one fact from q1's read that raises the stakes slightly: "Starting
+  with Android 16 QPR 2, Android automatically themes app icons for apps that don't provide their
+  own."** Ours does provide one, so this plan keeps us on the authored path rather than the
+  generated one — a reason not to touch the monochrome layer beyond matching its inset.
+- **The round icon.** Generated by circular-masking the legacy icon, so it is unaffected by every
+  branch here — but it is a second thing to glance at during the check, since it is what some
+  launchers actually draw.
 - **A launcher that caches the old icon.** Named under Constraints; it will read as "the fix did
   nothing" if it is not anticipated.
 - **The app is currently installed on the emulator as a guest** (`CHECKS.md`'s state note). A
@@ -228,6 +295,15 @@ Expo and the two stores require of an icon."* One read settles both.
 > **Note the asymmetry this preserves: criterion 1 does not depend on the answer** — an opaque layer
 > hides the one beneath it whatever the geometry — so if the read goes badly, half this plan still
 > proceeds.
+>
+> **ANSWER 2026-11-16: yes, as recommended — and it was worth it twice over.**
+> `docs/research/android-adaptive-icon.md`. **The safe zone is 66dp, not the 72 this document
+> assumed**, on a vendor discrepancy between two primary Android pages that neither acknowledges;
+> re-deriving the crop against it turned "the head is cut above the eyes" into "the head is gone".
+> **And it reversed q4**: `.webp` is unusable in these slots on this machine, verified empirically
+> in this repo. **One thing it could not settle, recorded rather than smoothed over: why Android
+> publishes 66 and 72 in the same sentence template.** Taking 66 is a decision made under that
+> uncertainty, not a reading of a settled fact.
 
 ### Q2 — What should the foreground layer be?
 
@@ -264,11 +340,19 @@ mark drawn twice at two sizes.
 
 ### Q4 — Does the new foreground get its own asset, or is `android-icon-foreground.png` rewritten in place?
 
-> **RECOMMENDED: rewrite in place, keeping the filename.** `app.json` already names it and the name
-> is accurate. A new filename would leave the old one in the tree as a fourth copy, which is the
-> problem this plan is adjacent to. It should become a **WebP** for plan 46's reasons — and that
-> means `app.json`'s `foregroundImage` changes extension, which q1's read must confirm Expo accepts
-> in that slot before this is taken.
+> **RECOMMENDED: rewrite in place, keeping the filename — and keeping `.png`.** `app.json` already
+> names it and the name is accurate; a new filename would leave the old one in the tree as a fourth
+> copy, which is the problem this plan is adjacent to.
+>
+> **CORRECTED 2026-11-16 by q1's read, and this is the half that changed.** This question
+> previously recommended converting it to **WebP** for plan 46's reasons. **That would not have
+> built.** Expo's icon guide says "Use `.png` files"; `@expo/image-utils` registers `webp` as a
+> MIME type so the extension gate passes, but decoding needs `sharp` — a global `sharp-cli` that is
+> **not installed here** — and the `jimp-compact` fallback has no WebP decoder. Checked in this
+> repo, not inferred: `Sharp.isAvailableAsync()` is `false` and `generateImageAsync` on
+> `assets/mark.webp` fails with `Unsupported MIME type: image/webp`. **So the foreground stays a
+> PNG, and plan 46's "WebP is simply better here" does not generalise past the JS bundle** — the
+> bundler and the prebuild toolchain read images through completely different code.
 
 ### Q5 — What holds criterion 1?
 
@@ -317,12 +401,22 @@ and `monochromeImage`; and whether a `.webp` is accepted in those slots (q4).
 *Check (terminal, nobody at the keyboard): the file exists, carries its read date, and every claim
 cites the page that owns it. The 72dp figure this PRD assumed is either confirmed or corrected — and
 if it is corrected, every measurement in the Problem section is re-derived against the real number
-before step 3 starts.*
+before step 3 starts.* — **DONE 2026-11-16, and the check's conditional clause fired.**
+`docs/research/android-adaptive-icon.md` (37 KB) plus its row in the index, same sitting.
+**72 was corrected to 66** and the Problem section has been re-derived against it: 264px of 432,
+84px per side, and a crop in which the head is gone rather than clipped. **Two of the read's
+load-bearing claims were re-verified here rather than taken on the agent's word** — both Android
+quotes are in the file, and the `.webp` failure was reproduced directly
+(`Sharp.isAvailableAsync() === false`; `generateImageAsync` on `assets/mark.webp` throws
+`Unsupported MIME type: image/webp`, on `assets/icon.png` succeeds).
 
-**Step 3 — The layers.** Cut the new foreground, apply q3's answer to the background, update
-`app.json`. Extend `scripts/assets/generate-mark.py` (or add a sibling) so the cut is reproducible
-and its parameters are recorded, exactly as plan 46 required of `mark.webp` — **and name the inset
-in the script's header with the vendor fact it came from**.
+**Step 3 — The layers.** Cut the new foreground **as a PNG** (q4, corrected), apply q3's answer to
+the background, update `app.json`. Extend `scripts/assets/generate-mark.py` (or add a sibling) so
+the cut is reproducible and its parameters are recorded, exactly as plan 46 required of
+`mark.webp` — **and name the inset in the script's header as 21dp of 108 (19.4% per side), citing
+`docs/research/android-adaptive-icon.md` and saying in one line that the API reference's 72dp
+would give 18dp and was not taken.** A future reader finding 66 where Android's API reference says
+72 must not have to re-run this round's research to know why.
 *Check (terminal): `npx expo prebuild --platform android` regenerates `mipmap-*`, and the generated
 `ic_launcher_foreground.webp` now has `alpha` extrema of `(0, 255)` rather than `(255, 255)` — or,
 under q3(b), `ic_launcher_background.webp` is gone from all five density folders.*
@@ -341,19 +435,46 @@ for.
 
 ## What this PRD does not know
 
-Stated rather than guessed, so the next session does not treat any of it as settled:
+Stated rather than guessed, so the next session does not treat any of it as settled. **Rewritten
+2026-11-16 after q1's read: four of the five original entries are now answered, and the read
+raised three of its own.**
 
-- **The 72dp safe zone is assumed, not read.** It is question 1 and step 2, and it is the single
-  largest piece of this document resting on an uncited number. Every crop figure in the Problem
-  section scales with it.
-- **Whether `.webp` is accepted in the three `app.json` icon slots.** Metro's `assetExts` has
-  nothing to do with these — they are read by `@expo/prebuild-config` at prebuild time, through
-  Sharp, not by the bundler. Question 4 depends on it.
-- **What the artwork is *supposed* to look like at launcher size.** This plan infers the intent from
-  the monochrome layer's 27.1% inset. That is good evidence and it is not the same as being told.
-- **Whether the Play Store's own listing icon has the same problem.** That is a separate upload, not
-  built from `app.json`, and nobody has looked.
+**Answered by q1's read** — kept as one line each so nobody re-opens them:
+- ~~The 72dp safe zone is assumed, not read.~~ Read. It is **66dp** per Android's design guidance,
+  against 72dp in the API reference; this plan takes 66. See the new unknown below.
+- ~~Whether `.webp` is accepted in the three `app.json` icon slots.~~ **No**, on this machine, and
+  the docs say `.png` regardless. q4 was reversed.
+- ~~Whether Expo insets the foreground for us.~~ **It does not**, confirmed by exhaustive search of
+  the plugin directory.
+- ~~Whether iOS is affected.~~ Was already answered before the read and the read did not disturb it.
+
+**Still open, and the first is the read's own headline gap:**
+- **Why Android publishes 66 and 72 in the same sentence template**, in two current first-party
+  pages, neither acknowledging the other. **Taking 66 is a decision made under that uncertainty,
+  not a reading of a settled fact**, and if the icon ever looks over-margined that is the first
+  thing to revisit. 66 was chosen because it satisfies both readings and because it is the page
+  Expo's own documentation links to.
+- **Whether a machine with `sharp-cli` installed would accept `.webp` in these slots.** Not
+  documented by Expo, not tested here. It does not matter while this plan ships a PNG, but it
+  would decide the question differently on a CI box.
+- **No source states a transparency requirement for the foreground, or a padding instruction.**
+  Both are implied by the layering model; neither is written down by Android or Expo. So step 3's
+  design follows from the geometry rather than from an instruction, which is worth knowing if
+  anyone ever asks where the rule came from.
+- **No pixel resolution is stated for `foregroundImage` or `monochromeImage`.** The icon guide's
+  "at least 512x512 pixels" sits in a note that does not name the slot; Android states no pixel
+  sizes at all. So the source resolution is ours to choose.
+- **What the monochrome layer should contain** (colour, alpha, silhouette). No source says — only
+  that it is tinted. Ours is already correct-looking and this plan does not touch it.
+- **Expo's app config reference carries no date of any kind** — no body date, no front matter, no
+  `Last-Modified`. Its staleness cannot be assessed from it, exactly the silence
+  `mal-api-v2-fields.md` records for MAL's reference.
+- **Whether the Play Store's own listing icon has the same problem.** A separate upload, not built
+  from `app.json`, and nobody has looked.
 - **The install-size effect is one-sided and small.** Removing the background layer saves 377,692
   bytes of generated resources; the foreground is likely to grow slightly if it gains padding and
-  stays at this resolution. Nobody has measured the APK either way, and `prd/32`'s own "native
-  install-size win is unmeasured" note still stands.
+  stays a PNG at this resolution. Nobody has measured the APK either way, and `prd/32`'s own
+  "native install-size win is unmeasured" note still stands.
+- **What the artwork is *supposed* to look like at launcher size.** This plan infers the intent
+  from the monochrome layer's 27.1% inset. That is good evidence and it is not the same as being
+  told.

@@ -14,9 +14,10 @@ check the user runs, and stop.
 > on the user.** Plan 46 went complete 2026-11-16; round nineteen ran the same day and wrote
 > **`prd/33` / plan 47**, which is unsigned like the other five. So the routes are:
 > **"continue"** → the asking again, for the next PRD, from the candidates below.
-> **"continue to the sign-off"** → **prefer `prd/33` q1**, which is one vendor read that unblocks
-> its own q2–q4 *and* `prd/32` q5; after that the ordering among the rest is unchanged (**44 before
-> 41**, then **42** or **45**).
+> **"continue to the sign-off"** → **prefer `prd/33`**, whose q1 is answered and whose step 2 (the
+> vendor read) is **done** — what is left is q2, q3, q5, q6, q7, all now costed against a real
+> safe-zone number, with **q4 answered by the read itself** (PNG, not WebP). After that the
+> ordering among the rest is unchanged (**44 before 41**, then **42** or **45**).
 > **"continue the checks"** → `CHECKS.md`, where **Q, R and S are the first three unticked** and all
 > three are browser-only, needing no device, no secret and no MAL account.
 >
@@ -3081,7 +3082,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 47 — The icon that covers its own background · **PRD WRITTEN 2026-11-16, UNSIGNED. Step 1 is the sign-off, and its question 1 is asked first and alone**
+# Plan 47 — The icon that covers its own background · **PRD WRITTEN 2026-11-16; q1 answered and step 2 (the vendor read) DONE the same day. q2–q3 and q5–q7 are the sign-off that is left — q4 the read answered on its own**
 
 `prd/33-the-icon-that-covers-its-own-background.md`. **Round nineteen's pick, and the candidate was
 new that sitting** — the second round running to promote something the asking brought rather than
@@ -3129,10 +3130,45 @@ already removes transparency and our source is opaque); `favicon.png`, the third
 which **this plan's q1 unblocks and q6 recommends as a follow-up**; the artwork itself; and
 everything plan 46 touched.
 
-**Seven questions, each with a recommendation, and q1 is asked alone** — plan 46's lesson applied:
-it is a vendor read, and q2, q3 and q4 are all costed against its answer. **The asymmetry worth
-keeping: success criterion 1 does not depend on it**, so a bad read still leaves half the plan
-standing.
+**Seven questions, each with a recommendation, and q1 was asked alone** — plan 46's lesson
+applied: it is a vendor read, and q2, q3 and q4 are all costed against its answer. **The asymmetry
+worth keeping: success criterion 1 does not depend on it**, so a bad read still leaves half the
+plan standing.
+
+**q1 was answered 2026-11-16 as recommended, step 2 ran the same day, and the ordering paid for
+itself twice** — `docs/research/android-adaptive-icon.md`, 37 KB, plus its index row.
+
+- **The safe zone was corrected, and Android is the one contradicting itself.** The design
+  guidance (last updated 2026-11-10) says the inner **66×66 dp**; the `AdaptiveIconDrawable`
+  reference (2026-08-14) says **72×72 dp**. **Neither page mentions the other's number.** So this
+  PRD's 72 was never invented — it is the API reference verbatim — but it is the older,
+  non-design page, and 66 is what Expo's own docs link to. **66 is taken, because it satisfies
+  both and 72 satisfies one**, and `prd/33` records that as a decision under uncertainty rather
+  than a settled fact. Re-deriving the crop against it: **264px of 432, 84px per side**, and the
+  character's head goes from *clipped above the eyes* to **gone**. 3dp per side is the difference
+  between a damaged subject and an absent one.
+- **q4 was reversed outright: `.webp` is unusable in these slots.** Expo's guide says "Use `.png`
+  files"; `@expo/image-utils` registers the MIME type so the extension gate passes, but decoding
+  needs a global `sharp-cli` that is **not installed here**, and the `jimp-compact` fallback has no
+  WebP decoder. **Reproduced in this repo rather than taken on the agent's word** —
+  `Sharp.isAvailableAsync()` is `false`, and `generateImageAsync` throws `Unsupported MIME type:
+  image/webp` on `assets/mark.webp` while succeeding on `assets/icon.png`. **Plan 46's "WebP is
+  better here" does not generalise past the JS bundle**: the bundler and the prebuild toolchain
+  read images through entirely different code.
+- **Expo adds no inset of any kind**, confirmed by exhaustive search rather than one line:
+  `inset`, `padding`, `safeZone`, `72` and `66` occur **zero times** in
+  `@expo/prebuild-config/build/plugins/icons/`. Padding must be baked into the source file.
+- **Two smaller corrections:** the legacy icon's baseline is **48dp, not 108**, and the round icon
+  is made by circular-masking the *legacy* icon — so neither is touched by any branch here.
+- **The read's own headline gap, recorded not smoothed:** nobody knows why Android publishes 66
+  and 72 in the same sentence template. Also unanswered: no source states a transparency rule or a
+  padding instruction for `foregroundImage` at all — both are implied by the layering model and
+  never written.
+
+**This is the ordering lesson's second outing and its clearest one.** Asking q1 beside q2–q4 would
+have signed off a plan committing to a WebP asset the toolchain cannot read, cut to a safe zone
+3dp per side too generous. **`prd/32` q5's vendor blocker is now paid** — `favicon.png` is the
+only part of it left, and `prd/33` q6 names it as the follow-up.
 
 # Plan 46 — The mark that weighs four megabytes · **COMPLETE IN CODE 2026-11-16, all five steps. Owes check S, the user's, and nothing else**
 
