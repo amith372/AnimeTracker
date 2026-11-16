@@ -11,18 +11,20 @@ check the user runs, and stop.
 > ## What a session told "continue" does, as of 2026-11-16
 >
 > **There is still no buildable step with code in it, and that is because everything is waiting on
-> the user.** Plan 46 went complete 2026-11-16; rounds nineteen through twenty-three all ran the same
+> the user.** Plan 46 went complete 2026-11-16; rounds nineteen through twenty-four all ran the same
 > day and wrote **`prd/33` / plan 47**, **`prd/34` / plan 48**, **`prd/35` / plan 49**,
-> **`prd/36` / plan 50** and **`prd/37` / plan 51**. Plan 47's **q1 is answered and its step 2 — the
+> **`prd/36` / plan 50**, **`prd/37` / plan 51** and **`prd/38` / plan 52**. Plan 47's **q1 is answered and its step 2 — the
 > vendor read — is done**, so it is the one PRD of the ten that is part-signed and the one closest to
 > buildable. So the routes are:
 > **"continue"** → the asking again, for the next PRD, from the candidates below. **The inherited
-> list is down to two, and both have now been offered and passed over three times** — a third
-> `EntryKind` and the `kind` collision — so the next round has to bring its own candidate. **Six
+> list is down to two, and both have now been offered and passed over four times** — a third
+> `EntryKind` and the `kind` collision — so the next round has to bring its own candidate. **Seven
 > rounds running have been carried by one it brought**, so that is the expectation, not a fallback.
-> **Two of the last four PRDs are documentation-accuracy plans** (50, 51), which is worth noticing
+> **Two of the last five PRDs are documentation-accuracy plans** (50, 51), which is worth noticing
 > before a third: the reading keeps finding them because `CLAUDE.md` and `SPECS.md` are large and
-> load-bearing, not because they are the most valuable thing left.
+> load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
+> worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
+> behind it can cost someone their account, so it is a defect plan rather than a wording one.
 > **"continue to the sign-off"** → **prefer `prd/33`**, whose q1 is answered and whose step 2 (the
 > vendor read) is **done** — what is left is q2, q3, q5, q6, q7, all now costed against a real
 > safe-zone number, with **q4 answered by the read itself** (PNG, not WebP). After that the
@@ -65,13 +67,14 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Ten sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> **Eleven sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
 > (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
 > plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
 > profile that says presence), plan 47 step 1 (`prd/33`, the launcher icon), plan 48 step 1
 > (`prd/34`, the mark's size and its radius), plan 49 step 1 (`prd/35`, an age and a version),
-> plan 50 step 1 (`prd/36`, the comments that cite deleted code) and plan 51 step 1 (`prd/37`, the
-> grant guardrail #2 does not mention) — the newest, from round twenty-three.** All ten PRDs are
+> plan 50 step 1 (`prd/36`, the comments that cite deleted code), plan 51 step 1 (`prd/37`, the
+> grant guardrail #2 does not mention) and plan 52 step 1 (`prd/38`, the link that deletes the way
+> back) — the newest, from round twenty-four.** All eleven PRDs are
 > written, all unsigned, every question carries a recommendation. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
@@ -103,6 +106,19 @@ check the user runs, and stop.
 > **And its criterion 7 is the thing to hold onto in any sign-off of it: the code is right and the
 > documentation is wrong**, so the one edit the plan must not make is the one that would vindicate
 > the sentence by dropping the policy.
+> **52 is the only one of the eleven where an account can become unreachable**, and like 47, 49 and
+> 51 its **q1 is a vendor read asked alone** — what `auth.admin.createUser` does with an
+> already-registered email, which is the difference between a hard lockout and a silent orphaning and
+> therefore between two different plans. Two things in it are decisions rather than recommendations
+> to take: **q4 is a guardrail #6 decision** (an unread MAL identity field whose removal *shrinks*
+> §3(c) exposure — the right direction, and still the user's call, with
+> `displayName.test.ts`:95 and `prd/15`'s Scope line travelling with the answer), and **q5's two
+> keep-the-row options would make a MAL identity sit in Postgres longer**, which is the wrong
+> direction under the same clause and is why they are not recommended despite being the tidier
+> engineering. **Its q7 is the second check in the eleven that can test the deployed system** —
+> delete your own `mal_accounts` row in the SQL editor, sign out, press "Continue with
+> MyAnimeList" — and its cost is stated before it is run: the tokens go, re-linking puts them back,
+> the library is in other tables and is not touched.
 >
 > **Plan 46 is done and owes only check S.** Steps 3–5 all landed 2026-11-16: the 28,446-byte
 > `assets/mark.webp`, `__tests__/imagePayload.test.ts` (seven cases, both mutations each failing
@@ -133,7 +149,7 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-four, with every earlier round's findings attached
+> ### The candidates for round twenty-five, with every earlier round's findings attached
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — six rounds running — so check the
@@ -296,6 +312,29 @@ check the user runs, and stop.
 > `authenticated` (`api_cache`, `user_library_meta`, `taste_profiles`, `recommendation_lists`) do all
 > withhold it, exactly as `shared_libraries`' comment claims. **The grant surface is one designed
 > boundary across seven tables and no test reads any of it.**
+>
+> **Round twenty-four ran 2026-11-16 and brought its own candidate too — the seventh time
+> running.** It is `prd/38-the-link-that-deletes-the-way-back.md` and **plan 52**. The user chose it
+> over the same two, now passed over four times each. The round's reading started from the MAL
+> failure paths — guardrail #5's "handle expired tokens, surface a retry" — and what it found was
+> **not an error-handling gap but an identity one**: the refresh-token death path deletes the only
+> record that resolves a MAL identity to a Supabase account, and the field guardrail #6 credits with
+> that job (`user_metadata.mal_user_id`) is **written in four places and read in none**, with both
+> writes deliberately best-effort. **This is the third round running where a non-negotiable
+> guardrail was found misdescribing its own mechanism** — #2's grant in round twenty-three, #6's
+> identity field here — which is worth stating as a pattern: the guardrails were written when the
+> code was younger, and the sentences that explain *why* a thing is safe have aged worse than the
+> things themselves.
+> **Four things the round checked and cleared, recorded so they are not re-derived:** the client and
+> server `api_cache` halves still share one `DETAIL_FIELDS` constant, so the silent divergence
+> `CLAUDE.md`'s Conventions warn about has not happened; `PERSISTED_CACHE_VERSION` is still correct
+> at `v1`, since no commit has changed the stored `Series` shape since `persistedQueries.ts` landed;
+> every one of the 19 `IconButton` sites carries an `accessibilityLabel`; and the 403 bodies for an
+> unlinked account are user-facing by status and correctly worded. **One thing it noticed and did not
+> file:** `Access-Control-Allow-Origin: '*'` on every Edge Function (`_shared/cors.ts`:4), which is
+> not exploitable as things stand — no cookie auth, and a JWT in `AsyncStorage`/`localStorage` is not
+> reachable cross-origin — but which sits oddly beside `oauthOrigin.ts`'s "never a wildcard host"
+> rule. **Recorded here as a note, not as a candidate**, exactly as the tab-bar entry is.
 >
 > **What round twenty-two's own candidate got wrong, recorded because the standing warning is about
 > the list and this is the third round running where the error was mine instead.** The description I
@@ -2114,6 +2153,16 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   consumers (one of which this entry named by a function that does not exist), the import path's
   live arc-set defect, the one-way door in the key space, the three things this entry had wrong and
   the seven open questions are all there rather than here.
+- **A dead MAL refresh token deletes the only record that says which account you are — PROMOTED,
+  2026-11-16.** It is `prd/38-the-link-that-deletes-the-way-back.md` and **plan 52**, round
+  twenty-four's pick, brought by that round. One line, because the PRD and plan 52's section hold the
+  rest — **what a future round needs is only that the MAL failure paths have already been read**:
+  `user_metadata.mal_user_id` is written at `mal-oauth-callback`:97/:115/:136/:145 and read nowhere,
+  both writes are best-effort by design, resolution keys on `mal_accounts.mal_user_id` alone, and the
+  synthetic email is derived from the MAL id. Also cleared in the same reading and not to be
+  re-audited: the two `api_cache` halves' shared `DETAIL_FIELDS`, `PERSISTED_CACHE_VERSION` still
+  right at `v1`, all 19 `IconButton` sites labelled, and the 403 bodies correctly user-facing. The
+  one thing left as a note rather than a candidate is `_shared/cors.ts`'s wildcard origin.
 - **Guardrail #2 misdescribes the mechanism protecting the MAL tokens — PROMOTED, 2026-11-16.**
   It is `prd/37-the-grant-guardrail-2-does-not-mention.md` and **plan 51**, round twenty-three's
   pick, brought by that round. One line, because the PRD and plan 51's section hold the rest —
@@ -3262,6 +3311,55 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 52 — The link that deletes the way back · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is a vendor read and is to be asked and answered alone before the other six are put at all**
+
+`prd/38-the-link-that-deletes-the-way-back.md`. **Round twenty-four's pick, and a candidate the
+round brought — the seventh time running.** The user chose it over the two left on the inherited
+list, now offered and passed over four times each.
+
+**The defect, in three lines of code that are each individually reasonable.**
+`mal_refresh_token_if_needed` (`20260812010000_fix_mal_refresh_ambiguous_column.sql`:57-64) deletes
+the whole `mal_accounts` row when MAL refuses a refresh token, on purpose and with a comment saying
+why. `mal-oauth-callback`:126 resolves *which Supabase account is this MAL identity* from that table
+and **nowhere else**. The synthetic email it then creates, `mal-${id}@mal-users.animetracker.app`,
+is **derived from the MAL id**, so it is already registered to the account the user is trying to
+reach. Whatever `createUser` does with a duplicate — the one unread fact, and `prd/38` q1 — the
+user's only credential has stopped resolving.
+
+**The measurement that makes it a plan rather than a worry, and it is about a guardrail.**
+`CLAUDE.md` guardrail #6 says `mal_user_id` in `user_metadata` *"stays because it is what makes
+'Continue with MyAnimeList' idempotent"*, and the callback repeats it at :112 and :132 while
+`__tests__/displayName.test.ts`:95 pins the write. **It is written in four places and read in
+none** — verified by grep across `src/`, `app/`, `supabase/` and `__tests__/`. The idempotency comes
+from `mal_accounts.mal_user_id`'s `unique` constraint, whose own comment
+(`20260807000002_mal_accounts.sql`:12-14) says so. **And the field could not do the job even if
+something read it:** both writes are `.updateUserById(…).catch(() => {})`, best-effort by design
+(:105), so it is a resolution key that is allowed to be absent. That is a MAL identity field held
+server-side, inside guardrail #6's named scope, for a reason that does not hold — so `prd/38` q4 is
+a §3(c) decision and goes back to the user, not a cleanup.
+
+**Narrow about who is hurt, because the broad version would be wrong.** A signed-in user loses
+nothing permanent: the Supabase session is independent of MAL, the library is untouched, and the
+next MAL action re-links through the *linking* variant, which keys on `session.user_id` and never
+consults `mal_user_id`. It takes **both** a dead link and a lost device session — a reinstall, a
+second device, a cleared browser profile — and then password reset is not a route either, because
+the address is at a domain this project does not own (the same unavailability `prd/35` found for
+§14's email half).
+
+**Two silent side effects, recorded so a later round does not file them separately.**
+`mal-monthly-sync`:162 draws its work list from `mal_accounts`, so a deleted row drops the user from
+new-season detection with no notice; and `useMalLinkStatus` is one-shot-per-mount with
+`index.tsx`:144's `useFocusEffect` as its only refresh, so the three MAL actions stay in the
+more-menu after the link has stopped existing — `handlePushToMal` (:253-269) does not refresh status
+on the 403.
+
+**What the round checked and found *correct*, so it is not re-audited:** the 403 bodies in
+`mal-import`:146 and `mal-push`:20 are user-facing by status and word their own sentences, exactly as
+`errorMessage.ts`:62-80 documents; the transient-5xx branch of the refresh RPC rightly raises without
+touching the row; and the client/server `api_cache` halves still share one `DETAIL_FIELDS` constant,
+so the divergence `CLAUDE.md`'s Conventions warn about has **not** happened. The grant surface was
+left alone — plan 51 owns it.
 
 # Plan 51 — The grant guardrail #2 does not mention · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is a vendor read and is to be asked and answered alone before the other six are put at all**
 
