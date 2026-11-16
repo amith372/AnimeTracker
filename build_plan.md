@@ -10,10 +10,14 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-16
 >
-> **There is no buildable step left on this file.** Plan 46 — the last one with code in it — went
-> complete 2026-11-16, all five steps. So **"continue" now means the asking**: run the next round
-> from the candidates below and write one PRD, which is the standing instruction a few lines down.
-> "Continue the checks" → `CHECKS.md`, where **Q, R and S are the first three unticked** and all
+> **There is still no buildable step with code in it, and that is now because everything is waiting
+> on the user.** Plan 46 went complete 2026-11-16; round nineteen ran the same day and wrote
+> **`prd/33` / plan 47**, which is unsigned like the other five. So the routes are:
+> **"continue"** → the asking again, for the next PRD, from the candidates below.
+> **"continue to the sign-off"** → **prefer `prd/33` q1**, which is one vendor read that unblocks
+> its own q2–q4 *and* `prd/32` q5; after that the ordering among the rest is unchanged (**44 before
+> 41**, then **42** or **45**).
+> **"continue the checks"** → `CHECKS.md`, where **Q, R and S are the first three unticked** and all
 > three are browser-only, needing no device, no secret and no MAL account.
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
@@ -47,10 +51,11 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Plan 46 was signed off 2026-11-15 and five sign-offs are left: plan 40 step 1 (`prd/26`, drop
-> reasons), plan 41 step 1 (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking
-> for three more shows), plan 44 step 1 (`prd/30`, the share row's doubled figures) and plan 45 step
-> 1 (`prd/31`, the taste profile that says presence).** All five PRDs are written, all unsigned,
+> **Six sign-offs are now waiting: plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
+> (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
+> plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
+> profile that says presence) and plan 47 step 1 (`prd/33`, the launcher icon) — the newest, from
+> round nineteen.** All five PRDs are written, all unsigned,
 > every question carries a recommendation. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
@@ -152,18 +157,31 @@ check the user runs, and stop.
 > which says 96px where the login mark is `size={76}`, and found **`assets/splash-icon.png`** — 4.28
 > MB, byte-identical to three other files, referenced by nothing in the repo.
 >
-> **So two candidates are left for round nineteen**, both compliance and both §4(f): the
-> **minimum-age gate** and the **policy-change version**, which round sixteen found want the same
-> `deviceConsent.ts` format change and are cheaper together than apart. Plus the two this round
-> raised and did not take: **a third `EntryKind`** for ova/ona/special (a `SPECS.md` change reaching
-> the dual counts, status derivation, the meter, the push and the share payload — and plan 36 already
+> **Round nineteen ran 2026-11-16 and, like eighteen, promoted a candidate it brought rather than
+> one it inherited** — the second time running. Checking the list turned up **the Android adaptive
+> icon**: `android-icon-foreground.png` is a byte-identical copy of the store icon, full-bleed and
+> opaque at every pixel, in the one slot that must have transparency. It is `prd/33` and **plan
+> 47**. **The other three claims on the list were checked in code first and all three held** —
+> `deviceConsent.ts` does store one bare ISO string under one key, both Edge Functions do gate on a
+> bare presence check, and the "let the mark be large" entry's correction from round eighteen is
+> right. That is unusual and worth noting: the standing warning is that these entries are wrong, and
+> this round the errors were all in *my own* candidate description instead (`prd/32`'s "96px", its
+> favicon claim, its font claim).
+>
+> **So three candidates are left for round twenty.** The **minimum-age gate** and the
+> **policy-change version**, both §4(f), which round sixteen found want the same `deviceConsent.ts`
+> format change and are cheaper together than apart — re-verified in code 2026-11-16 and still
+> accurate. **A third `EntryKind`** for ova/ona/special (a `SPECS.md` change reaching the dual
+> counts, status derivation, the meter, the push and the share payload — and plan 36 already
 > established it does **not** recover recommendation yield, so the case for it is that the shows
-> exist), **"let the mark be large"** — which plan 46's sign-off **unblocked**: the 512px asset covers
-> a drawn size up to 170px at 3× DPR against today's 76px, so that decision is now purely a design
-> one with no asset work attached — and **rebuilding the three remaining 4.28 MB duplicates**, which
-> `prd/32` q5 declined with both costs attached: **~12.8 MB of repository recovered** and **one
-> unread vendor fact** (what Expo and the two stores require of an icon), which is what it is blocked
-> on rather than the work.
+> exist). And **"let the mark be large"**, which plan 46's sign-off **unblocked**: the 512px asset
+> covers a drawn size up to 170px at 3× DPR against today's 76px, so that decision is now purely a
+> design one with no asset work attached.
+>
+> **`prd/32` q5's duplicate-icon cleanup is no longer a candidate of its own — plan 47 absorbed
+> it.** It was blocked on one unread vendor fact (what Expo and the two stores require of an icon),
+> which is exactly `prd/33` q1; `prd/33` q6 recommends `favicon.png`, the third 4.28 MB copy, as a
+> follow-up to be named the day plan 47 lands.
 >
 > **Not a PRD candidate: the tab-bar label clipping.** Measurement has not reproduced it at any
 > height from 900 down to 240, so what it needs is the user's own `window.innerWidth/innerHeight`
@@ -3063,6 +3081,59 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
+# Plan 47 — The icon that covers its own background · **PRD WRITTEN 2026-11-16, UNSIGNED. Step 1 is the sign-off, and its question 1 is asked first and alone**
+
+`prd/33-the-icon-that-covers-its-own-background.md`. **Round nineteen's pick, and the candidate was
+new that sitting** — the second round running to promote something the asking brought rather than
+inherited. It is also what `prd/32` recorded as its own unknown: *"how prebuild treats the three
+`app.json` icons has not been read."*
+
+**One file is in the wrong slot.** `assets/android-icon-foreground.png` is a **byte-identical copy
+of `assets/icon.png`** (md5 `ea8a3abd…`, 4,489,518 bytes) — full-bleed, 2048×2048, opaque at every
+pixel — wired into `app.json` as the Android adaptive icon's **foreground**, the one layer in the
+set that must have transparency and must keep its content inside a safe zone.
+
+**The half that needs no vendor fact at all, and is therefore already proven:**
+`assets/android-icon-background.png` is a genuinely different image (544,703 bytes, 1024×1024) that
+**can never be seen**. It ships at five densities — **377,692 bytes of generated
+`ic_launcher_background.webp`** — under a foreground whose alpha extrema are `(255, 255)`, corners
+included. `backgroundColor: "#E6F4FE"` is dead for the same reason. An opaque layer hides the layer
+beneath it; no spec is needed.
+
+**The half that does:** the launcher crops the foreground to the canvas's guaranteed region, and
+rendering that crop of the *generated* `ic_launcher_foreground.webp` **cuts the character's head
+off above the eyes, slices the brush ring on both sides and clips the blossom.** That depends on
+one number — how much of the 108dp canvas is guaranteed — which is **the one vendor fact this plan
+must read, and the same one `prd/32` q5 was blocked on.**
+
+**Read from the output, not reasoned about.** `android/` is gitignored but on disk from the
+2026-11-12 build, so `mipmap-anydpi-v26/ic_launcher.xml` and the five `mipmap-*` folders were read
+directly. Only two facts come from the plugin source, both cited in the PRD:
+`withAndroidIcons.js`:364 scales the foreground to the full 108dp canvas (so padding must be inside
+the image — there is no Expo option for it), and `createAdaptiveIconXmlString` emits the background
+*drawable* over the *colour* whenever a `backgroundImage` exists.
+
+**The strongest evidence in the whole finding is the layer that is right.**
+`android-icon-monochrome.png` is inset **27.1% on each side** and carries real transparency
+(`alpha=(0,255)`). So the set was designed as two layers by someone who knew the rule, and two
+slots were then filled with a copy of the store icon. **That is what makes this an oversight rather
+than a decision**, and it is why the PRD does not ask "should the icon look different" — the intent
+is visible in the monochrome layer.
+
+**Why it survived nineteen rounds:** the launcher icon is not on any screen the app draws, so no
+check in `CHECKS.md` and no frame in `.design-review/capture/` covers it, and **nobody in this
+project has ever looked at it.**
+
+**Scoped out, with reasons in the PRD:** iOS (checked, not assumed — `withIosIcons.js`:183-203
+already removes transparency and our source is opaque); `favicon.png`, the third 4.28 MB copy,
+which **this plan's q1 unblocks and q6 recommends as a follow-up**; the artwork itself; and
+everything plan 46 touched.
+
+**Seven questions, each with a recommendation, and q1 is asked alone** — plan 46's lesson applied:
+it is a vendor read, and q2, q3 and q4 are all costed against its answer. **The asymmetry worth
+keeping: success criterion 1 does not depend on it**, so a bad read still leaves half the plan
+standing.
+
 # Plan 46 — The mark that weighs four megabytes · **COMPLETE IN CODE 2026-11-16, all five steps. Owes check S, the user's, and nothing else**
 
 `prd/32-the-mark-that-weighs-four-megabytes.md` holds the whole of it — the seven answers, the
@@ -3120,6 +3191,10 @@ wrong — the login mark is `size={76}`.
 byte-identical 4.28 MB copies** of one picture — `icon.png`, `favicon.png`,
 `android-icon-foreground.png`. Rebuilding them recovers **~12.8 MB of repository** and is blocked
 not on the work but on **one unread vendor fact**: what Expo and the two stores require of an icon.
+**Plan 47 has since taken most of this over.** `prd/33` q1 is that exact vendor read, and
+`android-icon-foreground.png` — one of the three copies — is the thing it rewrites, for a reason
+that has nothing to do with bytes: it is in the wrong slot. What is left over for a follow-up is
+`favicon.png` alone, which `prd/33` q6 recommends naming here the day plan 47 lands.
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 

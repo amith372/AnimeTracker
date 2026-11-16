@@ -1,0 +1,359 @@
+# PRD 33 — The icon that covers its own background
+
+**Plan 47. Written 2026-11-16 by round nineteen of the asking. UNSIGNED — seven questions below,
+each with a recommendation.**
+
+**The candidate was new this round**, found while finishing plan 46, and it is the second round
+running to promote something the asking brought rather than inherited. It is also the thing
+`prd/32`'s "What this PRD does not know" recorded in as many words: *"how prebuild treats the three
+`app.json` icons has not been read."* It has now been read.
+
+**The whole defect is one file being in the wrong slot.** `assets/android-icon-foreground.png` is a
+**byte-identical copy of `assets/icon.png`** (md5 `ea8a3abd…`, 4,489,518 bytes) — full-bleed,
+2048×2048, and opaque at every pixel. It is wired into `app.json` as the Android adaptive icon's
+**foreground layer**, which is the one layer in the set that is required to have transparency and
+required to keep its content inside a safe zone. It has neither.
+
+Two consequences, and **the first is proved by this repo alone with no vendor fact needed at all**:
+
+1. **`assets/android-icon-background.png` can never be seen.** It is a genuinely different
+   image — 544,703 bytes, 1024×1024, its own composition — and it is shipped at five densities,
+   **377,692 bytes of generated resources**, underneath a foreground that is opaque at every pixel
+   including all four corners. `backgroundColor: "#E6F4FE"` is dead for the same reason. Nothing
+   about Android's spec is needed to see this: an opaque layer over another layer hides it.
+2. **The launcher crops the artwork, and what it crops is the subject.** This half depends on one
+   number — how much of the 108dp foreground canvas Android guarantees — which is **the one vendor
+   fact this plan has to read**, and is the same fact `prd/32` q5 was blocked on.
+
+---
+
+## Problem
+
+### What is actually on disk
+
+Every figure below is measured, not recalled.
+
+```
+   4,489,518  ea8a3abd  assets/icon.png                    2048x2048  RGBA  alpha=(255,255)
+   4,489,518  ea8a3abd  assets/favicon.png                 2048x2048  RGBA  alpha=(255,255)
+   4,489,518  ea8a3abd  assets/android-icon-foreground.png 2048x2048  RGBA  alpha=(255,255)
+     544,703  63a592ff  assets/android-icon-background.png 1024x1024  RGB
+      28,446  86c03e62  assets/mark.webp                    512x512   RGB     <- plan 46
+       4,140  1e097dab  assets/android-icon-monochrome.png  432x432   RGBA  alpha=(0,255)
+```
+
+`alpha=(255,255)` is `getextrema()` on the alpha channel: the minimum and the maximum are both 255,
+so **there is no transparent pixel anywhere in the foreground layer**. Sampled directly, all four
+corners of `android-icon-foreground.png` read `(255,255,255,255)` — opaque white — and the centre
+reads `(184,142,166,255)`.
+
+### And what prebuild generated from it
+
+`android/` is gitignored and generated, but it is on disk from the 2026-11-12 build, so **this does
+not have to be reasoned about from the plugin source — the output can be read.** At xxxhdpi:
+
+```
+  222,678  ic_launcher_foreground.webp   432x432  RGBA  alpha=(255,255)   <- opaque everywhere
+  165,365  ic_launcher_background.webp   432x432  RGBA  alpha=(255,255)   <- underneath it
+    5,325  ic_launcher_monochrome.webp   432x432  RGBA  alpha=(0,255)     <- has transparency
+   54,091  ic_launcher.webp              192x192  RGBA                    (legacy, pre-Android 8)
+```
+
+and `mipmap-anydpi-v26/ic_launcher.xml` is exactly the layering that makes the first two a problem:
+
+```xml
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
+</adaptive-icon>
+```
+
+**`ic_launcher_background.webp` totals 377,692 bytes across the five density buckets** (mdpi 17,371
+· hdpi 34,542 · xhdpi 55,167 · xxhdpi 105,247 · xxxhdpi 165,365) and not one byte of it can reach a
+screen.
+
+### The one thing in the set that is right, and why it is the strongest evidence here
+
+**`android-icon-monochrome.png` is correct, and it was made by someone who knew the rule the
+foreground breaks.** Its opaque bounding box is `(117, 123, 313, 299)` in a 432px canvas — an inset
+of **27.1% on each side**, comfortably inside the ~16.7% margin the adaptive-icon canvas reserves.
+It also has real transparency (`alpha=(0,255)`).
+
+So the set is not uniformly careless. One layer was drawn for the job and two were filled with a
+copy of the store icon. **That is what makes this an oversight rather than a decision**, and it is
+why this PRD does not open with "should the icon look different" — the intent is visible in the
+monochrome layer and this plan is about meeting it.
+
+### What the user actually sees
+
+Rendering the central region of the *generated* `ic_launcher_foreground.webp` — 288px of 432, which
+is the figure question 1 goes and checks — gives a crop that **cuts the character's head off above
+the eyes, slices through the circular brush stroke on both sides, and clips the cherry blossom at
+the right edge.** Then the launcher's own shape mask (circle, squircle, teardrop — the OEM chooses)
+trims the corners *inside* that.
+
+**Nobody in this project has ever looked at the installed launcher icon**, which is the only reason
+a defect this plain survived to round nineteen. It is not on any screen the app draws, so no check
+in `CHECKS.md` and no capture in `.design-review/` covers it.
+
+### Two things this is *not*
+
+- **It is not an iOS problem, and that is checked rather than assumed.**
+  `node_modules/@expo/prebuild-config/build/plugins/icons/withIosIcons.js`:183-203 generates a
+  single 1024px icon with `removeTransparency: true` and `backgroundColor: '#ffffff'` for the
+  light and tinted appearances. Our source is already fully opaque, so iOS gets exactly what it
+  should from `app.json`'s `icon` and nothing here reaches it.
+- **It is not plan 46 reopened.** Plan 46 was about an image in the **JS bundle** and it is closed:
+  the web export's images are 63,217 bytes and `AtLogoMark` draws a 28,446-byte asset. This is about
+  which image sits in which **`app.json` slot**, which plan 46 touched not at all — its q5
+  deliberately declined the *bytes* of the duplicates and recorded the reason.
+
+---
+
+## Success criteria
+
+1. **The background layer is visible, or it is gone.** After this plan, either the foreground has
+   transparency where the background is meant to show through, or `backgroundImage` is removed from
+   `app.json` and the 377,692 bytes of generated `ic_launcher_background.webp` stop being built.
+   **No state in which an opaque layer is shipped over a hidden one survives this plan.**
+2. **The whole subject of the artwork survives the mask.** Nothing that reads as the subject — the
+   character's head, the "AT", the enclosing ring — falls outside the safe zone, measured against
+   the number question 1 reads from the vendor rather than from this document.
+3. **The user looks at the installed icon on the launcher and says it is right.** Criterion 1 and 2
+   are both arithmetic over pixels; this is the one that is not, and it is the step's check. Plan
+   46's lesson applies directly: a passing byte count on a mark nobody can read is not the goal.
+4. **A test makes the first criterion un-undoable.** An opaque foreground beside a `backgroundImage`
+   is exactly the configuration that is here now, so nothing stops it coming back.
+5. **No change to any drawn mark in the app.** `AtLogoMark` and `mark.webp` are out of scope
+   entirely; this plan does not touch a pixel the app itself renders.
+
+---
+
+## Scope
+
+### In
+
+- `app.json`'s `android.adaptiveIcon` block, and whichever of its three images change.
+- Regenerating or re-cutting `assets/android-icon-foreground.png`, and deciding the fate of
+  `assets/android-icon-background.png`.
+- One test, in `__tests__/imagePayload.test.ts`'s shape, holding criterion 1.
+- **One vendor read, written into `docs/research/` as the Vendor facts section requires** — the
+  adaptive-icon geometry, which is also what unblocks `prd/32` q5.
+
+### Explicitly out
+
+- **The web favicon and the store icon's own bytes.** `favicon.png` is the third byte-identical
+  copy and `prd/32` q5 declined it with the figure attached: `expo export` *converts* it, so it
+  costs 4.28 MB of repository and nothing at runtime. **It becomes cheap once question 1's vendor
+  read is done** and is recommended as a follow-up, not as part of this plan — see question 6.
+- **iOS**, for the reason given above: Expo already handles it and our source is already opaque.
+- **Any change to the artwork itself.** This plan re-slices an existing picture into the layers the
+  platform asks for. Redrawing the mark, changing its colours, or changing what it depicts is a
+  design decision and is not here.
+- **`AtLogoMark`, `mark.webp` and anything the app draws.** Plan 46 is closed.
+- **"Let the mark be large"**, which is a separate candidate on the asking's list and stays there.
+- **The splash screen.** `splash-icon.png` was deleted by plan 46 and no `expo-splash-screen`
+  plugin is configured; nothing here adds one.
+
+---
+
+## Constraints
+
+- **`/android` is gitignored and generated**, so nothing in this plan edits it. The source of truth
+  is `app.json` plus `assets/`, and the generated resources are evidence, not a deliverable.
+  **A `npx expo run:android` is therefore required to see the result** — the emulator rule in
+  `CHECKS.md` applies, and a session does not start it.
+- **The check needs a device and it needs a fresh install.** A launcher icon is cached by the
+  launcher; `adb shell pm clear` does not refresh it and in practice an uninstall/reinstall does.
+  This is the only part of this plan that cannot be done in a terminal.
+- **The artwork compresses badly and that is known.** `prd/32` measured 3.7× on this picture, which
+  is what the Signature Gradient costs. Any new asset this plan cuts should be WebP for the same
+  reason plan 46's was, and the same four parameters apply —
+  `scripts/assets/generate-mark.py`'s header records them and is the obvious thing to generalise.
+- **Expo scales the foreground to the full adaptive canvas**, verified in
+  `withAndroidIcons.js`:364 — `iconSizePx = ADAPTIVE_BASELINE_PIXEL_SIZE * scale` with
+  `ADAPTIVE_BASELINE_PIXEL_SIZE = 108`. So padding has to be **inside the image**; there is no Expo
+  option that insets it for us.
+- **`backgroundColor` loses to `backgroundImage` and the source says so**, twice:
+  `generateMultiLayerImageAsync` passes `backgroundColor: backgroundImage ? 'transparent' : …`, and
+  `createAdaptiveIconXmlString` emits `@mipmap/ic_launcher_background` whenever a `backgroundImage`
+  exists, `@color/iconBackground` otherwise. So "keep the colour as a fallback behind the image" is
+  not a thing the config can express.
+- **The legacy icon is a separate path and is unaffected.** `withAndroidIcons.js`:159 reads
+  `const legacyBackgroundImage = icon ? null : backgroundImage;` — because `app.json` sets `icon`,
+  the pre-Android-8 `ic_launcher.webp` is cut from `icon.png` with no background layer, and it is
+  not masked. It currently looks correct and must keep looking correct.
+
+---
+
+## Edge cases
+
+- **An OEM mask that is more aggressive than the spec's safe zone.** The guaranteed region is a
+  guarantee, not a maximum; a launcher may show more. Designing to the guarantee is the only safe
+  rule, and it means the icon will often appear with more margin than it strictly needs.
+- **Monochrome (themed icons, Android 13+).** Already correct and this plan must not disturb it. If
+  the foreground gains padding, the two layers should end up with *similar* insets — a themed icon
+  noticeably smaller or larger than the colour one is a new cosmetic defect introduced by the fix.
+- **The round icon.** `ic_launcher_round.webp` is generated from the legacy path too, so it is
+  unaffected, but it is a second thing to glance at during the check.
+- **A launcher that caches the old icon.** Named under Constraints; it will read as "the fix did
+  nothing" if it is not anticipated.
+- **The app is currently installed on the emulator as a guest** (`CHECKS.md`'s state note). A
+  reinstall for this check wipes it again, which costs nothing here but is worth knowing before
+  someone restores a MAL session and then reinstalls over it.
+
+---
+
+## The seven questions
+
+Every one carries a recommendation. **Question 1 is asked first and alone, deliberately** — plan
+46's lesson, in its own words: *when one question's answer changes what another question costs, ask
+them in separate rounds, dependency first.* Q1 is a vendor read, and q2 and q3 cannot be costed
+until it lands.
+
+### Q1 — Read the adaptive-icon geometry before deciding anything else?
+
+This PRD has used **108dp canvas / 72dp guaranteed / 18dp per side** throughout, and **only the 108
+is verified here** (`withAndroidIcons.js`:74). The 72 is the number every measurement in the
+Problem section is scaled by, and it has not been read from a primary source in this project.
+
+It is also precisely the fact `prd/32` q5 recorded as blocking the duplicate-icon cleanup: *"what
+Expo and the two stores require of an icon."* One read settles both.
+
+> **RECOMMENDED: yes — one `research` run, written to `docs/research/`, before q2 and q3 are
+> answered.** Primary sources only: Android's adaptive-icon documentation for the canvas and safe
+> zone, and Expo's own icon documentation for what it expects in each `app.json` slot. The Vendor
+> facts section of `CLAUDE.md` requires the file and the index line in the same sitting.
+> **Note the asymmetry this preserves: criterion 1 does not depend on the answer** — an opaque layer
+> hides the one beneath it whatever the geometry — so if the read goes badly, half this plan still
+> proceeds.
+
+### Q2 — What should the foreground layer be?
+
+- **(a) The existing artwork, padded into the safe zone and cut with transparency outside it.** The
+  mark shrinks within the icon; the background layer shows around it.
+- **(b) The existing artwork, padded, on an opaque field — and `backgroundImage` removed.** One
+  layer does everything; the second is deleted rather than hidden.
+- **(c) The mark alone (the "AT" and the ring) on transparency, with the character and the blossom
+  dropped**, which is what a foreground layer is conventionally for.
+
+> **RECOMMENDED: (a)**, and the monochrome layer is the reason. It is inset at 27.1% and carries
+> real transparency, so the set was designed as two layers; (a) is the only option that finishes
+> that design rather than overruling it. (c) changes what the icon depicts, which Scope puts out of
+> bounds. (b) is the cheapest and is the honest fallback if q1's read says the background layer
+> cannot be made to work — it satisfies criterion 1 by deletion, which the criterion explicitly
+> allows.
+
+### Q3 — What does the background layer become?
+
+Today it is a full rendition of the icon on a gradient field — i.e. the whole picture again, not a
+backdrop. Under (a) it would show *around* a padded foreground, so the two would overlap into the
+mark drawn twice at two sizes.
+
+- **(a) Re-cut it to the gradient field alone**, no mark, which is what a background layer is for.
+- **(b) Replace it with `backgroundColor` alone** and delete the image — the XML then emits
+  `@color/iconBackground`, confirmed in the plugin source.
+- **(c) Leave it.**
+
+> **RECOMMENDED: (b).** It satisfies criterion 1 outright, removes 544,703 bytes of repository and
+> 377,692 of generated resources, and the existing `#E6F4FE` is already in `app.json` waiting to be
+> used. (a) is the prettier answer and wants a design decision this plan has put out of scope — the
+> gradient field is `DESIGN.md`'s Signature Gradient and choosing a crop of it is not housekeeping.
+> **(c) is the only option that fails criterion 1** and is listed to be ruled out explicitly.
+
+### Q4 — Does the new foreground get its own asset, or is `android-icon-foreground.png` rewritten in place?
+
+> **RECOMMENDED: rewrite in place, keeping the filename.** `app.json` already names it and the name
+> is accurate. A new filename would leave the old one in the tree as a fourth copy, which is the
+> problem this plan is adjacent to. It should become a **WebP** for plan 46's reasons — and that
+> means `app.json`'s `foregroundImage` changes extension, which q1's read must confirm Expo accepts
+> in that slot before this is taken.
+
+### Q5 — What holds criterion 1?
+
+- **(a) A test asserting that if `app.json` declares a `backgroundImage`, the `foregroundImage` has
+  at least one transparent pixel.** Reads both files and the config; needs no new dependency,
+  since the hash test already reads image bytes.
+- **(b) A test pinning the foreground's hash**, like plan 46's drift guard.
+- **(c) A comment in `app.json`.** (`app.json` admits no comments; listed to be ruled out.)
+
+> **RECOMMENDED: (a), and it is the only one that states the actual invariant.** (b) would pin
+> whatever is there, including the current broken file, which is exactly the failure mode plan 43
+> recorded: *an assumed input shape passes a test derived on paper.* Under q3's recommended (b) the
+> test still has work to do — it asserts the pair is never reintroduced, so it reads as "if there is
+> a background image, the foreground must be able to show it".
+
+### Q6 — Does `favicon.png` get dealt with in this plan?
+
+It is the third 4.28 MB copy. `prd/32` q5 declined it as blocked on q1's vendor fact, which this
+plan is about to pay for anyway.
+
+> **RECOMMENDED: no — a follow-up, named in `build_plan.md` the day this lands.** Keeping it out
+> holds this plan to one subject, and the saving is repository bytes only (`expo export` converts
+> the favicon to a 14,510-byte `.ico`, measured in `prd/32`). **But the blocker genuinely clears
+> here**, so it should be recorded as unblocked rather than left looking expensive.
+
+### Q7 — What is the check, given it needs a device?
+
+> **RECOMMENDED: an uninstall, a `npx expo run:android`, and a look at the launcher** — the icon in
+> the app drawer, on the home screen, and in the recents switcher, plus the themed (monochrome)
+> icon if the device's launcher offers it. **The user starts the emulator and the build**, per rule
+> 1. Failure is a cropped head, a mark that has become noticeably smaller or larger than the
+> monochrome version, or a visible seam between the two layers.
+
+---
+
+## Implementation plan
+
+**Step 1 — The sign-off.** Put the seven questions above to the user, **q1 first and alone**, since
+q2, q3 and q4 are all costed against its answer. Record every answer in this file.
+*Check: the answers are written down here, and any that went against the recommendation says why.*
+
+**Step 2 — The vendor read** (q1). One `research` run into `docs/research/`, primary sources only,
+plus its line in `docs/research/README.md` the same sitting. It must settle: the adaptive-icon
+canvas and its guaranteed-visible region; what Expo expects in `foregroundImage`, `backgroundImage`
+and `monochromeImage`; and whether a `.webp` is accepted in those slots (q4).
+*Check (terminal, nobody at the keyboard): the file exists, carries its read date, and every claim
+cites the page that owns it. The 72dp figure this PRD assumed is either confirmed or corrected — and
+if it is corrected, every measurement in the Problem section is re-derived against the real number
+before step 3 starts.*
+
+**Step 3 — The layers.** Cut the new foreground, apply q3's answer to the background, update
+`app.json`. Extend `scripts/assets/generate-mark.py` (or add a sibling) so the cut is reproducible
+and its parameters are recorded, exactly as plan 46 required of `mark.webp` — **and name the inset
+in the script's header with the vendor fact it came from**.
+*Check (terminal): `npx expo prebuild --platform android` regenerates `mipmap-*`, and the generated
+`ic_launcher_foreground.webp` now has `alpha` extrema of `(0, 255)` rather than `(255, 255)` — or,
+under q3(b), `ic_launcher_background.webp` is gone from all five density folders.*
+
+**Step 4 — The test** (q5). In `__tests__/imagePayload.test.ts`, whose sweep already reads image
+bytes. Mutation-check it: restore the opaque foreground and confirm it fails, **and that it fails
+alone**.
+*Check (terminal): `npx jest && npx tsc --noEmit` green, and the mutation fails its own test and no
+other.*
+
+**Step 5 — The look** (q7). The user's, and it is the only check that can see the thing this plan is
+for.
+*Check: as q7 describes — uninstall, rebuild, and look at the launcher.*
+
+---
+
+## What this PRD does not know
+
+Stated rather than guessed, so the next session does not treat any of it as settled:
+
+- **The 72dp safe zone is assumed, not read.** It is question 1 and step 2, and it is the single
+  largest piece of this document resting on an uncited number. Every crop figure in the Problem
+  section scales with it.
+- **Whether `.webp` is accepted in the three `app.json` icon slots.** Metro's `assetExts` has
+  nothing to do with these — they are read by `@expo/prebuild-config` at prebuild time, through
+  Sharp, not by the bundler. Question 4 depends on it.
+- **What the artwork is *supposed* to look like at launcher size.** This plan infers the intent from
+  the monochrome layer's 27.1% inset. That is good evidence and it is not the same as being told.
+- **Whether the Play Store's own listing icon has the same problem.** That is a separate upload, not
+  built from `app.json`, and nobody has looked.
+- **The install-size effect is one-sided and small.** Removing the background layer saves 377,692
+  bytes of generated resources; the foreground is likely to grow slightly if it gains padding and
+  stays at this resolution. Nobody has measured the APK either way, and `prd/32`'s own "native
+  install-size win is unmeasured" note still stands.
