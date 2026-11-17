@@ -18,8 +18,9 @@ check the user runs, and stop.
 > **`prd/34` / plan 48**, **`prd/35` / plan 49**, **`prd/36` / plan 50**, **`prd/37` / plan 51**,
 > **`prd/38` / plan 52**, **`prd/39` / plan 53** and **`prd/40` / plan 54**. Twelve of those remain
 > unsigned. So the routes are:
-> **"continue"** → **plan 47 step 3**, then 4, then 5 — the layers, the test, the look. One step,
-> its own check, stop. **The "write the next PRD instead" instruction below was written when nothing
+> **"continue"** → **plan 47 step 4**, then 5 — the test, then the look. **Step 3 landed
+> 2026-11-17** (and re-decided Q8 before cutting anything; see plan 47's section). One step, its own
+> check, stop. **The "write the next PRD instead" instruction below was written when nothing
 > was buildable**, and the user's own phrasing already distinguishes the two: *"continue to another
 > prd"* routes to the asking, plain *"continue"* now routes to plan 47. If that is the wrong reading
 > on any given sitting, the user says which and this banner is corrected.
@@ -195,7 +196,18 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-seven — **the carried list is empty, so a round brings its own**
+> ### The candidates for round twenty-seven — **one entry, put there by plan 47 step 3**
+>
+> - **The monochrome layer is a placeholder** (`prd/33` Q9, 2026-11-17).
+>   `assets/android-icon-monochrome.png` is a plain chevron, not this app's mark, so **Android 13+
+>   themed-icon mode has been showing a shape unrelated to the app** since the RN rewrite
+>   (`63c771e`, where all three icon files arrived together). Out of plan 47's scope by its own
+>   Scope section — reducing a gradient illustration to one colour is a decision about what
+>   survives, not housekeeping. **The three options are already written out in `prd/33` Q9**: leave
+>   it, drop `monochromeImage` from `app.json` (one line; Android 13–15 then shows the colour icon
+>   in themed mode, 16 QPR2+ generates one), or cut a real monochrome from the AT lockup.
+>   **Do not re-derive the finding — it is measured and recorded.** What a PRD would add is which
+>   of the three, and what a monochrome of this artwork should actually depict.
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — seven rounds running, and round
@@ -3776,7 +3788,7 @@ an argument, and is labelled one.
 with a test behind it, the size a taste decision with a signature behind it. They fail differently
 and should revert independently.
 
-# Plan 47 — The icon that covers its own background · **SIGNED OFF ENTIRE 2026-11-17, every answer as recommended, plus an eighth question the sign-off raised. Step 2 (the vendor read) was already done, so STEP 3 IS BUILDABLE — the first unbuilt step with code in it since plan 46 closed**
+# Plan 47 — The icon that covers its own background · **STEP 3 LANDED 2026-11-17, and it re-decided Q8 before cutting anything. Steps 4 (the test) and 5 (the look, the user's) are what is left**
 
 `prd/33-the-icon-that-covers-its-own-background.md`. **Round nineteen's pick, and the candidate was
 new that sitting** — the second round running to promote something the asking brought rather than
@@ -3913,6 +3925,55 @@ re-cut monochrome, never a silent widening of the foreground alone.
 - **And one clause died: q7's "visible seam" is unlookable.** Flat colour behind a transparent pad
   is one image, not two. What replaces it at check time: `#E6F4FE` reading as a flat field with the
   mark centred in it.
+
+## Step 3 landed 2026-11-17 — **and the first thing it did was overturn Q8, before cutting anything**
+
+**Two of the facts the sign-off rested on did not survive opening the files**, which is why step 3
+started by rendering them rather than by writing a script.
+
+- **`android-icon-monochrome.png` is a plain chevron — not this app's mark.** The PRD called it
+  "the one thing in the set that is right" and "the strongest evidence here", and inferred from it
+  that the set was *designed* as two layers. The measurements were right and the inference was
+  wrong: it has no character, no "AT", no ring. **So Q8's "match the monochrome at 27.1%" was
+  matching a placeholder**, and q7's "a mark noticeably smaller or larger than the monochrome
+  version" compares two different pictures and can never fail.
+- **The background layer this plan deletes is the considered one.** It is the artwork as an inset
+  square tile on a gradient field, and the tile's edge is a hard discontinuity at **exactly x=200
+  of 1024** — inset **19.53% per side, 21.09dp, content 65.81dp**. **That is the 66dp safe zone to
+  within 0.09dp.** The artwork was composed against the guarantee.
+
+**So Q8 was put back to the user and re-answered as the 66dp safe zone, 21dp (19.44%) per side** —
+the option the first round had ruled out. The ~44% excess margin the struck answer accepted in
+writing is not a cost anyone needs to pay, because padding to the guarantee *reproduces what was
+drawn*. **Q9 was raised and answered in the same round:** the chevron is a real defect — Android 13+
+themed mode shows it today — but it is out of this plan's scope, so it is **a candidate**, below.
+
+**What shipped.** `scripts/assets/generate-adaptive-icon.py` cuts
+`assets/android-icon-foreground.png` at **432×432** — 108dp × 4, the xxxhdpi scale, which makes 66dp
+exactly 264px and 21dp exactly 84px, so nothing rounds — RGBA PNG, LANCZOS, centred, transparent
+outside. `android-icon-background.png` deleted, `backgroundImage` out of `app.json`,
+`backgroundColor` kept. **Its header records all three candidate insets and the measurement that
+settled it**, because deleting the background file removes that evidence from the working tree.
+
+**The numbers, all read from the regenerated output** (prebuild cleared `android/` first, so nothing
+stale could fake a pass):
+
+- **`ic_launcher_foreground.webp` alpha extrema `(0, 255)` at all five densities**, against
+  `(255, 255)` before. **`ic_launcher_background.webp` gone from all five.** `ic_launcher.xml` now
+  reads `<background android:drawable="@color/iconBackground"/>`; `colors.xml` carries `#E6F4FE`.
+- **Generated foreground+background: 861,034 → 219,102 bytes, a 74.6% fall.**
+- **Repository: 4,929,048 bytes recovered** (`android-icon-foreground.png` 4,489,518 → 105,173,
+  plus `android-icon-background.png`'s 544,703 deleted).
+- **The legacy `ic_launcher.webp` and `ic_launcher_round.webp` are byte-identical at all five
+  densities** — the 48dp-baseline constraint holding in practice rather than in argument.
+- **The generated foreground's alpha bbox is exactly `(84, 84, 348, 348)`** — the safe zone to the
+  pixel — so the 66dp crop that used to lose the character's head now holds the whole artwork.
+
+**The lesson, and it is this plan's third about taking recommendations.** Plan 46: ask
+dependency-first. This plan's sign-off: re-read the answers together, because an interaction is
+nobody's question. **Step 3 adds the bluntest one — the sign-off measured the file the PRD pointed
+at and never looked at it.** `getbbox()` on an alpha channel cannot tell you the shape is wrong.
+One resize and a glance caught in a minute what two rounds of questions had built on.
 
 # Plan 46 — The mark that weighs four megabytes · **COMPLETE IN CODE 2026-11-16, all five steps. Owes check S, the user's, and nothing else**
 

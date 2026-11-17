@@ -14,7 +14,8 @@ answered in the same sitting.**
 | **Q5** what holds criterion 1 | **(a) assert the invariant: a declared `backgroundImage` requires a transparent foreground pixel** |
 | **Q6** `favicon.png` in this plan | **no — follow-up, recorded as unblocked** |
 | **Q7** the check | **the full look: drawer, home, recents, and the themed icon** |
-| **Q8** how big the padded foreground is | **match the monochrome layer — 27.1% inset per side, ~49dp of 108, not the 66dp safe-zone boundary** |
+| **Q8** how big the padded foreground is | **RE-DECIDED 2026-11-17 before any asset was cut: the 66dp safe zone — 21dp (19.44%) per side.** The first answer (match the monochrome, 27.1%) was taken on a false premise and is struck below. |
+| **Q9** the monochrome layer is a placeholder | **leave it — a follow-up candidate, not this plan** |
 
 **Q8 did not exist when this PRD was written.** It was raised by the sign-off, out of the
 combination q2(a) + q3(b), and it is recorded below with the other seven. The shape of it is the one
@@ -117,19 +118,35 @@ and `mipmap-anydpi-v26/ic_launcher.xml` is exactly the layering that makes the f
 · hdpi 34,542 · xhdpi 55,167 · xxhdpi 105,247 · xxxhdpi 165,365) and not one byte of it can reach a
 screen.
 
-### The one thing in the set that is right, and why it is the strongest evidence here
+### ~~The one thing in the set that is right, and why it is the strongest evidence here~~ — **WRONG, corrected 2026-11-17 by looking at the file**
 
-**`android-icon-monochrome.png` is correct, and it was made by someone who knew the rule the
-foreground breaks.** Its opaque bounding box is `(117, 123, 313, 299)` in a 432px canvas — an inset
-of **27.1% on each side**, comfortably clear of the **19.4%** the canvas reserves at 66dp (and of
-the 16.7% the API reference's 72dp would reserve — it is inside *both* readings, which is itself
-some evidence that whoever drew it worked to the tighter one).
-It also has real transparency (`alpha=(0,255)`).
+**This section was the PRD's strongest argument and it does not survive rendering the image.** It
+said `android-icon-monochrome.png` "was made by someone who knew the rule the foreground breaks",
+and inferred from that that the set was *designed* as two layers, which is what q2's recommendation
+and the whole of Q8 then rested on.
 
-So the set is not uniformly careless. One layer was drawn for the job and two were filled with a
-copy of the store icon. **That is what makes this an oversight rather than a decision**, and it is
-why this PRD does not open with "should the icon look different" — the intent is visible in the
-monochrome layer and this plan is about meeting it.
+**The file is a plain thick chevron.** No character, no "AT" lockup, no ring, no blossom — it is
+not a monochrome rendition of this app's artwork at all. Its measurements were right (alpha bbox
+`(117, 123, 313, 299)` of 432, inset 27.1% per side, real transparency `alpha=(0,255)`) and the
+inference drawn from them was wrong: **those are a placeholder's proportions, and they say nothing
+about how large this artwork is meant to be.** It is inside both the 66dp and 72dp readings because
+almost anything small and centred is.
+
+**What is actually the strongest evidence, and it is the file this plan deletes.**
+`assets/android-icon-background.png` is not a careless duplicate either — it is **the intended
+adaptive-icon composition**: the artwork as an inset square tile on a gradient field. Its tile edge
+is a hard discontinuity at exactly **x=200 of 1024**, i.e. an inset of **19.53% per side, 21.09dp,
+content 65.81dp**. **That is the 66dp safe zone to within 0.09dp** — under one pixel at every
+density. The artwork was composed against the guarantee by whoever drew it, which is a far stronger
+statement of intent than a chevron's margins, and it is why **Q8 was re-decided to 21dp**.
+
+So the set is not uniformly careless, but not for the reason given here before: **the background
+layer is the considered one** and the monochrome layer is the placeholder. Two slots were filled
+with a copy of the store icon; a third was filled with something that is not this app. **The
+oversight is larger than this PRD thought, not smaller** — see Q9.
+
+*(The deleted file is in git history at the commit before plan 47 step 3, which is where to read
+the measurement back from.)*
 
 ### What the user actually sees
 
@@ -452,13 +469,55 @@ nothing said so because nothing had put them side by side.
 > not resolve. (b) ships a known q7 failure. (c) edits the one asset in the set that is currently
 > right, which Edge cases forbids, and doubles the assets to cut.
 >
-> **ANSWER 2026-11-17: (a), as recommended.** The foreground is padded to **27.1% per side**
-> (29.3dp of 108), **not** the 66dp safe-zone boundary. **The cost is accepted explicitly: the icon
-> carries ~44% more linear margin than the platform requires and will read smaller on the launcher
-> than most apps' icons.** That is the price of the colour and themed marks agreeing, and of not
-> betting on 66 over 72. **If it reads as too small at check time, the fix is (c) — safe-zone
-> foreground plus a re-cut monochrome — and not a silent widening of the foreground alone**, which
-> would reintroduce the mismatch this answer exists to prevent.
+> ~~**ANSWER 2026-11-17: (a), as recommended.** The foreground is padded to 27.1% per side
+> (29.3dp of 108), not the 66dp safe-zone boundary…~~
+>
+> **STRUCK AND RE-DECIDED the same day, before any asset was cut, as (b) — the 66dp safe zone,
+> 21dp (19.44%) per side.** The first answer was taken on the premise that
+> `android-icon-monochrome.png` is this app's mark drawn as a second layer. **It is a chevron that
+> is not this app's mark** (see the corrected Problem section), so "match the monochrome" was
+> matching a placeholder, and q7's "noticeably smaller or larger than the monochrome version"
+> compares two different pictures and cannot fail.
+>
+> **What replaced that premise is a measurement, not a preference:** the tile in
+> `android-icon-background.png` — the only artefact in the set drawn by whoever drew the icon — is
+> inset **19.53% per side (21.09dp), content 65.81dp**, which is the 66dp safe zone to **0.09dp**.
+> The artwork was composed against the guarantee. Padding to the guarantee therefore *reproduces
+> what was drawn* instead of inventing a size, and the ~44% excess margin the struck answer
+> accepted in writing is not a cost anyone has to pay.
+>
+> **The check clause that moves with it:** q7's failure list loses "a mark noticeably smaller or
+> larger than the monochrome version" — meaningless once the two layers depict different things.
+> What replaces it is Q9's finding, which the look will also show: the themed icon is a chevron.
+>
+> **The lesson, and it is the second one this plan has produced about taking recommendations:**
+> plan 46 said ask dependency-first; this plan's sign-off said re-read answers together because an
+> interaction is nobody's question. Q8 adds the blunter one — **the sign-off measured the file the
+> PRD pointed at and never looked at it.** `getbbox()` on an alpha channel cannot tell you the
+> shape is wrong. One `Image.open(...).resize(...)` and a glance would have caught it before a
+> question was asked, let alone answered twice.
+
+### Q9 — The monochrome layer is a placeholder. In scope? *(raised by step 3, 2026-11-17)*
+
+Found while re-deriving Q8. `assets/android-icon-monochrome.png` depicts a chevron, not this app's
+mark, so **on Android 13+ themed-icon mode this app currently shows a shape that has nothing to do
+with it** — and has since the RN rewrite (`63c771e`, where all three files arrived together).
+
+- **(a) Leave it; record it as a follow-up candidate.**
+- **(b) Remove `monochromeImage` from `app.json`.** Android 13–15 then does not theme the icon at
+  all (the colour icon is shown in themed mode); Android 16 QPR2+ generates one from the colour
+  layers.
+- **(c) Cut a real monochrome from the AT lockup in this plan.**
+
+> **RECOMMENDED: (a).** Scope puts "any change to the artwork itself" out of this plan, and
+> reducing a gradient illustration to one colour is a design decision about what survives, not
+> housekeeping. (b) is one line and stops shipping a wrong mark, but it trades an authored themed
+> icon for a generated or absent one — the direction this PRD's Edge cases argued against.
+>
+> **ANSWER 2026-11-17: (a), as recommended.** Recorded in `build_plan.md`'s candidate list with the
+> finding attached. **It is the second follow-up this plan has created** — the other is `favicon.png`
+> (q6) — and the two are related only in that both are the duplicate-icon cleanup `prd/32` q5 left
+> behind.
 
 ---
 
@@ -498,14 +557,31 @@ quotes are in the file, and the `.webp` failure was reproduced directly
 `scripts/assets/generate-mark.py` (or add a sibling) so the cut is reproducible and its parameters
 are recorded, exactly as plan 46 required of `mark.webp`.
 
-**The inset is 27.1% per side — 29.3dp of 108 — and not the safe zone's own 21dp** (Q8). **The
-script's header must record all three numbers and why this one was taken**, citing
-`docs/research/android-adaptive-icon.md`: the 66dp safe zone would give 21dp per side (19.44%); the
-API reference's 72dp would give 18dp; **what is actually matched is the existing monochrome layer's
-measured bounding box**, so the colour and themed icons draw at the same size and the result sits
-inside both vendor readings. A future reader finding 29.3 where Android says 21 must not have to
-re-run this round's research to know why — and must not "fix" it back to 21 without re-cutting the
-monochrome layer in the same commit.
+**The inset is 21dp per side — 19.44% of 108 — the safe zone itself** (Q8, as re-decided). **The
+script's header must record all three candidate numbers and why this one was taken**, citing
+`docs/research/android-adaptive-icon.md`: 21dp (the 66dp design-guidance safe zone, taken); 18dp
+(the API reference's 72dp, not taken); 29.25dp (the monochrome chevron's inset, the struck first
+answer). It must also record **the measurement that settled it** — the deleted
+`android-icon-background.png`'s tile at 19.53% / 21.09dp / content 65.81dp — because deleting that
+file removes the evidence from the working tree.
+
+— **DONE 2026-11-17.** `scripts/assets/generate-adaptive-icon.py` cuts
+`assets/android-icon-foreground.png`: **432×432** (= 108dp × 4, the xxxhdpi scale, which makes 66dp
+exactly 264px and 21dp exactly 84px, so no figure here rounds), RGBA PNG, LANCZOS, artwork centred
+with full transparency outside. **4,489,518 → 105,173 bytes.** `android-icon-background.png`
+deleted and `backgroundImage` removed from `app.json`; `backgroundColor` stays.
+*Check (terminal): `npx expo prebuild --platform android` regenerates `mipmap-*`, and the generated
+`ic_launcher_foreground.webp` now has `alpha` extrema of `(0, 255)` rather than `(255, 255)` — or,
+under q3(b), `ic_launcher_background.webp` is gone from all five density folders.* — **BOTH halves
+pass, and prebuild cleared `android/` first so nothing stale could fake it.** All five
+`ic_launcher_foreground.webp` read `alpha=(0, 255)`; `ic_launcher_background.webp` is **gone from
+all five**; `ic_launcher.xml` now reads `<background android:drawable="@color/iconBackground"/>`
+and `colors.xml` carries `#E6F4FE`. **Generated foreground+background bytes: 861,034 → 219,102, a
+74.6% fall**, and **4,929,048 bytes recovered from the repository**. The legacy `ic_launcher.webp`
+and `ic_launcher_round.webp` are **byte-identical at all five densities**, which is the constraint
+about the 48dp baseline holding in practice. And the thing the plan is actually for: the generated
+foreground's alpha bbox is **exactly `(84, 84, 348, 348)`** — the safe zone to the pixel — so the
+66dp crop that used to lose the character's head now contains the whole artwork.
 *Check (terminal): `npx expo prebuild --platform android` regenerates `mipmap-*`, and the generated
 `ic_launcher_foreground.webp` now has `alpha` extrema of `(0, 255)` rather than `(255, 255)` — or,
 under q3(b), `ic_launcher_background.webp` is gone from all five density folders.*
