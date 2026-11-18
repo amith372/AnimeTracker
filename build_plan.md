@@ -227,7 +227,27 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-seven — **one entry, put there by plan 47 step 3**
+> ### The candidates for round twenty-seven — **four entries, and three were commissioned by the 2026-11-18 sign-off sitting itself**
+>
+> - **A second preference signal, derived from our own marks** (`prd/31` q3 option (c), commissioned
+>   2026-11-18). The user answered q3 as **"(a) for this plan, (c) as a follow-up"**, so this one is
+>   *asked for*, not merely available. The taste profile's positive half flattens to 1.0 on any
+>   account that has hearted nothing, which is nearly all of them; the signal is to come from
+>   **`drop_reason`, `WONT_WATCH` marks and how far the user got** — all content generated in this
+>   app, so **guardrail #6 does not reach any of it**, and `droppedPenaltyWeight` already proves the
+>   shape works. **MAL's `list_status.score` is explicitly out** and may not be revisited by a
+>   session: the user declined it as a new §3(c) category, and reopening it goes back to them and
+>   into `prd/15`'s inventory first.
+> - **Map ONA/OVA/special by role** (`prd/40` q1 option 1, deferred 2026-11-18). **Gated on data,
+>   not on a decision:** plan 54 ships the import report first, and this becomes a PRD only if the
+>   count of untrackable entries in the user's own list turns out to be worth it. The design is
+>   already settled in `prd/40` q3 — ONA chain-forming, OVA/special attaching, labels unchanged,
+>   with the "an OVA reads 'Movie 2'" cost accepted and written into `SPECS.md`. **Do not write this
+>   before the number exists**; that is the whole reason option 1 was not taken on the day.
+> - **`favicon.png`, the third 4.28 MB copy** (`prd/33` q6, answered 2026-11-18). Already has a
+>   standing instruction further down this file: it gets its own entry in "What is still owed", with
+>   the 14,510-byte figure, **the day plan 47 step 5 is ticked**. Repository bytes only — `expo
+>   export` converts it — so it is the cheapest of the four and the least valuable.
 >
 > - **The monochrome layer is a placeholder** (`prd/33` Q9, 2026-11-17).
 >   `assets/android-icon-monochrome.png` is a plain chevron, not this app's mark, so **Android 13+
