@@ -1,5 +1,28 @@
 # prd/30 — The share row prints its figures twice, in two different numbers
 
+> ## SIGNED OFF 2026-11-18 — all seven as recommended
+>
+> Part of the "sign off all" sitting, and **taken first of the twelve**, because q1 also decides plan
+> 41's shape. **Every load-bearing claim was verified in code first**, and all four hold:
+> `statusLabel` returns the bare `statusKindLabel` for five kinds and composes figures only for
+> `WATCHED_PARTIAL`; `watchedSeasons` is `leadingResolvedRun(seasons)` against `progressPhrase`'s
+> plain tally, so the two lines really can disagree; the wide Detail hero's comment at
+> `app/series/[id].tsx` is verbatim what correction 2 quotes, including "One figure, one place"; and
+> `ProgressMeter` gates inside the component on `tracks.length === 0 || !isPartWayThrough(halves)`.
+>
+> **q1 (a)** — the status label drops to `statusKindLabel` for `WATCHED_PARTIAL`; the counts line
+> stays. **q2** both registers. **q3** this plan lands **before** plan 41, which is then re-read
+> before signing — done, and it moved plan 41's q3. **q4** no, the meter's gate does not move.
+> **q5** the spoken slash stays out of scope. **q6** yes, the stale `sharedLibraryMapping.ts`
+> sentence is fixed in the same step as the code. **q7** no, `WATCHED_FORGOT`'s row label is left
+> alone.
+>
+> **What q1(a) actually puts on the page, worth stating because it is the visible half:** the row's
+> status line for a part-way show becomes **"Part-way through"** — which is the exact wording this
+> page's own `BUCKETS` filter chip already uses, so the row stops being the one place on the page
+> still using the phrasing that comment calls "a puzzle to a stranger".
+
+
 **Found 2026-11-14 while writing `prd/27-share-page-scale.md`, and deliberately left out of it**
 (that file's finding 5, and its scope note). Carried in `build_plan.md`'s "What is still owed" until
 promoted 2026-11-14, round sixteen of the asking, when the user chose it over §4(f)'s minimum-age

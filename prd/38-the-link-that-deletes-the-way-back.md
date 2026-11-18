@@ -1,5 +1,58 @@
 # PRD 38 — The link that deletes the way back
 
+> ## SIGNED OFF 2026-11-18 — q1 read first and alone. **It is a hard lockout, and it fires after a month**
+>
+> Part of the "sign off all" sitting. **q1 was answered (yes) and executed the same day**:
+> `docs/research/supabase-admin-users-and-mal-token-lifetime.md`, with its index row. Both horns of
+> q1's framing are now settled, and the worse one is true.
+>
+> **1. `auth.admin.createUser` on an already-registered email is a hard rejection. The existing user
+> is NOT returned.** The Auth server finds the duplicate, binds it to a variable and throws it away,
+> answering `HTTP 422` with `x-sb-error-code: email_exists`; the installed
+> **@supabase/supabase-js 2.112.2** surfaces that as `{ data: { user: null }, error }`. **So this is
+> a lockout, not a silent orphaning**, and the two-plan fork q1 existed to resolve collapses onto the
+> expensive branch: a resolution fallback is step 1. Two cautions for the build: the 422 has been
+> constant since v2.0.0 but the *message* has changed, so branch on status plus code and never on
+> text; and **nothing documents this** — `POST /admin/users` is absent from Supabase's own OpenAPI
+> spec, so the finding is cited to Go source at a pinned version.
+>
+> **2. There is no supported admin lookup by email, and none by `user_metadata`.** `listUsers` sends
+> only `page` and `per_page`, so a caller **pages through every user and matches client-side**. The
+> server's undocumented `filter` is unreachable from the SDK and hard-coded to `email LIKE` plus
+> `full_name` — **`mal_user_id` could not be filtered on even server-side.** This is what makes
+> q3(1) the only affordable answer rather than merely the tidiest. **And a trap worth the whole
+> read: `generate_link` with `type: 'magiclink'` silently rewrites itself to a signup and CREATES
+> the account on a miss, so it must never be used as an existence probe.**
+>
+> **3. MAL documents a refresh-token lifetime of ONE MONTH**, stated twice and re-armed on each
+> refresh. **So the dead-token path is routine, not revoke-only**: any account away from the app for
+> a month reaches it. That is what moved this plan to the front of the queue (2026-11-18). Also
+> recorded: MAL's page contradicts itself on the access-token lifetime (*"One hour"* against its own
+> example's `expires_in: 2415600`), so never hard-code one from it.
+>
+> **q2 — option 3**, the resolution gap as step 1 and the notice as a later step that can be dropped
+> without leaving the first half incoherent. **q3 — option 1**, resolve by the deterministic
+> synthetic email before creating; it needs no new storage and no migration, and q1 confirmed the
+> branch where options 1 and 3 collapse into a documentation plan **did not happen**.
+> **q5 — option 1**, a dead refresh token keeps deleting the row: the identity is recoverable by
+> q3's key once that lands, and keeping the row would make a MAL identity sit in Postgres longer,
+> which is the wrong direction under guardrail #6. **q6 — option 1**, a textual function test
+> mutation-checked against each half turned off separately. **q7 — option 1**, the user's, with its
+> cost stated before it is run: deleting your own `mal_accounts` row removes the MAL tokens and
+> re-linking puts them back; the library, the marks and the taste profile are in other tables and
+> are untouched.
+>
+> **q4 — option 1, and this one went to the user because guardrail #6 says it must.**
+> `user_metadata.mal_user_id` **stops being written and is null-cleared** on every sign-in and link
+> — exactly the mechanism plan 31 step 4 used for `mal_username`, retroactive with no migration. The
+> argument is the guardrail's own: a MAL identity field on the server that nothing reads is pure
+> §3(c) exposure, and removing it shrinks the inventory in `prd/15`. **Three files, not one** —
+> `__tests__/displayName.test.ts`:95 pins the write and must be inverted in the same commit, and
+> `prd/15`'s Scope sentence needs the same correction. Guardrail #6's claim that this field is "what
+> makes 'Continue with MyAnimeList' idempotent" is false and goes with it: the `unique` constraint on
+> `mal_accounts.mal_user_id` is what actually does that.
+
+
 **Plan 52. Written 2026-11-16 by round twenty-four of the asking. NOT SIGNED OFF — seven questions,
 each with a recommendation. q1 is a vendor read and is to be asked and answered alone, because what
 it returns decides whether this is a lockout or an orphaning, and that changes what the other six

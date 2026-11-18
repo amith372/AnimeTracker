@@ -1,5 +1,26 @@
 # prd/26 — A dropped show takes more than one reason
 
+> ## SIGNED OFF 2026-11-18 — all seven as recommended
+>
+> Part of the "sign off all" sitting. **Verified before the answers were taken:** `add_series` does
+> enumerate its insert columns by name, so the migration's `create or replace add_series` is
+> genuinely required (correction 2 holds).
+>
+> **q1** `jsonb` array in a new `drop_reasons` column on `series`, with the six-value `check`.
+> **q2** `NULL` for none; `[]` forbidden by the constraint. **q3** backfill from `drop_reason`, stop
+> writing it, drop it in a later migration once the deployed web build has moved. **q4** join with
+> " and " inside the existing parentheses. **q5** no cap. **q6** yes, bump the fingerprint to `v3:`.
+> **q7** yes — "Optional. Tap one again to remove it."
+>
+> **Two things the build must carry.** The `check` constraint **cannot be read back from this
+> machine** (no Docker, so no `db dump`), so it is verified by a live insert that must fail, not by
+> inspection — the same limit `prd/40` q7 records. And **applying the migration to the live project
+> needs the user**; a session does not do it.
+>
+> **No collision with plan 42.** `prd/28` q5 was answered as "guard the write", which needs no
+> migration and does not touch `add_series`, so the two plans are independent in either order.
+
+
 **Raised by the user 2026-11-10**, mid-check-6, looking at the six chips: "Boring" and "Too long"
 are not alternatives, and today picking the second **clears the first**. Written 2026-11-14.
 **Unsigned.**

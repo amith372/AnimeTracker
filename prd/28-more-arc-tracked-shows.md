@@ -1,5 +1,26 @@
 # prd/28 — Arc tracking for three more shows
 
+> ## SIGNED OFF 2026-11-18 — all seven as recommended
+>
+> Part of the "sign off all" sitting. **Verified in code before the answers were taken**, because q1
+> and q5 both turn on claims about the derivation: `allArcsWatched` is `arcs.every((a) =>
+> watched.has(a.key))`, so it really does demand **every** key and a permanently-unticked filler row
+> really would make a season permanently un-`WATCHED`; `ONE_PIECE_ARCS` really is **12** entries; and
+> `isTickableOnAdd` exists and is exactly `arcsForMalId(entry.malId) === undefined`, so q5's
+> recommended guard is one condition in a function that already exists.
+>
+> **q1** filler folded into the neighbouring saga, the range widened, the fold named in the comment.
+> **q2** saga granularity, with a stated ceiling of One Piece's 12 rows. **q3** yes, HxH 2011
+> qualifies and goes first — its real episode count read off MAL in step 2, not from any file.
+> **q4** hand-picked, permanently. **q5** guard the write via `isTickableOnAdd`; an arc-tracked entry
+> stays `UNWATCHED` at import. **q6** one show per step, in order HxH → Naruto → Bleach.
+> **q7** yes — `ONE_PIECE_MAL_ID` and `ONE_PIECE_ARCS` keep their exported names.
+>
+> **Why q5's answer matters beyond this plan:** the alternative (filling the arc set at import) would
+> have needed `add_series` re-created, which is exactly what **plan 40's** migration does. Taking the
+> guard keeps the two plans independent in either order.
+
+
 **Raised by the user 2026-11-10 and deferred the same day** ("skip it for now"), carried in
 `build_plan.md`'s "What is still owed" until promoted 2026-11-14, when the user chose it over the
 ×'s destination, §4(f)'s minimum-age gap and the share row's double-printed figures. **Unsigned.**

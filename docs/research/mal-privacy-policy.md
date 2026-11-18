@@ -374,3 +374,136 @@ word.
 **What closing it would take:** showing the notice as a step of `app/onboarding/login.tsx` before any
 of the three sign-in actions fire, with consent held client-side until a session exists to attach it
 to — one sentence, not a design, and the "held until" part is the whole of the difficulty.
+
+---
+
+## 7. Re-read of §11 and §14 — 2026-11-18, plan 49 / `prd/35` q1
+
+**Result: unchanged.** Every figure, clause and date this file records for §11 and §14 is still
+exactly what the live page says, and the page's own `LAST UPDATED` has not moved. **Nothing below
+corrects anything above.** That is the useful finding: the §4(f) floor these two sections set has
+not shifted under the comparison in §2, so the gap-1 and gap-4 descriptions in §3 can still be
+leaned on as written.
+
+- **Source:** https://myanimelist.net/about/privacy_policy — the same single URL, fetched once. No
+  other `myanimelist.net` page was requested and the PDF was not fetched. Reading terms, not data,
+  per guardrail #3's carve-out; nothing from this page is parsed into the app.
+- **Scope:** §11 and §14 only, by instruction. **§§1–10, 12, 13 and 15 were not re-read**, so this
+  section says nothing about whether they changed. Treat the 2026-11-08 reading as current for them
+  and as *undated-since* rather than *verified*.
+- **How it was read, and why the quotes are longer this time.** The page was fetched whole (95,883
+  bytes of HTML) and the text extracted and read locally, so **the 125-character quotation cap noted
+  in the 2026-11-08 preamble did not apply** and the clauses below are full verbatim sentences. This
+  is the better method for a terms re-read and is worth reusing.
+- **The page states no machine-readable date of its own beyond the visible line:** the response
+  carried **no `Last-Modified` and no `ETag`** header (`Cache-Control: no-cache`,
+  `Akamai-Cache-Status: NotCacheable`). So the visible `LAST UPDATED` line and the PDF filename are
+  the only staleness signals this page offers — the same silence `mal-api-v2-fields.md` records for
+  the API reference.
+
+### The page's own date — unchanged
+
+`LAST UPDATED: October 16, 2026`, verbatim, at the top of the page. The PDF link is still named
+`Privacy_Policy-MyAnimeList_20261016.pdf`, which agrees. **Identical to the 2026-11-08 read**, so
+the policy has not been revised in the ten days between the two readings.
+
+### §11 Children — the three thresholds, verbatim
+
+The section carries three named subheadings: *Information for parents and guardians*, *Collection,
+use and disclosure of children's information*, and *Parental consent, choices and access*.
+
+| Threshold | Territory | The policy's own words |
+|---|---|---|
+| **Under 13** | **The U.S.** | "children under the age of 13 in the U.S. may access the Sites if, and only if, we have obtained verifiable parental consent from their parent or guardian in compliance with the Children's Online Privacy Protection Act ("COPPA")" |
+| **Under 16** | **Europe** | "children under the age of 16 in Europe ... are only allowed to access the Sites with verifiable parental consent" |
+| **Under 13** | **Outside Europe** (i.e. everywhere that is neither Europe nor, specifically, the U.S.) | "children under age 13 outside of Europe are only allowed to access the Sites with verifiable parental consent" |
+
+The second and third share one sentence: "Similarly, children under the age of 16 in Europe and
+children under age 13 outside of Europe are only allowed to access the Sites with verifiable
+parental consent." The same three numbers are restated in the second subsection — "personal
+information of children under the age 16 in Europe and under age 13 in the U.S. (and elsewhere
+outside of Europe)" — which is where the policy itself makes explicit that the U.S. figure and the
+rest-of-world figure are the same 13.
+
+**A precision this file did not previously spell out, and `prd/35` q1 should not get wrong: these
+are not minimum ages below which access is barred. They are the lines at which parental consent must
+be *verifiable*.** Below the line, access is permitted **with** verifiable parental consent — the
+U.S. clause says so in as many words ("may access the Sites if, and only if, we have obtained
+verifiable parental consent"). Above the line, permission is still required, just not verifiably:
+"If you are a minor age 16 or over in Europe, a minor age 13 or over in the U.S. or elsewhere, or an
+individual considered a child in another jurisdiction, you may only use the Sites with the permission
+and under the supervision of your parent or guardian." So **MAL states no hard floor age anywhere in
+§11** — the whole of minority is consent-gated, and the three numbers only change whose verification
+is needed. Read literally, the second sentence also reaches "an individual considered a child in
+another jurisdiction", which is an open-ended fourth category with no number attached to it.
+
+**The parental route, which is the part a gap-1 decision would have to match.** Stated under
+*Parental consent, choices and access*: a parent or guardian who has given permission can, "at any
+time", (1) "Review, correct, or delete the child's personal information; and/or" (2) "Revoke
+permission for us to further collect, use or disclose the child's personal information." The
+mechanism is email: "please contact us at legal@mail.myanimelist.net with your request or question.
+Please be sure to include your child's name and username and your name." **Plus a deletion
+commitment that runs without any request:** "In the event that we learn that we have collected
+personal information from a child under age 16 in Europe or under age 13 in the U.S. or elsewhere
+without verification of parental consent, we will delete such information." The section also commits
+to retaining children's data "only as long as is necessary to fulfill the purpose for which it was
+collected" — a firmer retention promise than §3's general "reasonably necessary", and the one place
+in the policy where a retention limit is tied to a stated purpose.
+
+### §14 Changes to this Privacy Policy — the mechanism, verbatim
+
+The whole section is six sentences; the mechanism is five of them.
+
+1. **Right to amend, no limit:** "This Privacy Policy may be amended by us from time to time and we
+   reserve the right to do so at any time."
+2. **How a change is published:** "Any amendments to the Privacy Policy will be posted here and the
+   date indicated on the top of the Privacy Policy will state the date the Privacy Policy was last
+   revised."
+3. **Active notification, for material changes only:** "If we make any material changes in the way
+   we collect, use, and/or disclose personal information that may impact you, we will notify you by
+   sending an email to the email address associated with your user account (if you have chosen to
+   provide an email address) or by otherwise providing notice through the Sites."
+4. **Opt-out, for a materially different purpose only:** "Before we use your personal information
+   for a purpose that is materially different than the purpose we collected it for or that you later
+   authorized, we will provide you with the opportunity to opt out."
+5. **Deemed acceptance:** "Your continued use of our Sites after any amendments to the Privacy Policy
+   constitutes your acceptance of the new Privacy Policy."
+
+**Notice period: none.** Re-confirmed. No number appears anywhere in §14 — not a day, not a period,
+not "in advance". Amendment is effective on posting, and the only timing commitment in the section
+is that the date line will be updated. Note also that the email route is **conditional twice over**:
+it is owed only for *material* changes, and only "if you have chosen to provide an email address" —
+so a MAL user without an email on file is notified by nothing but the posting itself. Both the email
+and the opt-out are gated on MAL's own judgment of materiality, which §14 does not define.
+
+**The clause this file summarises as "data already collected stays under the rules in force when it
+was collected" — quoted in full:**
+
+> "Information collected prior to the time any change is posted will be used according to the rules
+> and law that applied at the time the information was collected."
+
+Two details the earlier one-line summary flattened, now recorded: the operative moment is **when the
+change is posted**, not when it takes effect or when the user is notified; and the clause binds MAL
+to "the rules **and law**" of that time, which is broader than the policy text alone.
+
+### What this means for the two gaps that depend on these sections
+
+Stated so the re-read is usable, and nothing in §2's table is edited — same discipline as the
+2026-11-09 note.
+
+- **Gap 1 (children and minimum age, `less-protective`) is unchanged and still open.** The floor is
+  still MAL's three thresholds, and the re-read sharpens rather than moves it: matching MAL would
+  mean a verifiable-consent route below 13/16/13 **and** a stated parent-permission expectation above
+  it, plus a parental review/correct/delete/revoke channel and an unprompted-deletion commitment.
+  Our notice still has none of it, and this remains the product decision the 2026-11-08 reading
+  declined to make.
+- **Gap 4 (policy-change notification, `less-protective`) is unchanged and still open.** MAL's floor
+  is posting + a dated revision line + email on material change + an opt-out before a materially
+  different use. Ours is still a single unversioned `privacy_consented_at` timestamp. Worth noting
+  the floor is lower than it first looks — no notice period, materiality judged by MAL, email only
+  if one was given — so closing this gap is nearer than §2's verdict suggests: a version on the
+  consent record plus a dated notice line would clear most of it.
+- **The dependency recorded in §5 is re-confirmed and is why this re-read happened at all.** §14 lets
+  MAL amend at any time with no notice period, so our footnote points at a document that can move
+  without warning. It has **not** moved as of 2026-11-18. That is a fact with a date on it, not a
+  settled one.

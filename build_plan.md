@@ -8,22 +8,30 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-17
+> ## What a session told "continue" does, as of 2026-11-18
 >
-> **There is a buildable step with code in it again, for the first time since plan 46 closed:
-> `prd/33` / plan 47 was SIGNED OFF ENTIRE on 2026-11-17** — all seven questions, every one as
-> recommended, plus an eighth the sign-off itself raised (Q8, the pad's size). Its step 2 was
-> already done, so **step 3 is the first unbuilt step in this file**. Plan 46 went complete
-> 2026-11-16; rounds nineteen through twenty-four all ran that day and wrote **`prd/33` / plan 47**,
-> **`prd/34` / plan 48**, **`prd/35` / plan 49**, **`prd/36` / plan 50**, **`prd/37` / plan 51**,
-> **`prd/38` / plan 52**, **`prd/39` / plan 53** and **`prd/40` / plan 54**. Twelve of those remain
-> unsigned. So the routes are:
-> **"continue"** → **plan 47 step 4**, then 5 — the test, then the look. **Step 3 landed
-> 2026-11-17** (and re-decided Q8 before cutting anything; see plan 47's section). One step, its own
-> check, stop. **The "write the next PRD instead" instruction below was written when nothing
-> was buildable**, and the user's own phrasing already distinguishes the two: *"continue to another
-> prd"* routes to the asking, plain *"continue"* now routes to plan 47. If that is the wrong reading
-> on any given sitting, the user says which and this banner is corrected.
+> **THE QUEUE IS SIGNED. On 2026-11-18 the user said "sign off all", and eleven of the twelve
+> waiting sign-offs were taken in one sitting** — plans 40, 41, 42, 44, 45, 49, 50, 51, 52, 53 and
+> 54. **Only plan 48 is still unsigned**, and only because its q1 was answered *yes* and the
+> measurement it commits to needs the user's dev server. **So this file now holds more buildable
+> work than it has at any point in its history, and almost none of it is blocked on a decision.**
+>
+> **How that sitting was run, because the method is the reusable part.** The user chose
+> *"verify, then ask only the real ones"* over putting all ~84 questions up: each PRD's load-bearing
+> claims were checked against the repo first, the recommendation was recorded as the answer wherever
+> verification confirmed the premise, and **only three classes of question went to the user** — the
+> ones `build_plan.md` had already flagged as genuine decisions, the ones where verification
+> contradicted the PRD, and the ones where two answers interacted. **Nine questions were asked in
+> all.** The safeguard is the verification, not the asking — which is the lesson plan 47 had just
+> paid for.
+>
+> **"continue"** → **plan 52 step 1** — the resolution fallback. It jumped the queue on 2026-11-18
+> on a measured fact: MAL documents a **one-month** refresh-token lifetime, so the dead-token path
+> that deletes a `mal_accounts` row is reached by **any account away from the app for a month**, and
+> `createUser` then fails with a hard 422 rather than returning the existing user. It is the only
+> plan in the set where an account can become unreachable. One step, its own check, stop.
+> **Plan 47 steps 4 and 5 are still owed** (the test, then the user's look at the launcher) and are
+> small; say *"finish 47"* to take those instead.
 > **"continue to another prd"** → the asking again, for the next PRD, from the candidates below. **The inherited
 > list is **empty**. Round twenty-five took the `kind` collision (`prd/39`, plan 53) and round
 > twenty-six took the last entry, a third `EntryKind` (`prd/40`, plan 54), after five offers.
@@ -37,14 +45,39 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **`prd/33` is done and out of the queue** (signed off
-> 2026-11-17, in three rounds). **Prefer `prd/30` / plan 44 next**: its q1 is a two-way choice with
-> a precedent attached, and its answer also decides plan 41's shape (`prd/30` q3) — so **44 before
-> 41**. After that **42** or **45**, with **48**, **49** and **50** placed wherever the user likes:
-> each asks **q1 alone** that sitting, so all three are short to open. **50's q1 is the cheapest of
-> the twelve** — it picks which of three measured classes is in scope and asks nothing else — and
-> **50 is the only one whose check cannot be a look**, since it is zero behaviour change by
-> criterion.
+> **"continue with the sign-offs"** → **there is one left: plan 48 (`prd/34`).** Its q1 is
+> answered *yes* — measure the login column's real height before any size is chosen — but the
+> measurement needs **the user to start the dev server**, and a session does not start one. Once it
+> is run, q2–q7 go up in a single round; **q5 is the one to read rather than take**, since
+> `DESIGN.md` and `src/theme/colors.ts` both argue in writing for a decision one of its three
+> options contradicts.
+>
+> ### What the 2026-11-18 sitting changed in the plans themselves
+>
+> Five of the eleven did not come out the way they went in. **Read this before building any of
+> them, because in each case the PRD's own text still argues for the answer that was not taken.**
+>
+> - **49's q1 reversed its q2.** The re-read of MAL's privacy policy found that §11's three numbers
+>   are **verifiable-parental-consent lines, not floor ages** — §11 sets no minimum age at all — so
+>   "I am 16 or older" would have been *stricter than MAL's own policy*, not a mirror of it. The
+>   answer is **(d): no age gate, recorded as a decision.** The page itself was unchanged.
+> - **51's q1 confirmed the threat and found a second one.** Privileges **union**, so a later
+>   table-level grant would expose the tokens — the plan is three steps with a cumulative test. And
+>   **`REVOKE ALL ON <table>` also destroys the column grant**, so the obvious remedy for a bad
+>   grant is itself a defect; any migration that revokes must re-issue the column grant in the same
+>   migration.
+> - **52's q1 settled the fork onto the expensive branch** — hard 422, existing user not returned —
+>   and the one-month token lifetime moved the whole plan to the front of the queue.
+> - **41's q3 changed outright** because 44 lands first and removes the truncation its fix existed
+>   to cure. Plan 41 is now purely a type-scale change.
+> - **50 grew a site.** Reading `SPECS.md` §1 for q5 turned up a Class C comment the census missed
+>   (`malLinkRepository.web.ts`:33-34 describes an HTML handoff the code calls "deliberately not
+>   HTML"), so Class C is **7 sites, not 6**. The census grepped for citations; this one is prose.
+>
+> **And the ordering lesson got its fourth outing.** Four of the twelve put q1 alone and blocked the
+> rest on it — three vendor reads and one measurement. Every one of those q1s changed something
+> downstream: two reversed a later answer, one fixed the plan's shape, one is still pending. **A q1
+> asked alone has now paid in four plans out of four.**
 > **What `prd/33`'s sign-off taught, and it is the third ordering lesson in a row:** plan 46 said
 > ask dependency-first across rounds; plan 47 found the dependency **inside its own seven**. q2(b)
 > would have deleted the background layer outright and made q3 moot, so q3 was **held out of the
@@ -60,7 +93,12 @@ check the user runs, and stop.
 > **"continue the checks"** → `CHECKS.md`, where **Q, R and S are the first three unticked** and all
 > three are browser-only, needing no device, no secret and no MAL account. **Plan 47 step 5 will add
 > a fourth that is not** — it needs an uninstall, a `npx expo run:android` and a look at the
-> launcher (q7, answered as the full look: drawer, home, recents, and the themed icon).
+> launcher (q7, answered as the full look: drawer, home, recents, and the themed icon). **Two more
+> checks now exist that test the deployed system rather than the repo**, both the user's, both in
+> the SQL editor: plan 51 q7 (`select access_token from mal_accounts` as your own user — **a
+> refusal is the pass**, and the three-row column-grant baseline must be visible first or an
+> "expect 0" passes for the wrong reason) and plan 52 q7 (delete your own `mal_accounts` row, sign
+> out, press "Continue with MyAnimeList" — it costs the MAL tokens, which re-linking restores).
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
 > PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
@@ -93,20 +131,13 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> **Twelve sign-offs are now waiting** — **plan 47's is done** (`prd/33`, 2026-11-17, all seven as
-> recommended plus Q8), leaving: **plan 40 step 1 (`prd/26`, drop reasons), plan 41 step 1
-> (`prd/27`, the share page's type), plan 42 step 1 (`prd/28`, arc tracking for three more shows),
-> plan 44 step 1 (`prd/30`, the share row's doubled figures), plan 45 step 1 (`prd/31`, the taste
-> profile that says presence), plan 48 step 1
-> (`prd/34`, the mark's size and its radius), plan 49 step 1 (`prd/35`, an age and a version),
-> plan 50 step 1 (`prd/36`, the comments that cite deleted code), plan 51 step 1 (`prd/37`, the
-> grant guardrail #2 does not mention), plan 52 step 1 (`prd/38`, the link that deletes the way
-> back), plan 53 step 1 (`prd/39`, the word that names two unions) and plan 54 step 1 (`prd/40`, a
-> third entry kind) — the newest, from round twenty-six.** All twelve PRDs are
-> written, all unsigned, every question carries a recommendation. **The per-PRD paragraphs below
-> each count the queue as it stood the round they were written** — "the nine", "the ten", "the
-> eleven", "the thirteen" — and every one of those counts included plan 47, which has since left
-> it. Read them as descriptions of the PRD they name, not as a current total; the total is twelve. They need the user's answers, so a session that opens one
+> ~~**Twelve sign-offs are now waiting.**~~ **ONE is: plan 48 (`prd/34`), and only for want of a
+> measurement.** The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
+> 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
+> the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
+> were written** — "the nine", "the ten", "the eleven", "the thirteen" — and **every one of those
+> counts is now historical**: eleven of the twelve were signed on 2026-11-18. Read them as
+> descriptions of the PRD they name, never as a current total. They need the user's answers, so a session that opens one
 > and stops has delivered nothing — **open one only if the user asks for it.** If they do, prefer
 > **44**: its question 1 is a two-way choice with a precedent attached, and its answer also decides
 > plan 41's shape (`prd/30` q3) — so **44 before 41**. After that **42** or **45**; **45's question 3
@@ -2933,7 +2964,7 @@ and it never wraps — see `webTabs`' and `webGridContent`' own comments. A fift
 the PRD had not asked was answered too: the new function does **not** replace the Library's inline
 `gridColumns`, which answers a different question.
 
-# Plan 40 — A dropped show takes more than one reason · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation**
+# Plan 40 — A dropped show takes more than one reason · **SIGNED OFF 2026-11-18, all seven as recommended. Buildable: one migration (the user applies it), then the dialog. The `check` cannot be read back from this machine — a live insert that must fail is the verification**
 
 `prd/26-many-drop-reasons.md`. The carried "What is still owed" entry, raised by the user
 2026-11-10 mid-check-6: "Boring" and "Too long" are not alternatives, and today picking the second
@@ -2969,7 +3000,7 @@ then the taste profile's two readers. A session cannot take any of it until step
 **One thing a source-reading test cannot do**, so it is in step 2's check: the containment operator
 has to be seen to bite, by one rejected `insert` and one accepted one in the SQL editor.
 
-# Plan 41 — The shared list page reads too small · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation**
+# Plan 41 — The shared list page reads too small · **SIGNED OFF 2026-11-18 — six as recommended, q3 CHANGED and q6 closed, both by plan 44 landing first. It is now purely the type-scale change. Build it AFTER 44**
 
 `prd/27-share-page-scale.md`. The carried "What is still owed" entry, raised by the user 2026-11-10
 from a browser screenshot, having had to zoom in to read the page. Promoted 2026-11-14 when the user
@@ -3035,7 +3066,7 @@ which reopens the `WATCHED_FORGOT` "meter under no counts" hole that `DESIGN.md`
 the only surface to close — and closes "by accident of structure". It may arrive on its own the
 moment step 2's check puts a readable row in front of the user.
 
-# Plan 42 — Arc tracking for three more shows · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation**
+# Plan 42 — Arc tracking for three more shows · **SIGNED OFF 2026-11-18, all seven as recommended. Seven steps, one show each with its own check, HxH → Naruto → Bleach. Needs no migration, so it does not collide with plan 40**
 
 `prd/28-more-arc-tracked-shows.md`. The carried "What is still owed" entry, raised by the user
 2026-11-10 and deferred the same day ("skip it for now"). Promoted 2026-11-14 when the user chose it
@@ -3253,7 +3284,7 @@ reading the code rather than by asking.**
 impossible — a lost filter, or an exit reading just "Back". Either would mean a navigation shape
 this repo does not account for, and finding it is worth more than any of the three fixes.
 
-# Plan 44 — The share row prints its figures twice, in two different numbers · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: seven questions, each with a recommendation**
+# Plan 44 — The share row prints its figures twice, in two different numbers · **SIGNED OFF 2026-11-18, all seven as recommended, and taken first of the twelve because its q1 also decided plan 41. The part-way row becomes "Part-way through"**
 
 `prd/30-doubled-figures.md`. The carried "What is still owed" entry, found 2026-11-14 while writing
 `prd/27` and deliberately left out of it. Promoted the same day, round sixteen's pick, over §4(f)'s
@@ -3309,7 +3340,7 @@ that matters.**
   every row in that bucket then publishes "Watched (forgot details)" anyway — q7, recommended left
   alone, because de-duplicating removes a redundant statement where that would remove a true one.
 
-# Plan 45 — The taste profile says "you have met this", not "you like this" · **PRD written 2026-11-14, unsigned. Step 1 is its sign-off: six questions, each with a recommendation, and q3 is a compliance decision**
+# Plan 45 — The taste profile says "you have met this", not "you like this" · **SIGNED OFF 2026-11-18. q3 was the compliance decision and the answer is (a) now, (c) as a follow-up — MAL's `list_status.score` is NOT stored**
 
 `prd/31-the-profile-that-says-presence.md`. The carried "What is still owed" entry on
 `buildGenreAffinity`'s positive half, open since plan 1 step 3 built it and **never put up as a
@@ -3366,7 +3397,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 54 — A third entry kind · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is to be asked and answered alone before the other six are put at all**
+# Plan 54 — A third entry kind · **SIGNED OFF 2026-11-18. q1 took the recommendation over the entry's own proposal: report the skipped entries at import first, map by role later if the count earns it. The exhaustiveness fix lands regardless**
 
 `prd/40-a-third-entry-kind.md`. **Round twenty-six's pick, and the last entry on the carried
 list** — offered and passed over five times before this. **With it promoted the list is empty**, so a
@@ -3418,7 +3449,7 @@ entries at import, which produces the number six rounds of asking never had), th
 earns it, and **not a third kind** — which buys truthful labels at the price of a false glossary
 headword, six numbers across nine files and an unverifiable migration.
 
-# Plan 53 — The word that names two unions · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is to be asked and answered alone before the other six are put at all**
+# Plan 53 — The word that names two unions · **SIGNED OFF 2026-11-18, all seven as recommended. q1 said DECLARE, not rename, so it is two files and no code**
 
 `prd/39-the-word-that-names-two-unions.md`. **Round twenty-five's pick, and the first inherited
 candidate in seven rounds** — the user chose it over a third `EntryKind`, the only other entry left
@@ -3459,7 +3490,7 @@ name cannot be renamed.** That is the argument for declaring it, and it is not i
 **Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
 finish: two files and no code if q1 answers "declare".
 
-# Plan 52 — The link that deletes the way back · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is a vendor read and is to be asked and answered alone before the other six are put at all**
+# Plan 52 — The link that deletes the way back · **SIGNED OFF 2026-11-18, and MOVED TO THE FRONT OF THE QUEUE. q1's read: `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
 
 `prd/38-the-link-that-deletes-the-way-back.md`. **Round twenty-four's pick, and a candidate the
 round brought — the seventh time running.** The user chose it over the two left on the inherited
@@ -3508,7 +3539,7 @@ touching the row; and the client/server `api_cache` halves still share one `DETA
 so the divergence `CLAUDE.md`'s Conventions warn about has **not** happened. The grant surface was
 left alone — plan 51 owns it.
 
-# Plan 51 — The grant guardrail #2 does not mention · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 is a vendor read and is to be asked and answered alone before the other six are put at all**
+# Plan 51 — The grant guardrail #2 does not mention · **SIGNED OFF 2026-11-18. q1's read CONFIRMED privileges union (so three steps, cumulative test) and found a second defect: `REVOKE ALL` also destroys the column grant**
 
 `prd/37-the-grant-guardrail-2-does-not-mention.md`. **Round twenty-three's pick, the second PRD of
 that sitting at the user's request, and a candidate the round brought — the sixth time running.** The
@@ -3581,7 +3612,7 @@ sitting, after plan 50, and the user was told so before choosing. **Plan 50's si
 with no behaviour behind them; this is a live security boundary**, and its deliverable is a test over
 SQL rather than a convention.
 
-# Plan 50 — The comments that cite deleted code · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
+# Plan 50 — The comments that cite deleted code · **SIGNED OFF 2026-11-18, all seven; q5 answered by reading `SPECS.md` §1 in the sitting. Class C grew from 6 sites to 7 — the sign-off found one the census missed**
 
 `prd/36-the-comments-that-cite-deleted-code.md`. **Round twenty-two's pick, and a candidate the round
 brought rather than inherited — the fifth time running.** The user chose it over the two left on the
@@ -3642,7 +3673,7 @@ says *"All 34 citations were re-pointed"*; `specsPointers.test.ts`'s header says
 citations"*. The tree holds **28** today. At most one of 34 and 47 was ever right and neither is the
 count now — **so neither number should be cited again**, and step 2 deletes both.
 
-# Plan 49 — An age and a version · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
+# Plan 49 — An age and a version · **SIGNED OFF 2026-11-18. q1's re-read REVERSED q2: §11's numbers are verifiable-consent lines, not floor ages, so the answer is (d) — no age gate, recorded as a decision**
 
 `prd/35-an-age-and-a-version.md`. **Round twenty-one's pick**, and the user chose the **two §4(f)
 rows together** — over a third `EntryKind` and over a `kind`-collision rename the round brought.
@@ -3715,7 +3746,7 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **PRD WRITTEN 2026-11-16. UNSIGNED — seven questions, q1 to be asked and answered alone before the other six are put at all**
+# Plan 48 — One mark, six roundnesses · **THE ONE STILL UNSIGNED, 2026-11-18. q1 was answered YES (measure the login column first) but the measurement needs the user's dev server and a browser, so q2–q7 are not yet put**
 
 `prd/34-one-mark-six-roundnesses.md`. **Round twenty's pick**, chosen by the user from four
 candidates — over the two §4(f) rows, over a third `EntryKind`, and over a narrower version of this

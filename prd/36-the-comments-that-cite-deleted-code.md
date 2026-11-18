@@ -1,5 +1,47 @@
 # PRD 36 — The comments that cite deleted code
 
+> ## SIGNED OFF 2026-11-18 — all seven, and **the census missed a site**
+>
+> Part of the "sign off all" sitting. **q5 was answered by doing the reading it demands** — this
+> PRD says its sign-off "cannot skip" reading `SPECS.md` §1, and that read is what settled both
+> markerless citations and turned up an eighth Class C site.
+>
+> **q1** all three classes, in the order A, B, C. **q2** rule 1 — "name it as gone": a citation to a
+> path that does not exist is allowed only where the same sentence marks it deleted, replaced or
+> historical, with rule 4 ("describe, don't cite") as the preferred style for new comments.
+> **q3** option 1 — a new arm on `specsPointers.test.ts`. **q4** option 1 — a vendor marker (package
+> name plus version beside the path), **sharing one implementation with q2**, since both are "a
+> marker near the path". **q6** option 3 — `accountRepository.ts`:167's `useIsGuest` contradiction
+> gets its own commit; the header rides along. **q7** option 4 — the user's read of the Class C sites
+> **and** the re-run sweep, with q2's rule written into `CLAUDE.md`'s Conventions in the same commit.
+>
+> **q5 — option 3 for both, decided by reading `SPECS.md` §1 rather than by argument.**
+> `malLinkRepository.web.ts`:35 cites "the plan doc's open question": §1 **does** document the popup
+> decision and its same-tab fallback in full, but **frames it as settled, not open** — so the
+> sentence keeps its substance and the citation goes. `mal-oauth-start/index.ts`:14 cites "the plan
+> doc's open risk" about MAL's app-registration limits: **`SPECS.md` has 221 lines and not one of
+> them mentions a registration limit by any spelling**, so that citation goes too and the warning
+> sentence stands on its own. Neither comment loses anything a reader could use. **Option 2 — writing
+> new spec text to justify a comment — was not taken**, as the PRD asks.
+>
+> ### Class C is 7 sites, not 6 — found by this sign-off
+>
+> **`src/account/malLinkRepository.web.ts`:33-34 says the flow "resolves once `mal-oauth-callback`'s
+> web HTML posts its result back". There is no such HTML.** That function's own header says
+> "Deliberately not HTML" and it returns `new Response(null, { status: 302, … })`;
+> `app/oauth-complete.tsx` is what calls `window.opener.postMessage`. `SPECS.md` §1 records why — the
+> Edge Function gateway downgrades the `Content-Type` of an HTML-ish response and injects a sandbox
+> CSP, so a `<script>` served from `*.supabase.co` can never run, and the design was changed.
+> **This is textbook Class C** — a false present-tense claim about a replaced architecture — and the
+> PRD's table lists **line 35** of this very file for its dangling citation while missing the false
+> claim **two lines above it**. The user folded it in: **Class C goes from 6 to 7**, and it is fixed
+> in the same pass as q5's citation, being in the same sentence's neighbourhood.
+>
+> **Worth keeping about the census itself:** it was produced by grepping for *citations*, and this
+> site has no path in it at all — the claim is prose. That is the same blind spot q2's rule has by
+> construction, which is why criterion 3's floor and q7's human read are the things carrying it.
+
+
 **Plan 50. Written 2026-11-16 by round twenty-two of the asking. NOT SIGNED OFF — seven questions,
 each with a recommendation. q1 is to be asked and answered alone, before the other six are put at
 all, because q1's answer is what the other six cost.**

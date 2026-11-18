@@ -1,5 +1,27 @@
 # PRD 39 — The word that names two unions
 
+> ## SIGNED OFF 2026-11-18 — all seven as recommended; it is a two-file plan with no code
+>
+> Part of the "sign off all" sitting.
+>
+> **q1 declare** — a third pair in `GLOSSARY.md`'s header note and in `docs/agents/domain.md`,
+> exactly as *Watched* is handled. Not a rename: the only renameable side has no better name
+> available (`type` and `state` are both taken by DB-backed vocabulary), and the glossary's
+> reservation is a rule about **prose**, which is where the documented error actually happened.
+> **q2** both files, following the *Watched* precedent verbatim, and **not** by running the
+> domain-modeling skill this sitting — the wording is a two-sentence declaration this PRD already
+> settled. The declaration must say these are **two concepts sharing a field name**, not one concept
+> in two scopes like *Watched*. **q3 and q4 are moot** — they exist only under a rename.
+> **q5** keep `GLOSSARY.md`:114's *Avoid* line where it is; it stops "kind" being used for **Half**,
+> which is a third meaning and a genuine error. **q7** option 1, a read by the user.
+>
+> **q6 — the pointer test, conditionally.** Write it only if it fails for the right reason: assert
+> the two files' pair lists match in count **and** both name `kind`, then **mutation-check by
+> removing the declaration from each file separately**. **If it cannot be made to fail on both
+> mutations, it is not written and the answer is q6 option 3** — a test over prose that cannot fail
+> is theatre, and this plan would rather have none.
+
+
 **Plan 53. Written 2026-11-16 by round twenty-five of the asking. NOT SIGNED OFF — seven questions,
 each with a recommendation. q1 is to be asked and answered alone, because it decides whether q3, q4
 and q5 exist at all.**

@@ -1,5 +1,67 @@
 # PRD 37 — The grant that guardrail #2 does not mention
 
+> ## SIGNED OFF 2026-11-18 — q1 read first and alone, and **it confirmed the threat and found a second one**
+>
+> Part of the "sign off all" sitting. **q1 was answered (yes) and executed the same day**:
+> `docs/research/postgres-table-vs-column-grants.md`, with its index row. The claim this plan rests
+> on was deliberately not asserted from memory, and the read settles it.
+>
+> **Privileges UNION. The suspicion was right.** PostgreSQL's `GRANT` page states it outright: a
+> user may act on a column if they hold the privilege for **either** that column **or** the whole
+> table. Neither level supersedes the other and the docs contain no precedence language anywhere.
+> **So a later `grant select on public.mal_accounts to authenticated` would let any signed-in user
+> read `access_token` for their own row** — RLS restricts rows, never columns. The sentence is
+> substantively identical from 8.4 through 18, so whichever Postgres Supabase runs is irrelevant.
+> **This fixes the plan's shape at three steps with a cumulative test**, which is what q1 was asked
+> alone to decide.
+>
+> **The second finding, which this plan did not go looking for and must now carry.**
+> `REVOKE ALL ON <table>` **also revokes the column grants** — `REVOKE`'s own Description says so:
+> *"When revoking privileges on a table, the corresponding column privileges (if any) are
+> automatically revoked on each column of the table, as well."* **So the obvious remedy for an
+> accidental table grant is itself a defect**: `revoke all on public.mal_accounts from authenticated`
+> would destroy the three-column grant as well, and `mal_link_status` — declared `security_invoker`
+> — would stop returning anything. **Any migration that revokes must re-issue the column grant in
+> the same migration**, and that sentence belongs in the migration's comment, not only here.
+>
+> **q2 — option 3.** Guardrail #2 names all three mechanisms (the row policy, the column grant, the
+> view's `security_invoker`) **and** the `security definer` exception, written in
+> `shared_libraries`' style: say what each one prevents. The reasoning to keep: a session that
+> needed to be told to go read the migration has already decided to edit the table, so the guardrail
+> must make the grant look load-bearing *at a glance*.
+> **q3 — option 2:** `SPECS.md`:145 is reduced to a pointer rather than corrected, per `CLAUDE.md`'s
+> own rule that a new decision replaces the old wording outright. **q5 — option 2 for the wording,
+> option 4 in practice:** the test reads all seven granted tables, including the four that withhold
+> `delete`, since a withheld `delete` silently returning is the same class of failure as a widened
+> `select` and `api_cache`'s blast radius exceeds the account that triggers it — but **only
+> `mal_accounts` has a guardrail describing it wrongly, so only that wording changes.**
+> **q6 — option 3:** the reading is a `docs/research/` file, with a README line making clear the
+> directory now covers database semantics as well as vendor policy and API facts. It is the first of
+> its kind there.
+>
+> **q4 — option 2, and q3 is why option 4 is not added.** The test fails **closed**: every `grant`
+> naming `mal_accounts` must carry a column list, and that list must contain no token column, so an
+> unanticipated grant form fails rather than slips past. Option 4 — pinning that the documentation
+> and the migration agree — was the one the PRD raised against its own recommendation, and it is
+> **the right call to leave out only because q3 answered as it did**: with `SPECS.md`:145 reduced to
+> a pointer there is one description of this mechanism instead of two, so the drift option 4 guards
+> against has had its source removed. **If q3 is ever reversed, option 4 comes back with it.**
+>
+> **q7 — option 4, and option 3 is the limb that matters:** the user, in the SQL editor, as their own
+> user, where **a refusal is the pass**. The read supplies the exact form and a trap:
+> `has_column_privilege('authenticated','public.mal_accounts','access_token','SELECT')` is the best
+> single assertion because it tests the union property rather than the grant implementing it. **And
+> both `information_schema` views filter to rows where the current role is grantor, grantee or a
+> member — so a connection that is none of those sees no rows and an "expect 0" passes for the wrong
+> reason. The check must confirm the three-row column-grant baseline is visible before asserting the
+> zero.** Correct state: **0** rows in `table_privileges`, **3** in `column_privileges`; the
+> regression reads **1** and **6**.
+>
+> **Criterion 7 is unchanged and is the thing to hold onto: the code is right and the documentation
+> is wrong.** No migration is edited, and the one edit this plan must never make is dropping the
+> policy to vindicate the sentence.
+
+
 **Plan 51. Written 2026-11-16 by round twenty-three of the asking, the second PRD of that sitting at
 the user's request. NOT SIGNED OFF — seven questions, each with a recommendation. q1 is a vendor read
 and is to be asked and answered alone, because what it returns decides what the other six cost.**

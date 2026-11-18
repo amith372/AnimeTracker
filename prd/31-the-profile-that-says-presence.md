@@ -1,5 +1,29 @@
 # prd/31 — The taste profile says "you have met this", not "you like this"
 
+> ## SIGNED OFF 2026-11-18 — all six answered, q3 is the one that needed the user
+>
+> Part of the "sign off all" sitting. **q3 was flagged in `build_plan.md` as the only compliance
+> decision among this group**, and it was put to the user with the §3(c) consequence stated rather
+> than taken off the recommendation. **Verified first:** `mal-import` requests
+> `fields: 'list_status,num_episodes,media_type'` but types the entry as
+> `list_status: { status: string }` — so MAL's `score` genuinely does arrive in every import response
+> today and is genuinely discarded, which is what made q3(d) cheap in requests and expensive in
+> compliance.
+>
+> **q1** drop a zero-variance axis. **q2** both the comment corrections and the variance rule, in one
+> step. **q4** yes, one test naming the flattening as a known property. **q5** yes — the check needs
+> a MAL-linked library, say so and accept it. **q6** yes, state the ~70% figure on `AXIS_WEIGHTS`.
+>
+> **q3 — (a) for this plan, and (c) as a follow-up. (d) is refused.** No new preference signal is
+> taken here; the plan makes the existing weights honest whatever the input is. A follow-up may
+> derive a second signal from marks this app made itself — `drop_reason`, `WONT_WATCH`, how far the
+> user got — all content generated here, so guardrail #6 does not reach them.
+> **MAL's `list_status.score` is not stored.** It would be a new category of MAL-obtained user data
+> in Postgres, entering §3(c)'s scope beside the identity fields, the tokens and the import seed, and
+> the user declined it rather than deferring it. **If it is ever revisited it goes back to the user
+> and into `prd/15`'s inventory first** — it is not a judgement a later session may make.
+
+
 Carried in `build_plan.md`'s "What is still owed" since plan 1 step 3 built it, as
 "`buildGenreAffinity`'s positive half cancels tag frequency rather than correcting for it". **Never
 put up as a candidate until round sixteen, 2026-11-14**, which added it to the asking and then,

@@ -1,5 +1,29 @@
 # prd/27 — The shared list page reads too small
 
+> ## SIGNED OFF 2026-11-18 — six as recommended, **q3 changed by the user**, q6 closed by plan 44
+>
+> Part of the "sign off all" sitting, and **signed after `prd/30` deliberately**, which is what
+> `prd/30` q3 asked for ("land this plan first, then re-read `prd/27` before signing it"). That
+> re-read is what moved q3.
+>
+> **q1** exactly the Library's list-row scale, no further. **q2** no — the genre line stays
+> `bodySmall` 12. **q4** no — the 64×90 thumb does not grow. **q5** gate line 9 re-run in full, both
+> looks. **q7** yes, a fresh capture inside step 3, asking first since it needs the user's dev server.
+>
+> **q3 — CHANGED. The status line is left alone: `numberOfLines` stays 1 and the `spacer` stays.**
+> The recommendation was "let it wrap to two lines, delete the `spacer`", and its entire warrant was
+> a measured truncation. **Plan 44 removes that truncation before this plan starts**: once
+> `WATCHED_PARTIAL` stops carrying figures, the longest label on the page is
+> `Watched (forgot details)` at **168.8px at 14px against 196px usable**, so nothing is cut and
+> there is nothing to wrap. The `spacer` is `flex: 1` and deliberately pushes the counts to the
+> bottom of the 90px row; deleting it was only ever a way to make room, so with no room needed it
+> would be an unrequested visual change. **Plan 41 is therefore purely the type-scale change it was
+> named for.**
+>
+> **q6 — no longer a question.** It asked whether to take the `WATCHED_PARTIAL` double-print here.
+> Plan 44 takes it, so this plan neither takes it nor defers it.
+
+
 **Raised by the user 2026-11-10** from a browser screenshot, having had to zoom in to read the
 page. Carried in `build_plan.md`'s "What is still owed" until promoted 2026-11-14. **Unsigned.**
 

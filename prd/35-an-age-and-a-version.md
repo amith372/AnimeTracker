@@ -1,5 +1,55 @@
 # PRD 35 — An age and a version
 
+> ## SIGNED OFF 2026-11-18 — q1 read first and alone, and **it reversed q2**
+>
+> Part of the "sign off all" sitting. **q1 was answered (a) and executed the same day**: the re-read
+> is appended to `docs/research/mal-privacy-policy.md` as a dated section, with the index row
+> updated. **The page is unchanged — `LAST UPDATED: October 16, 2026`, identical to the 2026-11-08
+> read** — so the expected outcome arrived. It still earned its keep, for a reason that has nothing
+> to do with change:
+>
+> **§11's three numbers are not floor ages, and this document assumed they were.** They are the
+> lines at which parental consent must be **verifiable**. Below them access is permitted *with*
+> verifiable consent — the U.S. clause says so outright — and above them a minor still needs a
+> parent's permission and supervision. **§11 sets no hard minimum age at all**, and it reaches "an
+> individual considered a child in another jurisdiction", an open-ended fourth category with no
+> number. So q2(a)'s stated warrant — *"16 is the highest of §11's three thresholds, so taking it
+> globally satisfies all three"* — **was wrong**: a 16+ affirmation would be **stricter than MAL's
+> own policy**, not a mirror of it.
+>
+> **q2 — (d): no age gate, recorded as a decision.** Not the recommendation. `build_plan.md` had
+> flagged this as the one answer in the set to be *read rather than taken*, and the read is what
+> decided it: there is no threshold here to mirror, the app is personal and non-commercial with a
+> known circle of users, and asserting a rule MAL itself does not apply is not a compliance gain.
+> **The decision and its reasoning are the deliverable** — a later session must not re-open this as
+> a wording fix.
+>
+> **q3 (a)** — one paragraph naming `REPORT_EMAIL` as the parental route, leaning on the existing
+> `delete-account` function for the deletion half; no response period promised, since MAL promises
+> none for this either. **It must read coherently beside q2(d):** the notice asks no age *and* names
+> a route by which a parent may have data removed. **q4 (a)** — an integer constant plus a
+> `privacy_notice_version` column, because an integer is the only form a human decides deliberately,
+> and §14's duty attaches to **material** change. The device key becomes structured, and
+> `readDeviceConsentAt`'s rule that blank, missing and throwing are all absence must survive
+> verbatim, with **unparseable** added as a fourth member. **q5 (a)** — re-gate, and keep the
+> earliest acceptance in a second column; the original `privacy_consented_at` is never overwritten.
+> **q6 (a)** — one in-app mechanism covering every account kind; no email path.
+>
+> **q7 — (b), minus the half q2 removed.** The text-and-version pairing is still the assertion an
+> honest mistake trips. **But its second limb was "pin the threshold 16 against the page it came
+> from", and under q2(d) there is no 16 in user-facing copy to pin** — so that assertion is dropped
+> rather than written against nothing. Everything else is mutation-checked separately, the standing
+> bar.
+>
+> **What the read added that the plan should carry.** §14 confirms: amendment at any time, **no
+> notice period anywhere**, active notice only for *material* changes and only to an account that
+> supplied an email — materiality being MAL's own undefined judgment. The "already collected" clause
+> verbatim: *"Information collected prior to the time any change is posted will be used according to
+> the rules and law that applied at the time the information was collected."* The operative moment
+> is **when the change is posted**, not when it takes effect or when anyone is told — which is
+> precisely what makes q5(a)'s second column the right shape.
+
+
 **Plan 49. Written 2026-11-16 by round twenty-one of the asking. NOT SIGNED OFF — seven questions,
 each with a recommendation. q1 is to be asked and answered alone, before the other six are put at
 all.**

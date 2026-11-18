@@ -1,5 +1,29 @@
 # PRD 40 — A third entry kind
 
+> ## SIGNED OFF 2026-11-18 — q1 answered as recommended, which is **not** the original proposal
+>
+> Part of the "sign off all" sitting. `build_plan.md` flagged q1 as the one question in the set whose
+> recommendation deliberately departs from the entry that raised it, so it was put to the user with
+> all four shapes and their costs rather than taken.
+>
+> **q1 — option 3, report only, plus the exhaustiveness work; option 1 (map by role) becomes its own
+> step if the reported count earns it.** The reasoning the user took: nobody knows how many entries
+> in their own library this affects, the complaint has never carried a number, and this is the only
+> option that produces one cheaply from the real list. It also closes the half that is indefensible
+> on its own terms — Discover names its cause and import does not.
+> **Option 2, the third `EntryKind`, is not taken**: it makes the glossary's headword false, turns
+> four numbers into six across nine files, and needs an irreversible migration whose widened `check`
+> **cannot be read back from this machine**, so a live insert would be the only verification.
+> **q2** the declined list is `ona`, `ova`, `special` as the three that are shows, with `music` and
+> `unknown` out — and that list has to be stated correctly in `SPECS.md` **whatever q1 said**, since
+> `SPECS.md`:166 is wrong today either way. **q3** moot unless and until mapping is chosen.
+>
+> **Criterion 3 stands under every answer, and it is the part that is a real defect rather than a
+> want:** all fifteen kind sites are `===` tests and `everythingResolved` checks only the two
+> filtered lists, so an unhandled kind reaching the derivation yields `{ kind: 'WATCHED' }` for a
+> series **with an unticked entry in it**, and TypeScript cannot catch it. Step 2 lands regardless.
+
+
 **Plan 54. Written 2026-11-16 by round twenty-six of the asking. NOT SIGNED OFF — seven questions,
 each with a recommendation. q1 is to be asked and answered alone, because the four shapes it chooses
 between cost a comment, a commit, and a migration respectively.**
