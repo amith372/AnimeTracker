@@ -32,14 +32,23 @@ check the user runs, and stop.
 > plan in the set where an account can become unreachable. One step, its own check, stop.
 > **Plan 47 steps 4 and 5 are still owed** (the test, then the user's look at the launcher) and are
 > small; say *"finish 47"* to take those instead.
-> **"continue to another prd"** → the asking again, for the next PRD, from the candidates below. **The inherited
-> list is **empty**. Round twenty-five took the `kind` collision (`prd/39`, plan 53) and round
-> twenty-six took the last entry, a third `EntryKind` (`prd/40`, plan 54), after five offers.
-> **So a round now has nothing to inherit: it brings its own candidate or there is nothing to ask
-> about.** Seven of the last nine rounds were carried by one the round brought, so that is the
-> expectation and not a fallback — and the three sweeps already paid for
-> (`api_cache` fields, the persisted-cache version, accessibility labels on every `IconButton`) are
-> recorded as **cleared** below rather than left to re-run.
+> **"continue to another prd"** → the asking again, for the next PRD, from the candidates below —
+> **and this is the route the user asked for on 2026-11-18, intending to clear first.** The list is
+> **no longer empty: there are four**, and **three of them were commissioned by the sign-off sitting
+> itself** rather than found by reading, which is new. Read the list before starting a round; the
+> asking may not need to bring its own candidate this time.
+> **The one that is genuinely asked for is `prd/31` q3's second preference signal** — the user
+> answered that question as "(a) for this plan, (c) as a follow-up", so it is the only candidate on
+> the list that someone has already said yes to. **The one that must NOT be written yet is the
+> ONA/OVA/special mapping**: it is gated on a count plan 54 has not produced.
+> **Still true and still the expectation:** seven of the last nine rounds were carried by a
+> candidate the round brought rather than inherited, so reading for a new one is not a fallback —
+> and the three sweeps already paid for (`api_cache` fields, the persisted-cache version,
+> accessibility labels on every `IconButton`) are recorded as **cleared** below rather than left to
+> re-run.
+> **One standing instruction survives the sign-off sitting unchanged: one PRD per sitting, and the
+> user picks which.** Put the candidates up with `AskUserQuestion` rather than choosing — that is
+> how the last eight were chosen, and the choosing is also when an entry's errors surface.
 > **Two of the last five PRDs are documentation-accuracy plans** (50, 51), which is worth noticing
 > before a third: the reading keeps finding them because `CLAUDE.md` and `SPECS.md` are large and
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
