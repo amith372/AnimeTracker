@@ -32,16 +32,16 @@ check the user runs, and stop.
 > plan in the set where an account can become unreachable. One step, its own check, stop.
 > **Plan 47 steps 4 and 5 are still owed** (the test, then the user's look at the launcher) and are
 > small; say *"finish 47"* to take those instead.
-> **"continue to another prd"** → the asking again, for the next PRD, from the candidates below —
-> **and this is the route the user asked for on 2026-11-18, intending to clear first.** The list is
-> **no longer empty: there are four**, and **three of them were commissioned by the sign-off sitting
-> itself** rather than found by reading, which is new. Read the list before starting a round; the
-> asking may not need to bring its own candidate this time.
+> **"continue to another prd"** → the asking again, for the next PRD, from the candidates below.
+> **Round twenty-seven ran 2026-11-18 and brought its own candidate — the eighth time in nine
+> rounds** — so the list is **still three** (the fourth, ONA/OVA, is gated and was not offered as
+> buildable). It is `prd/41-the-export-that-says-nothing-happened.md` and **plan 55**, written and
+> awaiting sign-off; what the round found is in that file and in its paragraph below.
 > **The one that is genuinely asked for is `prd/31` q3's second preference signal** — the user
 > answered that question as "(a) for this plan, (c) as a follow-up", so it is the only candidate on
 > the list that someone has already said yes to. **The one that must NOT be written yet is the
 > ONA/OVA/special mapping**: it is gated on a count plan 54 has not produced.
-> **Still true and still the expectation:** seven of the last nine rounds were carried by a
+> **Still true and still the expectation:** eight of the last ten rounds were carried by a
 > candidate the round brought rather than inherited, so reading for a new one is not a fallback —
 > and the three sweeps already paid for (`api_cache` fields, the persisted-cache version,
 > accessibility labels on every `IconButton`) are recorded as **cleared** below rather than left to
@@ -54,12 +54,17 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is one left: plan 48 (`prd/34`).** Its q1 is
-> answered *yes* — measure the login column's real height before any size is chosen — but the
-> measurement needs **the user to start the dev server**, and a session does not start one. Once it
-> is run, q2–q7 go up in a single round; **q5 is the one to read rather than take**, since
-> `DESIGN.md` and `src/theme/colors.ts` both argue in writing for a decision one of its three
-> options contradicts.
+> **"continue with the sign-offs"** → **there are two: plan 55 (`prd/41`, new 2026-11-18) and
+> plan 48 (`prd/34`). Take 55 first** — it is a defect plan on the app's only external write path,
+> and plan 48 is blocked on a measurement a session cannot take. **55's q1 is a vendor read asked
+> alone** (can a serial loop of N PUTs hit a Supabase execution ceiling), and it carries **one
+> question only the user can answer: the N their own Export dialog shows**. Ask those two together,
+> then q2–q7 in a single round.
+> **Plan 48's** q1 is answered *yes* — measure the login column's real height before any size is
+> chosen — but the measurement needs **the user to start the dev server**, and a session does not
+> start one. Once it is run, q2–q7 go up in a single round; **q5 is the one to read rather than
+> take**, since `DESIGN.md` and `src/theme/colors.ts` both argue in writing for a decision one of
+> its three options contradicts.
 >
 > ### What the 2026-11-18 sitting changed in the plans themselves
 >
@@ -140,7 +145,8 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ **ONE is: plan 48 (`prd/34`), and only for want of a
+> ~~**Twelve sign-offs are now waiting.**~~ **TWO are: plan 55 (`prd/41`, written 2026-11-18) and
+> plan 48 (`prd/34`), the latter only for want of a
 > measurement.** The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
 > the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
@@ -236,7 +242,7 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-seven — **four entries, and three were commissioned by the 2026-11-18 sign-off sitting itself**
+> ### The candidates for round twenty-eight — **three buildable, plus one still gated.** *(Offered as four in round twenty-seven, which took none of them.)*
 >
 > - **A second preference signal, derived from our own marks** (`prd/31` q3 option (c), commissioned
 >   2026-11-18). The user answered q3 as **"(a) for this plan, (c) as a follow-up"**, so this one is
@@ -253,10 +259,14 @@ check the user runs, and stop.
 >   already settled in `prd/40` q3 — ONA chain-forming, OVA/special attaching, labels unchanged,
 >   with the "an OVA reads 'Movie 2'" cost accepted and written into `SPECS.md`. **Do not write this
 >   before the number exists**; that is the whole reason option 1 was not taken on the day.
-> - **`favicon.png`, the third 4.28 MB copy** (`prd/33` q6, answered 2026-11-18). Already has a
->   standing instruction further down this file: it gets its own entry in "What is still owed", with
->   the 14,510-byte figure, **the day plan 47 step 5 is ticked**. Repository bytes only — `expo
->   export` converts it — so it is the cheapest of the four and the least valuable.
+> - **`favicon.png`, now the *second* 4.28 MB copy and the last one left** (`prd/33` q6, answered
+>   2026-11-18). **Corrected in round twenty-seven: this entry says "third" and that count is
+>   stale.** Measured 2026-11-18 — `icon.png` and `favicon.png` are byte-identical at **4,489,518
+>   bytes** (md5 `ea8a3abd…`), `android-icon-foreground.png` is down to **105,173** since plan 47,
+>   and `splash-icon.png` is gone. So two copies remain, not three. Already has a standing
+>   instruction further down this file: it gets its own entry in "What is still owed", with the
+>   14,510-byte figure, **the day plan 47 step 5 is ticked**. Repository bytes only — `expo export`
+>   converts it — so it is the cheapest of the set and the least valuable.
 >
 > - **The monochrome layer is a placeholder** (`prd/33` Q9, 2026-11-17).
 >   `assets/android-icon-monochrome.png` is a plain chevron, not this app's mark, so **Android 13+
@@ -480,6 +490,42 @@ check the user runs, and stop.
 > media** (chain-forming vs attaching), which is why ONA/OVA/special may need no third kind at all.
 > **Two sweeps are now paid for and should not be re-run:** the fifteen-site kind census and the
 > two-halves vocabulary radius (9 non-test, 14 test files).
+>
+> **Round twenty-seven ran 2026-11-18 and brought its own candidate — the eighth time in nine
+> rounds.** It is `prd/41-the-export-that-says-nothing-happened.md` and **plan 55**. The user chose
+> it over all three inherited entries. The reading started from `SPECS.md` §8, the app's one write
+> path, and what it found is **not a compliance finding but a plain false statement to the user**:
+> - **`mal-push`'s loop writes as it goes**, so every PUT that returned before the invocation died
+>   has already changed the user's real MAL list — yet `index.tsx`:266's catch-all says
+>   *"Couldn't export to MyAnimeList. Your list wasn't changed."* **It is reachable with no crafted
+>   input**: a dropped connection mid-call leaves the function running to completion at Supabase
+>   while the client resolves to an error, so the push can **fully succeed** and the user be told
+>   nothing happened. On the one action in the app that edits state outside it.
+> - **The census is the other half, and it is a clean inversion.** Of the thirteen Edge Functions,
+>   **`mal-push` is the only one that reads a client body and validates nothing** — its
+>   `const { targets }: { targets: PushTarget[] } = await req.json()` is a type annotation, erased
+>   at build. Both sibling *read* proxies guard their single field (`typeof id !== 'number'` → 400);
+>   `taste-profile` and `taste-candidates` have 7- and 9-branch `readPayload` gates. The one *write*
+>   proxy guards none of its three fields, and `malPutAuthed` interpolates its path raw.
+> - **What that reaches was deliberately understated in the PRD, and the sign-off should keep it
+>   that way.** The caller holds their own OAuth grant against their own list, so it is **not**
+>   privilege escalation; and `manga/{id}/my_list_status` and `dropped` are both *documented*, so
+>   §3(a)(xii) does not collapse the moment one is sent. The real bite is **where a promise lives**:
+>   §8:205/:207/:211 describe the scope as a property of the application, and it is a property of one
+>   client-side function the Edge Function's own header says it does not consult.
+> - **One thing the round cleared:** the *field set* is already enforced server-side — `malPutAuthed`
+>   is handed `{ status }` and nothing else — so §8:205's "never touches score, dates, episode
+>   counts, tags, or comments" holds and needs no new mechanism. **The value and the path are the
+>   unguarded parts**, which is what keeps the plan to two steps plus trimmings.
+> - **Found and deliberately left out: `mal-discover` is unvalidated too** (`body.year`/`body.season`
+>   straight into a path, `rankingType`/`query` into params). It is a public read proxy with no
+>   token and no write, so it is `prd/41` **q6**, recommended out of scope with its own owed entry —
+>   recorded here so the finding survives whichever way q6 goes.
+> - **Its q1 is a vendor read asked alone, the fifth in a row to be shaped that way**: whether a
+>   serial loop of N PUTs at up to 20s each can hit a Supabase execution ceiling. Nothing in
+>   `docs/research/` covers it. **It forks the plan's shape** — two steps if unreachable, three or
+>   four plus success criterion 7 if not — and **its other half is the user's**: what N the Export
+>   dialog shows on their own library.
 >
 > **What round twenty-two's own candidate got wrong, recorded because the standing warning is about
 > the list and this is the third round running where the error was mine instead.** The description I
@@ -2298,6 +2344,18 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   consumers (one of which this entry named by a function that does not exist), the import path's
   live arc-set defect, the one-way door in the key space, the three things this entry had wrong and
   the seven open questions are all there rather than here.
+- **The export tells you your list wasn't changed after it changed it — PROMOTED, 2026-11-18.** It
+  is `prd/41-the-export-that-says-nothing-happened.md` and **plan 55**, round twenty-seven's pick,
+  brought by that round. One line, because the PRD and plan 55's section hold the rest — **what a
+  future round needs is only that the MAL *write* path has now been read**: `mal-push` loops and
+  writes serially with no cap and no validation of any kind, `malPutAuthed` interpolates its path
+  raw, and the field set (`{ status }` and nothing else) is the one half of `SPECS.md` §8 that *is*
+  enforced server-side. Also found in the same reading and **left out on purpose**: `mal-discover`
+  is unvalidated too (`prd/41` q6). Also cleared and not to be re-audited: the three pure functions
+  `mal-monthly-sync` duplicates (`displayTitle`, `mapAiringStatus`, `seasonStartEpochMillis`) are
+  **character-identical to their `src/domain/` originals** today, though nothing tests that; and
+  `__tests__/` covers every `src/domain/` module but `series.ts`, `types.ts` and `reconcileSeries.ts`
+  — 83 test files, so the regression net is not a gap worth a plan.
 - **A dead MAL refresh token deletes the only record that says which account you are — PROMOTED,
   2026-11-16.** It is `prd/38-the-link-that-deletes-the-way-back.md` and **plan 52**, round
   twenty-four's pick, brought by that round. One line, because the PRD and plan 52's section hold the
@@ -3425,6 +3483,56 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 55 — The export that says nothing happened · **WRITTEN 2026-11-18, round twenty-seven's pick. AWAITING SIGN-OFF — q1 is a vendor read to be asked alone, and it carries the one question only the user can answer**
+
+`prd/41-the-export-that-says-nothing-happened.md`. **Brought by the round, not inherited** — the
+eighth time in nine. Chosen over all three entries on the carried list, which are therefore
+untouched and still three.
+
+**The defect in one line:** `mal-push` writes as it loops, so a push that dies partway has already
+changed the user's real MyAnimeList list — and `app/(tabs)/index.tsx`:266 tells them
+*"Couldn't export to MyAnimeList. Your list wasn't changed."* **No crafted input is needed**: a
+dropped connection mid-call leaves the function running to completion at Supabase, so the push can
+succeed in full while the user is told nothing happened.
+
+**The second finding, and it is a clean inversion:** of the thirteen Edge Functions, `mal-push` is
+the **only** one that reads a client body and validates nothing. Its
+`const { targets }: { targets: PushTarget[] } = await req.json()` (`:22`) is a type annotation,
+erased at build. Both sibling *read* proxies guard their one field; `taste-profile` and
+`taste-candidates` carry 7- and 9-branch `readPayload` gates. The one *write* proxy guards none of
+its three, and `malPutAuthed` (`_shared/malProxy.ts`:57) interpolates its path raw.
+
+**Read the PRD's "stated narrowly" paragraph before signing off, because the finding is easy to
+oversell.** The caller holds their own OAuth grant against their own list, so this is **not**
+privilege escalation; and `manga/{id}/my_list_status` and `dropped` are both documented endpoints
+and values, so §3(a)(xii) does not collapse the moment one is sent. **The bite is where a promise
+lives:** `SPECS.md` §8:205/:207/:211 describe the push's scope as a property of the application, and
+it is in fact a property of one client-side pure function that the Edge Function's own header
+(`:2-3`) says it does not consult.
+
+**One thing the round cleared, and it keeps the plan small:** the *field set* is already enforced
+server-side — `malPutAuthed` is handed `{ status }` and nothing else — so §8:205's "never touches
+score, dates, episode counts, tags, or comments" holds today and needs no new mechanism. **The field
+value and the URL path are the unguarded parts.**
+
+**Three things for the sign-off:**
+- **q1 is a vendor read, asked alone** — can a serial loop of N PUTs at up to 20s each hit a
+  Supabase execution ceiling? Nothing in `docs/research/` covers it. **It forks the plan's shape**:
+  two steps if unreachable, three or four plus success criterion 7 if not. A q1 asked alone has now
+  paid in four plans out of four. **Its other half is the user's and nothing else can supply it:
+  what N does the Export dialog show on their own library?**
+- **q5 is the plan's weakest part and the PRD says so.** Jest cannot execute a Deno function, so the
+  precedent (`detailFields.test.ts`, `tasteProfileFunction.test.ts`) is a source-reading test — which
+  tests text, not behaviour. The recommendation is to take it unless q1 puts real logic in the loop.
+- **q7's check part 1 writes to the user's real MAL list.** Stated before it is run, as plan 52's
+  q7 is: it is the feature working, it is idempotent, and a first-ever export genuinely sets
+  statuses on MAL. Part 2 needs the network turned off while the spinner is up.
+
+**Found by the same reading and deliberately left out:** `mal-discover` is unvalidated too —
+`body.year`/`body.season` straight into a path, `rankingType`/`query` into params. A public read
+proxy, no token, no write, so it is **q6**, recommended out of scope with its own owed entry.
+Recorded here so it survives whichever way q6 goes.
 
 # Plan 54 — A third entry kind · **SIGNED OFF 2026-11-18. q1 took the recommendation over the entry's own proposal: report the skipped entries at import first, map by role later if the count earns it. The exhaustiveness fix lands regardless**
 
