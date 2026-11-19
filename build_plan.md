@@ -325,8 +325,10 @@ check the user runs, and stop.
 >
 > ### Round twenty-nine RAN 2026-11-19 — **the first round in nine to be carried by an inherited
 > candidate, and it still had to bring its own to have a choice to offer.** The user picked the
-> inherited one: `prd/45-the-refresh-that-never-comes-back.md` and **plan 59**, **unsigned**. What
-> the round found is in that file and in plan 59's section. **Two things it leaves behind.** The
+> inherited one: `prd/45-the-refresh-that-never-comes-back.md` and **plan 59**, **signed off the
+> same day, all nine as recommended — so it is buildable, five steps, nothing in it blocked on
+> anyone**. What the round found is in that file, and what the SIGN-OFF found is in plan 59's
+> section — read the first of its three findings before touching the screen. **Two things it leaves behind.** The
 > candidate list is **not** empty this time — the two it brought and the user did not pick are
 > recorded in "What is still owed" **with their reading already paid for**: `mal-discover`'s
 > unvalidated path (the only public MAL proxy that validates nothing, and the only one putting
@@ -2841,7 +2843,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   (`useLocalSearchParams` is in three files, none of them a tab screen).
 - ~~**`app/(tabs)/recommend.tsx` has no `Snackbar` at all**~~ — **PROMOTED 2026-11-19**, round
   twenty-nine's pick and the user's choice of the three put up. It is
-  `prd/45-the-refresh-that-never-comes-back.md` and **plan 59**, unsigned. One line, because the PRD
+  `prd/45-the-refresh-that-never-comes-back.md` and **plan 59**, signed off the same day. One line, because the PRD
   holds the rest — **what a future round needs is only that the entry's own framing did not
   survive**: the screen is not missing a surface (`recomputeMessage` renders a one-line notice at
   `recommend.tsx`:687-691 and the `FAILED` branch *clears* it), a Snackbar here is foreclosed by
