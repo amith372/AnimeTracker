@@ -458,6 +458,43 @@ reason to read each of these for what it actually needs before assuming it needs
   by passing. **What it cannot see is whether the screen behaves**, which is why this line is still
   yours.*
 
+- [ ] **U. The way back into your own account — and this one costs you the MAL tokens, on purpose.**
+  Plan 52 step 2, built 2026-11-20. When MyAnimeList refuses a refresh token, the server deletes
+  the whole `mal_accounts` row — deliberately, and **MAL's refresh tokens last one month**, so any
+  account away from the app for a month reaches that path. That row *was* the only record of which
+  Supabase account a MAL identity belongs to, so the next "Continue with MyAnimeList" could not
+  find it, and creating one hit a hard 422 on the duplicate address instead of returning the
+  account. **That is the lockout this step removes**, and nothing short of running it proves the way
+  back works.
+
+  **Read the cost before you start.** Step 1 below deletes that account's MAL **access and refresh
+  tokens**. Re-linking MyAnimeList at the end is what puts them back. Your **library, your marks,
+  your drop reasons and your taste profile are in different tables and are not touched** — the only
+  thing being deleted is the link itself.
+
+  1. **Deploy first** — a live-project write is yours to make, not a session's:
+     `npx supabase functions deploy mal-oauth-callback --use-api --yes`
+  2. **In the Supabase SQL editor, as yourself**, break the link the way a dead token would:
+     `delete from mal_accounts where user_id = auth.uid();`
+     **Expected:** `DELETE 1`. If it says `DELETE 0` you are signed in as a different user, or this
+     account never linked MAL — either way, stop, because the check needs a MAL-path account.
+  3. **Sign out of the app**, then press **"Continue with MyAnimeList"** and approve on MAL as
+     usual.
+     **Expected:** you land in **your own library, with your own shows in it.**
+  4. **Re-link MyAnimeList** from Account, to restore the tokens.
+
+  **Failure is any of:** an **empty** library (you were put into a brand-new account — the old
+  behaviour, and the whole defect), any error text on the login screen, or a second account
+  appearing in `auth.users` for the same MAL id.
+
+  *This is one of three checks in the file that test the **deployed system** rather than the repo,
+  and it cannot be anything else: the thing being verified is what Supabase's auth server does with
+  an email it already holds, which no local test can reach. Terminal side is green — typecheck
+  clean, 1174/1174 over 84 suites, and `__tests__/malAccountResolution.test.ts` was proved by five
+  mutations rather than by passing — but **every one of those assertions is over source text**. They
+  can see that resolution has two keys and that a `listUsers` failure is not read as "no such user".
+  **They cannot see whether you get back in**, which is the whole of this line.*
+
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got

@@ -12,7 +12,8 @@ check the user runs, and stop.
 >
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
-> anyone**. **"continue" still means plan 52 step 1**; a cleared session
+> anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U — so "continue" now
+> means plan 52 **step 3** (the failure wording), with steps 4 and 5 behind it**; a cleared session
 > told to write a PRD runs **round thirty-one**, whose candidate list is in "The candidates for
 > round thirty-one" below and has **one** inherited entry, so it must bring its own.
 >
@@ -31,7 +32,7 @@ check the user runs, and stop.
 > all.** The safeguard is the verification, not the asking — which is the lesson plan 47 had just
 > paid for.
 >
-> **"continue"** → **plan 52 step 1** — the resolution fallback. It jumped the queue on 2026-11-18
+> ~~**"continue"** → **plan 52 step 1**~~ — **step 1 (the sign-off) and step 2 (the resolution fallback) are both DONE, 2026-11-18 and 2026-11-20; "continue" means step 3 now.** The resolution fallback. It jumped the queue on 2026-11-18
 > on a measured fact: MAL documents a **one-month** refresh-token lifetime, so the dead-token path
 > that deletes a `mal_accounts` row is reached by **any account away from the app for a month**, and
 > `createUser` then fails with a hard 422 rather than returning the existing user. It is the only
@@ -205,6 +206,9 @@ check the user runs, and stop.
 > refusal is the pass**, and the three-row column-grant baseline must be visible first or an
 > "expect 0" passes for the wrong reason) and plan 52 q7 (delete your own `mal_accounts` row, sign
 > out, press "Continue with MyAnimeList" — it costs the MAL tokens, which re-linking restores).
+> **Plan 52's is no longer hypothetical: it is written up as check U, added 2026-11-20 when step 2
+> landed**, and it is the second of those two that now exists as a line rather than as a plan's
+> intention. Unticked letters, in file order: **Q, R, S, T, U**, then I, K, L, M, N, A, H.
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
 > PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
@@ -4302,11 +4306,58 @@ name cannot be renamed.** That is the argument for declaring it, and it is not i
 **Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
 finish: two files and no code if q1 answers "declare".
 
-# Plan 52 — The link that deletes the way back · **SIGNED OFF 2026-11-18, and MOVED TO THE FRONT OF THE QUEUE. q1's read: `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
+# Plan 52 — The link that deletes the way back · **STEP 2 BUILT 2026-11-20, owing check U. Steps 3, 4 and 5 are still owed. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
 
 `prd/38-the-link-that-deletes-the-way-back.md`. **Round twenty-four's pick, and a candidate the
 round brought — the seventh time running.** The user chose it over the two left on the inherited
 list, now offered and passed over four times each.
+
+**Step 1 was the sign-off itself and is done** (q1 alone, then the other six; the read is
+`docs/research/supabase-admin-users-and-mal-token-lifetime.md`). **Step 2 landed 2026-11-20** —
+`mal-oauth-callback`'s sign-in variant has two resolution keys now: the `mal_accounts` row, then the
+synthetic address, which is derived from the MAL id and so survives the row's deletion. It owes
+**check U**, the user's, which needs a deploy and the SQL editor and **costs that account's MAL
+tokens** (re-linking restores them; the library is in other tables). **Steps 3, 4 and 5 remain**:
+the failure wording, q4's documentation change, and — since q2 answered "both" — the dead-link
+notice.
+
+**Three things in step 2 were decided by q1's read rather than chosen, and a later edit must not
+undo them:**
+
+- **`findUserIdByEmail` is a full scan, not a lookup, and that is the only option.** There is no
+  supported admin lookup by email: `listUsers` sends only `page`/`per_page`, the server's
+  undocumented `filter` reaches `email LIKE` and `full_name` only and cannot be sent from the SDK,
+  and `generate_link` — the one email-keyed route that returns a user — **creates the account on a
+  miss**, so it can never be an existence probe. Affordable because the table is small and because
+  it only runs when the indexed fast path missed.
+- **A `listUsers` failure throws and is never read as "no such user".** `listUsers` answers an auth
+  error as `{ data: { users: [] }, error }` — an empty list *beside* the error — so a caller
+  looking only at `data` would read a transient 503 as "this account does not exist", create a
+  second one, and get the 422 lockout back.
+- **Paging stops on a short page, never on `data.nextPage`.** supabase-js parses the `Link` header
+  with `.substring(0, 1)`, taking only the first digit, so **page 10 reports itself as page 1**. A
+  short page is the only trustworthy end-of-list signal. The scan is capped at 20 pages and the cap
+  **throws** rather than falling through, because falling through would call `createUser` for an
+  account that may exist further down the table — the lockout again.
+
+**The synthetic address moved into `malAccountEmail()`** because it now has two callers, and
+`__tests__/malAccountResolution.test.ts` pins the domain literal to **exactly one occurrence**:
+spelled inline twice, the resolution key and the address actually created could drift by one
+character and the only symptom would be the lockout this step removes.
+
+**And the test took two corrections while being written, both of the kind `CLAUDE.md` warns about —
+a test that records what the code does rather than what it must do.** Its first version measured
+positions across the whole file, so *"the fallback is consulted before `createUser`"* was satisfied
+by `findUserIdByEmail`'s own **declaration** near the top of the file and asserted nothing; order has
+to be measured inside the sign-in branch. Its second version then matched the word `createUser`
+inside **that branch's own header comment**. **Both passed on the correct code and would have passed
+on the broken code too** — which is exactly what the mutation check is for, and it is what caught
+them. Five mutations, each failing its own test and no other.
+
+**One thing step 2 deliberately does not do:** q3 option 3 — recovering from the 422 itself — was
+**not** signed, so a 422 from a genuine race, or from an account beyond the page cap, still throws to
+`finishError` and shows the generic message. That wording is **step 3**, and a builder should not
+quietly fold option 3 in while there.
 
 **The defect, in three lines of code that are each individually reasonable.**
 `mal_refresh_token_if_needed` (`20260812010000_fix_mal_refresh_ambiguous_column.sql`:57-64) deletes
