@@ -40,11 +40,17 @@ check the user runs, and stop.
 > reaffirmed it. **Do not run round twenty-eight's asking. Do not bring a new candidate.** The
 > choosing step is the thing being skipped, and only that step.
 >
+> **ONE OF THE TWO IS WRITTEN, 2026-11-19: the preference signal is
+> `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md` and plan 56**, unsigned, its
+> findings in its own file and in its paragraph below. **The icon-assets PRD is what remains of this
+> sitting** — write it next, same terms, then the one-PRD-per-sitting rule reverts.
+>
 > **The two, and the second is a deliberate fold the user chose over three separate files:**
 >
-> 1. **A second preference signal, derived from our own marks** — `prd/31` q3 option (c). **The one
->    already said yes to**: the user answered that q3 as *"(a) for this plan, (c) as a follow-up"*.
->    Its full entry is in the candidate list below.
+> 1. ~~**A second preference signal, derived from our own marks**~~ — **WRITTEN 2026-11-19 as
+>    `prd/42`, plan 56.** `prd/31` q3 option (c), the one already said yes to. **Four of the
+>    entry's claims did not survive the verification and one of them inverted the design** — see
+>    plan 56's section for the short form.
 > 2. **One icon-assets PRD covering BOTH** the monochrome placeholder (`prd/33` Q9) **and**
 >    `favicon.png`, the duplicate copy (`prd/33` q6). **Folded on the user's instruction**, because
 >    both are `prd/33` follow-ups touching `app.json`'s icon slots and `assets/`, and the favicon
@@ -94,10 +100,12 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE left: plan 48 (`prd/34`).** Plan 55 was
-> **signed off 2026-11-18** — its q1 read landed
-> (`docs/research/supabase-edge-function-limits.md`) and every question is answered in that PRD's
-> own `## SIGNED OFF` block, which is where to read them.
+> **"continue with the sign-offs"** → **there are TWO: plan 56 (`prd/42`, written 2026-11-19) and
+> plan 48 (`prd/34`). Take 56 first** — plan 48 is blocked on a measurement a session cannot take,
+> and 56 is not blocked on anything: all eight of its questions can be answered from the file, and
+> **q2 is a derived table rather than an opinion**. Plan 55 was **signed off 2026-11-18** — its q1
+> read landed (`docs/research/supabase-edge-function-limits.md`) and every question is answered in
+> that PRD's own `## SIGNED OFF` block, which is where to read them.
 > **Plan 48's** q1 is answered *yes* — measure the login column's real height before any size is
 > chosen — but the measurement needs **the user to start the dev server**, and a session does not
 > start one. Once it is run, q2–q7 go up in a single round; **q5 is the one to read rather than
@@ -183,7 +191,8 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ **ONE is: plan 48 (`prd/34`), and only for want of a
+> ~~**Twelve sign-offs are now waiting.**~~ **TWO are: plan 56 (`prd/42`, written 2026-11-19) and
+> plan 48 (`prd/34`), the latter only for want of a
 > measurement** — plan 55 was signed 2026-11-18, the day it was written. The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
 > the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
@@ -279,17 +288,20 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-eight — **three buildable, plus one still gated.** *(Offered as four in round twenty-seven, which took none of them.)*
+> ### The candidates for round twenty-eight — **two buildable left, plus one still gated.** *(Offered as four in round twenty-seven, which took none of them; the preference signal was written 2026-11-19 as `prd/42`.)*
 >
-> - **A second preference signal, derived from our own marks** (`prd/31` q3 option (c), commissioned
->   2026-11-18). The user answered q3 as **"(a) for this plan, (c) as a follow-up"**, so this one is
->   *asked for*, not merely available. The taste profile's positive half flattens to 1.0 on any
->   account that has hearted nothing, which is nearly all of them; the signal is to come from
->   **`drop_reason`, `WONT_WATCH` marks and how far the user got** — all content generated in this
->   app, so **guardrail #6 does not reach any of it**, and `droppedPenaltyWeight` already proves the
->   shape works. **MAL's `list_status.score` is explicitly out** and may not be revisited by a
->   session: the user declined it as a new §3(c) category, and reopening it goes back to them and
->   into `prd/15`'s inventory first.
+> - ~~**A second preference signal, derived from our own marks**~~ — **WRITTEN 2026-11-19:
+>   `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md`, plan 56, unsigned.** The entry
+>   as carried said the signal comes from **`drop_reason`, `WONT_WATCH` marks and how far the user
+>   got**, and only the compliance half of that sentence survived the reading: **`drop_reason` is
+>   barred from the ranker by `src/domain/dropReason.ts`:9-13 and `prd/7`:161-164**, "how far" is
+>   already in the ranker on the *negative* half and in the model payload for dropped shows, and
+>   `WONT_WATCH` is a *decision* between two existing readings rather than an input. **The inversion
+>   is the part to carry forward:** `droppedPenaltyWeight`'s shape runs *downward* from 1, and
+>   copying it that way breaks step 1 of `DROPPED_GENRE_WEIGHT`'s proof and ships the `Shounen`
+>   wipe-out — so the positive half takes a **bonus upward from `DEFAULT_WEIGHT`, never a discount
+>   below it**. **MAL's `list_status.score` stayed out and was not revisited**, per the standing
+>   instruction.
 > - **Map ONA/OVA/special by role** (`prd/40` q1 option 1, deferred 2026-11-18). **Gated on data,
 >   not on a decision:** plan 54 ships the import report first, and this becomes a PRD only if the
 >   count of untrackable entries in the user's own list turns out to be worth it. The design is
@@ -2718,7 +2730,20 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   the asking had:** `addAxis` drops an axis with *no data* but not one that is **constant**, so a
   flat `source` axis spends 0.15 of the taste half on an ordering it cannot produce — taking the
   taste half's range to ~65% and the 60/40 split to about 70/30. Six open questions, each with a
-  recommendation.
+  recommendation. **Signed off 2026-11-18**, and its q3 commissioned the follow-up below.
+- **The positive half has no input to discriminate on, and the ranker disagrees with the model about
+  that in writing — PROMOTED, 2026-11-19.** `prd/31` q3 option (c), answered "(a) for this plan, (c)
+  as a follow-up". It is `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md` and **plan
+  56**, unsigned. The defect in one line: `buildTagAffinity`'s positive loop reads **one** field,
+  `liked`, so a show finished over six seasons and an imported `WATCHED_PARTIAL` sitting at 0/5
+  both contribute `DEFAULT_WEIGHT = 1`. Meanwhile `tasteBucketOf` (`src/domain/tasteProfile.ts`:165-169)
+  **excludes `WATCHED_PARTIAL` from the model's neutral bucket for exactly that reason, and says so**
+  — "a plan-to-watch import sitting at 0/5 is not a watch signal". **Two things another plan needs
+  from it:** the weight must be a **bonus upward from `DEFAULT_WEIGHT`** (a discount breaks
+  `DROPPED_GENRE_WEIGHT`'s step 1 and ships the `Shounen` wipe-out), and a depth term may **never**
+  reach `tasteFingerprint`, whose own comment rules out "season progress short of completion" so a
+  tick cannot cost a Groq call. Eight open questions; q1 (does `WONT_WATCH` count as progress) and
+  q2 (`DEPTH_BONUS`, a derived table) are the two with real stakes.
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -3520,6 +3545,78 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 56 — The half-watched show that votes like a finished one · **WRITTEN 2026-11-19, UNSIGNED. The first of the two the suspended one-PRD-per-sitting rule asked for, and the one candidate someone had already said yes to**
+
+`prd/42-the-half-watched-show-that-votes-like-a-finished-one.md`. `prd/31` q3 option (c), answered
+"(a) for this plan, (c) as a follow-up" on 2026-11-18 — so this plan was *commissioned*, not found.
+
+**Three steps: the sign-off, one weight expression with its three call sites and the re-derived
+proof, and the tests.** Pure domain code in one file plus four call sites in its one caller. No
+payload, no network, no migration, no Edge Function, **no model call and no new stored column**.
+
+**The defect in one line:** `buildTagAffinity`'s positive loop reads **one** field — `liked` — so a
+show the user finished over six seasons and an imported `WATCHED_PARTIAL` sitting at **0/5** both
+contribute `DEFAULT_WEIGHT = 1`. Nothing in the positive half reads a single `watchState`.
+
+**The finding that makes it a defect plan rather than a tuning one, and it is the repo's own words:**
+`tasteBucketOf` (`src/domain/tasteProfile.ts`:165-169) **excludes `WATCHED_PARTIAL` from the model's
+neutral bucket for exactly this reason** — *"it covers everything from 4/5 seasons down to 0/5, and a
+plan-to-watch import sitting at 0/5 is not a watch signal"* — while `isRecommendationSource` hands
+that identical series to the ranker as a full watch vote. **Two consumers of "what has this user
+watched", one library, opposite answers.** The model drew the line categorically because its
+fingerprint cannot afford to move; the ranker can afford a continuous version.
+
+**Four of the carried entry's claims did not survive the verification, and the fourth inverts the
+design:**
+- **`drop_reason` is barred from the ranker by a decision written down twice** —
+  `src/domain/dropReason.ts`:9-13 (*"The ranker never reads these directly"*, with the `Shounen`
+  wipe-out as its reason) and `prd/7`:161-164's **Explicitly out** list. So the signal has **two**
+  inputs, not three, and q8 asks the user to confirm the bar rather than letting a session lift it.
+- **"How far the user got" is already in the app** — `droppedPenaltyWeight` on the negative half
+  since plan 16, and `dropPointBucket` in the model payload for dropped shows. What is missing is
+  the **positive** side only.
+- **`WONT_WATCH` is a decision, not an input**, and the two precedents disagree: `isResolved` counts
+  it as progress (`droppedPenaltyWeight`, `dropPointBucket`, both deliberately), `seedMalIds` uses
+  strict `WATCHED`. It matters because an all-`WONT_WATCH` series derives as **`WATCHED`**, so an
+  `isResolved` numerator would hand the maximum bonus to a show the user never watched. **q1,
+  recommended strict.**
+- **The shape must be copied INVERTED.** `droppedPenaltyWeight` runs *downward* from 1. A positive
+  weight that runs downward from `DEFAULT_WEIGHT` breaks step 1 of `DROPPED_GENRE_WEIGHT`'s proof
+  (`positive >= 1`), hence step 4's bound, hence the `Shounen` wipe-out
+  `__tests__/recommendations.test.ts`:702 exists to prevent. **A bonus upward from `DEFAULT_WEIGHT`,
+  never a discount below it** — a non-negative addend keeps step 1 true *by construction*, which is
+  what makes the plan cheap.
+
+**Three things another plan needs from this one:**
+- **A depth term may never reach `tasteFingerprint`.** Its comment (`tasteProfile.ts`:273) rules out
+  *"season progress short of completion on anything not dropped (a tick from 3/5 to 4/5 changes no
+  bucket, so it must not cost a model call)"*, which is `prd/7`'s criterion 7. **The fingerprint, not
+  the prompt, is what forbids it.**
+- **The MAL half is already depth-aware** — `seedMalIds` seeds the root plus each `WATCHED` entry, so
+  a 1-of-6 series already contributes fewer recommendation sources. The taste half is the only one
+  with no depth in it, which is what keeps the 60/40 split out of scope.
+- **The flattening is not eliminated, it is made contingent on the library.** A library whose source
+  series all have the same depth has a constant positive half again, at `1 + DEPTH_BONUS`. **And that
+  uniform case is not inert:** a constant positive half against an unchanged penalty scales the
+  negative half's relative force by `1/(1 + DEPTH_BONUS)` — ×0.5 at the recommended bonus. That is
+  the one side effect that is not simply an improvement, it is in the only direction
+  `DROPPED_GENRE_WEIGHT`'s comment permits ("tune it down, never up"), and compensating with a higher
+  ceiling is forbidden.
+
+**Build order: plan 45 first.** Nothing in the code conflicts, but this plan falsifies the **wording
+of plan 45's check** ("if you have never used the heart, `source` almost certainly was flat"). The
+two are complementary — **45 stops a flat axis spending weight; 56 stops the axis being flat** — and
+after 56 lands, 45's exact-equality predicate will fire less often, by its own deliberate choice of
+equality over a tolerance.
+
+**Eight open questions, each with a recommendation. Two have real stakes:** q1 (`WONT_WATCH` as
+progress or not) and q2 (`DEPTH_BONUS`, with a derived table of five figures per candidate value —
+the recommendation is **1.0**, and **2.0 is refused** because it equals the liked gap and a heart is
+the only thing the user said on purpose). q3–q5 are shape; q6–q8 each confirm a written decision and
+can be answered together. **Criterion 3 is what makes the step reviewable:** every expected figure in
+`__tests__/recommendations.test.ts` stays put, because `entries: []` weighs exactly
+`DEFAULT_WEIGHT` — so a moved figure is a defect in the change, not a cost of it.
 
 # Plan 55 — The export that says nothing happened · **SIGNED OFF 2026-11-18, the day it was written. q1's read found a THIRD ceiling nobody had modelled — a 150s request idle timeout, the same on free and paid — and it is reachable at this user's own N, so batching is required and criterion 7 is unconditional**
 
