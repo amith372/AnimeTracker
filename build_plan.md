@@ -8,10 +8,11 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-19
+> ## What a session told "continue" does, as of 2026-11-20
 >
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
-> validation plan, awaiting sign-off. **"continue" still means plan 52 step 1**; a cleared session
+> validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
+> anyone**. **"continue" still means plan 52 step 1**; a cleared session
 > told to write a PRD runs **round thirty-one**, whose candidate list is in "The candidates for
 > round thirty-one" below and has **one** inherited entry, so it must bring its own.
 >
@@ -112,13 +113,13 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **TWO are waiting as of 2026-11-19: plan 60 (`prd/46`,
-> written that day, nine questions, q1 asked alone and it decides three steps or five) and plan 48
-> (`prd/34`), the latter still blocked on a measurement a session cannot take** — see below.
-> **Open plan 60 first**: it is the only one of the two that can actually be closed in a sitting,
-> and **its q1 and q8 interact** (where the gate lives decides whether the test can import it and
-> prove it right, or can only scan source and prove it is mentioned), so they go in one round
-> after q1 comes back. **Plan 59 was signed off 2026-11-19, the day it
+> **"continue with the sign-offs"** → **there is ONE LEFT again, plan 48 (`prd/34`), and it is
+> blocked on a measurement a session cannot take** — see below. **Plan 60 was signed off
+> 2026-11-20**, the day after it was written, eight of nine as recommended; **q5 is the exception
+> and it is the one a builder must not undo** — the user took the looser offset bound after being
+> shown the PRD's reason for rejecting the tighter one was false, so re-deriving that fact is not
+> licence to add the check. Its answers and the four things the re-read found are in `prd/46`'s
+> own `## SIGNED OFF 2026-11-20` block and in plan 60's section. **Plan 59 was signed off 2026-11-19, the day it
 > was written, all nine as recommended**: q1 (a) the rejection is in scope, asked alone; q2 (a) the
 > existing notice slot; q3 (a) only a requested failure speaks; q4a (a) mapped cause plus a standing
 > clause; q4b (a) no Account escape; q5 (a); q6 (a); q7 (a) the fold comes in; q8 (a); q9 (a). Its
@@ -236,9 +237,9 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ **TWO are, as of 2026-11-19: plan 60 (`prd/46`, written
-> that day) and plan 48 (`prd/34`), the latter only for want of a measurement** — plans 55, 56, 57
-> and 59 were each signed the day they were written or the day after (2026-11-18, 2026-11-19). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
+> ~~**Twelve sign-offs are now waiting.**~~ **ONE is, as of 2026-11-20: plan 48 (`prd/34`), and only
+> for want of a measurement** — plans 55, 56, 57, 59 and 60 were each signed the day they were
+> written or the day after (2026-11-18 through 2026-11-20). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
 > the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
 > were written** — "the nine", "the ten", "the eleven", "the thirteen" — and **every one of those
@@ -357,8 +358,9 @@ check the user runs, and stop.
 >
 > ### Round thirty RAN 2026-11-19 — **the second round running to be carried by an inherited candidate, and the user chose the NARROW plan over the folded one.** It is
 > `prd/46-the-path-the-caller-writes.md` and **plan 60**, written and **awaiting sign-off: nine
-> questions, q1 asked alone**. What the round found is in that file and in plan 60's section, and
-> **two of its findings outlive this plan.**
+> questions, q1 asked alone** — **signed off 2026-11-20, eight of nine as recommended.** What the
+> round found is in that file and in plan 60's section, and **two of its findings outlive this
+> plan.**
 >
 > **The round's own lesson, and it is new: check a signed-but-unbuilt plan's Scope before widening a
 > candidate.** The round's first instinct was to widen the `mal-discover` entry with `mal-push`,
@@ -3720,11 +3722,57 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 60 — The path the caller writes · **WRITTEN 2026-11-19, round thirty's pick. Awaiting sign-off: nine questions, q1 asked alone because it decides three steps or five. The carried `mal-discover` candidate, and the verification's first finding is that the obvious way to widen it is already plan 55's**
+# Plan 60 — The path the caller writes · **SIGNED OFF 2026-11-20, the day after it was written. Eight of nine as recommended; q5 is the exception and the user took the LOOSER bound after being shown the PRD's reason for rejecting the tighter one was false — so do not re-add the multiple-of check. Five steps, nothing in it blocked on anyone**
 
 `prd/46-the-path-the-caller-writes.md`. One handler, three branches, one new import-free module
 under `supabase/functions/_shared/`, its `__tests__/` mirror, and one sentence in `SPECS.md` §4. No
 migration, no client change, no `api_cache` key change.
+
+**The answers are in `prd/46`'s own `## SIGNED OFF 2026-11-20` block**, which is where to read them
+rather than here: q1 **(a)** one import-free `_shared/discoverRequest.ts` (asked alone), q2 **(a)**
+the four `seasonTiming.ts`:14 literals, q3 **(a)** `Number.isInteger` and 1000–9999, q4 **(a)**
+allowlist `'all'` alone, q5 **(a)** integer 0–9,999,999 — **not (b)**, q6 **(a)** a string, trimmed,
+capped at 200, no charset rule, q7 **(a)** one developer-voiced message, q8 **(a)** a direct-import
+unit test, q9 **(a)** one `SPECS.md` §4 sentence.
+
+**Four things a builder must carry, and the first is the one that will otherwise be "fixed" back:**
+
+- **q5 declined the tighter bound with its blocker already removed.** The PRD's written reason for
+  not recommending `offset % BROWSE_PAGE_SIZE === 0` — that the "View all" cursor is not guaranteed
+  aligned — **is false, and the sign-off measured it**: `usePaginatedDiscover` is the only non-zero
+  producer, it starts at 0 and only ever adds `BROWSE_PAGE_SIZE`, and `fetchDiscoverPage` (every
+  other caller's path) passes no options and always sends 0. **Every offset the app can produce is a
+  multiple of 25**, and 400,000 scroll pages would be needed to reach q5(a)'s bound. The user was
+  told that and chose the looser bound anyway, so **a future session that re-derives the alignment
+  fact must not read it as licence to add the check.** What is accepted: `offset=37` is admitted and
+  nothing produces it. One consequence — **the shared module needs no page-size constant at all**;
+  `BROWSE_PAGE_SIZE` stays in `index.ts`:10.
+- **q2(a) and q3(a) together close the traversal by construction, not by inspection.** With four
+  season literals and an integer year, the path contains **no caller-supplied string at all** — so
+  `..`, `%2e%2e`, `#` and `?` are unreachable because there is nothing for them to be *in*. The four
+  cases stay in the test and **will pass trivially, failing the season allowlist**. That is correct:
+  they are there so that swapping a domain check for a character filter fails loudly.
+- **q7(a) and q1(a) pull apart on granularity, and the no-echo obligation settles it — an
+  interaction neither question contained.** The siblings' message is **field-specific**
+  (`'id must be a number'`); one validator returning one answer gives **one** message for every
+  refusal. The single message is a *requirement*, not a compromise: a per-field message would widen
+  the validator's signature to carry a reason nobody reads, and it would **name the rejected value**,
+  which q7's standing obligation forbids under every option. The malformed-body 400 shares it.
+- **q6(a)'s 400 cannot live inside the validator.** `req.json()` throws before the validator sees
+  anything, and the validator takes `unknown`, not a `Request` — so it is a `try`/`catch` in
+  `index.ts`, and the module is the obvious wrong place to reach for.
+
+**Criterion 5 was measured rather than asserted**, component by component, because it is the one that
+could have failed silently: `year` integer 1000–9999 against the constraint's `[0-9]{4}` (exactly
+equal), `season` four literals against `[a-z]{1,10}` (tighter), `rankingType` `all` against
+`[a-z0-9_]{1,40}` (tighter), `offset` 0–9,999,999 against `[0-9]{1,7}` (**exactly equal — both max
+9,999,999**). And no legitimate request is refused: `currentSeason()` gives 2026, `nextSeason` can
+reach 2027, both inside range.
+
+**The signature the answers imply is written out in the PRD** so step 1 is not designed twice — it
+returns `null` (never a throw, never a reason string), `offset` is non-optional on the way out so
+the gate owns the default and `body.offset ?? 0` leaves `index.ts`:21, and the module's type
+replaces the local one at `index.ts`:12-15 rather than sitting beside it.
 
 **Round thirty was carried by the inherited candidate for the second round running** — brought by
 round twenty-nine, offered then and not taken. The user also **declined the `_shared/cors.ts` fold a

@@ -374,3 +374,115 @@ whether `_shared/` grows a file.
    two entries this sitting leaves behind added — the `typeof id` loosening in the two sibling
    proxies, and the `api_cache` value-level poisoning finding. **Check:** no code; the user reads
    the two new entries and agrees they are candidates rather than defects already decided.
+
+---
+
+## SIGNED OFF 2026-11-20
+
+**The day after it was written. All nine questions. Eight as recommended, and q5 **not** — the
+user took the looser of its two bounds after being shown that the PRD's reason for rejecting the
+tighter one was false. That one deviation is the first thing below, because a later session will
+otherwise "fix" it.**
+
+**q1 (a)** — one import-free `_shared/discoverRequest.ts`, asked alone. Five steps.
+**q2 (a)** — the four literals from `seasonTiming.ts`:14.
+**q3 (a)** — `Number.isInteger` and `1000 ≤ year ≤ 9999`.
+**q4 (a)** — allowlist the one value the app sends, `'all'`, with a comment naming
+`discover.tsx`:70 as its only producer. No vendor read needed, which was the point: re-checked on
+the day, `docs/research/` contains **no** mention of `ranking_type` by any spelling.
+**q5 (a)** — integer, `0 ≤ offset ≤ 9_999_999`. **Not (b).**
+**q6 (a)** — `typeof query === 'string'`, non-empty after trim, capped at 200, **no charset
+restriction**; a non-JSON body becomes a 400 rather than today's 500.
+**q7 (a)** — one developer-voiced message, matching the siblings, with the standing obligation that
+it must not echo the rejected value back.
+**q8 (a)** — determined by q1: a direct-import unit test on `oauthOrigin.test.ts`'s pattern.
+**q9 (a)** — one sentence in `SPECS.md` §4.
+
+### The one deviation, and why a later session must not undo it
+
+**q5(b) — "also a multiple of `BROWSE_PAGE_SIZE`" — was offered with its blocker already removed and
+was still declined.** The PRD's written reason for not recommending it (*"`limitNodes` trims after
+the fetch and the 'View all' cursor is not guaranteed aligned, so this risks refusing a legitimate
+request"*) **is wrong, and the sign-off measured it**: `usePaginatedDiscover` is the only non-zero
+offset producer in the app, it starts at 0 and only ever adds `BROWSE_PAGE_SIZE`, and
+`fetchDiscoverPage` — the path every other caller takes — passes no options at all and so always
+sends 0. **Every offset this app can produce is a multiple of 25**, and 400,000 scroll pages would
+be needed to reach the bound q5(a) sets.
+
+So the tighter check was available, free (the constant is already in `index.ts`:10 for `limit`), and
+refused. **The reason is therefore not the alignment claim**, and a future session that re-derives
+the alignment fact must not read it as licence to add `offset % BROWSE_PAGE_SIZE === 0`. It was
+decided against on the day, knowing that. **What q5(a) leaves admitted, stated plainly: `offset=37`,
+which nothing in the app produces.** That is accepted.
+
+**One consequence a builder needs:** because q5(a) imposes no multiple-of check, **the shared module
+needs no page-size constant at all.** `BROWSE_PAGE_SIZE` stays in `index.ts` and is not moved or
+duplicated.
+
+### What re-reading the answers together found — three things, and the second is nobody's question
+
+**1. q2(a) and q3(a) together close the traversal by construction, not by inspection.** With
+`season` restricted to four literals and `year` to an integer in range, `` `anime/season/${year}/${season}` ``
+contains **no caller-supplied string at all** — so `..`, `%2e%2e`, `#` and `?` are all unreachable
+because there is nothing for them to be *in*, not because anything looks for them. **The test must
+still carry those four cases** (Constraints say so), and a builder should know they will pass
+trivially, failing the `season` allowlist. That is the correct outcome and not a sign the cases are
+redundant: they are there so that replacing a domain check with a character filter fails loudly.
+
+**2. q7(a) and q1(a) pull apart on granularity, and the no-echo obligation resolves it.** "Matching
+the siblings" means one *voice*, but the siblings return a **field-specific** message
+(`'id must be a number'`), while one validator returning one answer gives a **single** message for
+every refusal. Two reasons the single message is right rather than a compromise: a per-field message
+would widen the validator's signature to carry a reason string nobody reads, and — decisively — a
+per-field message **names which value was rejected**, which is exactly what q7's standing obligation
+forbids under every option. **So: one message, not per-field, and that is a requirement and not a
+shortcut.** The malformed-body 400 from q6(a) shares it.
+
+**3. q6(a)'s 400 cannot live inside the validator.** `req.json()` throws **before** the validator
+sees anything, and the validator takes `unknown`, not a `Request`. So the malformed-body case is a
+`try`/`catch` around `req.json()` in `index.ts`, and putting it in the module is the obvious wrong
+place to reach for.
+
+### Criterion 5 measured, since it is the one that could have failed silently
+
+Every bound the answers chose is **no looser than `api_cache_key_shape`'s own regex**, checked
+component by component rather than asserted:
+
+| component | the gate admits (q2–q5) | the constraint admits | verdict |
+|---|---|---|---|
+| `year` | integer 1000–9999 | `[0-9]{4}` | exactly equal |
+| `season` | `winter\|spring\|summer\|fall` | `[a-z]{1,10}` | strictly tighter |
+| `rankingType` | `all` | `[a-z0-9_]{1,40}` | strictly tighter |
+| `offset` | integer 0–9,999,999 | `[0-9]{1,7}` | **exactly equal** (both max 9,999,999) |
+
+And no legitimate request is refused: `currentSeason()` returns 2026 and `nextSeason` can reach
+2027, both inside q3's range; all four season literals are lowercase and ≤ 6 characters.
+
+### The signature the answers imply, so step 1 is not designed twice
+
+```ts
+// supabase/functions/_shared/discoverRequest.ts
+// No imports, no `Deno.` globals — oauthOrigin.ts's rule, so Jest can import it (q8).
+
+export type DiscoverRequest =
+  | { type: 'season'; year: number; season: string; offset: number }
+  | { type: 'ranking'; rankingType: string; offset: number }
+  | { type: 'search'; query: string; offset: number };
+
+/** The request, with `offset` defaulted, or null when it is outside the value space. */
+export function validateDiscoverRequest(body: unknown): DiscoverRequest | null;
+```
+
+Three things fixed by that signature: it returns **`null`**, never a throw and never a reason string
+(finding 2); `offset` is **non-optional on the way out**, so the gate owns the default and
+`body.offset ?? 0` leaves `index.ts`:21; and the module's own `DiscoverRequest` replaces the local
+type at `index.ts`:12-15 rather than sitting beside it.
+
+### The steps as signed off — five
+
+1. `_shared/discoverRequest.ts` + `__tests__/discoverRequest.test.ts`, with the `%2e%2e`, `../..`,
+   `#` and `?` cases present, mutation-checked.
+2. The gate wired into `mal-discover/index.ts`, including q6's `try`/`catch` around `req.json()`.
+3. The refusal seen once, by hand, against the deployed function.
+4. `SPECS.md` §4's sentence plus the `api_cache_key_shape` cross-reference.
+5. `build_plan.md`: plan 60's section, the owed entry retired, the two new entries added.
