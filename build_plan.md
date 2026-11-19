@@ -107,8 +107,12 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE LEFT, plan 48 (`prd/34`), and it is blocked on
-> a measurement a session cannot take** — see below. **Plan 57 was signed off 2026-11-19**, the day
+> **"continue with the sign-offs"** → **there are TWO: plan 58 (`prd/44`, written 2026-11-19) and
+> plan 48 (`prd/34`). Take 58 first** — plan 48 is blocked on a measurement a session cannot take,
+> and 58 is blocked on nothing: **q1 is its only real fork** (fix the comment, two lines; say it
+> before you leave, three steps; or report where you land, which drags in a second screen) and **no
+> vendor read is owed**. Its one unusual cost is that **the step-2 check needs the network turned
+> off**. **Plan 57 was signed off 2026-11-19**, the day
 > after it was written, all seven as recommended: **q1 (d)**, cut the A alone by script, and **q4
 > (a)**, point `web.favicon` at `icon.png` and delete the 4.5 MB copy. Its answers, the three things
 > the sign-off's own measurement found and **the build order they create** are in `prd/43`'s own
@@ -302,6 +306,12 @@ check the user runs, and stop.
 > the cold load to the scroll offset. Taking the first answer at face value would have closed the
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
+>
+> ### Round twenty-eight RAN 2026-11-19 and brought its own candidate — **the ninth time in ten
+> rounds.** It is `prd/44-the-remove-that-says-nothing.md` and **plan 58**, unsigned; what the
+> round found is in that file and in plan 58's section. **The round also left one new candidate
+> behind it, recorded in "What is still owed": `app/(tabs)/recommend.tsx` has no `Snackbar` at
+> all**, so it is the one return surface in the app that cannot report anything.
 >
 > ### The candidates for round twenty-eight — **ALL THREE BUILDABLE ONES ARE TAKEN, 2026-11-19. The list is empty but for the gated entry.** *(Offered as four in round twenty-seven, which took none of them; `prd/42` took the preference signal and `prd/43` took both icon entries as one file.)*
 >
@@ -2757,6 +2767,20 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   reach `tasteFingerprint`, whose own comment rules out "season progress short of completion" so a
   tick cannot cost a Groq call. Eight open questions; q1 (does `WONT_WATCH` count as progress) and
   q2 (`DEPTH_BONUS`, a derived table) are the two with real stakes.
+- **The Remove that says nothing — PROMOTED, 2026-11-19.** It is
+  `prd/44-the-remove-that-says-nothing.md` and **plan 58**, round twenty-eight's pick, brought by
+  that round. One line, because the PRD and plan 58's section hold the rest — **what a future round
+  needs is only that the write-reporting census has now been run and must not be re-run**: every
+  write call site in `app/` was read against how it reports, and all of them do except
+  `app/series/[id].tsx`:247's Remove; the one other swallow (`clearNewSeasonAvailable`:139) carries
+  a stated reason; and there is no cross-screen message channel anywhere
+  (`useLocalSearchParams` is in three files, none of them a tab screen).
+- **`app/(tabs)/recommend.tsx` has no `Snackbar` at all — found 2026-11-19 by plan 58's census,
+  left out of it on purpose.** It is one of the two screens `useBackDestination` can return you to,
+  and the only one with no way to say anything to the user. It is not a defect on its own today —
+  nothing currently tries to report there — but it is what makes the "report where you land" branch
+  of `prd/44` q1 expensive, and it becomes a real gap the moment any write fired from Detail needs
+  to be reported after a navigation. **A candidate, with its measurement already paid for.**
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -3558,6 +3582,39 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 58 — The Remove that says nothing · **WRITTEN 2026-11-19, UNSIGNED. Round twenty-eight's pick, brought by the round — the carried list was empty. The census found the defect is sharper than the entry: the SAME write reports on the Library and is silent on Detail, and the comment justifying the silence is false**
+
+`prd/44-the-remove-that-says-nothing.md`. One function and one branch in `app/series/[id].tsx`,
+plus one test. No domain logic, no repository change, no migration.
+
+**What the census found, and three of the six are new:**
+- **`deleteSeries` has two call sites and only one reports.** `app/(tabs)/index.tsx`:496 awaits it
+  in a `try`/`catch` and messages on **both** outcomes (`Removed "<title>"`, and
+  `Couldn't remove "<title>". It's still in your library.`). `app/series/[id].tsx`:247 navigates
+  away first and `.catch(() => {})`s. So this is **one action behaving two ways**, not a write with
+  no reporting anywhere.
+- **The comment at `app/series/[id].tsx`:236-240 is false and contradicts itself in its own
+  sentence** — it says the Library "shows its own snackbar path... which it doesn't for this". The
+  Library *does* have the path and uses it at :497/:499. **What is missing is a channel, not a
+  surface.**
+- **You do not necessarily return to the Library.** `useBackDestination` maps `(tabs)/index` and
+  `(tabs)/recommend`, both of which push to Detail — and **`recommend.tsx` has no `Snackbar` at
+  all**, so the "report where you land" family needs a second screen's worth of work. That is the
+  main input to q1, whose recommendation is **(b), say it before you leave**.
+- **Every other write on that screen reports**: `runWrite` covers five paths, `markAllEntriesWatched`
+  has its own catch, and the one other swallow (`clearNewSeasonAvailable`:139) carries a stated
+  reason. **Remove is the only write in `app/` whose failure is both invisible and not re-offered.**
+- **There is no cross-screen message channel today** — `useLocalSearchParams` appears in three
+  files, none of them a tab screen.
+- **The comment's fallback ("the row rolls back, which is the visible feedback") is conditional**:
+  the Library is a virtualised grid, so the row returns to a position that is off-screen as often as
+  not, on a screen the user is no longer on.
+
+**Two things for the sign-off:** **q1 is the only real fork** — (c) is a two-line plan, (b) a
+three-step one, (a) brings in a second screen. And **the step-2 check needs the network turned off**
+(airplane mode, or the browser's offline mode), which is a kind of check this gate has not asked for
+before.
 
 # Plan 57 — Two icon slots pointing at the wrong file · **SIGNED OFF 2026-11-19, the day after it was written, all seven as recommended: (d) cut the A by script, (a) delete the favicon copy. The sign-off's re-measurement changed nothing material — the first time in nine rounds — but it found that the pixel count is resampler-dependent, so step 4's assertions take a tolerance**
 
