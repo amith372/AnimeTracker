@@ -2,7 +2,11 @@
 
 Round twenty-nine's pick. **The carried candidate**, left behind by round twenty-eight
 (`prd/44`'s finding 3) and chosen by the user on 2026-11-19 over the two `mal-discover` options the
-round brought. Written 2026-11-19. **Unsigned.**
+round brought. Written 2026-11-19. **SIGNED OFF 2026-11-19, the day it was written — all nine
+questions, every one as recommended. See the `## SIGNED OFF` block at the foot of this file: three
+things the re-read of the answers together found are recorded there, and a builder must carry all
+three. One of them makes q2's answer, taken literally, re-create the very symptom this plan
+exists to remove.**
 
 The surface is `app/(tabs)/recommend.tsx` (one function, one branch, one line of JSX), one new pure
 module in `src/domain/` with its test, and — if q7 says so — `src/repositories/EntryImageRepository.ts`
@@ -367,3 +371,119 @@ and one line of JSX, and criteria 1 and 2's "within seconds" become unreachable.
 5. **The fold** (q7(a)): `EntryPreview`'s third state and the dialog's branch. **Check:** network
    off, open a tracked series, tap a season's title — the popup says the details couldn't be loaded
    rather than "No summary available for this one."
+
+## SIGNED OFF 2026-11-19
+
+**The day it was written. All nine questions, every one as recommended** — the first plan since 46
+to take every recommendation, which is precisely the condition under which plan 47's lesson bit, so
+the answers were re-read together and measured rather than filed.
+
+| | question | answer |
+|---|---|---|
+| **q1** | the unhandled rejection in scope? | **(a) yes** — asked and answered alone |
+| **q2** | where a failure under a visible list is said | **(a) the existing notice slot** |
+| **q3** | does an unrequested recompute speak? | **(a) no** — `requested` threaded through `load` |
+| **q4a** | what the line says | **(a) mapped cause + a standing clause about the screen** |
+| **q4b** | a "Go to Account" escape on a session error | **(a) no — it stays one line** |
+| **q5** | when the notice clears | **(a) at the start of the next load, no timer, no ×** |
+| **q6** | the generator-notice collision | **(a) both lines, failure first** |
+| **q7** | the `EntryImageDialog` fold | **(a) yes, as the last step** |
+| **q8** | the check | **(a) one sitting, network off** — see the resolution below |
+| **q9** | where the decision lives | **(a) `src/domain/`, pure and tested** |
+
+**How it was run.** q1 alone, as the PRD required — the fifth plan to ask a q1 alone and the fifth
+where it changed something downstream (it moved the plan from one branch of JSX to four steps and
+brought `load`'s signature into scope, which q3 then needed). Then q2, q3 and q7 together, all
+three independent of one another; then q4a and q4b, **held back deliberately because q2 decides what
+q4b costs** — Paper's `Snackbar` takes an `action` button (verified in the installed package's
+types; no `Snackbar` in this app uses one), so under q2(b) a "Go to Account" escape would have been
+free, and under q2(a) it is a second row of UI. That is plan 46's dependency-first ordering applied
+inside one question set, as plan 47 did with its q2/q3.
+
+**Two claims re-measured before the questions went up, rather than taken from the PRD:**
+- **q1's premise holds end to end.** `fetchLibrary` throws the PostgrestError
+  (`AnimeRepository.ts`:52-53) → `fetchQuery` rejects → the pipeline has no `try`/`catch` → `load()`
+  has no `.catch()`. **And there is no global rejection handler anywhere in `app/` or `src/`** — a
+  grep for `unhandledrejection`, `ErrorUtils` and `setGlobalHandler` returns nothing, and
+  `ErrorBoundary` catches render errors, not promise rejections. So nothing in the app observes it.
+- **q4b's escape is genuinely one press away**, which is why the answer is "no escape" rather than
+  "no room": an expired session breaks the library read, so the Catch up tab — the same screen, one
+  `SegmentedButtons` press — fails into `LoadFailure` with its own "Go to Account" button
+  (`recommend.tsx`:637-639).
+
+### What the re-read of the answers together found — three things, and a builder must carry all three
+
+**1. The failure line must NOT be written into `recomputeMessage`, and q2(a) read literally says it
+should be.** The header's control is
+`state.kind === 'LOADING' || recomputeMessage !== null ? <ActivityIndicator/> : <IconButton
+icon="refresh"/>` (:411-414). So putting a *persistent* failure sentence into `recomputeMessage` —
+which is what "reuse the existing notice slot" means on its face — **leaves a spinner where the
+refresh button should be for as long as the message is up**, under q5(a) until the next load. That
+is criterion 2 failing, and it re-creates the permanent-spinner symptom the plan exists to remove,
+in a new form. **The resolution: a separate piece of state (working name `failureNotice`) rendered
+in the same slot.** The slot is shared; the state is not. Neither q2 nor q5 contained this — it was
+found only by reading :411-414 beside the answer, which is the fourth time a multi-answer sign-off
+has produced a decision no question held.
+
+**2. The standing clause from q4a is false when the list is empty, and an empty list is a real
+state.** `fetchRecommendations` stores an empty list deliberately (:122-123) and renders it READY,
+so "Showing the list from last time." can sit above an empty-state illustration. **The clause is
+therefore conditioned on `hasVisibleList`** — which the PRD's own proposed signature already had,
+without q4a noticing it would be load-bearing. **Defined as the READY state's own series count,
+pre-filter**, not what survives the genre/type/length filters: a filtered-to-nothing list still
+*has* a previous list, and filter emptiness has its own `EmptyList` message with a "Clear filters"
+action. This is the test's sharpest case.
+
+**3. q1(a) + q3(a) put `onRetry={load}` in scope, and the PRD said they would.** Finding 7 made it
+conditional — out of scope "unless q1's answer moves that signature anyway" — and it does: `load`
+now takes a *semantic* flag. `onRetry={load}` (:702) is passed straight to `onPress` (:1327), so
+`load` is called with a `GestureResponderEvent` as its `opts`, and `event.requested` reads as
+`undefined`, i.e. **falsy — an explicit Retry press classified as unrequested**. It does not bite
+today (a Retry press happens from the ERROR state, where `keepVisible` is false and the ERROR view
+reports regardless), but it is a semantic flag read off a synthetic event. **`onRetry={() => load({
+requested: true })}` lands in the same step as the signature change**, not as a follow-up.
+
+### Two resolutions recorded rather than asked
+
+- **q8 vs `CLAUDE.md`.** q8(a) ("one sitting, network off") and the Steps section's per-step checks
+  are not alternatives: `CLAUDE.md`'s standing rule is that **every step ends with a check the user
+  runs**, and that rule wins. So **every step keeps its own check** and q8(a) is read as *how* they
+  are run — in one sitting, with the network off, rather than as one combined check replacing four.
+- **The fold's sentence is fixed, not mapped.** `getEntryPreview` catches inside the repository, so
+  the dialog never holds the error object; routing it through `userFacingMessage` would make the
+  popup say "Can't reach the server…" about one season, next to a cover image that also failed.
+  **One fixed sentence covering both halves**, and no `errorMessage.ts` import in that repository.
+
+### The signature the answers imply, so step 1 is not designed twice
+
+`src/domain/recomputeNotice.ts` takes `{ requested, hasVisibleList, cause }` where **`cause` is
+already a user-facing string** — the mapping happens at the boundary, never inside the pure
+function, because the two failure paths carry different things: a **caught rejection** is an error
+object and goes through `userFacingMessage`, while a **`FAILED` event** carries a string that
+`DiscoverRepository.ts`:265-267 built out of `e.message` and q4a(c) rejected, so that path supplies
+its own fixed cause sentence and the pipeline's text never reaches the slot. The function returns
+what the screen shows: nothing, a notice line (cause, plus the standing clause only when
+`hasVisibleList`), or a terminal error for the first-load case.
+
+### The steps as signed off
+
+1. **`src/domain/recomputeNotice.ts` + `__tests__/recomputeNotice.test.ts`.** Figures derived on
+   paper, mutation-checked one at a time. The empty-READY case (finding 2) is mandatory.
+   **Check:** the user runs `npx jest __tests__/recomputeNotice.test.ts`, green, case count matching
+   the commit message.
+2. **`load()` gets a `catch`** (q1(a)): a first-load failure reaches the existing ERROR view; a
+   keepVisible failure clears `recomputeMessage` so **the spinner stops and the refresh button comes
+   back**, saying nothing yet. **Check:** network off — a cold Recommended tab reaches "Try again"
+   within seconds instead of sitting on "Loading…", and a refresh over a visible list returns the
+   button. Failure: still spinning after ten seconds.
+3. **`requested` threaded through `load`** (q3(a)), the hydration call at :238 passing false,
+   `refreshFromMal` true, and **`onRetry={() => load({ requested: true })}`** (finding 3).
+   **Check:** network off, open the screen with a stored list — the list renders, nothing new is
+   said, the button is pressable.
+4. **The notice renders** — its own state in the shared slot (finding 1), q4a's two parts with the
+   clause conditioned on `hasVisibleList` (finding 2), cleared at the start of each load (q5),
+   stacked above the generator notice (q6). **Check:** network off, list on screen, press refresh —
+   the list stays, one line appears, **the refresh button is still a button**; network on, press
+   refresh — the line goes and the list updates.
+5. **The fold** (q7(a)). **Check:** network off, open a tracked series, tap a season's title — the
+   popup says the details couldn't be loaded rather than "No summary available for this one."

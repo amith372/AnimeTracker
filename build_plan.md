@@ -107,13 +107,19 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **TWO, and only one of them can actually be opened: plan 59
-> (`prd/45`, written 2026-11-19 by round twenty-nine) and plan 48 (`prd/34`), the latter still
-> blocked on a measurement a session cannot take** — see below. **Open plan 59's by asking its q1
-> alone**: it decides whether the unhandled rejection is in scope, and therefore whether the plan is
-> four steps or one line of JSX. Its q2 is the one to read rather than take — the recommendation
-> contradicts the entry that produced the plan, and `discover.tsx`:205-208 is the text that settles
-> it. **Plan 58 was signed off 2026-11-19, the day it
+> **"continue with the sign-offs"** → **there is ONE LEFT, plan 48 (`prd/34`), and it is blocked on
+> a measurement a session cannot take** — see below. **Plan 59 was signed off 2026-11-19, the day it
+> was written, all nine as recommended**: q1 (a) the rejection is in scope, asked alone; q2 (a) the
+> existing notice slot; q3 (a) only a requested failure speaks; q4a (a) mapped cause plus a standing
+> clause; q4b (a) no Account escape; q5 (a); q6 (a); q7 (a) the fold comes in; q8 (a); q9 (a). Its
+> answers and **the three things the re-read of the answers found** are in `prd/45`'s own
+> `## SIGNED OFF` block and in plan 59's section — **and the first of the three is the one a builder
+> cannot skip**: the header's spinner keys on `recomputeMessage !== null`, so writing the failure
+> sentence into that variable (which is what q2(a) says on its face) leaves a spinner where the
+> refresh button belongs and re-creates the symptom the plan exists to remove. The failure line gets
+> its **own** state in the shared slot. **"continue" still means plan 52 step 1** — the account
+> lockout outranks it — but plan 59 is buildable from step 1 the moment 52 is done, and nothing in
+> it is blocked on anyone. **Plan 58 was signed off 2026-11-19, the day it
 > was written**: q1 **(b)**, say it before you leave; q2 no success confirmation; q3 the Library's
 > sentence verbatim; **q4 CHANGED**; q5 a source scan with a **two**-entry allowlist; q6 nothing
 > outside the code. Its answers and the three things the sign-off's measurement found are in
@@ -3661,13 +3667,65 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 59 — The refresh that never comes back · **WRITTEN 2026-11-19 by round twenty-nine, UNSIGNED — nine questions, and q1 is to be asked and answered alone because it decides the plan's shape, not just an answer**
+# Plan 59 — The refresh that never comes back · **SIGNED OFF 2026-11-19, the day it was written, all nine as recommended. The re-read of the answers together found that q2's answer, taken literally, re-creates the permanent spinner this plan exists to remove — so the failure line gets its OWN state in the shared slot. Five steps, the first buildable thing on this file after plan 52**
+
+**The answers are in `prd/45`'s own `## SIGNED OFF 2026-11-19` block**, which is where to read them
+rather than here: q1 **(a)** the rejection is in scope (asked alone), q2 **(a)** the existing notice
+slot, q3 **(a)** only a requested failure speaks, q4a **(a)** mapped cause + a standing clause about
+the screen, q4b **(a)** no Account escape, q5 **(a)** cleared at the next load, q6 **(a)** both
+lines, q7 **(a)** the fold comes in last, q8 **(a)**, q9 **(a)** `src/domain/`.
+
+**Three things a builder must carry, all three found by re-reading the answers together rather than
+by answering anything:**
+
+- **The failure line must NOT be written into `recomputeMessage`, and "reuse the existing notice
+  slot" read literally says it should be.** The header is
+  `state.kind === 'LOADING' || recomputeMessage !== null` → spinner, else the refresh button
+  (:411-414). A *persistent* sentence in that variable therefore **keeps a spinner where the button
+  belongs** until the next load — criterion 2 failing, and the permanent-spinner symptom reappearing
+  in a new form. **The slot is shared; the state is not** (`failureNotice`, rendered in the same
+  place). **Fourth multi-answer sign-off running to produce a decision no question contained.**
+- **q4a's standing clause is false over an empty list, and an empty READY list is a real state**
+  (`fetchRecommendations`:122-123 stores one deliberately). So the clause is conditioned on
+  `hasVisibleList`, **defined as the READY state's own series count, pre-filter** — a
+  filtered-to-nothing list still has a previous list, and filter emptiness has its own `EmptyList`
+  with "Clear filters". That is step 1's sharpest test case.
+- **`onRetry={load}` comes into scope**, exactly as the PRD's finding 7 said it would if q1 moved
+  the signature. `load` now takes a semantic flag, and `onRetry={load}` → `onPress` hands it a
+  `GestureResponderEvent`, so `requested` reads `undefined` — **an explicit Retry classified as
+  unrequested.** Harmless today (Retry is pressed from the ERROR state, which reports regardless),
+  but `onRetry={() => load({ requested: true })}` lands **in the same step as the signature
+  change**.
+
+**Two resolutions recorded rather than asked.** q8(a) does not replace the per-step checks —
+`CLAUDE.md`'s "every step ends with a check the user runs" wins, so q8(a) is read as *how* they are
+run (one sitting, network off). And the fold's sentence is **fixed, not mapped**: the repository
+catches inside itself, so the dialog never holds the error, and `userFacingMessage` would have a
+popup about one season saying "Can't reach the server…" beside a cover image that also failed.
+
+**The module signature the answers imply, so step 1 is not designed twice:**
+`recomputeNotice({ requested, hasVisibleList, cause })`, where **`cause` is already user-facing** —
+mapping happens at the boundary, never in the pure function, because a caught rejection is an error
+object for `userFacingMessage` while a `FAILED` event carries the string
+`DiscoverRepository.ts`:265-267 built from `e.message`, which q4a(c) rejected. That path supplies
+its own fixed cause and the pipeline's text never reaches the slot.
+
+**Steps, as signed off.** 1 — the pure module and its test (check: `npx jest` on it, green).
+2 — `load()` gets a `catch`; a first load reaches the existing "Try again" view, a keepVisible
+failure stops the spinner and gives the button back, saying nothing yet (check: network off, cold
+tab reaches "Try again" within seconds; a refresh returns the button). 3 — `requested` threaded,
+plus the `onRetry` fix (check: network off, arrival with a stored list says nothing and leaves the
+button pressable). 4 — the notice renders, its own state in the shared slot, clause conditioned,
+cleared at the next load, stacked above the generator notice (check: network off, refresh — list
+stays, one line appears, **the button is still a button**; network on, refresh — the line goes).
+5 — the fold (check: network off, tap a season's title — the popup says the details couldn't be
+loaded).
 
 `prd/45-the-refresh-that-never-comes-back.md`. The carried candidate — the one round twenty-eight
 left behind — chosen by the user over the two `mal-discover` options this round brought. The surface
-is `app/(tabs)/recommend.tsx` (one function, one branch, one line of JSX), one new pure module in
-`src/domain/` with its test, and, if q7 says so, `EntryImageRepository.ts` plus
-`EntryImageDialog.tsx`. No migration, no Edge Function, no MAL call, no change to what the
+is `app/(tabs)/recommend.tsx` (one function, one branch, a second piece of state and one line of
+JSX), one new pure module in `src/domain/` with its test, and — q7 having come back (a) —
+`EntryImageRepository.ts` plus `EntryImageDialog.tsx`. No migration, no Edge Function, no MAL call, no change to what the
 recommendation pipeline computes.
 
 **What the verification changed, in short — the entry was right about the grep and wrong about the
