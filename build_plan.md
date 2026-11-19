@@ -40,10 +40,17 @@ check the user runs, and stop.
 > reaffirmed it. **Do not run round twenty-eight's asking. Do not bring a new candidate.** The
 > choosing step is the thing being skipped, and only that step.
 >
-> **ONE OF THE TWO IS WRITTEN, 2026-11-19: the preference signal is
-> `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md` and plan 56**, unsigned, its
-> findings in its own file and in its paragraph below. **The icon-assets PRD is what remains of this
-> sitting** — write it next, same terms, then the one-PRD-per-sitting rule reverts.
+> **BOTH ARE WRITTEN, 2026-11-19, AND THE RULE HAS REVERTED. This whole block is history —
+> "write all the prds" is spent.** They are
+> `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md` (**plan 56**, signed off the same
+> day) and `prd/43-two-icon-slots-pointing-at-the-wrong-file.md` (**plan 57**, unsigned). Each one's
+> findings are in its own file and in its paragraph below.
+> **From here: one PRD per sitting, the user picks, and the asking is restored** — but **the carried
+> buildable list is now EMPTY.** All three entries were taken (the preference signal by 42, the
+> monochrome placeholder and `favicon.png` folded into 43), and the only thing left on it is the
+> ONA/OVA mapping, which **remains gated** on a count plan 54 has not produced. **So the next round
+> brings its own candidate or has nothing to ask about** — the position round twenty-six was in, and
+> eight of the last ten rounds have been carried that way regardless.
 >
 > **The two, and the second is a deliberate fold the user chose over three separate files:**
 >
@@ -51,10 +58,10 @@ check the user runs, and stop.
 >    `prd/42`, plan 56.** `prd/31` q3 option (c), the one already said yes to. **Four of the
 >    entry's claims did not survive the verification and one of them inverted the design** — see
 >    plan 56's section for the short form.
-> 2. **One icon-assets PRD covering BOTH** the monochrome placeholder (`prd/33` Q9) **and**
->    `favicon.png`, the duplicate copy (`prd/33` q6). **Folded on the user's instruction**, because
->    both are `prd/33` follow-ups touching `app.json`'s icon slots and `assets/`, and the favicon
->    half is one line against a 4,489,518-byte file — too thin to be a PRD of its own.
+> 2. ~~**One icon-assets PRD covering BOTH** the monochrome placeholder (`prd/33` Q9) **and**
+>    `favicon.png`, the duplicate copy (`prd/33` q6)~~ — **WRITTEN 2026-11-19 as `prd/43`, plan 57**,
+>    the fold the user asked for. **The verification produced a fourth option Q9 never listed and
+>    killed its option (c) as stated** — see plan 57's section.
 >
 > **What is NOT in scope for that sitting:** the **ONA/OVA/special mapping**, which is gated on a
 > count plan 54 has not produced and must not be written before that number exists.
@@ -100,9 +107,12 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE left again: plan 48 (`prd/34`), and only for
-> want of a measurement.** Plan 56 was **signed off 2026-11-19, the day it was written**, every
-> question as recommended — its answers and the two findings the re-read produced are in `prd/42`'s
+> **"continue with the sign-offs"** → **there are TWO: plan 57 (`prd/43`, written 2026-11-19) and
+> plan 48 (`prd/34`). Take 57 first** — plan 48 is blocked on a measurement a session cannot take,
+> and 57 is blocked on nothing: **q1 is its only real fork** (drop the slot, two lines; or cut the
+> A by script, four steps) and **no vendor read is owed**, the facts being in
+> `docs/research/android-adaptive-icon.md` already. Plan 56 was **signed off 2026-11-19, the day it
+> was written**, every question as recommended — its answers and the two findings the re-read produced are in `prd/42`'s
 > own `## SIGNED OFF` block. Plan 55 was **signed off 2026-11-18** — its q1
 > read landed (`docs/research/supabase-edge-function-limits.md`) and every question is answered in
 > that PRD's own `## SIGNED OFF` block, which is where to read them.
@@ -191,9 +201,9 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ **ONE is: plan 48 (`prd/34`), and only for want of a
-> measurement** — plans 55 and 56 were each signed the day they were written (2026-11-18,
-> 2026-11-19). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
+> ~~**Twelve sign-offs are now waiting.**~~ **TWO are: plan 57 (`prd/43`, written 2026-11-19) and
+> plan 48 (`prd/34`), the latter only for want of a measurement** — plans 55 and 56 were each
+> signed the day they were written (2026-11-18, 2026-11-19). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
 > the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
 > were written** — "the nine", "the ten", "the eleven", "the thirteen" — and **every one of those
@@ -288,7 +298,7 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### The candidates for round twenty-eight — **two buildable left, plus one still gated.** *(Offered as four in round twenty-seven, which took none of them; the preference signal was written 2026-11-19 as `prd/42`.)*
+> ### The candidates for round twenty-eight — **ALL THREE BUILDABLE ONES ARE TAKEN, 2026-11-19. The list is empty but for the gated entry.** *(Offered as four in round twenty-seven, which took none of them; `prd/42` took the preference signal and `prd/43` took both icon entries as one file.)*
 >
 > - ~~**A second preference signal, derived from our own marks**~~ — **WRITTEN 2026-11-19:
 >   `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md`, plan 56, unsigned.** The entry
@@ -308,25 +318,22 @@ check the user runs, and stop.
 >   already settled in `prd/40` q3 — ONA chain-forming, OVA/special attaching, labels unchanged,
 >   with the "an OVA reads 'Movie 2'" cost accepted and written into `SPECS.md`. **Do not write this
 >   before the number exists**; that is the whole reason option 1 was not taken on the day.
-> - **`favicon.png`, now the *second* 4.28 MB copy and the last one left** (`prd/33` q6, answered
->   2026-11-18). **Corrected in round twenty-seven: this entry says "third" and that count is
->   stale.** Measured 2026-11-18 — `icon.png` and `favicon.png` are byte-identical at **4,489,518
->   bytes** (md5 `ea8a3abd…`), `android-icon-foreground.png` is down to **105,173** since plan 47,
->   and `splash-icon.png` is gone. So two copies remain, not three. Already has a standing
->   instruction further down this file: it gets its own entry in "What is still owed", with the
->   14,510-byte figure, **the day plan 47 step 5 is ticked**. Repository bytes only — `expo export`
->   converts it — so it is the cheapest of the set and the least valuable.
+> - ~~**`favicon.png`, now the *second* 4.28 MB copy and the last one left**~~ — **TAKEN 2026-11-19
+>   into `prd/43`, plan 57**, folded with the monochrome half on the user's instruction. The count
+>   was re-checked by `md5sum` rather than quoted: both files are `ea8a3abd…` at **4,489,518 bytes**,
+>   so two copies, confirming round twenty-seven's correction. What the writing added:
+>   `web.favicon` is resized to **48 x 48** by the same `generateImageAsync` the Android slots use
+>   before the `.ico` is written at `[16, 32, 48]`, so **everything above 48px of that 2048px source
+>   is discarded at build time** — and a missing source is a *warning*, not a build failure.
 >
-> - **The monochrome layer is a placeholder** (`prd/33` Q9, 2026-11-17).
->   `assets/android-icon-monochrome.png` is a plain chevron, not this app's mark, so **Android 13+
->   themed-icon mode has been showing a shape unrelated to the app** since the RN rewrite
->   (`63c771e`, where all three icon files arrived together). Out of plan 47's scope by its own
->   Scope section — reducing a gradient illustration to one colour is a decision about what
->   survives, not housekeeping. **The three options are already written out in `prd/33` Q9**: leave
->   it, drop `monochromeImage` from `app.json` (one line; Android 13–15 then shows the colour icon
->   in themed mode, 16 QPR2+ generates one), or cut a real monochrome from the AT lockup.
->   **Do not re-derive the finding — it is measured and recorded.** What a PRD would add is which
->   of the three, and what a monochrome of this artwork should actually depict.
+> - ~~**The monochrome layer is a placeholder**~~ — **TAKEN 2026-11-19 into `prd/43`, plan 57**,
+>   the other half of the fold. **Q9's option (c) — "cut a real monochrome from the AT lockup" — is
+>   not a cut, and the writing measured why**: the monogram's two letters sit in different luminance
+>   bands (the A above 205, the T in the warm mid band it *shares with the background gradient*), so
+>   no threshold isolates "AT" and there is no vector master to cut from. **And a fourth option
+>   Q9 never listed turned up**: the **A alone** extracts cleanly by script — largest connected
+>   component of the light band, 11,685px against a next-largest of 713 — at **7.6% ink coverage
+>   against the chevron's 7.1%**, legible at 48px. It is the recommendation.
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — seven rounds running, and round
@@ -3546,6 +3553,47 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
+# Plan 57 — Two icon slots pointing at the wrong file · **WRITTEN 2026-11-19, UNSIGNED. The second of the suspended sitting's two, and the fold the user chose over two files. Its verification killed `prd/33` Q9's option (c) as written and produced a fourth option nobody had listed**
+
+`prd/43-two-icon-slots-pointing-at-the-wrong-file.md`. Both halves are `prd/33` follow-ups:
+`monochromeImage` points at a chevron that is not this app's mark, and `web.favicon` points at a
+byte-identical copy of `icon.png`. **Five steps, two of them one line each.** No app code, no domain
+logic, no migration.
+
+**What the verification found, and three of the five are new:**
+- **Q9's option (c), "cut a real monochrome from the AT lockup", is not a cut.** Three reductions of
+  `assets/icon.png` were rendered in the sitting: the **>205 luminance band** gives a clean **A**,
+  the sakura and the tile frame — **the T is absent**, being a warm mid-band stroke; the **<110
+  band** gives the character silhouette; and **light ∪ saturated-warm**, the obvious way to recover
+  the T, drags in **the whole coral half of the background**. There is no vector master
+  (`icon.png` is a 2048² raster, `mark.webp` derives from it), so (c) means **drawing**.
+- **A fourth option, measured:** the **A alone** is extractable by script — largest connected
+  component of the light band inside a 40px frame margin, **11,685px against a next-largest of 713**
+  (a 16:1 margin, so no tuning knob), bbox 185 × 240 of 432, fitted to the 66dp safe zone at
+  **7.6% ink coverage against the placeholder chevron's 7.1%**, legible at 48px. **It is the
+  recommendation**, with "drop the slot" as the honest fallback.
+- **`build_plan.md` was telling a reader to undo the right answer.** Its plan 47 step-3 bullet still
+  said the foreground's inset is 29.3dp and must not be "fixed" back to 21. **The shipped asset is
+  21dp** (alpha bbox `(84, 84, 348, 348)` of 432, measured), Q8 having been struck and re-decided
+  *before any asset was cut*. **Struck in the sitting**, not left as a step.
+- **No vendor read, breaking a five-round streak.** `docs/research/android-adaptive-icon.md` already
+  holds the monochrome layer's framing (same 66/108 as the colour layers), that **no source states
+  what it should contain** ("only that it is 'tinted'"), that **Android 16 QPR 2+ themes icons for
+  apps shipping no monochrome at all**, and the whole `web.favicon` pipeline. Cited, not re-fetched.
+- **The favicon's mechanics, from that same file:** the source is resized to **48 × 48** before the
+  `.ico` is written at `[16, 32, 48]`, so the 2048px source is discarded above 48px; **a missing
+  source is a warning, not a build failure**; and a `public/favicon.ico` would **win outright** —
+  a real third option, declined in q4 because it stops following the artwork.
+
+**Two things for the sign-off and for whoever builds it:**
+- **q1 is the only real fork.** (b) makes this a two-line plan; (d) makes it a four-step one.
+- **The check folds into plan 47 step 5**, which is owed anyway — one uninstall and one
+  `npx expo run:android` instead of two. **Safe specifically because the surfaces are disjoint**:
+  the ordinary launcher icon is plan 47's work, the themed icon is this plan's. **That is the
+  condition, not a hope** — if anything here ever touched the colour layers the checks come apart.
+  **Plan 47 step 4's test is a dependency**: this plan extends it rather than writing a second test
+  over the same assets.
+
 # Plan 56 — The half-watched show that votes like a finished one · **SIGNED OFF 2026-11-19, the day it was written, every question as recommended. The re-read of the answers together found a THIRD `WONT_WATCH` reading that looks better than both of q1's and must not be built, and a second surface where the negative half weakens**
 
 **The answers are in `prd/42`'s own `## SIGNED OFF 2026-11-19` block** — q1 strict `WATCHED`, q2
@@ -4252,7 +4300,9 @@ about to build step 3 needs.
 - **q5 (a): the test asserts the invariant** — a declared `backgroundImage` requires a transparent
   foreground pixel — **not a hash pin**, which would have pinned the broken file.
 - **q6 (no): `favicon.png` is a follow-up**, to be named in "What is still owed" the day this plan
-  lands, carrying `prd/32` q5's 14,510-byte measurement with it.
+  lands, carrying `prd/32` q5's 14,510-byte measurement with it. **Overtaken 2026-11-19: it never
+  needed an owed entry — it went straight into `prd/43` / plan 57** together with Q9's monochrome,
+  folded into one file on the user's instruction. The 14,510-byte figure travelled with it.
 - **q7: the full look** — drawer, home screen, recents, and the themed icon.
 
 **q3 was deliberately held out of the round q2 went in**, because q2(b) would have deleted the
@@ -4275,7 +4325,15 @@ re-cut monochrome, never a silent widening of the foreground alone.
 
 **Two clauses of the plan changed in the sign-off, and step 3 and step 4 both moved:**
 
-- **Step 3's inset is 27.1% per side (29.3dp), not the 21dp the PRD had written.** The script header
+- ~~**Step 3's inset is 27.1% per side (29.3dp), not the 21dp the PRD had written.**~~ **SUPERSEDED
+  THE SAME DAY — read the section below this one before acting on this bullet.** Q8 was struck and
+  re-decided as **(b), the 66dp safe zone, 21dp (19.44%) per side**, *before any asset was cut*, and
+  that is what shipped: `android-icon-foreground.png`'s alpha bbox is `(84, 84, 348, 348)` of 432
+  (measured 2026-11-19). **The sentence below telling a reader not to "fix" 29.3 back to 21 now says
+  the opposite of the truth — 21 is the answer — and it is struck with the rest of the bullet.**
+  `scripts/assets/generate-adaptive-icon.py`'s header is the authority and records all three
+  candidate insets. Found while writing `prd/43`, which is where this correction came from. The
+  original bullet, for the record: The script header
   must record all three numbers — 21dp (66dp safe zone), 18dp (the API reference's 72dp), 29.3dp
   (the monochrome layer's measured box, which is what is matched) — and say which was taken and
   why, citing `docs/research/android-adaptive-icon.md`. **A later reader must not "fix" 29.3 back
