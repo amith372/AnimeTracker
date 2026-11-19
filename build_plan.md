@@ -8,11 +8,16 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-18
+> ## What a session told "continue" does, as of 2026-11-19
+>
+> **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
+> validation plan, awaiting sign-off. **"continue" still means plan 52 step 1**; a cleared session
+> told to write a PRD runs **round thirty-one**, whose candidate list is in "The candidates for
+> round thirty-one" below and has **one** inherited entry, so it must bring its own.
 >
 > **THE QUEUE IS SIGNED. On 2026-11-18 the user said "sign off all", and eleven of the twelve
 > waiting sign-offs were taken in one sitting** — plans 40, 41, 42, 44, 45, 49, 50, 51, 52, 53 and
-> 54. **Only plan 48 is still unsigned**, and only because its q1 was answered *yes* and the
+> 54. **Only plan 48 was left unsigned of that twelve**, and only because its q1 was answered *yes* and the
 > measurement it commits to needs the user's dev server. **So this file now holds more buildable
 > work than it has at any point in its history, and almost none of it is blocked on a decision.**
 >
@@ -107,8 +112,13 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE LEFT, plan 48 (`prd/34`), and it is blocked on
-> a measurement a session cannot take** — see below. **Plan 59 was signed off 2026-11-19, the day it
+> **"continue with the sign-offs"** → **TWO are waiting as of 2026-11-19: plan 60 (`prd/46`,
+> written that day, nine questions, q1 asked alone and it decides three steps or five) and plan 48
+> (`prd/34`), the latter still blocked on a measurement a session cannot take** — see below.
+> **Open plan 60 first**: it is the only one of the two that can actually be closed in a sitting,
+> and **its q1 and q8 interact** (where the gate lives decides whether the test can import it and
+> prove it right, or can only scan source and prove it is mentioned), so they go in one round
+> after q1 comes back. **Plan 59 was signed off 2026-11-19, the day it
 > was written, all nine as recommended**: q1 (a) the rejection is in scope, asked alone; q2 (a) the
 > existing notice slot; q3 (a) only a requested failure speaks; q4a (a) mapped cause plus a standing
 > clause; q4b (a) no Account escape; q5 (a); q6 (a); q7 (a) the fold comes in; q8 (a); q9 (a). Its
@@ -226,9 +236,9 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ **TWO are: plan 57 (`prd/43`, written 2026-11-19) and
-> plan 48 (`prd/34`), the latter only for want of a measurement** — plans 55 and 56 were each
-> signed the day they were written (2026-11-18, 2026-11-19). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
+> ~~**Twelve sign-offs are now waiting.**~~ **TWO are, as of 2026-11-19: plan 60 (`prd/46`, written
+> that day) and plan 48 (`prd/34`), the latter only for want of a measurement** — plans 55, 56, 57
+> and 59 were each signed the day they were written or the day after (2026-11-18, 2026-11-19). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
 > the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
 > were written** — "the nine", "the ten", "the eleven", "the thirteen" — and **every one of those
@@ -345,58 +355,73 @@ check the user runs, and stop.
 > all — and **round twenty-nine took it**, which is the first time in nine rounds an inherited entry
 > was the pick.
 >
-> ### The candidates for round thirty — **TWO, both brought by round twenty-nine and both with their reading done; plus the gated entry.** *(Round twenty-eight's three were all taken on 2026-11-19 by `prd/42` and `prd/43`, and its own leftover was taken by round twenty-nine as `prd/45`. Full entries in "What is still owed".)*
+> ### Round thirty RAN 2026-11-19 — **the second round running to be carried by an inherited candidate, and the user chose the NARROW plan over the folded one.** It is
+> `prd/46-the-path-the-caller-writes.md` and **plan 60**, written and **awaiting sign-off: nine
+> questions, q1 asked alone**. What the round found is in that file and in plan 60's section, and
+> **two of its findings outlive this plan.**
 >
-> - **`mal-discover`'s unvalidated path** — `index.ts`:20-30 interpolates `body.year`/`body.season`
->   raw, `buildUrl` hands it to `new URL()`, and the two sibling public proxies already validate in
->   one line each (`mal-anime-detail`:16, `mal-recommendations`:31). Public MAL data only, but it is
->   our `MAL_CLIENT_ID` being steered, and guardrail #3's §6 burden duty is what it touches.
-> - **`_shared/cors.ts`'s wildcard origin** — a note since plan 52's round. Offered as a fold with
->   the above on 2026-11-19 and not taken; it becomes a candidate only beside it.
+> **The round's own lesson, and it is new: check a signed-but-unbuilt plan's Scope before widening a
+> candidate.** The round's first instinct was to widen the `mal-discover` entry with `mal-push`,
+> which has the same defect with a **bearer** token on a **PUT** — and all of that is **already plan
+> 55** (`prd/41`), signed 2026-11-18 and unbuilt, whose **In** list opens with "`mal-push/index.ts` —
+> the validation gate" and whose **Out** list says in as many words that `mal-discover` gets "its own
+> entry in 'What is still owed'". **The widened PRD would have collided with a signed plan**, and the
+> thing that caught it was reading plan 55's Scope rather than its title. Eight rounds of "verify the
+> entry against the repo" now has a sibling: **verify the entry against the other plans.**
 >
-> - ~~**A second preference signal, derived from our own marks**~~ — **WRITTEN 2026-11-19:
->   `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md`, plan 56, signed off the same
->   day.** The entry
->   as carried said the signal comes from **`drop_reason`, `WONT_WATCH` marks and how far the user
->   got**, and only the compliance half of that sentence survived the reading: **`drop_reason` is
->   barred from the ranker by `src/domain/dropReason.ts`:9-13 and `prd/7`:161-164**, "how far" is
->   already in the ranker on the *negative* half and in the model payload for dropped shows, and
->   `WONT_WATCH` is a *decision* between two existing readings rather than an input. **The inversion
->   is the part to carry forward:** `droppedPenaltyWeight`'s shape runs *downward* from 1, and
->   copying it that way breaks step 1 of `DROPPED_GENRE_WEIGHT`'s proof and ships the `Shounen`
->   wipe-out — so the positive half takes a **bonus upward from `DEFAULT_WEIGHT`, never a discount
->   below it**. **MAL's `list_status.score` stayed out and was not revisited**, per the standing
->   instruction.
+> **The second lesson, measured rather than reasoned: the cheap-looking guard here is unsound.**
+> `%2e%2e` normalises through `new URL()` exactly as `..` does, so **a check that rejects a literal
+> `..` substring is not a fix** — and a `#` truncates the path while a `?` injects a real query
+> parameter. The flip side, recorded because a sign-off should not be asked to price this as more
+> than it is: **the host cannot be changed**, so this is *not* SSRF to an arbitrary origin.
+>
+> ### The candidates for round thirty-one — **ONE real candidate, brought by round thirty; plus the gated entry and the twice-declined note.** *(Round twenty-nine's two were resolved on 2026-11-19: `mal-discover` became plan 60, and the CORS fold was declined a second time. Full entries in "What is still owed".)*
+>
+> - **`api_cache` rows can be overwritten with arbitrary values by any signed-in account — brought
+>   by round thirty, with its reading paid for, and deliberately NOT folded into plan 60.**
+>   `20260812000000_direct_postgres.sql`:65-74 gives `authenticated` both `insert` and `update` with
+>   `with check (true)`/`using (true)`, so any account can replace any row's `json`, and the table is
+>   shared across every account and `anon`-readable by design. Key *shape* is constrained, the payload
+>   is size-capped, and `fetched_at` is trigger-stamped — **nothing constrains the value.** Sign-up is
+>   open and anonymous sign-in is enabled, so the writer need not own anything. **The only honest
+>   fixes are Postgres-side**, which is why it shares nothing with plan 60. **One claim in that
+>   migration's own comment is suspect and unverified** — "a guest's cache write always fails" reads
+>   as pre-Phase-12, since an anonymous Supabase user holds the `authenticated` role. Check it before
+>   designing from it.
 > - **Map ONA/OVA/special by role** (`prd/40` q1 option 1, deferred 2026-11-18). **Gated on data,
 >   not on a decision:** plan 54 ships the import report first, and this becomes a PRD only if the
 >   count of untrackable entries in the user's own list turns out to be worth it. The design is
 >   already settled in `prd/40` q3 — ONA chain-forming, OVA/special attaching, labels unchanged,
 >   with the "an OVA reads 'Movie 2'" cost accepted and written into `SPECS.md`. **Do not write this
 >   before the number exists**; that is the whole reason option 1 was not taken on the day.
-> - ~~**`favicon.png`, now the *second* 4.28 MB copy and the last one left**~~ — **TAKEN 2026-11-19
->   into `prd/43`, plan 57**, folded with the monochrome half on the user's instruction. The count
->   was re-checked by `md5sum` rather than quoted: both files are `ea8a3abd…` at **4,489,518 bytes**,
->   so two copies, confirming round twenty-seven's correction. What the writing added:
->   `web.favicon` is resized to **48 x 48** by the same `generateImageAsync` the Android slots use
->   before the `.ico` is written at `[16, 32, 48]`, so **everything above 48px of that 2048px source
->   is discarded at build time** — and a missing source is a *warning*, not a build failure.
+> - **`_shared/cors.ts`'s wildcard origin — a note, and now a TWICE-declined one.** Offered as a fold
+>   on 2026-11-19 (round twenty-nine) and again on 2026-11-19 (round thirty), declined both times in
+>   favour of the narrow plan. It becomes a candidate only beside a plan already in that file, and a
+>   round offering it again should say "declined twice".
+> - **Not a candidate, a fix:** the two sibling proxies' `typeof id` check admits `NaN`/`Infinity`
+>   (`mal-anime-detail`:16, `mal-recommendations`:31), where `mal-import`:135 does it properly. One
+>   line each, left out of plan 60 on purpose, and `CLAUDE.md` says a fix needs no PRD — so it rides
+>   in whichever plan next touches those files.
 >
-> - ~~**The monochrome layer is a placeholder**~~ — **TAKEN 2026-11-19 into `prd/43`, plan 57**,
->   the other half of the fold. **Q9's option (c) — "cut a real monochrome from the AT lockup" — is
->   not a cut, and the writing measured why**: the monogram's two letters sit in different luminance
->   bands (the A above 205, the T in the warm mid band it *shares with the background gradient*), so
->   no threshold isolates "AT" and there is no vector master to cut from. **And a fourth option
->   Q9 never listed turned up**: the **A alone** extracts cleanly by script — largest connected
->   component of the light band, 11,685px against a next-largest of 713 — at **7.6% ink coverage
->   against the chevron's 7.1%**, legible at 48px. It is the recommendation.
+> **So round thirty-one has ONE inherited candidate and must bring its own to have a choice to
+> offer** — the position nine of the last eleven rounds have been in. **Three sweeps already paid for
+> and recorded as CLEARED, so do not re-run them:** `api_cache` fields, the persisted-cache version,
+> and accessibility labels on every `IconButton`. **Round thirty cleared three more, which are also
+> not to be re-run:** every exported `src/domain/` function has a test (ten checked by name, all ten
+> covered, so the "`__tests__/` mirrors `src/domain/` 1:1" layout rule holds by *function* and not by
+> filename — three modules have no same-named test file and that is not a gap); `app/`'s async loads
+> all reach a `catch` except `recommend.tsx`:234, which is plan 59's; and there is **no `TODO`,
+> `FIXME`, `XXX` or `HACK` anywhere** in `src/`, `app/`, `supabase/functions/` or `__tests__/`.
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
-> out to be factually wrong or incomplete when read closely — seven rounds running, and round
-> twenty-five's was the first that was *accurate* yet still incomplete in the half that decided the
-> plan — so check the claims against the repo before designing from them. **Round sixteen is the one to copy: the entry
+> out to be factually wrong or incomplete when read closely — nine rounds running, and round thirty
+> was the first whose *own widening* was the thing that turned out to be wrong rather than the
+> inherited entry — so check the claims against the repo, and against the other plans, before
+> designing from them. **Round sixteen is the one to copy: the entry
 > it picked described a repetition and prescribed a fix, and reading the code showed it was a
 > *contradiction* and that the repo had already decided the identical case the other way round. An
 > entry can be wrong about the defect and wrong about the fix in the same sentence.****
+>
 >
 > - ~~**Arc tracking for three more shows**~~ (round fourteen → `prd/28`, plan 42) and
 >   ~~**the × should land you where you were last**~~ (round fifteen → `prd/29`, plan 43) — both
@@ -2853,20 +2878,46 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   the header spinner permanently where the refresh button was. **Also read in the same sitting and
   not to be re-audited:** all 23 `catch` sites in `src/` carry a written reason **except**
   `EntryImageRepository.ts`:28-30, which is that PRD's q7 fold.
-- **`mal-discover` is the only public MAL proxy that validates nothing, and the one that
-  interpolates caller strings into a MAL path — brought by round twenty-nine, not picked.** The
-  reading is paid for: `supabase/functions/mal-discover/index.ts`:20-30 takes `body.year` and
-  `body.season` straight into `` `anime/season/${body.year}/${body.season}` ``, and `malProxy.ts`'s
-  `buildUrl` hands that to `new URL()`, where `..` segments normalise away — so a caller holding the
-  anon key (which ships in the client bundle; `verify_jwt` is satisfied by it) can steer **our**
-  `MAL_CLIENT_ID` at arbitrary `api.myanimelist.net` paths, and `offset` is unbounded. **The
-  precedent for the fix is three lines in the file next door:** `mal-anime-detail`:16 and
-  `mal-recommendations`:31 both reject on `typeof id !== 'number'`. Public MAL data only (the
-  client-id header is not a bearer, so no user list is reachable), but it touches guardrail #3's
-  §6 burden duty and risks the one credential the whole app depends on. **A candidate.**
+- ~~**`mal-discover` is the only public MAL proxy that validates nothing**~~ — **TAKEN 2026-11-19 as
+  `prd/46-the-path-the-caller-writes.md`, plan 60**, round thirty's pick, written and awaiting
+  sign-off. **Four of the entry's claims were re-measured and three of them changed something**: the
+  traversal **escapes `/v2` entirely**; **`%2e%2e` normalises too, so rejecting a literal `..` is not
+  a fix**; **the host cannot be changed**, so this is *not* SSRF to an arbitrary origin and the blast
+  radius is MAL's public surface alone; and **the precedent the entry cites is the weaker of the
+  two** — `typeof x === 'number'` admits `NaN`/`Infinity`, where `mal-import`:135 uses
+  `Number.isFinite` and a cap. The entry's biggest omission was in the other direction: the obvious
+  widening to `mal-push` is **already plan 55's**, signed and unbuilt.
 - **`_shared/cors.ts` sends `Access-Control-Allow-Origin: '*'` on every function** — recorded as a
-  note by plan 52's round, offered as a fold with the entry above by round twenty-nine and not
-  taken. Still a note; it only becomes a candidate alongside that one.
+  note by plan 52's round, offered as a fold with the entry above by round twenty-nine and **declined
+  a second time by the user on 2026-11-19**, in round thirty's asking, when the narrow plan was
+  chosen over the folded one. **Still a note, and now a twice-declined one**: it becomes a candidate
+  only beside a plan that is already in that file, and a round should say "declined twice" when
+  offering it again.
+- **The two sibling proxies' `typeof id` check is looser than it reads — brought by round thirty,
+  deliberately left out of plan 60.** `mal-anime-detail`:16 and `mal-recommendations`:31 both reject
+  on `typeof id !== 'number'`, which **admits `NaN` and `Infinity`**: both reach MAL as the literal
+  paths `anime/NaN` and `anime/Infinity`. `mal-import`:135 already does it properly
+  (`typeof id === 'number' && Number.isFinite(id)`, capped at 100). A one-line fix in each file, and
+  **out of plan 60 on purpose** — folding it in would make a one-function plan a four-function one.
+  Cheap enough that it belongs in whichever plan next touches those two files rather than as a PRD of
+  its own. **A fix, not a candidate** (`CLAUDE.md`: a fix needs no PRD).
+- **`api_cache` rows can be overwritten with arbitrary values by any signed-in account — found by
+  round thirty, NOT folded into plan 60, and this one IS a candidate.** The reading is paid for:
+  `20260812000000_direct_postgres.sql`:65-74 gives `authenticated` both `insert` and `update` with
+  `with check (true)` and `using (true)`, so **any account can replace the `json` of any existing
+  row**, and `api_cache` is shared across every account and `anon`-readable by design (`:76`). The
+  key *shape* is constrained (`api_cache_key_shape`) and the payload is size-capped at 200 KB, and
+  `fetched_at` is trigger-stamped against the pinned-row attack the migration already anticipated —
+  **but nothing constrains the value**, so a warm `browse:v2:season:2026:fall:0` can be replaced with
+  anything that parses, and every other account and every share-link viewer then reads it.
+  **What makes it a candidate rather than a note:** email/password sign-up is open and anonymous
+  sign-in is enabled, so the writer need not be the owner of anything. **What makes it small:** the
+  only honest fixes are Postgres-side (a narrower `update` policy, or `insert`-only with the
+  `service_role` prune doing the replacing), not proxy-side — so it shares nothing with plan 60 and
+  was kept out of it. **One claim in that migration's own comment is suspect and was not verified:**
+  it says "a guest's cache write always fails", which reads as pre-Phase-12 — a Supabase anonymous
+  user holds the `authenticated` role, not `anon`. **Check that before designing from it**; if the
+  comment is wrong it is also a `prd/36`-class stale comment.
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -3668,6 +3719,71 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 60 — The path the caller writes · **WRITTEN 2026-11-19, round thirty's pick. Awaiting sign-off: nine questions, q1 asked alone because it decides three steps or five. The carried `mal-discover` candidate, and the verification's first finding is that the obvious way to widen it is already plan 55's**
+
+`prd/46-the-path-the-caller-writes.md`. One handler, three branches, one new import-free module
+under `supabase/functions/_shared/`, its `__tests__/` mirror, and one sentence in `SPECS.md` §4. No
+migration, no client change, no `api_cache` key change.
+
+**Round thirty was carried by the inherited candidate for the second round running** — brought by
+round twenty-nine, offered then and not taken. The user also **declined the `_shared/cors.ts` fold a
+second time**, in this round's asking, so that wildcard origin stays a note and is not a candidate.
+
+**What the verification found, in the order it matters:**
+
+- **The widening is already owned, and this is the entry plan 55 deliberately created.**
+  `mal-push`:22 annotates its body without checking it, `:27` interpolates `target.malId` into a MAL
+  path with the user's **bearer** on a **PUT**, and `target.status` reaches MAL unvalidated against
+  SPECS.md §8's named three — **all of it is `prd/41`/plan 55, signed 2026-11-18 and unbuilt**, whose
+  **In** list opens with "`mal-push/index.ts` — the validation gate" and whose **Out** list says in
+  as many words that `mal-discover` gets "its own entry in 'What is still owed'". **So the one thing
+  this plan must not do is fold the push in**; the only thing that crosses is *shape*, which is q1.
+  **Check a signed-but-unbuilt plan's Scope before widening any candidate** — that is the reusable
+  half, and it is the first time a round's own widening has been caught this way.
+- **The traversal is real, measured, and escapes `/v2` entirely**:
+  `year = '../../../../users/@me/animelist/x'` fetches `https://api.myanimelist.net/users/@me/…`,
+  not a path under `/v2`.
+- **`%2e%2e` normalises too, so the cheap fix is unsound.** A check that rejects a literal `..`
+  substring does not work. This is the single line a builder must carry, and the test must contain
+  the case for it. A `#` also truncates the path (the fragment is never sent) and a `?` injects a
+  genuine extra query parameter — our own `fields`/`limit`/`offset` cannot be overridden, since they
+  are written with `searchParams.set`, but one we never set can be added.
+- **The host cannot be changed, and the carried entry never said so.** `//evil.example.com` parses
+  as a path, not an authority. **This is not SSRF to an arbitrary origin**: the blast radius is
+  MAL's public surface and nothing else — no list, no token, and `users/@me/*` answers 401 to a
+  client-id header. Recorded so a sign-off is not asked to price it as something it is not. What
+  survives the discount is our `MAL_CLIENT_ID` steered at paths we did not choose, plus an unbounded
+  `offset`, which is guardrail #3's §6 burden duty — the obligation with no number in it.
+- **The precedent the entry cites is the weaker of the two in the repo.** `typeof x === 'number'`
+  (the two siblings) admits `NaN` and `Infinity`, which reach MAL as `anime/NaN`. **`mal-import`:135
+  is the shape to copy** — `Number.isFinite` *and* a cap at 100.
+- **The allowlist is already written down twice, as data, which is what makes the plan small.**
+  `20261023000000_api_cache_browse_key_shape.sql`'s `check` constrains the key to a four-digit year,
+  `[a-z]{1,10}` season, `[a-z0-9_]{1,40}` ranking type and `[0-9]{1,7}` offset, and
+  `seasonTiming.ts`:14 types the season as four literals. **So the database already refuses what the
+  Edge Function accepts** — the constraint is the stricter boundary and the one a caller cannot
+  reach. That migration's own "nothing user-typed reaches it" is true of the *client's* key and
+  false of the *function's* body.
+- **The real client value space is four seasons and exactly one ranking type** — `discover.tsx`:70
+  is the only `RANKING` call site and sends `'all'`. Which is why q4's recommendation needs no
+  vendor read: `docs/research/mal-api-v2-fields.md` documents `media_type`'s seven values and says
+  **nothing** about `ranking_type`.
+- **A 400 from this gate is user-visible prose by construction.** `edgeFunctions.ts`:34 wraps a
+  non-2xx body in `UserFacingError` whenever `isUserFacingEdgeStatus`, and that predicate is **true
+  for 400** — so the siblings' `'id must be a number'` would be shown verbatim if it ever fired.
+  That makes the wording a decision (q7), with one obligation under either answer: **the message
+  must not echo the rejected value back.**
+- **A pure import-free `_shared/` module can be unit-tested by Jest for real, and that is not the
+  usual pattern.** Four Edge Function tests read source *as text*; **`__tests__/oauthOrigin.test.ts`:9
+  imports `../supabase/functions/_shared/oauthOrigin` directly**, because that module is written
+  "free of imports and of `Deno.` globals" precisely so it can be. **A text assertion proves a check
+  is mentioned; an import proves it is right** — which is why q1 and q8 interact and are asked in
+  one round.
+
+**Two entries this sitting leaves behind**, both in "What is still owed" with their reading paid for:
+the `typeof id` loosening in `mal-anime-detail`:16 and `mal-recommendations`:31, and the
+`api_cache` value-level poisoning finding.
 
 # Plan 59 — The refresh that never comes back · **SIGNED OFF 2026-11-19, the day it was written, all nine as recommended. The re-read of the answers together found that q2's answer, taken literally, re-creates the permanent spinner this plan exists to remove — so the failure line gets its OWN state in the shared slot. Five steps, the first buildable thing on this file after plan 52**
 
