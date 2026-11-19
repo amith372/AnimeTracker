@@ -1,6 +1,94 @@
 # PRD 41 — The export that says nothing happened
 
-**Status: written 2026-11-18, round twenty-seven's pick. Awaiting sign-off. Not built.**
+> ## SIGNED OFF 2026-11-18 — q1 read first and alone. **The ceiling is real, it is a third one nobody modelled, and the false sentence is now a traced path rather than a hypothesis**
+>
+> **q1 (yes, read it) was executed the same day**:
+> `docs/research/supabase-edge-function-limits.md`, with its index row. It changed the plan's shape
+> and three of the questions under it.
+>
+> **1. The binding ceiling is the 150-second *request idle timeout*, not the wall clock and not
+> CPU.** The 400 s wall clock is plan-split and the 2 s CPU budget **excludes async I/O** — four
+> independent official wordings say so — and this loop is almost nothing but `await fetch`, so it
+> burns wall clock at ~1 s/s and almost no CPU. What actually binds is a third ceiling the repo had
+> no model of: a single `sleep` racing the whole request, armed when the worker takes over, **the
+> same 150 s on free and paid**, which nothing resets. `mal-push` sends nothing until the loop ends,
+> so that is the test it must pass.
+>
+> **2. At the user's own N it breaks.** The dialog shows **50–200** (q1's second half, answered by
+> the user). The 504 fires at **N ≳ 150 / L** — ~300 at 0.5 s per PUT, 150 at 1.0 s, 75 at 2.0 s —
+> so **200 targets require MAL to average under 0.75 s and are the case to assume breaks**. And
+> because `malProxy.ts` caps each request at 20 s, **as few as 8 slow-but-not-timing-out PUTs can
+> exhaust the whole 150 s.** Success criterion 7 is therefore in force, not conditional.
+>
+> **3. The false sentence is a traced path now, not a hypothesis.** The 504 arrives with an **empty
+> body**. `edgeFunctions.ts`'s `invoke` tries `context.clone().json()`, which throws on empty, so
+> `detail` stays `undefined`; the `UserFacingError` branch requires a detail, so it falls through to
+> a plain `Error`, which `userFacingMessage` matches as neither network nor session — and returns
+> the caller's fallback. **"Couldn't export to MyAnimeList. Your list wasn't changed." is exactly
+> what a timed-out push prints.** Traced through our own client code, not inferred.
+>
+> **4. The disconnect finding, which nobody asked for and which decides the severity.** The function
+> is **not torn down when the client disconnects** — the drop-cancel hook is commented out behind a
+> `FIXME` in the runtime source. **The project is on the FREE plan** (answered by the user), so the
+> worker is killed at 150 s alongside the 504 and **nothing lands behind the message**. On a paid
+> plan it would go on PUTting for up to a further **250 seconds** after the user was told nothing
+> changed. **Recorded because it is a migration hazard: moving this project to a paid plan makes
+> this defect materially worse, and nothing else in the repo would say so.**
+>
+> ### The answers
+>
+> - **q1 — yes, read it alone.** Done. Four vendor self-contradictions recorded rather than
+>   resolved (including the wall clock given three different ways across three official pages), and
+>   two honest holes stated in-file: the hosted gateway is closed-source, so the 504's wire body is
+>   documented but unverifiable, and which supervisor strategy the hosted platform runs is nowhere
+>   stated.
+> - **q2 — name the number.** *"Exported N of M to MyAnimeList before the export was interrupted.
+>   Export again to finish the rest."* This was option (b), gated in the PRD on "only if q1 forces
+>   it". q1 forced it, and **batching then made it the cheap option rather than the expensive one**:
+>   the client drives the chunk loop, so it already holds the running total. **It also fixes the two
+>   sibling messages** — a network drop or an expired session mid-sequence is caught by the same
+>   client loop, so all three failure kinds get the honest count, not just the catch-all fallback.
+> - **q3 + q5 — asked together, because both recommendations were wrong and the corrections
+>   interact.** A new **import-free `supabase/functions/_shared/pushTargets.ts`** holds both the
+>   validator and the path builder; `mal-push` imports it with the `.ts` extension, Jest imports it
+>   without and **executes** it. `malPutAuthed` keeps its generic signature.
+> - **q4 — as recommended**, and the premise was verified: `isUserFacingEdgeStatus` is true for any
+>   4xx and `edgeFunctions.ts`:33 rethrows the unwrapped body as a `UserFacingError`, so a 400's
+>   sentence **is** shown to the user verbatim.
+> - **q6 — out of scope**, as recommended, with its own entry in "What is still owed". Premise
+>   verified: `mal-discover` is a public read proxy, no bearer token, no write.
+> - **q7 — as recommended.** Path verified: Export is a `malLinked`-gated row in the ⋯ dialog
+>   (`app/(tabs)/index.tsx`:437-451) behind the confirm dialog.
+> - **NEW — the ceiling mechanism, a question q1's answer created.** **Batch across invocations.**
+>   The client slices `targets` into chunks well under the ceiling and calls `mal-push` once per
+>   chunk, accumulating `updated`/`failed`. No migration, no new table, the Edge Function stays
+>   dumb, and each invocation is bounded **by construction rather than by a number nobody derived** —
+>   which is why it beat the cap option on plan 46's ordering lesson.
+>
+> ### Two corrections to this PRD's own text, found by verification before the asking
+>
+> **Both were mine, not the list's — the fourth round running where that is true.**
+>
+> - **q5's premise was false.** This file says executing Edge Function code in Jest is "a new
+>   pattern, not a tweak". It is the repo's **established and preferred** pattern:
+>   `__tests__/oauthOrigin.test.ts`:9 imports `supabase/functions/_shared/oauthOrigin` directly, and
+>   that module's own header says it is written "free of imports and of `Deno.` globals" precisely
+>   so it can be "imported and tested directly by Jest **instead of having its source text asserted
+>   against the way `__tests__/deleteAccount.test.ts` is forced to**." No `moduleNameMapper` is
+>   needed — Deno writes the specifier with the extension, Jest without.
+> - **q3's reasoning was false.** This file argues against moving path safety into `malProxy.ts`
+>   because it "touches four functions for one caller's bug". **`malPutAuthed` has exactly one
+>   caller.** The GET helpers are separate functions and are untouched by changing it. The option
+>   was still not taken, but on *layering* grounds — it would hardcode the
+>   `anime/{id}/my_list_status` endpoint shape into a generic HTTP helper — not on cost.
+>
+> ### What changes below
+>
+> Scope's "Out" list loses **per-batch progress ticks**: batching partially reverses a Phase 8
+> decision, and that is accepted deliberately. Per-*entry* ticks stay out. Success criterion 7 is
+> unconditional. The implementation plan gains a step.
+
+**Status: SIGNED OFF 2026-11-18, round twenty-seven's pick. Not built.**
 
 Plan 55. Chosen by the user over three inherited candidates (the second preference signal, the
 monochrome placeholder, the duplicate favicon). Brought by the round rather than inherited — the
@@ -165,8 +253,8 @@ not in Postgres, not in the response, not on screen.
    `malPutAuthed` — and fails on each guard removed **separately** (the standing mutation bar).
 6. **Zero behaviour change for a successful push from the real client**: the same targets, the same
    PUTs in the same order, the same `"Exported N to MyAnimeList"`.
-7. *(only if q1 finds the ceiling reachable)* A push of the user's whole library either completes, or
-   reports honestly how far it got.
+7. **A push of the user's whole library either completes, or reports honestly how far it got.**
+   *(No longer conditional — q1 found the 150 s ceiling reachable at the user's own N.)*
 
 ---
 
@@ -190,8 +278,11 @@ not in Postgres, not in the response, not on screen.
   gate*, not a decision — see Constraints.
 - **Widening the push** to `DROPPED`, to any second field, or to manga. That is a §3(a)(xii)
   decision and §8:204 says so; it would be its own PRD and its own §4(b) question.
-- **Per-entry progress ticks.** Removed deliberately in Phase 8 (`MalPushRepository.ts`:24-27) and
-  not coming back; q2(b) is about a *final* count, not a stream.
+- **Per-*entry* progress ticks.** Removed deliberately in Phase 8 (`MalPushRepository.ts`:24-27) and
+  not coming back. **Per-*batch* ticks DO come back** — the batching answer requires a client-side
+  chunk loop, which restores a real `PUSHING { completed, total }` tick per chunk. That partially
+  reverses a Phase 8 decision and is **accepted deliberately**, not overlooked: it is what makes
+  q2's honest count available for free.
 - **`mal-discover`'s unvalidated fields.** Real, found by the same reading, and **q6** recommends
   leaving it out with its own entry in "What is still owed".
 - Every other Edge Function's validation, and the `Access-Control-Allow-Origin: '*'` note round
@@ -354,36 +445,52 @@ Both go into `CHECKS.md` and into this plan's gate line together, per the standi
 
 ## Implementation plan
 
-**Step 1 — q1's vendor read.** *Only if q1 is answered yes, and it is asked alone.* Read Supabase's
-own documentation on Edge Function execution limits with the `research` skill — primary sources
-only, every claim cited, the page's own last-modified date where it states one. Write
-`docs/research/supabase-edge-function-limits.md` and **add its row to `docs/research/README.md` in
-the same sitting**, or the file is invisible. **Check:** the file exists, is cited, and answers in
-one sentence whether N serial PUTs at up to 20s each can hit a ceiling — with the user's own N from
-q1 put beside it.
+**Step 1 — q1's vendor read. ✅ DONE 2026-11-18.**
+`docs/research/supabase-edge-function-limits.md` and its `README.md` row. Its verdict is in the
+sign-off block above: the binding ceiling is the **150 s request idle timeout**, the same on free
+and paid, and it is reachable at the user's own N of 50–200.
 
-**Step 2 — the gate.** In `mal-push/index.ts`, ahead of the loop: `Array.isArray(targets)`; per
-target, `Number.isInteger(malId) && malId > 0` and `status` in the three literals. On any failure,
-one 400 with q4's sentence — the whole body refused, not filtered, because a half-accepted push is
-a worse outcome than a refused one. Comment it with what it is and is not (a wire gate, not a
-decision), citing `SPECS.md` §8 rather than `CLAUDE.md`. **Check:** a normal export still reports the
-same N.
+**Step 2 — the gate, in its own module.** New `supabase/functions/_shared/pushTargets.ts`, **written
+with no imports and no `Deno.` globals** so Jest can execute it — follow `_shared/oauthOrigin.ts`,
+which exists to demonstrate exactly this and whose header explains why. It exports the validator
+(`Array.isArray(targets)`; per target `Number.isInteger(malId) && malId > 0`, and `status` one of
+the three literals) and the path builder, so `mal-push` cannot spell a path any other way.
+`malPutAuthed` keeps its generic signature. On any failure, one 400 with q4's sentence — the whole
+body refused, not filtered, because a half-accepted push is worse than a refused one. Comment it
+with what it is and is not (a wire gate, not a decision), citing `SPECS.md` §8.
+**Check:** a normal export still reports the same N.
 
-**Step 3 — tell the truth.** q2's message in `handlePushToMal`'s catch, and the two
-`userFacingMessage` branches it reaches first. **Check:** part 2 of q7.
+**Step 3 — batch across invocations.** `MalPushRepository.pushStatusesToMal` slices `targets` into
+chunks sized well under the 150 s ceiling and calls `callMalPush` once per chunk, accumulating
+`updated`/`failed` and emitting a `PUSHING { completed, total }` tick per chunk. **Derive the chunk
+size on paper from the reading's `N ≳ 150 / L`, and write the derivation into the commit** — it is a
+bound, not a guess, and the standing rule is that no expected figure is read off what the
+implementation returned. The Edge Function is unchanged by this step: it stays a dumb proxy that
+loops over whatever it is handed.
+**Check:** a full export of the user's own library completes and reports the same N as the dialog.
 
-**Step 4 — the test.** q5's shape, with the mutation bar run explicitly and its result written into
-the commit message.
+**Step 4 — tell the truth.** q2's message, built from the count the chunk loop already holds:
+*"Exported N of M to MyAnimeList before the export was interrupted. Export again to finish the
+rest."* It must cover all three failure kinds the loop can catch — the catch-all, and the network
+and session branches `userFacingMessage` reaches first. **Check:** part 2 of q7.
 
-**Step 5 — the documentation.** One sentence in `SPECS.md` §8 saying where the scope is now
+**Step 5 — the test.** q5's answer: a Jest test that **imports and executes**
+`_shared/pushTargets.ts`, asserting on real inputs and outputs — a non-array body, a non-integer
+`malId`, a fourth status string, and the happy path. **Every expectation derived on paper from the
+rules in step 2, never read off what the implementation returned.** Run the mutation bar explicitly
+— remove each guard separately, confirm each removal fails its own assertion and no other — and
+write the result into the commit message.
+
+**Step 6 — the documentation.** One sentence in `SPECS.md` §8 saying where the scope is now
 enforced — the client decides *what* to push, the function refuses anything outside the three
 statuses and the anime endpoint. Fix `MalPushRepository.ts`:3's SQLite claim **unless `prd/36`'s
 census already owns it**. No `CLAUDE.md` change: guardrail #3's wording is right, it is the
 mechanism behind it that was missing.
 
-**Step 6 — deploy and hand over the check.** `npx supabase functions deploy mal-push --use-api
+**Step 7 — deploy and hand over the check.** `npx supabase functions deploy mal-push --use-api
 --yes`, verified with `functions list`, then q7's two parts to the user. **Nothing is pushed to git
 until they confirm.**
 
-*(Steps 2–6 are the two-step plan plus its trimmings. If q1 finds the ceiling reachable, a step
-lands between 2 and 3 for the cap or the resumable record, and success criterion 7 comes with it.)*
+*(Seven steps, against the two the PRD guessed at before q1 was read. Steps 3 and 4 are the ones q1
+bought: the ceiling is reachable at this user's N, so batching is required rather than optional, and
+success criterion 7 is unconditional.)*

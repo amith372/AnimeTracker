@@ -54,12 +54,10 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there are two: plan 55 (`prd/41`, new 2026-11-18) and
-> plan 48 (`prd/34`). Take 55 first** — it is a defect plan on the app's only external write path,
-> and plan 48 is blocked on a measurement a session cannot take. **55's q1 is a vendor read asked
-> alone** (can a serial loop of N PUTs hit a Supabase execution ceiling), and it carries **one
-> question only the user can answer: the N their own Export dialog shows**. Ask those two together,
-> then q2–q7 in a single round.
+> **"continue with the sign-offs"** → **there is ONE left: plan 48 (`prd/34`).** Plan 55 was
+> **signed off 2026-11-18** — its q1 read landed
+> (`docs/research/supabase-edge-function-limits.md`) and every question is answered in that PRD's
+> own `## SIGNED OFF` block, which is where to read them.
 > **Plan 48's** q1 is answered *yes* — measure the login column's real height before any size is
 > chosen — but the measurement needs **the user to start the dev server**, and a session does not
 > start one. Once it is run, q2–q7 go up in a single round; **q5 is the one to read rather than
@@ -145,9 +143,8 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ **TWO are: plan 55 (`prd/41`, written 2026-11-18) and
-> plan 48 (`prd/34`), the latter only for want of a
-> measurement.** The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
+> ~~**Twelve sign-offs are now waiting.**~~ **ONE is: plan 48 (`prd/34`), and only for want of a
+> measurement** — plan 55 was signed 2026-11-18, the day it was written. The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
 > the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
 > were written** — "the nine", "the ten", "the eleven", "the thirteen" — and **every one of those
@@ -3484,7 +3481,44 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 55 — The export that says nothing happened · **WRITTEN 2026-11-18, round twenty-seven's pick. AWAITING SIGN-OFF — q1 is a vendor read to be asked alone, and it carries the one question only the user can answer**
+# Plan 55 — The export that says nothing happened · **SIGNED OFF 2026-11-18, the day it was written. q1's read found a THIRD ceiling nobody had modelled — a 150s request idle timeout, the same on free and paid — and it is reachable at this user's own N, so batching is required and criterion 7 is unconditional**
+
+**Seven steps, against the two the PRD guessed at before q1 was read.** Every answer is in
+`prd/41`'s own `## SIGNED OFF 2026-11-18` block; what follows is only what another plan needs.
+
+**The reading is `docs/research/supabase-edge-function-limits.md`** (step 1, done 2026-11-18).
+**Three things from it that other work will want**, because they are facts about this whole backend
+and not about the push:
+- **The binding ceiling for any Edge Function that answers only at the end is the 150-second
+  *request idle timeout*, not the 400s wall clock and not the 2s CPU budget.** CPU **excludes async
+  I/O** — four official wordings — so an I/O-bound loop burns wall clock at ~1s/s and almost no CPU.
+  The idle timeout is **the same on free and paid** and nothing resets it. Any future function that
+  loops over network calls before responding inherits this, `mal-import` included.
+- **A timed-out invocation returns 504 with an EMPTY body**, which walks straight past
+  `edgeFunctions.ts`'s `UserFacingError` branch (it needs a `detail`, and `context.clone().json()`
+  throws on empty) and lands on the caller's fallback string. **Any screen whose fallback asserts
+  something about state is wrong in exactly the way this plan's does.**
+- **A function is NOT torn down when the client disconnects** — the drop-cancel hook is commented
+  out behind a `FIXME` in the runtime source. **This project is on the FREE plan**, so the worker
+  dies at 150s and nothing lands behind the message. **On a paid plan it keeps running for up to a
+  further 250 seconds.** Recorded as a **migration hazard**: moving this project to a paid plan
+  makes this class of defect worse, and nothing else in the repo would say so.
+
+**Two corrections the sign-off made to the PRD's own text, and both were mine** — the fourth round
+running where the error was in my candidate description rather than in the carried list:
+- **Executing Edge Function code in Jest is NOT a new pattern.** `__tests__/oauthOrigin.test.ts`:9
+  imports `supabase/functions/_shared/oauthOrigin` directly, and that module is written "free of
+  imports and of `Deno.` globals" precisely so it can be, **"instead of having its source text
+  asserted against the way `__tests__/deleteAccount.test.ts` is forced to."** Deno writes the
+  specifier with the `.ts` extension, Jest without; no `moduleNameMapper` needed. **This is the
+  repo's preferred shape for any testable Edge Function logic** — reach for it before source-reading.
+- **`malPutAuthed` has exactly one caller**, not four. The PRD argued against touching it on a cost
+  that does not exist. It was still left alone, but on layering grounds.
+
+**What a builder needs to know before starting:** the chunk size in step 3 is **derived on paper**
+from the reading's `N ≳ 150 / L` and the derivation goes in the commit — it is a bound, not a
+guess. Step 5's test imports and executes the new `_shared/pushTargets.ts` and runs the mutation bar
+per guard. Step 7's check **writes to the user's real MAL list**, which is the feature working.
 
 `prd/41-the-export-that-says-nothing-happened.md`. **Brought by the round, not inherited** — the
 eighth time in nine. Chosen over all three entries on the carried list, which are therefore
