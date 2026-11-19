@@ -107,8 +107,13 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE LEFT, plan 48 (`prd/34`), and it is blocked on
-> a measurement a session cannot take** — see below. **Plan 58 was signed off 2026-11-19, the day it
+> **"continue with the sign-offs"** → **TWO, and only one of them can actually be opened: plan 59
+> (`prd/45`, written 2026-11-19 by round twenty-nine) and plan 48 (`prd/34`), the latter still
+> blocked on a measurement a session cannot take** — see below. **Open plan 59's by asking its q1
+> alone**: it decides whether the unhandled rejection is in scope, and therefore whether the plan is
+> four steps or one line of JSX. Its q2 is the one to read rather than take — the recommendation
+> contradicts the entry that produced the plan, and `discover.tsx`:205-208 is the text that settles
+> it. **Plan 58 was signed off 2026-11-19, the day it
 > was written**: q1 **(b)**, say it before you leave; q2 no success confirmation; q3 the Library's
 > sentence verbatim; **q4 CHANGED**; q5 a source scan with a **two**-entry allowlist; q6 nothing
 > outside the code. Its answers and the three things the sign-off's measurement found are in
@@ -312,13 +317,34 @@ check the user runs, and stop.
 > plan with no code against a live complaint. **When an answer could have come from either option,
 > ask again on the distinguishing fact rather than proceeding.**
 >
-> ### Round twenty-eight RAN 2026-11-19 and brought its own candidate — **the ninth time in ten
-> rounds.** It is `prd/44-the-remove-that-says-nothing.md` and **plan 58**, unsigned; what the
-> round found is in that file and in plan 58's section. **The round also left one new candidate
-> behind it, recorded in "What is still owed": `app/(tabs)/recommend.tsx` has no `Snackbar` at
-> all**, so it is the one return surface in the app that cannot report anything.
+> ### Round twenty-nine RAN 2026-11-19 — **the first round in nine to be carried by an inherited
+> candidate, and it still had to bring its own to have a choice to offer.** The user picked the
+> inherited one: `prd/45-the-refresh-that-never-comes-back.md` and **plan 59**, **unsigned**. What
+> the round found is in that file and in plan 59's section. **Two things it leaves behind.** The
+> candidate list is **not** empty this time — the two it brought and the user did not pick are
+> recorded in "What is still owed" **with their reading already paid for**: `mal-discover`'s
+> unvalidated path (the only public MAL proxy that validates nothing, and the only one putting
+> caller strings into a MAL *path*, where `new URL()` normalises `..` away) and, as a possible fold
+> with it, `_shared/cors.ts`'s wildcard origin. And the round's own lesson: **the entry's framing
+> was wrong in the direction that would have made the fix worse** — it asked for a `Snackbar` on a
+> screen that already has a notice slot and five Portals, so building what the entry said would
+> have added the one component `discover.tsx` had already reasoned its way out of.
 >
-> ### The candidates for round twenty-eight — **ALL THREE BUILDABLE ONES ARE TAKEN, 2026-11-19. The list is empty but for the gated entry.** *(Offered as four in round twenty-seven, which took none of them; `prd/42` took the preference signal and `prd/43` took both icon entries as one file.)*
+> ### Round twenty-eight RAN 2026-11-19 and brought its own candidate — **the ninth time in ten
+> rounds.** It is `prd/44-the-remove-that-says-nothing.md` and **plan 58**, signed off and complete
+> in code the same day; what the round found is in that file and in plan 58's section. **The round
+> also left one new candidate behind it** — `app/(tabs)/recommend.tsx` having no `Snackbar` at
+> all — and **round twenty-nine took it**, which is the first time in nine rounds an inherited entry
+> was the pick.
+>
+> ### The candidates for round thirty — **TWO, both brought by round twenty-nine and both with their reading done; plus the gated entry.** *(Round twenty-eight's three were all taken on 2026-11-19 by `prd/42` and `prd/43`, and its own leftover was taken by round twenty-nine as `prd/45`. Full entries in "What is still owed".)*
+>
+> - **`mal-discover`'s unvalidated path** — `index.ts`:20-30 interpolates `body.year`/`body.season`
+>   raw, `buildUrl` hands it to `new URL()`, and the two sibling public proxies already validate in
+>   one line each (`mal-anime-detail`:16, `mal-recommendations`:31). Public MAL data only, but it is
+>   our `MAL_CLIENT_ID` being steered, and guardrail #3's §6 burden duty is what it touches.
+> - **`_shared/cors.ts`'s wildcard origin** — a note since plan 52's round. Offered as a fold with
+>   the above on 2026-11-19 and not taken; it becomes a candidate only beside it.
 >
 > - ~~**A second preference signal, derived from our own marks**~~ — **WRITTEN 2026-11-19:
 >   `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md`, plan 56, signed off the same
@@ -2807,12 +2833,32 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   `app/series/[id].tsx`:247's Remove; the one other swallow (`clearNewSeasonAvailable`:139) carries
   a stated reason; and there is no cross-screen message channel anywhere
   (`useLocalSearchParams` is in three files, none of them a tab screen).
-- **`app/(tabs)/recommend.tsx` has no `Snackbar` at all — found 2026-11-19 by plan 58's census,
-  left out of it on purpose.** It is one of the two screens `useBackDestination` can return you to,
-  and the only one with no way to say anything to the user. It is not a defect on its own today —
-  nothing currently tries to report there — but it is what makes the "report where you land" branch
-  of `prd/44` q1 expensive, and it becomes a real gap the moment any write fired from Detail needs
-  to be reported after a navigation. **A candidate, with its measurement already paid for.**
+- ~~**`app/(tabs)/recommend.tsx` has no `Snackbar` at all**~~ — **PROMOTED 2026-11-19**, round
+  twenty-nine's pick and the user's choice of the three put up. It is
+  `prd/45-the-refresh-that-never-comes-back.md` and **plan 59**, unsigned. One line, because the PRD
+  holds the rest — **what a future round needs is only that the entry's own framing did not
+  survive**: the screen is not missing a surface (`recomputeMessage` renders a one-line notice at
+  `recommend.tsx`:687-691 and the `FAILED` branch *clears* it), a Snackbar here is foreclosed by
+  `discover.tsx`:205-208 on a screen carrying five Portal dialogs, and the real defect is a tier
+  worse than silence — `fetchRecommendations` has **no `try`/`catch` at all** and `load()` does not
+  `.catch()`, so an offline first load sits on "Loading…" forever and an offline *refresh* leaves
+  the header spinner permanently where the refresh button was. **Also read in the same sitting and
+  not to be re-audited:** all 23 `catch` sites in `src/` carry a written reason **except**
+  `EntryImageRepository.ts`:28-30, which is that PRD's q7 fold.
+- **`mal-discover` is the only public MAL proxy that validates nothing, and the one that
+  interpolates caller strings into a MAL path — brought by round twenty-nine, not picked.** The
+  reading is paid for: `supabase/functions/mal-discover/index.ts`:20-30 takes `body.year` and
+  `body.season` straight into `` `anime/season/${body.year}/${body.season}` ``, and `malProxy.ts`'s
+  `buildUrl` hands that to `new URL()`, where `..` segments normalise away — so a caller holding the
+  anon key (which ships in the client bundle; `verify_jwt` is satisfied by it) can steer **our**
+  `MAL_CLIENT_ID` at arbitrary `api.myanimelist.net` paths, and `offset` is unbounded. **The
+  precedent for the fix is three lines in the file next door:** `mal-anime-detail`:16 and
+  `mal-recommendations`:31 both reject on `typeof id !== 'number'`. Public MAL data only (the
+  client-id header is not a bearer, so no user list is reachable), but it touches guardrail #3's
+  §6 burden duty and risks the one credential the whole app depends on. **A candidate.**
+- **`_shared/cors.ts` sends `Access-Control-Allow-Origin: '*'` on every function** — recorded as a
+  note by plan 52's round, offered as a fold with the entry above by round twenty-nine and not
+  taken. Still a note; it only becomes a candidate alongside that one.
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -3614,6 +3660,54 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 59 — The refresh that never comes back · **WRITTEN 2026-11-19 by round twenty-nine, UNSIGNED — nine questions, and q1 is to be asked and answered alone because it decides the plan's shape, not just an answer**
+
+`prd/45-the-refresh-that-never-comes-back.md`. The carried candidate — the one round twenty-eight
+left behind — chosen by the user over the two `mal-discover` options this round brought. The surface
+is `app/(tabs)/recommend.tsx` (one function, one branch, one line of JSX), one new pure module in
+`src/domain/` with its test, and, if q7 says so, `EntryImageRepository.ts` plus
+`EntryImageDialog.tsx`. No migration, no Edge Function, no MAL call, no change to what the
+recommendation pipeline computes.
+
+**What the verification changed, in short — the entry was right about the grep and wrong about the
+fix, which is the eighth round running that the carried entry has not survived close reading.**
+
+- **The screen is not missing a surface.** `recomputeMessage` already renders a one-line notice
+  above the list (`recommend.tsx`:687-691, plan 9 step 3's own idiom), and the `FAILED` branch at
+  :209-215 **clears it** rather than writing into it. So "add a `Snackbar`" is probably the wrong
+  answer, and `discover.tsx`:205-208 argues against it outright — a Paper `Snackbar` is a Portal,
+  this screen carries **five** Portal dialogs, and the one that wins is invisible behind the other
+  on a phone.
+- **The worse defect, and the one the entry does not mention:** `fetchRecommendations` has **no
+  `try`/`catch` anywhere in it** and `load()` calls it without `await` and without `.catch()`. Its
+  first two statements reject when the Postgres read fails (`retry: 1`, so within seconds). Offline,
+  **a first load sits on "Loading…" forever** with no error and no retry, and **a refresh leaves the
+  header's `ActivityIndicator` permanently where the refresh button was** — so the screen cannot be
+  retried without navigating away, and the spinner's own comment says it is there to suppress a
+  second refresh. The branch that would report is unreachable for the common failure.
+- **The silent branch has two callers and only one is a request** — `refreshFromMal` (:248) and the
+  hydration staleness recompute (:238). `keepVisible` is true in both, so the obvious one-line fix
+  would greet a user who just opened the screen with an error about work nobody asked for. It needs
+  a `requested` flag, not a message (q3).
+- **The two tabs on this one screen disagree**, which is plan 58's shape inside a single file: Catch
+  up has `LoadFailure` wired properly at :630-640 with `userFacingMessage`, a retry and an
+  `isSessionError` escape; Recommended has the hole.
+- **The better message belongs to the path that says nothing.** A `FAILED` event's string comes from
+  `DiscoverRepository.ts`:265-267, which interpolates `e.message` — exactly what `errorMessage.ts`
+  exists to keep off screen — while a *caught* rejection is an error object and can go through
+  `userFacingMessage`.
+- **Two notes, deliberately out of scope:** `onRetry={load}` (:702) is passed straight to `onPress`,
+  so `load` is called with a `GestureResponderEvent` as its `opts` — harmless only because both
+  options read as `undefined`, and the `() => void` prop type is what hides it; and the fold, which
+  is a **false statement rather than a silence** — `EntryImageDialog.tsx`:76-79 renders a failed
+  fetch as "No summary available for this one.", a claim about MAL's data.
+
+**Two things a sign-off must not take at face value.** q2's recommendation (reuse the notice slot)
+contradicts the entry that produced the plan, so read `discover.tsx`:205-208 rather than the
+recommendation. And q1 is the one asked alone: if it comes back (b), criteria 1 and 2 are
+unreachable and the plan collapses to one branch and one line of JSX — the permanent spinner, the
+only symptom here that costs the user the screen, would stay.
 
 # Plan 58 — The Remove that says nothing · **COMPLETE IN CODE 2026-11-19, all three steps, the day it was signed off. Owes check T, the user's, and nothing else**
 
