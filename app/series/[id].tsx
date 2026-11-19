@@ -69,7 +69,26 @@ export default function SeriesDetailScreen() {
   const colors = useThemeColors();
   const synopsisPress = usePressFeedback('card');
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { series, isLoading: libraryLoading, error: libraryError } = useSeries(id);
+  const { series: liveSeries, isLoading: libraryLoading, error: libraryError } = useSeries(id);
+  // Whether a Remove is in flight, and the copy of the series that keeps this screen on its feet
+  // while it is — plan 58 step 2, prd/44 q4.
+  //
+  // **Why a held copy rather than a flag alone.** `deleteSeries` is optimistic, so the series
+  // leaves the cache the instant the write is made; `liveSeries` goes undefined, the `!liveSeries`
+  // branch below wins, and the whole main return — *including the confirm dialog, which is rendered
+  // inside it* — unmounts. The dialog would therefore vanish at exactly the moment it is supposed
+  // to be showing that the removal is running, and a failure would read as "This show isn't in your
+  // library." flashing up and then flipping back to the show. This hold is what makes "await the
+  // write, then navigate" possible at all; it is not a safety net around it.
+  //
+  // Written during render on purpose: it is the standard previous-value ref, it writes the same
+  // value every time for a given render, and nothing reads it except the line below. An effect
+  // would be one render too late — the render where `liveSeries` first goes undefined is the one
+  // that needs it.
+  const [removing, setRemoving] = useState(false);
+  const heldSeries = useRef<Series | null>(null);
+  if (liveSeries) heldSeries.current = liveSeries;
+  const series = liveSeries ?? (removing ? heldSeries.current : null);
   // The one way off this screen, and the words for it. Every exit below — the corner button in
   // both registers, the load-failure escape hatch, the not-in-library empty state, and leaving
   // after a remove — goes through this, so they cannot disagree about where "back" is or dead-end
@@ -233,18 +252,42 @@ export default function SeriesDetailScreen() {
     );
   }
 
-  // Navigates away first, then commits: the delete is optimistic, so staying here would leave the
-  // screen rendering a series that's already gone from the cache ("Not found") for a beat. Errors
-  // still surface — the Library screen this returns to shows its own snackbar path... which it
-  // doesn't for this, so the alert is kept simple: a failed delete rolls the row back into the
-  // list, which is itself the visible feedback.
-  function confirmRemove() {
-    setRemoveConfirmVisible(false);
-    // The same exit the corner button uses, not a bare router.back(): on a cold load of
-    // /series/<id> there is nothing to pop, which would have left the user looking at the Detail
-    // screen of a series that no longer exists.
-    back.onPress();
-    deleteSeries(series!.id).catch(() => {});
+  // Commits first, then navigates — plan 58 step 2, prd/44.
+  //
+  // **It used to navigate first and swallow the error** (`deleteSeries(...).catch(() => {})`), on
+  // the reasoning that the Library it returned to would show the failure. That was false twice
+  // over: the Library has a snackbar path and uses it for *its own* Remove, but nothing lets a
+  // write fired from this screen address the screen it returns to — and the other screen that can
+  // be returned to, Recommendations, has no reporting surface at all. The fallback the old comment
+  // offered, "the rolled-back row is itself the visible feedback", holds only while the row happens
+  // to be on screen: the Library is a virtualised grid and the user has by then been taken
+  // somewhere else. So a failed Remove was indistinguishable from a successful one.
+  //
+  // `removing` holds the screen up for the round trip (see the hold at the top of this component),
+  // so the dialog stays put with a pending Remove and nothing moves until the write answers.
+  async function confirmRemove() {
+    if (!series) return;
+    const { id: seriesId, title } = series;
+    setRemoving(true);
+    try {
+      await deleteSeries(seriesId);
+      setRemoveConfirmVisible(false);
+      // The same exit the corner button uses, not a bare router.back(): on a cold load of
+      // /series/<id> there is nothing to pop, which would have left the user looking at the Detail
+      // screen of a series that no longer exists. `removing` is deliberately *not* cleared here —
+      // this screen is on its way out, and clearing it would drop the hold and flash the
+      // not-in-library branch between the write landing and the navigation finishing.
+      back.onPress();
+    } catch (e) {
+      // Cleared before the message, so the restored series (optimisticLibraryUpdate rolls back
+      // before it re-throws) is what renders under the snackbar rather than the held copy.
+      setRemoving(false);
+      setRemoveConfirmVisible(false);
+      // The Library's own sentence, word for word (app/(tabs)/index.tsx's handleRemove): one
+      // failure should not be described two ways by two screens, and this one names the outcome
+      // rather than the mechanism — the show is still there, which is the thing the user needs.
+      setMessage(userFacingMessage(e, `Couldn't remove "${title}". It's still in your library.`));
+    }
   }
 
   /**
@@ -363,7 +406,15 @@ export default function SeriesDetailScreen() {
 
   const removeConfirmDialog = (
     <Portal>
-      <Dialog visible={removeConfirmVisible} onDismiss={() => setRemoveConfirmVisible(false)} style={dialogStyle}>
+      {/* `dismissable={false}` only while the write is in flight: a backdrop press there would
+          close the one thing showing that anything is happening, and the screen behind it is being
+          held up by `removing` rather than by the cache. */}
+      <Dialog
+        visible={removeConfirmVisible}
+        onDismiss={() => setRemoveConfirmVisible(false)}
+        dismissable={!removing}
+        style={dialogStyle}
+      >
         <Dialog.Title>Remove from library?</Dialog.Title>
         <Dialog.Content>
           <Text variant="bodyMedium">
@@ -372,8 +423,10 @@ export default function SeriesDetailScreen() {
           </Text>
         </Dialog.Content>
         <Dialog.Actions>
-          <Button onPress={() => setRemoveConfirmVisible(false)}>Cancel</Button>
-          <Button textColor={colors.red} onPress={confirmRemove}>
+          <Button onPress={() => setRemoveConfirmVisible(false)} disabled={removing}>
+            Cancel
+          </Button>
+          <Button textColor={colors.red} onPress={() => void confirmRemove()} loading={removing} disabled={removing}>
             Remove
           </Button>
         </Dialog.Actions>
