@@ -43,7 +43,7 @@ check the user runs, and stop.
 > **BOTH ARE WRITTEN, 2026-11-19, AND THE RULE HAS REVERTED. This whole block is history —
 > "write all the prds" is spent.** They are
 > `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md` (**plan 56**, signed off the same
-> day) and `prd/43-two-icon-slots-pointing-at-the-wrong-file.md` (**plan 57**, unsigned). Each one's
+> day) and `prd/43-two-icon-slots-pointing-at-the-wrong-file.md` (**plan 57**, signed off 2026-11-19). Each one's
 > findings are in its own file and in its paragraph below.
 > **From here: one PRD per sitting, the user picks, and the asking is restored** — but **the carried
 > buildable list is now EMPTY.** All three entries were taken (the preference signal by 42, the
@@ -107,11 +107,16 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there are TWO: plan 57 (`prd/43`, written 2026-11-19) and
-> plan 48 (`prd/34`). Take 57 first** — plan 48 is blocked on a measurement a session cannot take,
-> and 57 is blocked on nothing: **q1 is its only real fork** (drop the slot, two lines; or cut the
-> A by script, four steps) and **no vendor read is owed**, the facts being in
-> `docs/research/android-adaptive-icon.md` already. Plan 56 was **signed off 2026-11-19, the day it
+> **"continue with the sign-offs"** → **there is ONE LEFT, plan 48 (`prd/34`), and it is blocked on
+> a measurement a session cannot take** — see below. **Plan 57 was signed off 2026-11-19**, the day
+> after it was written, all seven as recommended: **q1 (d)**, cut the A alone by script, and **q4
+> (a)**, point `web.favicon` at `icon.png` and delete the 4.5 MB copy. Its answers, the three things
+> the sign-off's own measurement found and **the build order they create** are in `prd/43`'s own
+> `## SIGNED OFF` block. **The one thing a builder must carry out of it: the largest component's
+> pixel count is resampler-dependent** (11,692 here against the writing sitting's 11,685, with the
+> bbox and the 7.60% ink identical), so step 4 asserts ink coverage and centroid **within a band**,
+> never a count and never a hash — and **step 2 (the favicon) is independent and can land first and
+> alone**, while steps 3–5 sit behind plan 47 step 4. Plan 56 was **signed off 2026-11-19, the day it
 > was written**, every question as recommended — its answers and the two findings the re-read produced are in `prd/42`'s
 > own `## SIGNED OFF` block. Plan 55 was **signed off 2026-11-18** — its q1
 > read landed (`docs/research/supabase-edge-function-limits.md`) and every question is answered in
@@ -301,7 +306,8 @@ check the user runs, and stop.
 > ### The candidates for round twenty-eight — **ALL THREE BUILDABLE ONES ARE TAKEN, 2026-11-19. The list is empty but for the gated entry.** *(Offered as four in round twenty-seven, which took none of them; `prd/42` took the preference signal and `prd/43` took both icon entries as one file.)*
 >
 > - ~~**A second preference signal, derived from our own marks**~~ — **WRITTEN 2026-11-19:
->   `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md`, plan 56, unsigned.** The entry
+>   `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md`, plan 56, signed off the same
+>   day.** The entry
 >   as carried said the signal comes from **`drop_reason`, `WONT_WATCH` marks and how far the user
 >   got**, and only the compliance half of that sentence survived the reading: **`drop_reason` is
 >   barred from the ranker by `src/domain/dropReason.ts`:9-13 and `prd/7`:161-164**, "how far" is
@@ -2741,7 +2747,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
 - **The positive half has no input to discriminate on, and the ranker disagrees with the model about
   that in writing — PROMOTED, 2026-11-19.** `prd/31` q3 option (c), answered "(a) for this plan, (c)
   as a follow-up". It is `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md` and **plan
-  56**, unsigned. The defect in one line: `buildTagAffinity`'s positive loop reads **one** field,
+  56**, signed off 2026-11-19. The defect in one line: `buildTagAffinity`'s positive loop reads **one** field,
   `liked`, so a show finished over six seasons and an imported `WATCHED_PARTIAL` sitting at 0/5
   both contribute `DEFAULT_WEIGHT = 1`. Meanwhile `tasteBucketOf` (`src/domain/tasteProfile.ts`:165-169)
   **excludes `WATCHED_PARTIAL` from the model's neutral bucket for exactly that reason, and says so**
@@ -3553,7 +3559,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 57 — Two icon slots pointing at the wrong file · **WRITTEN 2026-11-19, UNSIGNED. The second of the suspended sitting's two, and the fold the user chose over two files. Its verification killed `prd/33` Q9's option (c) as written and produced a fourth option nobody had listed**
+# Plan 57 — Two icon slots pointing at the wrong file · **SIGNED OFF 2026-11-19, the day after it was written, all seven as recommended: (d) cut the A by script, (a) delete the favicon copy. The sign-off's re-measurement changed nothing material — the first time in nine rounds — but it found that the pixel count is resampler-dependent, so step 4's assertions take a tolerance**
 
 `prd/43-two-icon-slots-pointing-at-the-wrong-file.md`. Both halves are `prd/33` follow-ups:
 `monochromeImage` points at a chevron that is not this app's mark, and `web.favicon` points at a

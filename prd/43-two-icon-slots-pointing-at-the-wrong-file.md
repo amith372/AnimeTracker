@@ -313,3 +313,75 @@ in the test comes from this file, not from a run.
    the build will not have told you.
 4. Report all three. Clause 2 is the one worth photographing, since it is the surface nobody has
    looked at since the RN rewrite.
+
+---
+
+## SIGNED OFF 2026-11-19
+
+**All seven answered, every one as recommended, the day after the file was written.** The sitting
+re-measured every load-bearing figure in this file from the assets themselves before putting
+anything to the user, and **every one of them reproduced** — which is the first time in nine rounds
+that a verification pass changed nothing material. What it did add is in "What the sign-off's own
+measurement found" below, and one of those three items changes how step 4 must be written.
+
+**The answers:**
+
+1. **q1 — (d), cut the A alone, by script.** The option the measurement produced and the one that
+   both stops shipping a foreign shape and keeps an authored themed icon. The accepted cost is
+   stated rather than discovered: **the themed icon says A where the app says AT**, and the user
+   took that in preference to (b)'s one unthemed tile in a row of tinted ones.
+2. **q2 — `scripts/assets/generate-monochrome.py`, regenerating from `assets/icon.png`**, beside the
+   two that already exist. Verified: `scripts/assets/` holds exactly `generate-mark.py` and
+   `generate-adaptive-icon.py`, and both carry the header convention this one inherits.
+3. **q3 — fitted to the 66dp safe zone and centred.** Reproduced independently: the 185 × 240 bbox
+   fitted to 264 × 264 and centred gives **7.60%** ink on the 432 canvas, against the placeholder's
+   measured **7.14%**. The figure in criterion 3 stands exactly as written.
+4. **q4 — (a), point `web.favicon` at `./assets/icon.png` and delete `assets/favicon.png`.**
+   Verified: the two files are md5-identical at 4,489,518 bytes and `favicon.png` is named from
+   exactly one place, `app.json`:24.
+5. **q5 — extend plan 47 step 4's test when it lands; do not write a second one.** Verified: there
+   is no icon or asset test in `__tests__/` today, so there is nothing to collide with yet and
+   nothing to extend yet either. **See finding 3 below — the assertions must carry a tolerance.**
+6. **q6 — plan 47 step 4 (the test), then this plan's code, then ONE device check covering both.**
+   The disjointness condition holds under (d): this plan touches `monochromeImage`, `web.favicon`
+   and two files in `assets/`, and nothing in the colour layers.
+7. **q7 — one line in `DESIGN.md`** (what the themed icon depicts and why it is not the full
+   lockup), and the `build_plan.md`:4278 correction, **which was already made in the writing
+   sitting** — confirmed still struck at `build_plan.md`:4328.
+
+### What the sign-off's own measurement found
+
+**1. The chevron and the candidate were both rendered and looked at, not inferred.** The shipped
+`android-icon-monochrome.png` is a plain **∧** with none of the mark in it, at 432px and at 48px.
+The extracted A reads as a brush-stroke **A** at 48px. The 48px legibility claim in finding 4 was
+the one thing in this file that could not be settled by arithmetic, and it is now settled by
+looking — which is also the lesson plan 47 step 3 paid for.
+
+**2. The "next-largest of 713" is a family, not a speck.** The light band inside the 40px margin
+yields **16** components: the letterform at ~11,690 px, then **714, 691, 691, 669** and smaller —
+petal fragments, four of them, not one. **The 16:1 margin and the largest-component rule are
+unaffected**, and the ratio in finding 4 is right. The script header (q2) should say *family of
+petal fragments* rather than repeat the single figure, or the next reader measures it again.
+
+**3. The pixel count is resampler-dependent, and this changes step 4.** An independent
+LANCZOS 2048 → 432 reduction gave the largest component as **11,692 px** where the writing sitting
+measured **11,685**. The bbox (**185 × 240**) and the fitted ink coverage (**7.60%**) were identical
+to the digit. So the two figures that are stable across reduction paths are the ones to assert, and
+the raw pixel count is not. **Two consequences, both binding:**
+- **Step 4's assertions take a tolerance** — ink coverage and centroid within a stated band, never
+  an exact pixel count and never a file hash. q5 had already said "an invariant rather than a hash";
+  this is the measurement that shows the invariant itself needs a band.
+- **Step 3's check — "re-running the script reproduces the committed file byte for byte" — is only
+  true on the same Pillow build and the same resampling path.** It stays as the step's own gate
+  because it is run in the same sitting on the same machine, but it is **not** a property the test
+  may rely on, and the step should pin the Pillow version it was run under in the script header the
+  way `generate-adaptive-icon.py` pins its numbers.
+
+### Build order, which the answers create
+
+**Step 2 (the favicon) is independent of all of it and can land first and alone** — one line, one
+deletion, its own mechanical export-and-diff gate. **Steps 3–5 sit behind plan 47 step 4**, which q5
+and q6 together make a hard dependency: the test this plan extends does not exist yet. So the order
+is **plan 57 step 2 → plan 47 step 4 → plan 57 step 3 → plan 57 step 4 → one folded device check**
+(plan 47 step 5's three clauses plus this plan's themed-icon and favicon clauses, one uninstall and
+one `npx expo run:android` between them).
