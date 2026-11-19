@@ -3588,7 +3588,17 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 58 — The Remove that says nothing · **SIGNED OFF 2026-11-19, the day it was written. Five as recommended; q4 CHANGED because the confirm dialog unmounts with the screen, and the census turned out to be one swallow short**
+# Plan 58 — The Remove that says nothing · **STEP 2 LANDED 2026-11-19, the day it was signed off. Owes check T (the user's, and it needs the network off) and step 3, the source-scanning test, which is NOT built**
+
+**Step 2 is in**, and the implementation confirmed the sign-off's finding rather than discovering a
+new one: the hold is what makes the whole branch work. `confirmRemove()` now awaits `deleteSeries`,
+navigates with `back.onPress()` on success and reports the Library's own sentence on failure; the
+component keeps the last non-null series in a ref and renders from it while `removing` is set, so
+the dialog — which lives inside the main return — survives the optimistic write that empties the
+cache. `removing` stays set on the success path deliberately (clearing it would flash the
+not-in-library branch between the write landing and the navigation finishing) and is cleared before
+the message on the failure path (so the restored series renders under the snackbar, not the held
+copy). **Step 3 is the test and is owed**, which means nothing yet stops a new bare swallow.
 
 `prd/44-the-remove-that-says-nothing.md`. One function and one branch in `app/series/[id].tsx`,
 plus one test. No domain logic, no repository change, no migration.

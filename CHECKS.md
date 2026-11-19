@@ -7,6 +7,9 @@ including the reasoning this file compresses away.
 
 **3 of 34 gate checks left.** Nothing of the region move starts until they are all ticked.
 
+**Outside the gate, T is the newest** — the Remove fix of 2026-11-19, and the one check in this
+file that asks you to turn the network off.
+
 **Cleared, 31 of them:** 1–12, 15, 19–34, 36, 37 — i.e. everything but **13, 14, 35**. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 31 of 34 is the whole gate rather than 31 of 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
@@ -424,6 +427,34 @@ reason to read each of these for what it actually needs before assuming it needs
   the byte. **None of that has looked at the picture.** A hash says the file is the one that was
   measured and a byte count says the budget was met; whether the mark still renders is the one thing
   only you can say.*
+
+- [ ] **T. The Remove that used to say nothing — and the real check needs the network off.**
+  Plan 58 step 2, built 2026-11-19. Removing a show from the **Series Detail** screen used to
+  navigate away and swallow any failure, so a removal that did not work looked exactly like one
+  that did. It now waits for the write and tells you if it failed.
+  1. **The ordinary path first.** Open any show from the Library, press **Remove**, confirm.
+     **Expected:** it goes, and you land back on the screen you came from. Nothing new here — this
+     is the half that must not have broken.
+  2. **Then turn the network off** — airplane mode on the device, or the browser's offline mode
+     (DevTools → Network → Offline) on web — open another show, press **Remove** and confirm.
+     **Expected, in this order:** the Remove button shows a spinner; **nothing else on the screen
+     moves**; the dialog stays put and will not close if you tap outside it; then the dialog closes
+     and a message reads *"Couldn't remove "<show>". It's still in your library."* Turn the network
+     back on, go back, and **the show is still there** — which is the point.
+  3. **Watch for one specific wrong frame** while clause 2 runs: the words *"This show isn't in
+     your library."* must **never** appear, not even for an instant. That screen flashing up is the
+     exact failure the hold was built to prevent, and it is the one thing a passing implementation
+     and a broken one look most alike on.
+
+  **Failure is any of:** you are taken back with nothing said (the old behaviour), the
+  not-in-library screen flashes at any point, the dialog closes or can be dismissed while the
+  spinner is showing, or the message is a raw database error rather than the sentence above.
+
+  *A browser is enough — no device, no MAL account, no push, and it works on a guest. Terminal side
+  is green (typecheck clean, 1166/1166 over 82 suites), but **none of that has pressed the button
+  with the network off**, which is the whole of this check. The matching test — a source scan that
+  fails if a new bare `.catch(() => {})` appears on a write in `app/` — is plan 58 step 3 and is
+  **not built yet**, so nothing currently stops this regressing.*
 
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
