@@ -30,6 +30,69 @@ function redirect(location: string): Response {
 }
 
 /**
+ * The synthetic address a MAL-path account is created under. **Derived from the MAL id and nothing
+ * else**, which is the whole reason it works as a recovery key: it is still correct for an account
+ * whose `mal_accounts` row has been deleted (see the sign-in variant below).
+ *
+ * It exists as a function because plan 52 gave it a *second* caller. Spelled inline twice, the
+ * resolution key and the address actually created could drift by one character and the only symptom
+ * would be the lockout this plan removes — so `__tests__/malAccountResolution.test.ts` pins the
+ * domain literal to exactly one occurrence in this file.
+ */
+function malAccountEmail(malUserId: number): string {
+  return `mal-${malUserId}@mal-users.animetracker.app`;
+}
+
+// Deliberately 1000 and not the 50 default: `per_page` has **no documented maximum** and the server
+// applies no ceiling to it in offset mode, while Supabase's own reference example asks for 1000
+// (docs/research/supabase-admin-users-and-mal-token-lifetime.md, finding 2d). Fewer pages is fewer
+// round trips and fewer `COUNT(*)`s, since each offset page costs one.
+const USERS_PER_PAGE = 1000;
+// A ceiling on the scan, so a growing table can never turn this into an unbounded loop inside a
+// function that must answer within Supabase's 150-second request idle timeout
+// (docs/research/supabase-edge-function-limits.md). 20 pages is 20,000 accounts.
+const MAX_USER_PAGES = 20;
+
+/**
+ * Finds the Supabase user holding a given email, or null if there is none.
+ *
+ * **This is a full scan, not a lookup, and that is not an oversight.** There is no supported admin
+ * lookup by email: `listUsers` sends only `page`/`per_page`, the server's undocumented `filter`
+ * reaches `email LIKE` and `full_name` only and cannot be sent from the SDK at all, and the one
+ * email-keyed route that returns a user — `generate_link` — **creates the account on a miss** when
+ * asked for a magic link, so it can never be used as an existence probe. All three are cited in
+ * docs/research/supabase-admin-users-and-mal-token-lifetime.md, finding 2. The scan is affordable
+ * here because this app's users table is small and because it only runs when the `mal_accounts`
+ * fast path missed — a first-ever MAL sign-in, or a recovery.
+ *
+ * Two details that are load-bearing rather than defensive:
+ *
+ *  - **A `listUsers` failure throws; it is never read as "no such user."** `listUsers` answers an
+ *    auth error as `{ data: { users: [] }, error }` — an empty list beside the error — so a caller
+ *    that only looked at `data` would read a transient 503 as "this account does not exist", create
+ *    a second one, and get the 422 lockout back. Swallowing the error here re-creates the defect.
+ *  - **Paging stops on a short page, never on `data.nextPage`.** supabase-js parses the `Link`
+ *    header with `.substring(0, 1)`, taking only the first digit of the page number, so page 10
+ *    reports itself as page 1 (same research file, finding 2d's note on the cursor-pagination gate).
+ *    A short page is the only trustworthy end-of-list signal available.
+ */
+async function findUserIdByEmail(email: string): Promise<string | null> {
+  const wanted = email.toLowerCase();
+  for (let page = 1; page <= MAX_USER_PAGES; page++) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: USERS_PER_PAGE });
+    if (error) throw error;
+    const users = data?.users ?? [];
+    const match = users.find((user) => user.email?.toLowerCase() === wanted);
+    if (match) return match.id;
+    if (users.length < USERS_PER_PAGE) return null;
+  }
+  // The ceiling was reached without an answer. Throwing is the safe direction: falling through
+  // would call `createUser` for an account that may well exist further down the table, and that is
+  // the 422 lockout. A thrown error reaches the user as a failed sign-in they can retry.
+  throw new Error('Could not finish checking existing accounts.');
+}
+
+/**
  * Web finish: redirect the popup to our own app's /oauth-complete route, which does the
  * postMessage-to-opener + window.close() handoff (see app/oauth-complete.tsx). This used to return
  * inline HTML with a <script> tag directly from this function — Supabase's Edge Function gateway
@@ -123,6 +186,15 @@ Deno.serve(async (req) => {
     // Sign-in variant — find the Supabase account this MAL identity already belongs to, or create
     // a fresh one. MAL's API never exposes an email, so the account gets a synthetic placeholder;
     // nobody ever logs in with it directly, only via this MAL OAuth flow.
+    //
+    // **Two resolution keys, and the second one is why this plan exists** (plan 52 / prd/38, q3
+    // option 1). `mal_refresh_token_if_needed` deletes the whole `mal_accounts` row when MAL
+    // refuses a refresh token — deliberately, and MAL's refresh tokens last one month, so any
+    // account away from the app for a month reaches that path. With `mal_accounts` as the only key,
+    // the next "Continue with MyAnimeList" could not find the account, and `createUser` would then
+    // answer a hard 422 for the duplicate synthetic email rather than returning the existing user
+    // (docs/research/supabase-admin-users-and-mal-token-lifetime.md, finding 1). The account became
+    // unreachable by the only credential it has. So the deleted row is no longer the only way back.
     const { data: existing } = await supabaseAdmin.from('mal_accounts').select('user_id').eq('mal_user_id', me.id).maybeSingle();
 
     let resolvedUserId: string;
@@ -136,16 +208,25 @@ Deno.serve(async (req) => {
         .updateUserById(resolvedUserId, { user_metadata: { mal_user_id: me.id, mal_username: null } })
         .catch(() => {});
     } else {
-      const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
-        email: `mal-${me.id}@mal-users.animetracker.app`,
-        email_confirm: true,
-        // A brand-new account has no username to clear, so this writes the identifier alone —
-        // the greeting it would have fed is gone (plan 31 step 4), and src/domain/displayName.ts
-        // renders "Welcome back" for exactly this account class now.
-        user_metadata: { mal_user_id: me.id },
-      });
-      if (createError || !created.user) throw createError ?? new Error('Failed to create account');
-      resolvedUserId = created.user.id;
+      // Second key: the synthetic address is *derived* from the MAL id, so it is still correct for
+      // an account whose `mal_accounts` row is gone. Deliberately not `user_metadata.mal_user_id`,
+      // which guardrail #6 claims does this job and does not — it is written best-effort with its
+      // error swallowed, so it is a resolution key allowed to be absent (prd/38 q3, constraint 3).
+      const recovered = await findUserIdByEmail(malAccountEmail(me.id));
+      if (recovered) {
+        resolvedUserId = recovered;
+      } else {
+        const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
+          email: malAccountEmail(me.id),
+          email_confirm: true,
+          // A brand-new account has no username to clear, so this writes the identifier alone —
+          // the greeting it would have fed is gone (plan 31 step 4), and src/domain/displayName.ts
+          // renders "Welcome back" for exactly this account class now.
+          user_metadata: { mal_user_id: me.id },
+        });
+        if (createError || !created.user) throw createError ?? new Error('Failed to create account');
+        resolvedUserId = created.user.id;
+      }
     }
 
     const { error: upsertError } = await supabaseAdmin.from('mal_accounts').upsert({
