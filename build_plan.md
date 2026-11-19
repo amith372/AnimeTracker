@@ -32,15 +32,55 @@ check the user runs, and stop.
 > plan in the set where an account can become unreachable. One step, its own check, stop.
 > **Plan 47 steps 4 and 5 are still owed** (the test, then the user's look at the launcher) and are
 > small; say *"finish 47"* to take those instead.
-> **"continue to another prd"** → the asking again, for the next PRD, from the candidates below.
+> ## ⚠️ THE STANDING "ONE PRD PER SITTING" RULE IS SUSPENDED FOR THE NEXT SITTING, BY THE USER, 2026-11-19
+>
+> **"write all the prds"** (or "continue to another prd", or "continue" with nothing else owed) →
+> **write BOTH of the two below, in one sitting, without putting candidates up for a choice.** The
+> user asked for this in those words on 2026-11-19, having first been told why the rule exists; they
+> reaffirmed it. **Do not run round twenty-eight's asking. Do not bring a new candidate.** The
+> choosing step is the thing being skipped, and only that step.
+>
+> **The two, and the second is a deliberate fold the user chose over three separate files:**
+>
+> 1. **A second preference signal, derived from our own marks** — `prd/31` q3 option (c). **The one
+>    already said yes to**: the user answered that q3 as *"(a) for this plan, (c) as a follow-up"*.
+>    Its full entry is in the candidate list below.
+> 2. **One icon-assets PRD covering BOTH** the monochrome placeholder (`prd/33` Q9) **and**
+>    `favicon.png`, the duplicate copy (`prd/33` q6). **Folded on the user's instruction**, because
+>    both are `prd/33` follow-ups touching `app.json`'s icon slots and `assets/`, and the favicon
+>    half is one line against a 4,489,518-byte file — too thin to be a PRD of its own.
+>
+> **What is NOT in scope for that sitting:** the **ONA/OVA/special mapping**, which is gated on a
+> count plan 54 has not produced and must not be written before that number exists.
+>
+> **WHAT THE SUSPENSION DOES NOT SUSPEND — read this before writing either file.** The asking was
+> never only a courtesy: **the choosing is when an entry's errors surface**, and the entries below
+> have been wrong or incomplete on close reading for **eight rounds running**. Round twenty-seven
+> alone corrected two of them *and* found two false claims in its own freshly-written PRD.
+> **So: verify every load-bearing claim in an entry against the repo BEFORE designing from it, and
+> record what the verification found in the PRD.** That is the safeguard. Dropping it because the
+> asking is dropped is the one way this sitting fails.
+>
+> **Three things already paid for, which that sitting must not re-derive:**
+> - **The monochrome finding is measured and recorded**, and its **three options are already written
+>   out in `prd/33` Q9** (leave it; drop `monochromeImage` from `app.json`; cut a real monochrome
+>   from the AT lockup). What a PRD adds is **which**, and what a one-colour reduction of this
+>   artwork should depict — not the finding again.
+> - **The favicon count in the entry below is stale and is corrected there**: `icon.png` and
+>   `favicon.png` are byte-identical at **4,489,518 bytes**, `android-icon-foreground.png` is down to
+>   **105,173** since plan 47, `splash-icon.png` is gone. **Two copies remain, not three.** `expo
+>   export` converts the favicon to a **14,510-byte** `.ico`, so the cost is **repository bytes
+>   only**.
+> - **MAL's `list_status.score` is explicitly OUT of the preference-signal PRD and a session may not
+>   revisit it.** The user declined it as a new §3(c) category; reopening goes back to them and into
+>   `prd/15`'s inventory first. The signal comes from `drop_reason`, `WONT_WATCH` marks and how far
+>   the user got — all content generated in this app, so **guardrail #6 does not reach any of it**.
+>
+> **After both are written, the rule reverts**: one PRD per sitting, user picks, asking restored.
+>
 > **Round twenty-seven ran 2026-11-18 and brought its own candidate — the eighth time in nine
-> rounds** — so the list is **still three** (the fourth, ONA/OVA, is gated and was not offered as
-> buildable). It is `prd/41-the-export-that-says-nothing-happened.md` and **plan 55**, written and
-> awaiting sign-off; what the round found is in that file and in its paragraph below.
-> **The one that is genuinely asked for is `prd/31` q3's second preference signal** — the user
-> answered that question as "(a) for this plan, (c) as a follow-up", so it is the only candidate on
-> the list that someone has already said yes to. **The one that must NOT be written yet is the
-> ONA/OVA/special mapping**: it is gated on a count plan 54 has not produced.
+> rounds.** It is `prd/41-the-export-that-says-nothing-happened.md` and **plan 55**, **signed off
+> the same day**; what the round found is in that file and in its paragraph below.
 > **Still true and still the expectation:** eight of the last ten rounds were carried by a
 > candidate the round brought rather than inherited, so reading for a new one is not a fallback —
 > and the three sweeps already paid for (`api_cache` fields, the persisted-cache version,
