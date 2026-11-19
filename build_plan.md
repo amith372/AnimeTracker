@@ -1741,11 +1741,38 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
-more have been added since — check S, 2026-11-16, is the newest. And
+more have been added since — check T, 2026-11-19, is the newest. And
 "the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
 mostly; none needs a device.
 
+- **The Remove that used to say nothing — check T, the newest line here (2026-11-19), and the
+  only check in this file that asks for the network to be turned off.** Plan 58 steps 2 and 3.
+  `confirmRemove()` on Series Detail used to call `back.onPress()` and then
+  `deleteSeries(...).catch(() => {})`, so a removal that failed was indistinguishable from one that
+  worked: the optimistic write took the row out of the Library, the rollback put it back into a
+  list the user was no longer looking at, and nothing was said. It now awaits the write, navigates
+  on success, and on failure stays put and says the Library's own sentence —
+  `Couldn't remove "<title>". It's still in your library.`
+  **Three clauses.** (1) The ordinary path: Remove a show from Detail, confirm, land back where you
+  came from — the half that must not have broken. (2) **With the network off** (airplane mode, or
+  DevTools → Network → Offline on web): the Remove button spins, **nothing else on the screen
+  moves**, the dialog stays put and will not dismiss on a backdrop tap, then it closes and the
+  message appears — and the show is still there afterwards. (3) **The wrong frame to watch for:**
+  the words *"This show isn't in your library."* must never appear, not even for an instant.
+  **Why clause 3 is the one that earns this check.** `removeConfirmDialog` is rendered inside the
+  main return, and the delete is optimistic — so the series leaves the cache the instant the write
+  is made and the `!series` branch would win, unmounting the dialog at exactly the moment it is
+  meant to show that something is happening. The fix holds the last non-null series in a ref and
+  renders from it while `removing` is set. **A correct implementation and one missing that hold
+  look most alike on precisely that frame**, which is why it is written down as a thing to watch
+  for rather than left to be noticed.
+  *Terminal half, all of it green and none of it able to answer this: `npx tsc --noEmit` clean,
+  **1169/1169 over 83 suites**, the new suite being `__tests__/writeFailuresReported.test.ts` —
+  proved by three mutations, each failing exactly one of its three assertions. What it asserts is
+  that no bare swallow exists on a write in `app/` outside a two-entry allowlist, and that both
+  Remove paths word the failure identically. **It cannot press the button**, and the behaviour
+  under a failing network is the whole of what is left.*
 - **The mark after the asset swap — check S, the newest line here (2026-11-16).** Plan 46 step 3.
   `AtLogoMark` draws `assets/mark.webp` (512×512, RGB, WebP q90, **28,446 bytes**) in place of the
   2048×2048, 4,489,518-byte `assets/icon.png` it used to `require()`, at **no change to any drawn
