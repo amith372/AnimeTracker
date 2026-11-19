@@ -100,10 +100,10 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there are TWO: plan 56 (`prd/42`, written 2026-11-19) and
-> plan 48 (`prd/34`). Take 56 first** — plan 48 is blocked on a measurement a session cannot take,
-> and 56 is not blocked on anything: all eight of its questions can be answered from the file, and
-> **q2 is a derived table rather than an opinion**. Plan 55 was **signed off 2026-11-18** — its q1
+> **"continue with the sign-offs"** → **there is ONE left again: plan 48 (`prd/34`), and only for
+> want of a measurement.** Plan 56 was **signed off 2026-11-19, the day it was written**, every
+> question as recommended — its answers and the two findings the re-read produced are in `prd/42`'s
+> own `## SIGNED OFF` block. Plan 55 was **signed off 2026-11-18** — its q1
 > read landed (`docs/research/supabase-edge-function-limits.md`) and every question is answered in
 > that PRD's own `## SIGNED OFF` block, which is where to read them.
 > **Plan 48's** q1 is answered *yes* — measure the login column's real height before any size is
@@ -191,9 +191,9 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ **TWO are: plan 56 (`prd/42`, written 2026-11-19) and
-> plan 48 (`prd/34`), the latter only for want of a
-> measurement** — plan 55 was signed 2026-11-18, the day it was written. The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
+> ~~**Twelve sign-offs are now waiting.**~~ **ONE is: plan 48 (`prd/34`), and only for want of a
+> measurement** — plans 55 and 56 were each signed the day they were written (2026-11-18,
+> 2026-11-19). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
 > the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
 > were written** — "the nine", "the ten", "the eleven", "the thirteen" — and **every one of those
@@ -3546,7 +3546,30 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 56 — The half-watched show that votes like a finished one · **WRITTEN 2026-11-19, UNSIGNED. The first of the two the suspended one-PRD-per-sitting rule asked for, and the one candidate someone had already said yes to**
+# Plan 56 — The half-watched show that votes like a finished one · **SIGNED OFF 2026-11-19, the day it was written, every question as recommended. The re-read of the answers together found a THIRD `WONT_WATCH` reading that looks better than both of q1's and must not be built, and a second surface where the negative half weakens**
+
+**The answers are in `prd/42`'s own `## SIGNED OFF 2026-11-19` block** — q1 strict `WATCHED`, q2
+`DEPTH_BONUS = 1`, q3 additive (max weight 4), q4 all four taste axes, q5 required `entries`, q7 plan
+45 first. **q6 and q8 were not asked**: verification confirmed both premises by direct quote, so the
+recommendation is the answer, and reopening either goes back to the user as its own plan.
+
+**Two things from the sign-off that a builder needs and the PRD body does not have:**
+- **`watched / (watched + unwatched)` — excluding refused entries from the denominator — must NOT be
+  built, and step 2's comment has to say so by name.** It appears to dominate both of q1's options
+  (the all-`WONT_WATCH` series divides `0/0` and stays at today's weight; a 5-of-6 with one recap
+  refused reads 1.0 not 0.833). It fails on the configuration that decides it: **1 watched, 5
+  refused also reads 1.0**, handing the full finished-bonus to an unrecorded bail. Strict reads that
+  series at 0.167, which is the correct taste reading.
+- **The negative half weakens at the `score > 0` filter too, which criterion 4 did not name.**
+  `normalize` divides by the pool maximum, raising the positive half raises that maximum, so a
+  net-negative candidate lands closer to zero and is **more likely to clear**
+  `rankCandidates`' `.filter((r) => r.score > 0)` — the filter whose comment calls it "the whole
+  point of learning from dropped series". The check's step 4 already watches for the symptom;
+  `DEPTH_BONUS = 0.5` is the answer if it fires.
+
+**Also recorded: q1 had to be asked twice.** The first answer was "yes", which q1 has no slot for —
+it picks between two readings. The distinguishing fact was put again rather than inferred, which is
+plan 43's q1 lesson applied: **when an answer could have come from either option, ask again.**
 
 `prd/42-the-half-watched-show-that-votes-like-a-finished-one.md`. `prd/31` q3 option (c), answered
 "(a) for this plan, (c) as a follow-up" on 2026-11-18 — so this plan was *commissioned*, not found.

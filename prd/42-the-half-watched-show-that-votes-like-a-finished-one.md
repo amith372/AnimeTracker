@@ -1,5 +1,47 @@
 # prd/42 — The half-watched show that votes like a finished one
 
+> ## SIGNED OFF 2026-11-19, the day it was written — every question as recommended, and the re-read of the answers together found a third `WONT_WATCH` reading and a second place the negative half weakens
+>
+> **q1 — strict `WATCHED`.** Asked twice: the first answer was "yes", which q1 has no slot for (it
+> picks between two readings, not a yes/no), so the distinguishing fact was put again rather than
+> inferred — `build_plan.md`'s own lesson from plan 43's q1. **q2 — `DEPTH_BONUS = 1`.** **q3 —
+> additive**, so the maximum weight is `LIKED_WEIGHT + DEPTH_BONUS = 4`. **q4 — all four taste axes**,
+> MAL tally out. **q5 — required `entries`.** **q7 — plan 45 first.**
+>
+> **q6 and q8 were not asked, and that is deliberate:** verification confirmed both premises by
+> direct quote (`tasteProfile.ts`:273 rules out "season progress short of completion on anything not
+> dropped", so a tick cannot cost a Groq call; `dropReason.ts`:9-13 and `prd/7`:161-164 both bar
+> reason codes from the ranker), so the recommendation **is** the answer — the "verify, then ask only
+> the real ones" method. **Reopening either goes back to the user as its own plan.**
+>
+> ### What re-reading the answers together found. Neither is a reversal; both are things a builder would otherwise decide by accident.
+>
+> **1. There is a third `WONT_WATCH` reading, it looks like it dominates both of q1's options, and it
+> must NOT be built.** q1 framed the choice as `watched/total` (strict) against `resolved/total`
+> (`isResolved`), because those are the two readings the repo already contains. A third —
+> `watched / (watched + unwatched)`, i.e. **excluding refused entries from the denominator too** —
+> appears to beat both: the all-`WONT_WATCH` series divides `0/0`, so it stays at today's weight
+> (strict's good property), and a show watched 5 of 6 with one recap refused reads 1.0 rather than
+> 0.833 (`isResolved`'s good property). **Measured against the configuration that decides it, it
+> fails:** a series with **1 season watched and 5 refused** also reads **1.0** under that rule — the
+> full finished-bonus for what is in substance an **unrecorded bail**, a show the user watched one
+> season of and then declined the rest of. Strict reads that same series at `1/6 = 0.167`, and **low
+> depth is the correct taste reading there, not a cost.** So strict's "dilution" is only severe
+> exactly where severity is right, and the "slight under-credit" the PRD names stays slight (0.833
+> for the diligent recap-skipper). **Step 2's comment must close this door by name**, or the next
+> reader improves the denominator into the defect.
+>
+> **2. The negative half also weakens at the `score > 0` filter, which criterion 4 did not name.**
+> Criterion 4 states the `1/(1 + DEPTH_BONUS)` factor as an effect on *ordering*. But `normalize`
+> divides every axis score by the pool's maximum, and raising the positive half raises that maximum —
+> so a net-negative candidate's normalized score moves **closer to zero**, its combined score is more
+> likely to clear `rankCandidates`' `.filter((r) => r.score > 0)`, and a candidate built from tags the
+> user demonstrably bails on is **slightly more likely to survive** a filter whose comment calls it
+> "the whole point of learning from dropped series". Same mechanism, second surface. **The check's
+> step 4 already watches for exactly this symptom** ("a show you dropped in a genre you otherwise
+> finish should not come back into the top ten"), which is now a named mechanism rather than a hunch,
+> and `DEPTH_BONUS = 0.5` remains the answer if it fires.
+
 Round twenty-eight's first of two, written 2026-11-19 under the suspension of the one-PRD-per-sitting
 rule. **The one candidate on the list someone had already said yes to**: `prd/31` q3 was answered
 *"(a) for this plan, (c) as a follow-up"*, and this is (c). **Unsigned.**
