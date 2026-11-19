@@ -107,12 +107,17 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there are TWO: plan 58 (`prd/44`, written 2026-11-19) and
-> plan 48 (`prd/34`). Take 58 first** — plan 48 is blocked on a measurement a session cannot take,
-> and 58 is blocked on nothing: **q1 is its only real fork** (fix the comment, two lines; say it
-> before you leave, three steps; or report where you land, which drags in a second screen) and **no
-> vendor read is owed**. Its one unusual cost is that **the step-2 check needs the network turned
-> off**. **Plan 57 was signed off 2026-11-19**, the day
+> **"continue with the sign-offs"** → **there is ONE LEFT, plan 48 (`prd/34`), and it is blocked on
+> a measurement a session cannot take** — see below. **Plan 58 was signed off 2026-11-19, the day it
+> was written**: q1 **(b)**, say it before you leave; q2 no success confirmation; q3 the Library's
+> sentence verbatim; **q4 CHANGED**; q5 a source scan with a **two**-entry allowlist; q6 nothing
+> outside the code. Its answers and the three things the sign-off's measurement found are in
+> `prd/44`'s own `## SIGNED OFF` block, and **two of them a builder must carry**: the confirm dialog
+> is rendered inside the main return, so it **unmounts with the screen** the instant the optimistic
+> delete lands — the in-flight hold is the mechanism, not a safety net, and a naive await would have
+> shown "This show isn't in your library." mid-flight. And **`app/` has three bare swallows, not
+> two**: `onboarding/privacy.tsx`:79 is the third and is reasoned, so the test's allowlist has two
+> entries. **The step-2 check needs the network turned off.** **Plan 57 was signed off 2026-11-19**, the day
 > after it was written, all seven as recommended: **q1 (d)**, cut the A alone by script, and **q4
 > (a)**, point `web.favicon` at `icon.png` and delete the 4.5 MB copy. Its answers, the three things
 > the sign-off's own measurement found and **the build order they create** are in `prd/43`'s own
@@ -3583,7 +3588,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 58 — The Remove that says nothing · **WRITTEN 2026-11-19, UNSIGNED. Round twenty-eight's pick, brought by the round — the carried list was empty. The census found the defect is sharper than the entry: the SAME write reports on the Library and is silent on Detail, and the comment justifying the silence is false**
+# Plan 58 — The Remove that says nothing · **SIGNED OFF 2026-11-19, the day it was written. Five as recommended; q4 CHANGED because the confirm dialog unmounts with the screen, and the census turned out to be one swallow short**
 
 `prd/44-the-remove-that-says-nothing.md`. One function and one branch in `app/series/[id].tsx`,
 plus one test. No domain logic, no repository change, no migration.

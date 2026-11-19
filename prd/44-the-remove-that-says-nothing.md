@@ -233,3 +233,75 @@ flashes, or the message is a raw database error.*
 **Step 3 — the test.** q5's source scan, with its allowlist and the reason beside it.
 *Check (mechanical): `npx jest` passes; adding a bare `.catch(() => {})` to any write call in `app/`
 makes it fail.*
+
+---
+
+## SIGNED OFF 2026-11-19
+
+**Six questions, five as recommended and one changed by the sign-off's own measurement.** The
+sitting read the screen rather than re-reading this file, which is what plan 47 step 3 paid for —
+and that is what found q4's premise to be false and the census to be one entry short.
+
+**The answers:**
+
+1. **q1 — (b), say it before you leave.** `confirmRemove()` awaits the delete, the screen stays put
+   while it runs, `back.onPress()` fires on success, and a failure is reported on the screen the
+   user is still looking at. No cross-screen channel, no change to Recommendations.
+2. **q2 — no success confirmation from Detail**, and the asymmetry with the Library's
+   `Removed "<title>"` is deliberate: the Library confirms because the user stays on the screen the
+   card left, and after a navigation the whole screen has already changed.
+3. **q3 — the Library's sentence, verbatim**: `Couldn't remove "<title>". It's still in your
+   library.`, through `userFacingMessage`. Criterion 2 is satisfied by the two paths sharing one
+   sentence rather than by a rule saying they must.
+4. **q4 — CHANGED. The dialog cannot hold itself open, and the guard is the mechanism rather than
+   belt-and-braces.** See finding 1. The answer is: **while a removal is in flight the screen
+   renders from the last known series instead of from the cache**, so nothing moves — the confirm
+   dialog stays mounted with `loading` on Remove, both its buttons disabled and `dismissable={false}`
+   for the duration. The user chose this over a screen-level "Removing…" state, which would have
+   flashed a spinner on every removal and turned a failure into three states where this is one.
+5. **q5 — a source-scanning test, with a TWO-entry allowlist, not one.** See finding 2. The
+   precedent is real and was checked: `touchTargets.test.ts`, `pressFeedback.test.ts`,
+   `sectionLabel.test.ts` and `deadCode.test.ts` all read the source tree, and `touchTargets`'s
+   header states the reason this plan borrows — a property no render of one screen pins down.
+6. **q6 — nothing outside the code.** Unchanged.
+
+### What the sign-off's own measurement found
+
+**1. The confirm dialog unmounts with the screen, so q4's premise was false — and a naive (b) would
+have been worse than today.** `removeConfirmDialog` is rendered at `app/series/[id].tsx`:524 and
+:669, both inside the main return. The screen has **three** distinct no-series branches ahead of
+that return — `libraryLoading` (:144), `libraryError` (:151) and `!series` (:160) — and the delete
+is optimistic, so the instant `confirmRemove()` calls it the series leaves the cache and the third
+branch wins. **The dialog therefore disappears at exactly the moment it was supposed to be showing a
+pending state**, and an implementation that only awaited the write would have shown the user
+*"This show isn't in your library."* mid-flight and then flipped back to the show on failure. The
+guard is not a safety net around the dialog; it is the only thing that keeps the dialog on screen.
+**It goes ahead of the `!series` branch only** — loading and error stay where they are.
+
+**2. The census was one short: there are THREE bare swallows in `app/`, not two.** The third is
+`app/onboarding/privacy.tsx`:79, `await recordDeviceConsent().catch(() => {})`, and it is
+**reasoned at length in place** — the account already carries the stamp, so a failure costs a repeat
+of the notice rather than consent going unrecorded. This file's verification 4 is still true as
+written (it spoke only of the Detail screen), but **criterion 6 and q5's one-entry allowlist were
+wrong about `app/` as a whole**. The allowlist is `clearNewSeasonAvailable` (`series/[id].tsx`:139)
+and `recordDeviceConsent` (`onboarding/privacy.tsx`:79). **The rule the test asserts is the
+allowlist, not "has a comment nearby"** — proximity of a comment is weakly detectable and would
+pass the first swallow someone writes under an unrelated comment.
+
+**3. Three things verified and unchanged, so nobody re-checks them:** `react-native-paper` is
+**5.15.3**, so `Dialog`'s `dismissable` and `Button`'s `loading`/`disabled` are all available;
+`addSeries` really is non-optimistic (it calls the `add_series` RPC directly, with no
+`optimisticLibraryUpdate` wrapper), so q1's precedent holds; and the Library's two messages are at
+:497 and :499 exactly as verification 1 states.
+
+### What step 2 must now contain, which the Steps section understates
+
+- An `isRemoving` flag **and** a hold of the last non-null series, used by the render path while it
+  is set.
+- The guard ahead of `!series` (:160), **not** ahead of the loading or error branches.
+- `dismissable={false}`, `disabled` on Cancel, and `loading` + `disabled` on Remove, for the
+  duration.
+- `setIsRemoving(false)` on the failure path **before** the snackbar, so the restored series renders
+  from the cache again rather than from the hold.
+- The comment at :236-240 replaced with what is true: the Library has a snackbar path and uses it;
+  what was missing was a channel; this screen now says it itself.
