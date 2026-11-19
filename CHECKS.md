@@ -452,9 +452,11 @@ reason to read each of these for what it actually needs before assuming it needs
 
   *A browser is enough — no device, no MAL account, no push, and it works on a guest. Terminal side
   is green (typecheck clean, 1166/1166 over 82 suites), but **none of that has pressed the button
-  with the network off**, which is the whole of this check. The matching test — a source scan that
-  fails if a new bare `.catch(() => {})` appears on a write in `app/` — is plan 58 step 3 and is
-  **not built yet**, so nothing currently stops this regressing.*
+  with the network off**, which is the whole of this check. The matching test is **built**
+  (`__tests__/writeFailuresReported.test.ts`, plan 58 step 3): it fails if a new bare
+  `.catch(() => {})` appears on a write in `app/`, and it was proved by three mutations rather than
+  by passing. **What it cannot see is whether the screen behaves**, which is why this line is still
+  yours.*
 
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both

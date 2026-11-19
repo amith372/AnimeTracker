@@ -3588,7 +3588,17 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 58 — The Remove that says nothing · **STEP 2 LANDED 2026-11-19, the day it was signed off. Owes check T (the user's, and it needs the network off) and step 3, the source-scanning test, which is NOT built**
+# Plan 58 — The Remove that says nothing · **COMPLETE IN CODE 2026-11-19, all three steps, the day it was signed off. Owes check T, the user's, and nothing else**
+
+**Step 3 is in too — `__tests__/writeFailuresReported.test.ts`, three assertions, proved by three
+mutations rather than by passing.** Adding a bare swallow anywhere in `app/` names the file and the
+call in the failure (`app/(tabs)/discover.tsx → refetchLibrary`); restoring the old
+`deleteSeries(seriesId).catch(() => {})` names that one; and rewording the Detail screen's sentence
+by one word fails the clause that pins the two Remove paths to the same words. Each mutation failed
+exactly one assertion and left the other two green. **The one thing the test had to be taught** is
+what a comment is: `confirmRemove`'s own new header quotes the line it replaced, so a scanner
+without `isCommentLine` fails on the fix it exists to hold. **The allowlist is the rule**, not
+comment proximity — two entries, each carrying the reason that earns it.
 
 **Step 2 is in**, and the implementation confirmed the sign-off's finding rather than discovering a
 new one: the hold is what makes the whole branch work. `confirmRemove()` now awaits `deleteSeries`,
