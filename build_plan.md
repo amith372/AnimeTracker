@@ -24,7 +24,7 @@ check the user runs, and stop.
 > is buildable, four steps, and the ORDER MATTERS — deploy → check → migrate → check.** The deploy
 > and the migration are both the user's. **The round found
 > three defects in `mal-monthly-sync` and the user picked one**; the other two are recorded as
-> round thirty-three's candidates in "The candidates for round thirty-four" below, with their
+> round thirty-three's candidates in "The candidates for round thirty-six" below, with their
 > reading already paid for — the first round in several to inherit a non-empty pool.
 >
 > **ROUND THIRTY-THREE RAN 2026-11-20 and wrote `prd/50-the-sweep-that-cannot-say-it-failed.md`
@@ -55,13 +55,38 @@ check the user runs, and stop.
 > enabled, and the `[plan36 probe]`/`[plan37 probe]` lines in shipped code are deliberate and gated
 > on checks the user owes, not leftovers.
 >
-> **A CLEARED SESSION TOLD TO WRITE A PRD RUNS ROUND THIRTY-FIVE.** Its one inherited candidate is in
-> "The candidates for round thirty-five" below, **verified but partly blocked** — the monthly sweep's
-> budget/isolation/cron cluster (expect it to split; part of it needs a `cron.job` read and a pg_net
-> vendor read). **That is one candidate, not a choice**, and round thirty-four's sweep came back
-> empty, so **round thirty-five must bring its own or have nothing to ask about** — and it should
-> sweep somewhere neither thirty-three nor thirty-four looked (both went at the Edge Functions and
-> the repositories; `app/` and `src/components/` have not been swept in several rounds).
+> **ROUND THIRTY-FIVE RAN 2026-11-21 and wrote `prd/52-the-sweep-with-no-budget-and-no-isolation.md`
+> (plan 66)** — the last candidate in the pool, written with no alternative offered because there was
+> none. **SIGNED OFF the same day: two of the eight went to the user, both as recommended — and the
+> re-read corrected one of the PRD's OWN recommended numbers (a 240 s cron budget that only holds on
+> a paid plan; 120 s for both now), found the plan touches NO migration at all, and turned q1 from a
+> blocker into step 1.** Five steps. **The entry said to expect a split and no split was needed** —
+> "blocked on the user" meant a user-run check, which is how every step here ends. It also framed the
+> 150 s idle timeout as the ceiling, which is right for the button and **irrelevant for the cron**,
+> so the unset `net.http_post` timeout is an **observability** defect rather than a termination one.
+> **The finding that reframes it, and it is now step 1:** the migration that created the live schedule
+> ships placeholders that cannot work, so either the row was hand-edited or **the monthly sweep has
+> never fired** — which would be the second consecutive round to find an independent reason the
+> monthly sync has never worked end to end.
+>
+> > ⚠️ **OWED FROM THIS SITTING, 2026-11-21: `docs/research/pg-net-http-post.md` was commissioned
+> > with the `research` skill and had NOT landed when the session ended.** Per `CLAUDE.md`'s Vendor
+> > facts rule it is read, not remembered: `net.http_post`'s `timeout_milliseconds` default, whether
+> > a timeout aborts only the Postgres side while the Edge Function keeps processing, what
+> > `net._http_response` records for a timed-out or in-flight request, and any clamp. **Check
+> > `docs/research/` for the file before re-commissioning it** — and if it is there, add its row to
+> > `docs/research/README.md`'s table, which is the half most likely to have been missed. **Nothing
+> > in plan 66's step list depends on the answer** (the Edge Function keeps running after its caller
+> > gives up, so the consequence is lost observability either way); it sharpens step 1's second query
+> > and step 4's `CLAUDE.md` entry. Plan 66 step 5 is where it lands.
+>
+> **A CLEARED SESSION TOLD TO WRITE A PRD RUNS ROUND THIRTY-SIX — AND THE POOL IS EMPTY.** For the
+> first time since it started being kept, nothing is inherited: see "The candidates for round
+> thirty-six" below. **Sweep first, and sweep `app/` or `src/components/`** — the Edge Functions and
+> the repositories have been swept twice over by rounds thirty-three and thirty-four, and every
+> cleared sweep is listed there so none is repeated. **"Nothing to write" is a legitimate outcome of
+> a round**; say so rather than widening the gated ONA/OVA entry or re-offering the twice-declined
+> CORS note.
 >
 > **ROUND THIRTY-ONE RAN 2026-11-20 AND WROTE BOTH ITS CANDIDATES IN ONE SITTING** — the user
 > suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
@@ -471,9 +496,18 @@ check the user runs, and stop.
 > `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
 > every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
 >
-> ### The candidates for round thirty-five — **ONE, and it is not a choice: the budget cluster round
-> thirty-two left.** *(Round thirty-three took the first of round thirty-two's two as `prd/50`/plan
-> 64; round thirty-four took the library poll as `prd/51`/plan 65, both on 2026-11-20.)*
+> ### The candidates for round thirty-six — **NONE. The pool is empty for the first time since it
+> started being kept, and nothing below is an answer.** *(Round thirty-three took the first of round
+> thirty-two's two as `prd/50`/plan 64; round thirty-four took the library poll as `prd/51`/plan 65,
+> both 2026-11-20; round thirty-five took the last one as `prd/52`/plan 66 on 2026-11-21.)*
+>
+> **So a cleared session told to write a PRD has nothing to offer and must sweep first.** Round
+> thirty-four already tried and came back empty, which is the warning: the Edge Functions and the
+> repositories have both been swept recently and twice over. **Sweep `app/` and `src/components/`** —
+> neither has been swept in several rounds, and every cleared sweep is listed below so none is
+> repeated. If a sweep genuinely finds nothing, say so and stop rather than widening a gated entry or
+> re-offering the twice-declined one; **"nothing to write" is a legitimate outcome of a round** and
+> this file has never recorded it.
 >
 > - ~~**The 60-second library poll that `queryClient.ts` says does not exist**~~ — **TAKEN
 >   2026-11-20 as `prd/51`, plan 65.** The defect verified in both files exactly as the entry
@@ -502,17 +536,20 @@ check the user runs, and stop.
 >   to report. Narrow, client-visible, no migration. Its near relative is already specified — plan
 >   59 gives the Library's notice slot a failure state of its own, so read `prd/45` before designing
 >   a second one.
-> - **The sweep has no budget, no isolation, and a schedule nobody has ever read back.** Four
->   verified parts: N sequential MAL calls per account against the measured **150 s request idle
->   timeout** (`docs/research/supabase-edge-function-limits.md`) at up to 20 s each; no `try` per
->   series or per account, so one throw ends the sweep for every account behind it in `mal_accounts`
->   scan order (`index.ts`:160-170); `net.http_post` called with **no `timeout_milliseconds`**
->   (`20260808000000_monthly_sync_cron.sql`:20), whose default is a **vendor fact this repo has not
->   read** — that is the q1-asked-alone; and that migration **still ships
->   `YOUR-PROJECT-REF`/`YOUR-ANON-KEY`/`YOUR-CRON-SECRET` placeholders**, so whether the live
->   `cron.job` row is even correct is unknown and unreadable from this machine. **Part of this is
->   blocked on the user** (a `cron.job`/`net._http_response` read), which is why plan 63 did not fold
->   it in — the shape plan 60 chose against. A round taking it should expect to split it.
+> - ~~**The sweep has no budget, no isolation, and a schedule nobody has ever read back**~~ —
+>   **TAKEN 2026-11-21 as `prd/52`, plan 66. All four parts verified exactly as the entry described
+>   them, and the entry was wrong twice about what follows from them.** It said to expect a split:
+>   **no split was needed**, because "blocked on the user" turned out to mean *a user-run check*,
+>   which is how every step in this file ends anyway. And it framed the 150 s idle timeout as the
+>   ceiling: that is right for the **button** and **irrelevant for the cron**, since `pg_net`
+>   discards the response and the function keeps running after its caller is told it failed — so the
+>   unset `timeout_milliseconds` is an **observability** defect, not a termination one. **The
+>   finding that reframes the plan:** the live `cron.job` row was written by a migration containing
+>   placeholders that cannot work (`YOUR-PROJECT-REF` does not resolve, and `YOUR-CRON-SECRET` would
+>   fail `isCronCall` and fall through to a 401), so either someone hand-edited it or **the monthly
+>   sweep has never fired** — which is q1, asked alone, and which would make this the second
+>   consecutive round to find an independent reason the monthly sync has never worked end to end.
+>   See plan 66's section.
 >
 > ### The older candidates, carried unchanged — **neither is an answer: the gated entry and the twice-declined note.** *(Round thirty-one's one inherited candidate became plan 61 on 2026-11-20, and the `NaN`/`Infinity` fix note found its home in that plan's step 4. Round twenty-nine's two were resolved on 2026-11-19: `mal-discover` became plan 60, and the CORS fold was declined a second time. Full entries in "What is still owed".)*
 >
@@ -538,12 +575,12 @@ check the user runs, and stop.
 >   `mal-anime-detail` and `mal-recommendations` a cache and so touches exactly those two files.
 >   Still one line each, still no PRD of its own.
 >
-> **So round thirty-five inherits ONE real candidate and must bring its own**, which is the position
-> round twenty-six was in. The gated entry cannot be written and the CORS note has been declined
-> twice, so neither makes a second option. **Round thirty-four tried and came back empty** — its
-> sweep's one find was already `prd/48` — so the two obvious directions are now exhausted: sweep
-> `app/` and `src/components/`, not the Edge Functions and not the repositories. Twelve of the last
-> fifteen rounds were carried by a candidate the round found itself. **Three sweeps already paid for
+> **So round thirty-six inherits NOTHING — the pool is empty.** The gated entry cannot be written
+> and the CORS note has been declined twice, so neither makes an option at all. **Round thirty-four
+> tried to find one and came back empty** — its sweep's one find was already `prd/48` — so the two
+> obvious directions are now exhausted: sweep `app/` and `src/components/`, not the Edge Functions
+> and not the repositories. Twelve of the last sixteen rounds were carried by a candidate the round
+> found itself. **Three sweeps already paid for
 > and recorded as CLEARED, so do not re-run them:** `api_cache` fields, the persisted-cache version,
 > and accessibility labels on every `IconButton`. **Round thirty cleared three more, which are also
 > not to be re-run:** every exported `src/domain/` function has a test (ten checked by name, all ten
@@ -3884,6 +3921,116 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
+# Plan 66 — The sweep with no budget and no isolation · **SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
+
+`prd/52-the-sweep-with-no-budget-and-no-isolation.md`. The **last candidate in the pool**, carried by
+three rounds: found by round thirty-two while writing `prd/49`, left by thirty-three, left again by
+thirty-four on the ground that its file was about to be rebased twice — and both rebases are now
+signed. Written with no alternative offered, because there was none.
+
+**The entry was right about all four parts and wrong twice about what follows from them:**
+
+- **No split was needed.** The entry said to expect one, on the ground that part of the cluster was
+  "blocked on the user". But that part is a **user-run check**, which is how every step in this file
+  ends — so the four parts stayed in one PRD and the only thing genuinely blocked is one read that
+  decides the step list.
+- **The 150 s idle timeout is the wrong ceiling for the cron.** It binds the **button** (504, empty
+  body, user-visible). It is **irrelevant to the scheduled run**, because `pg_net` discards the
+  response and `docs/research/supabase-edge-function-limits.md` already establishes that the function
+  keeps running after its caller is told it failed. So **the unset `net.http_post` timeout is an
+  observability defect, not a termination one** — what is lost is any record of the runs worth
+  looking at, not the run itself. **Do not build a budget on a vendor number:** the wall clock is a
+  recorded vendor self-contradiction (400 s plan-split *and* flat 400 s *and* "the max execution time
+  is 150s"), so the budget is a value this repo states for its own reasons.
+
+**The finding that reframes the plan, and it is q1.** `20260808000000_monthly_sync_cron.sql`:21-24
+still posts to `https://YOUR-PROJECT-REF.supabase.co/…` with `Bearer YOUR-ANON-KEY` and
+`x-cron-secret: YOUR-CRON-SECRET`. That host does not resolve, and that secret cannot equal
+`CRON_SECRET`, so `isCronCall` (`index.ts`:153-156) would return false and the request would fall
+through to `getRequestUserId` and **401**. The live row was created by this file. **So either someone
+hand-edited it, or the monthly sweep has never fired in its life** — and plan 63 already found that
+the sweep's *write* has never succeeded, so a placeholder row would make this **two consecutive
+rounds finding two independent reasons the monthly sync has never worked end to end.** The read costs
+ten seconds in the SQL editor and cannot be done from this machine (the CLI is linked, but `db dump`
+needs Docker).
+
+**What the isolation half is actually about, which is sharper than "one throw ends the sweep".**
+There is no `try` at any of the three loop levels, so one `insertError` on one series unwinds to the
+top-level `catch` and returns a 500. Three consequences: **which accounts get swept is arbitrary**,
+because `select('user_id')` has no `order by`, so a user can go months unswept because of another
+account's bad row; **the counts for the accounts that did succeed are discarded**, since they live in
+locals returned only on the success path; and on the cron path **none of this is visible by
+construction**. Plan 63 makes it strictly more likely to fire, since its composite FK is one more way
+for that insert to fail.
+
+**This plan is small in the code and its risk is in the migration half** — the opposite of how the
+entry reads. Plan 64 already left the vocabulary: `syncOneSeries` returns a three-way outcome, a
+per-account abort already exists (the 429), and the response already carries three integers the
+client defaults to zero. **Write-failure isolation is 64's abort shape with a different trigger.**
+
+**The recommendation on the migration is the one worth reading before building:** leave
+`20260808000000` alone (it is applied; editing an applied migration is how a history diverges, which
+this project has repaired once) and treat the cron URL and secret as **configuration no migration can
+set** — the category `CLAUDE.md`'s Setup/secrets already keeps for the Redirect URLs list, anonymous
+sign-ins, `MAL_CLIENT_ID`, `SITE_URL` and `GROQ_API_KEY`. **`vault`/`current_setting` plumbing is
+declined explicitly**, as real complexity for one row set once in this project's life. What the file
+must stop doing is *looking* like something that works.
+
+**One vendor fact deliberately NOT asserted:** whether pg_cron's named `cron.schedule` upserts over
+an existing job of the same name. If it does, re-applying the migration after a hand-fix would clobber
+the live row back to placeholders. No step depends on it; it is named so whoever writes the migration
+half reads it rather than assuming.
+
+## The sign-off, 2026-11-21 — **two asked, both as recommended, and the re-read corrected the PRD's own number**
+
+Answers: **q1 not answered but PROMOTED TO STEP 1** (a read only the user can do, so the branch lives
+in the plan instead of holding the sign-off); **q2 (a)** `try` at both levels; **q3 (b)** two budget
+constants **but both 120 s, corrected from 240**; **q4 (c)** the schedule is configuration, not a
+migration, with `vault`/`current_setting` declined explicitly; **q5 (a)** a fourth integer,
+`accountsFailed`; **q6 (c)** `console.log` now and a table only as its own future PRD; **q7 (b)** no
+separate budget test; **q8 CHANGED to five steps.** They are in `prd/52`'s own
+`## SIGNED OFF 2026-11-21` block. **Four things a builder must carry:**
+
+- **THE PRD'S OWN RECOMMENDED NUMBER WAS WRONG, and this is why the re-read exists.** It argued
+  correctly that the budget must not be built on a vendor number, then recommended **240 s** for the
+  cron — which only holds on a **paid** plan. `docs/research/supabase-edge-function-limits.md` records
+  the wall clock as **400 s paid / 150 s free**, and this repo has never recorded which tier the
+  project is on. On free, a 240 s budget is **unreachable** and the stopped-early path would be dead
+  code on the only caller that needs it. **Corrected to 120 s for both**, with q3(b)'s two-constant
+  *structure* kept so a paid plan can raise the cron's alone. 120 was chosen over 130 or 140 for a
+  stated reason: nothing can interrupt an awaited `fetch`, so the worst-case overshoot is one full
+  20 s MAL call, and 120 + 20 leaves 10 s inside the 150 s idle timeout.
+- **THIS PLAN TOUCHES NO MIGRATION.** The PRD's Scope said "one new migration" and its banner said
+  the risk was "almost entirely in the migration half"; **both are now false.** q4(c) makes the cron
+  URL and secret *configuration* (the category `CLAUDE.md`'s Setup/secrets already keeps for the
+  Redirect URLs list, anonymous sign-ins, `MAL_CLIENT_ID`, `SITE_URL`, `GROQ_API_KEY`), and q1's
+  promotion means a broken row is repaired by a `select cron.schedule(...)` the **user** runs. The
+  deliverables are one Edge Function, one domain module, one test and three documents.
+- **The log line may not name the account, and fixing that forces a second change.** Guardrail: no
+  PII in logs, and a `user_id` is exactly what a debugger would want. Resolved by logging the
+  `series_id` and the account's **ordinal position** — but `select('user_id')` has no `order by`, so
+  "account 7 of 12" names nothing stable. **`.order('user_id')` is therefore part of step 2**, and it
+  also makes the PRD's "which accounts get swept is arbitrary" false going forward, which is a second
+  reason to take it.
+- **`accountsFailed` must be SUPPRESSED on the button path.** It is always 0 or 1 there, and "1
+  account couldn't be checked" tells a single-account caller something their screen has no notion of.
+  `src/domain/syncResult.ts` takes the count and falls through to plan 64's series-level sentence
+  whenever the caller is the button. Same shape as plan 64's own finding 4.
+
+**Step 1 is the user's read and can be run at any time, including before plans 63 and 64.** Its two
+queries are in `prd/52` q1. **The outcome branches the plan:** a `command` holding the real project
+ref and secret → step 4 is only the comment and the `CLAUDE.md` entry; a `command` still holding
+`YOUR-PROJECT-REF`, or no row at all → **the monthly sweep has never fired**, and step 4 gains the
+user's `cron.schedule` repair plus a check that it actually runs. Note that the placeholder URL fails
+at **DNS**, so the 401 the PRD describes is only reached if the URL was substituted and the secret
+was not — which matters because those are different rows (or different silences) in
+`net._http_response`.
+
+**Nothing in the step list depends on the pg_net reading.** Whatever `timeout_milliseconds` defaults
+to, the consequence is lost observability rather than a truncated sweep, because the Edge Function
+keeps running after its caller gives up. The reading sharpens step 1's second query and step 4's
+`CLAUDE.md` entry; it cannot change a step.
+
 # Plan 65 — The poll the design comment denies · **SIGNED OFF 2026-11-20, the day it was written. Only TWO of the eight went to the user — q1 included was settled by verification — and both came back as recommended. But reading the two answers together collapsed the plan from two steps to ONE and deleted the `exact: true` step 1 was going to add. One step, one file plus a test, no migration, no deploy, nothing blocked on anyone**
 
 `prd/51-the-poll-the-design-comment-denies.md`. The inherited candidate round thirty-three found
@@ -4138,9 +4285,11 @@ update` — and not one of the 21 migrations alters the column. So the insert at
   back. The check restores its own precondition; the cost is that season's `watch_state` returning
   to `UNWATCHED`, which must be in the check's wording.
 
-**Explicitly out, and both are round thirty-three's candidates** (see "The candidates for round
-thirty-three"): `fetchDetailOrNull`'s swallowed failures, and the 150 s budget / per-account
-isolation / `net.http_post` timeout / placeholder-cron cluster.
+**Explicitly out, and both were round thirty-three's candidates** (the living section is now "The
+candidates for round thirty-six"): `fetchDetailOrNull`'s swallowed failures — **taken as `prd/50`,
+plan 64** — and the 150 s budget / per-account isolation / `net.http_post` timeout / placeholder-cron
+cluster, **taken as `prd/52`, plan 66 on 2026-11-21**. Both are now written, so this paragraph's
+"out" is a statement about *this* plan's boundary, not about work nobody owns.
 
 ## The sign-off, 2026-11-20 — **all eight as recommended, a ninth the re-read produced, and one option withdrawn**
 
