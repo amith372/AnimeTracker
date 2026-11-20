@@ -177,22 +177,61 @@ than assuming either way.
 
 ### 6. `net.http_post`'s unset timeout — the reading
 
-**Commissioned 2026-11-21 with the `research` skill, per `CLAUDE.md`'s Vendor facts section, because
-a default that decides a design must be read rather than remembered.** The findings land in
-`docs/research/pg-net-http-post.md` and are cited from there rather than restated here. What the
-reading was asked to settle: the verbatim default of `timeout_milliseconds`; whether a timeout
-aborts only the Postgres-side request while the Edge Function keeps processing; whether a timed-out
-request is recorded in `net._http_response` at all and with what text; the asynchrony of
-`net.http_post` and what it means for a caller that never reads the response; and any clamp on the
-value.
+**Commissioned and LANDED 2026-11-21 with the `research` skill, per `CLAUDE.md`'s Vendor facts
+section, because a default that decides a design must be read rather than remembered. It is
+`docs/research/pg-net-http-post.md`, and it confirmed this section's framing while correcting two
+things in the signed step list — see "What the reading changed" below.**
 
-**Why the answer matters less than it appears, and this is the finding:** `docs/research/supabase-edge-function-limits.md`
-already establishes that **the Edge Function keeps running after its caller is told the request
-failed.** If `pg_net`'s default is short, the consequence is therefore *not* that the sweep is cut
-off — it is that **nothing is ever recorded about a sweep that takes longer than the default**, so
-the one piece of observability the scheduled path has is systematically blank for exactly the runs
-worth looking at. That inverts the entry's framing a second time: the unset timeout is an
-**observability** defect, not a termination one.
+**The default is `5000` — five seconds**, read from the `CREATE FUNCTION` statement itself
+(`sql/pg_net.sql` at `v0.20.4`, commit `698fb055`): `timeout_milliseconds int DEFAULT 5000`.
+Identical at `v0.20.5` and on `master`, and no upgrade script between `0.19.7` and `0.20.4` touches
+it. **Three first-party sources give three different numbers** — pg_net's shipped README says `1000`,
+Supabase's own pg_net docs page says `2000` (and its page is seventeen days *newer* than the upstream
+fix, so it is a live error), and the SQL file says `5000`. The SQL file wins because it is not
+documentation: it is the statement `create extension` executes. **Both prose sources err toward
+making the timeout look tighter than it is**, which is the direction that would have made "the sweep
+is being chopped off" more plausible than it is.
+
+**The framing in this section is confirmed.** pg_net sets the value as libcurl's `CURLOPT_TIMEOUT_MS`
+(`src/core.c:104`), an all-covering client-side bound. It aborts **Postgres' side only** and sends no
+cancellation of any kind — curl's pages are silent on the remote server, and
+`docs/research/supabase-edge-function-limits.md` already establishes the Edge Function keeps running.
+**So the sweep has never been truncated by this. It has been un-watched after five of the up to 150
+seconds it is entitled to take.** The unset timeout is an **observability** defect, not a termination
+one, and a longer value would not make the sweep finish — it would make `net._http_response` able to
+say whether it did.
+
+**What the reading changed, and both corrections are to things this PRD had already signed:**
+
+1. **Step 1's second query names a column that does not exist.** The table's columns are
+   `id, status_code, content_type, headers, content, timed_out, error_msg, created` — there is no
+   `status`, so the signed query would have failed outright. Corrected in q1 below. The right
+   predicate is **`where status_code >= 400 or error_msg is not null`** (Supabase's page has this
+   one right); pg_net's own README advice of `where status_code >= 500` **cannot find a timeout at
+   all**, because `insert_response` NULLs every column except `id`, `timed_out` and `error_msg` on
+   the non-`CURLE_OK` branch.
+2. **The 6-hour TTL is much weaker than it sounds, which makes step 1's second query worth
+   running.** The setting is `pg_net.ttl` (not `net.http_response_result_ttl`, a name that appears in
+   no source), default `'6 hours'`, and it is applied **by pg_net's own background worker, and only
+   while that worker has other work** — the README says so in as many words, and the delete is
+   `limit batch_size` (200) called once per worker iteration. **This project's pg_net worker is idle
+   essentially all month**, making one request on the 1st, so **the row from the last run may well
+   still be there** regardless of its age. This PRD's drafting assumed the opposite.
+
+**And that makes step 1's second query diagnostic rather than decorative**, which is the most useful
+thing the reading bought: a job that **fired and worked** records `timed_out = true` with an
+`error_msg` that **names the timeout in force** (`"Timeout of %d ms reached. Total time: …"`), because
+any real sweep exceeds 5 s — so a `timed_out` row is **normal, not a failure**. A job pointed at
+`YOUR-PROJECT-REF.supabase.co` records a DNS/connect failure with a different `error_msg` entirely.
+**The two are distinguishable from one row**, and that row would settle q1 on its own.
+
+Three further facts worth having before step 4 is written: **a request in flight has no row in either
+table** (the queue row is deleted on consumption and the response row is only inserted on
+`CURLMSG_DONE` — pg_net's own source carries the `TODO` conceding it), so an empty result never means
+"nothing was sent"; **the request happens whether or not anyone reads the response, but only if the
+transaction commits**, which `cron.schedule`'s command does, so the repo's call is correct on that
+point; and **there is no clamp in any released version** — `pg_net.max_timeout_ms` is `master`-only
+and unreleased, so today `0` means no timeout and any `int4` is accepted.
 
 ### 7. Three things checked and deliberately left out
 
@@ -325,20 +364,29 @@ Supabase SQL editor:
 
 ```sql
 select jobid, jobname, schedule, active, command from cron.job;
-select status, error_msg, created from net._http_response order by created desc limit 20;
+select id, status_code, timed_out, error_msg, created
+  from net._http_response order by created desc limit 20;
+select name, setting from pg_settings where name like 'pg_net%';
 ```
 
-The second query may error or come back empty — **that is itself an answer** and should be reported
-as it appears, since finding 6 predicts a systematically blank record for long runs.
+**Queries corrected 2026-11-21 after the pg_net reading landed** — the signed version named a
+`status` column that does not exist, and the third query was added because whether any `pg_net.*`
+setting has been changed from default is unknown and cheap to find out.
 
-What each outcome means: a `command` holding the real project ref and secret → the job exists and
-works, and the migration half of this plan is about making the committed file safe for a fresh
-project (criterion 6 only). A `command` still holding `YOUR-PROJECT-REF` → **the monthly sweep has
-never run**, and this plan gains a step that creates the job correctly plus a check that it fires. No
-row at all → the migration was never applied to the remote, and the same step applies.
+**What the first query decides, and it is the whole of step 1's value:** a `command` holding the real
+project ref and secret → the job exists, and step 4 is only the comment and the `CLAUDE.md` entry
+(criterion 6). A `command` still holding `YOUR-PROJECT-REF` → **the monthly sweep has never run**,
+and step 4 gains the user's `cron.schedule` repair plus a check that it fires. No row at all → the
+migration was never applied to the remote, and the same repair applies.
 
-**Recommended: read it before anything else is designed.** It is the only question here whose answer
-changes the step list, and it costs ten seconds.
+**What the second query adds, now that finding 6 has the reading:** it is **diagnostic, not
+decorative**, and the drafting of this PRD was wrong to expect it blank. `pg_net.ttl`'s six hours are
+applied by pg_net's own worker *only while that worker has work*, and this project's worker is idle
+all month — so the row from the last run may well have survived. **A `timed_out = true` row whose
+`error_msg` names the timeout is the signature of a job that fired and worked** (any real sweep
+exceeds 5 s), while a DNS or connect failure in `error_msg` is the signature of the placeholder URL.
+**One row distinguishes them, and would settle this question on its own.** An empty result still
+means nothing either way, because a request in flight has no row anywhere.
 
 ### Asked after q1
 
@@ -551,12 +599,15 @@ number is protecting.
 
 ### The steps as signed off — **five, and the first one's only output is knowledge**
 
-1. **The read (q1).** The user runs both queries and the result is recorded in this PRD. **Check:**
-   the `cron.job` row either holds the real project ref and secret, or it does not — and which one
-   decides whether step 4 carries a repair. **A step whose deliverable is a fact is legitimate here**:
-   plan 52's step 1 was its own sign-off, and plan 63's step order was deploy → check → migrate →
-   check. Nothing downstream of step 1 except step 4 depends on it, so steps 2 and 3 can be built the
-   same day.
+1. **The read (q1).** The user runs the **three** queries as corrected above — the signed version's
+   second one named a column that does not exist — and the result is recorded in this PRD. **Check:**
+   the `cron.job` row either holds the real project ref and secret, or it does not, and which one
+   decides whether step 4 carries a repair. **A `net._http_response` row, if one survived, settles it
+   independently**: `timed_out = true` with the timeout named in `error_msg` means the job fired and
+   worked; a DNS or connect failure means it never did. **A step whose deliverable is a fact is
+   legitimate here**: plan 52's step 1 was its own sign-off, and plan 63's step order was deploy →
+   check → migrate → check. Nothing downstream of step 1 except step 4 depends on it, so steps 2 and
+   3 can be built the same day.
 2. **Isolation and the surviving counts.** `try` per series and per account (q2), `.order('user_id')`
    (finding 5), `accountsFailed` (q5) with the button-path suppression of finding 4, counts
    accumulated so a later throw cannot discard them, and q6's log lines carrying `series_id` and
@@ -568,11 +619,20 @@ number is protecting.
    seasons found".
 4. **The schedule as configuration (q4(c)).** The `CLAUDE.md` Setup/secrets entry, the migration's
    header comment corrected so it stops implying it installs a working job, and — only if step 1 said
-   so — the user's `cron.schedule` repair. **Check:** step 1's first query re-run, matching what the
-   repo now says; if a repair was needed, one manual `net.http_post` with the real values returns a
-   request id and the function logs show a sweep.
-5. **The documents.** `SPECS.md` §6's clause on what a partial or stopped-early sweep reports, and
-   `docs/research/pg-net-http-post.md` with its index row. **Check:** the user reads §6 and agrees.
+   so — the user's `cron.schedule` repair. **Added 2026-11-21 by the pg_net reading: whatever command
+   the live job ends up holding should pass `timeout_milliseconds` explicitly**, at something above
+   the cron budget (step 3's 120 s, so e.g. `150000`), **for observability and nothing else** — the
+   5 s default is why every run so far has recorded a timeout rather than its real outcome, and the
+   sweep was never truncated by it either way. There is no clamp in any released pg_net version, so
+   the value is accepted as given. **Check:** step 1's first query re-run, matching what the repo now
+   says; if a repair was needed, one manual `net.http_post` with the real values returns a request id
+   and the function logs show a sweep. **With the explicit timeout in place, re-read
+   `net._http_response` within six hours of that run** — it should now carry a real `status_code`
+   rather than `timed_out = true`, which is the whole point of the change.
+5. **The documents.** `SPECS.md` §6's clause on what a partial or stopped-early sweep reports. **The
+   research file is already landed** (`docs/research/pg-net-http-post.md`, with its row in
+   `docs/research/README.md`'s table), so what is left here is only §6. **Check:** the user reads §6
+   and agrees.
 
 **Build order: plans 63 and 64 first, both signed.** Step 1 can be run at any time, including before
 them.

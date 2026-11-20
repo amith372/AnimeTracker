@@ -69,16 +69,22 @@ check the user runs, and stop.
 > never fired** — which would be the second consecutive round to find an independent reason the
 > monthly sync has never worked end to end.
 >
-> > ⚠️ **OWED FROM THIS SITTING, 2026-11-21: `docs/research/pg-net-http-post.md` was commissioned
-> > with the `research` skill and had NOT landed when the session ended.** Per `CLAUDE.md`'s Vendor
-> > facts rule it is read, not remembered: `net.http_post`'s `timeout_milliseconds` default, whether
-> > a timeout aborts only the Postgres side while the Edge Function keeps processing, what
-> > `net._http_response` records for a timed-out or in-flight request, and any clamp. **Check
-> > `docs/research/` for the file before re-commissioning it** — and if it is there, add its row to
-> > `docs/research/README.md`'s table, which is the half most likely to have been missed. **Nothing
-> > in plan 66's step list depends on the answer** (the Edge Function keeps running after its caller
-> > gives up, so the consequence is lost observability either way); it sharpens step 1's second query
-> > and step 4's `CLAUDE.md` entry. Plan 66 step 5 is where it lands.
+> > ✅ **`docs/research/pg-net-http-post.md` LANDED 2026-11-21, with its row in that directory's
+> > index — nothing is owed from the sitting.** It **confirmed** the observability framing and
+> > **corrected two things in the already-signed plan**, both now folded into `prd/52`: step 1's
+> > second query named a **`status` column that does not exist** (the table has `status_code`,
+> > `timed_out`, `error_msg`), and the 6-hour TTL is **far weaker than it sounds** — `pg_net.ttl` is
+> > applied by pg_net's own worker *only while that worker has work*, and this project's worker is
+> > idle all month, so **the row from the last run may well still be there.** That makes step 1's
+> > second query **diagnostic**: `timed_out = true` with the timeout named in `error_msg` is the
+> > signature of a job that fired and worked (any real sweep exceeds the **5 s** default), while a
+> > DNS/connect failure is the signature of the placeholder URL — **one row settles q1 on its own.**
+> > The default is **5000 ms**, read from the `CREATE FUNCTION` statement at `v0.20.4`, and
+> > **three first-party sources give three different numbers** (pg_net's README says 1000,
+> > Supabase's docs page says 2000 and is seventeen days *newer* than the upstream fix, the SQL file
+> > says 5000) — both prose sources erring toward making the timeout look *tighter* than it is.
+> > Step 4 gained one line from this: pass `timeout_milliseconds` explicitly, above the budget, for
+> > observability only.
 >
 > **A CLEARED SESSION TOLD TO WRITE A PRD RUNS ROUND THIRTY-SIX — AND THE POOL IS EMPTY.** For the
 > first time since it started being kept, nothing is inherited: see "The candidates for round
@@ -4026,10 +4032,21 @@ at **DNS**, so the 401 the PRD describes is only reached if the URL was substitu
 was not — which matters because those are different rows (or different silences) in
 `net._http_response`.
 
-**Nothing in the step list depends on the pg_net reading.** Whatever `timeout_milliseconds` defaults
-to, the consequence is lost observability rather than a truncated sweep, because the Edge Function
-keeps running after its caller gives up. The reading sharpens step 1's second query and step 4's
-`CLAUDE.md` entry; it cannot change a step.
+**The pg_net reading landed the same day and changed two things in this already-signed plan** —
+`docs/research/pg-net-http-post.md`, both corrections folded into `prd/52`. It **confirmed** the
+framing (default **5000 ms**, set as libcurl's `CURLOPT_TIMEOUT_MS`, aborting Postgres' side only and
+sending no cancellation — so **the sweep was never truncated, only un-watched after 5 of its up-to-150
+seconds**). What it corrected: **step 1's second query named a `status` column that does not exist**
+(the table has `status_code`, `timed_out`, `error_msg`, and pg_net's own README advice of
+`status_code >= 500` cannot find a timeout at all, since every column but three is NULLed on the
+error branch); and **the 6-hour TTL is applied by pg_net's own worker only while that worker has
+work**, so on a database idle all month **the last run's row may well have survived** — making step
+1's second query diagnostic rather than decorative, since `timed_out = true` with the timeout named
+is the signature of a job that *worked* and a DNS failure the signature of the placeholder URL.
+**One row settles q1.** Step 4 gained one line: pass `timeout_milliseconds` explicitly, above the
+budget, for observability only. **Also worth knowing: three first-party sources give three different
+defaults** (README 1000, Supabase's page 2000 — seventeen days newer than the upstream fix, so a live
+error — and the SQL file 5000, which wins because it is the statement `create extension` runs).
 
 # Plan 65 — The poll the design comment denies · **SIGNED OFF 2026-11-20, the day it was written. Only TWO of the eight went to the user — q1 included was settled by verification — and both came back as recommended. But reading the two answers together collapsed the plan from two steps to ONE and deleted the `exact: true` step 1 was going to add. One step, one file plus a test, no migration, no deploy, nothing blocked on anyone**
 
