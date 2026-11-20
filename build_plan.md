@@ -13,10 +13,15 @@ check the user runs, and stop.
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
 > anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U — so "continue" now means
-> plan 52 STEP 3** (the failure wording), with steps 4 and 5 behind it. A cleared session
-> told to write a PRD runs **round thirty-two**, whose candidate list is in "The candidates for
-> round thirty-two" below and has **NO real inherited entry at all**, so it must bring its own or
-> have nothing to ask about.
+> plan 52 STEP 3** (the failure wording), with steps 4 and 5 behind it.
+>
+> **ROUND THIRTY-TWO RAN 2026-11-20 and wrote `prd/49-the-season-that-cannot-be-written.md`
+> (plan 63), brought by the round** — the inherited pool was empty, so it had nothing else to
+> offer. **It is NOT signed off: its q1 is a one-statement schema read in the SQL editor that only
+> the user can run**, and q2–q8 go up in one round the moment it comes back. **The round found
+> three defects in `mal-monthly-sync` and the user picked one**; the other two are recorded as
+> round thirty-three's candidates in "The candidates for round thirty-three" below, with their
+> reading already paid for — the first round in several to inherit a non-empty pool.
 >
 > **ROUND THIRTY-ONE RAN 2026-11-20 AND WROTE BOTH ITS CANDIDATES IN ONE SITTING** — the user
 > suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
@@ -127,8 +132,12 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE LEFT again, plan 48 (`prd/34`), and it is
-> blocked on a measurement a session cannot take** — **plans 61 and 62 were both signed off
+> **"continue with the sign-offs"** → **TWO are waiting, and both are blocked on something only
+> the user can do.** Plan 48 (`prd/34`) needs the login column measured on a running dev server;
+> **plan 63 (`prd/49`, written 2026-11-20) needs one `information_schema` select in the SQL
+> editor** — its q1, asked alone, because a nullable `user_id` on the remote produces a *different
+> and worse* symptom than the `not null` the migration declares, and step 3 and the check both turn
+> on which it is. **Plans 61 and 62 were both signed off
 > 2026-11-20, the day they were written** — see below. **Plan 60 was signed off
 > 2026-11-20**, the day after it was written, eight of nine as recommended; **q5 is the exception
 > and it is the one a builder must not undo** — the user took the looser offset bound after being
@@ -395,7 +404,57 @@ check the user runs, and stop.
 > parameter. The flip side, recorded because a sign-off should not be asked to price this as more
 > than it is: **the host cannot be changed**, so this is *not* SSRF to an arbitrary origin.
 >
-> ### The candidates for round thirty-two — **NO real candidate at all: the gated entry and the twice-declined note are what is left.** *(Round thirty-one's one inherited candidate became plan 61 on 2026-11-20, and the `NaN`/`Infinity` fix note found its home in that plan's step 4. Round twenty-nine's two were resolved on 2026-11-19: `mal-discover` became plan 60, and the CORS fold was declined a second time. Full entries in "What is still owed".)*
+> ### Round thirty-two RAN 2026-11-20 — **it brought its own candidates, found THREE defects in one
+> feature, and the user picked the one that stops the feature working at all.** It is
+> `prd/49-the-season-that-cannot-be-written.md` and **plan 63**, **awaiting sign-off: q1 is a
+> one-statement schema read in the SQL editor and is asked alone.** What the round found is in that
+> file and in plan 63's section. **Three of its findings outlive the plan.**
+>
+> **The round's lesson, and it is the one the whole file keeps re-learning in a new place: a clean
+> run is not a successful run.** `build_plan.md`:1710 recorded the monthly sync as fixed on
+> 2026-10-15 and the button as "completed cleanly on 2026-10-18" — and both are *consistent with a
+> write path that has never once executed*, because a run that discovers no new season never reaches
+> the insert. The entry even said so ("a new season actually appearing is the only way to know the
+> walk itself is right… waiting on the world rather than on anyone"), and that sentence is what let
+> it sit for a month. **A check whose precondition only the world can supply is not a check** — so
+> plan 63's q6 manufactures the precondition instead, by deleting the row the sync will write back.
+>
+> **The second: the only server-authored write in the app is the only one with no `auth.uid()`, and
+> that is exactly where the owner id went missing.** Every other `series_entries` insert names
+> `auth.uid()` and is correct for free. Worth carrying as a shape: **a write path that cannot
+> inherit its context is the one to read twice.**
+>
+> **The third, measured and recorded so the next round need not re-derive it: the `NEW` badge has
+> never been drawn from real data.** `mal-monthly-sync`:133 is the *only* writer of
+> `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
+> every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
+>
+> ### The candidates for round thirty-three — **TWO real ones, both from round thirty-two's own
+> reading, both already verified against the repo.** *(The pool was empty going into round
+> thirty-two; these are what it left behind after the user picked the third of its three findings.)*
+>
+> - **`mal-monthly-sync` cannot say that it failed.** `fetchDetailOrNull` (`index.ts`:73-79)
+>   swallows every error and returns `null`, and the walk reads `null` as "no sequel" — so a MAL
+>   401, a 429, a 5xx and the 20-second timeout (`_shared/malProxy.ts`:10, which throws on every
+>   non-2xx at `:32-39`) are all reported to the user as **"No new seasons found"**
+>   (`app/(tabs)/index.tsx`:243). **This is the better-looking plan of the two and should go after
+>   plan 63, not before it**: until a write can land, a run that reports honestly has nothing honest
+>   to report. Narrow, client-visible, no migration. Its near relative is already specified — plan
+>   59 gives the Library's notice slot a failure state of its own, so read `prd/45` before designing
+>   a second one.
+> - **The sweep has no budget, no isolation, and a schedule nobody has ever read back.** Four
+>   verified parts: N sequential MAL calls per account against the measured **150 s request idle
+>   timeout** (`docs/research/supabase-edge-function-limits.md`) at up to 20 s each; no `try` per
+>   series or per account, so one throw ends the sweep for every account behind it in `mal_accounts`
+>   scan order (`index.ts`:160-170); `net.http_post` called with **no `timeout_milliseconds`**
+>   (`20260808000000_monthly_sync_cron.sql`:20), whose default is a **vendor fact this repo has not
+>   read** — that is the q1-asked-alone; and that migration **still ships
+>   `YOUR-PROJECT-REF`/`YOUR-ANON-KEY`/`YOUR-CRON-SECRET` placeholders**, so whether the live
+>   `cron.job` row is even correct is unknown and unreadable from this machine. **Part of this is
+>   blocked on the user** (a `cron.job`/`net._http_response` read), which is why plan 63 did not fold
+>   it in — the shape plan 60 chose against. A round taking it should expect to split it.
+>
+> ### The older candidates, carried unchanged — **neither is an answer: the gated entry and the twice-declined note.** *(Round thirty-one's one inherited candidate became plan 61 on 2026-11-20, and the `NaN`/`Infinity` fix note found its home in that plan's step 4. Round twenty-nine's two were resolved on 2026-11-19: `mal-discover` became plan 60, and the CORS fold was declined a second time. Full entries in "What is still owed".)*
 >
 > - ~~**`api_cache` rows can be overwritten with arbitrary values by any signed-in account**~~ —
 >   **TAKEN 2026-11-20 as `prd/47`, plan 61.** The defect verified exactly as the entry described
@@ -419,10 +478,10 @@ check the user runs, and stop.
 >   `mal-anime-detail` and `mal-recommendations` a cache and so touches exactly those two files.
 >   Still one line each, still no PRD of its own.
 >
-> **So round thirty-two has NO inherited candidate and must bring its own — two of them, if it is
-> to offer a choice at all.** The gated entry cannot be written and the CORS note has been declined
-> twice, so neither is an answer. That is the position ten of the last twelve rounds have been in,
-> and every one of them was carried by a candidate the round found. **Three sweeps already paid for
+> **So round thirty-three inherits two real candidates and need not bring its own** — the first time
+> in several rounds. It may still bring one if it wants a three-way choice; the gated entry cannot be
+> written and the CORS note has been declined twice, so neither of those is an answer. Eleven of the
+> last thirteen rounds were carried by a candidate the round found itself, round thirty-two included. **Three sweeps already paid for
 > and recorded as CLEARED, so do not re-run them:** `api_cache` fields, the persisted-cache version,
 > and accessibility labels on every `IconButton`. **Round thirty cleared three more, which are also
 > not to be re-run:** every exported `src/domain/` function has a test (ten checked by name, all ten
@@ -438,7 +497,9 @@ check the user runs, and stop.
 > `replace(gen_random_uuid()::text, '-', '')` written by a column default the client has no grant to
 > set (`20261015010000_shared_libraries.sql`:29), so a shared library is not enumerable.
 >
-> All are in "What is still owed", which holds each one's full entry. **These entries keep turning
+> The two older entries are in "What is still owed", which holds each one's full text; **round
+> thirty-two's two carry their full entries above rather than there**, since they were written in
+> the same sitting as the reading that verified them and nothing would be gained by a second copy. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — nine rounds running, and round thirty
 > was the first whose *own widening* was the thing that turned out to be wrong rather than the
 > inherited entry — so check the claims against the repo, and against the other plans, before
@@ -1716,6 +1777,14 @@ cron run and behind the "Check for new seasons" button alike. `20261015020000_se
 fixes it and is pushed. **The button completed cleanly on 2026-10-18** — no "permission denied",
 which is as far as a check can get on demand. A new season actually appearing is the only way to
 know the walk itself is right, so that half is waiting on the world rather than on anyone.
+
+> **CORRECTED 2026-11-20, round thirty-two: "and now can" was wrong.** The grant was the first of
+> *two* reasons the sync has never worked — the second is that its insert omits `user_id`, a
+> `not null` column, so the write raises `23502` and the run 500s. **The clean 2026-10-18 run is
+> fully consistent with that**: a run that discovers no new season never reaches the insert. See
+> plan 63 / `prd/49`, whose step 4 rewrites this paragraph in place once the plan is signed off; the
+> bracketed sentence above about waiting on the world is the thing that let it sit for a month, and
+> plan 63's q6 manufactures the precondition instead of waiting for it.
 
 **The live project is in step with the code, and nothing is owed on it** — re-verified
 2026-10-19 after the eighteenth migration's push: eighteen applied on both sides, nothing pending,
@@ -3744,6 +3813,67 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 63 — The season that cannot be written · **WRITTEN 2026-11-20, round thirty-two's pick. AWAITING SIGN-OFF, and q1 is a one-statement schema read in the SQL editor that only the user can run. Four steps as drafted, one deploy the user runs, a migration only if q3 says so**
+
+`prd/49-the-season-that-cannot-be-written.md`. Brought by the round — the inherited pool was empty —
+and **the feature it is about has never once performed its only write.**
+
+**The defect, verified in the file:** `mal-monthly-sync/index.ts`:111-124 builds each new-season row
+with nine keys and **no `user_id`**, while `series_entries.user_id` is `not null` with no default
+(`20260807000000_series_schema.sql`:40). No trigger fills it — the table's one trigger is `before
+update` — and not one of the 21 migrations alters the column. So the insert at `:126` raises
+`23502`, `:127` rethrows, and `Deno.serve`'s catch returns 500.
+
+**What the writing found, and the first two make it worse than the entry said:**
+
+- **The failure is not confined to the series that found a season.** Neither `syncUserSeries`
+  (`:142-151`) nor the cron branch (`:160-170`) wraps its loop, so **one new season anywhere in a
+  library means that account syncs nothing**, and in cron mode the first such account ends the sweep
+  for every account behind it in `mal_accounts` scan order. Nothing records how far it got.
+- **The `NEW` badge has never been drawn from real data.** `:133` is the **only** writer of
+  `new_season_available = true` in the entire repo: `add_series` and both dead `replace_library`
+  versions coalesce it from a client payload, and `toSeriesPayload`
+  (`src/repositories/seriesMapping.ts`:175-193) never sends the key. That line sits *after* the
+  failing insert, so `hasVisibleNewSeasonAlert` has never returned true outside its Jest test and
+  `clearNewSeasonAvailable` has never had anything to clear. **The defect is not "a write fails" but
+  "the feature has never produced its user-visible output."**
+- **`build_plan.md`:1710 is half wrong, and it is the half that mattered.** "Has never actually
+  worked" was right; **"and now can" was not.** The missing `service_role` grant was the first of two
+  reasons, and fixing it uncovered the second rather than removing it. The clean 2026-10-18 button
+  run is fully consistent with this bug — a run that discovers nothing never reaches the insert.
+- **It is the only server-authored library write in the app, which is the mechanism of the bug.**
+  Every other writer names `auth.uid()` (`20261019020000`:92-96, `20260807000004`:50,
+  `20260812000000`:153) and `mal-import` writes no library rows at all. The one path with no
+  `auth.uid()` in scope is the one that had to pass an owner id by hand, and the TypeScript literal
+  that omits it is perfectly well typed.
+- **A latent gap, stated as latent:** nothing constrains `series_entries.user_id` to equal its parent
+  series' owner, and the two readers disagree about which column scopes a library — the app reads
+  entries `.eq('user_id', …)` (`AnimeRepository.ts`:49-50), the public share page reads them through
+  a PostgREST **embed** that joins on `series_id` only (`shared-library/index.ts`:54). A row whose
+  owners disagree is **invisible to its owner and visible to strangers**. **Not reachable today** (it
+  needs a v4 series id that no response emits), and in scope only because this plan makes the first
+  writer that could get that column *wrong* rather than absent. q3.
+- **No test reads this function's source** — the only two `__tests__/` hits for "monthly" are
+  comments elsewhere. The repo's form for exactly this case already exists four times over
+  (`deleteAccount.test.ts` and the three other Edge Function source scans). q5.
+
+**Two things a builder must carry:**
+
+- **A wrong owner id is a quieter failure than the one being fixed** — it satisfies `not null`,
+  writes a row nobody can see, and flips a badge on a series whose entry list did not change. That
+  is why q2 recommends threading the `userId` the two callers already hold (authoritative by
+  construction: `:143` selected those series by that id) over reading it back or copying it from a
+  sibling row.
+- **The check must not wait on MyAnimeList.** q6 manufactures the precondition: delete the
+  highest-`order_index` `TV_SEASON` row of a multi-season, `manual_status = 'NONE'` series (**not One
+  Piece** — `watched_arc_keys`), then press "Check for new seasons" and watch the sync insert it
+  back. The check restores its own precondition; the cost is that season's `watch_state` returning
+  to `UNWATCHED`, which must be in the check's wording.
+
+**Explicitly out, and both are round thirty-three's candidates** (see "The candidates for round
+thirty-three"): `fetchDetailOrNull`'s swallowed failures, and the 150 s budget / per-account
+isolation / `net.http_post` timeout / placeholder-cron cluster.
 
 # Plan 61 — The cache anyone can write · **SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
 
