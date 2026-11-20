@@ -38,7 +38,11 @@ check the user runs, and stop.
 > entry was wrong** — see plan 64's section.
 >
 > **ROUND THIRTY-FOUR RAN 2026-11-20 and wrote `prd/51-the-poll-the-design-comment-denies.md`
-> (plan 65)** — the inherited 60-second library poll. **UNSIGNED.** The round swept for a candidate
+> (plan 65)** — the inherited 60-second library poll. **SIGNED OFF the same day: only TWO of the
+> eight questions went to the user (q1 included was settled by verification), both came back as
+> recommended, and reading them together COLLAPSED the plan from two steps to ONE and deleted the
+> `exact: true` step 1 was going to add.** Buildable, one step, one file plus a test, no migration,
+> no deploy, and it shares no file with any other unbuilt plan. The round swept for a candidate
 > of its own so there would be a choice and **found nothing new**: the best thing it turned up
 > (`mal_oauth_sessions`/`mal_session_handoffs` never pruned) is already `prd/48`/plan 62, which is the
 > banner's own warning about inherited entries working in reverse — check before you offer, not only
@@ -3880,7 +3884,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 65 — The poll the design comment denies · **WRITTEN 2026-11-20, round thirty-four. UNSIGNED — eight open questions, and q1 is asked alone because it needs the user's dev server. Two steps provisionally; step 1 is the unambiguous half and does not depend on q3's answer**
+# Plan 65 — The poll the design comment denies · **SIGNED OFF 2026-11-20, the day it was written. Only TWO of the eight went to the user — q1 included was settled by verification — and both came back as recommended. But reading the two answers together collapsed the plan from two steps to ONE and deleted the `exact: true` step 1 was going to add. One step, one file plus a test, no migration, no deploy, nothing blocked on anyone**
 
 `prd/51-the-poll-the-design-comment-denies.md`. The inherited candidate round thirty-three found
 while writing `prd/50` and carried forward. **Narrow, client-side, two files plus a test, no
@@ -3939,6 +3943,52 @@ that is not a multiple of that table, nothing should be built until that is unde
 become unreachable), and this is waste, not breakage. It is also independent of every other unbuilt
 plan — it shares no file with 52, 59, 63 or 64 — so it can be taken whenever a session wants
 something small and self-contained.
+
+## The sign-off, 2026-11-20 — **two questions asked, six settled by verification, and the answers changed the step count**
+
+Answers: **q1 not asked** (resolved on paper); **q2 (a)** the AppState foreground invalidation stays
+broad; **q3 the reshaped (d)** — invalidate on rejoin, poll only while the channel is down; **q4 (c)**
+rename the constant; **q5 (a)** both comments rewritten; **q6 (a)** a source assertion; **q7** one
+`CLAUDE.md` clause; **q8 CHANGED to (b)**, one step. They are in `prd/51`'s own
+`## SIGNED OFF 2026-11-20` block. **Three things a builder must carry, and the first changes the
+shape:**
+
+- **THERE IS NO `exact: true` IN THIS PLAN, and that is the sign-off's main finding.** The PRD's
+  step 1 was going to narrow the periodic invalidation; q2(a) and q3's answer together mean every
+  *surviving* invalidation follows a real change or a **known gap** (a foreground, a rejoin, a
+  channel that is down), and broad is right for all of them. **The distinction was never "periodic
+  vs. not" — it is "is a gap known to have occurred?"** So criterion 1 is met by **deleting** the
+  unconditional tick, not by qualifying it, and step 1's edit would have landed on the line step 2
+  deletes. One step.
+- **The chosen backstop is not the one the PRD put up.** Reading the installed
+  `@supabase/realtime-js` (2.112.2) showed `subscribe`'s status callback fires on **channel-level**
+  events only — `SUBSCRIBED`, `CHANNEL_ERROR`, `TIMED_OUT` — so a message dropped while the channel
+  reports `SUBSCRIBED` changes nothing, and "poll while unhealthy" would have missed the **quota**
+  case `realtime.ts`:15-17 names first. What the status does give is that **a rejoin is
+  observable**, which is the precise fix for the reconnect gap. So: invalidate once on re-entry to
+  `SUBSCRIBED`, poll only while down, and **name the quota drop as the accepted uncovered case**.
+- **Three wiring rules the builder cannot infer from the answers.** Both gap triggers go through
+  `requestInvalidate` so the existing 2000 ms debounce collapses a foreground that *causes* a rejoin
+  into one refetch, not two. The rejoin invalidation must **not** fire on the first `SUBSCRIBED` —
+  the callback fires on the initial join too, and invalidating there doubles every cold start, which
+  is the opposite of what `prd/9` bought; the "been subscribed before" flag is reset inside
+  `resubscribeRealtime`, not module-global. And the down-poll is cleared in **three** places — on
+  resubscribe, on reaching `SUBSCRIBED`, and in the disposer — or a sign-out during an outage leaves
+  a timer running for the account that just left.
+
+**q1 was answered without the dev server, and the figure is sharper for it.** The unverified half was
+never the request count but **which screens keep their queries mounted**, and expo-router's vendored
+`BottomTabView.js` settles it: `lazy = true` by default and no `lazy` set, so a never-visited tab has
+not rendered and its queries do not exist; once visited a screen stays rendered; `freezeOnBlur` is
+unset and `enableFreeze()` is called nowhere. **So the cost is a step function — 3 selects a minute
+with only the Library loaded, 5 once "For you" has been visited, 6 with the share dialog open** —
+and the measurement became the step's check instead of a blocker.
+
+**Its check is the whole plan in one observation and needs the dev server:** Library then "For you",
+five minutes idle with the network panel on `rest/v1` — **25 requests today, zero after** — then a
+write from a second device or the table editor must still reach the first device in ~2 s. Failure
+looks like requests still on a timer, a remote change never arriving, or a doubled library fetch on
+launch.
 
 # Plan 64 — The sweep that cannot say it failed · **SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Build it AFTER plan 63 — same function, and 63 changes the signature step 1 rebases on**
 

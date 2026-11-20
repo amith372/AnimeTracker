@@ -425,3 +425,138 @@ not hold step 1 behind it.
 
 Step order is not negotiable: step 1 is behaviour-preserving for everything except the four derived
 keys, and step 2 rests on the narrowing being in place.
+
+---
+
+## SIGNED OFF 2026-11-20 — **the day it was written. Only two of the eight went to the user; the other six were settled by verification, q1 included. Both asked came back as recommended — and reading them together collapsed the plan from two steps to one and deleted the edit step 1 was going to make**
+
+**The answers.** **q1 — not asked, resolved on paper** (finding 1 below). **q2 (a)** the AppState
+foreground invalidation stays broad. **q3 — the reshaped (d)**: invalidate once on every re-entry
+into `SUBSCRIBED`, poll only while the channel is not `SUBSCRIBED` (finding 2 changed this option's
+shape before it was put up). **q4 (c)** rename the constant. **q5 (a)** both comments rewritten.
+**q6 (a)** a source assertion, mutation-checked. **q7** one clause in `CLAUDE.md`. **q8 — CHANGED to
+(b), one step**, by finding 3.
+
+**Six findings, and the third is the one that changes what gets built.**
+
+### 1. q1 did not need the dev server, and the answer is 3-or-5, not a flat 5
+
+The unverified half was never the request count — it was **which screens keep their queries
+mounted**, and that is readable from the installed renderer. From expo-router's vendored
+`BottomTabView.js` (`build/react-navigation/bottom-tabs/views/`):
+
+- `:175` — `const { lazy = true, … } = descriptor.options`, and `app/(tabs)/_layout.tsx` sets no
+  `lazy`. So **a tab never visited has not rendered at all**, and its queries do not exist.
+- `:178-179` — the lazy skip is `lazy && !loaded.includes(route.key) && !isFocused`, so **once a tab
+  has been visited it stays rendered** for the life of the navigator.
+- `:202` — `freezeOnBlur` is read from options and is **not set**, and `enableFreeze()` is called
+  nowhere in `app/` or `src/`, so no blurred subtree is frozen either.
+
+**So the per-minute cost is a step function of what the user has opened:**
+
+| State | Queries active | Selects per tick |
+|---|---|---|
+| Library only, "For you" never visited this process | library, meta | **3** |
+| After one visit to "For you" | library, meta, taste, recommendations | **5** |
+| …with the share dialog open | all five | **6** |
+
+Discover is a separate root (`discoverKeys`) and is unaffected throughout. **This is a derivation
+from the installed source, which is what `CLAUDE.md` asks for over a figure read off a run** — so
+the measurement is demoted from a blocking question to the step's own check, and nothing waits on it.
+
+### 2. The status callback fires on channel failures, not on dropped messages — so q3's option (d) was incomplete as written
+
+Read from the installed `@supabase/realtime-js` (via `supabase-js` **2.112.2**),
+`dist/main/RealtimeChannel.js`: `subscribe(callback)` exists and the states are
+`SUBSCRIBED` (`:170`, `:211`), `CHANNEL_ERROR` (`:157`, `:178`, `:205`) and `TIMED_OUT` (`:181`).
+Every one of those is a **channel-level** event — a join failure, a binding mismatch, a socket
+problem. **A message dropped by the server while the channel reports `SUBSCRIBED` changes no
+status**, so "poll while unhealthy" would not have covered the quota case that `realtime.ts`:15-17
+names first.
+
+What the status *does* give is the one thing worth more than a poll: **a rejoin is observable.**
+Re-entering `SUBSCRIBED` after a gap means events may have been missed during that gap, which is
+precisely the reconnect and channel-error half of the comment's claim. So the mechanism is
+**invalidate once on rejoin**, with the poll as the secondary cover for a channel that is down while
+HTTP still works. **The quota drop remains uncovered and is named as accepted** — it is the one case
+no client-side signal can see, and a 60-second timer only ever hid it behind an hour of waste.
+
+### 3. q2(a) + q3's answer leave **no narrow invalidation anywhere** — so step 1's `exact: true` is deleted before it is written
+
+This is the finding that changes the build. Trace every invalidation that survives:
+
+| Site | Fires when | Broad or narrow |
+|---|---|---|
+| `realtime.ts`:29 (debounced) | a real `series`/`series_entries` change | **broad** — out of scope, finding 8 |
+| AppState `'active'` | a foreground, after a blind window | **broad** — q2(a) |
+| Rejoin into `SUBSCRIBED` | a gap just ended | **broad**, by the same reasoning as q2(a) |
+| Poll while not `SUBSCRIBED` | a gap is in progress | **broad**, same |
+| `AnimeRepository.ts`:101/:451/:477, `SyncRepository.ts`:33 | a real write | **broad** — out of scope |
+
+**The distinction was never "periodic vs. not". It is "is a gap known to have occurred?"** — and
+once the unconditional healthy-state tick is gone, *every* remaining invalidation follows a real
+change or a known gap, where broad is the right answer. There is nothing left for `exact: true` to
+qualify.
+
+**So criterion 1 is met by deletion, not by narrowing**, and the PRD's two-step split loses its
+point: step 1 would have added `exact: true` to a line step 2 deletes. **One step.** Criterion 1 is
+restated as: *while the Realtime channel is healthy, nothing invalidates any of the five keys on a
+timer* — which also delivers criterion 2, because a cache hit on the share dialog follows from
+nothing marking it stale.
+
+### 4. The two gap triggers must not double-fire, which decides how the new code is wired
+
+With q2(a) keeping the AppState handler and q3 adding a rejoin invalidation, a phone returning to
+the foreground can fire **both** — the socket rejoins *because* the app resumed. Both must go through
+`requestInvalidate` (`realtime.ts`:25-31), whose 2000 ms debounce already exists for exactly this
+("collapses a burst into a single refetch"), rather than calling `invalidateQueries` directly the way
+`:91` does today. **One refetch, not two**, and it costs nothing to get right because the mechanism
+is already in the file.
+
+### 5. The rejoin invalidation must not fire on the *first* `SUBSCRIBED`
+
+`:170`/`:211` fire the callback on the initial join too. Invalidating there would refetch the library
+immediately after its first fetch — a doubled cold start, on every launch, which is the opposite of
+what `prd/9` bought. The handler needs a "has this channel been subscribed before" flag, **reset
+inside `resubscribeRealtime`** alongside the channel it belongs to, not module-global across
+sign-ins.
+
+### 6. The down-poll is tied to the channel's life, not the process's
+
+`resubscribeRealtime(null)` (sign-out) removes the channel and every library query. A poll started
+while the channel was down must stop **there**, not only in the disposer — otherwise signing out
+during a network outage leaves a timer re-creating queries for the account that just left, which
+`enabled: !!userId` makes harmless but which is exactly the "silently disabling this backstop for the
+rest of the app's life" class of bug `realtime.ts`:79-81 already records. Clear it in three places:
+on resubscribe, on reaching `SUBSCRIBED`, and in the returned disposer.
+
+### Two things checked so nobody re-checks them
+
+- **`enableFreeze()` is called nowhere**, and no tab sets `freezeOnBlur` — so there is no frozen
+  subtree whose observers might or might not be live. Finding 1's table is the whole story.
+- **`realtime.ts` cannot be imported under Jest** (it reaches `supabaseClient` and, through
+  `queryPersister`, AsyncStorage) — the same constraint that put `persistedQueries.ts` in
+  `src/domain/`. That is why q6 is a source assertion and not a behavioural test; the repo's
+  precedents are `__tests__/tasteProfileFunction.test.ts` (asserts a function imports no MAL helper)
+  and `__tests__/deadCode.test.ts`.
+
+### The step as signed off — **one, and `exact: true` is not in it**
+
+**Step 1.** In `src/repositories/realtime.ts`: delete the unconditional `setInterval` at `:89-93`;
+rename `PERIODIC_MS` to `UNHEALTHY_POLL_MS` (same 60 s, now meaning the down-poll's period); pass a
+status callback to `.subscribe()` that calls `requestInvalidate(userId)` on re-entry to `SUBSCRIBED`
+(guarded per finding 5) and starts/stops the down-poll per finding 6; leave the AppState and
+debounced handlers broad and otherwise untouched; rewrite the backstop comment at `:15-18` to
+describe what is there and to name the quota drop as the accepted gap. In
+`src/repositories/queryClient.ts`: add a sentence to `:6-8` naming the surviving mechanism, so the
+comment that was right is also complete. Plus the `CLAUDE.md` clause (q7) and the source-assertion
+test (q6), which asserts that no unconditional timer invalidates the library and that the rejoin
+invalidation is guarded.
+
+**The check, which is the whole plan in one observation and needs the dev server:** open the app,
+visit Library and then "For you", leave it idle five minutes with the network panel filtered to
+`rest/v1`. **Today that is 25 requests (five a minute, per finding 1); after this step it is zero.**
+Then confirm the data still arrives: write to the library from a second device or the Supabase table
+editor and watch the first device update within ~2 s. **Failure looks like** requests still appearing
+on a timer, a remote change never arriving, or — the regression finding 5 guards — a doubled library
+fetch on launch.
