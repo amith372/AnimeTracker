@@ -446,3 +446,118 @@ source-scan test that cannot fail is the failure mode `build_plan.md`'s standing
 4. **The corrections.** `build_plan.md`:1710's "and now can"; `20261015020000`'s comment;
    `SPECS.md` §6 per q7; the two leftover candidates per q8. **Check:** the user reads the corrected
    paragraph and agrees it now names both reasons.
+
+---
+
+## SIGNED OFF 2026-11-20
+
+**Written and signed off the same day. Eight questions, every one as recommended** — and two of
+them only after the verification changed the option set, which is the part worth reading.
+
+| q | Answer |
+|---|---|
+| q1 *(asked alone, the user's SQL editor)* | **(a)** `is_nullable = NO`, `column_default = null`. No drift; the migration is what the remote holds. |
+| q2 | **(a)** Thread the `userId` both callers already hold. |
+| q3 | **(a)** A composite FK — `unique (id, user_id)` on `series`, then `(series_id, user_id) → series(id, user_id) on delete cascade`. |
+| q4 | **(a)** `not valid`, then a separate `validate constraint`. |
+| q5 | **(a)** A literal scan over all of `supabase/functions/**`: every object literal naming `series_id:` must name `user_id:`. **Its option (b) was withdrawn, not declined** — see below. |
+| q6 | **(a)** Delete the last TV season's row and let the sync restore it. |
+| q7 | **(a)** One sentence in `SPECS.md` §6. |
+| q8 | **(a)**, and already enacted — both leftover findings are in `build_plan.md`'s "The candidates for round thirty-three" with their line numbers and measured facts. |
+| q9 *(new, from re-reading q3 against the schema)* | **(a)** Keep the existing single-column FK; the migration only adds. |
+
+### 1. q5's option (b) was not a choice — it passes on the broken file
+
+`expect(source).toContain('user_id')` is satisfied by the **unfixed** function: `index.ts`:143 has
+`.eq('user_id', userId)` and `:161` has `for (const { user_id } of linkedAccounts ?? [])`. The PRD
+warned that a `toContain` can be satisfied by a comment; it is one line worse than that — satisfied
+by working code that has nothing to do with the write.
+
+**And the shape the test must key on is not the one a reader would reach for.** `newEntries` is
+built in a `const` at `:111` and passed at `:126`, so any assertion keyed to `.insert({` matches
+nothing in this repo. The rule is over the **literal**: an object literal naming `series_id:` must
+name `user_id:`. Verified to have exactly one subject today — `:112` — because `:87`'s
+`.eq('series_id', seriesId)` is a string argument and `shared-library`:48's is prose. **So the test
+is red on today's tree and green the moment step 1 lands, with no unrelated file to fix first.**
+
+**Its known limit, named rather than discovered later:** a row built by spreading (`{ ...base,
+mal_id }`) or by a helper function evades the rule. That is the same limit every source scan in
+`__tests__/` carries, and the reason step 2 is mutation-checked rather than trusted.
+
+### 2. q6(a) already proves criterion 2 — which is why (b) was redundant rather than safer
+
+Criterion 2 is "the owner sees the row", and a *wrong* owner id satisfies criterion 1 while failing
+it. The PRD offered a confirming `select` as q6(b) on the assumption that the app's view could not
+distinguish them. **It can.** `AnimeRepository.ts`:49-50 reads both tables with
+`.eq('user_id', userId)`, so **"the season is back in the list in the app" is itself an
+owner-scoped read** — the only id that can produce it is the signed-in account's. No SQL is needed
+and none should be written into the check.
+
+### 3. The interaction neither q3 nor q4 contained — `validate constraint` is a free audit, and its result can contradict the plan
+
+The plan asserts that nothing today creates a row whose two owners disagree (q2's authority argument
+rests on it, and so does calling finding 7 *latent*). `validate constraint` tests that assertion
+against **every row in the live table at once** — which no reasoning in this PRD can do, and which
+the "cannot read the remote" constraint (finding 8) otherwise rules out.
+
+So step 3's check is **two** things, not one: a mismatched insert must be refused, **and the
+validate must report no violations.** If it reports any, the plan's premise is wrong, finding 7 is
+live rather than latent, and the rows it names go back to the user before anything else is built.
+Recorded here because a green `validate` is easy to read as "the statement ran" rather than as the
+measurement it is.
+
+### 4. The step order is now load-bearing, and the hazard is a misread rather than a breakage
+
+The migration may not be applied **before** step 1's deploy has passed its check. Nothing breaks if
+it is — the old bundle's insert still fails on `not null` before any FK is consulted — but the user
+would then run q6's check against the old function, get the same 500 as today, **and read it as the
+constraint's fault.** Order: deploy → check → migrate → check.
+
+Two things that are *not* hazards, stated so a builder does not go looking:
+
+- **A `not valid` FK is still enforced for new rows.** It skips the check on existing rows only, so
+  there is no window in which a bad insert escapes — and the `validate` runs in the same migration
+  anyway.
+- **The FK adds no new way for this function to fail.** The id it writes is the id `:143`'s select
+  scoped to, so the pair provably agrees; the only failure the FK can add is a series row deleted
+  mid-walk, which the existing single-column FK already rejects identically.
+
+### 5. What q3(a) actually buys, which its own option text understated
+
+It closes the **asymmetry between the two readers** — the app's owner-scoped select against
+`shared-library`:54's PostgREST embed, which joins on `series_id` and never consults
+`series_entries.user_id`. With the FK in place a row whose owners disagree cannot exist, so the
+share page can no longer be made to show an entry its owner cannot see. **Neither read changes.**
+That is the sentence q7's `SPECS.md` §6 addition should carry, and it is better than the one the
+PRD drafted.
+
+### 6. Two things checked so a builder does not re-check them
+
+- **`unique (id, user_id)` can never fail**: `id` is already the primary key, so the pair is
+  trivially unique. It is also why only the FK half takes `not valid` — unique constraints do not
+  support it, and here they do not need it.
+- **`delete-account`'s sweep is unaffected.** `OWNED_TABLES` lists `series_entries` before `series`
+  and the auth user is deleted first; with q9(a) both cascade paths remain, so nothing about that
+  function's order or behaviour changes.
+
+### The steps as signed off — four, in this order, and the order matters
+
+1. **The fix.** `syncOneSeries(seriesId, userId)`, `user_id` in the row literal at `:112`, and the
+   header comment gains finding 2's sentence (the only server-authored library write, hence the only
+   one that passes an owner id rather than inheriting it). **The user deploys**
+   (`--use-api --yes`). **Check:** q6(a) — in the SQL editor pick a series with two or more
+   `TV_SEASON` entries, `manual_status = 'NONE'`, **not One Piece**; delete its highest-`order_index`
+   `TV_SEASON` row; press "Check for new seasons". Pass: *"1 series have new seasons"*, the season
+   back in the list, a `NEW` badge on the tile. Fail: *"Couldn't check for new seasons. Try again."*
+   **Cost to state in the check:** that season returns `UNWATCHED` and needs re-ticking.
+2. **The test.** `__tests__/monthlySyncOwner.test.ts`, q5(a)'s literal rule over
+   `supabase/functions/**/*.ts`, with the spread limit in its header. **Check:** `npx jest` green;
+   red with the `user_id` key removed; green again.
+3. **The invariant.** One migration: `unique (id, user_id)` on `series`, the composite FK `not
+   valid`, then `validate constraint`. **The user applies it, after step 1's check has passed.**
+   **Check:** both halves — an insert naming another series' id with your own `user_id` is refused
+   (a refusal is the pass), and the `validate` reports no existing violations.
+4. **The corrections.** `build_plan.md`:1710 (already annotated in the writing sitting, rewritten in
+   place here), `20261015020000`'s comment, and `SPECS.md` §6's sentence per q7 — carrying finding 5
+   above rather than the PRD's drafted wording. **Check:** the user reads the corrected paragraph and
+   agrees it names both reasons.

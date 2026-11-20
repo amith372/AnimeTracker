@@ -13,12 +13,16 @@ check the user runs, and stop.
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
 > anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U — so "continue" now means
-> plan 52 STEP 3** (the failure wording), with steps 4 and 5 behind it.
+> plan 52 STEP 3** (the failure wording), with steps 4 and 5 behind it. **Plan 63 is buildable but
+> does NOT jump the queue**: 52 keeps the front because an account can become unreachable, which
+> outranks a feature that has never worked. Where 63 sits against plan 59 is the user's to say — both
+> are buildable, 59 was already next, and 63's step 1 is one file plus a deploy.
 >
 > **ROUND THIRTY-TWO RAN 2026-11-20 and wrote `prd/49-the-season-that-cannot-be-written.md`
 > (plan 63), brought by the round** — the inherited pool was empty, so it had nothing else to
-> offer. **It is NOT signed off: its q1 is a one-statement schema read in the SQL editor that only
-> the user can run**, and q2–q8 go up in one round the moment it comes back. **The round found
+> offer. **SIGNED OFF the same day, all eight as recommended plus a ninth the re-read produced: it
+> is buildable, four steps, and the ORDER MATTERS — deploy → check → migrate → check.** The deploy
+> and the migration are both the user's. **The round found
 > three defects in `mal-monthly-sync` and the user picked one**; the other two are recorded as
 > round thirty-three's candidates in "The candidates for round thirty-three" below, with their
 > reading already paid for — the first round in several to inherit a non-empty pool.
@@ -132,13 +136,13 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **TWO are waiting, and both are blocked on something only
-> the user can do.** Plan 48 (`prd/34`) needs the login column measured on a running dev server;
-> **plan 63 (`prd/49`, written 2026-11-20) needs one `information_schema` select in the SQL
-> editor** — its q1, asked alone, because a nullable `user_id` on the remote produces a *different
-> and worse* symptom than the `not null` the migration declares, and step 3 and the check both turn
-> on which it is. **Plans 61 and 62 were both signed off
-> 2026-11-20, the day they were written** — see below. **Plan 60 was signed off
+> **"continue with the sign-offs"** → **there is ONE LEFT again, plan 48 (`prd/34`), and it is
+> blocked on a measurement a session cannot take** (the login column, on a running dev server).
+> **Plan 63 was signed off 2026-11-20, the day it was written** — its q1 came back
+> `is_nullable = NO` / no default, so there is no drift and the symptom is the one the PRD
+> describes; all eight answered as recommended, plus a ninth the re-read produced, and **q5's option
+> (b) had to be withdrawn because it passes on the broken file.** **Plans 61 and 62 were both signed
+> off 2026-11-20, the day they were written** — see below. **Plan 60 was signed off
 > 2026-11-20**, the day after it was written, eight of nine as recommended; **q5 is the exception
 > and it is the one a builder must not undo** — the user took the looser offset bound after being
 > shown the PRD's reason for rejecting the tighter one was false, so re-deriving that fact is not
@@ -3814,7 +3818,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 63 — The season that cannot be written · **WRITTEN 2026-11-20, round thirty-two's pick. AWAITING SIGN-OFF, and q1 is a one-statement schema read in the SQL editor that only the user can run. Four steps as drafted, one deploy the user runs, a migration only if q3 says so**
+# Plan 63 — The season that cannot be written · **SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
 
 `prd/49-the-season-that-cannot-be-written.md`. Brought by the round — the inherited pool was empty —
 and **the feature it is about has never once performed its only write.**
@@ -3874,6 +3878,47 @@ update` — and not one of the 21 migrations alters the column. So the insert at
 **Explicitly out, and both are round thirty-three's candidates** (see "The candidates for round
 thirty-three"): `fetchDetailOrNull`'s swallowed failures, and the 150 s budget / per-account
 isolation / `net.http_post` timeout / placeholder-cron cluster.
+
+## The sign-off, 2026-11-20 — **all eight as recommended, a ninth the re-read produced, and one option withdrawn**
+
+Answers: **q1 (a)** `is_nullable = NO`, `column_default = null` — read by the user in the SQL
+editor, no drift; **q2 (a)** thread the `userId` both callers hold; **q3 (a)** a composite FK;
+**q4 (a)** `not valid` then `validate constraint`; **q5 (a)** a literal scan over all of
+`supabase/functions/**`; **q6 (a)** delete the last season and let the sync restore it; **q7 (a)**
+one sentence in `SPECS.md` §6; **q8 (a)**, already enacted; **q9 (a)** keep the existing
+single-column FK. They are in `prd/49`'s own `## SIGNED OFF 2026-11-20` block, which is where to
+read them. **Five things a builder must carry out of it:**
+
+- **q5's option (b) was withdrawn, not declined.** `expect(source).toContain('user_id')` **passes on
+  the unfixed file** — `index.ts`:143 is `.eq('user_id', userId)` and `:161` destructures
+  `{ user_id }`. A `toContain` satisfied by a comment was the known trap; satisfied by unrelated
+  working code is one line worse. **And the literal is not inline at the insert** (`newEntries` is a
+  `const` at `:111`, passed at `:126`), so an assertion keyed to `.insert({` matches nothing in this
+  repo. The rule is over the object literal: naming `series_id:` obliges naming `user_id:`.
+- **Step 3's check is TWO measurements, and the second is the one easily misread.** `validate
+  constraint` tests, against every row in the live table at once, the very assertion the plan rests
+  on — that nothing today writes a row whose two owners disagree, which is what makes finding 7
+  *latent*. No reasoning in the PRD can do that and finding 8 says this machine cannot either. **A
+  violation means the premise is wrong**, and the named rows go back to the user before anything
+  else is built.
+- **The order is load-bearing and the hazard is a misread, not a breakage.** Applying the migration
+  before the deploy's check breaks nothing (the old bundle still fails on `not null` first), but the
+  user would then run q6's check against the old function, see today's 500, **and read it as the
+  constraint's fault.**
+- **q6(a) already proves criterion 2, which is why its (b) was redundant rather than safer.** The
+  app's library read is itself owner-scoped (`AnimeRepository.ts`:49-50), so "the season is back in
+  the list" *is* the proof that the id written is the owner's. **No confirming `select` belongs in
+  the check.**
+- **What q3(a) actually buys, understated by its own option text:** it closes the asymmetry between
+  the two readers — the app's `.eq('user_id', …)` against `shared-library`:54's PostgREST embed,
+  which joins on `series_id` and never consults the entry's owner. A row whose owners disagree
+  becomes impossible, so the share page can no longer be made to show an entry its owner cannot see,
+  **and neither read changes.** That is the sentence §6 should carry, not the PRD's drafted wording.
+
+**Two things checked so nobody re-checks them:** `unique (id, user_id)` can never fail (`id` is
+already the PK, which is also why only the FK half takes `not valid` — unique constraints do not
+support it and do not need it here), and `delete-account`'s sweep is unaffected (auth user first,
+`series_entries` before `series`, both cascade paths kept by q9(a)).
 
 # Plan 61 — The cache anyone can write · **SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
 
