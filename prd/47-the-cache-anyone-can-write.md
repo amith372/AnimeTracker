@@ -369,3 +369,132 @@ unwritable would hide a broken Discover.
 
 Steps 2 and 4 are one deploy in the sense that order matters: the migration must land before the
 client stops writing, or there is a window where nothing warms `detail:` at all.
+
+---
+
+## SIGNED OFF 2026-11-20
+
+Written and signed the same day. **Eight questions, q1 asked alone as the PRD required. Seven as
+recommended; q5 CHANGED, because verifying its own premise showed the PRD had filed the residual in
+the wrong document.**
+
+- **q1 (a)** — `detail:` and `recs:` only. Asked alone. The two that store a verbatim MAL response;
+  no convention touched and no ordering constraint against plan 60. Residual: `browse:` and
+  `resolve:` stay client-writable.
+- **q2 (a)** — `browse:`/`resolve:` keep writing client-side.
+- **q3 (a)** — an explicit fresh-read flag in the request body, **with the caller re-identified: see
+  finding 2.**
+- **q4** — no payload-to-key constraint for the residual. Verified: `browse:`'s key names a ranking
+  or a season and its payload is a node array, so there is no id to bind; `resolve:`'s mapping *is*
+  its payload, so binding it to the key is a contradiction in terms. Neither has a binding to
+  express.
+- **q5 CHANGED — the migration's header alone, and NOT `prd/15`.** See finding 1.
+- **q6 (a)** — the stale comment is corrected in place, DDL untouched. Precedent verified at
+  `20260812000000_direct_postgres.sql`:19-27.
+- **q7 (a)** — a source scan with a named allowlist of the write-backs that legitimately remain.
+- **q8 (a)** — the user's live insert pair, both halves.
+
+### 1. q5 was wrong, and `prd/15` is the wrong home — the category, not the detail
+
+`prd/15-server-side-storage.md` is a **§3(c) document**: the clause quoted, an inventory of
+MAL-obtained *personal* data sitting server-side, four options and a disclosure decision. It names
+`api_cache` exactly once, at :113, **in order to exclude it** — "Anime information: titles, art,
+genres, episode counts, airing status, synopses… not the class of data §3(c) names."
+
+Plan 61's residual is a **write-integrity** risk on a catalogue-mirror table. Filing it in `prd/15`
+would put a non-§3(c) item into the one document whose whole value is being precise about what
+§3(c) reaches, and a later reader would reasonably conclude the cache had become a privacy
+exposure. **It has not, and `CLAUDE.md` guardrail #6 says so in terms.**
+
+So the residual is recorded in **the migration's header and nowhere else** — which is where the
+grant lives, is the file a future session edits to widen it, and is the repo's own idiom
+(`20261021`'s and `20260812`'s headers both carry their full reasoning). No `CLAUDE.md` line: it is
+large and load-bearing already, and two of the last five PRDs were documentation-accuracy plans
+about exactly that growth.
+
+### 2. q3's premise was a stale comment, and the caller is a different one
+
+The PRD's constraint read: "`SyncRepository`'s new-season check calls the *uncached* client wrapper
+(`mal-anime-detail`'s own header note)." **Both halves are wrong now.**
+
+`src/repositories/SyncRepository.ts` imports exactly one API function — `callMalMonthlySync`. It
+does not call `getAnimeDetail`, `mal-anime-detail`, or the cache, at all. And
+`mal-monthly-sync/index.ts`:74 calls `malGetPublic` **directly**, with its own `DETAIL_FIELDS`
+(`:33`) that is a *shorter* list than `mal-anime-detail`'s — so it could not share the `detail:v5:`
+key space even if it wanted to. The monthly sync is uncached **by construction**, which is what
+`CLAUDE.md`'s "a cache hit there is a bug" requires, and nothing in this plan can change that.
+
+`mal-anime-detail`'s header comment describing a `SyncRepository` caller is pre-Phase-11 and false.
+**It is the third comment this plan corrects.**
+
+**The caller that genuinely needs a fresh read is the Recommendations refresh button.**
+`recommend.tsx`:249 passes `bypassCache: true`, which reaches `RecommendationRepository`:188, :193,
+:287, :344 and `DiscoverRepository`:223. Today that skips the cache *read* on the client and the
+fetch goes to MAL. Once `detail:`/`recs:` are cached inside the Edge Function, the same bypass would
+hit the function's own cache and get a month-old row — so q3(a) is still the answer, for a caller
+the PRD never named.
+
+### 3. The interaction neither q1 nor q3 contained: `bypass` has to travel one layer further than it ever has
+
+**This is the finding a builder cannot skip.** `cached()`'s `bypass` option is consumed *at the
+cache boundary* — the fetcher it calls is a zero-argument closure (`() => getAnimeDetail(id)`,
+`apiCache.ts`:219) and has no way to learn that the caller wanted freshness. The whole chain takes
+only an id:
+
+| Layer | Today | Needed |
+|---|---|---|
+| `apiCache.ts`:219/229 | `fetcher()` / `fetcher(id)` | the bypass forwarded into the fetcher |
+| `malDataApi.ts`:102 | `getAnimeDetail(id)` | a fresh-read parameter |
+| `malDataApi.ts`:135 | `getAnimeRecommendations(id)` | the same |
+| `edgeFunctions.ts`:64/68 | `callMalAnimeDetail(id)` | the same |
+| the two function bodies | no cache at all | read the flag, skip the cache read |
+
+**Four signatures, plus the generic fetcher type in `cachedManyByMalId`.** The PRD's step 4 reads as
+"two functions gain a write-back," and that understates it.
+
+**What happens if it is skipped is silent and is exactly the defect class plan 59 exists to fix:**
+the refresh button would refresh the generated candidates and the browse lists while serving
+month-old details and recommendations out of the server cache. A half-refresh, with nothing in the
+code wrong and no error anywhere.
+
+### 4. Removing the client's `detail:`/`recs:` write is required, not cleanup
+
+Under q1(a) the policy refuses those keys. The client's write-back is fire-and-forget **with both
+outcomes swallowed** (`apiCache.ts`:70-74), so leaving it in place ships a write that fails on every
+call and reports nothing — **deliberately re-creating the 2026-11-13 bug** the whole
+`apiCacheWriteIssued.test.ts` file exists to prevent. Step 5 is load-bearing and belongs with step 4
+in one ordered unit, not after it as tidying.
+
+### 5. Three comment corrections, not one
+
+q6 asked about one sentence. The answers imply three:
+
+1. `20260812`:56-58 — "a guest's cache write always fails" (the stale claim the entry flagged).
+2. The same block's "only a signed-in user can write it" — true today, wrong once the policy is
+   key-scoped, and it is the sentence a reader checks the policy against.
+3. `mal-anime-detail`'s header claim about a `SyncRepository` caller (finding 2).
+
+### 6. Two things checked so a builder does not re-check them
+
+- **No call site upserts a mixed-key-space array.** `cachedManyByMalId` takes one `keyFor`, so every
+  batch is homogeneous — there is no partial-rejection case where half an array is admitted.
+- **`mal-import` needs no change.** It writes `detail:` as `service_role`, which bypasses RLS and
+  column grants entirely. It is the precedent this plan generalises, not a casualty of it.
+
+### The steps as signed off — six, and 4+5 are one unit
+
+1. The migration: key-scoped `insert`/`update` policies, the three comment corrections (finding 5),
+   the residual written into the header (finding 1). **The user applies it; q8's insert pair is the
+   check.**
+2. `_shared/apiCache.ts` generalised from detail-only to key-space-agnostic, `mal-import`'s
+   behaviour unchanged.
+3. The fresh-read plumbing: four signatures plus the generic fetcher type (finding 3). No behaviour
+   change yet — this step only makes freshness expressible.
+4. `mal-anime-detail` and `mal-recommendations` gain cache-first read + awaited write-back + the
+   fresh-read flag. **The `NaN`/`Infinity` `typeof id` fix rides here** (`build_plan.md`'s homed fix
+   note).
+5. The client's `detail:`/`recs:` write-backs go; the reads stay; `apiCacheWriteIssued.test.ts` is
+   narrowed with its mutation check re-run (finding 4).
+6. q7's source test.
+
+Step 1 must land before step 5, or there is a window where nothing warms `detail:` at all.

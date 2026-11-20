@@ -275,3 +275,86 @@ precedent (finding 5 / criterion 7). Comment only.
    `supabase functions list`.
 
 Steps 2 and 3 are independent and either may land first. Step 4 follows step 2 only.
+
+---
+
+## SIGNED OFF 2026-11-20
+
+Written and signed the same day. **Eight questions, q1 asked alone as the PRD required. All eight as
+recommended** — but re-reading them together produced two things no question contained, and the
+first changes how the plan's own test may be read.
+
+- **q1 (a)** — **both halves.** Asked alone. Neither covers the other: the sweep cannot reach a
+  null-`user_id` row, and the prune does not make the "deleted cleanly" report honest.
+- **q2 (a)** — the test parses `supabase/migrations/*.sql` for tables declaring a `user_id` column,
+  keying on the column name rather than the FK so it over-reports and forces a written exclusion.
+  **Feasibility verified:** `__tests__/markAllWatched.test.ts`:285-288 already reads migration SQL
+  from disk with `readFileSync(join(repoRoot, rel))`, so this extends an existing idiom to a
+  directory scan rather than inventing one.
+- **q3 (a)** — exclusions are a map from table name to a one-line reason; the test fails when a
+  table is in neither `OWNED_TABLES` nor that map. `api_cache` gets the only entry.
+- **q4 (a)** — daily at 04:00 UTC, deleting rows more than **one day** past `expires_at`. **One cron
+  job, not two:** see finding 2.
+- **q5** — no. The handoff row keeps being marked `used` rather than deleted at exchange time; it is
+  the better long-term shape and it touches a credential path, so it is its own sign-off.
+- **q6 (a)** — both tables go into `OWNED_TABLES`, with the comment saying the sweep is **not
+  sufficient** for `mal_oauth_sessions` and naming the prune as the other half.
+- **q7 (a)** — the user's before-and-after counts, in the SQL editor, plus `npx jest`.
+- **q8 (a)** — the "Short-lived rows" comment corrected in place, DDL untouched.
+
+### 1. The interaction: a green completeness test must never be read as "deletion is complete"
+
+q2's test and q1's prune half **do not meet, and nothing in either question says so.**
+
+The test compares `OWNED_TABLES` to the tables the migrations declare. Under q6 both missing tables
+are added, so **the test goes green.** But the defect that actually leaves rows behind — a
+`user_id` that is null, so the row cascades from nothing and matches no `.eq('user_id', …)` — is
+**invisible to that test**, because the table is listed and the column exists. A future migration
+adding another nullable-`user_id` table would re-create this exact defect with the test still
+passing.
+
+**So two things are required of the implementation, and neither is in a question:**
+
+- The test's own header must say what it does **not** prove: that a listed table's rows are
+  actually reachable by the sweep. The only thing that proves the prune works is q7's live counts.
+- The exclusions map's entry format should carry the nullable case, so a nullable-`user_id` table
+  has to be acknowledged in writing rather than passing silently. Whether that becomes a second
+  assertion or a documented convention is a build-time call; **what is not optional is that the
+  green test stops implying a guarantee it does not check** — which is the same defect, one level
+  up, as `delete-account` reporting a clean sweep over a list nothing verifies.
+
+### 2. One cron job, not two — and the repo's idiom allows it
+
+`20260812000000_direct_postgres.sql`:85-89 is the pattern: one `cron.schedule` with a name and a
+`$$ … $$` body. That body may hold **both** deletes separated by a semicolon, so the plan ships
+**one** job — `prune-oauth-transients` — rather than two with near-identical names. One name to find
+in `cron.job`, one thing to unschedule, and the two tables are the same concern on the same cadence.
+
+### 3. Checked so a builder does not re-check it: the sweep has the grants it needs
+
+Adding `mal_oauth_sessions` and `mal_session_handoffs` to `OWNED_TABLES` means `delete-account`
+issues a delete against two tables whose RLS is deny-all and whose grants exclude
+`authenticated`/`anon` entirely. **`20260807000003_service_role_grants.sql`:8-9 grants
+`service_role` all four verbs on both**, and `supabaseAdmin` is `service_role`. No permission
+surprise, and `isMissingTable` already covers the case where a migration has not been applied yet.
+
+### 4. What stays true from the writing, restated because it is the plan's whole frame
+
+**There is no live leak.** Ten tables carry a `user_id`, eight are listed, and both missing ones
+cascade today. The defect is that `delete-account` reports a guarantee it does not check — and
+`remaining` is rendered into a sentence the user reads (`accountRepository.ts`:156), so a table
+absent from the list can never appear there. **The rows that genuinely outlive every deletion
+(`mal_oauth_sessions.user_id is null`) carry no identity, no MAL id, no email and no token**, so
+this is hygiene and honesty, not secret retention and not a guardrail #6 category. Do not re-sell it
+as one.
+
+### The steps as signed off — three
+
+1. The two tables into `OWNED_TABLES` with q6's comment, plus q2/q3's derivation test carrying
+   finding 1's caveat in its header. Pure repo work, checked by `npx jest`.
+2. The prune migration — one job (finding 2), plus q8's comment correction. **The user applies it;
+   q7's before-and-after counts are the check.**
+3. Deploy `delete-account` (`--use-api --yes`, no Docker here), confirmed with
+   `supabase functions list`.
+
+Steps 1 and 2 are independent and either may land first. Step 3 follows step 1 only.

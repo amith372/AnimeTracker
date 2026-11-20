@@ -22,8 +22,10 @@ check the user runs, and stop.
 > suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
 > being shown the count of what was left. They are
 > `prd/47-the-cache-anyone-can-write.md` (**plan 61**, the inherited candidate) and
-> `prd/48-the-rows-the-sweep-does-not-name.md` (**plan 62**, brought by the round). **Both are
-> UNSIGNED and each asks its q1 alone.** **The rule has reverted: one PRD per sitting, the user
+> `prd/48-the-rows-the-sweep-does-not-name.md` (**plan 62**, brought by the round). **BOTH WERE
+> SIGNED OFF THE SAME DAY**, each with its q1 asked alone — plan 61 seven of eight as recommended
+> with **q5 CHANGED**, plan 62 all eight as recommended. **Both are buildable and nothing in either
+> is blocked on anyone.** **The rule has reverted: one PRD per sitting, the user
 > picks, asking restored.** What each round found is in its own PRD and in its paragraph below.
 > **The inherited pool is now empty** — the `api_cache` entry became plan 61, and the
 > `NaN`/`Infinity` fix note found a home in plan 61 step 4, which touches exactly those two files.
@@ -125,9 +127,9 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there are THREE as of 2026-11-20: plans 61 and 62, both
-> written that day and both buildable the moment they are signed, and plan 48 (`prd/34`), which is
-> blocked on a measurement a session cannot take** — see below. **Plan 60 was signed off
+> **"continue with the sign-offs"** → **there is ONE LEFT again, plan 48 (`prd/34`), and it is
+> blocked on a measurement a session cannot take** — **plans 61 and 62 were both signed off
+> 2026-11-20, the day they were written** — see below. **Plan 60 was signed off
 > 2026-11-20**, the day after it was written, eight of nine as recommended; **q5 is the exception
 > and it is the one a builder must not undo** — the user took the looser offset bound after being
 > shown the PRD's reason for rejecting the tighter one was false, so re-deriving that fact is not
@@ -3743,7 +3745,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 61 — The cache anyone can write · **WRITTEN 2026-11-20 (round thirty-one, first of two), UNSIGNED. Eight questions, q1 asked alone. Six steps, one migration the user applies, one deploy, and nothing in it blocked on anyone**
+# Plan 61 — The cache anyone can write · **SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
 
 `prd/47-the-cache-anyone-can-write.md`. The carried candidate — the one real entry round thirty-one
 inherited — and **its prescription was wrong in the direction that would have produced a plan that
@@ -3816,7 +3818,50 @@ the user's, in the SQL editor, and **needs both halves**: an insert on a `detail
 be **refused**, and one on a `browse:v1:ranking:all:0` key that must **succeed**. An "expect a
 refusal" alone would pass for the wrong reason if the whole table had become unwritable.
 
-# Plan 62 — The rows the sweep does not name · **WRITTEN 2026-11-20 (round thirty-one, second of two), UNSIGNED. Eight questions, q1 asked alone. Four steps, one migration the user applies, one deploy**
+
+**SIGNED OFF 2026-11-20, the day it was written. The answers are in `prd/47`'s own
+`## SIGNED OFF 2026-11-20` block**, which is where to read them rather than here: q1 **(a)**
+`detail:` and `recs:` only (asked alone), q2 **(a)** the other two keep writing client-side, q3
+**(a)** an explicit fresh-read flag, q4 no payload-to-key constraint, q5 **CHANGED**, q6 **(a)**
+comment corrected in place, q7 **(a)** a source scan with a named allowlist, q8 **(a)** the insert
+pair.
+
+**Four things a builder must carry, and the third is the one that will otherwise ship broken:**
+
+- **q5 CHANGED: the residual goes in the migration's header and NOT in `prd/15`.** That file is a
+  **§3(c) document** and names `api_cache` once, at :113, **in order to exclude it** — anime
+  information is not personal information of a MAL user. Filing a write-integrity residual there
+  would muddle the one document whose value is being precise about what §3(c) reaches. No
+  `CLAUDE.md` line either.
+- **q3's premise was a stale comment and the caller is a different one.** `SyncRepository` imports
+  only `callMalMonthlySync` — it does not call `mal-anime-detail` or the cache at all — and
+  `mal-monthly-sync`:74 calls `malGetPublic` directly with its own *shorter* `DETAIL_FIELDS`, so it
+  is uncached **by construction** and could not share the `detail:v5:` key space anyway.
+  `mal-anime-detail`'s header claim about a `SyncRepository` caller is pre-Phase-11 and **false**.
+  **The caller that needs the fresh read is the Recommendations refresh button** (`recommend.tsx`:249
+  → `RecommendationRepository`:188/193/287/344).
+- **THE INTERACTION NEITHER q1 NOR q3 CONTAINED: `bypass` must travel one layer further than it ever
+  has.** `cached()`'s `bypass` is consumed at the cache boundary — the fetcher is a zero-argument
+  closure (`apiCache.ts`:219) that cannot learn the caller wanted freshness. **Four signatures plus
+  the generic fetcher type in `cachedManyByMalId`**: `getAnimeDetail`, `getAnimeRecommendations`,
+  `callMalAnimeDetail`, `callMalRecommendations`. Skip it and the refresh button refreshes the
+  generated candidates and the browse lists while serving month-old details out of the *server*
+  cache — a half-refresh, silent, and the same defect class plan 59 exists to fix.
+- **Removing the client's `detail:`/`recs:` write is REQUIRED, not cleanup.** The write-back swallows
+  both outcomes (`apiCache.ts`:70-74), so leaving it in once the policy refuses those keys ships a
+  write that fails on every call and reports nothing — deliberately re-creating the 2026-11-13 bug
+  that `apiCacheWriteIssued.test.ts` exists to prevent. **Steps 4 and 5 are one ordered unit.**
+
+**Three comment corrections, not one** (q6 asked about one): `20260812`:56-58's "a guest's cache
+write always fails"; the same block's "only a signed-in user can write it", which becomes wrong in a
+new way once the policy is key-scoped; and `mal-anime-detail`'s stale `SyncRepository` claim.
+
+**Two things checked so nobody re-checks them:** no call site upserts a mixed-key-space array
+(`cachedManyByMalId` takes one `keyFor`, so every batch is homogeneous and there is no
+partial-rejection case), and **`mal-import` needs no change** — it writes as `service_role`, which
+bypasses RLS entirely, and is the precedent this plan generalises rather than a casualty of it.
+
+# Plan 62 — The rows the sweep does not name · **SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but re-reading the answers together found that this plan's own green test must not be read as proving deletion is complete. Three steps, one migration the user applies, one deploy**
 
 `prd/48-the-rows-the-sweep-does-not-name.md`. **Brought by the round, not inherited** — which makes
 ten of the last twelve rounds carried by their own candidate. Found by checking whether
@@ -3872,6 +3917,39 @@ shape, but it touches a credential path and is its own sign-off.
 counts that must go to zero after the prune's statement is run by hand, and
 `select count(*) from mal_oauth_sessions where user_id is null` which must fall. A count already at
 zero would pass for the wrong reason.
+
+
+**SIGNED OFF 2026-11-20, the day it was written, all eight as recommended. The answers are in
+`prd/48`'s own `## SIGNED OFF 2026-11-20` block**: q1 **(a)** both halves (asked alone), q2 **(a)**
+the test parses the migrations, q3 **(a)** an exclusions map carrying reasons, q4 **(a)** daily at
+04:00 UTC past `expires_at` + 1 day, q5 no (the handoff row is still marked `used`, not deleted at
+exchange), q6 **(a)** both tables listed, q7 **(a)** before-and-after counts, q8 **(a)** the comment
+corrected in place.
+
+**Two things the re-read of the answers together produced, and the first is the one to carry:**
+
+- **A GREEN COMPLETENESS TEST MUST NOT BE READ AS "DELETION IS COMPLETE".** q2's test and q1's prune
+  half do not meet, and no question said so. The test compares `OWNED_TABLES` to the tables the
+  migrations declare, so under q6 both missing tables are listed and **the test goes green** — while
+  the defect that actually leaves rows behind, a **null** `user_id` that cascades from nothing and
+  matches no `.eq('user_id', …)`, is invisible to it. A future nullable-`user_id` table would
+  re-create this exact defect with the test still passing. **So the test's header must say what it
+  does not prove**, and the exclusions map's format must make a nullable-`user_id` table be
+  acknowledged in writing. Only q7's live counts prove the prune. This is the same defect as
+  `delete-account` reporting a clean sweep over a list nothing verifies — one level up.
+- **One cron job, not two.** `20260812`:85-89 is the idiom and its `$$ … $$` body takes both deletes
+  separated by a semicolon, so the plan ships one job named `prune-oauth-transients`: one name in
+  `cron.job`, one thing to unschedule, two tables that are the same concern on the same cadence.
+
+**Feasibility verified rather than assumed:** `__tests__/markAllWatched.test.ts`:285-288 already
+reads migration SQL from disk, so q2 extends an existing idiom to a directory scan. And
+`20260807000003_service_role_grants.sql`:8-9 grants `service_role` all four verbs on both tables, so
+the sweep has the grants it needs and `isMissingTable` already covers an unapplied migration.
+
+**Do not re-sell this as a privacy fix.** There is no live leak — both missing tables cascade — and
+the rows that genuinely outlive every deletion carry **no identity, no MAL id, no email and no
+token**. It is hygiene and honesty: a user-facing sentence calls a deletion clean over tables
+nothing looks at.
 
 # Plan 60 — The path the caller writes · **SIGNED OFF 2026-11-20, the day after it was written. Eight of nine as recommended; q5 is the exception and the user took the LOOSER bound after being shown the PRD's reason for rejecting the tighter one was false — so do not re-add the multiple-of check. Five steps, nothing in it blocked on anyone**
 
