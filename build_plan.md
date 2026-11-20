@@ -24,8 +24,16 @@ check the user runs, and stop.
 > is buildable, four steps, and the ORDER MATTERS — deploy → check → migrate → check.** The deploy
 > and the migration are both the user's. **The round found
 > three defects in `mal-monthly-sync` and the user picked one**; the other two are recorded as
-> round thirty-three's candidates in "The candidates for round thirty-three" below, with their
+> round thirty-three's candidates in "The candidates for round thirty-four" below, with their
 > reading already paid for — the first round in several to inherit a non-empty pool.
+>
+> **ROUND THIRTY-THREE RAN 2026-11-20 and wrote `prd/50-the-sweep-that-cannot-say-it-failed.md`
+> (plan 64)** — the first round in several carried by an **inherited** candidate, though it still
+> brought its own to have a choice to offer (the 60-second library poll, now carried forward).
+> **AWAITING SIGN-OFF: eight questions, q1 asked alone**, and nothing in it is blocked on anyone —
+> q1 is a design decision, not a measurement. **The writing found that the repo had already decided
+> three of the things the PRD was expected to decide**, and that **one sentence of the inherited
+> entry was wrong** — see plan 64's section.
 >
 > **ROUND THIRTY-ONE RAN 2026-11-20 AND WROTE BOTH ITS CANDIDATES IN ONE SITTING** — the user
 > suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
@@ -136,8 +144,11 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE LEFT again, plan 48 (`prd/34`), and it is
-> blocked on a measurement a session cannot take** (the login column, on a running dev server).
+> **"continue with the sign-offs"** → **TWO: plan 64 (`prd/50`, written 2026-11-20) is ready to take
+> and nothing in it waits on anyone** — eight questions, q1 asked alone, and q1 is a design decision
+> (how a partial failure is reported) rather than a measurement. The other is **plan 48 (`prd/34`),
+> still blocked on a measurement a session cannot take** (the login column, on a running dev
+> server).
 > **Plan 63 was signed off 2026-11-20, the day it was written** — its q1 came back
 > `is_nullable = NO` / no default, so there is no drift and the symptom is the one the PRD
 > describes; all eight answered as recommended, plus a ninth the re-read produced, and **q5's option
@@ -433,9 +444,28 @@ check the user runs, and stop.
 > `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
 > every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
 >
-> ### The candidates for round thirty-three — **TWO real ones, both from round thirty-two's own
-> reading, both already verified against the repo.** *(The pool was empty going into round
-> thirty-two; these are what it left behind after the user picked the third of its three findings.)*
+> ### The candidates for round thirty-four — **TWO real ones: the budget cluster round thirty-two
+> left, and the library poll round thirty-three found.** *(Round thirty-three took the first of
+> round thirty-two's two and wrote it as `prd/50`/plan 64 on 2026-11-20.)*
+>
+> - **The 60-second library poll that `queryClient.ts` says does not exist.**
+>   `src/repositories/queryClient.ts`:6-8 states the design in writing — *"freshness comes from
+>   Supabase Realtime […] not from polling"* — and sets `staleTime: Infinity` on that basis. Meanwhile
+>   `realtime.ts`:18 sets `PERIODIC_MS = 60_000` and `:89-93` runs an **unconditional**
+>   `invalidateQueries` every minute for the life of the process, alongside `refetchOnWindowFocus:
+>   true` (`queryClient.ts`:17), an AppState foreground invalidation (`realtime.ts`:81-88) and the
+>   debounced Realtime events. **Four overlapping refresh triggers, one of which the design comment
+>   denies.** A tab left open makes ~1,440 full-library refetches a day — two selects each
+>   (`AnimeRepository.ts`:49-50) — mostly while nobody is looking, against the screen `prd/9` existed
+>   to make fast. **Verified in both files; what is NOT verified is the cost at this user's row
+>   count**, and a round taking it should expect that to be its q1.
+> - ~~**`mal-monthly-sync` cannot say that it failed**~~ — **TAKEN 2026-11-20 as `prd/50`, plan 64.**
+>   The defect verified exactly as the entry described it; **the entry's last sentence was wrong**
+>   (plan 59 is the Recommendations screen, not the Library, and the Library's `syncMessage` has none
+>   of the spinner coupling that made plan 59 careful), and the repo turned out to have already
+>   decided three of the things the PRD was expected to decide. See plan 64's section.
+>
+> **The entry as it stood, kept because plan 64's own Scope depends on the boundary it draws:**
 >
 > - **`mal-monthly-sync` cannot say that it failed.** `fetchDetailOrNull` (`index.ts`:73-79)
 >   swallows every error and returns `null`, and the walk reads `null` as "no sequel" — so a MAL
@@ -482,10 +512,11 @@ check the user runs, and stop.
 >   `mal-anime-detail` and `mal-recommendations` a cache and so touches exactly those two files.
 >   Still one line each, still no PRD of its own.
 >
-> **So round thirty-three inherits two real candidates and need not bring its own** — the first time
-> in several rounds. It may still bring one if it wants a three-way choice; the gated entry cannot be
-> written and the CORS note has been declined twice, so neither of those is an answer. Eleven of the
-> last thirteen rounds were carried by a candidate the round found itself, round thirty-two included. **Three sweeps already paid for
+> **So round thirty-four inherits two real candidates and need not bring its own**, the same position
+> round thirty-three was in — and **round thirty-three still brought one anyway, which is what gave
+> the user a three-way choice.** Copy that: the gated entry cannot be written and the CORS note has
+> been declined twice, so neither of those makes a second option. Twelve of the last fourteen rounds
+> were carried by a candidate the round found itself. **Three sweeps already paid for
 > and recorded as CLEARED, so do not re-run them:** `api_cache` fields, the persisted-cache version,
 > and accessibility labels on every `IconButton`. **Round thirty cleared three more, which are also
 > not to be re-run:** every exported `src/domain/` function has a test (ten checked by name, all ten
@@ -3817,6 +3848,56 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 64 — The sweep that cannot say it failed · **WRITTEN 2026-11-20, round thirty-three's pick (inherited from round thirty-two). AWAITING SIGN-OFF: eight questions, q1 asked alone, nothing blocked on anyone. Build it AFTER plan 63 — same function, and 63 changes the signature this plan rebases on**
+
+`prd/50-the-sweep-that-cannot-say-it-failed.md`. **The defect verified exactly as the entry described
+it, and the writing's work went almost entirely into finding what the repo had already decided.**
+
+**The defect:** `fetchDetailOrNull` (`index.ts`:73-79) catches everything `malGetPublic` can throw —
+every non-2xx (`_shared/malProxy.ts`:32-39), the 20 s timeout (`:12-22`), a parse failure — logs
+nothing, and returns `null`. The walk reads that `null` as "no sequel", and the button reports
+**"No new seasons found"** (`app/(tabs)/index.tsx`:243).
+
+**Five things the writing found:**
+
+- **The `null` has two readers and they are different failures.** `:95-96` (the first fetch) returns
+  `false` — a confident false negative. `:103-104` (a mid-walk fetch) `break`s — a **silently
+  truncated** chain, where rows may already have been written. One sentence cannot cover both, which
+  is q2.
+- **`:104` conflates a failure with a legitimate stop in one expression** —
+  `if (!nextDetail || nextDetail.media_type !== 'tv') break;`. A `sequel` edge pointing at a movie is
+  a correct reason to stop; a failed fetch is not. **Splitting it is a precondition of the plan, not
+  an option in it.**
+- **The convention this plan needed already exists and is already tested.**
+  `src/repositories/errorMessage.ts`:64-87 — a function branch that *decided* something went wrong
+  words its own sentence at a deliberate non-500 status and the client shows it verbatim; 500 is the
+  only status meaning "developer text". **`__tests__/errorMessage.test.ts`:72-91 polices it across
+  every function already**, so a worded branch here needs no new test for the convention and no
+  client change to be seen.
+- **The entry's last sentence was wrong.** Plan 59 is `recommend.tsx`, whose header spinner keys on
+  `recomputeMessage !== null`. **The Library has no such coupling** — `syncing`/`pushing` are their
+  own booleans (`index.tsx`:112, :557, :697) and `syncMessage` (`:113`) is a plain string feeding a
+  `Snackbar` — so writing a failure sentence into `syncMessage` is simply correct here. **The
+  precedent that does apply is plan 55's q2 and the push handler's existing
+  `Exported 12 to MyAnimeList, 3 failed`** (`:259-263`): an honest count, which is q1.
+- **A 401 here is nobody's fault but ours, and that has nowhere to go today.** This function uses the
+  **client-id** half of the proxy, never a user token — so 401/403 means `MAL_CLIENT_ID` is wrong,
+  revoked, or the API is withdrawn (**the guardrail #5 case**), 429 means we are rate-limited and
+  continuing adds load to an API that just said stop (q5), 404 means MAL deleted the entry and is not
+  transient at all (q4), and only 5xx/timeout/network fits "try again later". **The status is
+  currently unreachable at the call site** — `malGetPublic` throws a plain `Error` with the number
+  inside a string. q6.
+
+**The boundary a builder must not cross, because the other half is still a candidate:** this plan
+handles MAL **read** failures, which today return `null`. Round thirty-two's other finding — Postgres
+**write** failures that `throw` and abort the account (`:127`, `:135`), the 150 s budget,
+`net.http_post`'s unset timeout and the cron placeholders — is **out**, in full. They share the same
+loop and are different defects; isolating a throw here would make that plan's check meaningless.
+
+**Its step 2 check is the whole plan in one observation, and it needs the user's dashboard:** with
+`MAL_CLIENT_ID` temporarily set to an invalid value, the button must say MyAnimeList isn't accepting
+requests rather than "No new seasons found".
 
 # Plan 63 — The season that cannot be written · **SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
 
