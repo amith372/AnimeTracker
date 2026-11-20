@@ -14,8 +14,19 @@ check the user runs, and stop.
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
 > anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U — so "continue" now means
 > plan 52 STEP 3** (the failure wording), with steps 4 and 5 behind it. A cleared session
-> told to write a PRD runs **round thirty-one**, whose candidate list is in "The candidates for
-> round thirty-one" below and has **one** inherited entry, so it must bring its own.
+> told to write a PRD runs **round thirty-two**, whose candidate list is in "The candidates for
+> round thirty-two" below and has **NO real inherited entry at all**, so it must bring its own or
+> have nothing to ask about.
+>
+> **ROUND THIRTY-ONE RAN 2026-11-20 AND WROTE BOTH ITS CANDIDATES IN ONE SITTING** — the user
+> suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
+> being shown the count of what was left. They are
+> `prd/47-the-cache-anyone-can-write.md` (**plan 61**, the inherited candidate) and
+> `prd/48-the-rows-the-sweep-does-not-name.md` (**plan 62**, brought by the round). **Both are
+> UNSIGNED and each asks its q1 alone.** **The rule has reverted: one PRD per sitting, the user
+> picks, asking restored.** What each round found is in its own PRD and in its paragraph below.
+> **The inherited pool is now empty** — the `api_cache` entry became plan 61, and the
+> `NaN`/`Infinity` fix note found a home in plan 61 step 4, which touches exactly those two files.
 >
 > **THE QUEUE IS SIGNED. On 2026-11-18 the user said "sign off all", and eleven of the twelve
 > waiting sign-offs were taken in one sitting** — plans 40, 41, 42, 44, 45, 49, 50, 51, 52, 53 and
@@ -114,7 +125,8 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE LEFT again, plan 48 (`prd/34`), and it is
+> **"continue with the sign-offs"** → **there are THREE as of 2026-11-20: plans 61 and 62, both
+> written that day and both buildable the moment they are signed, and plan 48 (`prd/34`), which is
 > blocked on a measurement a session cannot take** — see below. **Plan 60 was signed off
 > 2026-11-20**, the day after it was written, eight of nine as recommended; **q5 is the exception
 > and it is the one a builder must not undo** — the user took the looser offset bound after being
@@ -381,19 +393,15 @@ check the user runs, and stop.
 > parameter. The flip side, recorded because a sign-off should not be asked to price this as more
 > than it is: **the host cannot be changed**, so this is *not* SSRF to an arbitrary origin.
 >
-> ### The candidates for round thirty-one — **ONE real candidate, brought by round thirty; plus the gated entry and the twice-declined note.** *(Round twenty-nine's two were resolved on 2026-11-19: `mal-discover` became plan 60, and the CORS fold was declined a second time. Full entries in "What is still owed".)*
+> ### The candidates for round thirty-two — **NO real candidate at all: the gated entry and the twice-declined note are what is left.** *(Round thirty-one's one inherited candidate became plan 61 on 2026-11-20, and the `NaN`/`Infinity` fix note found its home in that plan's step 4. Round twenty-nine's two were resolved on 2026-11-19: `mal-discover` became plan 60, and the CORS fold was declined a second time. Full entries in "What is still owed".)*
 >
-> - **`api_cache` rows can be overwritten with arbitrary values by any signed-in account — brought
->   by round thirty, with its reading paid for, and deliberately NOT folded into plan 60.**
->   `20260812000000_direct_postgres.sql`:65-74 gives `authenticated` both `insert` and `update` with
->   `with check (true)`/`using (true)`, so any account can replace any row's `json`, and the table is
->   shared across every account and `anon`-readable by design. Key *shape* is constrained, the payload
->   is size-capped, and `fetched_at` is trigger-stamped — **nothing constrains the value.** Sign-up is
->   open and anonymous sign-in is enabled, so the writer need not own anything. **The only honest
->   fixes are Postgres-side**, which is why it shares nothing with plan 60. **One claim in that
->   migration's own comment is suspect and unverified** — "a guest's cache write always fails" reads
->   as pre-Phase-12, since an anonymous Supabase user holds the `authenticated` role. Check it before
->   designing from it.
+> - ~~**`api_cache` rows can be overwritten with arbitrary values by any signed-in account**~~ —
+>   **TAKEN 2026-11-20 as `prd/47`, plan 61.** The defect verified exactly as the entry described
+>   it, and **the entry's prescription — "the only honest fixes are Postgres-side" — was FALSE**:
+>   no Postgres-side mechanism can validate provenance at all. The honest fix is that the write must
+>   be authored by something holding the MAL credential, and the grant turns out to be expressible
+>   **per key space**. The stale "a guest's cache write always fails" comment is confirmed stale and
+>   the correction was already in `apiCache.ts`:33-41. See plan 61's section.
 > - **Map ONA/OVA/special by role** (`prd/40` q1 option 1, deferred 2026-11-18). **Gated on data,
 >   not on a decision:** plan 54 ships the import report first, and this becomes a PRD only if the
 >   count of untrackable entries in the user's own list turns out to be worth it. The design is
@@ -404,13 +412,15 @@ check the user runs, and stop.
 >   on 2026-11-19 (round twenty-nine) and again on 2026-11-19 (round thirty), declined both times in
 >   favour of the narrow plan. It becomes a candidate only beside a plan already in that file, and a
 >   round offering it again should say "declined twice".
-> - **Not a candidate, a fix:** the two sibling proxies' `typeof id` check admits `NaN`/`Infinity`
->   (`mal-anime-detail`:16, `mal-recommendations`:31), where `mal-import`:135 does it properly. One
->   line each, left out of plan 60 on purpose, and `CLAUDE.md` says a fix needs no PRD — so it rides
->   in whichever plan next touches those files.
+> - ~~**Not a candidate, a fix:** the two sibling proxies' `typeof id` check admits
+>   `NaN`/`Infinity`~~ — **HOMED 2026-11-20.** It rides in **plan 61 step 4**, which gives
+>   `mal-anime-detail` and `mal-recommendations` a cache and so touches exactly those two files.
+>   Still one line each, still no PRD of its own.
 >
-> **So round thirty-one has ONE inherited candidate and must bring its own to have a choice to
-> offer** — the position nine of the last eleven rounds have been in. **Three sweeps already paid for
+> **So round thirty-two has NO inherited candidate and must bring its own — two of them, if it is
+> to offer a choice at all.** The gated entry cannot be written and the CORS note has been declined
+> twice, so neither is an answer. That is the position ten of the last twelve rounds have been in,
+> and every one of them was carried by a candidate the round found. **Three sweeps already paid for
 > and recorded as CLEARED, so do not re-run them:** `api_cache` fields, the persisted-cache version,
 > and accessibility labels on every `IconButton`. **Round thirty cleared three more, which are also
 > not to be re-run:** every exported `src/domain/` function has a test (ten checked by name, all ten
@@ -418,6 +428,13 @@ check the user runs, and stop.
 > filename — three modules have no same-named test file and that is not a gap); `app/`'s async loads
 > all reach a `catch` except `recommend.tsx`:234, which is plan 59's; and there is **no `TODO`,
 > `FIXME`, `XXX` or `HACK` anywhere** in `src/`, `app/`, `supabase/functions/` or `__tests__/`.
+> **Round thirty-one cleared two more, also not to be re-run:** there is exactly **one**
+> `security definer` function in the repo (`model_call_consume`,
+> `20261011020000_model_call_quota.sql`:47) and it is correct — `set search_path = public`, with
+> `execute` revoked from `public`, `anon` and `authenticated` and granted only to `service_role`, so
+> the Supabase-linter class of defect is absent; and the share link's slug is
+> `replace(gen_random_uuid()::text, '-', '')` written by a column default the client has no grant to
+> set (`20261015010000_shared_libraries.sql`:29), so a shared library is not enumerable.
 >
 > All are in "What is still owed", which holds each one's full entry. **These entries keep turning
 > out to be factually wrong or incomplete when read closely — nine rounds running, and round thirty
@@ -3725,6 +3742,136 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 61 — The cache anyone can write · **WRITTEN 2026-11-20 (round thirty-one, first of two), UNSIGNED. Eight questions, q1 asked alone. Six steps, one migration the user applies, one deploy, and nothing in it blocked on anyone**
+
+`prd/47-the-cache-anyone-can-write.md`. The carried candidate — the one real entry round thirty-one
+inherited — and **its prescription was wrong in the direction that would have produced a plan that
+fixes nothing.**
+
+**The defect, verified:** `20260812000000_direct_postgres.sql`:60-74 grants `authenticated` both
+`insert` and `update` on `api_cache` with `with check (true)`/`using (true)`. The table is shared by
+every account and `anon`-readable by design. Sign-up is open, anonymous sign-in is enabled, and the
+anon key is in the web bundle by design — so any account, including a guest who needs no email, can
+replace any row's `json`. Key *shape* is constrained three times over, the payload is capped at
+200,000 bytes and `fetched_at` is trigger-stamped, so neither key-spraying nor bloat nor
+TTL-pinning is available. **The exposure is content, and only content.**
+
+**What the writing found, and the first one is the entry's load-bearing claim:**
+
+- **"The only honest fixes are Postgres-side" is FALSE.** No Postgres-side mechanism can validate
+  provenance — a check constraint sees one row and cannot tell a MAL response from an invention. The
+  strongest Postgres-only guard is a payload-to-key binding, which stops only the *mismatched* case;
+  a fabricated row with the right id and a wrong title, wrong genres and wrong `related_anime`
+  satisfies it completely, and `recs:`/`browse:` have no binding to express while `resolve:`'s
+  mapping *is* its payload. **The honest fix is provenance** — the write must be authored by
+  something holding the MAL credential — which is an Edge Function change plus a grant revocation.
+  **The entry's reason for not folding into plan 60 therefore also fails** (both are about what a
+  public Edge Function accepts and does); declining the fold is unchanged, the argument for it is
+  replaced.
+- **The grant is PER-KEY-SPACE, not all-or-nothing** — an RLS `with check` is an expression over the
+  row and can say `key ~ '^(browse|resolve):'`. Nothing in the repo had noticed, and it turns an
+  all-or-nothing choice into a four-way one.
+- **Two of the four key spaces cannot be server-authored, and the code says so.**
+  `getTitleResolutionCached` (`apiCache.ts`:342-344): "the matching decision is domain logic and
+  belongs in src/domain, not in a cache". Moving `resolve:` collides with `CLAUDE.md`'s
+  Edge-Functions-are-not-a-second-home rule — **a convention decision already taken.** `browse:`
+  stores an envelope strip (`toNodes`) and is movable.
+- **`mal-anime-detail` and `mal-recommendations` have NO cache at all.** Only `mal-import` imports
+  `_shared/apiCache.ts`; the grep hit in `mal-anime-detail` is a comment. So server-authoring
+  `detail:`/`recs:` *gives* those two functions a cache they never had — the cheap half, not the
+  expensive one.
+- **Today the `anon` reader can never warm the cache** (`api_cache_write_auth` is `to authenticated`
+  only), so the share page's misses warm nothing, every time. Server-authored writes fix that as a
+  side effect. A gain, not the motive.
+- **The stale comment is confirmed stale and the repo already carries the correction.**
+  `apiCache.ts`:33-41 has it right and names what the confusion cost. Only the migration sentence is
+  wrong, and the precedent for that exact situation is in the same file (`:19-27`): **edit the
+  comment, never the DDL, of an applied migration.**
+
+**Three things a builder must carry:**
+
+- **The client keeps the READ and loses the WRITE. Not "the cache moves server-side."** Read naively
+  the latter turns a warm detail lookup from one Postgres select into one function invocation, and
+  Recommendations expands hundreds of candidates — a visible regression sold as a security fix.
+- **`detail:` poisoning reaches stored state, not just a screen.** The DTO carries `related_anime`,
+  which `groupIntoSeries` reads, so a poisoned row changes a user's series tree at import and at
+  monthly sync — and those derived `series`/`series_entries` rows outlive the cache row. That
+  ordering is why the partial fix is worth taking rather than holding out for a complete one.
+- **`__tests__/apiCacheWriteIssued.test.ts` asserts the client DOES write, on both paths.** `detail:`
+  is its bulk path, so removing that write makes the bulk assertion assert nothing — the test is
+  **narrowed, not deleted**, and the lazy-thenable mutation check has to be re-run.
+
+**One thing this plan gives a home to:** the "not a candidate, a fix" note on the two sibling
+proxies' `typeof id` check admitting `NaN`/`Infinity` (`mal-anime-detail`:16,
+`mal-recommendations`:31). Step 4 touches exactly those two files, so **the fix rides in plan 61**
+and comes off the candidate list.
+
+**Out of scope and not to be re-litigated:** any change to `select` for `authenticated` or `anon`
+(the whole warm path, and the share page needs it); moving `resolve:`'s matching decision
+server-side; a payload-to-key constraint beside the real fix; wiping the table; any `fields` change.
+
+**The check cannot be taken from this machine** — no Docker, so a grant cannot be read back. It is
+the user's, in the SQL editor, and **needs both halves**: an insert on a `detail:v5:` key that must
+be **refused**, and one on a `browse:v1:ranking:all:0` key that must **succeed**. An "expect a
+refusal" alone would pass for the wrong reason if the whole table had become unwritable.
+
+# Plan 62 — The rows the sweep does not name · **WRITTEN 2026-11-20 (round thirty-one, second of two), UNSIGNED. Eight questions, q1 asked alone. Four steps, one migration the user applies, one deploy**
+
+`prd/48-the-rows-the-sweep-does-not-name.md`. **Brought by the round, not inherited** — which makes
+ten of the last twelve rounds carried by their own candidate. Found by checking whether
+`delete-account`'s `OWNED_TABLES` covers the schema, which is a thing no test does.
+
+**Measured:** eleven tables exist; **ten carry a `user_id` column** and `OWNED_TABLES` lists
+**eight**. Missing: `mal_oauth_sessions` and `mal_session_handoffs`. `api_cache` is the eleventh and
+is excluded on purpose, with three stated reasons and a test asserting the string's absence.
+
+**What the writing found:**
+
+- **There is no live leak, and the defect is in the guarantee.** Both missing tables cascade, and
+  `delete-account` deletes the `auth.users` row first. But the function's own header says the sweep
+  exists *so that deletion does not depend on a cascade being configured the way it is today* — and
+  it fails at that one job for two tables out of ten. A no-op belt is not the finding; a belt with
+  two missing notches nobody can see is.
+- **The failure mode is user-visible and inverted.** `remaining` is rendered into a sentence the
+  user reads (`accountRepository.ts`:156). A table absent from the list can never appear in
+  `remaining`, so **the user is told the deletion was clean about tables nothing checked.** The
+  function reports a guarantee it does not verify.
+- **`mal_oauth_sessions.user_id` is NULL for the sign-in variant** (`20260807000002`:46-48 says so),
+  so those rows cascade from nothing and match no `.eq('user_id', …)`. **Every "Continue with
+  MyAnimeList" ever started has left a row no account deletion will remove** — the one place in the
+  app where "delete everything" demonstrably leaves something behind, and **adding the table to
+  `OWNED_TABLES` cannot reach it. Only a prune can.**
+- **Neither table is pruned, anywhere.** Two `cron.schedule` calls exist (the monthly sync and the
+  `api_cache` prune); neither touches these. Both functions mark rows `used: true` and leave them.
+  The schema comment calls them "Short-lived rows" — true of the validity window (10 minutes, 2
+  minutes), false of the lifetime. **The repo plainly knows the prune idiom; it was applied to the
+  cache and not to these.**
+- **The retained `code_verifier` is spent, so this is hygiene and honesty, not secret retention.**
+  Those rows hold `state`, `code_verifier`, `platform`, `return_origin` and three timestamps — **no
+  identity, no MAL id, no email, no token.** Not a forget-me breach and not a guardrail #6 category.
+  Written down because the opposite claim would be easy to make and wrong.
+- **No test holds the list to the schema**, which is how both were missed. `deleteAccount.test.ts`
+  has four tests, all worth having, none comparing `OWNED_TABLES` to what the migrations create. The
+  list drifts by construction, and two of ten have already gone.
+- **`api_cache`'s exclusion constrains the new test's design.** A naive "every table must be listed"
+  fails on it immediately, so the test must distinguish *deliberately excluded* from *forgotten* —
+  which means a map from table to written reason, failing when a table is in neither that nor
+  `OWNED_TABLES`. A bare skip-list would pass the same test while recording nothing.
+
+**q1 is the one asked alone and it decides whether the plan has one half or two:** the sweep cannot
+reach a null-`user_id` row and the prune does not make the report honest, so **neither half covers
+the other** and (a) takes both.
+
+**Out of scope:** the cascades; `api_cache` on deletion; making `mal_oauth_sessions.user_id`
+`not null` (it is null for a structural reason and this would break the sign-in variant);
+**deleting a handoff row at exchange time instead of marking it `used`** — the better long-term
+shape, but it touches a credential path and is its own sign-off.
+
+**The check is the user's**, in the SQL editor, and **needs its before-figures**: two expired-row
+counts that must go to zero after the prune's statement is run by hand, and
+`select count(*) from mal_oauth_sessions where user_id is null` which must fall. A count already at
+zero would pass for the wrong reason.
 
 # Plan 60 — The path the caller writes · **SIGNED OFF 2026-11-20, the day after it was written. Eight of nine as recommended; q5 is the exception and the user took the LOOSER bound after being shown the PRD's reason for rejecting the tighter one was false — so do not re-add the multiple-of check. Five steps, nothing in it blocked on anyone**
 
