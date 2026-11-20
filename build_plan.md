@@ -37,11 +37,27 @@ check the user runs, and stop.
 > three of the things the PRD was expected to decide**, and that **one sentence of the inherited
 > entry was wrong** — see plan 64's section.
 >
-> **A CLEARED SESSION TOLD TO WRITE A PRD RUNS ROUND THIRTY-FOUR.** Its two candidates are in "The
-> candidates for round thirty-four" below, **both verified and neither blocked** — the monthly
-> sweep's budget/isolation/cron cluster (expect it to split; part of it needs a `cron.job` read and a
-> pg_net vendor read) and the 60-second library poll `queryClient.ts` says in writing does not exist.
-> Round thirty-three inherited two and still brought a third so there was a choice; copy that.
+> **ROUND THIRTY-FOUR RAN 2026-11-20 and wrote `prd/51-the-poll-the-design-comment-denies.md`
+> (plan 65)** — the inherited 60-second library poll. **UNSIGNED.** The round swept for a candidate
+> of its own so there would be a choice and **found nothing new**: the best thing it turned up
+> (`mal_oauth_sessions`/`mal_session_handoffs` never pruned) is already `prd/48`/plan 62, which is the
+> banner's own warning about inherited entries working in reverse — check before you offer, not only
+> before you design. So the choice offered was two, and the user picked the poll over the budget
+> cluster on the ground that the cluster's file is rebased twice (by plans 63 and 64) before it could
+> build. **The writing found the defect is LARGER than the entry said**: the invalidation is a
+> **prefix match**, so each tick hits **five** queries rather than one, and `staleTime: Infinity` is
+> therefore dead for the whole `['library', userId]` subtree — not merely bypassed once a minute. See
+> plan 65's section. **Two sweeps cleared and not to be re-run:** every one of the 11 tables has RLS
+> enabled, and the `[plan36 probe]`/`[plan37 probe]` lines in shipped code are deliberate and gated
+> on checks the user owes, not leftovers.
+>
+> **A CLEARED SESSION TOLD TO WRITE A PRD RUNS ROUND THIRTY-FIVE.** Its one inherited candidate is in
+> "The candidates for round thirty-five" below, **verified but partly blocked** — the monthly sweep's
+> budget/isolation/cron cluster (expect it to split; part of it needs a `cron.job` read and a pg_net
+> vendor read). **That is one candidate, not a choice**, and round thirty-four's sweep came back
+> empty, so **round thirty-five must bring its own or have nothing to ask about** — and it should
+> sweep somewhere neither thirty-three nor thirty-four looked (both went at the Edge Functions and
+> the repositories; `app/` and `src/components/` have not been swept in several rounds).
 >
 > **ROUND THIRTY-ONE RAN 2026-11-20 AND WROTE BOTH ITS CANDIDATES IN ONE SITTING** — the user
 > suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
@@ -451,21 +467,20 @@ check the user runs, and stop.
 > `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
 > every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
 >
-> ### The candidates for round thirty-four — **TWO real ones: the budget cluster round thirty-two
-> left, and the library poll round thirty-three found.** *(Round thirty-three took the first of
-> round thirty-two's two and wrote it as `prd/50`/plan 64 on 2026-11-20.)*
+> ### The candidates for round thirty-five — **ONE, and it is not a choice: the budget cluster round
+> thirty-two left.** *(Round thirty-three took the first of round thirty-two's two as `prd/50`/plan
+> 64; round thirty-four took the library poll as `prd/51`/plan 65, both on 2026-11-20.)*
 >
-> - **The 60-second library poll that `queryClient.ts` says does not exist.**
->   `src/repositories/queryClient.ts`:6-8 states the design in writing — *"freshness comes from
->   Supabase Realtime […] not from polling"* — and sets `staleTime: Infinity` on that basis. Meanwhile
->   `realtime.ts`:18 sets `PERIODIC_MS = 60_000` and `:89-93` runs an **unconditional**
->   `invalidateQueries` every minute for the life of the process, alongside `refetchOnWindowFocus:
->   true` (`queryClient.ts`:17), an AppState foreground invalidation (`realtime.ts`:81-88) and the
->   debounced Realtime events. **Four overlapping refresh triggers, one of which the design comment
->   denies.** A tab left open makes ~1,440 full-library refetches a day — two selects each
->   (`AnimeRepository.ts`:49-50) — mostly while nobody is looking, against the screen `prd/9` existed
->   to make fast. **Verified in both files; what is NOT verified is the cost at this user's row
->   count**, and a round taking it should expect that to be its q1.
+> - ~~**The 60-second library poll that `queryClient.ts` says does not exist**~~ — **TAKEN
+>   2026-11-20 as `prd/51`, plan 65.** The defect verified in both files exactly as the entry
+>   described it, and **the entry understated it in one specific way worth carrying as a shape**: it
+>   read the cost as "the library query, two selects", but `invalidateQueries` with no `exact` is a
+>   **prefix match** (verified in the installed `@tanstack/query-core` 5.107.1's `matchQuery`), and
+>   `queryClient.ts`'s registry nests four more keys under `['library', userId]` — `meta`, `taste`,
+>   `recommendations` and `share`. So each tick marks **five** queries stale and refetches every
+>   mounted one, and the four derived keys can never be a cache hit again. **The entry's ~1,440/day
+>   was also conditional** on the tab navigator keeping the Library mounted, since the refetch half
+>   defaults to `type: 'active'` while the invalidate half is unconditional. See plan 65's section.
 > - ~~**`mal-monthly-sync` cannot say that it failed**~~ — **TAKEN 2026-11-20 as `prd/50`, plan 64.**
 >   The defect verified exactly as the entry described it; **the entry's last sentence was wrong**
 >   (plan 59 is the Recommendations screen, not the Library, and the Library's `syncMessage` has none
@@ -519,11 +534,12 @@ check the user runs, and stop.
 >   `mal-anime-detail` and `mal-recommendations` a cache and so touches exactly those two files.
 >   Still one line each, still no PRD of its own.
 >
-> **So round thirty-four inherits two real candidates and need not bring its own**, the same position
-> round thirty-three was in — and **round thirty-three still brought one anyway, which is what gave
-> the user a three-way choice.** Copy that: the gated entry cannot be written and the CORS note has
-> been declined twice, so neither of those makes a second option. Twelve of the last fourteen rounds
-> were carried by a candidate the round found itself. **Three sweeps already paid for
+> **So round thirty-five inherits ONE real candidate and must bring its own**, which is the position
+> round twenty-six was in. The gated entry cannot be written and the CORS note has been declined
+> twice, so neither makes a second option. **Round thirty-four tried and came back empty** — its
+> sweep's one find was already `prd/48` — so the two obvious directions are now exhausted: sweep
+> `app/` and `src/components/`, not the Edge Functions and not the repositories. Twelve of the last
+> fifteen rounds were carried by a candidate the round found itself. **Three sweeps already paid for
 > and recorded as CLEARED, so do not re-run them:** `api_cache` fields, the persisted-cache version,
 > and accessibility labels on every `IconButton`. **Round thirty cleared three more, which are also
 > not to be re-run:** every exported `src/domain/` function has a test (ten checked by name, all ten
@@ -538,6 +554,14 @@ check the user runs, and stop.
 > the Supabase-linter class of defect is absent; and the share link's slug is
 > `replace(gen_random_uuid()::text, '-', '')` written by a column default the client has no grant to
 > set (`20261015010000_shared_libraries.sql`:29), so a shared library is not enumerable.
+> **Round thirty-four cleared two more, also not to be re-run:** **every one of the 11 tables** in
+> `supabase/migrations/` carries `alter table … enable row level security` (counted both ways —
+> 11 `create table`, 11 `enable row level security`, names matched), so there is no
+> RLS-forgotten-on-a-table class of defect; and the four `[plan36 probe]`/`[plan37 probe]` counters
+> and `console.log`s in `GeneratedCandidateRepository.ts` and `RecommendationRepository.ts` are
+> **deliberate, documented at their declarations, and gated on checks the user still owes** (check K
+> and plan 36 step 3's) — they are not leftovers, and the reason the earlier "no `TODO`/`FIXME`/
+> `XXX`/`HACK`" sweep did not see them is that none of those four words appears in them.
 >
 > The two older entries are in "What is still owed", which holds each one's full text; **round
 > thirty-two's two carry their full entries above rather than there**, since they were written in
@@ -3855,6 +3879,66 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 65 — The poll the design comment denies · **WRITTEN 2026-11-20, round thirty-four. UNSIGNED — eight open questions, and q1 is asked alone because it needs the user's dev server. Two steps provisionally; step 1 is the unambiguous half and does not depend on q3's answer**
+
+`prd/51-the-poll-the-design-comment-denies.md`. The inherited candidate round thirty-three found
+while writing `prd/50` and carried forward. **Narrow, client-side, two files plus a test, no
+migration, no deploy, nothing blocked on anyone except the one measurement.**
+
+**The defect in one line:** `realtime.ts`:89-93 runs an unconditional `invalidateQueries` on the
+`['library', userId]` **prefix** every 60 seconds for the life of the process, while
+`queryClient.ts`:6-8 states in writing that "freshness comes from Supabase Realtime […] not from
+polling" and sets `staleTime: Infinity` on that basis.
+
+**What the writing found that the entry did not have, and it is the reason this is worth building:**
+
+- **The invalidation is a prefix match, so it hits FIVE queries, not one.** `matchQuery` in the
+  installed `@tanstack/query-core` **5.107.1** falls through to `partialMatchKey` whenever `exact`
+  is unset, and `queryClient.ts`:26-45 deliberately nests `meta`, `taste`, `recommendations` and
+  `share` under `['library', userId]`. Five selects a minute with both tabs mounted — 7,200 a day,
+  not the entry's 2,880.
+- **And the mark outlives the mount, which is the larger half.** `invalidateQueries` marks *every*
+  match stale and then refetches only `type: 'active'` ones (read from the same installed source).
+  So the share link, the taste profile and the stored "For you" list are stale once a minute forever
+  and **can never be served from cache again** — opening the share dialog is always a round trip.
+  **`staleTime: Infinity` is dead for the whole subtree**, which is a different and worse statement
+  than "the library refetches too often".
+- **The nesting is RIGHT and must not be flattened.** It exists so one `removeQueries` on sign-out
+  drops every per-account key, with three separate comments in `queryClient.ts` saying a sibling root
+  would be forgotten exactly once — and the `share` one would then offer someone a copy button for
+  another account's link. The nesting is right; the match is wrong. **Flattening trades a waste bug
+  for the leak those comments guard against.**
+- **"Delete the timer" is not free, and the PRD refuses to pretend otherwise.** Of the four refresh
+  triggers, three cover a case nothing else does (`refetchOnReconnect` a dropped connection,
+  AppState a native foreground, focus a web tab). The interval covers exactly one: a Realtime event
+  dropped **while the app stayed foregrounded on a working connection**. That is real, it is why
+  Phase 10 polled, and any option that deletes the timer has to name it as accepted.
+- **The recommended replacement is a backstop that knows when it is needed** — poll only while
+  `.subscribe()`'s status is not `SUBSCRIBED` (q3 (d)), which costs nothing in the healthy case and
+  is the only option that serves the stated purpose instead of approximating it. `refetchInterval`
+  with `refetchIntervalInBackground: false` (q3 (c)) is the fallback and is the right *plumbing*
+  either way: it polls one query, only while mounted, only while focused — all three properties the
+  hand-rolled timer lacks.
+- **Four things checked so nobody re-checks them.** The tick does **not** regenerate recommendations
+  (`recommend.tsx`:229-239 is guarded by `hydrated`, so no Groq and no MAL call is on this path); it
+  does not touch `api_cache` or MAL at all; it costs no AsyncStorage write while nothing changes
+  (structural sharing); and it does not re-run onboarding.
+- **The same over-broad match is on four other call sites and they are deliberately OUT.**
+  `realtime.ts`:29, `AnimeRepository.ts`:101/:451/:477 and `SyncRepository.ts`:33 each follow a real
+  write or change event, where marking the derived reads stale is the defensible answer. **This plan
+  narrows one call site**; q2 asks whether the AppState one at `:85` joins it, and that is the one
+  question whose recommendation is weak.
+
+**Its q1 is asked alone and needs the dev server:** five minutes idle with the network panel on
+`rest/v1`, expected **five requests a minute** on paper from the table in the PRD. If it reads two,
+the prefix finding is wrong about mounting and the plan shrinks to q3 alone; if it reads something
+that is not a multiple of that table, nothing should be built until that is understood.
+
+**Why it does not jump the queue:** plan 52's remaining steps still own the front (an account can
+become unreachable), and this is waste, not breakage. It is also independent of every other unbuilt
+plan — it shares no file with 52, 59, 63 or 64 — so it can be taken whenever a session wants
+something small and self-contained.
 
 # Plan 64 — The sweep that cannot say it failed · **SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Build it AFTER plan 63 — same function, and 63 changes the signature step 1 rebases on**
 
