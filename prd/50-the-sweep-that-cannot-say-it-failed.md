@@ -373,3 +373,145 @@ string today.)
    whole plan in one observation**, and it needs the user's dashboard.
 3. **The one clause in `SPECS.md` §6**, folded into plan 63's sentence. **Check:** the user reads §6
    and agrees it now says what a failed read reports.
+
+---
+
+## SIGNED OFF 2026-11-20
+
+**Written and signed off the same day. Eight questions, every one as recommended** — and the
+re-read of the answers together produced **five** things no question contained, two of which change
+the response shape this plan commits to.
+
+| q | Answer |
+|---|---|
+| q1 *(asked alone)* | **(a)** A 200 with counts; the sentence is a pure `src/domain/` function. |
+| q2 | **(a)** A mid-walk failure counts in **both** — the series' new seasons are reported and it is also named as not fully checked. |
+| q3 | **(a)** Three classes: rate-limited, not-accepting, transient. |
+| q4 | **(a)** A 404 on a known `mal_id` is a silent, legitimate stop. |
+| q5 | **(a)** A 429 aborts the account's remaining series. |
+| q6 | **(a)** A typed error from `malGetPublic` only. |
+| q7 | **(a)** One `console.error` per failed fetch, plus counts in the returned JSON. |
+| q8 | **(a)** The pure sentence test, derived on paper, plus a source scan. |
+
+### 1. q1(a) copies the push's *shape* and deliberately not its *placement*
+
+Found while checking q1's premise: `callMalPush` already returns `{ updated: number; failed: number }`
+(`src/api/edgeFunctions.ts`:73) and `MalPushRepository.ts`:22-42 already threads both numbers through
+a `DONE` progress. **So the shape is not new** — it is the one the single adjacent feature uses.
+
+But that feature builds its sentence **inline in the screen** (`app/(tabs)/index.tsx`:259-263, a
+ternary on `progress.failed > 0`). Copying the precedent whole would leave criterion 6 with nothing
+to test. **q1(a) therefore takes the shape and moves the wording into `src/domain/`**, which is also
+what `CLAUDE.md`'s Edge-Function convention wants (the function reports counts; it does not decide
+what they mean). Recorded so a builder does not "follow the push" into an inline ternary.
+
+### 2. q2(a) makes the two counts non-disjoint — so the shape needs a THIRD integer
+
+**This is the interaction that changes the plan.** With q2(a), one series can be in both counts, and
+a two-count sentence then double-reports it:
+
+> Found new seasons for 1 show. 1 show couldn't be checked.
+
+— where the "1" is **the same show**, and the user reads two. The counts are not a partition, which
+no question said and the drafted shape assumed.
+
+**Resolution, decided here rather than left to the builder:** three counts, and the two failure kinds
+are distinguished in the *data* rather than in the prose.
+
+```
+{ seriesWithNewSeasons, seriesUnreachable, seriesIncomplete }
+```
+
+- `seriesUnreachable` — the first fetch failed; **we never got to ask** (`:95-96`'s site).
+- `seriesIncomplete` — the walk was truncated mid-chain (`:103`'s site); **may overlap
+  `seriesWithNewSeasons` by design**, which is exactly q2(a).
+- `seriesWithNewSeasons` — unchanged in meaning, and the only field an old deployed bundle returns.
+
+That makes the three sentences unambiguous: *"2 shows have new seasons. 1 wasn't fully checked."* is
+true of one show appearing twice, because "wasn't fully checked" is a statement about the chain and
+not a second show.
+
+### 3. q5(a) + q2(a): the abort is reported as "stopped early", never as a count
+
+After a 429 abort, the series the sweep never reached are a **third population** — neither asked-and-
+failed nor checked. Counting them as `seriesUnreachable` would be a lie about what was attempted, and
+adding a fourth integer for them is machinery for a sentence nobody needs.
+
+**So: when the run aborts, the rate-limited sentence says the check stopped early and carries no
+count of the un-attempted.** The counts describe what was attempted; the class describes why the
+attempt ended. One consequence to keep: *"0 shows have new seasons"* must **not** be said in an
+aborted run, because nothing was established about the rest of the library.
+
+### 4. q3(a) + q5(a) need a precedence order, which neither question asked for
+
+A single run can produce more than one class — a 500 on one series and a 429 on another. The sentence
+is one sentence, so the order is fixed here:
+
+1. **rate-limited** — it is terminal (q5(a) aborted the run) and it is the only class that says the
+   result is incomplete by our own choice.
+2. **not-accepting** (401/403) — total rather than per-series, and the only class a user cannot act
+   on, so it must not be hidden behind a transient line.
+3. **transient** (5xx, timeout, network, non-JSON body).
+
+**Highest class present wins**, and the counts are reported alongside it either way.
+
+### 5. q7(a) grants q4(c)'s benefit for free, and the classifier needs one more default
+
+Two smaller consequences, both worth recording because they are cheap and would otherwise be
+re-litigated:
+
+- **q4 chose (a) (a 404 is silent to the user) over (c) (its own count, logs only) — and q7(a)
+  delivers (c) anyway**, since a per-failure log line names the class. So a library accumulating dead
+  MAL ids is visible to the developer and silent to the user, which is both answers at once and
+  costs nothing. **A 404 is logged like any other failure and counted as none of the three.**
+- **Edge case 5 has no status to classify.** A 200 carrying a non-JSON body makes
+  `response.json()` throw a `SyntaxError` inside `malGetPublic`, which is **not** a
+  `MalRequestError` and carries no `status`. The classifier's default branch must therefore be
+  **transient**, not an `undefined`-status branch — and the same default covers a network error and
+  the 20 s timeout's own `Error('MAL request timed out.')`.
+
+### 6. One accepted limit, stated because q5's own reasoning argues against it
+
+**With q5(a), a cron sweep still issues one request per remaining account after a 429.** The abort is
+per account, so N accounts means up to N−1 further requests, each failing. q5's option (c) (abort the
+whole cron run) was the strictly better answer *for MyAnimeList* and was not taken, because it lets
+one account's rate limit decide for every other account — and per-account isolation is round
+thirty-two's other candidate, not this plan's.
+
+**Accepted on a size argument, not a principle:** this app is single-developer and
+strictly non-commercial, so N is a handful. **If the account count ever grows, (c) is the answer and
+this paragraph is the record of why it was deferred.**
+
+### 7. Two things checked so nobody re-checks them
+
+- **`__tests__/writeFailuresReported.test.ts` does not already cover this.** Its rule is this plan's
+  rule — "a failed write is never swallowed without a stated reason" — but its scope is `app/` by an
+  explicit decision in its own header, and the swallow here is in `supabase/functions/`. q8(a)'s scan
+  is its server-side sibling, which is the framing to use in the new file's header.
+- **`__tests__/errorMessage.test.ts` already polices the new wording's half of the convention**
+  (`:72-91`, scanning every function for `describeError(`/`.message}` at any status but 500). No new
+  test is needed for *that*, and a new worded branch at a non-500 status is checked for free.
+
+### The steps as signed off — three, and step 1 is deliberately behaviour-preserving
+
+1. **The failure vocabulary, with no user-visible change.** `MalRequestError { status }` in
+   `_shared/malProxy.ts` (q6(a), additive, `malGetPublic` only); `fetchDetailOrNull` replaced by a
+   classifier returning the detail or one of `rate-limited | not-accepting | transient | none`
+   (404 → `none`, per q4(a)); `:104`'s conflated expression split so `media_type !== 'tv'` stays a
+   silent stop; `syncOneSeries` returning the three-way outcome of finding 2; the 429 abort of
+   q5(a); and q7(a)'s log lines. **Check:** the user deploys and presses "Check for new seasons" on a
+   healthy account — **the message must be exactly what it says today.** That is what proves the
+   refactor is behaviour-preserving before any new sentence exists.
+2. **The counts, the sentence and the test.** The three-integer response (finding 2) through
+   `edgeFunctions.ts` → `SyncRepository.ts` → the screen, defaulting absent fields to 0 so the window
+   before the deploy reads as today; `src/domain/syncResult.ts` with the precedence order of
+   finding 4 and the aborted-run rule of finding 3; its Jest test with every expectation derived on
+   paper; q8(a)'s source scan. **Check:** `npx jest` green, then the real one — **with
+   `MAL_CLIENT_ID` temporarily set to an invalid value in the dashboard, the button must say
+   MyAnimeList isn't accepting requests rather than "No new seasons found."** That single observation
+   is the whole plan. Restore the secret afterwards.
+3. **One clause in `SPECS.md` §6**, folded into the sentence plan 63 is already adding there.
+   **Check:** the user reads §6 and agrees it now says what a failed read reports.
+
+**Build order, unchanged and not optional: plan 63 first.** It changes `syncOneSeries`' signature,
+which step 1 above rebases onto.

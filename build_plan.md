@@ -30,10 +30,18 @@ check the user runs, and stop.
 > **ROUND THIRTY-THREE RAN 2026-11-20 and wrote `prd/50-the-sweep-that-cannot-say-it-failed.md`
 > (plan 64)** — the first round in several carried by an **inherited** candidate, though it still
 > brought its own to have a choice to offer (the 60-second library poll, now carried forward).
-> **AWAITING SIGN-OFF: eight questions, q1 asked alone**, and nothing in it is blocked on anyone —
-> q1 is a design decision, not a measurement. **The writing found that the repo had already decided
+> **SIGNED OFF the same day, all eight as recommended — and the re-read produced FIVE findings, two
+> of which changed the response shape (the counts are THREE integers, not two).** Buildable, three
+> steps, one deploy the user runs, **and it goes AFTER plan 63** — same function, and 63 changes the
+> signature step 1 rebases on. **The writing found that the repo had already decided
 > three of the things the PRD was expected to decide**, and that **one sentence of the inherited
 > entry was wrong** — see plan 64's section.
+>
+> **A CLEARED SESSION TOLD TO WRITE A PRD RUNS ROUND THIRTY-FOUR.** Its two candidates are in "The
+> candidates for round thirty-four" below, **both verified and neither blocked** — the monthly
+> sweep's budget/isolation/cron cluster (expect it to split; part of it needs a `cron.job` read and a
+> pg_net vendor read) and the 60-second library poll `queryClient.ts` says in writing does not exist.
+> Round thirty-three inherited two and still brought a third so there was a choice; copy that.
 >
 > **ROUND THIRTY-ONE RAN 2026-11-20 AND WROTE BOTH ITS CANDIDATES IN ONE SITTING** — the user
 > suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
@@ -144,11 +152,10 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **TWO: plan 64 (`prd/50`, written 2026-11-20) is ready to take
-> and nothing in it waits on anyone** — eight questions, q1 asked alone, and q1 is a design decision
-> (how a partial failure is reported) rather than a measurement. The other is **plan 48 (`prd/34`),
-> still blocked on a measurement a session cannot take** (the login column, on a running dev
-> server).
+> **"continue with the sign-offs"** → **there is ONE LEFT, plan 48 (`prd/34`), and it is blocked on a
+> measurement a session cannot take** (the login column, on a running dev server). **Plan 64 was
+> signed off 2026-11-20**, the day it was written, all eight as recommended — so **every PRD in this
+> file is signed except that one**, and the whole backlog is buildable work plus the user's checks.
 > **Plan 63 was signed off 2026-11-20, the day it was written** — its q1 came back
 > `is_nullable = NO` / no default, so there is no drift and the symptom is the one the PRD
 > describes; all eight answered as recommended, plus a ninth the re-read produced, and **q5's option
@@ -3849,7 +3856,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 64 — The sweep that cannot say it failed · **WRITTEN 2026-11-20, round thirty-three's pick (inherited from round thirty-two). AWAITING SIGN-OFF: eight questions, q1 asked alone, nothing blocked on anyone. Build it AFTER plan 63 — same function, and 63 changes the signature this plan rebases on**
+# Plan 64 — The sweep that cannot say it failed · **SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Build it AFTER plan 63 — same function, and 63 changes the signature step 1 rebases on**
 
 `prd/50-the-sweep-that-cannot-say-it-failed.md`. **The defect verified exactly as the entry described
 it, and the writing's work went almost entirely into finding what the repo had already decided.**
@@ -3898,6 +3905,47 @@ loop and are different defects; isolating a throw here would make that plan's ch
 **Its step 2 check is the whole plan in one observation, and it needs the user's dashboard:** with
 `MAL_CLIENT_ID` temporarily set to an invalid value, the button must say MyAnimeList isn't accepting
 requests rather than "No new seasons found".
+
+## The sign-off, 2026-11-20 — **all eight as recommended, and the re-read produced five findings**
+
+Answers: **q1 (a)** a 200 with counts, the sentence pure in `src/domain/`; **q2 (a)** a mid-walk
+failure counts in both; **q3 (a)** three classes; **q4 (a)** a 404 is a silent stop; **q5 (a)** a 429
+aborts the account's remaining series; **q6 (a)** a typed error from `malGetPublic` only; **q7 (a)**
+a log line per failed fetch plus counts in the JSON; **q8 (a)** the pure sentence test plus a source
+scan. They are in `prd/50`'s own `## SIGNED OFF 2026-11-20` block. **Four things a builder must
+carry, and the first changes the shape:**
+
+- **q2(a) makes the two counts NON-DISJOINT, so the response is THREE integers.** One series can be
+  in both counts, and a two-count sentence double-reports it ("Found new seasons for 1 show. 1 show
+  couldn't be checked." — the same show, read as two). The shape is
+  `{ seriesWithNewSeasons, seriesUnreachable, seriesIncomplete }`: *unreachable* is "we never got to
+  ask" (`:95-96`), *incomplete* is "the walk was truncated" (`:103`) **and may overlap
+  `seriesWithNewSeasons` by design.** Only the first field exists today, which is also what makes the
+  pre-deploy window read as it does now.
+- **An aborted run reports "stopped early" and NO count of what it never attempted.** q5(a) creates a
+  third population — series the sweep never reached — and counting them as unreachable would be a lie
+  about what was attempted. Consequence to keep: **"0 shows have new seasons" must not be said in an
+  aborted run.**
+- **The three classes need a precedence order, which neither q3 nor q5 asked for.** One run can
+  produce several. Fixed: **rate-limited** (terminal, and incomplete by our own choice) → **not-
+  accepting** (total, and the one class a user cannot act on) → **transient**. Highest present wins;
+  the counts are reported alongside either way.
+- **The classifier's default branch is `transient`, because edge case 5 has no status at all.** A 200
+  with a non-JSON body throws a `SyntaxError` inside `malGetPublic` — not a `MalRequestError`, no
+  `status` — and the same default covers a network error and the timeout's own thrown `Error`.
+
+**Also recorded:** q1(a) takes the push's *shape* (`callMalPush` already returns `{ updated, failed }`)
+and deliberately **not** its *placement* — the push words its sentence inline at
+`index.tsx`:259-263, and following that whole would leave the paper-derived test with nothing to
+test. **And one accepted limit:** with q5(a) a cron sweep still issues one request per remaining
+account after a 429; option (c) (abort the whole run) was strictly better for MAL and was declined
+because it lets one account's limit decide for all the others. **Accepted on a size argument — N is a
+handful here — so if the account count grows, (c) is the answer.**
+
+**Two things checked so nobody re-checks them:** `writeFailuresReported.test.ts` does **not** already
+cover this (its scope is `app/` by an explicit decision in its own header, and the swallow is in
+`supabase/functions/`), and `errorMessage.test.ts`:72-91 **already** polices the new worded branch's
+half of the convention, so no new test is needed for that.
 
 # Plan 63 — The season that cannot be written · **SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
 
