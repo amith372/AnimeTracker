@@ -12,8 +12,8 @@ check the user runs, and stop.
 >
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
-> anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U — so "continue" now
-> means plan 52 **step 3** (the failure wording), with steps 4 and 5 behind it**; a cleared session
+> anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U — so "continue" now means
+> plan 52 STEP 3** (the failure wording), with steps 4 and 5 behind it. A cleared session
 > told to write a PRD runs **round thirty-one**, whose candidate list is in "The candidates for
 > round thirty-one" below and has **one** inherited entry, so it must bring its own.
 >
