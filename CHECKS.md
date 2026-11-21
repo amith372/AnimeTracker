@@ -495,6 +495,54 @@ reason to read each of these for what it actually needs before assuming it needs
   can see that resolution has two keys and that a `listUsers` failure is not read as "no such user".
   **They cannot see whether you get back in**, which is the whole of this line.*
 
+- [ ] **V. The mark's corners, after a rule replaced a multiplication — and the whole check is
+  "does it still read as one object?"** Plan 48 step 4, built 2026-11-21. `AtLogoMark` used to
+  compute its own radius as `size * 0.3`, so the one piece of artwork was drawn at **six different
+  roundnesses** and not one of them was a value on the radius scale. `markRadius(size)` now decides
+  it in three bands, and **every mark in the app gets squarer** — by a little at the small sites and
+  by a lot at two of them:
+
+  | Where | Size | Corner was | Corner is now |
+  |---|---|---|---|
+  | Login screen | 76 | 22.8 | **12** |
+  | Privacy notice | 64 | 19.2 | **8** |
+  | Share page, "isn't being shared" | 48 | 14.4 | **8** |
+  | Library header / sidebar | 36 | 10.8 | **8** |
+  | Library header, wide register | 34 | 10.2 | **8** |
+  | Share page brand row | 26 | 7.8 | **6** |
+
+  **No size changed** — you signed off q3 as 76 unchanged, so the mark is exactly as large as it
+  was. Only the corners moved.
+
+  1. **Sign out** so you land on the login screen, and look at the 76px mark above "AnimeTracker".
+     Its corners should be **visibly squarer than you remember** — 12px on a 76px square — but it
+     should still read as a rounded tile, not as a hard-edged square.
+  2. **Sign back in** and look at the mark in the **Library header** (phone) or the **sidebar**
+     (a wide browser window). 36px at an 8px corner.
+  3. **The one to look at hardest is the privacy notice's 64px mark**, which took the largest
+     proportional change (19.2 → 8). It is pre-session, so the easiest way to it is a **private
+     browser window** on the web build.
+  4. **Both appearances**, since the mark is a baked raster and cannot change with the theme — so
+     if it looks wrong in dark, it looks wrong because of the corner, not the colour.
+
+  **What failure looks like:** the mark reading as a **different object** between two of those
+  screens (which is the defect this rule exists to remove, so seeing it here would mean the rule is
+  wrong rather than that it is working); a corner that looks **clipped or cut** rather than rounded;
+  or the 64px notice mark looking **square enough to be a different logo** than the 76px login one.
+  **Also a failure, and the only one that is yours alone to call:** 8px simply reading as too square
+  for a 64px mark. You chose `coverRadius`'s own band boundaries over a set tuned to preserve
+  today's look, having been shown this exact cost — **if it reads wrong in the app, the bands are
+  the thing to change, not the mechanism**, and `prd/34` q2's second option is written out and
+  waiting.
+
+  *Terminal side is green and is not what this line is for: 1203 tests over 85 suites pass, `tsc
+  --noEmit` is clean, the rule's own test makes 28 assertions whose every expected value was read
+  off the rule's statement rather than off what the function returned, and thirteen mutants — every
+  boundary moved both ways, every token value changed, the old flat 0.3 restored — were each caught.
+  The ink measurement was re-run against the rule as built: **0 clipped pixels at all six sizes**,
+  where the old formula clipped 48 at every one of them. **None of that can see whether the mark
+  looks right**, which is the whole of this line.*
+
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got

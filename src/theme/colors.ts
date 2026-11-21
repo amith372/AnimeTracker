@@ -283,7 +283,19 @@ export function depth(step: DepthStep): DepthStyle {
  */
 export const meterSkippedOpacity = 0.4;
 
-export const radii = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
+// `xs` was added by plan 48 step 4 for one reason, recorded because the number alone does not say
+// it: the 26px share-page brand row is the only site in the app where `sm` 8 is too *large* a
+// fraction of the object it rounds. 8/26 is 0.308, and the mark's artwork starts losing ink above
+// a ~0.25 fraction (see markRadius below), so the smallest existing token clipped the picture.
+// prd/34's success criterion 2 permits extending the scale rather than writing a one-off, and this
+// is that extension.
+//
+// **It collides in value with a number that must stay derived.** The For-you card's cover radius is
+// `radii.lg - 10` = 6, the *concentric* value (outer − inset) that the Cover-Art Shape Rule names
+// as one of its two exceptions — and `__tests__/coverRadius.test.ts` pins it as that subtraction on
+// purpose. Do not rewrite it as `radii.xs`: the pixels would be identical and the documented reason
+// would be gone. Same number, two meanings, and only one of them is a scale step.
+export const radii = { xs: 6, sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
 
 /**
  * The cover-art corner radius, as a function of how wide the cover is drawn.
@@ -301,6 +313,40 @@ export const radii = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
 export function coverRadius(width: number): number {
   if (width < 72) return radii.sm;
   if (width <= 140) return radii.md;
+  return radii.lg;
+}
+
+/**
+ * The app mark's corner radius, as a function of how large the mark is drawn.
+ *
+ * The Cover-Art Shape Rule's reasoning, applied to a second object — *the same object drawn at
+ * three roundnesses reads as three objects* — because `AtLogoMark` was drawing it at **six**.
+ * Before this, the radius was `size * (radii.md / 40)`, a flat 0.3 of the side, which produced
+ * 7.8, 10.2, 10.8, 14.4, 19.2 and 22.8 across seven call sites: six values, none of them on the
+ * scale, and the Scale-First Rule broken six times (prd/34). The `40` in that expression was this
+ * component's own default `size`, **which no call site passes** — so the fraction was anchored to a
+ * size the app never draws.
+ *
+ * It is deliberately a *separate* function from `coverRadius` rather than a reuse of it: that
+ * rule's own comment and `DESIGN.md` both say it is the cover-art rule applied by `CoverImage`
+ * alone, so widening it would have made two documents false to save one function (prd/34 q2).
+ * The band *boundaries* are `coverRadius`'s, which is what keeps this from inventing numbers.
+ *
+ * **Why `xs` exists at the bottom, since this is the only caller that needs it.** The radius has to
+ * stay at or below about a quarter of the side or it cuts into the artwork: measured against
+ * `assets/mark.webp`, corner fractions up to 0.25 clip zero ink pixels and 0.30 clips 48 of them.
+ * `sm` 8 at the 26px share-page brand row is 0.308 — above the line, and *worse* than the 0.3
+ * formula it replaces. `xs` 6 is 0.231 and clips nothing. Every other site clears 0.25 on `sm`
+ * or `md`, so the lowest band exists for exactly one call site and is cheaper than exempting it.
+ *
+ * The `> 140` band cannot be reached by any size the app draws today (the largest is the login
+ * screen's 76). It is kept so this reads as the same rule as `coverRadius` rather than a lookup
+ * table with a hole where its third band would be, and its edge is pinned by a test regardless.
+ */
+export function markRadius(size: number): number {
+  if (size < 32) return radii.xs;
+  if (size < 72) return radii.sm;
+  if (size <= 140) return radii.md;
   return radii.lg;
 }
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;

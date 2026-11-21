@@ -8,7 +8,19 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-20
+> ## What a session told "continue" does, as of 2026-11-21
+>
+> > ✅ **2026-11-21: PLAN 48 WAS SIGNED OFF, AND IT WAS THE LAST UNSIGNED PRD IN THIS FILE.**
+> > Step 2's measurement — the login column, on the user's own dev server — was taken the same
+> > sitting and is written into `prd/34` and into plan 48's entry. **Every PRD here is now signed**,
+> > so "continue with the sign-offs" has nothing to take. Four questions went to the user, q6 and
+> > q7 were settled by verification, and **the re-read forced an eighth the PRD did not contain**:
+> > the chosen bands clip **more** ink than today at the 26px site, so the radius scale gains
+> > `xs: 6`. **q3 came back *unchanged* (76)**, which empties most of step 5 and makes q5 nearly
+> > moot. **The measurement also produced a confirmed defect that outlives plan 48** — the login
+> > screen is unusable below a 504px viewport **today**, because a control slides under the floating
+> > attribution — and it is filed in "What is still owed", deliberately not in any plan.
+> > **Nothing was committed or pushed**; the tree carries the two document edits only.
 >
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
@@ -109,8 +121,10 @@ check the user runs, and stop.
 > **THE QUEUE IS SIGNED. On 2026-11-18 the user said "sign off all", and eleven of the twelve
 > waiting sign-offs were taken in one sitting** — plans 40, 41, 42, 44, 45, 49, 50, 51, 52, 53 and
 > 54. **Only plan 48 was left unsigned of that twelve**, and only because its q1 was answered *yes* and the
-> measurement it commits to needs the user's dev server. **So this file now holds more buildable
-> work than it has at any point in its history, and almost none of it is blocked on a decision.**
+> measurement it commits to needs the user's dev server. **That measurement was taken 2026-11-21 and
+> plan 48 was signed the same sitting, so the twelve are now twelve.** **So this file now holds more
+> buildable work than it has at any point in its history, and almost none of it is blocked on a
+> decision.**
 >
 > **How that sitting was run, because the method is the reusable part.** The user chose
 > *"verify, then ask only the real ones"* over putting all ~84 questions up: each PRD's load-bearing
@@ -203,10 +217,13 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **there is ONE LEFT, plan 48 (`prd/34`), and it is blocked on a
-> measurement a session cannot take** (the login column, on a running dev server). **Plan 64 was
-> signed off 2026-11-20**, the day it was written, all eight as recommended — so **every PRD in this
-> file is signed except that one**, and the whole backlog is buildable work plus the user's checks.
+> **"continue with the sign-offs"** → **THERE ARE NONE LEFT, as of 2026-11-21.** Plan 48 (`prd/34`)
+> was the last, and it was **signed off 2026-11-21** once step 2's measurement was taken the same
+> day — four questions to the user, q6/q7 settled by verification, and an **eighth the re-read
+> forced** (the chosen bands clip more ink than today at the 26px site, so the radius scale gains
+> `xs: 6`). **Every PRD in this file is now signed**, and the whole backlog is buildable work plus
+> the user's checks. The measurement also produced a defect that outlives plan 48 — the login screen
+> is unusable below a 504px viewport **today** — which is in "What is still owed", not in any plan.
 > **Plan 63 was signed off 2026-11-20, the day it was written** — its q1 came back
 > `is_nullable = NO` / no default, so there is no drift and the symptom is the one the PRD
 > describes; all eight answered as recommended, plus a ninth the re-read produced, and **q5's option
@@ -249,11 +266,14 @@ check the user runs, and stop.
 > own `## SIGNED OFF` block. Plan 55 was **signed off 2026-11-18** — its q1
 > read landed (`docs/research/supabase-edge-function-limits.md`) and every question is answered in
 > that PRD's own `## SIGNED OFF` block, which is where to read them.
-> **Plan 48's** q1 is answered *yes* — measure the login column's real height before any size is
-> chosen — but the measurement needs **the user to start the dev server**, and a session does not
-> start one. Once it is run, q2–q7 go up in a single round; **q5 is the one to read rather than
-> take**, since `DESIGN.md` and `src/theme/colors.ts` both argue in writing for a decision one of
-> its three options contradicts.
+> ~~**Plan 48's** q1 is answered *yes* but the measurement needs the user's dev server.~~
+> **DONE 2026-11-21: the measurement was taken and the plan was signed the same sitting.** The
+> column is **400px** and the login screen stops working below a **504px** viewport, measured at six
+> heights. q5 was read rather than taken, as this paragraph asked, and came back (a) — but
+> **q3 came back *unchanged*, so q5 is nearly moot**: the largest draw stays 76, which is ~7.4% of
+> the area that produced the damping decision rather than the 30% its recommendation argued from.
+> **The ordering lesson held and is worth keeping**: criterion 1 never depended on q1, and criterion
+> 4 could not be stated as a number without it.
 >
 > ### What the 2026-11-18 sitting changed in the plans themselves
 >
@@ -337,9 +357,10 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ **ONE is, as of 2026-11-20: plan 48 (`prd/34`), and only
-> for want of a measurement** — plans 55, 56, 57, 59 and 60 were each signed the day they were
-> written or the day after (2026-11-18 through 2026-11-20). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
+> ~~**Twelve sign-offs are now waiting.**~~ ~~**ONE is, as of 2026-11-20: plan 48.**~~ **NONE are,
+> as of 2026-11-21** — plan 48 was signed the day its measurement was taken, and plans 55, 56, 57,
+> 59 and 60 were each signed the day they were written or the day after (2026-11-18 through
+> 2026-11-20). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
 > the top of the file, which is where to read them rather than here. **The per-PRD paragraphs below each count the queue as it stood the round they
 > were written** — "the nine", "the ten", "the eleven", "the thirteen" — and **every one of those
@@ -2007,10 +2028,20 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
-more have been added since — check T, 2026-11-19, is the newest. And
+more have been added since — **check V, 2026-11-21, is the newest, and it is the first line here that needs eyes on a screen rather than a terminal.** And
 "the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
-mostly; none needs a device.
+mostly; **check V is the exception and wants a look at the app in both appearances.**
+
+- **The mark’s corners, after a rule replaced a multiplication — check V, the newest line here
+  (2026-11-21).** Plan 48 step 4. `AtLogoMark` computed its own radius as a flat 0.3 of the side,
+  so one piece of artwork was drawn at **six roundnesses**, none of them on the scale; `markRadius`
+  now decides it in three bands and **every mark gets squarer** — 76 goes 22.8 → 12 and 64 goes
+  19.2 → 8, the two largest changes. **No size moved** (q3 was signed as 76 unchanged), so this is
+  purely a shape check. The full wording is check V in `CHECKS.md`. **The one clause only the user
+  can call** is whether 8px reads as too square at 64: they took `coverRadius`’s own boundaries
+  over a set tuned to preserve today’s look, with that cost stated — **so if it reads wrong, the
+  bands are what changes, not the mechanism**, and `prd/34` q2 option (b) is written out already.
 
 - **The Remove that used to say nothing — check T, the newest line here (2026-11-19), and the
   only check in this file that asks for the network to be turned off.** Plan 58 steps 2 and 3.
@@ -2638,7 +2669,36 @@ mostly; none needs a device.
 
 ## What is still owed
 
-Carried forward from finished work. Most are not scheduled and most are not confirmed defects — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such. **Nothing here is a confirmed defect as of 2026-11-15**: the one entry that was — the selected Catch-up kind tab with no label, reported with a screenshot and confirmed in code and arithmetic the same hour — was fixed the same day and is gone from this list rather than sitting in it, which is what the entry above it being *un*reproduced is meant to contrast with.
+Carried forward from finished work. Most are not scheduled and most are not confirmed defects — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such. ~~**Nothing here is a confirmed defect as of 2026-11-15**~~ — **that stopped being true on 2026-11-21: the 504px login entry at the top of this list IS a confirmed defect**, measured at six viewport heights during plan 48 step 2, and it is first precisely so the distinction between it and the unreproduced entry below it is unmissable. The earlier confirmed one — the selected Catch-up kind tab with no label, reported with a screenshot and confirmed in code and arithmetic the same hour — was fixed the same day and is gone from this list rather than sitting in it, which is what an *un*reproduced entry is meant to be read against.
+
+- **The login screen is unusable below a 504px viewport, and the cause is the attribution rather
+  than the column. MEASURED 2026-11-21, during plan 48 step 2** — so unlike the entry below this
+  one, it is a **confirmed defect**, not a user-seen symptom awaiting reproduction.
+  `app/onboarding/login.tsx`:66 is a plain `View` with `flex: 1` and `justifyContent: 'center'` and
+  **no `ScrollView` anywhere**, while `MalAttribution` is absolutely positioned at `bottom: 24` and
+  **intercepts pointer events over whatever is beneath it**. The column is **400px** at 390 wide, so
+  at **exactly 504** the lowest control's bottom edge and the attribution's top edge are both at
+  y=452; below that the "Create an account or log in" button is covered and **no click can reach
+  it**, and below 400 the mark itself leaves the top of the screen. Neither state is recoverable,
+  because the screen does not scroll.
+- **Why it is here and not in plan 48:** it is present **today, at the 76px mark**, and plan 48
+  changed no size (q3 came back unchanged), so nothing that plan builds touches it. It is a
+  login-screen layout change, not a mark change.
+- **The fix direction, derived rather than guessed:** the first thing to break at *every* mark size
+  is a control sliding under the floating attribution, a full **100px before** anything is clipped by
+  the viewport. So an attribution that participates in layout instead of floating over it — or a
+  `ScrollView` on this screen — would raise the floor at a stroke, where a size choice only moves it
+  (504 → 538 at a 110px mark, 598 at 170). **A half-height window on a 1080p screen is ~540px**, so
+  this is reachable, not theoretical.
+- **The same reading cleared one thing, so do not re-run it:** this is **not** the unreproduced
+  tab-bar entry below. The login screen has no tab bar, and the 2026-11-12 sweep's finding that the
+  attribution "intercepts pointer events … at a 200px viewport" is the same mechanism measured here
+  at 504 — that note can be read as this entry's first sighting rather than as a separate item.
+- **Metro on this machine does not rebuild on a file change** — found in the same sitting and worth
+  knowing before anyone trusts a measurement taken against a warm dev server. Three runs returned
+  **byte-identical bounds** while the source on disk said otherwise; only `expo start --clear` picked
+  the change up, and the giveaway was the mark rendering 76×76 while the file read 110. Same class of
+  trap as the emulator's stale embedded bundle, now seen on web.
 
 - **A short browser window clips the tab-bar labels. Raised by the user 2026-11-12 with a
   screenshot, while check 33 was being run** — shrinking the window (they described it as
@@ -5438,7 +5498,112 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **THE ONE STILL UNSIGNED, 2026-11-18. q1 was answered YES (measure the login column first) but the measurement needs the user's dev server and a browser, so q2–q7 are not yet put**
+# Plan 48 — One mark, six roundnesses · **STEP 4 LANDED 2026-11-21, the day it was signed — the radius rule and its 28-assertion test, mutation-checked with thirteen mutants. OWES CHECK V, the user’s, and it is the only thing between step 4 and step 5. Signed off the same day (it was the last unsigned PRD in this file); the re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`. Steps 5, 6 and 7 are left**
+
+## Step 2 landed 2026-11-21 — **the measurement, and it priced q3 rather than eliminating anything**
+
+Playwright against the local web dev server at `/onboarding/login`, every figure a
+`getBoundingClientRect()` read. **The full table is in `prd/34`’s “The measurement” section**; what
+belongs here is the four numbers a later session needs and the two things the sitting found.
+
+- **The column is 400px** at 390 wide (380 at 1440 — the subtitle wraps to two lines on the phone,
+  so **the phone is the binding frame, not the browser**). The PRD’s paper estimate was 406; it was
+  right to within 6px and still could not produce the number below.
+- **The screen stops working below a 504px viewport**, measured: at exactly 504 the lowest
+  control’s bottom edge and the attribution’s top edge are both at y=452, and below it the control
+  sits under an element that **intercepts pointer events**. Below 400 the mark leaves the top of the
+  screen. **Neither is recoverable — this screen does not scroll.**
+- **V_min = H + 104**, pinned at **three measured sizes** (76→504, 110→538, 170→598, each confirmed
+  by a run at that exact height reading 0px clearance and the height 8px below reading −4px). 150
+  is the one interpolation, on a line of slope exactly 1.
+- **No q3 option fails at either capture frame** — 170 still keeps 123px of clearance at 390×844.
+  **What a larger mark costs is the short-window floor**, 504 → 538 → 578 → 598. A half-height
+  window on a 1080p screen is ~540 and is **already inside 110’s failure band**, which is the one
+  fact q3 should be read against.
+
+**Two findings that are not about the mark.** First, **the short-window defect is the attribution,
+not the column**: at every size the first thing to break is a control sliding under the floating
+`MalAttribution`, a full 100px before anything is clipped by the viewport — so a `ScrollView`, or an
+attribution that participates in layout, would raise every V_min in the table at once. That is a
+login-screen layout change rather than a mark change, so it is **out of scope for plan 48** and is
+recorded in “What is still owed”. Second, **Metro on this machine does not rebuild on a file
+change**: three runs returned byte-identical bounds while the source said otherwise, and only
+`expo start --clear` picked it up. The giveaway was the mark rendering 76×76 while the file read
+110 — the same class of trap as the emulator’s stale embedded bundle, now seen on web.
+
+**The temporary edit that produced the 110/170 rows was reverted in the same sitting** and the tree
+is clean at `size={76}`; the measurement harness was a scratch file, not a committed script.
+
+## The sign-off, 2026-11-21 — **four asked, two settled by verification, and an eighth question the PRD did not contain**
+
+**`prd/34` holds the whole thing** — the answer table, the signed rule, the seven findings and the
+corrected implementation plan are in its `## SIGNED OFF 2026-11-21` block. What belongs here is the
+decisions and the two things a later session must not re-derive.
+
+**The answers.** q1 (a) measure first, answered 2026-11-18 and taken 2026-11-21. q2 (a) a
+`markRadius(size)` in `colors.ts` banded over the scale, using `coverRadius`’s own boundaries.
+**q3 (a) — 76, UNCHANGED**, which is the signature `design_review.md` item 22 had been waiting for
+since 2026-10-22. q4 (b) collapse 34 and 36 to one number, **which is 36** (already the value at two
+of the three header sites, so it is the one-line change). q5 (a) anything up to 170 is still a mark.
+**q6 and q7 were not put** — q6’s premise is `__tests__/coverRadius.test.ts`, which exists and whose
+header is verbatim the template q6 describes, and q7 is the user’s check whatever is chosen.
+
+**THE FINDING, and it is why a sign-off re-reads its own answers.** q2’s bands and q3’s unchanged
+sizes, read together, **break this plan’s own success criterion 1**: the 26px share-page brand row
+takes `sm` 8, a **0.3077** fraction, which clips **56 ink pixels against today’s 48**. Every other
+site clips zero. The chosen rule is therefore *worse* than the formula it replaces, at the one site a
+stranger sees without the app — and `sm` 8 is the smallest token on the scale, so no existing token
+fixes it. **Resolved as q8, by the user: the scale gains `xs: 6` and the rule a `<32` band**
+(6/26 = 0.2308, clips zero), which criterion 2’s own wording already permits. The 32 boundary is
+clear of the 34/36 pair.
+
+**Two things already paid for, which a builder must not re-derive:**
+- **The ink table reproduces** — re-run with the PRD’s own definition (luminance < 100):
+  0.08/0.107/0.158/0.20/0.25 clip zero, **0.30 clips 48**. The ink *count* came out 29,458 against
+  the document’s 29,955, a **1.7% WebP-decode difference** — **plan 57’s lesson a second time**, so
+  the test asserts *zero clipped* and the band arithmetic, **never an absolute ink total**.
+- **`6` already exists in this codebase and must not be folded into the new token.** The For-you
+  card’s cover radius is `radii.lg - 10` = 6, pinned at `__tests__/coverRadius.test.ts`:48-51 as the
+  **concentric** value (outer − inset) precisely because the width rule would have said 16.
+  “Simplifying” it to `radii.xs` would delete a documented exception to the Cover-Art Shape Rule
+  while leaving every pixel identical — a silent regression a diff cannot show.
+
+**What the signed rule produces at the six sites:** 26 → **6**, 36 → **8**, 48 → **8**, 64 → **8**,
+76 → **12**. Five of six on `sm`/`xs`, which is a real squaring at 48 and 64 (14.4 → 8 and
+19.2 → 8) and was chosen with that cost stated. **The `>140` band is unreachable** at every size the
+app draws and is kept for parity with `coverRadius`; q6’s test pins its edge anyway.
+
+**Two consequences for the steps.** q3 changing nothing means **step 5 is q4’s one line and nothing
+else**, and `__tests__/consentBeforeSignup.test.ts`:194’s `size={64}` pin **does not move** — so the
+PRD’s note that steps 4 and 5 “fail differently” now has them the other way round, step 5 being the
+smaller. And **criterion 5 is satisfied by the decision to keep 76**, not by a change: a builder must
+not read it as unmet and go looking for a size to move.
+
+## Step 4 landed 2026-11-21 — **and running its own check corrected the PRD's Problem section**
+
+`radii.xs: 6` and `markRadius(size)` in `src/theme/colors.ts`, `AtLogoMark` calling it (and
+importing `radii` no longer, which is what a later reader can check in one line), plus
+`__tests__/markRadius.test.ts`: **28 assertions**, the four band edges stated explicitly, the safe
+corner fraction pinned at **0.25**, the concentric-6 distinction pinned at `recommend.tsx`:1362, and
+the seven draw sites pinned so step 5's edit has to come through this file. **1203 tests in 85 suites
+pass; `tsc --noEmit` clean.** Nothing else changed — no size moved, so
+`consentBeforeSignup.test.ts`'s `size={64}` pin did not have to.
+
+**The correction, and it makes the plan worth more than it looked.** `prd/34`'s Problem section reads
+as though the clipped ink were one site's problem. **The old formula was a constant 0.3 of the side,
+so it was clipping those 48 pixels at every one of the seven call sites** — re-measured against the
+rule as built, the signed radii clip **0 at all six sizes**. So this step removes clipping at six
+sites, not at one; the 26px row was only ever special in that `sm` 8 would have clipped there too.
+
+**Mutation-checked, and by a method worth reusing.** Thirteen mutants — each of the three boundaries
+moved both ways, the `140` edge made exclusive, the unreachable `lg` band returning `xl`, each token
+value changed, the flat 0.3 restored, one-token-everywhere — **all thirteen caught**. They were run
+against **rebuilt copies of the rule in a throwaway test**, not by editing source and reverting it:
+same evidence, no window in which the working tree holds a deliberate bug. The probe was deleted
+after it ran. The one assertion that proved itself live the ordinary way was the text one, which
+**failed on the first run** — `AtLogoMark`'s new header quotes the old formula to explain why it
+went, so a bare search for `radii.md / 40` found the explanation; it is asserted structurally now.
+
 
 `prd/34-one-mark-six-roundnesses.md`. **Round twenty's pick**, chosen by the user from four
 candidates — over the two §4(f) rows, over a third `EntryKind`, and over a narrower version of this

@@ -268,6 +268,100 @@ makes it.
 
 ---
 
+## The measurement — step 2, taken 2026-11-21, and it is now the ceiling q3 is read against
+
+**q1 was answered (a) on 2026-11-18 and this is what it bought.** Playwright against the local web
+dev server, `deviceScaleFactor: 2`, light appearance, at `/onboarding/login` (the consent gate lives
+in `app/(tabs)/index.tsx`, so the route is reachable directly with no session and no clicking). Every
+figure below is a `getBoundingClientRect()` read, not an estimate.
+
+**What "the column" means here, since the PRD's own estimate measured something slightly different:**
+the mark's top edge to the lowest control's bottom edge — the `<button>` box of "Create an account or
+log in", not its text box. The container's 24px padding sits outside that and is stated separately.
+
+### At the 76px mark the app draws today
+
+| | 390 wide | 1440 wide |
+|---|---|---|
+| Column content height | **400px** | **380px** |
+| Mark top, at the capture frame | y=222 (390×844) | y=260 (1440×900) |
+| Lowest control's bottom | 622 | 640 |
+| Attribution top | 792 | 848 |
+| **Clearance** | **170px** | **208px** |
+
+The 20px difference between the two widths is the subtitle: it wraps to two lines at 390 and sets as
+one at 1440. **So 400 is the binding figure** and the phone is the tighter frame, not the browser.
+
+**The PRD's paper estimate was 406px of content plus 48px of padding. The measurement is 400.** The
+estimate was right to within 6px and was still worth replacing, because what it could not produce is
+the number below.
+
+### Where the column stops fitting
+
+The column is `justifyContent: 'center'` in a `flex: 1` parent, so it grows symmetrically about the
+middle and the attribution is pinned at `bottom: 24` with a 28px box. That gives
+**V_min = H + 104**, where H is the column content height and V_min is the viewport height at which
+the lowest control's bottom edge exactly meets the attribution's top edge.
+
+**Measured at 390 wide, six heights, at the current 76px mark:**
+
+| Viewport height | Lowest control bottom | Attribution top | Clearance |
+|---|---|---|---|
+| 520 | 460 | 468 | +8px |
+| **504** | **452** | **452** | **0px — exact contact** |
+| 480 | 440 | 428 | −12px |
+| 440 | 420 | 388 | −32px |
+| 400 | 400 | 348 | −52px (and the mark is flush with the top edge) |
+| 360 | 380 | 308 | −72px (and the control's text is **11px below the viewport**) |
+
+Below 504 the lowest control sits under an element that **intercepts pointer events** — the defect
+"What is still owed" recorded at a 200px viewport, reached here at 503. Below 400 the mark itself
+starts leaving the top of the screen. **There is no scroll on this screen**, so neither state is
+recoverable by the user.
+
+### The same measurement at q3's candidate sizes
+
+A fixed-size element in a fixed-gap column adds its own delta to the column, and that was **measured
+rather than assumed**: three sizes, each predicted before it was run and each landing on the
+prediction to the pixel.
+
+| Mark | Column H (390) | V_min | Clearance at 390×844 | Clearance at 1440×900 | How |
+|---|---|---|---|---|---|
+| **76** (today) | 400 | **504** | 170px | 208px | measured |
+| **110** (q3 (b)) | 434 | **538** | 153px | 191px | measured |
+| **150** (q3 (c)) | 474 | **578** | 133px | 171px | derived |
+| **170** (q3 (d)) | 494 | **598** | 123px | 161px | measured |
+
+76 → V_min 504, 110 → 538 and 170 → 598 were each confirmed by a run at that exact height showing
+0px clearance, with the height 8px below it showing −4px. 150 is the one interpolation, on a line
+whose slope is exactly 1 and which is pinned at three points.
+
+### What this means for q3, stated before q3 is asked
+
+**No candidate size fails at either capture frame.** Even 170 keeps 123px of clearance at 390×844.
+**What the size buys is a worse short-window floor**, and that is the whole trade: the viewport at
+which the login screen becomes unusable moves from 504 to 538 (110), 578 (150) or 598 (170). A
+1366×768 or 1920×1080 browser maximised is nowhere near any of them; a browser window dragged to
+half-height on a 1080p screen is ~540 and is **already inside 110's failure band**.
+
+**This does not pick a size** — q3 is the user's signature. It means criterion 4 can now be stated as
+a number rather than as "fits", which is what q1 was asked for.
+
+### Two things the sitting found that are not about the mark
+
+- **The short-window defect is the attribution, not the column.** At every size, the first thing to
+  break is a control sliding under `MalAttribution`, 100px before anything is clipped by the
+  viewport. **A `ScrollView`, or an attribution that participates in layout instead of floating over
+  it, would raise every V_min in the table at once** — a cheaper fix than any size choice, and it is
+  **out of scope here** (it is a login-screen layout change, not a mark change). Recorded for "What
+  is still owed".
+- **Metro on this machine did not rebuild on a file change** — three measurement runs returned
+  byte-identical bounds while the file on disk said otherwise, and only `expo start --clear` picked
+  the change up. Worth knowing before anyone trusts a measurement taken against a warm dev server;
+  the giveaway was the mark rendering 76×76 while the source read 110.
+
+---
+
 ## The seven questions
 
 **q1 is to be asked alone and answered alone, before q2–q7 are put at all.** This is plan 46's
@@ -277,7 +371,7 @@ accommodate an answer is the failure this ordering prevents.* Here, success crit
 risk: a size chosen first, then found not to fit, pressures criterion 4 into "fits on a phone"
 rather than into "fits". q1 is the measurement that makes criterion 4 unmovable before q3 is asked.
 
-### Q1 — Measure the login column's real height before any size is chosen?
+### Q1 — Measure the login column's real height before any size is chosen? · **ANSWERED (a) 2026-11-18, AND TAKEN 2026-11-21 — see “The measurement” above. The column is 400px at 390 wide and the screen stops working below a 504px viewport.**
 
 The column does not scroll, is vertically centred, and the only height figure this PRD has is a
 paper estimate from guessed font metrics. The harness exists already: Playwright is a devDependency
@@ -322,6 +416,11 @@ down to 8 and 12. If that reads too square, the bands are the thing to argue abo
 mechanism.
 
 ### Q3 — What size does the login mark become?
+
+> **Read against the measurement above.** No option here fails at either capture frame — 170 still
+> keeps 123px of clearance at 390×844. What each one costs is the short-window floor: V_min moves
+> 504 → 538 (b) → 578 (c) → 598 (d). **So q1’s number does not eliminate any option**; it prices
+> them, which is a different and better position than the one this question was written in.
 
 The entry's whole remainder, and the thing item 22 said wants the user's signature. Today 76, the
 app's largest draw; the lens's "96px on a 390px screen is a favicon" was **wrong about the number**
@@ -474,3 +573,147 @@ different ways and should be revertible independently.
 - **The 0.16% ink clip's visibility.** 48 pixels in a 512px asset, in one corner, scaled down to
   26–76px. The measurement says it happens; nothing here claims it is seen, and the case against 0.3
   rests on its being underived rather than on its being visible.
+
+---
+
+## SIGNED OFF 2026-11-21 — all seven answered, and the re-read found q2's answer breaking criterion 1
+
+**q1 was answered (a) on 2026-11-18 and taken on 2026-11-21** (see "The measurement" above).
+**q2–q7 were put on 2026-11-21, once the number existed**, which is the ordering this PRD argued
+for. Four went to the user; **q6 and q7 were settled by verification** under the method
+`build_plan.md` records from the 2026-11-18 sitting — verify the premise, record the recommendation
+as the answer where verification confirms it, and ask only the real ones.
+
+| | Answer | How it was taken |
+|---|---|---|
+| q1 | **(a)** measure first | user, 2026-11-18; measurement taken 2026-11-21 |
+| q2 | **(a)** `markRadius(size)` in `colors.ts`, banded over the scale, with `coverRadius`'s own boundaries | user |
+| q3 | **(a) 76, unchanged** | user — the signature item 22 asked for since 2026-10-22 |
+| q4 | **(b)** collapse 34 and 36 to one number | user |
+| q5 | **(a)** anything up to 170 is still a mark; record the reason | user |
+| q6 | **(a) + (c)** the arithmetic test, plus extending the size pins | verification |
+| q7 | **(b)** the login screen in both appearances, the two share-page sites, and a short browser window | verification |
+| **q8** | **extend the scale with `xs: 6`, and a `<32` band** | user — **a question this PRD did not contain**, forced by reading q2 and q3 together |
+
+**Why q6 and q7 were not put.** q6's premise is `__tests__/coverRadius.test.ts`, which exists and
+whose header is verbatim the template q6 describes — *"Every expected value below is read off the
+rule's own statement … not off what the function returned"* — so the recommendation had nothing left
+to decide. q7 is the user's check whatever is chosen, and (b)'s short-window clause went from the
+weakest part of it to the most load-bearing once the measurement produced an exact threshold.
+
+### The re-read, and what it changed
+
+**1. q2's answer breaks success criterion 1 at one site, and the PRD never noticed.** This is q8
+above. Under `coverRadius`'s boundaries the 26px share-page brand row takes **radius 8, a 0.3077
+fraction**, and the ink measurement was re-run with this document's own definition (luminance < 100)
+to check it: **56 clipped ink pixels, against today's 48.** Every other site clips zero. So the
+chosen rule is *worse* than the formula it replaces at the one site a stranger sees without the app,
+and criterion 1 ("clips zero ink pixels at every size the app draws") fails by construction.
+`sm` 8 is the smallest token on the scale, so no existing token fixes it. **Resolved by extending
+the scale** — criterion 2's own wording permits exactly this — with `xs: 6` and a `<32` band; 6/26 is
+0.2308 and clips zero. The 32 boundary is clear of the 34/36 pair, as this document's edge case
+requires.
+
+**2. The ink table reproduces, to within a resampler's tolerance.** 0.08/0.107/0.158/0.20/0.25 clip
+zero and **0.30 clips 48**, exactly as recorded. The ink count came out **29,458** against the
+document's **29,955** — a 1.7% difference in WebP decode, which is **plan 57's lesson arriving a
+second time**: a pixel count is resampler-dependent, so q6's test must assert *zero clipped* and the
+band arithmetic, never an absolute ink total.
+
+**3. `6` already exists in this codebase, and must not become `radii.xs`.** The For-you card's cover
+radius is **`radii.lg - 10` = 6**, and `__tests__/coverRadius.test.ts`:48-51 pins it as the
+*concentric* value (outer − inset) precisely because the width rule would have said 16. Adding
+`xs: 6` creates two ways to write the same number with different meanings. **A builder must not
+"simplify" the concentric 6 into the new token** — that would delete a documented exception to the
+Cover-Art Shape Rule while leaving the pixels identical, which is the worst kind of silent
+regression. Step 6 says this in the document; q6's test should pin the distinction.
+
+**4. q3 = unchanged makes q5 nearly moot, and changes the number its comment records.** q5's
+recommendation was argued from a 150px draw (22,500px², under 30% of the 200px band's area). **The
+largest draw is staying 76**, which is 5,776px² — **about 7.4%** of that area, so the argument holds
+with far more room than the version that was recommended. What the comment should record is
+therefore the 76 figure, not the 150 one. The open question this PRD listed — *where between 36 and
+200 a mark becomes a field* — **stays open and un-narrowed**, because nothing moved.
+
+**5. The measurement no longer caps anything, and that is still the right order.** With q3 = 76 the
+number it produced caps no size — but it is **the reason q3 could be answered at all**, and it
+turned up a defect that outlives this plan (see 6). A session must not read this as "the measurement
+was unnecessary": the asymmetry this document kept from `prd/33` is exactly that criterion 1 never
+depended on q1, while criterion 4 could not be stated as a number without it.
+
+**6. The short-window defect is the attribution, not the mark — and it is out of scope.** At every
+size the first thing to break is a control sliding under the floating `MalAttribution`, a full 100px
+before anything is clipped by the viewport. **The login screen is already unusable below a 504px
+viewport, today, at 76.** A `ScrollView`, or an attribution that participates in layout instead of
+floating over it, would raise that floor at a stroke. That is a login-screen layout change rather
+than a mark change, so it goes to `build_plan.md`'s "What is still owed" and **not** into this plan.
+
+**7. Step 5 nearly empties, and criterion 5 is met by the decision rather than by a change.** With
+q3 = 76, step 5 is only q4's collapse. **Criterion 5 ("a number with a recorded reason and the
+user's signature") is satisfied by the recorded decision to keep 76** — a signature on "unchanged"
+is still the signature item 22 asked for, and a builder must not read the criterion as unmet and go
+looking for a size to change.
+
+### The rule, as signed
+
+```ts
+export const radii = { xs: 6, sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
+
+export function markRadius(size: number): number {
+  if (size < 32) return radii.xs;    // the 26px share-page brand row; 8 here clips ink
+  if (size < 72) return radii.sm;    // 36 header/sidebar, 48 empty state, 64 privacy notice
+  if (size <= 140) return radii.md;  // the 76px login mark
+  return radii.lg;                   // unreachable today; kept so the rule is a rule
+}
+```
+
+| Site | Size | Today | Signed | Fraction | Clipped ink, was → now |
+|---|---|---|---|---|---|
+| Share page brand row | 26 | 7.8 | **6** | 0.2308 | 48 → **0** |
+| Library header, wide register | 34 | 10.2 | **8** | 0.2353 | 48 → **0** |
+| Library header / sidebar | 36 | 10.8 | **8** | 0.2222 | 48 → **0** |
+| Share page "isn't being shared" | 48 | 14.4 | **8** | 0.1667 | 48 → **0** |
+| Privacy notice | 64 | 19.2 | **8** | 0.1250 | 48 → **0** |
+| Login screen | 76 | 22.8 | **12** | 0.1579 | 48 → **0** |
+
+> **A correction this document owes itself, found running step 4's check (2026-11-21).** The Problem
+> section reads as though the ink clip were one site's problem — *"0.30 clips 48"* beside a note
+> that nobody has complained. But the old formula was a **constant** fraction of the side, so 0.30
+> was the fraction at **every one of the seven call sites**, and all of them were clipping those 48
+> pixels. The fix therefore removes clipping at six sites rather than at one, and the 26px site was
+> only ever special in that it is the one where the *replacement* token would have clipped too.
+
+**q4's "one number" is 36**, because it is already the value at two of the three header sites
+(`WebSidebar.tsx`:54 and `index.tsx`:676) against 34 at one (`index.tsx`:548) — so it is the
+one-line change, and the radius is 8 either way.
+
+**The `>140` band is unreachable at every size the app draws.** It is kept for parity with
+`coverRadius` and so the rule reads as a rule rather than a lookup table, and q6's test should pin
+its edge explicitly rather than leave a band nothing exercises.
+
+### The implementation plan, as the answers leave it
+
+1. ~~Put q1 alone~~ — **done 2026-11-18.**
+2. ~~Measure the login column~~ — **done 2026-11-21**, written into this document and into
+   `build_plan.md`.
+3. ~~Put q2–q7~~ — **done 2026-11-21**, plus the q8 the re-read forced.
+4. ~~**Build the rule and its test**~~ — **LANDED 2026-11-21.** `radii.xs: 6`, `markRadius(size)`
+   beside `coverRadius`, `AtLogoMark` calling it and importing the scale no longer, and
+   `__tests__/markRadius.test.ts` — **28 assertions**, every expected value read off the rule's
+   statement, all four band edges stated, the safe corner fraction pinned at **0.25** rather than as
+   an ink count, the concentric-6 distinction pinned at its call site, and the seven draw sites
+   pinned so a later size edit is deliberate. **1203 tests in 85 suites pass and `tsc --noEmit` is
+   clean.** The ink measurement was re-run against the rule as built: **0 clipped at all six sizes**,
+   where the old formula clipped 48 at every one. **Mutation-checked with thirteen mutants** — each
+   boundary moved both ways, each token value changed, the flat 0.3 restored and one-token-everywhere
+   — all thirteen caught, run against rebuilt copies of the rule rather than by editing source.
+5. **Apply q4** — the one header size literal, and nothing else. q3 changed no size, so
+   `__tests__/consentBeforeSignup.test.ts`:194's `size={64}` pin does **not** move.
+6. **Correct the documents** — `DESIGN.md`:315's scale line gains `xs` 6; :318's one-off inventory
+   becomes true as written; a named rule for the mark's shape beside the Cover-Art Shape Rule, with
+   the "do not fold the concentric 6 into `xs`" hazard stated; and `AtLogoMark.tsx`'s header, which
+   explains a radius it will no longer compute.
+7. **The check** — q7 (b), now able to name 504 rather than "a short window".
+
+**Steps 4 and 5 stay separate commits**, as this document asked — though with q3 unchanged, step 5
+is now the smaller and less risky of the two, which is the reverse of what that paragraph assumed.
