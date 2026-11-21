@@ -43,14 +43,16 @@ check the user runs, and stop.
 > > a `ScrollView` — either raises the floor at a stroke, where a size choice only moves it). It is
 > > **not** the unreproduced tab-bar entry below it; different screen, and this one is measured.
 > >
-> > **THREE COMMITS WENT IN THIS SITTING AND NOTHING WAS PUSHED — 55 commits are now unpushed.
-> > ASK BEFORE PUSHING**; the old blanket permission was spent on a backlog that no longer exists.
-> > The tree is clean.
+> > **FOUR COMMITS WENT IN ACROSS 2026-11-21 AND 2026-11-22 AND NOTHING WAS PUSHED — 56 commits
+> > are now unpushed. ASK BEFORE PUSHING**; the old blanket permission was spent on a backlog that
+> > no longer exists. The tree is clean.
 >
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
-> anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U — so "continue" now means
-> plan 52 STEP 3** (the failure wording), with steps 4 and 5 behind it. **Plan 63 is buildable but
+> anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U; its STEP 3** (the failure wording)
+> **is next after plan 48 finishes — NOT now**, with steps 4 and 5 behind it. ~~"continue" means
+> plan 52 step 3~~ — superseded by the banner above: a part-built plan holds the front, and 48 is
+> mid-build. **Plan 63 is buildable but
 > does NOT jump the queue**: 52 keeps the front because an account can become unreachable, which
 > outranks a feature that has never worked. Where 63 sits against plan 59 is the user's to say — both
 > are buildable, 59 was already next, and 63's step 1 is one file plus a deploy.
