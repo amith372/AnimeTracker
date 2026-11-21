@@ -495,8 +495,11 @@ reason to read each of these for what it actually needs before assuming it needs
   can see that resolution has two keys and that a `listUsers` failure is not read as "no such user".
   **They cannot see whether you get back in**, which is the whole of this line.*
 
-- [ ] **V. The mark's corners, after a rule replaced a multiplication — and the whole check is
-  "does it still read as one object?"** Plan 48 step 4, built 2026-11-21. `AtLogoMark` used to
+- [x] **V. The mark's corners, after a rule replaced a multiplication — PASSED 2026-11-21, the day
+  it was built.** Plan 48 step 4. The clause only the user could call — whether 8px reads as too
+  square at 64 — came back fine, so `coverRadius`'s own band boundaries stand and `prd/34` q2
+  option (b) is **not** needed. The original wording follows, kept because it is the evidence of
+  what was looked at. `AtLogoMark` used to
   compute its own radius as `size * 0.3`, so the one piece of artwork was drawn at **six different
   roundnesses** and not one of them was a value on the radius scale. `markRadius(size)` now decides
   it in three bands, and **every mark in the app gets squarer** — by a little at the small sites and

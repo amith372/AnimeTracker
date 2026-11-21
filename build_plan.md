@@ -2028,13 +2028,16 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
-more have been added since — **check V, 2026-11-21, is the newest, and it is the first line here that needs eyes on a screen rather than a terminal.** And
+more have been added since — **check V, 2026-11-21, is the newest; it was the first line here that needed eyes on a screen rather than a terminal, and it passed the day it was written.** And
 "the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
-mostly; **check V is the exception and wants a look at the app in both appearances.**
+mostly; **check V was the exception and wanted a look at the app in both appearances — it has had it.**
 
-- **The mark’s corners, after a rule replaced a multiplication — check V, the newest line here
-  (2026-11-21).** Plan 48 step 4. `AtLogoMark` computed its own radius as a flat 0.3 of the side,
+- [x] **The mark’s corners, after a rule replaced a multiplication — check V, PASSED 2026-11-21,
+  the day it was written.** Plan 48 step 4. **The clause only the user could call came back
+  fine** — 8px does not read as too square at 64 — so `coverRadius`’s boundaries stand and
+  `prd/34` q2 option (b) is not needed. **Do not re-open the band question on an agent’s
+  reading**: it was decided with the cost stated and then confirmed on a screen. `AtLogoMark` computed its own radius as a flat 0.3 of the side,
   so one piece of artwork was drawn at **six roundnesses**, none of them on the scale; `markRadius`
   now decides it in three bands and **every mark gets squarer** — 76 goes 22.8 → 12 and 64 goes
   19.2 → 8, the two largest changes. **No size moved** (q3 was signed as 76 unchanged), so this is
@@ -5498,7 +5501,7 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **STEP 4 LANDED 2026-11-21, the day it was signed — the radius rule and its 28-assertion test, mutation-checked with thirteen mutants. OWES CHECK V, the user’s, and it is the only thing between step 4 and step 5. Signed off the same day (it was the last unsigned PRD in this file); the re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`. Steps 5, 6 and 7 are left**
+# Plan 48 — One mark, six roundnesses · **STEP 4 LANDED AND CHECK V PASSED, both 2026-11-21, the day the plan was signed — so the radius rule is confirmed on a screen and not only in a test. "continue" means STEP 5, which is one size literal. The re-read of the sign-off forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`. Steps 5, 6 and 7 are left, nothing blocked on anyone**
 
 ## Step 2 landed 2026-11-21 — **the measurement, and it priced q3 rather than eliminating anything**
 

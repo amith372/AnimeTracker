@@ -709,6 +709,9 @@ its edge explicitly rather than leave a band nothing exercises.
    — all thirteen caught, run against rebuilt copies of the rule rather than by editing source.
 5. **Apply q4** — the one header size literal, and nothing else. q3 changed no size, so
    `__tests__/consentBeforeSignup.test.ts`:194's `size={64}` pin does **not** move.
+   **UNBLOCKED 2026-11-21: check V passed the day step 4 landed, so the radius rule is confirmed on
+   a screen and step 4 is closed.** The `size={34}` pin added by step 4's test moves with the
+   literal, in the same commit — which is the whole point of having added it.
 6. **Correct the documents** — `DESIGN.md`:315's scale line gains `xs` 6; :318's one-off inventory
    becomes true as written; a named rule for the mark's shape beside the Cover-Art Shape Rule, with
    the "do not fold the concentric 6 into `xs`" hazard stated; and `AtLogoMark.tsx`'s header, which
