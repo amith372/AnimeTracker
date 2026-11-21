@@ -712,7 +712,8 @@ its edge explicitly rather than leave a band nothing exercises.
    `size={64}` pin did **not** move, as predicted, because q3 changed no size. The pin step 4
    added moved with the literal in the same commit, which is what it was for — and it had to
    change shape to do it: one file now draws the mark **twice at the same size**, which
-   `toContain` cannot tell from once, so the assertion counts occurrences. **Owes check W.**
+   `toContain` cannot tell from once, so the assertion counts occurrences. **Check W passed
+   2026-11-22: nothing moved across the breakpoint, which is the pass.**
 6. **Correct the documents** — `DESIGN.md`:315's scale line gains `xs` 6; :318's one-off inventory
    becomes true as written; a named rule for the mark's shape beside the Cover-Art Shape Rule, with
    the "do not fold the concentric 6 into `xs`" hazard stated; and `AtLogoMark.tsx`'s header, which

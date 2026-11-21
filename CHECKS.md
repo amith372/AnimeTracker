@@ -546,8 +546,11 @@ reason to read each of these for what it actually needs before assuming it needs
   where the old formula clipped 48 at every one of them. **None of that can see whether the mark
   looks right**, which is the whole of this line.*
 
-- [ ] **W. One mark size for one role — and the honest version of this check is "you probably
-  cannot see it, and that is the point."** Plan 48 step 5, built 2026-11-21. The Library header drew
+- [x] **W. One mark size for one role — PASSED 2026-11-22, the day after it was built.** Plan 48
+  step 5. The resize across the 900px breakpoint showed **nothing moving**, which is exactly what a
+  pass looks like here. The original wording follows, kept because it is the evidence of what was
+  looked at — and the honest version of it was *"you probably cannot see it, and that is the
+  point."* The Library header drew
   the mark at **34** on the wide-web register and **36** on the narrow one — same role, same screen,
   two pixels apart, with no comment at either site saying why. `prd/34` q4 read that as an accident
   rather than a decision and you signed off collapsing it. Both are now **36**, the value the

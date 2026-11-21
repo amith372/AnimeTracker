@@ -8,7 +8,7 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-21 (second sitting that day)
+> ## What a session told "continue" does, as of 2026-11-22
 >
 > > ✅ **"continue" MEANS PLAN 48 STEP 6 — the three document corrections, and nothing else.**
 > > `DESIGN.md`:315's radius-scale line gains `xs` 6; :318's one-off inventory becomes true as
@@ -30,10 +30,10 @@ check the user runs, and stop.
 > >
 > > **CHECK V PASSED** (the corners, looked at on a screen) — and it settled the one clause only the
 > > user could call, so **do not re-open the band question**: 8px does not read as too square at 64,
-> > and `prd/34` q2 option (b) is not needed. **CHECK W IS OWED** and is the newest line in
-> > "Checks that are not gate lines": a browser **resize** across the 900px breakpoint, confirming
-> > the Library header's mark is one size in both layouts. It is a resize and not a look because 2px
-> > at a 35px draw is ~6%.
+> > and `prd/34` q2 option (b) is not needed. **CHECK W PASSED 2026-11-22** — the header resize across the 900px
+> > breakpoint, where **nothing moved**, which is the pass. So **plan 48 owes no check at all
+> > now**, both of its screen checks are closed, and neither should be re-opened. Step 6 is clear
+> > to build.
 > >
 > > **ONE CONFIRMED DEFECT CAME OUT OF THE MEASUREMENT AND IS NOT IN ANY PLAN** — deliberately. The
 > > **login screen is unusable below a 504px viewport today**: the column is 400px, it does not
@@ -2053,12 +2053,14 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
-more have been added since — **check V, 2026-11-21, is the newest; it was the first line here that needed eyes on a screen rather than a terminal, and it passed the day it was written.** And
+more have been added since — **checks V and W, both written 2026-11-21, are the newest; they were the first two lines here that needed eyes on a screen rather than a terminal, and both have passed — V the day it was written, W on 2026-11-22.** And
 "the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
-mostly; **check V was the exception and wanted a look at the app in both appearances — it has had it.**
+mostly; **V and W were the exceptions — one wanted a look at the app in both appearances, the other a resize across a breakpoint — and both have had them.**
 
-- **One mark size for one role — check W, the newest line here (2026-11-21).** Plan 48 step 5.
+- [x] **One mark size for one role — check W, PASSED 2026-11-22**, the day after it was written.
+  Plan 48 step 5. **Nothing moved across the breakpoint, which is the pass**: the three
+  header-role draw sites are one size on a real screen and not only in a test.
   The Library header drew the mark at **34** on the wide register and **36** on the narrow one,
   two pixels apart with no comment at either site; both are 36 now. **The check is a browser
   resize across the 900px breakpoint, not a look** — 2px at a 35px draw is ~6%, so a pass
@@ -5533,7 +5535,7 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **STEPS 4 AND 5 LANDED 2026-11-21, the day the plan was signed, and CHECK V PASSED the same day. OWES CHECK W (the header resize). "continue" means STEP 6 — the three document corrections — then step 7’s check closes the plan. The sign-off’s re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
+# Plan 48 — One mark, six roundnesses · **STEPS 4 AND 5 LANDED 2026-11-21, the day the plan was signed, and CHECK V PASSED the same day; CHECK W PASSED 2026-11-22, so the plan OWES NO CHECK. "continue" means STEP 6 — the three document corrections — then step 7’s check closes the plan. The sign-off’s re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
 
 ## Step 2 landed 2026-11-21 — **the measurement, and it priced q3 rather than eliminating anything**
 
@@ -5655,9 +5657,10 @@ the same size** — which `toContain` cannot distinguish from drawing it once. T
 cannot silently drift apart again. A presence assertion over source text stops being enough the
 moment two call sites agree; that is not specific to this plan.
 
-**Owes check W**, and it is a **resize** rather than a look: 2px at a 35px draw is ~6%, so a pass
-looks like nothing happening, and the only way the difference was ever visible is by comparing two
-states of the same screen.
+**Check W passed 2026-11-22** — and it was a **resize** rather than a look: 2px at a 35px draw is
+~6%, so a pass looks like nothing happening, and the only way the difference was ever visible is
+by comparing two states of the same screen. **Nothing moved**, so the three header-role sites are
+confirmed at one size on a screen and not only in a test.
 
 
 `prd/34-one-mark-six-roundnesses.md`. **Round twenty's pick**, chosen by the user from four
