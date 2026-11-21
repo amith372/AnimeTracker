@@ -8,19 +8,44 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-21
+> ## What a session told "continue" does, as of 2026-11-21 (second sitting that day)
 >
-> > ✅ **2026-11-21: PLAN 48 WAS SIGNED OFF, AND IT WAS THE LAST UNSIGNED PRD IN THIS FILE.**
-> > Step 2's measurement — the login column, on the user's own dev server — was taken the same
-> > sitting and is written into `prd/34` and into plan 48's entry. **Every PRD here is now signed**,
-> > so "continue with the sign-offs" has nothing to take. Four questions went to the user, q6 and
-> > q7 were settled by verification, and **the re-read forced an eighth the PRD did not contain**:
-> > the chosen bands clip **more** ink than today at the 26px site, so the radius scale gains
-> > `xs: 6`. **q3 came back *unchanged* (76)**, which empties most of step 5 and makes q5 nearly
-> > moot. **The measurement also produced a confirmed defect that outlives plan 48** — the login
-> > screen is unusable below a 504px viewport **today**, because a control slides under the floating
-> > attribution — and it is filed in "What is still owed", deliberately not in any plan.
-> > **Nothing was committed or pushed**; the tree carries the two document edits only.
+> > ✅ **"continue" MEANS PLAN 48 STEP 6 — the three document corrections, and nothing else.**
+> > `DESIGN.md`:315's radius-scale line gains `xs` 6; :318's one-off inventory becomes true as
+> > written (the mark contributed six of the eight, and they are gone); and a **named rule for the
+> > mark's shape** goes beside the Cover-Art Shape Rule, carrying one hazard in writing — **the
+> > For-you card's `radii.lg - 10` = 6 must stay that subtraction and never become `radii.xs`**,
+> > because folding them changes no pixel and deletes a documented exception. `AtLogoMark.tsx`'s
+> > header also still needs a last read: it now explains a radius it does not compute, which step 4
+> > rewrote, so check it rather than assuming. **Then step 7's check closes the plan.**
+> >
+> > **PLAN 48 WAS SIGNED OFF AND STEPS 4 AND 5 BOTH LANDED, all on 2026-11-21.** It was the **last
+> > unsigned PRD in this file**, so **"continue with the sign-offs" now has nothing to take** — do
+> > not go looking. Step 2's measurement (the login column, on the user's own dev server) is what
+> > unblocked it, and the whole sitting is in `prd/34`'s `## SIGNED OFF 2026-11-21` block and in
+> > plan 48's own section. Four questions went to the user; q6 and q7 were settled by verification;
+> > **the re-read forced an eighth the PRD did not contain** — the chosen bands clip *more* ink than
+> > the old formula at the 26px site, which is why the radius scale now has `xs: 6`. **q3 came back
+> > *unchanged* (76)**, so no mark got bigger and q5 is nearly moot.
+> >
+> > **CHECK V PASSED** (the corners, looked at on a screen) — and it settled the one clause only the
+> > user could call, so **do not re-open the band question**: 8px does not read as too square at 64,
+> > and `prd/34` q2 option (b) is not needed. **CHECK W IS OWED** and is the newest line in
+> > "Checks that are not gate lines": a browser **resize** across the 900px breakpoint, confirming
+> > the Library header's mark is one size in both layouts. It is a resize and not a look because 2px
+> > at a 35px draw is ~6%.
+> >
+> > **ONE CONFIRMED DEFECT CAME OUT OF THE MEASUREMENT AND IS NOT IN ANY PLAN** — deliberately. The
+> > **login screen is unusable below a 504px viewport today**: the column is 400px, it does not
+> > scroll, and `MalAttribution` floats at `bottom: 24` **intercepting pointer events**, so at 503
+> > and below the lowest control cannot be clicked. It is the **first entry** in "What is still
+> > owed", which is also where the fix direction is (an attribution that participates in layout, or
+> > a `ScrollView` — either raises the floor at a stroke, where a size choice only moves it). It is
+> > **not** the unreproduced tab-bar entry below it; different screen, and this one is measured.
+> >
+> > **THREE COMMITS WENT IN THIS SITTING AND NOTHING WAS PUSHED — 55 commits are now unpushed.
+> > ASK BEFORE PUSHING**; the old blanket permission was spent on a backlog that no longer exists.
+> > The tree is clean.
 >
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
@@ -2033,6 +2058,13 @@ more have been added since — **check V, 2026-11-21, is the newest; it was the 
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
 mostly; **check V was the exception and wanted a look at the app in both appearances — it has had it.**
 
+- **One mark size for one role — check W, the newest line here (2026-11-21).** Plan 48 step 5.
+  The Library header drew the mark at **34** on the wide register and **36** on the narrow one,
+  two pixels apart with no comment at either site; both are 36 now. **The check is a browser
+  resize across the 900px breakpoint, not a look** — 2px at a 35px draw is ~6%, so a pass
+  looks like nothing happening, and comparing two states of one screen is the only way it was
+  ever visible. Full wording in `CHECKS.md`. The terminal half is pinned: the test **counts**
+  two `size={36}` draws and asserts `size={34}` appears nowhere.
 - [x] **The mark’s corners, after a rule replaced a multiplication — check V, PASSED 2026-11-21,
   the day it was written.** Plan 48 step 4. **The clause only the user could call came back
   fine** — 8px does not read as too square at 64 — so `coverRadius`’s boundaries stand and
@@ -5501,7 +5533,7 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **STEP 4 LANDED AND CHECK V PASSED, both 2026-11-21, the day the plan was signed — so the radius rule is confirmed on a screen and not only in a test. "continue" means STEP 5, which is one size literal. The re-read of the sign-off forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`. Steps 5, 6 and 7 are left, nothing blocked on anyone**
+# Plan 48 — One mark, six roundnesses · **STEPS 4 AND 5 LANDED 2026-11-21, the day the plan was signed, and CHECK V PASSED the same day. OWES CHECK W (the header resize). "continue" means STEP 6 — the three document corrections — then step 7’s check closes the plan. The sign-off’s re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
 
 ## Step 2 landed 2026-11-21 — **the measurement, and it priced q3 rather than eliminating anything**
 
@@ -5606,6 +5638,26 @@ same evidence, no window in which the working tree holds a deliberate bug. The p
 after it ran. The one assertion that proved itself live the ordinary way was the text one, which
 **failed on the first run** — `AtLogoMark`'s new header quotes the old formula to explain why it
 went, so a bare search for `radii.md / 40` found the explanation; it is asserted structurally now.
+
+## Step 5 landed 2026-11-21 — **one literal, and the pin step 4 added had to change shape to follow it**
+
+`app/(tabs)/index.tsx`:548 goes **34 → 36**, so all three header-role marks (wide register, narrow
+register, sidebar) are one size. A comment at the site records *why*, which neither site had: the
+pair was two pixels apart with nothing saying so, and `prd/34` q4 read that as an accident.
+**The radius never depended on it** — 34 and 36 both fall in `markRadius`'s `sm` band — which is
+what made the collapse free. `consentBeforeSignup.test.ts`'s `size={64}` pin did not move, exactly
+as the sign-off predicted, because q3 changed no size. 1204 tests over 85 suites pass; `tsc` clean.
+
+**The one thing worth carrying forward, because it is a general lesson about source-text pins.**
+Step 4's draw-site pins used `toContain`, and after this collapse **one file draws the mark twice at
+the same size** — which `toContain` cannot distinguish from drawing it once. The assertion now
+**counts occurrences** (two `size={36}` in the Library screen, `size={34}` nowhere), so the pair
+cannot silently drift apart again. A presence assertion over source text stops being enough the
+moment two call sites agree; that is not specific to this plan.
+
+**Owes check W**, and it is a **resize** rather than a look: 2px at a 35px draw is ~6%, so a pass
+looks like nothing happening, and the only way the difference was ever visible is by comparing two
+states of the same screen.
 
 
 `prd/34-one-mark-six-roundnesses.md`. **Round twenty's pick**, chosen by the user from four

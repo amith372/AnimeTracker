@@ -546,6 +546,29 @@ reason to read each of these for what it actually needs before assuming it needs
   where the old formula clipped 48 at every one of them. **None of that can see whether the mark
   looks right**, which is the whole of this line.*
 
+- [ ] **W. One mark size for one role — and the honest version of this check is "you probably
+  cannot see it, and that is the point."** Plan 48 step 5, built 2026-11-21. The Library header drew
+  the mark at **34** on the wide-web register and **36** on the narrow one — same role, same screen,
+  two pixels apart, with no comment at either site saying why. `prd/34` q4 read that as an accident
+  rather than a decision and you signed off collapsing it. Both are now **36**, the value the
+  sidebar and the phone header already used.
+
+  1. Open the **Library** in a browser and **drag the window across the 900px width** — wide enough
+     for the sidebar, then narrow enough for the phone-shaped header, and back.
+     **Expected:** the mark beside "Library" is **the same size in both layouts**. Nothing jumps.
+  2. While you are there, the corner stays `sm` 8 at both — the radius never depended on this,
+     since 34 and 36 both fall in the same band of `markRadius`.
+
+  **Failure is** the mark visibly changing size as the layout switches (which would mean the wrong
+  site was edited), or either header mark looking wrong *beside the sidebar's*, which is the one
+  thing three draw sites at one size is supposed to guarantee.
+
+  *Two pixels at a 35px draw is about 6%, so a pass here looks like nothing happening. That is why
+  the check is a resize rather than a look: the comparison is between two states of the same screen,
+  which is the only way 2px is visible at all. The terminal half is pinned —
+  `__tests__/markRadius.test.ts` now counts **two** `size={36}` draws in the Library screen and
+  asserts `size={34}` appears nowhere, so the pair cannot drift apart again without a test failing.*
+
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got

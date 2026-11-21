@@ -31,7 +31,9 @@ describe('markRadius bands', () => {
     expect(markRadius(71)).toBe(radii.sm);
   });
 
-  // The four sites between the two boundaries, including the 36 both Library registers collapse to.
+  // The sites between the two boundaries, including the 36 both Library registers now share. 34 is
+  // kept in this list although nothing draws it any more (plan 48 step 5 collapsed it into 36):
+  // it is the band's evidence that collapsing the pair was free, since both values land on `sm`.
   it.each([34, 36, 48, 64])('gives a %ipx mark the small radius', (size) => {
     expect(markRadius(size)).toBe(radii.sm);
   });
@@ -141,15 +143,34 @@ describe('the sizes the app actually draws', () => {
     ['app/onboarding/login.tsx', [76]],
     ['app/onboarding/privacy.tsx', [64]],
     ['app/s/[slug].tsx', [48, 26]],
-    ['app/(tabs)/index.tsx', [34, 36]],
+    ['app/(tabs)/index.tsx', [36, 36]],
     ['src/components/web/WebSidebar.tsx', [36]],
   ];
 
+  /** How many times a file draws the mark at one exact size. Counted rather than merely found,
+   * because after plan 48 step 5 one file draws it twice at the same size, and `toContain` cannot
+   * tell one of those from two. */
+  const occurrences = (source: string, size: number): number =>
+    source.split(`<AtLogoMark size={${size}} />`).length - 1;
+
   it.each(sites)('%s draws the mark at the sizes this file checks', (file, sizes) => {
     const source = read(file);
-    for (const size of sizes) {
-      expect(source).toContain(`<AtLogoMark size={${size}} />`);
+    const wanted = new Map<number, number>();
+    for (const size of sizes) wanted.set(size, (wanted.get(size) ?? 0) + 1);
+    for (const [size, count] of wanted) {
+      expect(occurrences(source, size)).toBe(count);
     }
+  });
+
+  // plan 48 step 5 / prd/34 q4. The Library header drew 34 on the wide register and 36 on the
+  // narrow one — same role, same screen, two pixels apart, with no comment at either site saying
+  // why. Pinned as one size so the pair cannot drift apart again silently; the radius was never at
+  // stake, since both values fall in the `sm` band.
+  it('draws every header-role mark at one size', () => {
+    const header = read('app/(tabs)/index.tsx');
+    expect(occurrences(header, 36)).toBe(2);
+    expect(header).not.toContain('<AtLogoMark size={34} />');
+    expect(occurrences(read('src/components/web/WebSidebar.tsx'), 36)).toBe(1);
   });
 
   it('draws it nowhere else, and never at the dead default', () => {

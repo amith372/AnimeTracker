@@ -707,11 +707,12 @@ its edge explicitly rather than leave a band nothing exercises.
    where the old formula clipped 48 at every one. **Mutation-checked with thirteen mutants** — each
    boundary moved both ways, each token value changed, the flat 0.3 restored and one-token-everywhere
    — all thirteen caught, run against rebuilt copies of the rule rather than by editing source.
-5. **Apply q4** — the one header size literal, and nothing else. q3 changed no size, so
-   `__tests__/consentBeforeSignup.test.ts`:194's `size={64}` pin does **not** move.
-   **UNBLOCKED 2026-11-21: check V passed the day step 4 landed, so the radius rule is confirmed on
-   a screen and step 4 is closed.** The `size={34}` pin added by step 4's test moves with the
-   literal, in the same commit — which is the whole point of having added it.
+5. ~~**Apply q4**~~ — **LANDED 2026-11-21.** `index.tsx`:548 goes 34 → **36**, with a comment at
+   the site recording that the pair was read as an accident. `consentBeforeSignup.test.ts`'s
+   `size={64}` pin did **not** move, as predicted, because q3 changed no size. The pin step 4
+   added moved with the literal in the same commit, which is what it was for — and it had to
+   change shape to do it: one file now draws the mark **twice at the same size**, which
+   `toContain` cannot tell from once, so the assertion counts occurrences. **Owes check W.**
 6. **Correct the documents** — `DESIGN.md`:315's scale line gains `xs` 6; :318's one-off inventory
    becomes true as written; a named rule for the mark's shape beside the Cover-Art Shape Rule, with
    the "do not fold the concentric 6 into `xs`" hazard stated; and `AtLogoMark.tsx`'s header, which
