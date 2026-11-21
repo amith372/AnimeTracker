@@ -43,9 +43,11 @@ check the user runs, and stop.
 > > a `ScrollView` — either raises the floor at a stroke, where a size choice only moves it). It is
 > > **not** the unreproduced tab-bar entry below it; different screen, and this one is measured.
 > >
-> > **FOUR COMMITS WENT IN ACROSS 2026-11-21 AND 2026-11-22 AND NOTHING WAS PUSHED — 56 commits
-> > are now unpushed. ASK BEFORE PUSHING**; the old blanket permission was spent on a backlog that
-> > no longer exists. The tree is clean.
+> > **FIVE COMMITS WENT IN ACROSS 2026-11-21 AND 2026-11-22 AND NOTHING WAS PUSHED — `git log
+> > --oneline origin/master..HEAD | wc -l` says 58 unpushed as of 2026-11-22. ASK BEFORE
+> > PUSHING**; the old blanket permission was spent on a backlog that no longer exists. The tree
+> > is clean. **Count it, do not carry this number forward** — the running tally in this banner
+> > had drifted by one before it was measured, which is what a hand-incremented count does.
 >
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
