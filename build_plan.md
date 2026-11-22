@@ -45,8 +45,8 @@ check the user runs, and stop.
 > > Do not re-open V or W.
 > >
 > > **PLAN 48 WAS SIGNED OFF AND STEPS 4 AND 5 BOTH LANDED, all on 2026-11-21.** It was the **last
-> > unsigned PRD in this file**, so "continue with the sign-offs" had nothing to take — **until round
-> > thirty-six wrote plan 67 on 2026-11-22, which is now the one thing it takes.** Step 2's measurement (the login column, on the user's own dev server) is what
+> > unsigned PRD in this file**, so "continue with the sign-offs" had nothing to take — and after
+> > round thirty-six wrote **and signed** plan 67 on 2026-11-22, it has nothing to take again. Step 2's measurement (the login column, on the user's own dev server) is what
 > > unblocked it, and the whole sitting is in `prd/34`'s `## SIGNED OFF 2026-11-21` block and in
 > > plan 48's own section. Four questions went to the user; q6 and q7 were settled by verification;
 > > **the re-read forced an eighth the PRD did not contain** — the chosen bands clip *more* ink than
@@ -159,15 +159,28 @@ check the user runs, and stop.
 > (plan 67)** — the first round to start with an **empty** pool, so it had nothing to inherit and
 > swept `app/` and `src/components/` as this banner directed before it had anything to offer. **It
 > found TWO candidates, put both up, and the user picked the share page's index keys over the two
-> unlabelled `Pressable`s.** **NOT YET SIGNED OFF — it is the only unsigned PRD in this file**, so
-> "continue with the sign-offs" has exactly one thing to take again. Eight questions, q1 asked alone
-> (whether the identity-free share payload may carry a stable key — a `SPECS.md` §9 amendment, and
-> the recommendation is **no**). **The round killed three of its own claims** before writing: only
+> unlabelled `Pressable`s.** **SIGNED OFF THE SAME DAY** — two of the eight to the user,
+> both as recommended, but **q2’s answer was an option the PRD did not contain** (stamp the position
+> the response gave, in `toSharedLibrary`) and **two of q2’s four were WITHDRAWN because a composite
+> key can omit a row**. q1 (the `SPECS.md` §9 amendment) came back **no**, so the payload is
+> untouched. **ONE step, two files plus a test, no migration, no deploy, nothing blocked on anyone
+> — and it is the smallest buildable thing in this file.** **The round killed three of its own claims** before writing: only
 > **one** index key exists in the repo (eleven of twelve lists key by uuid or MAL id),
 > `EntryImageDialog` is **not** a second recycling site, and index keys are **cheaper** not dearer,
 > so the cost here is correctness only. It also found that `expo-image`'s `@platform` tags on
 > `recyclingKey` are **wrong for 57.0.2** — web honours it, which is the platform that matters for a
-> shared URL. Six more sweeps cleared; all of it is in plan 67's section.
+> shared URL. **That last finding stopped being load-bearing at sign-off**: q2's answer touches no
+> image code, so it and the `recyclingKey` reading are now the **diagnosis** of what a viewer sees
+> and nothing rests on them (which is why success criterion 2 had to be rewritten). Six more sweeps
+> cleared; all of it is in plan 67's section.
+>
+> **PLAN 67 IS THE SMALLEST BUILDABLE THING IN THIS FILE and nothing in it is anyone else's act** —
+> one step, `sharedLibraryMapping.ts` + `app/s/[slug].tsx` + one test, ending in check `Z`.
+> **This does not re-order the queue:** the user decided on 2026-11-22 that plan 63 goes first, and
+> that stands. It is recorded only because **plan 63 step 1 is the user's own deploy**, so a session
+> told "continue" hands it over and stops rather than building anything — and plan 67 is what a
+> session can actually build in the meantime if asked for it by name. **Do not take it on "continue"
+> alone.**
 >
 > **THE POOL IS NO LONGER EMPTY — round thirty-six left TWO candidates with their reading already
 > paid for**, both in plan 67's section: the **two tap targets whose twins are labelled**
@@ -291,9 +304,9 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **PLAN 67 (`prd/53`), and only it, as of 2026-11-22** — round
-> thirty-six wrote it the same day and it is the only unsigned PRD in this file. Its q1 is asked
-> alone. ~~THERE ARE NONE LEFT, as of 2026-11-21.~~ Plan 48 (`prd/34`)
+> **"continue with the sign-offs"** → **THERE ARE NONE LEFT AGAIN, as of 2026-11-22.** Plan 67
+> (`prd/53`) was written and signed the same day, so every PRD in this file is signed once more and
+> the whole backlog is buildable work plus the user’s checks. ~~THERE ARE NONE LEFT, as of 2026-11-21.~~ Plan 48 (`prd/34`)
 > was the last, and it was **signed off 2026-11-21** once step 2's measurement was taken the same
 > day — four questions to the user, q6/q7 settled by verification, and an **eighth the re-read
 > forced** (the chosen bands clip more ink than today at the 26px site, so the radius scale gains
@@ -4124,7 +4137,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 67 — The keys that deny the filters · **WRITTEN 2026-11-22 by round thirty-six and NOT YET SIGNED OFF — it is the only unsigned PRD in this file. Eight questions, q1 asked alone because it decides whether the option set has three members or two. Small in the code: one or two client files, no migration, no deploy, and a payload change only if q1 says yes**
+# Plan 67 — The keys that deny the filters · **SIGNED OFF 2026-11-22, the day it was written. Two of the eight went to the user and both came back as recommended — but q2's recommendation was NOT one of the options the PRD offered: the re-read produced a better fix, WITHDREW two of q2's four because a composite key can omit a row, and made success criterion 2 wrong. ONE step, two files plus a test, no migration, no deploy, no payload change, nothing blocked on anyone**
 
 `prd/53-the-keys-that-deny-the-filters.md`. **Round thirty-six's own candidate — the pool was empty,
 so the round had nothing to inherit and had to sweep before it had anything to offer.** It swept
@@ -4197,6 +4210,83 @@ URL is on a browser. Do not read the `@platform` tags as a reason to reject q2's
   (`AddSeriesDialog.tsx`:98-112, `ShareListDialog.tsx`:70-78).
 - **No hardcoded colour outside the token system** except `#FFFFFF`/`#fff` sitting on a brand
   gradient, documented at each site.
+
+## The sign-off, 2026-11-22 — **two asked, both as recommended, and the answer to the second was an option the PRD did not contain**
+
+Answers: **q1 (a)** the payload stays identity-free — so `SPECS.md` §9, the mapping comment and
+`__tests__/sharedLibraryFunction.test.ts` are untouched and the Edge Function is out of scope;
+**q2 a NEW option (e)**; **q3 MOOT** and withdrawn; **q4 (a)** with corrected wording; **q5 (a)**,
+which only became available because of q2; **q6 (a)** the dev server on web, throttled; **q7 (a)**
+and **q8 (a)**, no `DESIGN.md` and no `CLAUDE.md` change. Full reasoning is in `prd/53`'s
+`## SIGNED OFF 2026-11-22` block; the five things worth carrying here are:
+
+**1. q2's (b) and (c) are WITHDRAWN, not declined — a composite key can omit a row.** The PRD priced
+a title/type/entry-count composite as "degrades to today's bug for the colliding pair". **That is
+wrong in the direction that matters:** React's own duplicate-key warning says non-unique keys "may
+cause children to be duplicated and/or **omitted**", so two series sharing a title, type and entry
+count could leave one **silently missing from a public page** — a condition index keys cannot
+produce, indices being unique by construction. It is a regression risk the current code does not
+carry, so it comes off the table rather than being argued down. **This is the second consecutive
+sign-off to withdraw an option rather than decline it** (plan 63's q5(b) was the first), and the
+shape is the same both times: the option is not weaker than the recommendation, it is unsafe.
+
+**2. The fix taken is the one the PRD never listed: stamp the position the response gave.**
+`toSharedLibrary` is already a pure `.map((row) => …)`, so `.map((row, index) => … key:
+String(index))` hands every row the index it held in the **unfiltered** response — invariant under
+the one mutation that happens. The page then reads `keyExtractor={(s) => s.key}`, the shape
+`discover.tsx`:196 and `reconcile.tsx`:128 already use (the *shape* is shared; the key's source
+differs in all three). Collision-free by construction, no wire change, no shared component touched,
+**pure** — and verified to break none of the twenty assertions in
+`__tests__/sharedLibraryMapping.test.ts`, every one of which is per-field except the empty-payload
+case at `:339`.
+
+**3. It is sound only because the server orders, and that had to be read rather than assumed.**
+`supabase/functions/shared-library/index.ts`:122 ends the series select with **`.order('title')`**.
+This was not academic: `useSharedLibrary` sets no override and inherits `queryClient.ts`:17's
+`refetchOnWindowFocus: true`, so the page **does** refetch, and an unordered select would have
+re-stamped different keys on every focus. **Had that `order` been absent, option (e) would have been
+unsound and the sign-off would have gone the other way.** The step cites the line in a comment so a
+later hand removing the `order` can see what depends on it.
+
+**4. Success criterion 2 was wrong and is rewritten — the PRD's two best findings stop being
+load-bearing.** Criterion 2 made `expo-image`'s `recyclingKey` documentation and its wrong
+`@platform` tags the warrant for the *fix*. With q2's answer **nothing in the fix touches
+`expo-image` at all**: those findings are the **diagnosis of the symptom** and keep their place as
+the explanation of what a viewer sees, but no step rests on them. The mechanism is React
+reconciliation by key.
+
+**5. The chosen option is visually BETTER than q2(a), and that corrects the sign-off's own first
+reading — which is what the check now turns on.** Under `recyclingKey`, filtering down leaves every
+cell below the first removal mounted holding a different series, so each resets to the placeholder
+and reloads, **including rows that were already on screen**. Under the stamped position those rows
+keep their keys, stay mounted, and their images are never touched. **So the pass is that filtering
+down changes no poster at all** — a sharper check than "no mismatched poster", and the wrong check
+under (a).
+
+**The plan collapses to ONE step.** q1's "no" deletes the third; the test is over a pure function in
+the same two files, and a step whose check is `npx jest` is not a user check — so it folds in, as
+plan 65's did. Edge cases 1 and 2 become **moot** rather than handled (a positional key is not
+content-derived and no image-level key is involved); edge case 5 reverses direction — throttling is
+what makes *today's* bug visible, and after the fix nothing should load at all on filtering down.
+**The next free check letter is `Z`**, A–Y all being taken; the single-letter scheme runs out after
+it, which is the next check's problem and not this one's.
+
+### The step as signed off — one
+
+1. **`toSharedLibrary` stamps each row with its position; the share page keys on it.**
+   `sharedLibraryMapping.ts` gains `key: string` on `SharedSeries`, the `.map((row, index) => …)`
+   and a comment citing `shared-library/index.ts`:122. `app/s/[slug].tsx`:290 becomes
+   `keyExtractor={(s) => s.key}` and the comment at `:287-289` is **replaced** — the list *is*
+   filtered three ways, the payload carries no ids by design (the one true half of the old comment,
+   kept), the key is the stamped response position, **and a warning that if this row ever gains
+   local state there is still no id to key on**, which is what the old comment should have said.
+   `__tests__/sharedLibraryMapping.test.ts` pins that the stamping is unique, order-preserving, and
+   that **a filtered subset preserves each row's key** — the property the plan turns on and the one
+   an index key fails. **Check `Z`, the user's:** a shared link on web with the network throttled,
+   tap a genre or status chip, and **no poster belonging to a row still on the list may change**.
+   Clearing back to ALL may fade the re-appearing rows in from the warm placeholder; that is
+   correct. Failure is a cover from a show no longer on screen, a cover swapping on a row that did
+   not move, or a row missing entirely.
 
 ## The candidates round thirty-six leaves behind — **the pool is NOT empty any more, and both entries' reading is paid for**
 

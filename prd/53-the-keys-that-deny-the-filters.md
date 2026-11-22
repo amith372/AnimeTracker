@@ -377,3 +377,137 @@ from a dev build, and `siteOrigin()` falls back to `window.location.origin` on w
 3. **Only if q1 is (b) or (c):** the payload key, the function, its test and the `SPECS.md` §9
    amendment, in one commit. **Check:** the user's — reload a shared link and confirm nothing about
    the page changed.
+
+---
+
+## SIGNED OFF 2026-11-22 — **the day it was written. Two of the eight went to the user; both came back as recommended, but q2's recommendation was not one of the options this file offered: the re-read produced a better fix, withdrew two of q2's four, and made one success criterion wrong. The plan is ONE step**
+
+**Answers.** **q1 (a)** — the payload stays identity-free; `SPECS.md` §9, the mapping comment and
+`__tests__/sharedLibraryFunction.test.ts` are all untouched, and the Edge Function is out of scope.
+**q2 — a NEW option (e) this file did not contain**, below. **q3 MOOT and withdrawn** — q2's answer
+touches no image code, so there is nothing to decide about where `recyclingKey` lives. **q4 (a)**,
+with its wording corrected below. **q5 (a)** — there is now a pure function to test, so (b) ("no
+test") stopped being honest. **q6 (a)** — the dev server, on web, with the network throttled; the
+Render site stays out and does not become a dependency of this plan. **q7 (a)** and **q8 (a)** — no
+`DESIGN.md` and no `CLAUDE.md` change.
+
+### 1. q2's options (b) and (c) are WITHDRAWN, not declined — a composite key can omit a row
+
+The PRD priced a title/type/entry-count composite as "degrades to today's bug for the colliding pair
+and fixes it for everyone else." **That is wrong, and in the direction that matters.** React's own
+duplicate-key warning says non-unique keys "may cause children to be duplicated and/or **omitted**",
+so two series sharing a title, a `SeriesType` and an entry count could leave one **silently missing
+from a public page**. Index keys cannot produce that condition at all — indices are unique by
+construction. So the composite is not a weaker fix than the recommendation; it is a **regression
+risk the current code does not carry**, and it comes off the table rather than being argued down.
+(c) goes with it, since it contains the composite.
+
+(d) — folding the filter state into the key — survives as sound but strictly worse: it remounts every
+cell on every tap, including the ones that did not move.
+
+### 2. The option taken is one the PRD never listed: stamp the position the response gave
+
+`toSharedLibrary` (`sharedLibraryMapping.ts`:107-134) is already a pure `.map((row) => …)`. Making
+it `.map((row, index) => … key: String(index))` gives every row **the index it held in the
+unfiltered response**, which is invariant under the one mutation that actually happens. The page then
+reads `keyExtractor={(s) => s.key}` — **the exact shape two other screens already use**
+(`discover.tsx`:196 over a `Section` type carrying its own `key`, `reconcile.tsx`:128 over a row type
+carrying `key: s.id`). What those two share with this is the *shape*, a row object that carries its
+own key; the **source** of the key differs in all three, and that is fine.
+
+Why this beats both of q2's live options:
+
+- **Collision-free by construction**, so finding 1's whole hazard is absent rather than mitigated.
+- **No wire-format change and no spec amendment** — it is the client deriving a key from data it
+  already has, which is why q1's "no" costs nothing.
+- **Pure**, so criterion 6 gets a real unit test instead of a source-text assertion.
+- **Touches no shared component.** `CoverImage` keeps its props exactly as they are.
+- **Verified to break none of the existing tests:** all twenty assertions in
+  `__tests__/sharedLibraryMapping.test.ts` are per-field (`row.status`, `row.progress`,
+  `row.genres`, …), and the one whole-object assertion (`:339`) is the **empty** case,
+  `{ displayName: null, series: [] }`, which an added per-row field cannot reach.
+
+### 3. The option is sound only because the server orders — and it does
+
+A positional key is worthless if the response order can change between fetches. It cannot:
+`supabase/functions/shared-library/index.ts`:122 ends the series select with **`.order('title')`**,
+so the order is deterministic for a given library. **This mattered rather than being academic**,
+because `useSharedLibrary` (`SharedLibraryRepository.ts`:35-50) sets no `refetchOnWindowFocus`
+override and so inherits `queryClient.ts`:17's `true` — the page *does* refetch. With the `order`
+in place a focus refetch re-stamps identical keys and nothing remounts. **Had that select been
+unordered, option (e) would have been unsound and this sign-off would have gone the other way.**
+
+### 4. Success criterion 2 is now wrong, and is rewritten
+
+As written it says "the fix is evidenced, not assumed … the mechanism it relies on is the one read
+out of the installed package in findings 2 and 3." **With q2's answer, nothing in the fix rests on
+`expo-image` at all.** Findings 2 and 3 — the `recyclingKey` documentation, and its `@platform` tags
+being wrong for 57.0.2 — are the **diagnosis of the symptom**, not the warrant for the remedy. They
+stay in this file because they are what explains *what a viewer sees*, and they stop being
+load-bearing for any step.
+
+**Criterion 2 becomes:** the fix's mechanism is React reconciliation by key, and the identity it
+keys on is stable for a reason stated in the code — finding 3's `.order('title')`, cited at the
+stamping site so a later hand who removes that `order` can see what depends on it.
+
+### 5. The chosen option is visually *better* than q2(a), which corrects this sign-off's own first reading
+
+The sign-off initially recorded the two as equivalent in what a user sees. They are not.
+
+Under **q2(a)** (`recyclingKey`), filtering down leaves every cell below the first removal *mounted*
+and holding a different series, so each one resets its image to the placeholder and reloads —
+**including rows that were already on screen a moment earlier.** Under **(e)**, those rows keep their
+keys, so React matches them, they stay mounted, and their images are never touched.
+
+**So the correct behaviour after this fix is that filtering down changes no poster at all**, and that
+is what the check must look for. It is a sharper check than "no mismatched poster", and it would have
+been the wrong check under (a).
+
+### 6. The plan collapses to ONE step
+
+The PRD had three (fix, test, conditional payload). q1's "no" deletes the third. The second is a unit
+test over a pure function in the same two files as the first, and a step whose check is `npx jest`
+is not a check the user runs — so it folds in, exactly as plan 65's did. **One step, one commit, one
+user check.**
+
+### 7. What changed in Scope
+
+**Out:** `src/components/CoverImage.tsx` (q3 moot — the component is untouched);
+`supabase/functions/shared-library`, `__tests__/sharedLibraryFunction.test.ts` and `SPECS.md` §9
+(q1 = no). **In, newly:** `src/repositories/sharedLibraryMapping.ts` and
+`__tests__/sharedLibraryMapping.test.ts`.
+
+**Edge cases that stop existing rather than being handled:** 1 (duplicate titles) and 2 (cover-less
+rows) are both **moot** — the key is positional, not content-derived, and no image-level key is
+involved. **Edge case 5 survives but reverses direction:** throttling is what makes *today's* bug
+visible, and after the fix the right result on filtering down is that nothing loads at all.
+
+### Two things checked so nobody re-checks them
+
+- **`.order('title')` is the series order; entry order is sorted in the function at `:147`**, and
+  `toSharedLibrary`'s comment already records that nothing re-sorts client-side. The stamping sits
+  downstream of both.
+- **The next free check letter is `Z`** — A through Y are all taken in `CHECKS.md`. After Z the
+  single-letter scheme is exhausted, which is a problem for the check *after* this one, not this one.
+
+### The step as signed off — **one, and it is the whole plan**
+
+1. **`toSharedLibrary` stamps each row with its position in the response; the share page keys on it.**
+   - `sharedLibraryMapping.ts`: `key: string` on `SharedSeries`, `.map((row, index) => …)`, and a
+     comment at the stamping site citing `shared-library/index.ts`:122's `.order('title')` as the
+     reason the position is stable — criterion 2 as rewritten.
+   - `app/s/[slug].tsx`: `keyExtractor={(s) => s.key}`, and the comment at `:287-289` **replaced**:
+     the list *is* filtered three ways, the payload carries no ids by design (the one true half of
+     the old comment, kept), the key is therefore the response position stamped at mapping time —
+     **and a warning that if this row ever gains local state of its own, there is still no id to
+     key on.** That warning is what the old comment should have been.
+   - `__tests__/sharedLibraryMapping.test.ts`: the stamping is unique across rows, preserves order,
+     and **a filtered subset preserves each row's key** — the property the whole plan turns on, and
+     the one an index key fails. Figures derived from the inputs, not read off the implementation.
+   - **Check (the user's, per q6 — it is check `Z`):** open a shared link on web with the browser's
+     network throttled. Tap a genre or status chip. **No poster belonging to a row that is still
+     listed may change** — that is finding 5, and it is the pass. Clearing the filter back to ALL may
+     fade the re-appearing rows in from their warm placeholder; that is correct and is not a failure.
+     **Failure looks like** a cover that belongs to a show no longer on screen, a cover swapping for
+     a row that did not move, or — the thing finding 1 withdrew an option over — a row missing from
+     the list entirely.
