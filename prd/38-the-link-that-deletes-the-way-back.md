@@ -430,6 +430,22 @@ to make. **Five mutants, each caught**; 1211 tests over 85 suites; `tsc` clean. 
 as clause 6** — one query in the SQL editor the check already opens, after two sign-ins that are
 themselves the clearing writes.
 
-**Step 5 — the notice, only if q2 said both.** Tell the user the link died rather than letting them
-find out by pressing push; refresh `useMalLinkStatus` on a 403 so the MAL actions stop being
-offered. Its own check.
+~~**Step 5 — the notice, only if q2 said both.**~~ **LANDED 2026-11-22, and the inventory was worse
+than this line assumed.** All three MAL actions are only *drawn* when the app believes MAL is
+linked, and each answered a dead link differently: **"Check for new seasons" said "No new seasons
+found"** (`runMonthlySync` returned 0 for an unlinked account — the worst symptom, because it looked
+like success), "Export to MyAnimeList" showed `mal-push`'s accurate-but-misleading sentence with
+nothing attached, and all three **stayed in the more-menu** afterwards. `reportMalLinkLost()` now
+says the app's own sentence **and** calls `refreshMalLinked()`, with a **"Link again"** action to
+`/onboarding/account` on the Snackbar — gated on that message, since a Link button on "No new
+seasons found" would be worse than silence. The sync gate **throws** instead of returning 0. The
+new-shows screen, which Scope did not name, swapped its **Retry** (the one affordance that cannot
+work) for the same sentence and button. **Recognition is by message, not status** —
+`isUserFacingEdgeStatus` discards the status, and 403 means "no privacy consent" in the two taste
+functions — so `MAL_NOT_LINKED_MESSAGE` lives in `errorMessage.ts` and the test **pins it against
+both function sources at 403**, matching on containment because `ImportRepository` prefixes its own
+wrapper. Ten assertions, **six mutants each caught by exactly one**, 1221 tests over 86 suites,
+`tsc` clean. **Its own check is Y**, run *inside* check U between clauses 2 and 3, where the state
+it needs already exists and is restored afterwards. The other side effect this PRD names —
+`mal-monthly-sync`'s cron work list dropping an unlinked account — is **not** touched: nobody is on
+screen for that one, and it stays in "What is still owed".

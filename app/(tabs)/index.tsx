@@ -23,6 +23,7 @@
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
 import { CoverImage } from '@/components/CoverImage';
@@ -35,7 +36,7 @@ import { useMalLinkStatus } from '@/account/malLinkRepository';
 import { deleteSeries, flushPendingPrivacyConsent, refetchLibrary, useHasCompletedInitialImport, useLibrary, usePrivacyConsent } from '@/repositories/AnimeRepository';
 import { useDeviceConsent } from '@/repositories/deviceConsent';
 import { consentDestination } from '@/domain/consentGate';
-import { isSessionError, userFacingMessage } from '@/repositories/errorMessage';
+import { MAL_LINK_LOST_MESSAGE, isMalNotLinkedError, isSessionError, userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { runMonthlySync } from '@/repositories/SyncRepository';
 import { pushStatusesToMal } from '@/repositories/MalPushRepository';
@@ -111,6 +112,10 @@ export default function LibraryScreen() {
   const isWideWeb = useIsWideWeb();
   const [syncing, setSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  // Whether the message currently in the Snackbar is the dead-link one, which is the only message
+  // on this screen that comes with an action attached. Separate from the message itself so the
+  // Snackbar does not have to recognise its own text.
+  const [linkLost, setLinkLost] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   // Which half of the backlog the "Watched X/Y" tab counts. A view lens only — see
@@ -235,14 +240,38 @@ export default function LibraryScreen() {
   // search box, so an unmemoized walk over every entry of every series ran on each keystroke.
   const rollupPhrase = useMemo(() => progressPhrase(libraryTotals(seriesList)), [seriesList]);
 
+  // What the three MyAnimeList actions do when the link turns out to be gone — plan 52 step 5
+  // (`prd/38` q2's "both" half).
+  //
+  // **Two things have to happen, and the second is why this is a function rather than a message.**
+  // `mal_refresh_token_if_needed` deletes the whole `mal_accounts` row when MAL refuses a refresh
+  // token, and MAL's refresh tokens last one month, so any account away for a month arrives here.
+  // `useMalLinkStatus` is one-shot-per-mount with the focus effect above as its only refresh — and
+  // the Library is *already* focused when a push fails, so without this call the three MAL actions
+  // stay in the more-menu offering something that cannot work. Refreshing takes them away.
+  //
+  // The sentence is the app's own (MAL_LINK_LOST_MESSAGE) rather than the function's accurate but
+  // misleading "not linked to this account", and it is paired with a "Link again" action on the
+  // Snackbar: a notice the user can do nothing with is the thing `prd/38` objects to.
+  function reportMalLinkLost() {
+    setLinkLost(true);
+    setSyncMessage(MAL_LINK_LOST_MESSAGE);
+    refreshMalLinked();
+  }
+
   async function handleSync() {
     setMoreMenuVisible(false);
+    setLinkLost(false);
     setSyncing(true);
     try {
       const count = await runMonthlySync();
       setSyncMessage(count > 0 ? `${count} series have new seasons` : 'No new seasons found');
     } catch (e) {
-      setSyncMessage(userFacingMessage(e, "Couldn't check for new seasons. Try again."));
+      // Before plan 52 step 5 this could not happen: runMonthlySync returned 0 for an unlinked
+      // account, so a dead link reported "No new seasons found" — a false negative about the
+      // user's own library, and the only one of the three symptoms that looked like success.
+      if (isMalNotLinkedError(e)) reportMalLinkLost();
+      else setSyncMessage(userFacingMessage(e, "Couldn't check for new seasons. Try again."));
     } finally {
       setSyncing(false);
     }
@@ -252,6 +281,7 @@ export default function LibraryScreen() {
   // This is the only place in the app that writes to the user's real MAL account.
   async function handlePushToMal() {
     setPushConfirmVisible(false);
+    setLinkLost(false);
     setPushing(true);
     try {
       await pushStatusesToMal((progress) => {
@@ -263,7 +293,11 @@ export default function LibraryScreen() {
         );
       });
     } catch (e) {
-      setSyncMessage(userFacingMessage(e, "Couldn't export to MyAnimeList. Your list wasn't changed."));
+      // The path prd/38 names: the user pressed the one write action in the app and the link had
+      // stopped existing underneath it. mal-push answers 403 with its own sentence, which arrives
+      // here as a UserFacingError; what it does not do is say the link *changed* or offer a way back.
+      if (isMalNotLinkedError(e)) reportMalLinkLost();
+      else setSyncMessage(userFacingMessage(e, "Couldn't export to MyAnimeList. Your list wasn't changed."));
     } finally {
       setPushing(false);
     }
@@ -397,6 +431,42 @@ export default function LibraryScreen() {
       </View>
     );
   }
+
+  /**
+   * The Library's one Snackbar, built once and drawn by both registers (the wide-web toast and the
+   * phone one) — they were two identical copies, and plan 52 step 5 would have made it two
+   * identical copies of a conditional action instead.
+   *
+   * The action exists only for the dead-link message, and it is the whole point of that message:
+   * `/onboarding/account` is where MyAnimeList is linked, so the notice carries the fix rather than
+   * leaving the user to find it. The longer duration goes with it — 4 seconds is right for "No new
+   * seasons found" and too short for a sentence with a button in it.
+   */
+  const syncSnackbar = (style?: StyleProp<ViewStyle>) => (
+    <Snackbar
+      visible={syncMessage !== null}
+      onDismiss={() => {
+        setSyncMessage(null);
+        setLinkLost(false);
+      }}
+      duration={linkLost ? 10000 : 4000}
+      action={
+        linkLost
+          ? {
+              label: 'Link again',
+              onPress: () => {
+                setSyncMessage(null);
+                setLinkLost(false);
+                router.push('/onboarding/account');
+              },
+            }
+          : undefined
+      }
+      style={style}
+    >
+      {syncMessage}
+    </Snackbar>
+  );
 
   const moreMenu = (
     <Portal>
@@ -668,9 +738,7 @@ export default function LibraryScreen() {
         {pushConfirmDialog}
         <ShareListDialog visible={shareVisible} onDismiss={() => setShareVisible(false)} />
         {removeConfirmDialog}
-        <Snackbar visible={syncMessage !== null} onDismiss={() => setSyncMessage(null)} duration={4000} style={styles.webToast}>
-          {syncMessage}
-        </Snackbar>
+        {syncSnackbar(styles.webToast)}
       </View>
     );
   }
@@ -845,9 +913,7 @@ export default function LibraryScreen() {
       <ShareListDialog visible={shareVisible} onDismiss={() => setShareVisible(false)} />
       {removeConfirmDialog}
       <MalAttribution />
-      <Snackbar visible={syncMessage !== null} onDismiss={() => setSyncMessage(null)} duration={4000}>
-        {syncMessage}
-      </Snackbar>
+      {syncSnackbar()}
     </View>
   );
 }

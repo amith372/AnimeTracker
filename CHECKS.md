@@ -7,8 +7,9 @@ including the reasoning this file compresses away.
 
 **3 of 34 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Outside the gate, X is the newest** — written 2026-11-22, and it is the only look the share
-page's two marks will ever get. **T** is the one check in this file that asks you to turn the
+**Outside the gate, Y is the newest** — written 2026-11-22, and it is the one check in this file
+that has to be run **inside another one** (check U, between its clauses 2 and 3). **X**, also from
+that day, is the only look the share page's two marks will ever get. **T** is the one check in this file that asks you to turn the
 network off.
 
 **Cleared, 31 of them:** 1–12, 15, 19–34, 36, 37 — i.e. everything but **13, 14, 35**. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 31 of 34 is the whole gate rather than 31 of 37. *(Rewritten 2026-11-12: the per-line
@@ -605,6 +606,48 @@ reason to read each of these for what it actually needs before assuming it needs
   which is the only way 2px is visible at all. The terminal half is pinned —
   `__tests__/markRadius.test.ts` now counts **two** `size={36}` draws in the Library screen and
   asserts `size={34}` appears nowhere, so the pair cannot drift apart again without a test failing.*
+
+- [ ] **Y. The dead MyAnimeList link — and this one has to be run *inside* check U, between its
+  clauses 2 and 3.** Plan 52 step 5. Check U's clause 2 deletes your `mal_accounts` row, which is
+  exactly the state this check needs: **a live app that still believes MyAnimeList is linked.** Its
+  clause 3 then signs you back in and restores it, so running this in that window **costs nothing
+  extra** — run it on its own and you pay for the deleted row a second time. **No deploy:** this
+  step is client-side only, so it needs the app running (`npx expo start --web`, or an installed
+  Android build), not a function deploy.
+
+  MAL's refresh tokens last **one month**, and when MAL refuses one the server deletes that row on
+  purpose. So this is the ordinary state of any account that has been away for a month — and until
+  this step the app answered it three different wrong ways.
+
+  1. **Do not reload the app** after check U's clause 2. A reload would re-read the link status and
+     correctly hide everything; the stale belief *is* what is being tested.
+  2. Open the Library's **three-dot menu**. The three MyAnimeList actions should still be there
+     — "Check for new shows", "Check for new seasons", "Export to MyAnimeList".
+  3. Press **"Check for new seasons"**.
+     **Expected:** *"Your MyAnimeList link has stopped working."*, with a **"Link again"** button on
+     the message.
+     **Failure is "No new seasons found"** — that was the old behaviour and it is the worst of the
+     three, because a false negative about your own library is indistinguishable from the normal
+     answer.
+  4. **Open the three-dot menu again.** The three MyAnimeList actions should now be **gone**. The
+     app re-read the link status when the action failed; before this step they stayed on offer until
+     the app was restarted.
+  5. **Press "Link again"** on the message (if it is still up) or re-open the menu — it should take
+     you to the Account screen, which is where MyAnimeList is linked. **Then go back to check U's
+     clause 3** and carry on; signing in there restores the link.
+
+  **If you would rather see the push path instead**, press "Export to MyAnimeList" at step 3 and
+  confirm: it gives the same sentence and the same button, and **it cannot touch your MyAnimeList
+  list** — there is no link for it to write through, which is the whole point. That is the path
+  `prd/38` is named after ("the link that deletes the way back").
+
+  *The terminal half is pinned and cannot see any of this: `__tests__/malLinkLost.test.ts` makes 10
+  assertions — four on the predicate, including the two shapes the message really arrives in, and
+  six over source text — and **six mutants were each caught by exactly one of them** (the constant
+  reworded, the sync gate returning 0 again, the push catch losing its branch, the handler no longer
+  refreshing the status, the Snackbar's action made unconditional, the new-shows screen keeping
+  Retry). What it cannot assert is that the sentence appears on a screen, that the menu items go
+  away, or that the button lands anywhere — which is the whole of this line.*
 
 - [ ] **X. The two marks a stranger sees — and the one site the new `xs` token exists for.**
   Plan 48 step 7, and it is the part of it checks V and W did not reach. Between them they looked at

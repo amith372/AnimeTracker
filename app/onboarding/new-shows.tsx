@@ -17,7 +17,8 @@ import { FlatList, Pressable, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Button, Snackbar, Text } from 'react-native-paper';
 import { addImportedSeries, markLastSync } from '@/repositories/AnimeRepository';
-import { userFacingMessage } from '@/repositories/errorMessage';
+import { useRouter } from 'expo-router';
+import { MAL_LINK_LOST_MESSAGE, isMalNotLinkedError, userFacingMessage } from '@/repositories/errorMessage';
 import { runAdditiveSync } from '@/repositories/ImportRepository';
 import { entriesToMarkWatched, groupEntriesByKind } from '@/domain/series';
 import { isTickableOnAdd } from '@/domain/addChoice';
@@ -44,6 +45,7 @@ type ScreenState =
 export default function NewShowsScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
+  const router = useRouter();
   const [state, setState] = useState<ScreenState>({ kind: 'FETCHING_LIST' });
   const [saveError, setSaveError] = useState<string | null>(null);
   // Both of this screen's exits, via the same hook (plan 26d). `onboarding/new-shows` is a
@@ -215,14 +217,31 @@ export default function NewShowsScreen() {
     return <StatusView message="Saving..." />;
   }
   if (state.kind === 'ERROR') {
+    // **A dead MyAnimeList link is the one failure Retry cannot help with** — plan 52 step 5. This
+    // screen's whole job is reading the user's MAL list, so `mal-import`'s 403 arrives here
+    // whenever `mal_refresh_token_if_needed` has deleted the `mal_accounts` row (MAL's refresh
+    // tokens last one month). It is recognised from the message rather than from an error object
+    // because that is all `runAdditiveSync` reports — which is why `isMalNotLinkedError` takes
+    // `unknown` and why it matches on containment: ImportRepository prefixes "Error while fetching
+    // your list:" before the sentence gets here.
+    //
+    // Nothing refreshes the Library's link status from this screen, and nothing needs to: it is a
+    // pushed route, and the Library re-reads that status on focus when the user comes back.
+    const linkLost = isMalNotLinkedError(state.message);
     return (
       <View style={styles.center}>
         <Text variant="bodyLarge" style={styles.error}>
-          {state.message}
+          {linkLost ? MAL_LINK_LOST_MESSAGE : state.message}
         </Text>
-        <Button mode="contained" onPress={startSync}>
-          Retry
-        </Button>
+        {linkLost ? (
+          <Button mode="contained" onPress={() => router.push('/onboarding/account')}>
+            Link again
+          </Button>
+        ) : (
+          <Button mode="contained" onPress={startSync}>
+            Retry
+          </Button>
+        )}
       </View>
     );
   }

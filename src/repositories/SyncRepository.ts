@@ -8,6 +8,7 @@
 // walk it used to trigger.
 import { isMalLinked } from '@/account/malLinkRepository';
 import { callMalMonthlySync } from '@/api/edgeFunctions';
+import { MAL_NOT_LINKED_MESSAGE, UserFacingError } from './errorMessage';
 import { libraryKeys, queryClient } from './queryClient';
 import { currentUserId } from '@/account/session';
 
@@ -20,9 +21,18 @@ import { currentUserId } from '@/account/session';
  * Gated on MAL being linked, same scoping the old isLoggedIn() check gave: a guest's Discover-built
  * library is real MAL data, but sync stays an opted-into-MAL-account feature, not something guests
  * get for free.
+ *
+ * **The gate throws rather than returning 0, as of plan 52 step 5** (`prd/38` q2's notice half).
+ * The only caller is the Library's "Check for new seasons", which is only *drawn* when the screen
+ * believes MAL is linked — so reaching this line means the belief is stale, which is precisely what
+ * happens after `mal_refresh_token_if_needed` deletes the `mal_accounts` row (MAL's refresh tokens
+ * last one month). Returning 0 made that report **"No new seasons found"**: a false negative about
+ * the user's library, and the worst of the three dead-link symptoms, because it is indistinguishable
+ * from the ordinary outcome. The caller recognises this error by its message
+ * (`isMalNotLinkedError`), says what happened, and offers re-linking.
  */
 export async function runMonthlySync(): Promise<number> {
-  if (!(await isMalLinked())) return 0;
+  if (!(await isMalLinked())) throw new UserFacingError(MAL_NOT_LINKED_MESSAGE);
   const { seriesWithNewSeasons } = await callMalMonthlySync();
   // The Edge Function wrote straight to Postgres — this device's own Realtime subscription will
   // pick the change up on its own shortly, but invalidating right away means the button's "N series

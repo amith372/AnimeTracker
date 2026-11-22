@@ -10,16 +10,17 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-22
 >
-> > ✅ **PLAN 52 STEPS 3 AND 4 BOTH LANDED 2026-11-22, so "continue" MEANS PLAN 52 STEP 5 — the
-> > dead-link notice, the last step of that plan.** It is q2's "both" half: tell the user the MAL
-> > link died rather than letting them find out by pressing push, and refresh `useMalLinkStatus` on
-> > a 403 so the three MAL actions stop being offered from the more-menu. It gets **its own check**,
-> > not check U's. **Step 4 is done and must not be rebuilt**: `user_metadata.mal_user_id` is
-> > null-cleared now, `__tests__/displayName.test.ts`:95 is inverted, and **guardrail #6's
-> > idempotency sentence has been corrected** — the `unique` constraint on
-> > `mal_accounts.mal_user_id` is what makes "Continue with MyAnimeList" idempotent, and the
-> > `user_metadata` copy never did. The **column stays**; a test now pins that too, because "the
-> > field went, so remove it" is the obvious wrong next edit.
+> > ✅ **PLAN 52 IS COMPLETE IN CODE — steps 3, 4 and 5 all landed 2026-11-22. It owes CHECK U and
+> > CHECK Y, both the user's, and `prd/38` is kept until both clear.** So **"continue" has a
+> > decision in front of it rather than a step**: plans 59 and 63 are both buildable, and this file
+> > has recorded since 2026-11-19 that **which of them goes first is the user's to say** — 59 was
+> > next in line, 63's step 1 is one file plus a deploy, and 63 must land before 64 and before 66's
+> > steps 2+, all three touching `mal-monthly-sync`. **Ask; do not pick.** Step 5 built the
+> > dead-link notice: one handler that says the app's own sentence **and** refreshes
+> > `useMalLinkStatus`, so the three MAL actions stop being offered, with a "Link again" action to
+> > `/onboarding/account`. The symptom worth remembering is that **"Check for new seasons" used to
+> > answer a dead link with "No new seasons found"** — the only one of the three that looked like
+> > success.
 > >
 > > **PLAN 48 IS COMPLETE in code and in documents and owes only CHECK X.** Step 6 landed
 > > 2026-11-22 — the document corrections, and they came to
@@ -377,7 +378,7 @@ check the user runs, and stop.
 > out, press "Continue with MyAnimeList" — it costs the MAL tokens, which re-linking restores).
 > **Plan 52's is no longer hypothetical: it is written up as check U, added 2026-11-20 when step 2
 > landed**, and it is the second of those two that now exists as a line rather than as a plan's
-> intention. Unticked letters, in file order: **Q, R, S, T, U, X**, then I, K, L, M, N, A, H.
+> intention. Unticked letters, in file order: **Q, R, S, T, U, Y, X**, then I, K, L, M, N, A, H — **Y is run inside U**, not after it.
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
 > PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
@@ -2081,11 +2082,22 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
-more have been added since — **check X, written 2026-11-22, is the newest; V and W before it were the first two lines here that needed eyes on a screen rather than a terminal, and both have passed — V the day it was written, W on 2026-11-22. X is what they did not reach.** And
+more have been added since — **checks X and Y, both written 2026-11-22, are the newest — and Y is the only line here run *inside* another check (U); V and W before it were the first two lines here that needed eyes on a screen rather than a terminal, and both have passed — V the day it was written, W on 2026-11-22. X is what they did not reach.** And
 "the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
 mostly; **V, W and X are the exceptions — a look at the app in both appearances, a resize across a breakpoint, and two share-page screens plus a short window. V and W have had theirs; X is owed.**
 
+- [ ] **The dead MyAnimeList link — check Y, written 2026-11-22, and the only line in this file
+  that must be run *inside* another check.** Plan 52 step 5. Check U's clause 2 deletes the
+  `mal_accounts` row, which is exactly the state this needs — **a running app that still believes
+  MAL is linked** — and U's clause 3 restores it, so in that window it costs nothing where run
+  alone it costs the tokens twice. **No deploy; client-side only.** Three clauses: the menu still
+  offers the three MAL actions, "Check for new seasons" says *"Your MyAnimeList link has stopped
+  working."* with a **"Link again"** button **rather than "No new seasons found"**, and the three
+  actions are **gone** from the menu afterwards. **Do not reload the app first** — a reload re-reads
+  the status and hides everything, and the stale belief is the subject. Full wording in `CHECKS.md`.
+  The terminal half is pinned by `__tests__/malLinkLost.test.ts`, six mutants each caught by one
+  assertion; it cannot see a sentence on a screen or a menu item going away.
 - [ ] **The two marks a stranger sees — check X, written 2026-11-22 and the newest line here.**
   Plan 48 step 7, and deliberately *narrower* than `prd/34` q7 (b) was written: checks V and W
   between them covered **five of the seven draw sites** (76 login, 64 privacy, 36 × 3), so what is
@@ -2749,6 +2761,21 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
 
 Carried forward from finished work. Most are not scheduled and most are not confirmed defects — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such. ~~**Nothing here is a confirmed defect as of 2026-11-15**~~ — **that stopped being true on 2026-11-21: the 504px login entry at the top of this list IS a confirmed defect**, measured at six viewport heights during plan 48 step 2, and it is first precisely so the distinction between it and the unreproduced entry below it is unmissable. The earlier confirmed one — the selected Catch-up kind tab with no label, reported with a screenshot and confirmed in code and arithmetic the same hour — was fixed the same day and is gone from this list rather than sitting in it, which is what an *un*reproduced entry is meant to be read against.
 
+- **A dead MyAnimeList link drops the account out of the monthly sweep's work list, silently — the
+  one side effect `prd/38` names that plan 52 did NOT fix, recorded here 2026-11-22 rather than
+  invented into step 5.** `mal-monthly-sync`:162 draws its list as
+  `from('mal_accounts').select('user_id')`, and `mal_refresh_token_if_needed` deletes that row when
+  MAL refuses a refresh token — so the account stops being swept for new seasons with nothing said
+  anywhere. **Why it was left:** every surface step 5 could reach is one a user had just pressed,
+  and this one has **nobody on screen** — the cron runs monthly at 03:00. A notice would mean either
+  a stored "we dropped you" fact the app reads later, or an email, and neither exists today; the
+  second is a new category of outbound message rather than a fix. **It is also not as bad as it
+  sounds now that step 2 landed:** the user's next "Continue with MyAnimeList" finds their own
+  account again and re-links, which puts the row back, and the three MAL actions now *say* the link
+  has stopped working instead of failing quietly. So the gap is "the sweep misses you until you next
+  open the app and act", not "you are gone for good". **If it is ever picked up, it wants a PRD** —
+  what is stored, who reads it and when, is exactly the sort of decision `CLAUDE.md` says starts
+  with one.
 - **The login screen is unusable below a 504px viewport, and the cause is the attribution rather
   than the column. MEASURED 2026-11-21, during plan 48 step 2** — so unlike the entry below this
   one, it is a **confirmed defect**, not a user-seen symptom awaiting reproduction.
@@ -5273,7 +5300,7 @@ name cannot be renamed.** That is the argument for declaring it, and it is not i
 **Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
 finish: two files and no code if q1 answers "declare".
 
-# Plan 52 — The link that deletes the way back · **STEPS 2, 3 AND 4 BUILT (2026-11-20, then both on 2026-11-22), all three riding check U, which they extended by two free clauses. Only STEP 5 — the dead-link notice — is left. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
+# Plan 52 — The link that deletes the way back · **COMPLETE IN CODE 2026-11-22, all five steps. It owes CHECK U (which steps 2–4 all ride, six clauses now) and CHECK Y (step 5's, run *inside* U between its clauses 2 and 3). `prd/38` is kept until both clear, the way `prd/22` was. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
 
 `prd/38-the-link-that-deletes-the-way-back.md`. **Round twenty-four's pick, and a candidate the
 round brought — the seventh time running.** The user chose it over the two left on the inherited
@@ -5284,8 +5311,8 @@ list, now offered and passed over four times each.
 `mal-oauth-callback`'s sign-in variant has two resolution keys now: the `mal_accounts` row, then the
 synthetic address, which is derived from the MAL id and so survives the row's deletion. It owes
 **check U**, the user's, which needs a deploy and the SQL editor and **costs that account's MAL
-tokens** (re-linking restores them; the library is in other tables). **Steps 3 and 4 landed 2026-11-22**,
-both below. **Step 5 remains**: the dead-link notice, since q2 answered "both".
+tokens** (re-linking restores them; the library is in other tables). **Steps 3, 4 and 5 all landed
+2026-11-22**, each below.
 
 ## Step 3 landed 2026-11-22 — **the one failure path in the app that never met `userFacingMessage`**
 
@@ -5335,6 +5362,63 @@ deleted after it ran.
 unsigned, so a 422 from a genuine race, or from an account past the page cap, still reaches the
 catch-all and now shows the generic sentence. **The deploy is the user's**, and it is the same one
 check U already asks for.
+
+## Step 5 landed 2026-11-22 — **three actions, three different wrong answers to one dead link**
+
+q2's "both" half, and the inventory is what makes it a step rather than a line. All three MAL
+actions are **only drawn when the app believes MAL is linked**, so reaching any of them with a
+deleted `mal_accounts` row means the belief is stale — routine, since MAL's refresh tokens last a
+month. What each one did:
+
+- **"Check for new seasons"** reported **"No new seasons found"**. `runMonthlySync` returned `0` for
+  an unlinked account, so the worst of the three symptoms was the one that **looked like success** —
+  a false negative about the user's own library, indistinguishable from the ordinary answer. It now
+  **throws** `UserFacingError(MAL_NOT_LINKED_MESSAGE)`; the gate's only caller is that button, and
+  the button is never drawn for a guest.
+- **"Export to MyAnimeList"** showed `mal-push`'s own sentence — accurate, and the wrong sentence
+  for this cause, with nothing attached to it. This is the path `prd/38` is named after.
+- **All three stayed in the more-menu afterwards.** `useMalLinkStatus` is one-shot-per-mount with
+  `index.tsx`'s focus effect as its only refresh, and **the Library is already focused when a push
+  fails**, so the menu kept offering what could not work until the app was restarted.
+
+**One handler, two things.** `reportMalLinkLost()` says the app's own sentence — *"Your MyAnimeList
+link has stopped working."* — **and calls `refreshMalLinked()`**, which is the half that outlives
+the message. The Snackbar carries a **"Link again"** action to `/onboarding/account`, because a
+notice the user can do nothing with is precisely what `prd/38` objects to; the action is gated on
+the dead-link message, since "No new seasons found" with a Link button would be worse than silence.
+**The two duplicate Snackbars became one builder** used by both registers — otherwise this step
+would have made them two identical copies of a conditional.
+
+**Recognition is by message, not by status, and that was forced.** `isUserFacingEdgeStatus` turns a
+403 body into a `UserFacingError` and the status does not survive — and **403 is not unambiguous
+anyway**: `mal-import` and `mal-push` mean "no MAL link", while `taste-candidates` and
+`taste-profile` mean "no privacy consent". So `MAL_NOT_LINKED_MESSAGE` lives in
+`src/repositories/errorMessage.ts` beside `isSessionError`, and the test **pins it against both
+function sources at 403** — the client only recognises a format the functions own, so a drift there
+would be silent. It matches on **containment**, because `ImportRepository` prefixes
+"Error while fetching your list:" before the sentence reaches a screen.
+
+**The third action got the same treatment, which the Scope list did not name.**
+`app/onboarding/new-shows.tsx` answered a dead link with the function's sentence and a **Retry** —
+the one affordance that cannot work, since the next attempt makes the same call. It shows the app's
+sentence and "Link again" now. It needs no status refresh of its own: it is a pushed route, so the
+Library re-reads the status on focus when the user comes back.
+
+**Ten assertions in `__tests__/malLinkLost.test.ts`** — four on the predicate (including both shapes
+the message really arrives in, and the taste functions' 403 sentence as a negative) and six over
+source text. **Six mutants, each caught by exactly one**: the constant reworded, the sync gate
+returning 0, the push catch losing its branch, the handler no longer refreshing, the Snackbar's
+action made unconditional, and new-shows keeping Retry. The `includes`-vs-`===` choice was checked
+by **rebuilding the predicate both ways** rather than editing it — equality passes the plain case
+and loses the import path, which is why the wrapped case is in the test. **1221 tests over 86 suites
+pass; `tsc --noEmit` clean.** The probe was deleted after it ran.
+
+**What it deliberately did not do:** `mal-monthly-sync`'s *cron* work list still drops an unlinked
+account silently (the other side effect `prd/38` names) — that is a server-side omission with nobody
+on screen to read a notice, and it stays recorded in "What is still owed" rather than being invented
+here. **Check Y is step 5's own**, and it is the one check in `CHECKS.md` that must be run **inside**
+another: check U's clause 2 produces the exact state it needs and U's clause 3 restores it, so in
+that window it costs nothing. **No deploy** — this step is client-side only.
 
 ## Step 4 landed 2026-11-22 — **a guardrail's own sentence was the thing that was wrong**
 

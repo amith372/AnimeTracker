@@ -46,6 +46,43 @@ export function isSessionError(e: unknown): boolean {
 }
 
 /**
+ * The sentence `mal-import` and `mal-push` both answer with at 403 when the calling account has no
+ * `mal_accounts` row — i.e. when the MyAnimeList link has stopped existing.
+ *
+ * Spelled here, in the client, because nothing can be imported across the Deno/Metro boundary, and
+ * pinned against both function sources by `__tests__/malLinkLost.test.ts` so a reworded function
+ * cannot silently stop matching. It is a *recognition* key, never shown: what the user reads is
+ * MAL_LINK_LOST_MESSAGE below, which says what happened and comes with a way to fix it.
+ */
+export const MAL_NOT_LINKED_MESSAGE = 'MyAnimeList is not linked to this account.';
+
+/**
+ * What the app says when it finds the link gone — plan 52 step 5 (`prd/38` q2's "both" half).
+ *
+ * The function's own sentence is *accurate* and still the wrong thing to show here: it reads as a
+ * configuration fact about an account that never linked, where what actually happened is that MAL
+ * refused a refresh token and `mal_refresh_token_if_needed` deleted the row. MAL's refresh tokens
+ * last one month, so this is routine rather than exotic. The user had just pressed an action that
+ * only appears *because* the app believed the link was live, so the sentence has to say the link
+ * changed, and the caller pairs it with a "Link again" action — a notice with nothing attached is
+ * the complaint `prd/38` records about the old behaviour.
+ */
+export const MAL_LINK_LOST_MESSAGE = 'Your MyAnimeList link has stopped working.';
+
+/**
+ * Whether a caught error is the 403 above — "this account has no MAL link any more".
+ *
+ * `includes` rather than equality on purpose: the sentence arrives verbatim through
+ * `UserFacingError` on the push and sync paths, but `ImportRepository` wraps a failure as
+ * "Error while fetching your list: <message>" before anyone sees it, so an equality test would
+ * answer "no" on the one path whose own screen most needs the answer.
+ */
+export function isMalNotLinkedError(e: unknown): boolean {
+  const message = e instanceof Error ? e.message : String(e ?? '');
+  return message.includes(MAL_NOT_LINKED_MESSAGE);
+}
+
+/**
  * The one place a caught error becomes Snackbar/error-view text.
  *
  * `fallback` is what the user sees for anything unrecognized, so it should name the action that
