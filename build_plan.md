@@ -174,13 +174,17 @@ check the user runs, and stop.
 > and nothing rests on them (which is why success criterion 2 had to be rewritten). Six more sweeps
 > cleared; all of it is in plan 67's section.
 >
-> **PLAN 67 IS THE SMALLEST BUILDABLE THING IN THIS FILE and nothing in it is anyone else's act** —
-> one step, `sharedLibraryMapping.ts` + `app/s/[slug].tsx` + one test, ending in check `Z`.
-> **This does not re-order the queue:** the user decided on 2026-11-22 that plan 63 goes first, and
-> that stands. It is recorded only because **plan 63 step 1 is the user's own deploy**, so a session
-> told "continue" hands it over and stops rather than building anything — and plan 67 is what a
-> session can actually build in the meantime if asked for it by name. **Do not take it on "continue"
-> alone.**
+> ✅ **PLAN 67 WAS BUILT THE SAME DAY, on the user’s “build plan 67” — its one step landed
+> 2026-11-22 and it owes only CHECK Z.** `sharedLibraryMapping.ts` stamps each row with its
+> position in the response, `app/s/[slug].tsx` keys on that instead of on an index into the
+> filtered array, and five tests hold both ends. **The build pinned one thing the sign-off had left
+> unpinned, and it is the one that matters:** a source-text test now requires
+> `supabase/functions/shared-library/index.ts` to keep its `.order('title')`, because the stamped
+> position is an identity *only* while the server’s order is deterministic, nothing client-side can
+> enforce that, and removing it would break no other test in the repo.
+> **The queue was not re-ordered to do this** — the user asked for plan 67 by name, and their
+> 2026-11-22 decision that **plan 63 goes first still stands**, so “continue” still means plan 63
+> step 1 (their deploy).
 >
 > **THE POOL IS NO LONGER EMPTY — round thirty-six left TWO candidates with their reading already
 > paid for**, both in plan 67's section: the **two tap targets whose twins are labelled**
@@ -4137,7 +4141,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 67 — The keys that deny the filters · **SIGNED OFF 2026-11-22, the day it was written. Two of the eight went to the user and both came back as recommended — but q2's recommendation was NOT one of the options the PRD offered: the re-read produced a better fix, WITHDREW two of q2's four because a composite key can omit a row, and made success criterion 2 wrong. ONE step, two files plus a test, no migration, no deploy, no payload change, nothing blocked on anyone**
+# Plan 67 — The keys that deny the filters · **COMPLETE IN CODE 2026-11-22 — written, signed and built the same day, its one step. It owes CHECK Z, the user’s, and nothing else; `prd/53` is kept until Z clears. SIGNED OFF 2026-11-22. Two of the eight went to the user and both came back as recommended — but q2's recommendation was NOT one of the options the PRD offered: the re-read produced a better fix, WITHDREW two of q2's four because a composite key can omit a row, and made success criterion 2 wrong. ONE step, two files plus a test, no migration, no deploy, no payload change, nothing blocked on anyone**
 
 `prd/53-the-keys-that-deny-the-filters.md`. **Round thirty-six's own candidate — the pool was empty,
 so the round had nothing to inherit and had to sweep before it had anything to offer.** It swept
@@ -4271,22 +4275,39 @@ what makes *today's* bug visible, and after the fix nothing should load at all o
 **The next free check letter is `Z`**, A–Y all being taken; the single-letter scheme runs out after
 it, which is the next check's problem and not this one's.
 
-### The step as signed off — one
+### Step 1 LANDED 2026-11-22 — **the whole plan, the same day it was written and signed. Owes check `Z` and nothing else**
 
-1. **`toSharedLibrary` stamps each row with its position; the share page keys on it.**
-   `sharedLibraryMapping.ts` gains `key: string` on `SharedSeries`, the `.map((row, index) => …)`
-   and a comment citing `shared-library/index.ts`:122. `app/s/[slug].tsx`:290 becomes
-   `keyExtractor={(s) => s.key}` and the comment at `:287-289` is **replaced** — the list *is*
-   filtered three ways, the payload carries no ids by design (the one true half of the old comment,
-   kept), the key is the stamped response position, **and a warning that if this row ever gains
-   local state there is still no id to key on**, which is what the old comment should have said.
-   `__tests__/sharedLibraryMapping.test.ts` pins that the stamping is unique, order-preserving, and
-   that **a filtered subset preserves each row's key** — the property the plan turns on and the one
-   an index key fails. **Check `Z`, the user's:** a shared link on web with the network throttled,
-   tap a genre or status chip, and **no poster belonging to a row still on the list may change**.
-   Clearing back to ALL may fade the re-appearing rows in from the warm placeholder; that is
-   correct. Failure is a cover from a show no longer on screen, a cover swapping on a row that did
-   not move, or a row missing entirely.
+**One line of the compressed record:** `toSharedLibrary` stamps each row with its position in the
+response, `app/s/[slug].tsx` keys on it instead of on an index into the filtered array, and five
+tests hold both ends — built 2026-11-22, typecheck clean, 1226 tests passing (up from 1221).
+
+**What the build added that the sign-off did not commit to, and it is the better half of the
+test.** The sign-off named three pure properties to pin (unique, order-preserving, and a filtered
+subset keeps each row's key). The build pinned two **source-text** facts as well, in the same file
+and in the style of `__tests__/entryRowShape.test.ts`:
+
+- **`app/s/[slug].tsx` contains `keyExtractor={(s) => s.key}` and no longer contains
+  `keyExtractor={(_, index) => String(index)}`.** The mapping test cannot see the consumer, so
+  without this nothing stopped a later hand putting the index back — which criterion 6 asks for in
+  so many words.
+- **`supabase/functions/shared-library/index.ts` still contains `.order('title')`.** This is the one
+  the sign-off's finding 3 identified and left unpinned: the stamping is an identity *only* because
+  the server's order is deterministic, nothing in the client can enforce that, and the page really
+  does re-fetch (it inherits `refetchOnWindowFocus: true`). Removing that `order` would silently
+  turn every stamped position into a name for a different show, and would break no other test in
+  the repo. **It is now the thing that fails first.**
+
+**One claim from the sign-off confirmed by the build rather than assumed:** `SharedSeries` gained a
+**required** field and `npx tsc --noEmit` is clean, so nothing in `src/`, `app/` or `__tests__/`
+constructs one by hand — the type is only ever produced by `toSharedLibrary`. That was read off the
+twenty per-field assertions at sign-off; the typechecker has now said the same thing about every
+consumer.
+
+**The third test is written as the defect rather than as the fix**, which is worth copying: it
+asserts the survivors of a genre filter keep `['1', '3', '4']`, then computes what an index over the
+filtered array would have called those same three rows (`['0', '1', '2']`) and asserts every one
+differs. A test that only said "the keys are 1, 3 and 4" would pass against an implementation that
+had never had the bug; this one says what was wrong.
 
 ## The candidates round thirty-six leaves behind — **the pool is NOT empty any more, and both entries' reading is paid for**
 

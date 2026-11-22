@@ -284,10 +284,27 @@ function SharedListPage() {
   const list = (
     <FlatList
       data={rows}
-      // By index, which is correct here and not a shortcut: the response carries no ids by design,
-      // and this list is rendered once per load with no reordering, insertion or removal for an
-      // index to get wrong.
-      keyExtractor={(_, index) => String(index)}
+      // By the key `toSharedLibrary` stamped on each row, not by index into `rows`.
+      //
+      // The response really does carry no ids — `SharedSeriesPayload` is a hand-built whitelist and
+      // leaves them out on purpose (`SPECS.md` §9) — and this comment used to conclude from that
+      // that an index was fine, on the ground that the list is "rendered once per load with no
+      // reordering, insertion or removal". **That was false, seventy lines from the three filters
+      // that make it false:** `rows` is `all` narrowed by bucket, kind and genre, so every chip tap
+      // removes rows (and clearing one inserts them), and an index key then slides every row below
+      // the first change onto a different show while keeping its cell. The text re-rendered
+      // correctly; the cover did not, because `expo-image` holds the previous source until the new
+      // one loads — so a stranger tapping a genre saw posters paired with the wrong titles.
+      //
+      // `key` is the row's position in the *unfiltered* response, which filtering cannot move. See
+      // `toSharedLibrary` for why that position is stable at all (the function's `.order('title')`)
+      // and for what would break if it stopped being.
+      //
+      // **If a row on this page ever gains local state of its own** — an expander, an inline
+      // control, anything React would have to carry across a re-render — note that there is still
+      // no id here to key on. This stamped position is enough for a list that only ever shrinks and
+      // grows in place; it is not an identity that survives the server reordering its answer.
+      keyExtractor={(s) => s.key}
       contentContainerStyle={styles.listContent}
       renderItem={({ item }) => <SeriesRow series={item} wide={isWide} scope={scope} />}
       ListHeaderComponent={isWide ? null : <View style={styles.narrowFilters}>{filters}</View>}

@@ -10,6 +10,9 @@
 //
 // Every figure below is counted by hand from the entries written above it, never read off what the
 // implementation returned.
+/// <reference types="node" />
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { deriveScopedSeriesStatus } from '@/domain/seriesStatus';
 import {
   sharedLibraryHeading,
@@ -337,6 +340,109 @@ describe('toSharedLibrary', () => {
 
   test('an empty library maps to an empty list, not a failure', () => {
     expect(toSharedLibrary(payload([]))).toEqual({ displayName: null, series: [] });
+  });
+});
+
+// Plan 67 / prd/53 — the row key, and the two things it has to be.
+//
+// The defect: `app/s/[slug].tsx` keyed its FlatList by index into the **filtered** array while
+// three chip filters narrow that array, so removing one row re-keyed every row below it and handed
+// each cell a different show — text re-rendered correctly, covers did not. `toSharedLibrary` now
+// stamps each row with its position in the **unfiltered** response instead.
+//
+// Every key below is counted by hand off the rows written above it. The third case is the property
+// the whole plan turns on, and it is deliberately written as "these keys are NOT what an index over
+// the filtered array would have given", because that is the thing that was wrong.
+describe('toSharedLibrary row keys', () => {
+  test('stamps each row with its position in the response', () => {
+    // Four rows in this order, so the positions are 0, 1, 2, 3 and the titles pair off with them.
+    const { series: rows } = toSharedLibrary(
+      payload([
+        series({ title: 'Akira' }),
+        series({ title: 'Barakamon' }),
+        series({ title: 'Cowboy Bebop' }),
+        series({ title: 'Dorohedoro' }),
+      ]),
+    );
+
+    expect(rows.map((row) => row.key)).toEqual(['0', '1', '2', '3']);
+    expect(rows.map((row) => [row.title, row.key])).toEqual([
+      ['Akira', '0'],
+      ['Barakamon', '1'],
+      ['Cowboy Bebop', '2'],
+      ['Dorohedoro', '3'],
+    ]);
+  });
+
+  test('keys stay distinct when two rows are identical in every field a reader can see', () => {
+    // The first two rows share a title, a type and an entry count — the collision any
+    // content-derived key would hit, and the reason the key is positional instead. React warns on
+    // duplicate keys and may omit a child, so on this page a duplicate would be a show silently
+    // missing from someone's public list.
+    const { series: rows } = toSharedLibrary(
+      payload([
+        series({ title: 'Fruits Basket', type: 'SERIES', entries: [season(1, 'WATCHED')] }),
+        series({ title: 'Fruits Basket', type: 'SERIES', entries: [season(1, 'WATCHED')] }),
+        series({ title: 'Monster' }),
+      ]),
+    );
+
+    expect(rows.map((row) => row.key)).toEqual(['0', '1', '2']);
+    expect(new Set(rows.map((row) => row.key)).size).toBe(3);
+  });
+
+  test('a filtered subset keeps each row’s key — the property an index key fails', () => {
+    // Five rows. Filtering to "not Action" drops positions 0 and 2, which is the worst case for an
+    // index key: the very first row goes, so every survivor's position in the filtered array is
+    // lower than the position it actually holds.
+    const { series: rows } = toSharedLibrary(
+      payload([
+        series({ title: 'Akira', genres: ['Action'] }),
+        series({ title: 'Barakamon', genres: ['Slice of Life'] }),
+        series({ title: 'Cowboy Bebop', genres: ['Action'] }),
+        series({ title: 'Dorohedoro', genres: ['Comedy'] }),
+        series({ title: 'Erased', genres: ['Mystery'] }),
+      ]),
+    );
+
+    const kept = rows.filter((row) => !row.genres.includes('Action'));
+
+    // Survivors are the rows that were at 1, 3 and 4, so those are the keys they keep.
+    expect(kept.map((row) => row.title)).toEqual(['Barakamon', 'Dorohedoro', 'Erased']);
+    expect(kept.map((row) => row.key)).toEqual(['1', '3', '4']);
+
+    // And the point of the plan: an index over the filtered array would have called these same
+    // three rows 0, 1 and 2 — a different name for every one of them, which is exactly how a cell
+    // ended up holding another show's cover.
+    const asFilteredIndices = kept.map((_, index) => String(index));
+    expect(asFilteredIndices).toEqual(['0', '1', '2']);
+    kept.forEach((row, index) => {
+      expect(row.key).not.toBe(asFilteredIndices[index]);
+    });
+  });
+});
+
+// The two sites the stamping depends on, read as source because neither is reachable from a call to
+// `toSharedLibrary`: the consumer that has to read `key` instead of an index, and the `order by`
+// that makes a position an identity in the first place. Same approach as
+// __tests__/entryRowShape.test.ts, and for the same reason — "nothing keys this list by index" is a
+// property of the file, not of any value the mapping returns.
+describe('what the row key depends on', () => {
+  const read = (rel: string): string => readFileSync(join(__dirname, '..', rel), 'utf8');
+
+  test('the share page keys its list on the stamped key and not on an index', () => {
+    const page = read('app/s/[slug].tsx');
+    expect(page).toContain('keyExtractor={(s) => s.key}');
+    // The exact shape this plan removed. Its return would still compile and still render.
+    expect(page).not.toContain('keyExtractor={(_, index) => String(index)}');
+  });
+
+  test('the Edge Function still orders the series, which is what makes a position stable', () => {
+    // toSharedLibrary's header says so, and nothing in the client can enforce it: drop this
+    // `.order` and the same library can come back in a different order on the window-focus refetch
+    // the page inherits, at which point the stamped positions name different shows than they did a
+    // moment earlier.
+    expect(read('supabase/functions/shared-library/index.ts')).toContain(".order('title')");
   });
 });
 

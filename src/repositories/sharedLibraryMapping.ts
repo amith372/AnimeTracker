@@ -44,6 +44,17 @@ export interface SharedLibraryPayload {
 
 /** One row on the public page: what it renders, with the status already derived. */
 export interface SharedSeries {
+  /**
+   * This row's identity for React — the position it held in the response, stamped here because the
+   * payload carries none of its own (see `SharedSeriesPayload`: no id, no MAL id, by design).
+   *
+   * It exists because the page *filters*: `app/s/[slug].tsx` narrows the list three ways from chips
+   * a viewer taps, and until plan 67 that list was keyed by index into the **filtered** array — so
+   * removing one row re-keyed every row below it and handed each cell a different show. A position
+   * in the **unfiltered** response is invariant under that, which is the whole of why this field is
+   * here rather than the list keying on the index it already has.
+   */
+  key: string;
   title: string;
   coverUrl: string | null;
   genres: string[];
@@ -102,13 +113,23 @@ export function sharedLibraryHeading(displayName: string | null | undefined): st
  * order-independent anyway — it looks for the longest consecutive run from season 1 by index, not
  * by position — so nothing re-sorts here. Genres default to an empty array rather than being
  * trusted: `genres` is `jsonb` and an old row could hold null.
+ *
+ * It also stamps each row's `key`, which is the one piece of information in a `SharedSeries` that
+ * is not in the payload. **What makes a position usable as an identity is that the server orders:**
+ * `supabase/functions/shared-library/index.ts`:122 ends the series select with `.order('title')`,
+ * so the same library yields the same order on every call. That matters rather than being academic
+ * — `useSharedLibrary` sets no `refetchOnWindowFocus` override and so inherits the `true` in
+ * `queryClient.ts`, meaning this page really does re-fetch while someone is reading it. **If that
+ * `.order('title')` is ever removed, this stamping stops being an identity and the share page's
+ * `keyExtractor` has nothing stable left to read.**
  */
 export function toSharedLibrary(payload: SharedLibraryPayload): SharedLibrary {
   return {
     displayName: payload.displayName ?? null,
-    series: (payload.series ?? []).map((row) => {
+    series: (payload.series ?? []).map((row, index) => {
       const entries = row.entries ?? [];
       return {
+        key: String(index),
         title: row.title,
         coverUrl: row.coverUrl ?? null,
         genres: row.genres ?? [],

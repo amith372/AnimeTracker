@@ -682,6 +682,41 @@ reason to read each of these for what it actually needs before assuming it needs
   — that is a band change in `markRadius`, one line, and it is yours to call**, exactly as the
   band question in check V was.
 
+- [ ] **Z. The covers on your shared list, when a stranger taps a filter — and the pass is that nothing happens.**
+  Plan 67, built 2026-11-22. The public share page used to key its list by position in the
+  **filtered** array while three chip rows narrow that array, so removing one row slid every row
+  below it onto a different show's cell. The text swapped instantly; the **cover did not**, because
+  `expo-image` holds the previous image until the new one loads — so tapping a genre showed posters
+  sitting beside the wrong titles. Each row now carries the position it held in the **unfiltered**
+  response, which filtering cannot move.
+
+  **This one needs the network throttled, and that is the whole reason it is a check rather than a
+  test.** On a warm cache the new cover arrives fast enough to hide the old behaviour, so an
+  unthrottled look would have passed *before* the fix too.
+
+  1. Open a **live** share link in a browser — the Library's three-dot menu → share controls will
+     give you one, and `http://localhost:8081/s/<slug>` off the dev server is fine (the page builds
+     its own origin on web). The list wants **a good few shows on it** and ideally more than one
+     genre; a three-row list has nothing to slide.
+  2. Open DevTools → **Network** and set throttling to **Slow 4G** (or "Fast 3G" — anything that
+     makes a cover take a visible moment). Then **hard-reload** so the covers load under the
+     throttle rather than out of the cache.
+  3. Tap a **genre** chip, then a **status** chip, then the **Series / Movies** lens — the three
+     filters, one at a time. After each, look at the rows that are **still on the list**.
+
+  **What a pass looks like: nothing.** A row that survives the filter should not change its cover
+  at all — no flicker, no reload, no fade. That is stronger than "no mismatched poster" and it is
+  the actual property: the surviving rows keep their identity, so React never touches them.
+
+  **What failure looks like:** a cover that belongs to a show **no longer on the list**; a cover
+  **swapping or re-fading on a row that did not move**; or — the one worth looking hardest for,
+  because an option was withdrawn at sign-off over exactly this — **a show missing from the list
+  entirely** after a filter. Report any of those with which chip you tapped.
+
+  **Not a failure:** clearing a filter back to **All** may fade the re-appearing rows in from their
+  warm placeholder. Those rows are genuinely new to the list and that fade is `CoverImage`'s normal
+  180ms transition doing its job.
+
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got
