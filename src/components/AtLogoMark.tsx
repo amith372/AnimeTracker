@@ -1,9 +1,10 @@
 // The app's own icon artwork, reused as a small mark wherever the design calls for it — the
-// login screen's centerpiece and the Library header/sidebar's leading icon.
+// login screen's centerpiece, the Library header/sidebar's leading icon, the privacy notice, and the
+// share page's brand row and empty state — seven sites at five sizes, 26 to 76.
 //
 // It draws assets/mark.webp, *not* the store icon it is cut from. The store icon
 // (assets/icon.png, which app.json points at) is 2048×2048 RGBA and 4,489,518 bytes; requiring it
-// here to draw 34–76 px made it 16.5% of the web export and 99.3% of all its image bytes, and it
+// here to draw 26–76 px made it 16.5% of the web export and 99.3% of all its image bytes, and it
 // was the only image require() in the whole client source (prd/32). mark.webp is the same artwork
 // at 512×512, RGB, WebP q90 — 28,446 bytes, 1/158th of the file it replaces.
 //

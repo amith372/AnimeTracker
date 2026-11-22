@@ -714,11 +714,30 @@ its edge explicitly rather than leave a band nothing exercises.
    change shape to do it: one file now draws the mark **twice at the same size**, which
    `toContain` cannot tell from once, so the assertion counts occurrences. **Check W passed
    2026-11-22: nothing moved across the breakpoint, which is the pass.**
-6. **Correct the documents** — `DESIGN.md`:315's scale line gains `xs` 6; :318's one-off inventory
-   becomes true as written; a named rule for the mark's shape beside the Cover-Art Shape Rule, with
-   the "do not fold the concentric 6 into `xs`" hazard stated; and `AtLogoMark.tsx`'s header, which
-   explains a radius it will no longer compute.
-7. **The check** — q7 (b), now able to name 504 rather than "a short window".
+6. ~~**Correct the documents**~~ — **LANDED 2026-11-22**, and it was four edits rather than three.
+   `DESIGN.md`:316's scale line gained `xs` 6; **the Scale-First Rule's own token list gained it
+   too**, since that rule enumerates the scale and would otherwise have named five of six tokens
+   while telling a reader to check the scale first; :318's one-off inventory keeps its two and now
+   records **why it read "two" while eight sat outside the scale** — a multiplied radius is
+   invisible to a design review, which reads rendered screens — with a standing instruction to
+   re-derive the count rather than trust it; and the **Brand-Mark Shape Rule** was written beside
+   the Cover-Art Shape Rule, naming `markRadius`, its four bands, the seven sites, and the one
+   reason the two rules are not one function (**the mark is a baked raster with a ~0.25 ink
+   ceiling; a photograph has no such edge**). The concentric-6 hazard is its own paragraph, as
+   finding 3 asked, and the Do/Don't list at :456 gained `markRadius` for the Scale-First Rule's
+   reason. **`AtLogoMark.tsx`'s header was right about the radius** — step 4 had already rewritten
+   that paragraph — but **stale about two other things**: it named two of the seven draw sites and
+   gave the drawn range as **34–76**, which step 5 ended when the 34 became 36. Both fixed; it now
+   names all five sizes, 26 to 76. **1204 tests over 85 suites pass and `tsc --noEmit` is clean**,
+   which proves only that nothing broke — no test reads `DESIGN.md`, so the check is a person
+   reading the rule.
+7. **The check** — q7 (b), now able to name 504 rather than "a short window". **Partly discharged
+   already, and the arithmetic matters:** check V looked at 76 login, 64 privacy and 36
+   header/sidebar in both appearances, and check W looked at the 36 pair across the breakpoint —
+   **five of the seven draw sites.** Never looked at: the share page's **26px brand row** (the only
+   site `xs` exists for) and its **48px "isn't being shared" state**, both of which a stranger sees
+   without the app, and a **short browser window**. That residue is the user's call, put to them
+   2026-11-22; V and W are closed either way and are not to be re-opened.
 
 **Steps 4 and 5 stay separate commits**, as this document asked — though with q3 unchanged, step 5
 is now the smaller and less risky of the two, which is the reverse of what that paragraph assumed.

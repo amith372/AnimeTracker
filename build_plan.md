@@ -10,14 +10,24 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-22
 >
-> > ✅ **"continue" MEANS PLAN 48 STEP 6 — the three document corrections, and nothing else.**
-> > `DESIGN.md`:315's radius-scale line gains `xs` 6; :318's one-off inventory becomes true as
-> > written (the mark contributed six of the eight, and they are gone); and a **named rule for the
-> > mark's shape** goes beside the Cover-Art Shape Rule, carrying one hazard in writing — **the
-> > For-you card's `radii.lg - 10` = 6 must stay that subtraction and never become `radii.xs`**,
-> > because folding them changes no pixel and deletes a documented exception. `AtLogoMark.tsx`'s
-> > header also still needs a last read: it now explains a radius it does not compute, which step 4
-> > rewrote, so check it rather than assuming. **Then step 7's check closes the plan.**
+> > ✅ **PLAN 48 STEP 6 LANDED 2026-11-22, so "continue" MEANS PLAN 52 STEP 3 — the failure
+> > wording — as soon as step 7 is called.** Step 6 was the document corrections and it came to
+> > four: `DESIGN.md`:316's scale line gained `xs` 6, the Scale-First Rule's own token list gained
+> > it too (it enumerates the scale and would otherwise name five of six), :318's one-off inventory
+> > is now true **and says why it was false**, and the **Brand-Mark Shape Rule** sits beside the
+> > Cover-Art Shape Rule with the hazard in its own paragraph — **the For-you card's
+> > `radii.lg - 10` = 6 must stay that subtraction and never become `radii.xs`**, because folding
+> > them changes no pixel and deletes a documented exception. `AtLogoMark.tsx`'s header was re-read
+> > as this banner asked: **right about the radius** (step 4 had already rewritten that paragraph)
+> > and **stale about two other things** — it named two of the seven sites and gave the drawn range
+> > as 34–76, which step 5 ended; both fixed.
+> >
+> > **STEP 7 IS ALL THAT IS LEFT OF PLAN 48, AND IT IS A QUESTION — put to the user 2026-11-22.**
+> > Checks V and W between them looked at 76, 64 and 36 × 3, which is **five of the seven draw
+> > sites**. What q7 (b) has never had looked at is the share page's **26px brand row** — the only
+> > site `xs` exists for — and its **48px "isn't being shared" state**, the two a stranger sees,
+> > plus a **short browser window**. The user either takes that as a short residual check or closes
+> > the plan on V and W. **Do not re-open V or W either way, and do not decide this for them.**
 > >
 > > **PLAN 48 WAS SIGNED OFF AND STEPS 4 AND 5 BOTH LANDED, all on 2026-11-21.** It was the **last
 > > unsigned PRD in this file**, so **"continue with the sign-offs" now has nothing to take** — do
@@ -31,9 +41,10 @@ check the user runs, and stop.
 > > **CHECK V PASSED** (the corners, looked at on a screen) — and it settled the one clause only the
 > > user could call, so **do not re-open the band question**: 8px does not read as too square at 64,
 > > and `prd/34` q2 option (b) is not needed. **CHECK W PASSED 2026-11-22** — the header resize across the 900px
-> > breakpoint, where **nothing moved**, which is the pass. So **plan 48 owes no check at all
-> > now**, both of its screen checks are closed, and neither should be re-opened. Step 6 is clear
-> > to build.
+> > breakpoint, where **nothing moved**, which is the pass. So **V and W are both closed and neither may be
+> > re-opened** — but that is a statement about V and W, **not** about q7 (b), which still has two
+> > share-page sites and a short window un-looked-at: see the step-7 question at the top of this
+> > banner. Step 6 is built.
 > >
 > > **ONE CONFIRMED DEFECT CAME OUT OF THE MEASUREMENT AND IS NOT IN ANY PLAN** — deliberately. The
 > > **login screen is unusable below a 504px viewport today**: the column is 400px, it does not
@@ -5539,7 +5550,7 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **STEPS 4 AND 5 LANDED 2026-11-21, the day the plan was signed, and CHECK V PASSED the same day; CHECK W PASSED 2026-11-22, so the plan OWES NO CHECK. "continue" means STEP 6 — the three document corrections — then step 7’s check closes the plan. The sign-off’s re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
+# Plan 48 — One mark, six roundnesses · **STEPS 4, 5 AND 6 ALL LANDED; CHECKS V AND W BOTH PASSED. Only STEP 7 is left, and it is a question rather than a build: V and W between them looked at five of the seven draw sites, so what q7 (b) still has un-looked-at is the share page's 26px and 48px marks and a short browser window. The sign-off's re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
 
 ## Step 2 landed 2026-11-21 — **the measurement, and it priced q3 rather than eliminating anything**
 
@@ -5665,6 +5676,37 @@ moment two call sites agree; that is not specific to this plan.
 ~6%, so a pass looks like nothing happening, and the only way the difference was ever visible is
 by comparing two states of the same screen. **Nothing moved**, so the three header-role sites are
 confirmed at one size on a screen and not only in a test.
+
+## Step 6 landed 2026-11-22 — **the documents, and the inventory line is now true rather than nearly true**
+
+Four edits, no code: `DESIGN.md`:316's scale line gains **`xs` 6px** (and the Scale-First Rule's own
+token list with it, since it enumerates the scale and would otherwise name five of six); :318's
+*"two observed one-offs"* keeps its two and **now says why it was false** — the mark multiplied its
+radius, so six more values sat outside the scale across seven call sites while this line read "two",
+and the standing instruction is to **re-derive the count rather than trust it** the next time a
+radius is computed instead of named; a new **Brand-Mark Shape Rule** beside the Cover-Art Shape
+Rule, naming `markRadius`, its four bands, the seven sites and the one reason the two rules are not
+one function (**the mark is a baked raster with a ~0.25 ink ceiling; a photograph has no such
+edge**); and the hazard in its own paragraph — the For-you card's `radii.lg - 10` = 6 **stays that
+subtraction**, because folding it into `radii.xs` changes no pixel and deletes a documented
+exception. The Do/Don't checklist at :456 gained `markRadius` for the same reason as the
+Scale-First Rule.
+
+**`AtLogoMark.tsx`'s header was re-read, as the banner asked, and it was right about the radius** —
+step 4 had already rewritten that paragraph to say the radius is decided elsewhere. Two *other*
+things in it were stale and are fixed: it listed two of the seven sites (login, header/sidebar) and
+named the drawn range as **34–76**, which step 5 ended when the 34 became 36. It now names all five
+sizes, 26 to 76.
+
+**1204 tests over 85 suites pass and `tsc --noEmit` is clean** — which proves only that nothing was
+broken, since no test reads `DESIGN.md`. The check is the user reading the rule.
+
+**What step 7 has left, which is less than q7 (b) and more than nothing.** Check V looked at 76
+login, 64 privacy and 36 header/sidebar in both appearances; check W looked at the 36 pair across
+the breakpoint. **Neither visited the share page's 26px brand row or its 48px "isn't being shared"
+state** — the two sites a stranger sees, and 26 is the only site `xs` exists for — and neither was
+run in a short browser window. So the banner's "owes no check" is right about V and W and must not
+be read as closing q7 (b); what remains is the user's to call, not a session's.
 
 
 `prd/34-one-mark-six-roundnesses.md`. **Round twenty's pick**, chosen by the user from four
