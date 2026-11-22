@@ -10,17 +10,28 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-22
 >
-> > ✅ **PLAN 48 STEP 6 LANDED 2026-11-22, so "continue" MEANS PLAN 52 STEP 3 — the failure
-> > wording — as soon as step 7 is called.** Step 6 was the document corrections and it came to
+> > ✅ **PLAN 52 STEP 3 LANDED 2026-11-22, so "continue" MEANS PLAN 52 STEP 4 — and read the
+> > sign-off before building it, because step 4 is NOT only documentation.** `prd/38` q4 was
+> > answered **option 1**: `user_metadata.mal_user_id` **stops being written and is null-cleared**
+> > on every sign-in and link, which is plan 31 step 4's mechanism and makes it retroactive with no
+> > migration. So the callback's three metadata writes change, `__tests__/displayName.test.ts`:95
+> > **inverts in the same commit**, and `CLAUDE.md` guardrail #6's *"what makes 'Continue with
+> > MyAnimeList' idempotent"* sentence plus `prd/15`'s Scope line are corrected with it — that claim
+> > is false, and the `unique` constraint on `mal_accounts.mal_user_id` is what actually does the
+> > job. **Step 5, the dead-link notice, is behind it.** `prd/38`'s own step-4 line calls itself "no
+> > behaviour", which was written before q4 was answered; the sign-off block wins.
+> >
+> > **PLAN 48 IS COMPLETE in code and in documents and owes only CHECK X.** Step 6 landed
+> > 2026-11-22 — the document corrections, and they came to
 > > four: `DESIGN.md`:316's scale line gained `xs` 6, the Scale-First Rule's own token list gained
 > > it too (it enumerates the scale and would otherwise name five of six), :318's one-off inventory
 > > is now true **and says why it was false**, and the **Brand-Mark Shape Rule** sits beside the
 > > Cover-Art Shape Rule with the hazard in its own paragraph — **the For-you card's
 > > `radii.lg - 10` = 6 must stay that subtraction and never become `radii.xs`**, because folding
 > > them changes no pixel and deletes a documented exception. `AtLogoMark.tsx`'s header was re-read
-> > as this banner asked: **right about the radius** (step 4 had already rewritten that paragraph)
+> > as this banner asked: **right about the radius** (plan 48's own step 4 had already rewritten that paragraph)
 > > and **stale about two other things** — it named two of the seven sites and gave the drawn range
-> > as 34–76, which step 5 ended; both fixed.
+> > as 34–76, which plan 48 step 5 ended; both fixed.
 > >
 > > **STEP 7 IS ALL THAT IS LEFT OF PLAN 48, AND IT IS A QUESTION — put to the user 2026-11-22.**
 > > Checks V and W between them looked at 76, 64 and 36 × 3, which is **five of the seven draw
@@ -64,10 +75,10 @@ check the user runs, and stop.
 >
 > **Round thirty ran on 2026-11-19 and wrote `prd/46`/plan 60** — the narrow `mal-discover`
 > validation plan, **signed off 2026-11-20 and buildable, five steps, nothing in it blocked on
-> anyone**. **Plan 52 step 2 was then built, 2026-11-20, and owes check U; its STEP 3** (the failure wording)
-> **is next after plan 48 finishes — NOT now**, with steps 4 and 5 behind it. ~~"continue" means
-> plan 52 step 3~~ — superseded by the banner above: a part-built plan holds the front, and 48 is
-> mid-build. **Plan 63 is buildable but
+> anyone**. **Plan 52 steps 2 and 3 were then built, 2026-11-20 and 2026-11-22, and both ride check U** —
+> step 3 added a free clause to it (press Deny on MAL and read a sentence). **Steps 4 and 5 are what
+> is left of that plan.** ~~"continue" means
+> plan 52 step 3~~ — **built 2026-11-22; the banner above points at step 4 now.** **Plan 63 is buildable but
 > does NOT jump the queue**: 52 keeps the front because an account can become unreachable, which
 > outranks a feature that has never worked. Where 63 sits against plan 59 is the user's to say — both
 > are buildable, 59 was already next, and 63's step 1 is one file plus a deploy.
@@ -366,7 +377,7 @@ check the user runs, and stop.
 > out, press "Continue with MyAnimeList" — it costs the MAL tokens, which re-linking restores).
 > **Plan 52's is no longer hypothetical: it is written up as check U, added 2026-11-20 when step 2
 > landed**, and it is the second of those two that now exists as a line rather than as a plan's
-> intention. Unticked letters, in file order: **Q, R, S, T, U**, then I, K, L, M, N, A, H.
+> intention. Unticked letters, in file order: **Q, R, S, T, U, X**, then I, K, L, M, N, A, H.
 >
 > ~~**FIX THE TWO DEFECTS BELOW.**~~ **BOTH FIXED 2026-11-15, in two sittings, and neither needed a
 > PRD** (`CLAUDE.md`: "A fix, or a step the plan already names, needs no PRD"). They owe **check Q**
@@ -5262,7 +5273,7 @@ name cannot be renamed.** That is the argument for declaring it, and it is not i
 **Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
 finish: two files and no code if q1 answers "declare".
 
-# Plan 52 — The link that deletes the way back · **STEP 2 BUILT 2026-11-20, owing check U. Steps 3, 4 and 5 are still owed. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
+# Plan 52 — The link that deletes the way back · **STEPS 2 AND 3 BUILT (2026-11-20 and 2026-11-22), both owing check U, which step 3 extended by one free clause. Steps 4 and 5 are still owed. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
 
 `prd/38-the-link-that-deletes-the-way-back.md`. **Round twenty-four's pick, and a candidate the
 round brought — the seventh time running.** The user chose it over the two left on the inherited
@@ -5273,9 +5284,58 @@ list, now offered and passed over four times each.
 `mal-oauth-callback`'s sign-in variant has two resolution keys now: the `mal_accounts` row, then the
 synthetic address, which is derived from the MAL id and so survives the row's deletion. It owes
 **check U**, the user's, which needs a deploy and the SQL editor and **costs that account's MAL
-tokens** (re-linking restores them; the library is in other tables). **Steps 3, 4 and 5 remain**:
-the failure wording, q4's documentation change, and — since q2 answered "both" — the dead-link
-notice.
+tokens** (re-linking restores them; the library is in other tables). **Step 3 landed 2026-11-22** — the
+failure wording, below. **Steps 4 and 5 remain**: q4's documentation change, and — since q2
+answered "both" — the dead-link notice.
+
+## Step 3 landed 2026-11-22 — **the one failure path in the app that never met `userFacingMessage`**
+
+`mal-oauth-callback` had `finishError(e instanceof Error ? e.message : …)` in its catch-all, and
+that text is shown **verbatim**: it rides the redirect as a URL parameter, `app/auth.tsx`:34 hands
+it to the login screen as `error`, and `login.tsx`:76 renders the string as given. So a PostgREST
+sentence about a row violating a policy, or step 2's own `Could not finish checking existing
+accounts.`, was the login screen's error line. `src/repositories/errorMessage.ts` has stated the
+rule against exactly that since the direct-Postgres cutover — **this path bypassed it because a URL
+parameter never passes through `userFacingMessage()`**, which is a reason that file could not have
+told anyone by itself.
+
+**Two sentences, not one, and the split is free:** `session.user_id` is set only by the linking
+variant, so the function already knows which flow the user started. "Couldn't sign in with
+MyAnimeList." for sign-in, "Couldn't link MyAnimeList to your account." for linking, each naming
+the retry because every failure that reaches here is retryable.
+
+**The second half was not in the plan and is the same defect.** `finishError(malError ?? …)`
+forwarded **MAL's own `error` query parameter** — so a user who pressed Deny read `access_denied`,
+and, because that parameter arrives in the callback URL, *supplied* text was rendered inside this
+app's own UI. It is mapped now: `access_denied`, or a missing `code` with no error at all, is the
+decline sentence and anything else is the failure sentence. Criterion 3's second clause — *"anything
+a user sees on a failed MAL sign-in is a sentence this app wrote"* — reaches it even though the
+Scope list named only the catch.
+
+**Nothing is printed in exchange, and that is `prd/38` constraint 6 rather than an oversight**: the
+MAL id travelling through this function is inside guardrail #6's scope, so the cause of a failure is
+now **not recoverable from the function at all**. That cost is named in check U, whose next move on
+a failure is the SQL editor rather than a log.
+
+**Five assertions, over source text like step 2's, and they measure the value positions rather than
+the whole argument** — a ternary's *condition* is allowed to mention `malError`, since telling the
+decline apart is the point; what must never mention it is the text that comes out. They pin: no
+`finishError` value derives from an error's `message`, from `describeError` or from the vendor
+parameter; `access_denied` is distinguished; each flow has its own sentence; every sentence ends in
+a full stop and carries none of the developer-text giveaways; and nothing is logged.
+**Six mutants, each caught** — the old catch restored, `malError` forwarded, every code read as a
+decline, a backend string in a sentence slot, one sentence for both flows, and a `console.error`
+added. Five of the six fail exactly one assertion; the forwarding mutant fails two, which is double
+coverage rather than a free pass. **One bound was loosened because of what the probe showed**: the
+value count was asserted `>= 3`, which made the collapse-the-mapping mutant fail an assertion that
+is another test's business, so it is `>= 2` now — derived from there being two failure exits, not
+counted off the file. **1209 tests over 85 suites pass; `tsc --noEmit` clean.** The probe was
+deleted after it ran.
+
+**What step 3 did NOT do, deliberately:** q3 option 3 — recovering from the 422 itself — is still
+unsigned, so a 422 from a genuine race, or from an account past the page cap, still reaches the
+catch-all and now shows the generic sentence. **The deploy is the user's**, and it is the same one
+check U already asks for.
 
 **Three things in step 2 were decided by q1's read rather than chosen, and a later edit must not
 undo them:**

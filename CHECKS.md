@@ -460,7 +460,8 @@ reason to read each of these for what it actually needs before assuming it needs
   yours.*
 
 - [ ] **U. The way back into your own account — and this one costs you the MAL tokens, on purpose.**
-  Plan 52 step 2, built 2026-11-20. When MyAnimeList refuses a refresh token, the server deletes
+  Plan 52 step 2, built 2026-11-20, **and step 3, built 2026-11-22, which rides the same deploy**
+  (clause 4 below is step 3's half, and it costs nothing). When MyAnimeList refuses a refresh token, the server deletes
   the whole `mal_accounts` row — deliberately, and **MAL's refresh tokens last one month**, so any
   account away from the app for a month reaches that path. That row *was* the only record of which
   Supabase account a MAL identity belongs to, so the next "Continue with MyAnimeList" could not
@@ -482,19 +483,36 @@ reason to read each of these for what it actually needs before assuming it needs
   3. **Sign out of the app**, then press **"Continue with MyAnimeList"** and approve on MAL as
      usual.
      **Expected:** you land in **your own library, with your own shows in it.**
-  4. **Re-link MyAnimeList** from Account, to restore the tokens.
+  4. **Then break it on purpose, which is step 3's half and costs nothing.** Press **"Continue with
+     MyAnimeList"** again and, on MAL's own authorization page, press **Deny** (or close it without
+     approving).
+     **Expected:** you land back on the login screen reading **"MyAnimeList sign-in was
+     cancelled."** — a sentence, in the app's own voice.
+     **Failure is** seeing a **code** instead (`access_denied`), or any developer text at all: a
+     Postgres sentence about a row violating a policy, a bare `JWT expired`, or "Could not finish
+     checking existing accounts." Until this step every failed MAL login forwarded whatever the
+     server threw, straight onto that screen.
+  5. **Re-link MyAnimeList** from Account, to restore the tokens.
 
   **Failure is any of:** an **empty** library (you were put into a brand-new account — the old
-  behaviour, and the whole defect), any error text on the login screen, or a second account
-  appearing in `auth.users` for the same MAL id.
+  behaviour, and the whole defect), any error text on the login screen in clause 3, developer text
+  rather than a sentence in clause 4, or a second account appearing in `auth.users` for the same MAL
+  id.
+
+  **One thing to know before you need it:** a failed MAL login now says the same sentence whatever
+  went wrong, and **the cause is no longer recorded anywhere** — `prd/38` constraint 6 forbids
+  logging it, because the MAL id travelling through that function is inside guardrail #6's scope.
+  So if clause 3 fails, the next move is the SQL editor and `auth.users`, not a log.
 
   *This is one of three checks in the file that test the **deployed system** rather than the repo,
   and it cannot be anything else: the thing being verified is what Supabase's auth server does with
   an email it already holds, which no local test can reach. Terminal side is green — typecheck
-  clean, 1174/1174 over 84 suites, and `__tests__/malAccountResolution.test.ts` was proved by five
-  mutations rather than by passing — but **every one of those assertions is over source text**. They
-  can see that resolution has two keys and that a `listUsers` failure is not read as "no such user".
-  **They cannot see whether you get back in**, which is the whole of this line.*
+  clean, 1209/1209 over 85 suites, and `__tests__/malAccountResolution.test.ts` was proved by
+  mutations rather than by passing, five for step 2 and six more for step 3 — but **every one of
+  those assertions is over source text**. They can see that resolution has two keys, that a
+  `listUsers` failure is not read as "no such user", and that nothing the user is shown comes from
+  an error's own `message`. **They cannot see whether you get back in, or whether the sentence reads
+  like one**, which is the whole of this line.*
 
 - [x] **V. The mark's corners, after a rule replaced a multiplication — PASSED 2026-11-21, the day
   it was built.** Plan 48 step 4. The clause only the user could call — whether 8px reads as too

@@ -137,7 +137,38 @@ Deno.serve(async (req) => {
       ? redirect(`animetracker://auth?malError=${encodeURIComponent(message)}`)
       : webFinish({ malError: message }, session.return_origin);
 
-  if (malError || !code) return finishError(malError ?? 'MAL login was cancelled.');
+  // **The two sentences this function is allowed to fail with** (plan 52 step 3, prd/38 success
+  // criterion 3). Whatever `finishError` is handed is shown to the user *verbatim*: it rides the
+  // redirect as a URL parameter, app/auth.tsx:34 forwards it to the login screen as `error`, and
+  // login.tsx:76 renders that string as-is. That path is the one failure in the whole app that
+  // bypasses src/repositories/errorMessage.ts' rule — a backend `message` is written for a
+  // developer, tells the user nothing they can act on, and leaks schema detail into the UI —
+  // because a URL parameter never passes through userFacingMessage().
+  //
+  // Two rather than one because the user knows which flow they started, and `session.user_id` is
+  // set only by the linking variant. Both name the retry, since every failure that reaches here is
+  // retryable: a dead handoff row, a transient auth-server error, the page cap in
+  // findUserIdByEmail.
+  //
+  // **Nothing is printed in exchange, and that cost is deliberate.** prd/38 constraint 6 forbids
+  // adding a log line here, the MAL id being inside CLAUDE.md guardrail #6's scope — so a
+  // failure's cause is not recoverable from this function afterwards. The alternative was showing
+  // it to the user, which is the defect.
+  const failedSentence = session.user_id
+    ? 'Couldn’t link MyAnimeList to your account. Please try again.'
+    : 'Couldn’t sign in with MyAnimeList. Please try again.';
+  const cancelledSentence = session.user_id
+    ? 'Linking MyAnimeList was cancelled.'
+    : 'MyAnimeList sign-in was cancelled.';
+
+  // MAL's own `error` parameter is a code written for a client — `access_denied` when the user
+  // presses Deny on the consent screen — not a sentence for a person, and it used to be forwarded
+  // straight through. Two reasons it is mapped instead: nobody should read `access_denied` on a
+  // login screen, and it is a URL parameter, so forwarding it renders *supplied* text inside our
+  // own UI. A missing `code` with no error at all is the same user-visible event as a decline.
+  if (malError || !code) {
+    return finishError(!malError || malError === 'access_denied' ? cancelledSentence : failedSentence);
+  }
 
   try {
     const token = await exchangeAuthorizationCode({ code, codeVerifier: session.code_verifier, redirectUri: REDIRECT_URI });
@@ -245,7 +276,10 @@ Deno.serve(async (req) => {
     return session.platform === 'mobile'
       ? redirect(`animetracker://auth?handoff=${handoffCode}`)
       : webFinish({ handoff: handoffCode }, session.return_origin);
-  } catch (e) {
-    return finishError(e instanceof Error ? e.message : 'MyAnimeList login failed.');
+  } catch {
+    // The error is deliberately not read. See failedSentence above: everything that throws in this
+    // block is a Postgres, auth-server or MAL-transport error whose `message` was written for a
+    // developer, and this redirect's text is rendered to the user verbatim.
+    return finishError(failedSentence);
   }
 });

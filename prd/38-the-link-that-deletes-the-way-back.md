@@ -396,8 +396,22 @@ came back. **Nothing else in this plan starts until then** — q1 decides whethe
 **Step 2 — resolution.** Implement q3's answer in `mal-oauth-callback`'s sign-in branch, plus q6's
 test, mutation-checked. Deploy is the user's act (`--use-api --yes`). Ends with q7's check.
 
-**Step 3 — the wording.** `finishError` stops carrying a raw `e.message` for this branch; the
-sentence a user sees on a failed MAL sign-in is one this app wrote. Rides step 2's check.
+~~**Step 3 — the wording.**~~ **LANDED 2026-11-22.** `finishError` carries no `e.message` at all
+now: the catch-all hands over one of two sentences this app wrote, split on `session.user_id`
+because the function serves both the sign-in and the linking flow and the user knows which they
+started. **A second forwarding site the Scope list did not name went with it** — `finishError(malError
+?? …)` passed **MAL's own `error` query parameter** through, so a decline read `access_denied` and,
+the parameter arriving in the callback URL, supplied text was rendered in this app's UI. It is
+mapped now, with `access_denied` (or a missing `code` and no error) as the decline sentence.
+Criterion 3's second clause reaches that even though Scope named only the catch. **Nothing is logged
+in exchange** — constraint 6 — so a failure's cause is no longer recoverable from the function, and
+check U says so where it would be missed. Five assertions in
+`__tests__/malAccountResolution.test.ts`, measuring the **value positions** of each `finishError`
+argument rather than the whole argument (a ternary's condition is allowed to name `malError`; the
+text that comes out is not), **six mutants each caught**, 1209 tests over 85 suites, `tsc` clean.
+**Rode step 2's check as planned**, adding one free clause to it: press Deny on MAL's consent page
+and read a sentence rather than a code. q3 option 3 stays unsigned, so a 422 from a genuine race
+still reaches the catch-all and shows the generic sentence.
 
 **Step 4 — the documentation, per q4.** Guardrail #6's `mal_user_id` sentence, the two comments at
 :112 and :132, `prd/15`'s Scope line, and `displayName.test.ts`:95 inverted if the write goes. One
