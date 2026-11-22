@@ -11,11 +11,12 @@ check the user runs, and stop.
 > ## What a session told "continue" does, as of 2026-11-22
 >
 > > ✅ **PLAN 52 IS COMPLETE IN CODE — steps 3, 4 and 5 all landed 2026-11-22. It owes CHECK U and
-> > CHECK Y, both the user's, and `prd/38` is kept until both clear.** So **"continue" has a
-> > decision in front of it rather than a step**: plans 59 and 63 are both buildable, and this file
-> > has recorded since 2026-11-19 that **which of them goes first is the user's to say** — 59 was
-> > next in line, 63's step 1 is one file plus a deploy, and 63 must land before 64 and before 66's
-> > steps 2+, all three touching `mal-monthly-sync`. **Ask; do not pick.** Step 5 built the
+> > CHECK Y, both the user's, and `prd/38` is kept until both clear.** **The 59-vs-63 question was put to the
+> > user 2026-11-22 and answered: PLAN 63 goes first, so "continue" MEANS PLAN 63 STEP 1.** It is
+> > the deploy — **the user's act**, `npx supabase functions deploy mal-monthly-sync --use-api
+> > --yes` — and the plan's **order matters: deploy → check → migrate → check**, with the migration
+> > also theirs. Taking it first is what unblocks **plan 64** and **plan 66's steps 2+**, all three
+> > touching `mal-monthly-sync`; plan 59 keeps its place behind them. **Do not re-ask this.** Step 5 built the
 > > dead-link notice: one handler that says the app's own sentence **and** refreshes
 > > `useMalLinkStatus`, so the three MAL actions stop being offered, with a "Link again" action to
 > > `/onboarding/account`. The symptom worth remembering is that **"Check for new seasons" used to
