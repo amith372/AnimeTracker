@@ -23,6 +23,13 @@ check the user runs, and stop.
 > > answer a dead link with "No new seasons found"** — the only one of the three that looked like
 > > success.
 > >
+> > 🆕 **ROUND THIRTY-SEVEN RAN 2026-11-22 AND LEFT TWO UNSIGNED PRDs — `prd/54`/PLAN 68 and
+> > `prd/55`/PLAN 69**, written in one sitting on the user's instruction. **They do NOT change what
+> > "continue" means**: that is still plan 63 step 1, and no code may be written for 68 or 69 until
+> > its PRD is signed. If the user asks for a sign-off, these two are the only ones in the file.
+> > Round thirty-seven's own record, the two corrections it made to the inherited entries, and the
+> > fresh pool it left for round thirty-eight are further down this banner.
+> >
 > > **PLAN 48 IS COMPLETE in code and in documents and owes only CHECK X.** Step 6 landed
 > > 2026-11-22 — the document corrections, and they came to
 > > four: `DESIGN.md`:316's scale line gained `xs` 6, the Scale-First Rule's own token list gained
@@ -155,6 +162,42 @@ check the user runs, and stop.
 > > Step 4 gained one line from this: pass `timeout_milliseconds` explicitly, above the budget, for
 > > observability only.
 >
+> **ROUND THIRTY-SEVEN RAN 2026-11-22 AND WROTE *BOTH* OF ITS INHERITED CANDIDATES IN ONE SITTING** —
+> `prd/54-the-twins-that-carry-no-label.md` (**plan 68**) and
+> `prd/55-the-cover-from-the-entry-before.md` (**plan 69**), on the user's instruction ("do the 2 prds
+> that are left"), the way round thirty-one wrote plans 61 and 62. **So nothing was put up for a
+> choice and nothing new was brought in** — the second time that has happened, and both times because
+> the user asked for it rather than because a round ran out of options.
+>
+> **BOTH ARE UNSIGNED. They are the only unsigned PRDs in this file**, which had none between
+> 2026-11-21 and this sitting. **"continue" still means PLAN 63 STEP 1** — the user's deploy, decided
+> 2026-11-22 and not re-opened by this round — and **neither 68 nor 69 may be built before its PRD is
+> signed** (`CLAUDE.md`: no code before a signed-off PRD). Both are small, both are self-contained,
+> and **neither shares a file with any other unbuilt plan**, so they can be signed and built in any
+> order relative to each other and to everything else.
+>
+> **Each entry was right and each was wrong, and the two corrections are worth carrying:**
+>
+> - **The a11y entry told a round to read the `validateDOMNesting` hazard first. It was read, and it
+>   clears outright** — React warns for a `<button>` child only on `buttonTagInScope`, so the rule is
+>   **button inside button** and neither of plan 68's two subtrees holds one. **But the sitting found
+>   something larger than the entry's two holes:** `accessibilityState` is **not** in
+>   react-native-web's forwarded-prop allowlist, so **all ten** of the repo's sites that write it emit
+>   nothing on web, and `aria-expanded` is the only form both platforms read. That is why plan 68's q1
+>   asks whether it touches two files or four. The keyboard consequence is also worse than the entry
+>   said: with no role, **Space scrolls the page** instead of doing nothing.
+> - **The dialog entry named only the cover. The previous entry's *summary paragraph* is stale too**,
+>   and the **same ordering paints "No summary available for this one." on the first open after
+>   mount** — a confident claim about a show whose summary has not been requested. That second paint is
+>   what rules out `useLayoutEffect` and clear-on-dismiss, both of which fix the entry's defect and
+>   leave this one standing.
+>
+> **The pool is non-empty again: each PRD left one candidate behind it**, both under "The candidates
+> for round THIRTY-EIGHT" below with their reading paid for — the seven `checked`/`selected` sites
+> (where `role="checkbox"` survives on web and the state does not, which is invalid rather than merely
+> absent), and a failed entry-preview fetch being indistinguishable from "MAL has no summary". **Four
+> more classes were cleared and are listed there; do not re-run them.**
+>
 > **ROUND THIRTY-SIX RAN 2026-11-22 AND WROTE `prd/53-the-keys-that-deny-the-filters.md`
 > (plan 67 — the file is **deleted**, the plan having closed the same day; it is one line in "The
 > finished plans" and the rest is in `git log`)** — the first round to start with an **empty** pool, so it had nothing to inherit and
@@ -197,7 +240,9 @@ check the user runs, and stop.
 > once by verification, with one `validateDOMNesting` hazard named) and **`EntryImageDialog`'s
 > one-frame stale cover** (a different mechanism from plan 67's, deliberately out of its scope). **So
 > a cleared session told to write a PRD runs ROUND THIRTY-SEVEN and has two options to offer** —
-> sweep for a third only if a choice of two is not enough. Do not sweep `app/` or `src/components/`
+> ~~sweep for a third only if a choice of two is not enough.~~ **BOTH WERE TAKEN 2026-11-22 in one
+> sitting, so this paragraph is spent: round thirty-seven is done and the pool it describes is empty.
+> Its successor pool is "The candidates for round THIRTY-EIGHT".** Do not sweep `app/` or `src/components/`
 > for the already-cleared classes listed with those candidates, do not widen the gated ONA/OVA entry,
 > and do not re-offer the twice-declined CORS note. **"Nothing to write" remains a legitimate outcome
 > of a round** — round thirty-six did not need it, but it has still never been recorded.
@@ -313,9 +358,14 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **THERE ARE NONE LEFT AGAIN, as of 2026-11-22.** Plan 67
-> (`prd/53`) was written and signed the same day, so every PRD in this file is signed once more and
-> the whole backlog is buildable work plus the user’s checks. ~~THERE ARE NONE LEFT, as of 2026-11-21.~~ Plan 48 (`prd/34`)
+> **"continue with the sign-offs"** → **THERE ARE TWO, as of 2026-11-22: PLANS 68 AND 69.** Round
+> thirty-seven wrote both PRDs in one sitting and signed neither, so for the first time since
+> 2026-11-21 this file holds unsigned work. Each is small and independent; **68 has the richer
+> question set** (its q1 decides whether the plan touches two files or four, and the answer rests on a
+> react-native-web allowlist the PRD has already read), while **69's q1 is a straight choice of four
+> fixes where only one covers both of its defects.** ~~THERE ARE NONE LEFT AGAIN, as of 2026-11-22.~~ Plan 67
+> (`prd/53`) was written and signed the same day, so every PRD in this file was signed once more and
+> the whole backlog was buildable work plus the user’s checks — true until this round. ~~THERE ARE NONE LEFT, as of 2026-11-21.~~ Plan 48 (`prd/34`)
 > was the last, and it was **signed off 2026-11-21** once step 2's measurement was taken the same
 > day — four questions to the user, q6/q7 settled by verification, and an **eighth the re-read
 > forced** (the chosen bands clip more ink than today at the 26px site, so the radius scale gains
@@ -455,8 +505,9 @@ check the user runs, and stop.
 > surface. **The findings below are already paid for: start the asking from them rather than
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
-> ~~**Twelve sign-offs are now waiting.**~~ ~~**ONE is, as of 2026-11-20: plan 48.**~~ **NONE are,
-> as of 2026-11-21** — plan 48 was signed the day its measurement was taken, and plans 55, 56, 57,
+> ~~**Twelve sign-offs are now waiting.**~~ ~~**ONE is, as of 2026-11-20: plan 48.**~~ ~~**NONE are,
+> as of 2026-11-21**~~ **TWO are, as of 2026-11-22 — plans 68 and 69, both written by round
+> thirty-seven and neither signed. Everything below about the twelve stays historical** — plan 48 was signed the day its measurement was taken, and plans 55, 56, 57,
 > 59 and 60 were each signed the day they were written or the day after (2026-11-18 through
 > 2026-11-20). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
@@ -621,7 +672,54 @@ check the user runs, and stop.
 > `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
 > every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
 >
-> ### The candidates for round THIRTY-SEVEN — **TWO, both left by round thirty-six with their reading already paid for** *(they lived in plan 67’s section and were moved here when that plan closed on 2026-11-22 and its section went)*
+> ### The candidates for round THIRTY-EIGHT — **TWO, both left by round thirty-seven with their reading already paid for**
+>
+> Round thirty-seven wrote **both** of its inherited candidates in one sitting (`prd/54`/plan 68 and
+> `prd/55`/plan 69), on the user's instruction, so it put nothing up for a choice and brought nothing
+> in. Each of the two below was found *while writing* one of those PRDs, is cited in it, and was
+> deliberately kept out of its scope — so the pool is non-empty again and **round thirty-eight need
+> not sweep to have something to offer.**
+>
+> - **Seven `accessibilityState` sites announce a role with no state on web — and two of them pair
+>   `role="checkbox"` with no `aria-checked`, which is invalid rather than merely absent.** The
+>   mechanism is fully read in `prd/54` findings 5 and 7 and must not be re-derived:
+>   react-native-web 0.21.2's forwarded-prop allowlist has no `accessibilityState` key and `View`'s
+>   `pickProps` is a strict allowlist, so the prop never reaches the DOM — while
+>   `accessibilityRole="checkbox"` *does* survive (it is absent from `roleComponents`, so it renders a
+>   `div` carrying the role). The sites are `app/(tabs)/index.tsx`:1164, `app/series/[id].tsx`:874 and
+>   :987, `src/components/AddSeriesDialog.tsx`:334, `src/components/AppChip.tsx`:134,
+>   `src/components/EntryRow.tsx`:148, `src/components/SquareCheckbox.tsx`:44 and
+>   `src/components/web/WebSidebar.tsx`:88. **Plan 68 takes the three `expanded` ones and leaves these
+>   deliberately**, so this is the residue of a decision, not an oversight. **Two hazards to read
+>   before designing it:** `AppChip` and `AddSeriesDialog` route through Paper components whose own
+>   prop forwarding has **not** been read, so the count of genuinely-dead sites may be smaller than
+>   eight; and `EntryRow.tsx`:13-19 forbids changing its role, so the fix there is an added
+>   `aria-checked`, never a role change.
+> - **A failed entry-preview fetch is indistinguishable from "MAL has no summary".**
+>   `EntryImageRepository.ts`:21-31 catches everything and returns `{ imageUrl: null, synopsis: null }`
+>   — which is also exactly what a successful fetch of a season MAL has no synopsis for returns — and
+>   `EntryImageDialog.tsx`:78 renders that as "No summary available for this one.", a sentence whose
+>   own comment says it means a genuine absence. So a 401, a 429, a timeout and a dead MAL link all
+>   present as a confident fact about the show. **Same family as plan 64** ("the sweep that cannot say
+>   it failed"), and `prd/55` finding 6 holds the reading. Narrow, client-visible, two files, no
+>   migration. **It needs wording the user signs off on**, which is why plan 69 was not allowed to fix
+>   it in passing.
+>
+> **Round thirty-seven cleared these, and they are not to be re-run:** React's DOM-nesting rule for
+> `<button>` is **button-inside-button only** (`react-dom-client.development.js`:2545-2546), so the
+> `validateDOMNesting` hazard `EntryRow.tsx` records does **not** reach any Pressable whose subtree
+> holds no Paper button — the question for a future site is "does this subtree contain a `<button>`",
+> and it is answered, not open. `getEntryPreview`'s bare `.then()` is safe (it catches internally), and
+> `EntryImageDialog`'s `[entry]` effect does **not** re-fire on a library refetch, because the screen
+> holds the captured object and nothing re-sets it. There is still no component-rendering test
+> infrastructure and none is proposed: `__tests__/` imports `@/domain` 90 times, `@/repositories` 10,
+> `@/theme` 8 and `@/components` **zero**, so a claim about JSX is made by reading the source.
+>
+> - **Not a candidate, a stray:** `__tests__/tmpprobe/` is an empty directory dated 2026-10-22, left by
+>   a probe. Git does not track empty directories so it is invisible to `git status`; delete it the
+>   next time anything touches `__tests__/`. No PRD, no step.
+>
+> ~~### The candidates for round THIRTY-SEVEN — **TWO, both left by round thirty-six with their reading already paid for**~~ — **BOTH TAKEN 2026-11-22 in one sitting**: the two unlabelled tap targets became `prd/54`/plan 68, and `EntryImageDialog`'s stale paint became `prd/55`/plan 69. The entries as round thirty-six left them are kept below, because each plan's Scope depends on the boundary its entry drew — and **each was wrong in a way worth carrying as a shape**: the a11y entry told a round to read the `validateDOMNesting` hazard first and it clears outright, while the dialog entry named only the cover when the summary paragraph is stale too, and missed a second wrong paint on the first open after mount.
 >
 >
 > - **Two tap targets whose twins are labelled.** `app/series/[id].tsx`:367 (the synopsis
@@ -4187,6 +4285,115 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 69 — The cover from the entry before · **WRITTEN 2026-11-22 by round thirty-seven and UNSIGNED. Four steps, one file plus a test, no migration, no deploy, nothing blocked on anyone. It shares no file with any other unbuilt plan**
+
+`prd/55-the-cover-from-the-entry-before.md`. The second of round thirty-seven's two inherited
+candidates, left by round thirty-six when the user chose the share page's index keys over it.
+
+**The entry was right about the mechanism and understated the defect twice**, which is the whole
+reason this needed a PRD rather than a one-line fix:
+
+- **The stale paint carries the previous entry's *summary paragraph*, not just its cover.** `:74-80`
+  renders the summary whenever `!loading`, so the first paint of entry B is B's title over **A's cover
+  and A's prose**. A wrong paragraph under a right title does not look like a loading artefact; it
+  looks like the app's answer.
+- **The same ordering paints a second wrong answer on the first open after mount** — `imageUrl` at its
+  initial `null` and `loading` at its initial `false` mean `:78` prints "No summary available for this
+  one.", the app's wording for a genuine MAL absence, about an entry it has not fetched yet. **This is
+  the finding that decides the fix shape:** `useLayoutEffect` and clear-on-dismiss both fix the first
+  defect and leave this one untouched, which is why the PRD recommends making the held data carry its
+  own `malId` instead.
+
+**Two things verified so they are not re-checked:** `getEntryPreview` catches internally
+(`EntryImageRepository.ts`:21-31), so the bare `.then()` is safe and `loading` can never stick true —
+round thirty-six's sweep was right; and the `[entry]` dependency does **not** re-fire on a library
+refetch, because the screen holds the captured object and nothing re-sets it (the concern plan 65
+made worth checking).
+
+**One instance is mounted per screen and never unmounts between opens** — the four call sites are two
+mutually exclusive register pairs (`[id].tsx`:437 vs :586) — and that is what makes the staleness
+possible at all. A fix must not change it: the mount is also what gives Paper's `Dialog` its exit
+animation.
+
+**The honest difficulty is that the defect is near-invisible** (Paper animates the dialog in over the
+stale frame, and re-opening the *same* entry shows stale content that is correct). So the check is
+two-part and the test is the stronger evidence — the PRD says so rather than pretending otherwise.
+
+**Steps, provisional until sign-off:**
+
+1. The identity decision in whatever home q4 picks, with its unit test — four cases, expected values
+   derived from the PRD's Edge cases and not from what the implementation returns.
+2. `EntryImageDialog.tsx` — one state object replacing three, the effect storing `{ malId, imageUrl,
+   synopsis }` together, both render branches reading `ready`. The `cancelled` flag stays; `:49-54`'s
+   separately guarded children stay (Paper clones children to inject a style, and a Fragment there
+   already cost a console error once).
+3. The source-text assertion that the component actually calls step 1's function — no test in this
+   repo imports a component, so without this the suite would prove a function nobody calls.
+4. The user's check: a different season's popup after a first one, then a cold reload and one popup,
+   watching for carry-over and for "No summary available for this one" appearing before a cover.
+
+**Out of scope and deliberately not folded in:** a failed fetch reading as "no summary" — same file's
+repository, round thirty-eight's candidate, and wording it needs the user.
+
+# Plan 68 — The twins that carry no label · **WRITTEN 2026-11-22 by round thirty-seven and UNSIGNED. Five steps, two files plus two one-line edits and a test, no migration, no deploy, nothing blocked on anyone. q1 decides whether it is two files or four**
+
+`prd/54-the-twins-that-carry-no-label.md`. The first of round thirty-seven's two inherited candidates
+— the one round thirty-six brought and the user did not pick.
+
+**The entry survives verification, and the sitting found the convention's other half is dead on web
+at every site that writes it.** That is what shaped the plan:
+
+- **`accessibilityState` is dropped by react-native-web before it reaches the DOM.** RNW 0.21.2's
+  forwarded-prop allowlist (`dist/modules/forwardedProps/index.js`) carries `'aria-expanded'`,
+  `accessibilityExpanded`, `accessibilityLabel` and `accessibilityRole` but **not**
+  `accessibilityState`, and `View`'s `pickProps` is a strict allowlist (`dist/modules/pick/index.js`).
+  So **all ten** of the repo's `accessibilityState` sites emit nothing on web, and the repo has zero
+  `aria-*` props today.
+- **`aria-expanded` is the only form that works on both platforms** — RN 0.86.2's `View.js`:86-101
+  merges the `aria-*` props into `accessibilityState` natively with `aria` taking precedence, and
+  `ViewAccessibility.d.ts`:55-58 declares it on `AccessibilityProps`, which `PressableProps` extends.
+- **Two of those ten are this plan's own twins:** `new-shows.tsx`:352 and `reconcile.tsx`:364 both
+  write `accessibilityState={{ expanded }}`. So the `expanded` convention exists, is written twice,
+  and announces nothing on web at either site — which is why q1 asks whether this plan fixes two
+  files or four, and recommends four.
+
+**The hazard the inherited entry told a round to read first was read, and it clears** — a correction
+to the entry. React warns for a `button` child only on `ancestorInfo.buttonTagInScope`
+(`react-dom-client.development.js`:2545-2546): the rule is **button inside button**. `AiringBadge` is
+two `View`s and a Paper `Text`, RNW renders `Text` as a `div`, and `div` warns only under a `<p>`,
+which RNW emits only for `accessibilityRole="paragraph"`. So `role="button"` is legal at both sites.
+**`EntryRow.tsx`:13-19 stays exactly as it is** — its rows carry Paper `IconButton`s, which really are
+`<button>`s, and its `checkbox` role is what makes its own shape legal.
+
+**The keyboard consequence is worse than the entry said.** `PressResponder.js`:66-72 activates on
+Enter but needs `isButtonish` for Space — and `:248-254` only calls `preventDefault()` when the role
+is button or menuitem, so today **Space scrolls the page** while the control keeps focus. That is a
+visible wrong behaviour, and it is the strongest single argument in the PRD.
+
+**One trap carried from plan 35:** a label on a row **replaces** its subtree's announcement
+(`prd/19`), so labelling `preview.tsx`:360 would silence its subtitle *and* `AiringBadge`'s "Currently
+airing". The label has to carry them — which is q3, and why `[id].tsx`:905's string cannot just be
+copied across.
+
+**Steps, provisional until sign-off:**
+
+1. `app/series/[id].tsx`'s synopsis `Pressable` — role, a static name (q2), `aria-expanded` bound to
+   `synopsisExpanded`, with a comment saying why the prop is not `accessibilityState` so the next
+   reader does not "correct" it back.
+2. `app/series/preview.tsx`'s `PreviewEntryRow` — role and a name that carries the row *and* the
+   action (q3), with a comment citing `prd/19` for why.
+3. The `expanded` prop swap at `new-shows.tsx`:352 and `reconcile.tsx`:364 — **gated on q1 coming back
+   (b)**, two lines.
+4. The test (q6), source-text in the style of `statusDotSurfaces.test.ts`, including the one assertion
+   that `EntryRow.tsx` still says `accessibilityRole="checkbox"` — the guard against a future tidy-up.
+5. The user's check: Tab to the Detail synopsis on the web dev server and press **Space** — the text
+   should expand rather than the page scrolling.
+
+**Out of scope and deliberately not folded in:** the seven `checked`/`selected` sites, where the role
+survives on web and the state does not, so a row announces as a checkbox with **no checked state** —
+an invalid ARIA pairing rather than a missing nicety. Seven sites, two behind Paper components whose
+own forwarding has not been read, none in this plan's files. Round thirty-eight's candidate.
 
 # Plan 66 — The sweep with no budget and no isolation · **SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 
