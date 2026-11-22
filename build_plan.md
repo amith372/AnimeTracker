@@ -10,16 +10,16 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-22
 >
-> > ✅ **PLAN 52 STEP 3 LANDED 2026-11-22, so "continue" MEANS PLAN 52 STEP 4 — and read the
-> > sign-off before building it, because step 4 is NOT only documentation.** `prd/38` q4 was
-> > answered **option 1**: `user_metadata.mal_user_id` **stops being written and is null-cleared**
-> > on every sign-in and link, which is plan 31 step 4's mechanism and makes it retroactive with no
-> > migration. So the callback's three metadata writes change, `__tests__/displayName.test.ts`:95
-> > **inverts in the same commit**, and `CLAUDE.md` guardrail #6's *"what makes 'Continue with
-> > MyAnimeList' idempotent"* sentence plus `prd/15`'s Scope line are corrected with it — that claim
-> > is false, and the `unique` constraint on `mal_accounts.mal_user_id` is what actually does the
-> > job. **Step 5, the dead-link notice, is behind it.** `prd/38`'s own step-4 line calls itself "no
-> > behaviour", which was written before q4 was answered; the sign-off block wins.
+> > ✅ **PLAN 52 STEPS 3 AND 4 BOTH LANDED 2026-11-22, so "continue" MEANS PLAN 52 STEP 5 — the
+> > dead-link notice, the last step of that plan.** It is q2's "both" half: tell the user the MAL
+> > link died rather than letting them find out by pressing push, and refresh `useMalLinkStatus` on
+> > a 403 so the three MAL actions stop being offered from the more-menu. It gets **its own check**,
+> > not check U's. **Step 4 is done and must not be rebuilt**: `user_metadata.mal_user_id` is
+> > null-cleared now, `__tests__/displayName.test.ts`:95 is inverted, and **guardrail #6's
+> > idempotency sentence has been corrected** — the `unique` constraint on
+> > `mal_accounts.mal_user_id` is what makes "Continue with MyAnimeList" idempotent, and the
+> > `user_metadata` copy never did. The **column stays**; a test now pins that too, because "the
+> > field went, so remove it" is the obvious wrong next edit.
 > >
 > > **PLAN 48 IS COMPLETE in code and in documents and owes only CHECK X.** Step 6 landed
 > > 2026-11-22 — the document corrections, and they came to
@@ -5273,7 +5273,7 @@ name cannot be renamed.** That is the argument for declaring it, and it is not i
 **Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
 finish: two files and no code if q1 answers "declare".
 
-# Plan 52 — The link that deletes the way back · **STEPS 2 AND 3 BUILT (2026-11-20 and 2026-11-22), both owing check U, which step 3 extended by one free clause. Steps 4 and 5 are still owed. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
+# Plan 52 — The link that deletes the way back · **STEPS 2, 3 AND 4 BUILT (2026-11-20, then both on 2026-11-22), all three riding check U, which they extended by two free clauses. Only STEP 5 — the dead-link notice — is left. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
 
 `prd/38-the-link-that-deletes-the-way-back.md`. **Round twenty-four's pick, and a candidate the
 round brought — the seventh time running.** The user chose it over the two left on the inherited
@@ -5284,9 +5284,8 @@ list, now offered and passed over four times each.
 `mal-oauth-callback`'s sign-in variant has two resolution keys now: the `mal_accounts` row, then the
 synthetic address, which is derived from the MAL id and so survives the row's deletion. It owes
 **check U**, the user's, which needs a deploy and the SQL editor and **costs that account's MAL
-tokens** (re-linking restores them; the library is in other tables). **Step 3 landed 2026-11-22** — the
-failure wording, below. **Steps 4 and 5 remain**: q4's documentation change, and — since q2
-answered "both" — the dead-link notice.
+tokens** (re-linking restores them; the library is in other tables). **Steps 3 and 4 landed 2026-11-22**,
+both below. **Step 5 remains**: the dead-link notice, since q2 answered "both".
 
 ## Step 3 landed 2026-11-22 — **the one failure path in the app that never met `userFacingMessage`**
 
@@ -5336,6 +5335,48 @@ deleted after it ran.
 unsigned, so a 422 from a genuine race, or from an account past the page cap, still reaches the
 catch-all and now shows the generic sentence. **The deploy is the user's**, and it is the same one
 check U already asks for.
+
+## Step 4 landed 2026-11-22 — **a guardrail's own sentence was the thing that was wrong**
+
+**`user_metadata.mal_user_id` stops being written and is null-cleared** on every sign-in and link
+(`prd/38` q4 option 1, plan 31 step 4's mechanism: Supabase drops a null key, so the removal is
+retroactive with no migration). `createUser` now passes **no `user_metadata` at all** — nothing to
+store and nothing to clear on an account being made that second — where the two update calls pass
+nulls, and the difference is commented at both.
+
+**The claim this step deletes, and why it is worth more than the field.** `CLAUDE.md` guardrail #6
+said `mal_user_id` *"stays because it is what makes 'Continue with MyAnimeList' idempotent"*. It was
+**written in four places and read in none**, and it could not have done that job even if something
+read it: both writes are `.catch(() => {})`, best-effort by design, so it is a resolution key
+allowed to be absent. What actually resolves the question is the **`unique` constraint on
+`mal_accounts.mal_user_id`**, which says so in its own migration comment, plus the derived synthetic
+address that plan 52 step 2 added as a second key. So **the column is load-bearing and the
+`user_metadata` copy was §3(c) exposure with no function** — guardrail #6's own inventory shrinks by
+one row rather than gaining an argument. The guardrail, `prd/15`'s inventory table and
+`__tests__/displayName.test.ts`:95 were all corrected in the same commit, which is what q4's
+sign-off said it would take.
+
+**`prd/15` needed a correction note rather than an edit**, because two of its passages argue
+*against* this change (*"`mal_user_id` **stays**"*, *"load-bearing and cannot simply go"*). They were
+about the **wrong copy of the field** — the column, not the metadata — so the note says which copy
+each sentence is true of and leaves the passages standing as the record of what that PRD decided.
+
+**Three assertions, and one of them is an inversion.** `displayName.test.ts`:95 used to pin
+`mal_user_id: me.id` as the idempotency mechanism; it now asserts no `user_metadata` write carries
+it. Plan 52's own file gained the rest: **one test**, not two, for "cleared, never stored" —
+splitting the no-`me.id` half from the null-is-the-clear half made every mutation fail both halves
+for one reason, and they are one claim — plus a test that the **`mal_accounts` column stays**, which
+is the mutation a later reader is most likely to write ("the field went, so remove it"). **Five
+mutants, each caught**: the id written again, the clear turned into an omission, the clear guarded,
+`createUser` storing metadata again, and the column dropped from an upsert. Each fails exactly one
+assertion in that file; the first also trips the inverted pin in `displayName.test.ts`, which is the
+inversion doing its job. **1211 tests over 85 suites pass; `tsc --noEmit` clean.** The probe was
+deleted after it ran.
+
+**The check is clause 6 of check U** — one query, in the SQL editor the check already sends the user
+to, after two sign-ins that are themselves the clearing writes. The same sitting also gained a hint
+the check was missing: `auth.uid()` is null in the dashboard's SQL editor unless user-impersonation
+is set, so clause 2's `DELETE 0` had one more cause than it listed.
 
 **Three things in step 2 were decided by q1's read rather than chosen, and a later edit must not
 undo them:**

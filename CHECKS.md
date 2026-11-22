@@ -460,8 +460,9 @@ reason to read each of these for what it actually needs before assuming it needs
   yours.*
 
 - [ ] **U. The way back into your own account — and this one costs you the MAL tokens, on purpose.**
-  Plan 52 step 2, built 2026-11-20, **and step 3, built 2026-11-22, which rides the same deploy**
-  (clause 4 below is step 3's half, and it costs nothing). When MyAnimeList refuses a refresh token, the server deletes
+  Plan 52 steps 2, 3 and 4 — built 2026-11-20, 2026-11-22 and 2026-11-22, **all three riding this
+  one deploy**. Clause 4 below is step 3's half and clause 6 is step 4's; neither costs anything
+  beyond the sitting you are already in. When MyAnimeList refuses a refresh token, the server deletes
   the whole `mal_accounts` row — deliberately, and **MAL's refresh tokens last one month**, so any
   account away from the app for a month reaches that path. That row *was* the only record of which
   Supabase account a MAL identity belongs to, so the next "Continue with MyAnimeList" could not
@@ -478,6 +479,10 @@ reason to read each of these for what it actually needs before assuming it needs
      `npx supabase functions deploy mal-oauth-callback --use-api --yes`
   2. **In the Supabase SQL editor, as yourself**, break the link the way a dead token would:
      `delete from mal_accounts where user_id = auth.uid();`
+     (If that reports `DELETE 0` and you are sure it is the right account, `auth.uid()` is null
+     because the editor is running as `postgres` — set the editor's **user-impersonation** dropdown
+     to your account, or paste the literal `user_id` from `select user_id, mal_user_id from
+     mal_accounts;` instead. The clause is about deleting *your own* row, not about `auth.uid()`.)
      **Expected:** `DELETE 1`. If it says `DELETE 0` you are signed in as a different user, or this
      account never linked MAL — either way, stop, because the check needs a MAL-path account.
   3. **Sign out of the app**, then press **"Continue with MyAnimeList"** and approve on MAL as
@@ -493,6 +498,16 @@ reason to read each of these for what it actually needs before assuming it needs
      checking existing accounts." Until this step every failed MAL login forwarded whatever the
      server threw, straight onto that screen.
   5. **Re-link MyAnimeList** from Account, to restore the tokens.
+  6. **Then one query, which is step 4's half.** `user_metadata.mal_user_id` was a MAL identity
+     field held on our server that **nothing in the app ever read** — guardrail #6 credited it with
+     making "Continue with MyAnimeList" idempotent, and that was false; the `unique` constraint on
+     `mal_accounts.mal_user_id` is what does that. It is gone, and the two sign-ins you just did are
+     what clear it from an account that already had it. In the SQL editor:
+     `select email, raw_user_meta_data from auth.users where email like 'mal-%@mal-users.animetracker.app';`
+     **Expected:** for the account you just used, **no `mal_user_id` key and no `mal_username` key**
+     — `{}`, or whatever else that account carries, but neither of those two.
+     **Failure is** either key still present, which means the clearing write did not run (it is
+     best-effort by design, so a failure here is silent) or was deployed without this change.
 
   **Failure is any of:** an **empty** library (you were put into a brand-new account — the old
   behaviour, and the whole defect), any error text on the login screen in clause 3, developer text

@@ -198,15 +198,24 @@ Deno.serve(async (req) => {
       // Best-effort, and deliberately after the upsert: the link itself is the thing that must
       // succeed, and metadata is cosmetic bookkeeping that is not worth failing it over.
       //
-      // `mal_username: null` is **the clear**, not a leftover. Supabase merges the keys handed to
-      // `updateUserById`, and a key whose value is null is removed — so every MAL sign-in or link
-      // an account makes after plan 31 step 4 deletes whatever username was stored for it before.
-      // That is what makes the removal retroactive without a migration (`user_metadata` is not in
-      // supabase/migrations/), and it is why this write is unconditional where it used to be
-      // guarded on having a name to store. `mal_user_id` stays: see Scope in
-      // prd/15-server-side-storage.md — it is what keeps "Continue with MyAnimeList" idempotent.
+      // **Both keys are null, and null is the clear rather than a leftover.** Supabase merges the
+      // keys handed to `updateUserById` and drops any whose value is null, so every MAL sign-in or
+      // link an account makes deletes what was stored for it before — which is what makes both
+      // removals retroactive with no migration (`user_metadata` is not in supabase/migrations/).
+      // `mal_username` went that way in plan 31 step 4; **`mal_user_id` follows in plan 52 step 4**
+      // (prd/38 q4, option 1), because it was **written in four places and read in none**.
+      // Guardrail #6 called it "what makes 'Continue with MyAnimeList' idempotent" and that was
+      // never true: `mal_accounts.mal_user_id`'s unique constraint does that
+      // (20260807000002_mal_accounts.sql:12-14), with the synthetic address as the second key
+      // (plan 52 step 2, the sign-in branch below). So it was a MAL identity field inside MAL
+      // §3(c)'s scope with no function at all — prd/15-server-side-storage.md's inventory loses a
+      // row rather than gaining an argument.
+      //
+      // **This write stays although it now stores nothing**: it is the mechanism that empties the
+      // accounts that linked before 2026-11-22. An omission would leave the field on every one of
+      // them forever, which is the same trap plan 31 step 4's comment recorded for the username.
       await supabaseAdmin.auth.admin
-        .updateUserById(session.user_id, { user_metadata: { mal_user_id: me.id, mal_username: null } })
+        .updateUserById(session.user_id, { user_metadata: { mal_user_id: null, mal_username: null } })
         .catch(() => {});
 
       return session.platform === 'mobile'
@@ -231,18 +240,21 @@ Deno.serve(async (req) => {
     let resolvedUserId: string;
     if (existing) {
       resolvedUserId = existing.user_id;
-      // Every MAL sign-in is a free, already-paid-for chance to put this account's metadata into
-      // the shape plan 31 step 4 wants: `mal_user_id` present, `mal_username` deleted. See the
-      // linking variant above for why null is the clear and why this is no longer conditional.
-      // Best-effort for the same reason as there.
+      // Every MAL sign-in is a free, already-paid-for chance to empty this account's MAL metadata:
+      // both keys null, which is how an account that linked before 2026-11-22 loses the identifier
+      // and one that linked before 2026-11-08 loses the username. See the linking variant above for
+      // why null is the clear, why the identifier went, and why this write stays now that it stores
+      // nothing. Best-effort for the same reason as there.
       await supabaseAdmin.auth.admin
-        .updateUserById(resolvedUserId, { user_metadata: { mal_user_id: me.id, mal_username: null } })
+        .updateUserById(resolvedUserId, { user_metadata: { mal_user_id: null, mal_username: null } })
         .catch(() => {});
     } else {
       // Second key: the synthetic address is *derived* from the MAL id, so it is still correct for
-      // an account whose `mal_accounts` row is gone. Deliberately not `user_metadata.mal_user_id`,
-      // which guardrail #6 claims does this job and does not — it is written best-effort with its
-      // error swallowed, so it is a resolution key allowed to be absent (prd/38 q3, constraint 3).
+      // an account whose `mal_accounts` row is gone. It was never `user_metadata.mal_user_id` — the
+      // field guardrail #6 used to credit with this job — because that write is best-effort with
+      // its error swallowed, making it a resolution key allowed to be absent (prd/38 q3,
+      // constraint 3). Plan 52 step 4 then removed the field outright, so there is nothing left to
+      // be tempted by.
       const recovered = await findUserIdByEmail(malAccountEmail(me.id));
       if (recovered) {
         resolvedUserId = recovered;
@@ -250,10 +262,11 @@ Deno.serve(async (req) => {
         const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
           email: malAccountEmail(me.id),
           email_confirm: true,
-          // A brand-new account has no username to clear, so this writes the identifier alone —
-          // the greeting it would have fed is gone (plan 31 step 4), and src/domain/displayName.ts
-          // renders "Welcome back" for exactly this account class now.
-          user_metadata: { mal_user_id: me.id },
+          // **No `user_metadata` at all.** There is nothing left to store — plan 31 step 4 removed
+          // the username, plan 52 step 4 the identifier — and nothing to clear on an account being
+          // made this second, so the key is absent here where the two writes above pass nulls.
+          // src/domain/displayName.ts renders "Welcome back" for exactly this account class, which
+          // is a shipped path rather than a degraded one.
         });
         if (createError || !created.user) throw createError ?? new Error('Failed to create account');
         resolvedUserId = created.user.id;

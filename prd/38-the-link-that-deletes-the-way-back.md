@@ -413,9 +413,22 @@ text that comes out is not), **six mutants each caught**, 1209 tests over 85 sui
 and read a sentence rather than a code. q3 option 3 stays unsigned, so a 422 from a genuine race
 still reaches the catch-all and shows the generic sentence.
 
-**Step 4 — the documentation, per q4.** Guardrail #6's `mal_user_id` sentence, the two comments at
-:112 and :132, `prd/15`'s Scope line, and `displayName.test.ts`:95 inverted if the write goes. One
-commit, no behaviour.
+~~**Step 4 — the documentation, per q4.**~~ **LANDED 2026-11-22, and "no behaviour" was wrong the
+moment q4 was answered option 1.** `user_metadata.mal_user_id` **stops being written and is
+null-cleared** on both update calls (Supabase drops a null key, so it is retroactive with no
+migration), and `createUser` now passes **no `user_metadata` at all**, having nothing to store and
+nothing to clear. The documents went with it: **guardrail #6's inventory now says nothing is kept in
+`user_metadata`** and records that its own *"what makes 'Continue with MyAnimeList' idempotent"*
+sentence was false — the `unique` constraint on `mal_accounts.mal_user_id` does that, with the
+synthetic address as the second key; `prd/15`'s inventory row became an empty one, with a
+**correction note** rather than an edit for the two passages there that argue *"`mal_user_id`
+stays"*, because both were about the **column** and not the metadata copy; and
+`displayName.test.ts`:95 was **inverted** in the same commit. Plan 52's own test file gained
+"cleared, never stored" (**one** test, not two — split, each mutation failed both halves for one
+reason) and a test that the **column stays**, which is the wrong next edit a reader is most likely
+to make. **Five mutants, each caught**; 1211 tests over 85 suites; `tsc` clean. **It rode check U
+as clause 6** — one query in the SQL editor the check already opens, after two sign-ins that are
+themselves the clearing writes.
 
 **Step 5 — the notice, only if q2 said both.** Tell the user the link died rather than letting them
 find out by pressing push; refresh `useMalLinkStatus` on a 403 so the MAL actions stop being

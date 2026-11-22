@@ -1,6 +1,6 @@
-// Plan 52 steps 2 and 3 — the resolution order in mal-oauth-callback's sign-in variant (prd/38 q6,
-// option 1), and the wording its failures are allowed to use (prd/38 success criterion 3), both
-// asserted over source text.
+// Plan 52 steps 2, 3 and 4 — the resolution order in mal-oauth-callback's sign-in variant (prd/38
+// q6, option 1), the wording its failures are allowed to use (criterion 3), and which MAL identity
+// fields it may keep in `user_metadata` (q4, option 1), all asserted over source text.
 //
 // Why source text and not an import: the function is Deno, calls a real Postgres and a real auth
 // server, and cannot be imported under `jest-expo`. That is the same constraint
@@ -220,5 +220,57 @@ describe('mal-oauth-callback failure wording', () => {
   // recoverable afterwards — was accepted when the constraint was signed.
   test('nothing is printed in exchange', () => {
     expect(source).not.toMatch(/console\./);
+  });
+});
+
+/**
+ * Every `user_metadata: { … }` object the function writes, as source text.
+ *
+ * It exists because the claim under test is about *where* the MAL id may live: the `mal_accounts`
+ * column is load-bearing and must stay, and the `user_metadata` copy had to go, so an assertion
+ * over the whole file would have to say both things about one spelling. These are the metadata
+ * writes alone.
+ */
+function metadataWrites(haystack: string): string[] {
+  return haystack.match(/user_metadata: \{[^}]*\}/g) ?? [];
+}
+
+describe('the MAL identifier is kept where it does something (prd/38 q4, plan 52 step 4)', () => {
+  // Two mutations must fail this, and nothing else in this file: putting `mal_user_id: me.id` back
+  // into either payload (the pre-step-4 code — a MAL identity field held server-side inside MAL
+  // §3(c)'s scope, CLAUDE.md guardrail #6, that nothing in this repo reads), and turning either
+  // clear into a plain omission. **They are one claim and so they are one test**: a write that
+  // stores nothing is only worth keeping because null is the clear, and splitting them made each
+  // mutation fail both halves for the same reason.
+  //
+  // Supabase merges the keys handed to `updateUserById` and drops any whose value is null, so these
+  // two writes are what empty the accounts that linked MAL before 2026-11-22. An omission would
+  // leave the field on every one of them forever — the trap plan 31 step 4 recorded for the
+  // username, which is why that key sits beside this one.
+  test('the MAL id is cleared from user_metadata, never stored in it', () => {
+    const writes = metadataWrites(source);
+    // Two, and no third: createUser passes no user_metadata at all now, having nothing to store
+    // and nothing to clear on an account being made this second.
+    expect(writes).toHaveLength(2);
+    for (const write of writes) {
+      expect(write).toContain('mal_user_id: null');
+      expect(write).toContain('mal_username: null');
+      expect(write).not.toContain('me.id');
+    }
+    // The clears are unconditional — a guard would spare exactly the accounts that need clearing.
+    expect(source).not.toMatch(/if \(.*\)\s*await supabaseAdmin\.auth\.admin\s*\.updateUserById/);
+  });
+
+  // Mutation that must fail this and only this: delete `mal_user_id` from the mal_accounts upserts,
+  // "since the field went". The column is what actually makes "Continue with MyAnimeList"
+  // idempotent — its unique constraint, 20260807000002_mal_accounts.sql:12-14 — and guardrail #6
+  // used to credit the metadata copy with that job. Removing it would create a second Supabase
+  // account per MAL identity, which is criterion 2.
+  test('the mal_accounts column stays, because it is the part that does the work', () => {
+    const upserts = source.match(/from\('mal_accounts'\)\.upsert\(\{[^}]*\}/g) ?? [];
+    expect(upserts).toHaveLength(2);
+    for (const upsert of upserts) expect(upsert).toContain('mal_user_id: me.id');
+    // And the sign-in branch's first resolution key reads that same column.
+    expect(source).toContain(".eq('mal_user_id', me.id)");
   });
 });

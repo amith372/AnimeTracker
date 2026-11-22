@@ -90,9 +90,14 @@ describe('nothing stores or reads a MAL username any more (MAL §3(c), plan 31 s
     // migration. If this ever becomes a plain omission, existing accounts keep the field forever.
     expect(callback).toContain('mal_username: null');
     expect(callback).not.toContain('mal_username: malUsername');
-    // The identifier stays — it is what makes "Continue with MyAnimeList" idempotent rather than
-    // account-creating, per Scope in prd/15-server-side-storage.md.
-    expect(callback).toContain('mal_user_id: me.id');
+    // **This line used to pin `mal_user_id: me.id` as the field that "makes Continue with
+    // MyAnimeList idempotent", and plan 52 step 4 inverted it** (prd/38 q4, option 1): the claim was
+    // false — `mal_accounts.mal_user_id`'s unique constraint is what does that — and the field was
+    // written in four places and read in none, so it is a MAL identity field inside §3(c)'s scope
+    // with no function. It is null-cleared now, by the same mechanism as the username beside it.
+    // The identifier's *table* column stays and is pinned where it belongs, in
+    // __tests__/malAccountResolution.test.ts.
+    expect(callback).not.toContain('user_metadata: { mal_user_id: me.id');
   });
 
   it('the greeting reads no user_metadata at all, so a stale session cannot paint one', () => {
