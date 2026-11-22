@@ -736,8 +736,10 @@ its edge explicitly rather than leave a band nothing exercises.
    header/sidebar in both appearances, and check W looked at the 36 pair across the breakpoint —
    **five of the seven draw sites.** Never looked at: the share page's **26px brand row** (the only
    site `xs` exists for) and its **48px "isn't being shared" state**, both of which a stranger sees
-   without the app, and a **short browser window**. That residue is the user's call, put to them
-   2026-11-22; V and W are closed either way and are not to be re-opened.
+   without the app, and a **short browser window**. **Put to the user 2026-11-22 and answered: they
+   took the short residual check, so that residue is now CHECK X in `CHECKS.md`** — the two
+   share-page screens and the short window, and nothing else. V and W are closed and are not to be
+   re-opened. **X passing closes this plan and deletes this document.**
 
 **Steps 4 and 5 stay separate commits**, as this document asked — though with q3 unchanged, step 5
 is now the smaller and less risky of the two, which is the reverse of what that paragraph assumed.

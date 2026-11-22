@@ -7,8 +7,9 @@ including the reasoning this file compresses away.
 
 **3 of 34 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Outside the gate, T is the newest** — the Remove fix of 2026-11-19, and the one check in this
-file that asks you to turn the network off.
+**Outside the gate, X is the newest** — written 2026-11-22, and it is the only look the share
+page's two marks will ever get. **T** is the one check in this file that asks you to turn the
+network off.
 
 **Cleared, 31 of them:** 1–12, 15, 19–34, 36, 37 — i.e. everything but **13, 14, 35**. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 31 of 34 is the whole gate rather than 31 of 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -571,6 +572,39 @@ reason to read each of these for what it actually needs before assuming it needs
   which is the only way 2px is visible at all. The terminal half is pinned —
   `__tests__/markRadius.test.ts` now counts **two** `size={36}` draws in the Library screen and
   asserts `size={34}` appears nowhere, so the pair cannot drift apart again without a test failing.*
+
+- [ ] **X. The two marks a stranger sees — and the one site the new `xs` token exists for.**
+  Plan 48 step 7, and it is the part of it checks V and W did not reach. Between them they looked at
+  **five of the seven places the mark is drawn**: 76 on login, 64 on the privacy notice, and 36 in
+  the sidebar and both Library headers. The two left are both on the **public share page**, which is
+  the one screen in this app someone can land on without the app — and the smaller of them, at
+  **26px**, is the only reason the radius scale grew an `xs` 6 step at all. `sm` 8 there would have
+  been 0.308 of the side and clipped the artwork *worse* than the old formula; 6 is 0.231 and clips
+  nothing. That arithmetic is pinned by a test. **Whether 6px at a 26px mark reads as a rounded tile
+  rather than a square is not.**
+
+  1. **The 48px mark**, which is the easier one: open your own site with **a slug that was never
+     real** — e.g. `https://animetracker-btpk.onrender.com/s/nope` (or `http://localhost:8081/s/nope`
+     on the dev server). You should get the **"This list isn't being shared"** screen with a mark
+     above it. That is the 48px site, now at an **8px** corner where it used to be 14.4.
+  2. **The 26px mark:** open a **live** share link — the Library's three-dot menu → share controls
+     will give you one if there isn't one already. The mark sits in the header's brand row, beside
+     the word **AnimeTracker**. That is the 26px site, at a **6px** corner where it used to be 7.8.
+     It is the smallest draw in the app, so look at it closely rather than in passing.
+  3. **Then make the browser window short** — drag the bottom edge up until the window is roughly
+     half the screen's height — on **both** of those two screens, and confirm nothing overlaps,
+     clips or becomes unreachable. This is the clause `prd/34` q7 (b) asked for and the one state a
+     measurement at two fixed frames could not settle. **The login screen's own short-window defect
+     is already known and is not this line** — it is the first entry in `build_plan.md`'s "What is
+     still owed", measured at 504px, and it is a layout fix rather than a mark one.
+
+  **What failure looks like:** the 26px mark reading as a **hard-edged square**, or with a corner
+  that looks **cut** rather than rounded (which would mean the ink ceiling was mis-measured, not
+  that the band is wrong); the 26px and 48px marks reading as **two different objects**, which is
+  the whole thing the Brand-Mark Shape Rule exists to prevent; or either share-page screen breaking
+  in a short window. **If the 26px corner is simply too round or too square for your eye, say which
+  — that is a band change in `markRadius`, one line, and it is yours to call**, exactly as the
+  band question in check V was.
 
 - [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both

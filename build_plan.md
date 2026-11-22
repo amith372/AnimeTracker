@@ -26,8 +26,10 @@ check the user runs, and stop.
 > > Checks V and W between them looked at 76, 64 and 36 × 3, which is **five of the seven draw
 > > sites**. What q7 (b) has never had looked at is the share page's **26px brand row** — the only
 > > site `xs` exists for — and its **48px "isn't being shared" state**, the two a stranger sees,
-> > plus a **short browser window**. The user either takes that as a short residual check or closes
-> > the plan on V and W. **Do not re-open V or W either way, and do not decide this for them.**
+> > plus a **short browser window**. **ASKED AND ANSWERED 2026-11-22: the user took the short
+> > residual check, which is now CHECK X in `CHECKS.md`.** So plan 48 is complete in code and in
+> > documents, owes exactly one check, and **X passing is what closes it and deletes `prd/34`**.
+> > Do not re-open V or W.
 > >
 > > **PLAN 48 WAS SIGNED OFF AND STEPS 4 AND 5 BOTH LANDED, all on 2026-11-21.** It was the **last
 > > unsigned PRD in this file**, so **"continue with the sign-offs" now has nothing to take** — do
@@ -2068,11 +2070,24 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
-more have been added since — **checks V and W, both written 2026-11-21, are the newest; they were the first two lines here that needed eyes on a screen rather than a terminal, and both have passed — V the day it was written, W on 2026-11-22.** And
+more have been added since — **check X, written 2026-11-22, is the newest; V and W before it were the first two lines here that needed eyes on a screen rather than a terminal, and both have passed — V the day it was written, W on 2026-11-22. X is what they did not reach.** And
 "the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
 is still the thing that does — but none of them should be lost either. Terminal and reading checks,
-mostly; **V and W were the exceptions — one wanted a look at the app in both appearances, the other a resize across a breakpoint — and both have had them.**
+mostly; **V, W and X are the exceptions — a look at the app in both appearances, a resize across a breakpoint, and two share-page screens plus a short window. V and W have had theirs; X is owed.**
 
+- [ ] **The two marks a stranger sees — check X, written 2026-11-22 and the newest line here.**
+  Plan 48 step 7, and deliberately *narrower* than `prd/34` q7 (b) was written: checks V and W
+  between them covered **five of the seven draw sites** (76 login, 64 privacy, 36 × 3), so what is
+  left is the share page's **26px brand row** and its **48px "isn't being shared" state**, plus the
+  short-window clause, on both. **The 26px site is the only reason the scale grew `xs` 6** — `sm` 8
+  there is 0.308 of the side and would have clipped the artwork worse than the flat-0.3 formula it
+  replaced — so it is the one site where the token's existence, not just its value, is what gets
+  looked at. The arithmetic is pinned by `__tests__/markRadius.test.ts`; whether 6px at 26px reads
+  as a rounded tile is not. Reachable on web without a device: any unreal slug (`/s/nope`) gives the
+  48px screen and a live share link gives the 26px header. Full wording in `CHECKS.md`. **The
+  login screen's own short-window defect is NOT this line** — it is the first entry in "What is
+  still owed", measured at 504px, and it is a layout fix. **If the corner reads wrong to the user's
+  eye it is a band change in `markRadius`, one line** — the same clause check V settled for 64.
 - [x] **One mark size for one role — check W, PASSED 2026-11-22**, the day after it was written.
   Plan 48 step 5. **Nothing moved across the breakpoint, which is the pass**: the three
   header-role draw sites are one size on a real screen and not only in a test.
@@ -5550,7 +5565,7 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **STEPS 4, 5 AND 6 ALL LANDED; CHECKS V AND W BOTH PASSED. Only STEP 7 is left, and it is a question rather than a build: V and W between them looked at five of the seven draw sites, so what q7 (b) still has un-looked-at is the share page's 26px and 48px marks and a short browser window. The sign-off's re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
+# Plan 48 — One mark, six roundnesses · **STEPS 4, 5 AND 6 ALL LANDED; CHECKS V AND W BOTH PASSED. Only STEP 7 is left and it is now **CHECK X**, the user's: V and W between them looked at five of the seven draw sites, so X is the share page's 26px and 48px marks plus a short browser window. **Ticking X closes the plan and deletes `prd/34`.** The sign-off's re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
 
 ## Step 2 landed 2026-11-21 — **the measurement, and it priced q3 rather than eliminating anything**
 
