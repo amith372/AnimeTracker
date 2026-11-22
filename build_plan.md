@@ -77,9 +77,12 @@ check the user runs, and stop.
 > > **not** the unreproduced tab-bar entry below it; different screen, and this one is measured.
 > >
 > > **NOTHING HAS BEEN PUSHED SINCE 2026-11-21 — `git log
-> > --oneline origin/master..HEAD | wc -l` says 66 unpushed, measured 2026-11-22 after round
-> > thirty-six's commit (it read 58 earlier the same day, before plan 52's last steps and this
-> > round landed). ASK BEFORE
+> > --oneline origin/master..HEAD | wc -l` says 71 unpushed, measured 2026-11-22 after round
+> > THIRTY-SEVEN's commit. The figure here before it read 66, also marked measured, and it was
+> > wrong by four: exactly one commit landed in between, so 67 was the most it could have been.
+> > That is the second time this banner's running figure has been caught drifting, so **run the
+> > command and distrust the number beside it, this one included** (it read 58 earlier on
+> > 2026-11-22, before plan 52's last steps and round thirty-six landed). ASK BEFORE
 > > PUSHING**; the old blanket permission was spent on a backlog that no longer exists. The tree
 > > is clean. **Count it, do not carry this number forward** — the running tally in this banner
 > > had drifted by one before it was measured, which is what a hand-incremented count does.
