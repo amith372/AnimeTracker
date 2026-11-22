@@ -45,8 +45,8 @@ check the user runs, and stop.
 > > Do not re-open V or W.
 > >
 > > **PLAN 48 WAS SIGNED OFF AND STEPS 4 AND 5 BOTH LANDED, all on 2026-11-21.** It was the **last
-> > unsigned PRD in this file**, so **"continue with the sign-offs" now has nothing to take** — do
-> > not go looking. Step 2's measurement (the login column, on the user's own dev server) is what
+> > unsigned PRD in this file**, so "continue with the sign-offs" had nothing to take — **until round
+> > thirty-six wrote plan 67 on 2026-11-22, which is now the one thing it takes.** Step 2's measurement (the login column, on the user's own dev server) is what
 > > unblocked it, and the whole sitting is in `prd/34`'s `## SIGNED OFF 2026-11-21` block and in
 > > plan 48's own section. Four questions went to the user; q6 and q7 were settled by verification;
 > > **the re-read forced an eighth the PRD did not contain** — the chosen bands clip *more* ink than
@@ -153,13 +153,30 @@ check the user runs, and stop.
 > > Step 4 gained one line from this: pass `timeout_milliseconds` explicitly, above the budget, for
 > > observability only.
 >
-> **A CLEARED SESSION TOLD TO WRITE A PRD RUNS ROUND THIRTY-SIX — AND THE POOL IS EMPTY.** For the
-> first time since it started being kept, nothing is inherited: see "The candidates for round
-> thirty-six" below. **Sweep first, and sweep `app/` or `src/components/`** — the Edge Functions and
-> the repositories have been swept twice over by rounds thirty-three and thirty-four, and every
-> cleared sweep is listed there so none is repeated. **"Nothing to write" is a legitimate outcome of
-> a round**; say so rather than widening the gated ONA/OVA entry or re-offering the twice-declined
-> CORS note.
+> **ROUND THIRTY-SIX RAN 2026-11-22 AND WROTE `prd/53-the-keys-that-deny-the-filters.md`
+> (plan 67)** — the first round to start with an **empty** pool, so it had nothing to inherit and
+> swept `app/` and `src/components/` as this banner directed before it had anything to offer. **It
+> found TWO candidates, put both up, and the user picked the share page's index keys over the two
+> unlabelled `Pressable`s.** **NOT YET SIGNED OFF — it is the only unsigned PRD in this file**, so
+> "continue with the sign-offs" has exactly one thing to take again. Eight questions, q1 asked alone
+> (whether the identity-free share payload may carry a stable key — a `SPECS.md` §9 amendment, and
+> the recommendation is **no**). **The round killed three of its own claims** before writing: only
+> **one** index key exists in the repo (eleven of twelve lists key by uuid or MAL id),
+> `EntryImageDialog` is **not** a second recycling site, and index keys are **cheaper** not dearer,
+> so the cost here is correctness only. It also found that `expo-image`'s `@platform` tags on
+> `recyclingKey` are **wrong for 57.0.2** — web honours it, which is the platform that matters for a
+> shared URL. Six more sweeps cleared; all of it is in plan 67's section.
+>
+> **THE POOL IS NO LONGER EMPTY — round thirty-six left TWO candidates with their reading already
+> paid for**, both in plan 67's section: the **two tap targets whose twins are labelled**
+> (`series/[id].tsx`:367, `series/preview.tsx`:361 — the round's losing candidate, already narrowed
+> once by verification, with one `validateDOMNesting` hazard named) and **`EntryImageDialog`'s
+> one-frame stale cover** (a different mechanism from plan 67's, deliberately out of its scope). **So
+> a cleared session told to write a PRD runs ROUND THIRTY-SEVEN and has two options to offer** —
+> sweep for a third only if a choice of two is not enough. Do not sweep `app/` or `src/components/`
+> for the already-cleared classes listed in plan 67's section, do not widen the gated ONA/OVA entry,
+> and do not re-offer the twice-declined CORS note. **"Nothing to write" remains a legitimate outcome
+> of a round** — round thirty-six did not need it, but it has still never been recorded.
 >
 > **ROUND THIRTY-ONE RAN 2026-11-20 AND WROTE BOTH ITS CANDIDATES IN ONE SITTING** — the user
 > suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
@@ -272,7 +289,9 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **THERE ARE NONE LEFT, as of 2026-11-21.** Plan 48 (`prd/34`)
+> **"continue with the sign-offs"** → **PLAN 67 (`prd/53`), and only it, as of 2026-11-22** — round
+> thirty-six wrote it the same day and it is the only unsigned PRD in this file. Its q1 is asked
+> alone. ~~THERE ARE NONE LEFT, as of 2026-11-21.~~ Plan 48 (`prd/34`)
 > was the last, and it was **signed off 2026-11-21** once step 2's measurement was taken the same
 > day — four questions to the user, q6/q7 settled by verification, and an **eighth the re-read
 > forced** (the chosen bands clip more ink than today at the 26px site, so the radius scale gains
@@ -578,18 +597,28 @@ check the user runs, and stop.
 > `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
 > every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
 >
-> ### The candidates for round thirty-six — **NONE. The pool is empty for the first time since it
-> started being kept, and nothing below is an answer.** *(Round thirty-three took the first of round
+> ### The candidates for round THIRTY-SEVEN — **TWO, both left by round thirty-six with their reading paid for, and both written out in PLAN 67's section rather than here** *(the two unlabelled `Pressable`s — round thirty-six's losing candidate — and `EntryImageDialog`'s one-frame stale cover)*
+>
+> ~~### The candidates for round thirty-six — **NONE. The pool is empty for the first time since it
+> started being kept, and nothing below is an answer.**~~ — **round thirty-six ran 2026-11-22, swept
+> `app/` and `src/components/` as instructed, found two candidates of its own and took the share
+> page's index keys as `prd/53`/plan 67.** *(Round thirty-three took the first of round
 > thirty-two's two as `prd/50`/plan 64; round thirty-four took the library poll as `prd/51`/plan 65,
 > both 2026-11-20; round thirty-five took the last one as `prd/52`/plan 66 on 2026-11-21.)*
 >
-> **So a cleared session told to write a PRD has nothing to offer and must sweep first.** Round
-> thirty-four already tried and came back empty, which is the warning: the Edge Functions and the
-> repositories have both been swept recently and twice over. **Sweep `app/` and `src/components/`** —
-> neither has been swept in several rounds, and every cleared sweep is listed below so none is
-> repeated. If a sweep genuinely finds nothing, say so and stop rather than widening a gated entry or
-> re-offering the twice-declined one; **"nothing to write" is a legitimate outcome of a round** and
-> this file has never recorded it.
+> **So round thirty-seven inherits two options and need not sweep to have something to offer** —
+> which is the first time that has been true in several rounds. **Round thirty-six cleared six more
+> classes in `app/` and `src/components/`, all listed in plan 67's section and none to be re-run:**
+> every `catch` in both directories sets a user-facing message (fifteen read); all four bare
+> `.then()` calls are safe because both repositories behind them catch internally; there is no
+> `setInterval`, `setTimeout` or `addEventListener` anywhere in either directory except
+> `discover.tsx`'s `BackHandler`, which cleans up; no state is initialised from a prop and both
+> dialogs that outlive their subject reset on it; no colour is hardcoded outside the token system
+> except `#fff` on a brand gradient; and **eleven of the twelve `FlatList`/`SectionList` call sites
+> key by a uuid or a MAL id**, so the index key plan 67 fixes is the only one in the repo. The Edge
+> Functions and the repositories were swept twice over by rounds thirty-three and thirty-four, so a
+> third direction is what a sweep should take if one is needed at all. **"Nothing to write" is still
+> a legitimate outcome of a round** and this file has still never recorded it.
 >
 > - ~~**The 60-second library poll that `queryClient.ts` says does not exist**~~ — **TAKEN
 >   2026-11-20 as `prd/51`, plan 65.** The defect verified in both files exactly as the entry
@@ -4092,6 +4121,110 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 67 — The keys that deny the filters · **WRITTEN 2026-11-22 by round thirty-six and NOT YET SIGNED OFF — it is the only unsigned PRD in this file. Eight questions, q1 asked alone because it decides whether the option set has three members or two. Small in the code: one or two client files, no migration, no deploy, and a payload change only if q1 says yes**
+
+`prd/53-the-keys-that-deny-the-filters.md`. **Round thirty-six's own candidate — the pool was empty,
+so the round had nothing to inherit and had to sweep before it had anything to offer.** It swept
+`app/` and `src/components/` as the banner directed, found **two** candidates, put both up, and the
+user picked this one.
+
+**The defect.** `app/s/[slug].tsx`:290 keys the public share page's `FlatList` by array index, and
+the comment above it (`:287-289`) gives as its warrant that the list is "rendered once per load with
+no reordering, insertion or removal for an index to get wrong." **Its first clause is true — the
+payload carries no ids, by design — and its second is false:** `rows` is the end of a three-stage
+filter chain in the same component (`:176-178` bucket, `:180-187` kind lens, `:200-202` genre), all
+driven by chips the viewer taps. Removal is precisely the mutation an index key cannot survive, so
+one tap re-keys every cell below the first removal and hands each component instance a different
+show.
+
+**The symptom is the cover art, and `expo-image` documents it as the reason the fix prop exists.**
+`SeriesRow` holds no state, so its text updates instantly; `CoverImage` (`:622`) holds state inside
+`expo-image`'s `<Image>`, which has `transition={180}` and **no `recyclingKey`**. From the installed
+**57.0.2**, `src/Image.types.ts`:227-235: changing `recyclingKey` "resets the image view content to
+blank or a placeholder before loading … **to prevent showing the previous source before the new one
+fully loads.**" So a stranger taps a genre chip and a cell keeps drawing the previous show's poster
+beside the new show's title until the new URL arrives.
+
+**Three claims the round made to itself and then killed — the dramatic version did not survive
+`node_modules/`, and the honest version is smaller and better evidenced:**
+
+- **"Several lists recycle."** No: **all twelve** `FlatList`/`SectionList` call sites in `app/` and
+  `src/components/` were listed and their `keyExtractor`s read, and eleven key by a uuid or a MAL id.
+  `s/[slug].tsx`:290 is **the only index key in the repo**. One site, not a class — which is the
+  argument against changing `CoverImage`'s other twelve callers.
+- **"`EntryImageDialog` is a second recycling site."** No: `:69-72` renders an `ActivityIndicator`
+  **instead of** `CoverImage` while loading, so the image unmounts between opens. **Checked so no
+  later round re-checks it.** What the reading *did* find there is carried forward as its own
+  candidate (below).
+- **"Index keys are also slower."** Backwards. A reused cell re-renders; a re-keyed cell remounts, so
+  index keys are the **cheaper** of the two and this plan's correct fix costs a little more. **The
+  cost here is correctness only** — said out loud because `prd/9` made this screen's load time a
+  criterion and this plan will not move it.
+
+**One finding that closes the obvious fix and makes q1 a decision rather than a judgment.**
+`SPECS.md` §9 says the share function "returns a hand-built whitelist — **no ids**", and
+`sharedLibraryMapping.ts`:19-21 repeats it at the type, with
+`__tests__/sharedLibraryFunction.test.ts` holding it there. So **adding a stable key to the payload
+is a spec amendment, not an implementation detail.** A real distinction is available — a `series`
+row's uuid identifies an anime record, not a person, and §9's §4(f) reasoning is about people — but
+the sentence is flat and the whitelist is deliberate, so it goes to the user. **The recommendation is
+no:** the symptom has a documented client-side remedy that needs no identity at all, so a spec
+amendment would spend a compliance decision on something free.
+
+**A third finding that a builder must not undo.** `Image.types.ts`:232-233 tags `recyclingKey`
+`@platform android` / `@platform ios` **only**, and that tag is **wrong for this version**.
+`src/ExpoImage.web.tsx` destructures it (`:76`), folds it into the animation key (`:54-57`, `:103`,
+`:136`) and passes it to `AnimationManager`, whose `:125-128` drops every mounted node back to the
+placeholder when it changes. **Web honours it** — which matters, because a stranger holding a share
+URL is on a browser. Do not read the `@platform` tags as a reason to reject q2's recommended option.
+
+**What else the sweep cleared, recorded so no later round re-runs it:**
+
+- **Every `catch` in `app/` and `src/components/` — fifteen — sets a user-facing message or routes
+  to an error state.** The one that looked like an exception (`new-shows.tsx`:196) calls
+  `setSaveError` at `:200`.
+- **All four bare `.then()` calls with no `.catch` are safe, provably.** `AddSeriesDialog.tsx`:124,
+  `EntryImageDialog.tsx`:35, `series/preview.tsx`:77, `series/[id].tsx`:137 — and both repositories
+  behind them catch internally and resolve to a null/empty value (`SynopsisRepository.ts`:21-29,
+  `EntryImageRepository.ts`:21-31). **This extends round thirty's `app/`-only catch sweep to
+  `src/components/`.**
+- **No leaked timer or listener anywhere in either directory.** No `setInterval`, no `setTimeout`, no
+  `addEventListener` except `discover.tsx`:114-123's `BackHandler`, which removes its subscription.
+- **No state initialised from a prop**, and both dialogs that outlive their subject reset on it
+  (`AddSeriesDialog.tsx`:98-112, `ShareListDialog.tsx`:70-78).
+- **No hardcoded colour outside the token system** except `#FFFFFF`/`#fff` sitting on a brand
+  gradient, documented at each site.
+
+## The candidates round thirty-six leaves behind — **the pool is NOT empty any more, and both entries' reading is paid for**
+
+- **Two tap targets whose twins are labelled.** `app/series/[id].tsx`:367 (the synopsis
+  expand/collapse) and `app/series/preview.tsx`:361 (the entry row that opens the cover/summary
+  popup) carry **no** `accessibilityRole`, `accessibilityLabel` or `accessibilityState` — while their
+  exact twins do: `preview.tsx`:96-97 labels its own synopsis toggle "Read the full summary" with a
+  comment saying the wording was deliberately matched to the Detail screen's, and `[id].tsx`:905
+  labels the very dialog `preview.tsx`:361 opens. `[id].tsx` carries **25** accessibility props and
+  misses its own synopsis. This is not "a11y is missing" — it is a documented convention with
+  **exactly two holes**, and the label text already exists in the repo.
+  **This was the round's other candidate and the user chose the keys over it**, so it is an option a
+  later round may offer, not something to fold into plan 67.
+  **Verification already narrowed it once, and a round taking it must not re-inflate the claim:**
+  react-native-web's `Pressable` sets `tabIndex = disabled ? -1 : 0`
+  (`node_modules/react-native-web/dist/exports/Pressable/index.js`:118-132), so **both controls are
+  keyboard-reachable today** and `PressResponder.js`:69-71 activates them on **Enter**. What is
+  actually lost is **Space** (`isSpacebar && isButtonish`, and `isButtonish` is false with no role),
+  any announced role or activation hint, and — on the Detail synopsis only — any expanded/collapsed
+  state. **One hazard to check before building it:** `EntryRow.tsx`:15-17 records that
+  `accessibilityRole="button"` on a Pressable wrapping Paper components produced `validateDOMNesting`
+  warnings on every render, because react-native-web turns the role into a real `<button>`
+  (`propsToAccessibilityComponent.js`'s `roleComponents.button`). The synopsis toggle wraps two
+  `<Text>`s and is safe; `preview.tsx`:361 wraps `<AiringBadge />` as well, which must be read first.
+- **`EntryImageDialog` can draw the previous entry's cover for one paint.** A *different* mechanism
+  from plan 67's and deliberately out of its scope. `:30-44`'s effect sets `loading` **after** the
+  render in which `entry` changed, so on that first paint `loading` is still `false` from the last
+  completed load and `imageUrl` is still the previous entry's — and `:71` draws it at 200×280. One
+  frame, state-update ordering rather than view recycling, one file. Small; recorded so the reading
+  is not paid for twice.
 
 # Plan 66 — The sweep with no budget and no isolation · **SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 
