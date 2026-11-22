@@ -682,7 +682,7 @@ reason to read each of these for what it actually needs before assuming it needs
   — that is a band change in `markRadius`, one line, and it is yours to call**, exactly as the
   band question in check V was.
 
-- [ ] **Z. The covers on your shared list, when a stranger taps a filter — and the pass is that nothing happens.**
+- [x] **Z. PASSED 2026-11-22, the day it was built — the covers on a shared list when a stranger taps a filter, and the pass was that nothing happened.**
   Plan 67, built 2026-11-22. The public share page used to key its list by position in the
   **filtered** array while three chip rows narrow that array, so removing one row slid every row
   below it onto a different show's cell. The text swapped instantly; the **cover did not**, because

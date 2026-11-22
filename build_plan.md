@@ -156,15 +156,16 @@ check the user runs, and stop.
 > > observability only.
 >
 > **ROUND THIRTY-SIX RAN 2026-11-22 AND WROTE `prd/53-the-keys-that-deny-the-filters.md`
-> (plan 67)** — the first round to start with an **empty** pool, so it had nothing to inherit and
+> (plan 67 — the file is **deleted**, the plan having closed the same day; it is one line in "The
+> finished plans" and the rest is in `git log`)** — the first round to start with an **empty** pool, so it had nothing to inherit and
 > swept `app/` and `src/components/` as this banner directed before it had anything to offer. **It
 > found TWO candidates, put both up, and the user picked the share page's index keys over the two
 > unlabelled `Pressable`s.** **SIGNED OFF THE SAME DAY** — two of the eight to the user,
 > both as recommended, but **q2’s answer was an option the PRD did not contain** (stamp the position
 > the response gave, in `toSharedLibrary`) and **two of q2’s four were WITHDRAWN because a composite
 > key can omit a row**. q1 (the `SPECS.md` §9 amendment) came back **no**, so the payload is
-> untouched. **ONE step, two files plus a test, no migration, no deploy, nothing blocked on anyone
-> — and it is the smallest buildable thing in this file.** **The round killed three of its own claims** before writing: only
+> untouched. **ONE step, two files plus a test, no migration, no deploy — and it was built and
+> checked the same day, so none of that is owed any more.** **The round killed three of its own claims** before writing: only
 > **one** index key exists in the repo (eleven of twelve lists key by uuid or MAL id),
 > `EntryImageDialog` is **not** a second recycling site, and index keys are **cheaper** not dearer,
 > so the cost here is correctness only. It also found that `expo-image`'s `@platform` tags on
@@ -172,10 +173,13 @@ check the user runs, and stop.
 > shared URL. **That last finding stopped being load-bearing at sign-off**: q2's answer touches no
 > image code, so it and the `recyclingKey` reading are now the **diagnosis** of what a viewer sees
 > and nothing rests on them (which is why success criterion 2 had to be rewritten). Six more sweeps
-> cleared; all of it is in plan 67's section.
+> cleared, **and they are listed under "The candidates for round THIRTY-SEVEN" below**, having been
+> moved there out of plan 67's section when it closed.
 >
-> ✅ **PLAN 67 WAS BUILT THE SAME DAY, on the user’s “build plan 67” — its one step landed
-> 2026-11-22 and it owes only CHECK Z.** `sharedLibraryMapping.ts` stamps each row with its
+> ✅ **PLAN 67 IS CLOSED — written, signed, built AND checked on 2026-11-22. CHECK Z PASSED the
+> same day, so the plan owes nothing, its section is gone and `prd/53` is deleted; it is one line
+> in "The finished plans" now. Z may not be re-opened.** Its one step landed
+> 2026-11-22. `sharedLibraryMapping.ts` stamps each row with its
 > position in the response, `app/s/[slug].tsx` keys on that instead of on an index into the
 > filtered array, and five tests hold both ends. **The build pinned one thing the sign-off had left
 > unpinned, and it is the one that matters:** a source-text test now requires
@@ -187,13 +191,14 @@ check the user runs, and stop.
 > step 1 (their deploy).
 >
 > **THE POOL IS NO LONGER EMPTY — round thirty-six left TWO candidates with their reading already
-> paid for**, both in plan 67's section: the **two tap targets whose twins are labelled**
+> paid for**, both now under "The candidates for round THIRTY-SEVEN" below (they were moved there
+> when plan 67 closed and its section went): the **two tap targets whose twins are labelled**
 > (`series/[id].tsx`:367, `series/preview.tsx`:361 — the round's losing candidate, already narrowed
 > once by verification, with one `validateDOMNesting` hazard named) and **`EntryImageDialog`'s
 > one-frame stale cover** (a different mechanism from plan 67's, deliberately out of its scope). **So
 > a cleared session told to write a PRD runs ROUND THIRTY-SEVEN and has two options to offer** —
 > sweep for a third only if a choice of two is not enough. Do not sweep `app/` or `src/components/`
-> for the already-cleared classes listed in plan 67's section, do not widen the gated ONA/OVA entry,
+> for the already-cleared classes listed with those candidates, do not widen the gated ONA/OVA entry,
 > and do not re-offer the twice-declined CORS note. **"Nothing to write" remains a legitimate outcome
 > of a round** — round thirty-six did not need it, but it has still never been recorded.
 >
@@ -616,7 +621,36 @@ check the user runs, and stop.
 > `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
 > every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
 >
-> ### The candidates for round THIRTY-SEVEN — **TWO, both left by round thirty-six with their reading paid for, and both written out in PLAN 67's section rather than here** *(the two unlabelled `Pressable`s — round thirty-six's losing candidate — and `EntryImageDialog`'s one-frame stale cover)*
+> ### The candidates for round THIRTY-SEVEN — **TWO, both left by round thirty-six with their reading already paid for** *(they lived in plan 67’s section and were moved here when that plan closed on 2026-11-22 and its section went)*
+>
+>
+> - **Two tap targets whose twins are labelled.** `app/series/[id].tsx`:367 (the synopsis
+>   expand/collapse) and `app/series/preview.tsx`:361 (the entry row that opens the cover/summary
+>   popup) carry **no** `accessibilityRole`, `accessibilityLabel` or `accessibilityState` — while their
+>   exact twins do: `preview.tsx`:96-97 labels its own synopsis toggle "Read the full summary" with a
+>   comment saying the wording was deliberately matched to the Detail screen's, and `[id].tsx`:905
+>   labels the very dialog `preview.tsx`:361 opens. `[id].tsx` carries **25** accessibility props and
+>   misses its own synopsis. This is not "a11y is missing" — it is a documented convention with
+>   **exactly two holes**, and the label text already exists in the repo.
+>   **This was the round's other candidate and the user chose the keys over it**, so it is an option a
+>   later round may offer, not something to fold into plan 67.
+>   **Verification already narrowed it once, and a round taking it must not re-inflate the claim:**
+>   react-native-web's `Pressable` sets `tabIndex = disabled ? -1 : 0`
+>   (`node_modules/react-native-web/dist/exports/Pressable/index.js`:118-132), so **both controls are
+>   keyboard-reachable today** and `PressResponder.js`:69-71 activates them on **Enter**. What is
+>   actually lost is **Space** (`isSpacebar && isButtonish`, and `isButtonish` is false with no role),
+>   any announced role or activation hint, and — on the Detail synopsis only — any expanded/collapsed
+>   state. **One hazard to check before building it:** `EntryRow.tsx`:15-17 records that
+>   `accessibilityRole="button"` on a Pressable wrapping Paper components produced `validateDOMNesting`
+>   warnings on every render, because react-native-web turns the role into a real `<button>`
+>   (`propsToAccessibilityComponent.js`'s `roleComponents.button`). The synopsis toggle wraps two
+>   `<Text>`s and is safe; `preview.tsx`:361 wraps `<AiringBadge />` as well, which must be read first.
+> - **`EntryImageDialog` can draw the previous entry's cover for one paint.** A *different* mechanism
+>   from plan 67's and deliberately out of its scope. `:30-44`'s effect sets `loading` **after** the
+>   render in which `entry` changed, so on that first paint `loading` is still `false` from the last
+>   completed load and `imageUrl` is still the previous entry's — and `:71` draws it at 200×280. One
+>   frame, state-update ordering rather than view recycling, one file. Small; recorded so the reading
+>   is not paid for twice.
 >
 > ~~### The candidates for round thirty-six — **NONE. The pool is empty for the first time since it
 > started being kept, and nothing below is an answer.**~~ — **round thirty-six ran 2026-11-22, swept
@@ -627,7 +661,7 @@ check the user runs, and stop.
 >
 > **So round thirty-seven inherits two options and need not sweep to have something to offer** —
 > which is the first time that has been true in several rounds. **Round thirty-six cleared six more
-> classes in `app/` and `src/components/`, all listed in plan 67's section and none to be re-run:**
+> classes in `app/` and `src/components/`, listed here and none to be re-run:**
 > every `catch` in both directories sets a user-facing message (fifteen read); all four bare
 > `.then()` calls are safe because both repositories behind them catch internally; there is no
 > `setInterval`, `setTimeout` or `addEventListener` anywhere in either directory except
@@ -3356,6 +3390,19 @@ checks live. The gate's own detail bullets name the plan each line belongs to, w
 numbers are not repeated here except where this file had already stated them. What each plan found,
 decided and cost is in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
+- **Plan 67 — The keys that deny the filters** · written, signed and done 2026-11-22, one
+  step; **check Z passed the same day**. Round thirty-six's candidate. The public share page keyed
+  its list by index into the *filtered* array while three chip rows narrow it, so a tap slid every
+  row below the first removal onto another show's cell and `expo-image` held the previous cover —
+  posters beside the wrong titles, on the one route a stranger can land on. `toSharedLibrary` now
+  stamps each row with its position in the **unfiltered** response. **Two things worth knowing
+  live in tests rather than here:** a source-text test requires
+  `supabase/functions/shared-library`'s `.order('title')`, because the stamped position is an
+  identity only while the server's order is deterministic and nothing client-side can enforce it;
+  and the key test is written as the defect, asserting the survivors of a filter keep `1, 3, 4`
+  where an index would have called them `0, 1, 2`. Sign-off withdrew two options because a
+  content-derived key can make React omit a row. `prd/53-the-keys-that-deny-the-filters.md`
+  deleted when Z passed.
 - **Plan 1 — Recommendations with deeper taste and real variety** · done 2026-10-14. Nine steps,
   all checked. `prd/1-recommendation-variety.md` deleted when step 8 landed; what it left owed is
   in "What is still owed".
@@ -4140,204 +4187,6 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
-
-# Plan 67 — The keys that deny the filters · **COMPLETE IN CODE 2026-11-22 — written, signed and built the same day, its one step. It owes CHECK Z, the user’s, and nothing else; `prd/53` is kept until Z clears. SIGNED OFF 2026-11-22. Two of the eight went to the user and both came back as recommended — but q2's recommendation was NOT one of the options the PRD offered: the re-read produced a better fix, WITHDREW two of q2's four because a composite key can omit a row, and made success criterion 2 wrong. ONE step, two files plus a test, no migration, no deploy, no payload change, nothing blocked on anyone**
-
-`prd/53-the-keys-that-deny-the-filters.md`. **Round thirty-six's own candidate — the pool was empty,
-so the round had nothing to inherit and had to sweep before it had anything to offer.** It swept
-`app/` and `src/components/` as the banner directed, found **two** candidates, put both up, and the
-user picked this one.
-
-**The defect.** `app/s/[slug].tsx`:290 keys the public share page's `FlatList` by array index, and
-the comment above it (`:287-289`) gives as its warrant that the list is "rendered once per load with
-no reordering, insertion or removal for an index to get wrong." **Its first clause is true — the
-payload carries no ids, by design — and its second is false:** `rows` is the end of a three-stage
-filter chain in the same component (`:176-178` bucket, `:180-187` kind lens, `:200-202` genre), all
-driven by chips the viewer taps. Removal is precisely the mutation an index key cannot survive, so
-one tap re-keys every cell below the first removal and hands each component instance a different
-show.
-
-**The symptom is the cover art, and `expo-image` documents it as the reason the fix prop exists.**
-`SeriesRow` holds no state, so its text updates instantly; `CoverImage` (`:622`) holds state inside
-`expo-image`'s `<Image>`, which has `transition={180}` and **no `recyclingKey`**. From the installed
-**57.0.2**, `src/Image.types.ts`:227-235: changing `recyclingKey` "resets the image view content to
-blank or a placeholder before loading … **to prevent showing the previous source before the new one
-fully loads.**" So a stranger taps a genre chip and a cell keeps drawing the previous show's poster
-beside the new show's title until the new URL arrives.
-
-**Three claims the round made to itself and then killed — the dramatic version did not survive
-`node_modules/`, and the honest version is smaller and better evidenced:**
-
-- **"Several lists recycle."** No: **all twelve** `FlatList`/`SectionList` call sites in `app/` and
-  `src/components/` were listed and their `keyExtractor`s read, and eleven key by a uuid or a MAL id.
-  `s/[slug].tsx`:290 is **the only index key in the repo**. One site, not a class — which is the
-  argument against changing `CoverImage`'s other twelve callers.
-- **"`EntryImageDialog` is a second recycling site."** No: `:69-72` renders an `ActivityIndicator`
-  **instead of** `CoverImage` while loading, so the image unmounts between opens. **Checked so no
-  later round re-checks it.** What the reading *did* find there is carried forward as its own
-  candidate (below).
-- **"Index keys are also slower."** Backwards. A reused cell re-renders; a re-keyed cell remounts, so
-  index keys are the **cheaper** of the two and this plan's correct fix costs a little more. **The
-  cost here is correctness only** — said out loud because `prd/9` made this screen's load time a
-  criterion and this plan will not move it.
-
-**One finding that closes the obvious fix and makes q1 a decision rather than a judgment.**
-`SPECS.md` §9 says the share function "returns a hand-built whitelist — **no ids**", and
-`sharedLibraryMapping.ts`:19-21 repeats it at the type, with
-`__tests__/sharedLibraryFunction.test.ts` holding it there. So **adding a stable key to the payload
-is a spec amendment, not an implementation detail.** A real distinction is available — a `series`
-row's uuid identifies an anime record, not a person, and §9's §4(f) reasoning is about people — but
-the sentence is flat and the whitelist is deliberate, so it goes to the user. **The recommendation is
-no:** the symptom has a documented client-side remedy that needs no identity at all, so a spec
-amendment would spend a compliance decision on something free.
-
-**A third finding that a builder must not undo.** `Image.types.ts`:232-233 tags `recyclingKey`
-`@platform android` / `@platform ios` **only**, and that tag is **wrong for this version**.
-`src/ExpoImage.web.tsx` destructures it (`:76`), folds it into the animation key (`:54-57`, `:103`,
-`:136`) and passes it to `AnimationManager`, whose `:125-128` drops every mounted node back to the
-placeholder when it changes. **Web honours it** — which matters, because a stranger holding a share
-URL is on a browser. Do not read the `@platform` tags as a reason to reject q2's recommended option.
-
-**What else the sweep cleared, recorded so no later round re-runs it:**
-
-- **Every `catch` in `app/` and `src/components/` — fifteen — sets a user-facing message or routes
-  to an error state.** The one that looked like an exception (`new-shows.tsx`:196) calls
-  `setSaveError` at `:200`.
-- **All four bare `.then()` calls with no `.catch` are safe, provably.** `AddSeriesDialog.tsx`:124,
-  `EntryImageDialog.tsx`:35, `series/preview.tsx`:77, `series/[id].tsx`:137 — and both repositories
-  behind them catch internally and resolve to a null/empty value (`SynopsisRepository.ts`:21-29,
-  `EntryImageRepository.ts`:21-31). **This extends round thirty's `app/`-only catch sweep to
-  `src/components/`.**
-- **No leaked timer or listener anywhere in either directory.** No `setInterval`, no `setTimeout`, no
-  `addEventListener` except `discover.tsx`:114-123's `BackHandler`, which removes its subscription.
-- **No state initialised from a prop**, and both dialogs that outlive their subject reset on it
-  (`AddSeriesDialog.tsx`:98-112, `ShareListDialog.tsx`:70-78).
-- **No hardcoded colour outside the token system** except `#FFFFFF`/`#fff` sitting on a brand
-  gradient, documented at each site.
-
-## The sign-off, 2026-11-22 — **two asked, both as recommended, and the answer to the second was an option the PRD did not contain**
-
-Answers: **q1 (a)** the payload stays identity-free — so `SPECS.md` §9, the mapping comment and
-`__tests__/sharedLibraryFunction.test.ts` are untouched and the Edge Function is out of scope;
-**q2 a NEW option (e)**; **q3 MOOT** and withdrawn; **q4 (a)** with corrected wording; **q5 (a)**,
-which only became available because of q2; **q6 (a)** the dev server on web, throttled; **q7 (a)**
-and **q8 (a)**, no `DESIGN.md` and no `CLAUDE.md` change. Full reasoning is in `prd/53`'s
-`## SIGNED OFF 2026-11-22` block; the five things worth carrying here are:
-
-**1. q2's (b) and (c) are WITHDRAWN, not declined — a composite key can omit a row.** The PRD priced
-a title/type/entry-count composite as "degrades to today's bug for the colliding pair". **That is
-wrong in the direction that matters:** React's own duplicate-key warning says non-unique keys "may
-cause children to be duplicated and/or **omitted**", so two series sharing a title, type and entry
-count could leave one **silently missing from a public page** — a condition index keys cannot
-produce, indices being unique by construction. It is a regression risk the current code does not
-carry, so it comes off the table rather than being argued down. **This is the second consecutive
-sign-off to withdraw an option rather than decline it** (plan 63's q5(b) was the first), and the
-shape is the same both times: the option is not weaker than the recommendation, it is unsafe.
-
-**2. The fix taken is the one the PRD never listed: stamp the position the response gave.**
-`toSharedLibrary` is already a pure `.map((row) => …)`, so `.map((row, index) => … key:
-String(index))` hands every row the index it held in the **unfiltered** response — invariant under
-the one mutation that happens. The page then reads `keyExtractor={(s) => s.key}`, the shape
-`discover.tsx`:196 and `reconcile.tsx`:128 already use (the *shape* is shared; the key's source
-differs in all three). Collision-free by construction, no wire change, no shared component touched,
-**pure** — and verified to break none of the twenty assertions in
-`__tests__/sharedLibraryMapping.test.ts`, every one of which is per-field except the empty-payload
-case at `:339`.
-
-**3. It is sound only because the server orders, and that had to be read rather than assumed.**
-`supabase/functions/shared-library/index.ts`:122 ends the series select with **`.order('title')`**.
-This was not academic: `useSharedLibrary` sets no override and inherits `queryClient.ts`:17's
-`refetchOnWindowFocus: true`, so the page **does** refetch, and an unordered select would have
-re-stamped different keys on every focus. **Had that `order` been absent, option (e) would have been
-unsound and the sign-off would have gone the other way.** The step cites the line in a comment so a
-later hand removing the `order` can see what depends on it.
-
-**4. Success criterion 2 was wrong and is rewritten — the PRD's two best findings stop being
-load-bearing.** Criterion 2 made `expo-image`'s `recyclingKey` documentation and its wrong
-`@platform` tags the warrant for the *fix*. With q2's answer **nothing in the fix touches
-`expo-image` at all**: those findings are the **diagnosis of the symptom** and keep their place as
-the explanation of what a viewer sees, but no step rests on them. The mechanism is React
-reconciliation by key.
-
-**5. The chosen option is visually BETTER than q2(a), and that corrects the sign-off's own first
-reading — which is what the check now turns on.** Under `recyclingKey`, filtering down leaves every
-cell below the first removal mounted holding a different series, so each resets to the placeholder
-and reloads, **including rows that were already on screen**. Under the stamped position those rows
-keep their keys, stay mounted, and their images are never touched. **So the pass is that filtering
-down changes no poster at all** — a sharper check than "no mismatched poster", and the wrong check
-under (a).
-
-**The plan collapses to ONE step.** q1's "no" deletes the third; the test is over a pure function in
-the same two files, and a step whose check is `npx jest` is not a user check — so it folds in, as
-plan 65's did. Edge cases 1 and 2 become **moot** rather than handled (a positional key is not
-content-derived and no image-level key is involved); edge case 5 reverses direction — throttling is
-what makes *today's* bug visible, and after the fix nothing should load at all on filtering down.
-**The next free check letter is `Z`**, A–Y all being taken; the single-letter scheme runs out after
-it, which is the next check's problem and not this one's.
-
-### Step 1 LANDED 2026-11-22 — **the whole plan, the same day it was written and signed. Owes check `Z` and nothing else**
-
-**One line of the compressed record:** `toSharedLibrary` stamps each row with its position in the
-response, `app/s/[slug].tsx` keys on it instead of on an index into the filtered array, and five
-tests hold both ends — built 2026-11-22, typecheck clean, 1226 tests passing (up from 1221).
-
-**What the build added that the sign-off did not commit to, and it is the better half of the
-test.** The sign-off named three pure properties to pin (unique, order-preserving, and a filtered
-subset keeps each row's key). The build pinned two **source-text** facts as well, in the same file
-and in the style of `__tests__/entryRowShape.test.ts`:
-
-- **`app/s/[slug].tsx` contains `keyExtractor={(s) => s.key}` and no longer contains
-  `keyExtractor={(_, index) => String(index)}`.** The mapping test cannot see the consumer, so
-  without this nothing stopped a later hand putting the index back — which criterion 6 asks for in
-  so many words.
-- **`supabase/functions/shared-library/index.ts` still contains `.order('title')`.** This is the one
-  the sign-off's finding 3 identified and left unpinned: the stamping is an identity *only* because
-  the server's order is deterministic, nothing in the client can enforce that, and the page really
-  does re-fetch (it inherits `refetchOnWindowFocus: true`). Removing that `order` would silently
-  turn every stamped position into a name for a different show, and would break no other test in
-  the repo. **It is now the thing that fails first.**
-
-**One claim from the sign-off confirmed by the build rather than assumed:** `SharedSeries` gained a
-**required** field and `npx tsc --noEmit` is clean, so nothing in `src/`, `app/` or `__tests__/`
-constructs one by hand — the type is only ever produced by `toSharedLibrary`. That was read off the
-twenty per-field assertions at sign-off; the typechecker has now said the same thing about every
-consumer.
-
-**The third test is written as the defect rather than as the fix**, which is worth copying: it
-asserts the survivors of a genre filter keep `['1', '3', '4']`, then computes what an index over the
-filtered array would have called those same three rows (`['0', '1', '2']`) and asserts every one
-differs. A test that only said "the keys are 1, 3 and 4" would pass against an implementation that
-had never had the bug; this one says what was wrong.
-
-## The candidates round thirty-six leaves behind — **the pool is NOT empty any more, and both entries' reading is paid for**
-
-- **Two tap targets whose twins are labelled.** `app/series/[id].tsx`:367 (the synopsis
-  expand/collapse) and `app/series/preview.tsx`:361 (the entry row that opens the cover/summary
-  popup) carry **no** `accessibilityRole`, `accessibilityLabel` or `accessibilityState` — while their
-  exact twins do: `preview.tsx`:96-97 labels its own synopsis toggle "Read the full summary" with a
-  comment saying the wording was deliberately matched to the Detail screen's, and `[id].tsx`:905
-  labels the very dialog `preview.tsx`:361 opens. `[id].tsx` carries **25** accessibility props and
-  misses its own synopsis. This is not "a11y is missing" — it is a documented convention with
-  **exactly two holes**, and the label text already exists in the repo.
-  **This was the round's other candidate and the user chose the keys over it**, so it is an option a
-  later round may offer, not something to fold into plan 67.
-  **Verification already narrowed it once, and a round taking it must not re-inflate the claim:**
-  react-native-web's `Pressable` sets `tabIndex = disabled ? -1 : 0`
-  (`node_modules/react-native-web/dist/exports/Pressable/index.js`:118-132), so **both controls are
-  keyboard-reachable today** and `PressResponder.js`:69-71 activates them on **Enter**. What is
-  actually lost is **Space** (`isSpacebar && isButtonish`, and `isButtonish` is false with no role),
-  any announced role or activation hint, and — on the Detail synopsis only — any expanded/collapsed
-  state. **One hazard to check before building it:** `EntryRow.tsx`:15-17 records that
-  `accessibilityRole="button"` on a Pressable wrapping Paper components produced `validateDOMNesting`
-  warnings on every render, because react-native-web turns the role into a real `<button>`
-  (`propsToAccessibilityComponent.js`'s `roleComponents.button`). The synopsis toggle wraps two
-  `<Text>`s and is safe; `preview.tsx`:361 wraps `<AiringBadge />` as well, which must be read first.
-- **`EntryImageDialog` can draw the previous entry's cover for one paint.** A *different* mechanism
-  from plan 67's and deliberately out of its scope. `:30-44`'s effect sets `loading` **after** the
-  render in which `entry` changed, so on that first paint `loading` is still `false` from the last
-  completed load and `imageUrl` is still the previous entry's — and `:71` draws it at 200×280. One
-  frame, state-update ordering rather than view recycling, one file. Small; recorded so the reading
-  is not paid for twice.
 
 # Plan 66 — The sweep with no budget and no isolation · **SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 
