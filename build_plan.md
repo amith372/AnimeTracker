@@ -42,6 +42,18 @@ check the user runs, and stop.
 > > part of what the user reported on, and they are untouched. Several ask the reader to agree with a
 > > document; none may be ticked on anyone's behalf.
 > >
+> > 🚨 **PLAN 70 STEP 0 ALSO LANDED 2026-11-23 — THE ARIA READING — AND ITS GATE FIRED.**
+> > `docs/research/aria-state-attributes.md` corrects or qualifies **six of the nine claims**, two of
+> > them in a way that decides what value the code emits, so **Q2 AND Q3 ARE RE-OPENED AND PLAN 70
+> > STEPS 1–7 ARE BLOCKED** until they are re-answered. Every conclusion survives; **three of the
+> > reasons do not** — cite **§8.6**, never "prohibited"; `aria-pressed: false` is not special; and
+> > `aria-current="false"` as "legal noise" is **not** something ARIA 1.2 says. The two that decide a
+> > value: **`aria-selected="false"` adds nothing on `option` or `tab`** (both carry an implicit
+> > default of false, where `row` does not), and **`aria-checked` is *Required*, not Supported, on
+> > `checkbox`/`radio`**. It also turned up a finding that is **a candidate, not a step**: `tablist`
+> > appears **nowhere** in `app/` or `src/` while two sites declare `role="tab"`, which is a
+> > MUST-level violation today, independent of any attribute. Plan 70's own section has the detail.
+> >
 > > **IT DOES NOT CHANGE WHAT "CONTINUE" MEANS.** That is still **PLAN 63 STEP 1**, the user's
 > > `mal-monthly-sync` deploy — decided 2026-11-22 and not re-opened. **Do not re-ask this.**
 >
@@ -4596,7 +4608,7 @@ background refetch fails.** `useLibrary` surfaces `query.error` with no regard f
 your library." That is arguably the opposite of what plan 19 step 3 was for, and it is what makes
 this plan's check impossible to run offline. Wider blast radius than anything here.
 
-# Plan 70 — The props that stop at the allowlist · **SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. **Then an ADDENDUM the same day added STEP 0 — a cited ARIA reading, decided by the user in the parallel sitting that re-verified this PRD — so it is EIGHT steps, and step 0 is a GATE on q2 and q3.** Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
+# Plan 70 — The props that stop at the allowlist · **SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. **Then an ADDENDUM the same day added STEP 0 — a cited ARIA reading — so it is EIGHT steps, and step 0 is a GATE on q2 and q3. 🚨 STEP 0 LANDED 2026-11-23 AND THE GATE FIRED: six of its nine claims needed correcting, two of them in a way that decides an emitted value, so Q2 AND Q3 ARE RE-OPENED AND STEPS 1–7 ARE BLOCKED until they are re-answered. See "Step 0 landed" below.** Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
 
 `prd/56-the-props-that-stop-at-the-allowlist.md`. Round thirty-eight's candidate, **picked by the
 user from the two round thirty-seven left** — the widened one: seven `accessibilityState` sites plus
@@ -4764,6 +4776,72 @@ rather than an edit.
 
 **And the check letter, because both sittings allocated AB:** plan 70 keeps **CHECK AB**, having been
 committed first; plan 71's is corrected to **CHECK AC**.
+
+## Step 0 landed 2026-11-23 — **the gate FIRED. `docs/research/aria-state-attributes.md` corrects or qualifies SIX of the nine claims, so q2 and q3 ARE RE-OPENED and §3's two rules need restating before any code**
+
+The reading exists: [`docs/research/aria-state-attributes.md`](docs/research/aria-state-attributes.md),
+written off the **W3C ARIA 1.2 Recommendation** (`REC-wai-aria-1.2-20230606`, read 2026-11-23),
+indexed in `docs/research/README.md` the same sitting. ARIA 1.3 was consulted on four points and
+**labelled non-normative throughout — do not cite it in a source comment.** **Every conclusion the
+plan drew survives. Three of the reasons it gave do not, and two of the claims were wrong in a way
+that decides what value the code emits.** Cite the file, not this summary.
+
+**What the plan got right and may now cite:** `button` takes `aria-pressed`; `checkbox`/`radio` take
+`aria-checked`; `option`/`tab`/`row` take `aria-selected` (and so, by inheritance, do `gridcell`,
+`columnheader`, `rowheader` and `treeitem` — seven, not three); `link` takes neither, and
+`aria-current` is the attribute for "this is the current page" with `page` the right token;
+`aria-current` is **the only one of the four that is global**, so it is the only one valid on a role
+that does not list it.
+
+**The three wrong reasons, each of which appears in this plan's own text above:**
+
+1. **"The role *forbids* both typed attributes" is the wrong word, and ARIA has a term of art that
+   makes it wrong.** "Prohibited States and Properties" is a named characteristic (§5.2.5) and across
+   the whole of ARIA 1.2 it is used for **nothing but naming attributes** — eleven roles carry it,
+   every one listing `aria-label`/`aria-labelledby`. **No role prohibits `aria-checked`,
+   `aria-selected` or `aria-pressed`.** What actually bars `aria-checked` on a `button` is **§8.6**:
+   authors MUST only use non-global states on a role supporting them, **and user agents MUST ignore**
+   them otherwise. So it is an author-conformance violation *and* a no-op. **Cite §8.6, never §5.2.5.**
+2. **"`aria-pressed: false` is meaningful" is true, but not because `pressed` is special.**
+   `aria-checked`'s own values table gives `false` the **identical** sentence ("supports being checked
+   but is not currently checked"). What is actually distinctive is narrower: **`button` carries no
+   *Implicit Value for Role***, so absence really does resolve to `undefined`.
+3. **`aria-current="false"` being "legal noise" is NOT something ARIA 1.2 states.** Its
+   MUST-NOT-expose sentence is conditioned on "not present or … an empty string or undefined", and
+   an **authored** `false` is not named; §6.7's table even gives it a meaning. **Legal: settled.
+   Equivalent to absent: not settled** — that belongs to Core-AAM 1.2, which the reading did not
+   fetch. The rule (do not emit it) can stand as a choice; its stated justification cannot.
+
+**The two that decide an emitted value — this is why q2 and q3 re-open:**
+
+4. **`aria-selected="false"` adds nothing on `option` or `tab`.** Both carry
+   `Implicit Value for Role: Default for aria-selected is false`, so absence **already means false**
+   there. **`row` has no implicit value**, so on a row an explicit `false` is load-bearing and absence
+   means "not selectable". The one surviving reason to emit it on a tab is §6.7's: explicit
+   assignment suppresses the user agent's selection-follows-focus guess. **The plan's asymmetric-rule
+   design was built on `pressed` vs `currentPage`; `selected` turns out to need a rule of its own,
+   and neither q2 nor q3 was asked with that in front of it.**
+5. **`aria-checked` is *Required*, not *Supported*, on `checkbox` and `radio`** (and `aria-selected`
+   is Required on `option`), which carries §5.2.2's "MUST provide a non-empty value". So at those
+   sites the attribute is **not optional at all** — a rule that may never omit it, where the plan
+   treated all five substitutions as one shape.
+
+**And one finding the gate did not ask for, which is not plan 70's to fix.** **`tablist` appears
+nowhere in `app/` or `src/`** — verified 2026-11-23 by grep over both trees — while **two sites
+declare `accessibilityRole="tab"`**: `app/(tabs)/index.tsx`:1163 (a plain `Pressable`, and step 2's
+`aria-selected` site) and `app/(tabs)/recommend.tsx`:757 (an `AppChip`, the Catch-up kind tabs check
+R was about). `tab` carries a **MUST-level Required Context Role** — "Authors MUST ensure elements
+with role tab are contained in, or owned by, an element with the role tablist" — so **both sites are
+non-conformant today, independently of any attribute**, and step 2 would be adding an attribute to a
+role that should not be there unaccompanied. `radio` by contrast has **no** Required Context Role
+(`radiogroup` is a SHOULD in prose), so `app/series/[id].tsx`:580 is clear. **This is a candidate,
+not a step**: fixing it means either wrapping both sites in a `tablist` or dropping the role, and
+that is a decision with a user-visible announcement change in it.
+
+**So the state of this plan: step 0 is done, and steps 1–7 are BLOCKED on q2 and q3 being
+re-answered** — specifically on whether `webAria` emits `selected: false` at all, and on whether the
+`index.tsx`:1163 substitution survives the tablist finding. **§3's two asymmetric rules are not
+re-decided here, and nothing above re-opens q1 or q4.**
 
 # Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
 
