@@ -619,3 +619,76 @@ decides a build choice is cited as of its date."
 **Also settled here, because two sittings allocated the same letter:** this plan keeps **CHECK AB**,
 which the block above already says is its only check. `prd/57`/plan 71 claimed AB too and is corrected
 to **CHECK AC**, this PRD having been committed first. A–Z are spent and AA is plan 68's.
+
+---
+
+## STEP 0 RAN, AND Q2/Q3 WERE RE-ANSWERED — 2026-11-23, the same day the addendum above added it
+
+**The gate fired.** [`docs/research/aria-state-attributes.md`](../docs/research/aria-state-attributes.md)
+— the W3C ARIA 1.2 Recommendation (`REC-wai-aria-1.2-20230606`), read 2026-11-23 — **corrects or
+qualifies six of the nine claims this PRD's finding 5 table and q3 branch rest on.** Every conclusion
+survives; three of the *reasons* do not, and two of the claims were wrong about an emitted value.
+**Cite that file, never this paragraph, and never ARIA 1.3** (consulted on four points, labelled
+non-normative, agrees with 1.2 throughout).
+
+**The three reasons to stop giving:**
+
+1. **"The role forbids both typed attributes" is the wrong word.** ARIA's *Prohibited States and
+   Properties* (§5.2.5) is a term of art used, across all of 1.2, for **nothing but naming
+   attributes** — eleven roles carry it, every one listing `aria-label`/`aria-labelledby`. What
+   actually bars `aria-checked` on a `button` is **§8.6**: authors MUST only use non-global states on
+   a role supporting them, **and user agents MUST ignore** them otherwise — a conformance violation
+   *and* a no-op. **Cite §8.6.**
+2. **`aria-pressed="false"` is not special.** `aria-checked`'s own values table gives `false` the
+   identical sentence. What is distinctive is that **`button` carries no *Implicit Value for Role***,
+   so absence there really is `undefined`.
+3. **`aria-current="false"` is not stated to be equivalent to absence.** §6.7's MUST-NOT-expose
+   sentence names "not present or … an empty string or undefined" and **not** an authored `false`;
+   §6.7's values table even gives it a meaning. Legal: settled. Noise: **not settled** — that is
+   Core-AAM 1.2, which the reading did not fetch. The rule stands as a *choice*, not as a spec fact.
+
+**Q2 AND Q3 RE-ANSWERED, because the reading put a fact in front of them that neither had.**
+`aria-selected="false"` **adds nothing on `option` or `tab`** — both carry
+`Implicit Value for Role: Default for aria-selected is false` — while **`row` has no implicit value**,
+so there an explicit `false` is load-bearing and absence means "not selectable".
+
+> **ANSWER, the user's, 2026-11-23: `selected` is emitted ONLY WHEN TRUE.** Omitted when false,
+> because the two roles in scope already default to false. **This was taken over the recommendation**,
+> which was to emit it symmetrically with `pressed`.
+>
+> **The condition that makes it wrong, recorded because it is the whole cost of the answer: a `row`.**
+> On `role="row"` absence means *not selectable*, so a true-only rule cannot say "selectable but not
+> selected" there. **No site in this repo uses `role="row"` today** (verified 2026-11-23), which is
+> why the answer is safe now rather than merely cheaper. **If a `row` ever takes this prop, this rule
+> is wrong and must change with it** — `webAria.ts`'s own comment and `__tests__/webAria.test.ts`
+> carry that sentence, which is step 1's job.
+
+**So `webAria`'s rules are THREE, and the asymmetry is not where the sign-off put it.** Not "two
+asymmetric rules" with `pressed` against `currentPage`, but: **`pressed` emits false** (no implicit
+value, and false means "supports being pressed, not currently pressed"), **`selected` does not**
+(implicit default), **`currentPage` does not** (a choice, per correction 3). `pressed` is the odd one
+out, not `currentPage`.
+
+**One more constraint the reading added, which step 2 must not flatten:** `aria-checked` is
+**Required**, not Supported, on `checkbox` and `radio` (and `aria-selected` is Required on `option`),
+which carries §5.2.2's "MUST provide a non-empty value". **At those sites the attribute is not
+optional** — a rule may never omit it. The five `aria-checked` substitutions are therefore not the
+same shape as the `aria-selected` one.
+
+## The finding step 0 produced that is NOT this plan's to fix — **a round 39 candidate, decided 2026-11-23**
+
+**`tablist` appears nowhere in `app/` or `src/`** — grep over both trees, 2026-11-23 — while **two
+sites declare `accessibilityRole="tab"`**: `app/(tabs)/index.tsx`:1163 (a plain `Pressable`, and
+**step 2's own `aria-selected` site**) and `app/(tabs)/recommend.tsx`:757 (an `AppChip` — the Catch-up
+kind chips check R was about). ARIA makes `tablist` a **MUST-level Required Context Role** for `tab`
+("Authors MUST ensure elements with role tab are contained in, or owned by, an element with the role
+tablist"), so **both sites are non-conformant today, independently of any attribute.** `radio` has
+**no** Required Context Role — `radiogroup` is a SHOULD in prose — so `app/series/[id].tsx`:580 is
+clear and is not part of this.
+
+> **DECIDED, the user's, 2026-11-23: logged as a round 39 candidate; step 2 proceeds as signed.**
+> Plan 70 stays about the twelve dropped props. Fixing the context means either wrapping both sites
+> in a `tablist` or dropping the role, and **either changes what a screen reader announces**, so it
+> wants its own PRD and its own check rather than riding this plan's.
+
+**Step 0 is done and steps 1–7 are unblocked.** Nothing above re-opens q1 or q4.

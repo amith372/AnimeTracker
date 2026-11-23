@@ -52,7 +52,11 @@ check the user runs, and stop.
 > > default of false, where `row` does not), and **`aria-checked` is *Required*, not Supported, on
 > > `checkbox`/`radio`**. It also turned up a finding that is **a candidate, not a step**: `tablist`
 > > appears **nowhere** in `app/` or `src/` while two sites declare `role="tab"`, which is a
-> > MUST-level violation today, independent of any attribute. Plan 70's own section has the detail.
+> > MUST-level violation today, independent of any attribute. **BOTH WERE PUT TO THE USER AND
+> > ANSWERED THE SAME DAY, so STEPS 1–7 ARE UNBLOCKED:** `selected` is emitted **only when true**
+> > (over the recommendation — the `role="row"` hazard that makes it wrong one day is recorded in
+> > `prd/56`, and no `row` exists in this repo today), and the **tablist finding is a round 39
+> > candidate** with step 2 proceeding as signed. Plan 70's own section has the detail.
 > >
 > > **IT DOES NOT CHANGE WHAT "CONTINUE" MEANS.** That is still **PLAN 63 STEP 1**, the user's
 > > `mal-monthly-sync` deploy — decided 2026-11-22 and not re-opened. **Do not re-ask this.**
@@ -816,7 +820,21 @@ check the user runs, and stop.
 > `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
 > every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
 >
-> ### The candidates for round THIRTY-NINE — **THREE, all brought in by round thirty-eight itself. Its two sittings took BOTH inherited ones**
+> ### The candidates for round THIRTY-NINE — **FOUR. Three came from round thirty-eight itself, which took BOTH inherited ones; the fourth was produced by plan 70 step 0 on 2026-11-23**
+>
+> - 🆕 **Two `role="tab"` sites with no `tablist` anywhere in the repo.** Brought by plan 70
+>   step 0's ARIA reading and **logged here by the user's decision** rather than folded into plan 70,
+>   because fixing it changes what a screen reader announces. `tablist` appears **nowhere** in `app/`
+>   or `src/` (grep, 2026-11-23) while `app/(tabs)/index.tsx`:1163 and `app/(tabs)/recommend.tsx`:757
+>   both declare `accessibilityRole="tab"` — and ARIA makes `tablist` a **MUST-level Required
+>   Context Role** for `tab`. So both are non-conformant today, independently of any attribute, and
+>   plan 70 step 2 adds `aria-selected` to one of them as signed. **Two directions, and the choice is
+>   the PRD:** wrap both in a `tablist`, or drop the role for one the sites actually satisfy. Cite
+>   `docs/research/aria-state-attributes.md` finding 8 — the fact is settled, so a round taking this
+>   does **not** re-read the spec. **What is NOT established:** whether either site reads as a tab set
+>   to a screen reader today, and what `radiogroup`'s SHOULD (which `radio` sites do not have to meet)
+>   implies for the `AppChip` `radio` branch. One of those two sites is an `AppChip` and one is a bare
+>   `Pressable`, so a fix is two shapes, not one.
 >
 > **Round thirty-eight ran 2026-11-23 in TWO PARALLEL SITTINGS, on the user's instruction, and took
 > both of round thirty-seven's two** — the props react-native-web drops (`prd/56`/plan 70, **signed
@@ -4608,7 +4626,7 @@ background refetch fails.** `useLibrary` surfaces `query.error` with no regard f
 your library." That is arguably the opposite of what plan 19 step 3 was for, and it is what makes
 this plan's check impossible to run offline. Wider blast radius than anything here.
 
-# Plan 70 — The props that stop at the allowlist · **SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. **Then an ADDENDUM the same day added STEP 0 — a cited ARIA reading — so it is EIGHT steps, and step 0 is a GATE on q2 and q3. 🚨 STEP 0 LANDED 2026-11-23 AND THE GATE FIRED: six of its nine claims needed correcting, two of them in a way that decides an emitted value, so Q2 AND Q3 ARE RE-OPENED AND STEPS 1–7 ARE BLOCKED until they are re-answered. See "Step 0 landed" below.** Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
+# Plan 70 — The props that stop at the allowlist · **SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. **Then an ADDENDUM the same day added STEP 0 — a cited ARIA reading — so it is EIGHT steps, and step 0 is a GATE on q2 and q3. 🚨 STEP 0 LANDED 2026-11-23 AND THE GATE FIRED: six of its nine claims needed correcting, two of them in a way that decides an emitted value, so q2 and q3 were RE-OPENED AND RE-ANSWERED the same day. **STEPS 1–7 ARE UNBLOCKED**, with `selected` emitted only when true and `webAria`'s rules now THREE rather than two asymmetric. See "Step 0 landed" below.** Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
 
 `prd/56-the-props-that-stop-at-the-allowlist.md`. Round thirty-eight's candidate, **picked by the
 user from the two round thirty-seven left** — the widened one: seven `accessibilityState` sites plus
@@ -4838,10 +4856,26 @@ role that should not be there unaccompanied. `radio` by contrast has **no** Requ
 not a step**: fixing it means either wrapping both sites in a `tablist` or dropping the role, and
 that is a decision with a user-visible announcement change in it.
 
-**So the state of this plan: step 0 is done, and steps 1–7 are BLOCKED on q2 and q3 being
-re-answered** — specifically on whether `webAria` emits `selected: false` at all, and on whether the
-`index.tsx`:1163 substitution survives the tablist finding. **§3's two asymmetric rules are not
-re-decided here, and nothing above re-opens q1 or q4.**
+**Q2 AND Q3 WERE RE-ANSWERED THE SAME DAY, so step 0 is done and steps 1–7 are UNBLOCKED.** Both
+answers are the user's and both are in `prd/56`'s own `## STEP 0 RAN` block, which is the record:
+
+- **`selected` is emitted ONLY WHEN TRUE**, omitted when false, because `option` and `tab` already
+  default to false. **Taken over the recommendation**, which was to emit it symmetrically with
+  `pressed`. **The cost is recorded rather than waived: on `role="row"` absence means *not
+  selectable*, so a true-only rule cannot express "selectable but not selected" there.** No site in
+  this repo uses `role="row"` today (verified 2026-11-23) — that is what makes the answer safe now,
+  and **if a `row` ever takes this prop the rule is wrong and must change with it.** `webAria.ts`'s
+  comment and `__tests__/webAria.test.ts` carry that sentence; that is step 1's job.
+- **The tablist finding is logged as a round 39 candidate and step 2 proceeds as signed** — all
+  twelve props, `index.tsx`:1163 included. Fixing the context changes what a screen reader
+  announces, so it gets its own PRD and check rather than riding this plan's.
+
+**So `webAria`'s rules are THREE, and the asymmetry is not where the sign-off put it:** `pressed`
+**emits false**, `selected` does **not** (implicit default), `currentPage` does **not** (a choice,
+not a spec fact). **`pressed` is the odd one out, not `currentPage`** — step 1's module comment and
+its three paper-derived figures follow this, not the sign-off's "two asymmetric rules". And **step 2
+is no longer one shape**: `aria-checked` is *Required* on `checkbox`/`radio`, so a rule may never
+omit it there, where `aria-selected` on a tab is omitted when false. **Nothing re-opens q1 or q4.**
 
 # Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
 
