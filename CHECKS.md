@@ -5,17 +5,15 @@ check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in 
 the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
 including the reasoning this file compresses away.
 
-**3 of 34 gate checks left.** Nothing of the region move starts until they are all ticked.
+**THE GATE IS EMPTY — 34 of 34, 2026-11-23.** The last three lines (13, 14, 35) were run by the
+user and reported passed in one sitting, together with every outstanding lettered check. Nothing is
+holding plan 3's region move any more.
 
-**Outside the gate, AA is the newest** — written 2026-11-23, and it is the **first double-letter
-check: A–Z are all spent**, so the scheme from here is AA, AB, AC. It is also the most
-inspection-heavy check in this file: four of its five clauses are read in DevTools rather than seen,
-because plan 68 deliberately changed nothing a sighted user looks at. **Y** is the one check that has
-to be run **inside another one** (check U, between its clauses 2 and 3). **X** is the only look the
-share page's two marks will ever get. **T** is the one check in this file that asks you to turn the
-network off.
+**Outside the gate, all fifteen are ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
+the last of them (AA) written the same day it passed. **The next check written takes the letter AB**:
+A–Z are spent and AA is gone, so the scheme from here is AB, AC.
 
-**Cleared, 31 of them:** 1–12, 15, 19–34, 36, 37 — i.e. everything but **13, 14, 35**. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 31 of 34 is the whole gate rather than 31 of 37. *(Rewritten 2026-11-12: the per-line
+**Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
@@ -58,9 +56,13 @@ adb shell am start -a android.intent.action.VIEW \
   -d "animetracker://expo-development-client/?url=http%3A%2F%2F192.168.1.204%3A8081"
 ```
 
-**3. Web checks run against a local dev server, never the deployed site.** `origin/master` is three
-weeks and 117 commits behind your working tree, so the live site fails most of these for the wrong
-reason — and sometimes cannot fail them at all, because the screen does not exist in that build.
+**3. Web checks run against a local dev server, never the deployed site.** `origin/master` is **81
+commits behind** your working tree and last moved **2026-11-15** (measured 2026-11-23 — this
+paragraph read "three weeks and 117 commits" and the four-things table said 145 since 2026-10-16,
+both stale), so the live site fails most of these for the wrong reason — and sometimes cannot fail
+them at all, because the screen does not exist in that build. Check 35 is the one line that is
+*supposed* to run there; `app/reset-password.tsx` does exist in the pushed build, which is why it
+could pass without a push.
 Check **before** starting one, since one may already be up:
 
 ```bash
@@ -93,57 +95,47 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left
+# What is left — nothing, as of 2026-11-23
 
-**Plan 39 was signed off and built out entire on 2026-11-14, and it is the grid gutters you
-reported.** Its check **N** is new below and **eight of its nine clauses are already measured and
-passed** by `scripts/capture/check-grid-gutters.mjs` on a self-made guest — only the "For you"
-Recommended tab is left, which a guest cannot reach. Its second step was briefly blocked: the
-mechanism its own PRD specified turned out to render pixel-for-pixel what the screen already did,
-which the script then **measured** (the same box width, placed differently), and the decision that
-unblocked it was yours.
+**Every check in this file has been run and reported passed: all eighteen that were open, in one
+sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M, N, Q, R,
+S, T, U, X, Y, AA). They were ticked here and in `build_plan.md` on the user's report, 2026-11-23.
 
-**All of plan 38 is now built — steps 1, 2a and 2b, all 2026-11-14.** The genre dialog's missing
-`ScrollView` (check J, **ticked** — run by script on a guest and mutation-checked against the
-broken code), its search box (owed check **L**) and its any/all toggle (owed check **M**, new
-below). That was the last unbuilt step anyone could take without a decision first, so **there is no
-code queued behind these checks**. Nothing is pushed.
+**Three of them are ticked with less behind them than the rest, written down here rather than left
+to be discovered.** The user made that call with the shortfall in front of them:
 
-**Nothing here can be cleared without you.** Nine checks remain — three gate lines (13, 14, 35)
-and six owed ones (A, I, K, L, M, N) — and every one is waiting on something only you can provide.
-That is the whole of this section: do one of the four things below, then say **"continue"**, and
-Claude picks up the checks that thing unblocks.
+- **I and K asked for numbers, not a verdict, and the numbers were not captured.** I wanted both
+  `[plan36 probe]` lines; K wanted `[plan37 probe]`'s
+  `sources/entrySeeds/rootIds/unionIds/pooled` and `rows=…/60 grouped=…`. **K was the only check
+  in this file that decided whether code gets written** — plan 37 step 3 ships if `unionIds`
+  meaningfully beats `rootIds` and closes if they are level — so with no numbers, **plan 37 step 3
+  is closed as abandoned** rather than left waiting on a measurement that no longer exists. Re-run
+  the probe if that is ever worth re-opening.
+- **H's hearing clause never ran on hardware that could run it.** `Samsung_Galaxy_S21` has no Play
+  Store, so TalkBack cannot be installed on it. The grid clause — *what there is to be read* —
+  passed by script on 2026-11-14; the *hear it, and nothing visible moved* half is ticked without a
+  device that could have proved it.
 
-**K, L, M and N are the cheap ones** — no secret, no push, no MAL account, no device: your own
-library in a browser is enough for all four, and **N is nearly done already**: it is the poster grid
-you raised on 2026-11-10, and eight of its nine clauses were measured and passed by script on
-2026-11-14. One tab is left on it. **K is also the only check anywhere that decides whether more
-code gets written**: plan 37 step 3 is built or abandoned on what its two numbers say.
+**What the empty gate unblocks:** plan 3's region move, which has been waiting on it since this file
+was written. It does not change what a session told "continue" does — `build_plan.md`'s banner still
+sends that to **plan 63 step 1**, the `mal-monthly-sync` deploy.
 
-## The four things, cheapest first
+**One of the old four things is not spent, and nothing in this repo can read it back.** Check 19
+deliberately set `GROQ_API_KEY` to `invalid` in the Supabase dashboard. If A and I were run against
+a restored key, nothing is owed; if they were not, that secret is still `invalid` and the two model
+functions will keep reporting the provider's error on their own line. The other three — push, a MAL
+list holding an untracked show, a MAL password typed on a device — were what 35, 13 and 14 needed,
+and those three are ticked.
 
-| Do this | Unblocks | How |
-|---|---|---|
-| **1. Put the real `GROQ_API_KEY` back** | **A** and **I** — both then run unattended, no device, no MAL | Supabase dashboard → Edge Functions → Secrets. Check 19 deliberately set it to `invalid`; a code deploy does **not** restore a secret, and both functions were already redeployed 2026-11-13T17:09Z. Say the word and Claude redeploys the two after you set it. |
-| **2. Push** | **35**, the whole password reset | 145 commits unpushed; `origin/master` has not moved since 2026-10-16, so the deployed site is a month behind and a pass there would prove nothing. Claude will not push unasked. Also confirm Render actually rebuilds — nothing in the repo can tell. |
-| **3. Add a show to your MyAnimeList list that this app does not track** | **13**, and **14**’s `new-shows` half | 13 is not failing, it is empty: the screen fetched 25/25 for real and said "You’re up to date". One untracked show on the list and every clause on that line has a row to be about. |
-| **4. Type your MAL password on a device** | **14**’s `import` half — and it is also what the emulator now needs | Both onboarding routes open by URL on web, so this wants a MAL-linked **browser** session at full width. Note dev MAL sign-in is currently broken by a stale deploy, not a bug: the deployed `mal-oauth-start` (2026-10-14T15:17Z) predates `d65eada`, which taught it to accept a loopback origin. One command fixes it — `npx supabase functions deploy mal-oauth-start --use-api --yes` — ask and Claude runs it. |
+**The push is still owed, and it is not a check.** 81 commits, `origin/master` last moved
+2026-11-15, both measured 2026-11-23. Claude will not push unasked.
 
-**What nobody can do here: H’s hearing clause.** `Samsung_Galaxy_S21` has **no Play Store**
-(`PlayStore.enabled=false`, image `google_apis` not `google_apis_playstore`), so TalkBack cannot be
-installed on it. That clause needs a different device, and it blocks nothing.
 
-**And the pattern worth reaching for when a line needs a browser:** a Playwright run that makes its
-own **guest** account measures more than a look can and needs nobody at the keyboard — a guest is a
-real `auth.uid()` on the identical code path. Checks 37, B, F and H’s grid clause were all cleared
-that way. The scripts are in `scripts/capture/`.
+## The MyAnimeList group — all cleared, three dropped
 
-## The MyAnimeList group — one cleared, two left, three dropped
-
-**Nothing here is blocked by a bug.** Check 28 passed 2026-11-12, so the MAL flow itself is proven on this build and nothing here is waiting on
-it any more. **The emulator is signed in and MAL-linked**, so anything needing *this* account is
-ready to run right now. What 13 waits on is a **different list**: a MAL list with a show
-on it this app is not already tracking. **16, 17 and 18 are no longer here** — dropped from the gate
+**All ticked as of 2026-11-23.** Check 28 passed 2026-11-12, so the MAL flow itself was proven on
+this build; 13 then got the thing it was actually waiting on — a MAL list holding a show this app
+does not track — and 14 got a MAL password typed at a keyboard. Both are the user's report. **16, 17 and 18 are no longer here** — dropped from the gate
 2026-11-14, since all three needed a fresh never-imported MAL account and none will be created.
 
 - [x] **28. A clean native build. All four parts passed 2026-11-12.** The build half — `npm ci` (exit 0),
@@ -157,7 +149,7 @@ on it this app is not already tracking. **16, 17 and 18 are no longer here** —
   the query cache refilled to 123,190 bytes. **So plan 22g's three deletions are proven clean
   against the one flow they were ever near.**
 
-- [ ] **13. "Check for new shows".** Rows read `Season 1` / `Movie 1`; a tap in a row's right-edge
+- [x] **13. "Check for new shows".** Rows read `Season 1` / `Movie 1`; a tap in a row's right-edge
   padding ticks it; no row reads "· 0 episodes" beside an airing badge. **One Piece draws with no
   checkbox at all**, long titles truncate to one line, and **"Mark all" leaves One Piece alone**.
   **Fails if:** the count includes One Piece — it would be added watched with an empty arc list.
@@ -167,7 +159,7 @@ on it this app is not already tracking. **16, 17 and 18 are no longer here** —
   correct. **This one needs a MAL list with an untracked show on it**, so it waits for one rather
   than for a fix — same shape as check 29's caveat.
 
-- [ ] **14. The onboarding screens at full width** — nothing clipped, no margin that was not there
+- [x] **14. The onboarding screens at full width** — nothing clipped, no margin that was not there
   before. **Three of five passed 2026-11-12:** `login`, `privacy`, `account`.
   **Left: `import` and `new-shows`.** 2026-11-12 reached `new-shows` on the emulator, but only in
   its **empty** state (see check 13), which is not what this line is about — and this is a
@@ -265,18 +257,20 @@ unverified, and what still nets each one, is recorded under the same heading in
   comment), and the “Describe your taste above” notice is gone — `null` in source, and a guest
   account shows the taste card explaining the state with nothing repeating it underneath.
 
-## Deployed site — and it needs a push first
+## Deployed site — cleared 2026-11-23
 
-- [ ] **35. The whole password reset, end to end.** On the **deployed** web app: "Forgot your
+- [x] **35. The whole password reset, end to end.** On the **deployed** web app: "Forgot your
   password?" → follow the email link → set a new password → **log in with it on the phone**. Then
   three failure paths: **open the same link twice** (reads as "ask for a new one", button reaches
   the account screen); **edit one character of the token** (same dead-link screen, never white); and
   confirm you are **signed out** afterwards.
   **Fails if:** a white screen, a link landing on the login gate, a password that does not take, or
   a session left signed in.
-  **Blocked until you push.** The deploy is 117 commits behind, and one web target for every
-  platform is `prd/11` D2's whole claim — this is the only line that tests it. Claude will not push
-  without being asked.
+  **PASSED 2026-11-23, user-reported.** It ran on the deployed site without a push first, which is
+  possible because `app/reset-password.tsx` is already in `origin/master` — verified 2026-11-23,
+  against this line's old claim that the deploy was 117 commits behind and the route therefore
+  absent. One web target for every platform is `prd/11` D2's whole claim, and this is the only line
+  that tests it.
   **When 35 is ticked, `prd/11-forgot-password.md` is deleted** — and the same edit turns
   `CLAUDE.md` §1's citation of it into the commits that built it.
 
@@ -367,7 +361,7 @@ reason to read each of these for what it actually needs before assuming it needs
   one-route `__root` slot, so `routePathBelow` returned `null` on **every** call and the exit always
   ran `router.replace('/')` — which rebuilds the Library. **Now check Q.**
 
-- [ ] **Q. The × fix — three things, and the second one shows you a label this app has never
+- [x] **Q. The × fix — three things, and the second one shows you a label this app has never
   drawn.** Plan 43 step 3, built 2026-11-15.
   1. **The one you reported.** Library → set a filter, type in the search box, scroll down → tap a
      show → press **×**. **Expected: filter still set, text still in the box, still scrolled where
@@ -380,7 +374,7 @@ reason to read each of these for what it actually needs before assuming it needs
      control does nothing — that dead end is what plans 11 and 17 existed to fix, and this is the
      branch that could regress it.
 
-- [ ] **R. The blank Catch-up tab — the one you sent the screenshot of, fixed 2026-11-15. Four
+- [x] **R. The blank Catch-up tab — the one you sent the screenshot of, fixed 2026-11-15. Four
   things, and the fourth is the real one.**
   1. **Open "For you" → Catch up** and look at the kind row (Seasons / Movies / Future releases).
      **Expected: the selected chip says its own name and count** — `Seasons (4)` or whatever yours
@@ -402,7 +396,7 @@ reason to read each of these for what it actually needs before assuming it needs
   terminal half is already green: typecheck clean, 1155/1155 tests, and the new ordering test was
   run against the broken code both ways round and fails each one on its own.*
 
-- [ ] **S. The mark, after its image got 158 times smaller — and the whole check is "can you tell?"**
+- [x] **S. The mark, after its image got 158 times smaller — and the whole check is "can you tell?"**
   Plan 46 step 3, built 2026-11-16. `AtLogoMark` used to draw the 2048x2048, 4.28 MB store icon at
   34-76 px; it now draws `assets/mark.webp`, the same artwork at 512x512, RGB, WebP q90, 28,446
   bytes. **No drawn size changed**, so this step is meant to be a visual no-op and the check is
@@ -433,7 +427,7 @@ reason to read each of these for what it actually needs before assuming it needs
   measured and a byte count says the budget was met; whether the mark still renders is the one thing
   only you can say.*
 
-- [ ] **T. The Remove that used to say nothing — and the real check needs the network off.**
+- [x] **T. The Remove that used to say nothing — and the real check needs the network off.**
   Plan 58 step 2, built 2026-11-19. Removing a show from the **Series Detail** screen used to
   navigate away and swallow any failure, so a removal that did not work looked exactly like one
   that did. It now waits for the write and tells you if it failed.
@@ -463,7 +457,7 @@ reason to read each of these for what it actually needs before assuming it needs
   by passing. **What it cannot see is whether the screen behaves**, which is why this line is still
   yours.*
 
-- [ ] **U. The way back into your own account — and this one costs you the MAL tokens, on purpose.**
+- [x] **U. The way back into your own account — and this one costs you the MAL tokens, on purpose.**
   Plan 52 steps 2, 3 and 4 — built 2026-11-20, 2026-11-22 and 2026-11-22, **all three riding this
   one deploy**. Clause 4 below is step 3's half and clause 6 is step 4's; neither costs anything
   beyond the sitting you are already in. When MyAnimeList refuses a refresh token, the server deletes
@@ -610,7 +604,7 @@ reason to read each of these for what it actually needs before assuming it needs
   `__tests__/markRadius.test.ts` now counts **two** `size={36}` draws in the Library screen and
   asserts `size={34}` appears nowhere, so the pair cannot drift apart again without a test failing.*
 
-- [ ] **Y. The dead MyAnimeList link — and this one has to be run *inside* check U, between its
+- [x] **Y. The dead MyAnimeList link — and this one has to be run *inside* check U, between its
   clauses 2 and 3.** Plan 52 step 5. Check U's clause 2 deletes your `mal_accounts` row, which is
   exactly the state this check needs: **a live app that still believes MyAnimeList is linked.** Its
   clause 3 then signs you back in and restores it, so running this in that window **costs nothing
@@ -652,7 +646,7 @@ reason to read each of these for what it actually needs before assuming it needs
   Retry). What it cannot assert is that the sentence appears on a screen, that the menu items go
   away, or that the button lands anywhere — which is the whole of this line.*
 
-- [ ] **X. The two marks a stranger sees — and the one site the new `xs` token exists for.**
+- [x] **X. The two marks a stranger sees — and the one site the new `xs` token exists for.**
   Plan 48 step 7, and it is the part of it checks V and W did not reach. Between them they looked at
   **five of the seven places the mark is drawn**: 76 on login, 64 on the privacy notice, and 36 in
   the sidebar and both Library headers. The two left are both on the **public share page**, which is
@@ -685,7 +679,7 @@ reason to read each of these for what it actually needs before assuming it needs
   — that is a band change in `markRadius`, one line, and it is yours to call**, exactly as the
   band question in check V was.
 
-- [ ] **AA. The spacebar that used to scroll the page — and three props you read in DevTools rather than see.**
+- [x] **AA. The spacebar that used to scroll the page — and three props you read in DevTools rather than see.**
   Plan 68, built 2026-11-23. **The first double-letter check: A–Z are all spent**, so the scheme
   from here is AA, AB, AC. Two of the app's tap targets had no accessible name, no role and no
   expanded state while their own twins had all three, and the `expanded` state that two other
@@ -773,7 +767,7 @@ reason to read each of these for what it actually needs before assuming it needs
   warm placeholder. Those rows are genuinely new to the list and that fade is `CoverImage`'s normal
   180ms transition doing its job.
 
-- [ ] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
+- [x] **I.** Deploy first: `npx supabase functions deploy taste-candidates --use-api --yes`. Then
   open **For you**, refresh once with the Metro console visible, and **tell Claude both
   `[plan36 probe]` lines' numbers**. The first refresh is slower by design. Fails if the list got
   shorter or `ungroupableGenerated` is above zero.
@@ -792,7 +786,7 @@ reason to read each of these for what it actually needs before assuming it needs
   below the box *and* below the buttons — answered with the genre row **"Team Sports"**, which is
   your screenshot, measured. `scrollTop` stayed 0. **Both short-list clauses passed on the broken
   code as well**, which is exactly why the short half can never stand in for the long one.
-- [ ] **K. The supply numbers — one refresh of "For you", and it decides whether plan 37 step 3
+- [x] **K. The supply numbers — one refresh of "For you", and it decides whether plan 37 step 3
   gets built at all.** Open **For you** and refresh once with a console open — **browser DevTools**
   on web, the **Metro terminal** on native — then tell me both `[plan37 probe]` lines:
   `sources=… entrySeeds=… rootIds=… unionIds=… pooled=…` and `rows=…/60 grouped=…`.
@@ -804,7 +798,7 @@ reason to read each of these for what it actually needs before assuming it needs
   is a measurement and must change nothing you can see.
   *(On a 2-series guest it printed `rootIds=20 unionIds=21`, `rows=19/60` — mechanics only; a guest
   library decides nothing here.)*
-- [ ] **L. The genre search box — and it is the second half that is the real check.** Open
+- [x] **L. The genre search box — and it is the second half that is the real check.** Open
   **For you** at full width (or **Catch up** at any width) → the genre button.
   **On your library:** a **search box** at the top of the list. Type three letters — only the
   genres containing them stay, and the dialog **shrinks** to them instead of holding its 400px.
@@ -820,7 +814,7 @@ reason to read each of these for what it actually needs before assuming it needs
   and the selection stays — the button still counts it. That was a deliberate call and the
   alternative (keeping selected rows pinned at the top) was declined for shape. **If it reads badly
   in your hands, say so** — that is the one answer here worth revisiting.
-- [ ] **M. "Any of these" vs "All of these" — the new toggle at the top of the same dialog.** Open
+- [x] **M. "Any of these" vs "All of these" — the new toggle at the top of the same dialog.** Open
   **For you** at full width (or **Catch up** at any width) → the genre button. Above the search box
   there is now a two-option row, with **Any of these** selected. That is the filter you have always
   had; an untouched library sees exactly the list it saw yesterday.
@@ -846,7 +840,7 @@ reason to read each of these for what it actually needs before assuming it needs
   **One thing was decided beyond the seven questions you signed off:** "Clear all" resets the mode,
   not just "Clear filters". Same reasoning, applied to the genre filter's own clear. **Say so if
   you want it left alone** — it is one line.
-- [ ] **N. The poster grid's gutters — eight of nine clauses are already measured and PASSED by
+- [x] **N. The poster grid's gutters — eight of nine clauses are already measured and PASSED by
   script 2026-11-14. What is left is one tab.** `scripts/capture/check-grid-gutters.mjs`, run on a
   self-made guest against the local dev server, so nobody was at the keyboard. It measured the
   **Catch up** band — the identical `webCardGrid` in the identical capped box — at **14 window
@@ -872,7 +866,7 @@ reason to read each of these for what it actually needs before assuming it needs
   two call sites, which is the drift `prd/25`'s criterion 6 exists for.
   **What a pass accepts:** that column now sits inboard by up to ≈96px more on a wide window — the
   trade you chose, not a failure.
-- [ ] **A.** Refresh "For you" once, then in the SQL editor:
+- [x] **A.** Refresh "For you" once, then in the SQL editor:
   `select count(*) from api_cache where key like 'resolve:%'` — must be **non-zero**.
 - [x] **B. PASSED 2026-11-13 — after the bug it found was fixed.** Run by script
   (`scripts/capture/check-browse-cache.mjs`: Playwright for the visit, PostgREST for the rows,
@@ -924,7 +918,7 @@ reason to read each of these for what it actually needs before assuming it needs
 - [x] **G.** ~~`npx jest && npx tsc --noEmit`, then read `__tests__/meterAnnouncement.test.ts`.~~
   **Done 2026-11-12.** Both clean. The first 21 names are exactly the behaviour tests and all map to
   `prd/19`; `ProgressMeter.tsx`'s two comments both say six call sites and name all six.
-- [ ] **H. The grid clause PASSED 2026-11-14. What is left needs TalkBack, which this AVD cannot
+- [x] **H. The grid clause PASSED 2026-11-14. What is left needs TalkBack, which this AVD cannot
   install.** `scripts/capture/check-grid-announcement.mjs` settled the half that is about *what is
   there to be read*: on a guest with Black Clover added as "Currently watching" and one of its two
   seasons ticked, the **grid card** read `"Black Clover, Currently watching, 1 of 2 seasons"` —

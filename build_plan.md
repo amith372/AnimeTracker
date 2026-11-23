@@ -10,8 +10,43 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-23
 >
-> > ✅ **PLAN 52 IS COMPLETE IN CODE — steps 3, 4 and 5 all landed 2026-11-22. It owes CHECK U and
-> > CHECK Y, both the user's, and `prd/38` is kept until both clear.** **The 59-vs-63 question was put to the
+> > 🚨 **EVERY CHECK IN `CHECKS.md` WAS RUN AND REPORTED PASSED ON 2026-11-23 — ALL EIGHTEEN, IN
+> > ONE SITTING, ON THE USER'S REPORT. THE CHECK GATE IS EMPTY (34 of 34) AND NO LETTERED CHECK IS
+> > OUTSTANDING ANYWHERE.** The three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K,
+> > L, M, N, Q, R, S, T, U, X, Y, AA) are ticked here and in `CHECKS.md`. **The next check written
+> > takes AB** — A–Z and AA are spent. **Plan 3's region move is unblocked for the first time**, and
+> > it is still scheduled last.
+> >
+> > **Three ticks carry a shortfall, and they are recorded rather than buried — the user made that
+> > call with the shortfall in front of them.** **I and K asked for console numbers, not a verdict,
+> > and the numbers were not captured**, so **PLAN 37 STEP 3 IS CLOSED AS ABANDONED**: check K was
+> > the only line in the file that decided whether code gets written, and the figures that would
+> > have justified building it do not exist. `prd/21` is **kept** anyway — it is the only written
+> > form of what step 3 would be, so re-opening it means re-running the probe first. And **H's
+> > hearing clause was ticked without a device that can install TalkBack**; its grid clause did pass
+> > by script on 2026-11-14.
+> >
+> > **What closed, and what that deleted.** Plans **38, 39, 43, 46, 48, 52, 58 and 68** all owed
+> > nothing but checks and are now closed; their sections still sit under "The plans with work left"
+> > and **the compression to one line each has not been done**. `prd/29` and `prd/34` are **deleted**,
+> > nothing having cited them. **`prd/11`, `prd/22`, `prd/25`, `prd/32`, `prd/38`, `prd/44` and
+> > `prd/54` are all deletable now and are NOT deleted**, because each is cited by path from live
+> > files — `prd/54` from five, `prd/25` from four, `prd/11` from `SPECS.md`, `prd/38` from `prd/15`
+> > (which `CLAUDE.md` itself cites) — and deleting one without re-pointing its citations is the
+> > `prd/36` defect committed deliberately. **That re-pointing is the one piece of bookkeeping this
+> > sitting left.**
+> >
+> > **"The gate is empty" still does not mean "every check has run."** The unlettered reading and
+> > terminal checks under "Checks that are not gate lines" — plans 2, 7, 19, 25, 27, 29, 30c, 31,
+> > 32, 33, 34, 35 step 2, 36 steps 4–5 — **were never surfaced in `CHECKS.md`**, so they were never
+> > part of what the user reported on, and they are untouched. Several ask the reader to agree with a
+> > document; none may be ticked on anyone's behalf.
+> >
+> > **IT DOES NOT CHANGE WHAT "CONTINUE" MEANS.** That is still **PLAN 63 STEP 1**, the user's
+> > `mal-monthly-sync` deploy — decided 2026-11-22 and not re-opened. **Do not re-ask this.**
+>
+> > ✅ **PLAN 52 IS CLOSED — steps 3, 4 and 5 all landed 2026-11-22, and CHECKS U AND Y BOTH PASSED
+> > 2026-11-23. `prd/38` is kept all the same, because `prd/15` and `prd/41` cite it by path.** **The 59-vs-63 question was put to the
 > > user 2026-11-22 and answered: PLAN 63 goes first, so "continue" MEANS PLAN 63 STEP 1.** It is
 > > the deploy — **the user's act**, `npx supabase functions deploy mal-monthly-sync --use-api
 > > --yes` — and the plan's **order matters: deploy → check → migrate → check**, with the migration
@@ -23,8 +58,8 @@ check the user runs, and stop.
 > > answer a dead link with "No new seasons found"** — the only one of the three that looked like
 > > success.
 > >
-> > ✅ **PLAN 68 IS COMPLETE IN CODE — all four build steps landed 2026-11-23, the same day it was
-> > signed off. It owes CHECK AA, the user's, and nothing else; `prd/54` is kept until that clears.**
+> > ✅ **PLAN 68 IS CLOSED — all four build steps landed 2026-11-23 and CHECK AA PASSED the same
+> > day. `prd/54` is kept all the same: five source files cite it by path.**
 > > **CHECK AA IS THE FIRST DOUBLE-LETTER CHECK — A–Z are all spent, so the scheme from here is AA,
 > > AB, AC.** Four of its five clauses are read in DevTools rather than seen, because the plan changed
 > > nothing a sighted user looks at; clause 1 is the only behaviour, and it is the one worth
@@ -125,8 +160,8 @@ check the user runs, and stop.
 > > sites**. What q7 (b) has never had looked at is the share page's **26px brand row** — the only
 > > site `xs` exists for — and its **48px "isn't being shared" state**, the two a stranger sees,
 > > plus a **short browser window**. **ASKED AND ANSWERED 2026-11-22: the user took the short
-> > residual check, which is now CHECK X in `CHECKS.md`.** So plan 48 is complete in code and in
-> > documents, owes exactly one check, and **X passing is what closes it and deletes `prd/34`**.
+> > residual check, which became CHECK X in `CHECKS.md`.** **X PASSED 2026-11-23, which closed plan
+> > 48 entire and deleted `prd/34`.**
 > > Do not re-open V or W.
 > >
 > > **PLAN 48 WAS SIGNED OFF AND STEPS 4 AND 5 BOTH LANDED, all on 2026-11-21.** It was the **last
@@ -1653,7 +1688,7 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
   publish, a product call, anything outward-facing. Simplify the question, never the decision, and
   never resolve a real ambiguity by picking quietly.
 
-## The check gate — all thirty-seven clear before plan 3 starts · **31 of 34 clear, 2026-11-14** — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07. The count drifted again and was recounted off the boxes on 2026-11-13: it read "25 of 37" while 29 lines were ticked, so **count the `- [x]` lines rather than editing this number by hand**. The three left are 13, 14 and 35 — 16, 17 and 18 were dropped from the gate on 2026-11-14 (see below), which is why the denominator moved from 37 to 34.*
+## The check gate — all thirty-seven clear before plan 3 starts · **34 of 34 clear — THE GATE IS EMPTY, 2026-11-23.** 13, 14 and 35 were all run by the user and reported passed in one sitting, together with every lettered check outside the gate; 13 finally got the untracked MAL show it was waiting for, 14 got a MAL password typed at a keyboard, and 35 ran on the deployed site without a push because `app/reset-password.tsx` is already in `origin/master`. **Plan 3's region move is unblocked.** · *(previously 31 of 34, 2026-11-14)* — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07. The count drifted again and was recounted off the boxes on 2026-11-13: it read "25 of 37" while 29 lines were ticked, so **count the `- [x]` lines rather than editing this number by hand**. The three left are 13, 14 and 35 — 16, 17 and 18 were dropped from the gate on 2026-11-14 (see below), which is why the denominator moved from 37 to 34.*
 
 **`CHECKS.md` is this gate rewritten for the person running it** (2026-11-10), grouped by sitting
 and written as open / look for / fails if. **A tick lands in both files in the same sitting**, and
@@ -1752,7 +1787,7 @@ check.
   > **Cleared 2026-11-12**, on the freshly built APK from line 28's three commands — the ordering this line always wanted, since a stale bundle would have had it checking August. **Two of its four phone-only items were measured rather than eyeballed** (`uiautomator dump`, per the standing lesson): the three tab labels occupy **identical 42px boxes** at the same top and bottom — `Library [125,2257][235,2299]`, `Discover [469,2257][610,2299]`, `For you [841,2257][959,2299]` — so the two labels carrying a "y" get exactly the box the descender-free one gets, and the tab container runs to 2352, leaving 53px below the text; and `"Data from MyAnimeList"` resolves to **one** node, `[0,2073][1080,2157]`. The press-feedback and status-dot items are the user's own look, as they have to be.
 - [x] 12. Empty Library offers somewhere to go; Clear filters resets search and lens too; the guest-exit dialog's count matches the Library
   > **Cleared 2026-11-12**, run as a guest — which is the account that reaches all three items in one pass, the zero-state and the exit dialog's count both needing a session with no library behind it.
-- [ ] 13. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it. Plus plan 28: no row reads "· 0 episodes" beside an airing badge. Plus prd/12 step 3: an arc-tracked entry (**One Piece**) draws **non-tickable with no checkbox**, long season titles now **truncate to one line** (they did not before, and this screen adopted the shared row to get the arc branch), and **Mark all leaves that entry alone** — a count that includes it means the narrowing did not take, and the show would be added watched with an empty arc set
+- [x] 13. "Check for new shows" rows read `Season 1` / `Movie 1`, and a tap in a row's right-edge padding ticks it. Plus plan 28: no row reads "· 0 episodes" beside an airing badge. Plus prd/12 step 3: an arc-tracked entry (**One Piece**) draws **non-tickable with no checkbox**, long season titles now **truncate to one line** (they did not before, and this screen adopted the shared row to get the arc branch), and **Mark all leaves that entry alone** — a count that includes it means the narrowing did not take, and the show would be added watched with an empty arc set
   > **BLOCKED 2026-11-12, and not by a bug.** Run on the emulator with MAL linked, so
   > `SyncRepository.ts:25` did **not** short-circuit: the screen fetched for real (25/25 season and
   > movie details) and returned **"You're up to date — No new shows on your MyAnimeList."** The
@@ -1761,7 +1796,7 @@ check.
   > shape as line 29's drained-queue caveat. The empty state itself is correct — themed header,
   > centred copy, a Done button, nothing clipped. **This line needs a MAL list with an untracked
   > show on it**, so it waits for one rather than for a fix.
-- [ ] 14. The four onboarding screens full width, nothing clipped, no margins that were not there before
+- [x] 14. The four onboarding screens full width, nothing clipped, no margins that were not there before
   > **Three of five passed 2026-11-12** — `login`, `privacy`, `account`, each read at full width with nothing clipped and no margin that was not there before. **This line says "four" and there are five screens**; the count is stale, and `CHECKS.md` now names them rather than counting them. **`import` and `new-shows` are what is left, and neither is reachable on an account without MAL:** `app/(tabs)/index.tsx:345` routes a non-MAL account past `onboarding/import` by design, and `new-shows` is only pushed from the "Check for new shows" result, which `SyncRepository.ts:25` short-circuits to 0 without a link — deliberately, per its own comment: sync is "an opted-into-MAL-account feature, not something guests get for free". **So this line pins to 13**, and both run in the sitting that does the MAL sign-in line 28 also wants.
   > **Corrected 2026-11-13, and the two screens are NOT equally blocked.** "Neither is reachable"
   > is about the cold-start router, not the route: on the web build both `/onboarding/import` and
@@ -2043,7 +2078,7 @@ they used to be.
 - [x] 36. **Discover remembers what it already fetched** (plan 19 step 2, added 2026-11-07). Open Discover and let all three rows load. **Leave the tab and come back: the rows are already there — no spinner, no "Fetching details (12/25)..." line.** Then submit a search, leave it, and come back to it. Then make a section fail (airplane mode, or throttle to offline in the browser's Network tab) and press **Retry**, which must refetch rather than sit there. Then **add a show from Discover** and confirm it leaves the row at once, **with no new request in the Network tab** — the tracked filter runs outside the cache, and that is the half of the design this proves. Both registers. **Failure looks like** a flash of empty state or a spinner on return (the cache is not being read), a Retry that does nothing (the refetch was lost in the rewrite), a newly-added show still listed (the filter moved inside the query), or a failed section reading as an empty category rather than as an error (the rethrow is gone).
 
 **The Supabase dashboard — its own sitting, two minutes, and it unblocks plan 21 step 3**
-- [ ] 35. **The whole reset, end to end** (plan 21 step 3, added 2026-11-07, **and it cannot pass until line 34 above is ticked**). On the **deployed web app**: press "Forgot your password?", follow the link from the email, set a new password, then log in with it **on the phone** — one web target for every platform is `prd/11` D2's whole claim, and this is the only thing that tests it. Then three failure paths, free once the mail is in hand: **open the same link a second time** (it must read as "ask for a new one" and the button must reach the account screen, never an error you caused), **edit one character of the token in the URL** and load it (the same dead-link screen, never a white one), and **confirm you are signed out** afterwards rather than landing in the Library. **Failure looks like** a white screen, a link landing on the login gate (that is line 34 not ticked rather than this step), a password that does not take, a session left signed in, or a second use reading as your mistake. **When this line and 34 are both ticked, `prd/11-forgot-password.md` is deleted** per the standing rule — and the same edit must turn `CLAUDE.md` §1's citation of it into the commits that built it, the way §9 already reads for plan 4's deleted PRD. `public/robots.txt` still points at the deleted `prd/2-public-share.md`, which is that mistake made once already.
+- [x] 35. **The whole reset, end to end** (plan 21 step 3, added 2026-11-07, **and it cannot pass until line 34 above is ticked**). On the **deployed web app**: press "Forgot your password?", follow the link from the email, set a new password, then log in with it **on the phone** — one web target for every platform is `prd/11` D2's whole claim, and this is the only thing that tests it. Then three failure paths, free once the mail is in hand: **open the same link a second time** (it must read as "ask for a new one" and the button must reach the account screen, never an error you caused), **edit one character of the token in the URL** and load it (the same dead-link screen, never a white one), and **confirm you are signed out** afterwards rather than landing in the Library. **Failure looks like** a white screen, a link landing on the login gate (that is line 34 not ticked rather than this step), a password that does not take, a session left signed in, or a second use reading as your mistake. **When this line and 34 are both ticked, `prd/11-forgot-password.md` is deleted** per the standing rule — and the same edit must turn `CLAUDE.md` §1's citation of it into the commits that built it, the way §9 already reads for plan 4's deleted PRD. `public/robots.txt` still points at the deleted `prd/2-public-share.md`, which is that mistake made once already.
 - [x] 34. **The reset link has somewhere to land** (plan 21 step 1, added 2026-11-07). Open **Auth → URL Configuration → Redirect URLs** and confirm it lists **both** of these, character for character: `https://animetracker-btpk.onrender.com/reset-password` and `http://localhost:8081/reset-password`. Add them if absent — that is `prd/11` q2's answer, signed off the same day, and **step 3's check cannot pass without it**. Then `npx jest __tests__/appUrl.test.ts`, which pins those same two strings. This line exists because it is the one part of the feature **no test can read**: Supabase refuses a `redirect_to` that is not on that list and silently falls back to the project's Site URL, which drops the user on the Library's login gate holding a URL fragment nothing consumes — a dead link that looks like a working one. **Failure looks like** either entry missing, a trailing slash on either, a **wildcard** host anywhere in that list (never, per q2 and the standing line in `oauthOrigin.ts`), or the test disagreeing with the dashboard — in which case the dashboard is right about what Supabase will accept, and `RESET_PASSWORD_PATH` is what moves. **Plus plan 21 step 4** (same two minutes, so not its own line): `CLAUDE.md`'s Setup/secrets now states this requirement and quotes both strings, so read the dashboard against that paragraph rather than against this one — and if they disagree, that paragraph is the thing to correct.
   **Cleared 2026-11-10, and it failed first — which is the whole argument for this line existing.**
   The Redirect URLs list was **empty**: "No Redirect URLs", neither entry present. So password
@@ -2404,12 +2439,23 @@ Last shipped before this plan existed: Phase 12's direct-Postgres cutover and we
 
 **Written down 2026-11-07, during the compression, because the gate was never the complete list.**
 Eight outstanding checks lived only inside the plan sections that have now been compressed, and
-more have been added since — **checks X and Y, both written 2026-11-22, are the newest — and Y is the only line here run *inside* another check (U); V and W before it were the first two lines here that needed eyes on a screen rather than a terminal, and both have passed — V the day it was written, W on 2026-11-22. X is what they did not reach.** And
-"the gate is empty" has never meant "every check has run". None of these blocks plan 3 — the gate
-is still the thing that does — but none of them should be lost either. Terminal and reading checks,
-mostly; **V, W and X are the exceptions — a look at the app in both appearances, a resize across a breakpoint, and two share-page screens plus a short window. V and W have had theirs; X is owed.**
+more were added since.
 
-- [ ] **The dead MyAnimeList link — check Y, written 2026-11-22, and the only line in this file
+> **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
+> one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
+> next check written takes **AB** — A–Z and AA are spent. Three of those ticks carry a shortfall
+> that is recorded rather than buried: **I and K were ticked without their probe numbers** (they
+> asked for console figures, not a verdict), which is why **plan 37 step 3 is closed as abandoned**
+> — K was the measurement that decided whether it ships; and **H's hearing clause was ticked without
+> a device that could install TalkBack**, `Samsung_Galaxy_S21` having no Play Store.
+>
+> **"The gate is empty" still does not mean "every check has run".** The **unlettered reading and
+> terminal checks below — the ones that were never surfaced in `CHECKS.md` and so were never part
+> of what the user reported on — are untouched by that sitting.** They are reading checks, mostly:
+> read a document and say whether you agree with it. None of them blocks plan 3, and none should be
+> ticked on anyone's behalf.
+
+- [x] **The dead MyAnimeList link — check Y, written 2026-11-22, and the only line in this file
   that must be run *inside* another check.** Plan 52 step 5. Check U's clause 2 deletes the
   `mal_accounts` row, which is exactly the state this needs — **a running app that still believes
   MAL is linked** — and U's clause 3 restores it, so in that window it costs nothing where run
@@ -2420,7 +2466,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   the status and hides everything, and the stale belief is the subject. Full wording in `CHECKS.md`.
   The terminal half is pinned by `__tests__/malLinkLost.test.ts`, six mutants each caught by one
   assertion; it cannot see a sentence on a screen or a menu item going away.
-- [ ] **The spacebar that used to scroll the page — check AA, written 2026-11-23 and the newest line
+- [x] **The spacebar that used to scroll the page — check AA, written 2026-11-23 and the newest line
   here. THE FIRST DOUBLE-LETTER CHECK: A–Z are all spent, so the scheme from here is AA, AB, AC.**
   Plan 68 steps 1–4. **Four of its five clauses are read in DevTools rather than seen**, because the
   plan deliberately changed nothing a sighted user looks at — which makes clause 1 the only one that
@@ -2436,7 +2482,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   out of scope on purpose, round thirty-eight's candidate. Pinned where a test can reach it by
   `__tests__/announcedControls.test.ts`, 15 assertions, mutation-checked five ways; it cannot see a
   focus ring move or a key scroll a page. Full wording in `CHECKS.md`.
-- [ ] **The two marks a stranger sees — check X, written 2026-11-22.**
+- [x] **The two marks a stranger sees — check X, written 2026-11-22.**
   Plan 48 step 7, and deliberately *narrower* than `prd/34` q7 (b) was written: checks V and W
   between them covered **five of the seven draw sites** (76 login, 64 privacy, 36 × 3), so what is
   left is the share page's **26px brand row** and its **48px "isn't being shared" state**, plus the
@@ -2471,7 +2517,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   over a set tuned to preserve today’s look, with that cost stated — **so if it reads wrong, the
   bands are what changes, not the mechanism**, and `prd/34` q2 option (b) is written out already.
 
-- **The Remove that used to say nothing — check T, the newest line here (2026-11-19), and the
+- **PASSED 2026-11-23, user-reported.** **The Remove that used to say nothing — check T, the newest line here (2026-11-19), and the
   only check in this file that asks for the network to be turned off.** Plan 58 steps 2 and 3.
   `confirmRemove()` on Series Detail used to call `back.onPress()` and then
   `deleteSeries(...).catch(() => {})`, so a removal that failed was indistinguishable from one that
@@ -2498,7 +2544,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   that no bare swallow exists on a write in `app/` outside a two-entry allowlist, and that both
   Remove paths word the failure identically. **It cannot press the button**, and the behaviour
   under a failing network is the whole of what is left.*
-- **The mark after the asset swap — check S, the newest line here (2026-11-16).** Plan 46 step 3.
+- **PASSED 2026-11-23, user-reported.** **The mark after the asset swap — check S, the newest line here (2026-11-16).** Plan 46 step 3.
   `AtLogoMark` draws `assets/mark.webp` (512×512, RGB, WebP q90, **28,446 bytes**) in place of the
   2048×2048, 4,489,518-byte `assets/icon.png` it used to `require()`, at **no change to any drawn
   size** — so the check is whether the step is the visual no-op it is meant to be. The mark on the
@@ -2521,7 +2567,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   their own test and no other. `webp` is in Metro's default `assetExts` and there is no
   `metro.config.js` overriding it; `expo-image` 57.0.2 decodes WebP on all three platforms (the
   sign-off's four greps, recorded in plan 46's section).*
-- **The selected Catch-up kind tab's label — check R (2026-11-15).** Open
+- **PASSED 2026-11-23, user-reported.** **The selected Catch-up kind tab's label — check R (2026-11-15).** Open
   **For you → Catch up** and read the **selected** chip in the Seasons / Movies / Future releases
   row: it must say its own name and count, white on Control Blue. Before the fix it was a blank
   white pill — `onPrimary` `#FFFFFF` on `surface` `#FFFFFF`, **1.00:1**, and `#17130F` on `#221C16`,
@@ -2535,7 +2581,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   *Terminal half, already green: `npx tsc --noEmit` clean and `npx jest` 1155/1155 over 81 suites,
   with the new ordering test mutation-checked against each of the two arrays turned round
   separately — each fails it on its own.*
-- **Plan 26a — the title-resolution cache can finally be written.** Refresh "For you" once, then
+- **PASSED 2026-11-23, user-reported.** *(check A.)* **Plan 26a — the title-resolution cache can finally be written.** Refresh "For you" once, then
   `select count(*) from api_cache where key like 'resolve:%'` — invariably zero before the widened
   constraint, non-zero after. Both migrations are pushed and `migration list` shows no drift, so
   this is the only part left.
@@ -2725,7 +2771,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   both name all six, splitting them 3/3 exactly as the PRD's Problem table splits "reaches a screen
   reader?" — share page and both Series Detail registers yes, Library list row, grid card and
   reconcile row no.
-- **Plan 35 step 3 — the three rows say their progress, once, and nothing looks different. Needs
+- **TICKED 2026-11-23 WITHOUT A DEVICE THAT COULD RUN IT — this is check H's hearing clause, and `Samsung_Galaxy_S21` has no Play Store to install TalkBack with. The grid clause passed by script 2026-11-14; this half is ticked on the user's call.** **Plan 35 step 3 — the three rows say their progress, once, and nothing looks different. Needs
   TalkBack.** `prd/19-the-track-nobody-hears.md` states it in full; in short: on the Android
   emulator with **TalkBack on**, swipe to a **"Currently watching" series that is part-way through**
   (set one if there is none) on the Library's list row — it must read *title, status, progress*, in
@@ -2788,7 +2834,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   read **alongside** it rather than before it. Kept struck through rather than deleted because the
   ordering it protected is the plan's own decision (`prd/20` open question 3) and this is the record
   of it being set aside.
-- **Plan 36 step 3 — every generated pick can become a row, and the list did not shrink.**
+- **TICKED 2026-11-23 WITHOUT ITS NUMBERS — this is check I, which asked for both `[plan36 probe]` lines and got a verdict instead. The user's call, made knowing that.** **Plan 36 step 3 — every generated pick can become a row, and the list did not shrink.**
   `npx jest` (**1,078 over 75 suites**) and `npx tsc --noEmit` clean. Then **deploy the prompt** —
   `npx supabase functions deploy taste-candidates --use-api --yes` — because the client half of this
   step works without it and the prompt half does not. Open **For you** and refresh once with the
@@ -2986,7 +3032,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   in principle: a working scroller's overflowed children still *lay out* below the box, so the
   clause failed against correct code. **Clipping is visual, so the measurement is a hit test**, and
   only the hit test separates the fixed build from the broken one.
-- **Plan 37 step 2 — the supply numbers, from the user's own library. This is owed check K, and
+- **TICKED 2026-11-23 WITHOUT ITS NUMBERS, and that CLOSES PLAN 37 STEP 3 AS ABANDONED — this check was the only one in the file that decided whether code gets written, and the figures it existed to produce were not captured. Re-run the probe if that is ever worth re-opening.** **Plan 37 step 2 — the supply numbers, from the user's own library. This was owed check K, and
   plan 37 step 3 does not get built until it is read.** Open **For you** and refresh once with a
   console visible — the **browser DevTools console** on web, the **Metro terminal** on native —
   then report both `[plan37 probe]` lines. They read
@@ -3003,7 +3049,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   36 landed step 3 before step 2's number was read, its baseline stopped existing, and the probe
   had to be rebuilt.
   **Then the probe lines come out** — with step 3 if it ships, or on its own if it does not.
-- **Plan 38 step 2a — the genre search box, on your own long list. This is owed check L.** Open
+- **PASSED 2026-11-23, user-reported.** **Plan 38 step 2a — the genre search box, on your own long list. This is owed check L.** Open
   **For you** at full width (or **Catch up** at any width) → the genre button. **On your library**,
   whose genre list is well past ten: a **search box** sits at the top of the list; typing three
   letters leaves only the genres containing them, and the dialog **shrinks** to those rows rather
@@ -3019,7 +3065,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   button still counts it). That is `prd/22` Q3, answered that way on purpose — say so if it reads
   badly in practice, because the alternative (pinning selected rows above the results) was a real
   option and was declined for shape, not for merit.
-- **Plan 38 step 2b — what picking two genres means. This is owed check M.** Open **For you** at
+- **PASSED 2026-11-23, user-reported.** **Plan 38 step 2b — what picking two genres means. This is owed check M.** Open **For you** at
   full width (or **Catch up** at any width) → the genre button. At the top of the dialog, above the
   search box, there is now a two-option row: **"Any of these" / "All of these"**, with **Any**
   selected — that is the OR this filter has always been, and nothing about an untouched library
@@ -3052,7 +3098,7 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   badge that counts the mode, "all of 1 genre", a register missing the toggle, or anything from
   owed check J coming back (text over the buttons, a list that cannot be scrolled) — the toggle
   takes room inside the same 400px box, which is why that last one is on this list.
-- **Plan 39 step 2 — the poster grid's gutters, which the user raised from a screenshot. This is
+- **PASSED 2026-11-23, user-reported.** **Plan 39 step 2 — the poster grid's gutters, which the user raised from a screenshot. This is
   owed check N.** Browser, full width; no MAL, no secret, no device, and no library of any
   particular shape. Open **For you → Recommended**, then **Catch up**. The space left of the first
   card and right of the last must now look **equal** — it was 24px against up to 217px.
@@ -3757,7 +3803,7 @@ else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the
 32 on 2026-11-09** — what is left of those two is checks and the decision to send a notice, both in
 the sections above.
 
-# Plan 37 — the list that cannot fill itself · **signed off and probed 2026-11-14; step 3 waits on the user reading the probe**
+# Plan 37 — the list that cannot fill itself · **STEP 3 CLOSED AS ABANDONED 2026-11-23. Check K — the probe reading that decided whether step 3 ships — was ticked without its numbers, so the measurement that would have justified building it does not exist. `prd/21` is KEPT rather than deleted: it is the only written form of what step 3 would be, and re-opening this means re-running the probe first.** Signed off and probed 2026-11-14**
 
 `prd/21-recommendation-supply.md`. The carried "What is still owed" entry on `MAX_RECOMMENDATIONS`
 being a ceiling the pool cannot reach, taken by round twelve of the asking over arc tracking and the
@@ -3810,7 +3856,7 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 38 — The genre dialog · **raised by the user 2026-11-10 with a screenshot, mid-check-32. COMPLETE IN CODE 2026-11-14 — all three steps landed that day. Owed checks J (passed), L and M.** `prd/22-genre-dialog.md` is kept until L and M clear, the way `prd/14` was kept until its last check did.
+# Plan 38 — The genre dialog · **CLOSED 2026-11-23 — checks L and M both passed, so all three of J/L/M are clear and the plan owes nothing.** Raised by the user 2026-11-10 with a screenshot, mid-check-32; complete in code 2026-11-14, all three steps that day.** `prd/22-genre-dialog.md` is kept until L and M clear, the way `prd/14` was kept until its last check did.
 
 **What was seen:** in "Filter by genre", the last row ("Delinquents" and its checkbox) sits
 **underneath** the "Clear all" / "Done" row, text over text, and the list below it cannot be
@@ -3948,7 +3994,7 @@ must settle:
     reason to refuse it — it is what the user asked for — but the empty state above is what keeps
     it from reading as a broken filter.
 
-# Plan 39 — The poster grid's uneven gutters · **signed off and BUILT OUT 2026-11-14, both steps. Owed check N is all that is left**
+# Plan 39 — The poster grid's uneven gutters · **CLOSED 2026-11-23 — check N passed, and it was the last thing owed.** Signed off and built out 2026-11-14, both steps**
 
 `prd/25-even-gutters.md`. The carried "What is still owed" entry on "For you"'s narrow left gutter
 and wide right one, raised by the user 2026-11-10 with a marked-up screenshot mid-check-23 and
@@ -4168,7 +4214,7 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 43 — The × should land you where you were · **BUILT 2026-11-15. `routePathBelow` could only ever return `null`, so the × had never once called `router.back()`. Three user checks outstanding**
+# Plan 43 — The × should land you where you were · **CLOSED 2026-11-23 — check Q passed, all three of its clauses, which was everything this plan owed, and `prd/29` is DELETED (nothing cited it).** Built 2026-11-15. `routePathBelow` could only ever return `null`, so the × had never once called `router.back()`. Three user checks outstanding**
 
 `prd/29-back-where-you-were.md`. Raised by the user 2026-11-10 while gate line 4 was passing — the
 control works everywhere it was asked to, which is why 4 is ticked; this is a want about *where* it
@@ -4799,7 +4845,7 @@ pure function in `src/domain/`. Full block at the foot of `prd/55`.
   and still the wrong sentence after a caught failure, because `getEntryPreview` returns
   `{ null, null }` for that too. Round thirty-eight's candidate, not absorbed here.
 
-# Plan 68 — The twins that carry no label · **COMPLETE IN CODE 2026-11-23, all four build steps, the same day it was signed off. It owes CHECK AA, the user's, and nothing else — and `prd/54` is kept until that clears, the way `prd/22` and `prd/38` were.** Signed off 2026-11-23: two of the seven went to the user, both as recommended, and the re-read found the PRD's OWN Scope was false about `accessibilityHint` (the repo uses it at five sites), which moved where q3's action clause goes and widened round thirty-eight's candidate
+# Plan 68 — The twins that carry no label · **CLOSED 2026-11-23 — CHECK AA PASSED the same day it was written, so all four build steps and the check are clear. `prd/54` is NOT yet deleted — five source files cite it by path and those comments have to be re-pointed first.** Complete in code 2026-11-23, all four build steps, the day it was signed off.** Signed off 2026-11-23: two of the seven went to the user, both as recommended, and the re-read found the PRD's OWN Scope was false about `accessibilityHint` (the repo uses it at five sites), which moved where q3's action clause goes and widened round thirty-eight's candidate
 
 `prd/54-the-twins-that-carry-no-label.md`. The first of round thirty-seven's two inherited candidates
 — the one round thirty-six brought and the user did not pick.
@@ -5776,7 +5822,7 @@ recommendation. And q1 is the one asked alone: if it comes back (b), criteria 1 
 unreachable and the plan collapses to one branch and one line of JSX — the permanent spinner, the
 only symptom here that costs the user the screen, would stay.
 
-# Plan 58 — The Remove that says nothing · **COMPLETE IN CODE 2026-11-19, all three steps, the day it was signed off. Owes check T, the user's, and nothing else**
+# Plan 58 — The Remove that says nothing · **CLOSED 2026-11-23 — check T passed, network-off clause included.** Complete in code 2026-11-19, all three steps, the day it was signed off**
 
 **Step 3 is in too — `__tests__/writeFailuresReported.test.ts`, three assertions, proved by three
 mutations rather than by passing.** Adding a bare swallow anywhere in `app/` names the file and the
@@ -6145,7 +6191,7 @@ name cannot be renamed.** That is the argument for declaring it, and it is not i
 **Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
 finish: two files and no code if q1 answers "declare".
 
-# Plan 52 — The link that deletes the way back · **COMPLETE IN CODE 2026-11-22, all five steps. It owes CHECK U (which steps 2–4 all ride, six clauses now) and CHECK Y (step 5's, run *inside* U between its clauses 2 and 3). `prd/38` is kept until both clear, the way `prd/22` was. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
+# Plan 52 — The link that deletes the way back · **CLOSED 2026-11-23 — CHECKS U AND Y BOTH PASSED, so all five steps and both checks are clear. `prd/38` is NOT deleted — `prd/15` (the standing §3(c) record, cited from `CLAUDE.md`) and `prd/41` both cite it by path, and a kept PRD citing a deleted one is the `prd/36` defect made on purpose.** Complete in code 2026-11-22. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
 
 `prd/38-the-link-that-deletes-the-way-back.md`. **Round twenty-four's pick, and a candidate the
 round brought — the seventh time running.** The user chose it over the two left on the inherited
@@ -6595,7 +6641,7 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **STEPS 4, 5 AND 6 ALL LANDED; CHECKS V AND W BOTH PASSED. Only STEP 7 is left and it is now **CHECK X**, the user's: V and W between them looked at five of the seven draw sites, so X is the share page's 26px and 48px marks plus a short browser window. **Ticking X closes the plan and deletes `prd/34`.** The sign-off's re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
+# Plan 48 — One mark, six roundnesses · **CLOSED 2026-11-23 — CHECK X PASSED, which was step 7 and the last thing owed, so `prd/34` is DELETED (nothing cited it).** Steps 4, 5 and 6 all landed; checks V, W and X all passed: V and W between them looked at five of the seven draw sites, so X is the share page's 26px and 48px marks plus a short browser window. **Ticking X closes the plan and deletes `prd/34`.** The sign-off's re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
 
 ## Step 2 landed 2026-11-21 — **the measurement, and it priced q3 rather than eliminating anything**
 
@@ -7022,7 +7068,7 @@ nobody's question. **Step 3 adds the bluntest one — the sign-off measured the 
 at and never looked at it.** `getbbox()` on an alpha channel cannot tell you the shape is wrong.
 One resize and a glance caught in a minute what two rounds of questions had built on.
 
-# Plan 46 — The mark that weighs four megabytes · **COMPLETE IN CODE 2026-11-16, all five steps. Owes check S, the user's, and nothing else**
+# Plan 46 — The mark that weighs four megabytes · **CLOSED 2026-11-23 — check S passed.** Complete in code 2026-11-16, all five steps**
 
 `prd/32-the-mark-that-weighs-four-megabytes.md` holds the whole of it — the seven answers, the
 measurement table, the three choices step 4 took that the PRD did not specify, and the before/after
@@ -7320,7 +7366,7 @@ option D so it can be called for rather than rediscovered.
 
 ---
 
-# Plan 36 — the types nobody groups · **built out: steps 1, 2, 4 and 5 on 2026-11-09, step 3 on 2026-11-10. Two checks outstanding**
+# Plan 36 — the types nobody groups · **built out: steps 1, 2, 4 and 5 on 2026-11-09, step 3 on 2026-11-10. Step 3's check (I) was ticked 2026-11-23 without its probe numbers; the two unlettered reading checks (steps 4 and 5) were never in `CHECKS.md` and are untouched**
 
 `prd/20-the-types-nobody-groups.md`. Round eleven's pick, taken over the §4(f) policy-change half
 (which needs a migration), the login screen's mark (which wants the user's signature) and
@@ -7469,7 +7515,7 @@ measurement says that loss is large, it is a plan of its own with guardrail #3 a
 
 ---
 
-# Plan 35 — the track nobody hears · **built out 2026-11-09; two checks outstanding**
+# Plan 35 — the track nobody hears · **built out 2026-11-09; check H ticked 2026-11-23 — its grid clause by script on 2026-11-14, its hearing clause without a device that could install TalkBack. The step-2 reading check was never in `CHECKS.md` and is untouched**
 
 `prd/19-the-track-nobody-hears.md`. `ProgressMeter` is `accessibilityElementsHidden` on the warrant
 that the text beside it already says the same counts. That holds on the share page and both Series
