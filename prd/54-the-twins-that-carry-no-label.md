@@ -327,3 +327,104 @@ change with the clearest failure mode.
    files happen to contain when it is written.
 5. **The user's check** — the keyboard pass on the web dev server (q7), stated as what to press and
    what failure looks like.
+
+---
+
+## SIGNED OFF 2026-11-23 — **two of the seven went to the user, both as recommended; five settled by verification. The re-read found that this PRD's own Scope was FALSE about `accessibilityHint` — the repo uses it at five sites — and the exclusion survives on a better reason, which also decides where q3's action clause goes. Step 2's label changes form: array-join, not the ternary q3 pointed at. Still five steps**
+
+**Asked:** q1 (scope) and q3 (the preview row's name). **Settled by verification before asking:** q2,
+q4, q5, q6, q7.
+
+### 1. q1 came back (b) — the two holes plus the two `expanded` twins, four files
+
+So the plan swaps `app/onboarding/new-shows.tsx`:352 and `app/reconcile.tsx`:364 from
+`accessibilityState={{ expanded }}` to `aria-expanded={expanded}`, and the Detail synopsis joins them
+as the third site of one working convention. The seven `checked`/`selected` sites stay out, as
+recorded.
+
+### 2. Both twins already carry a role and a label, so step 3 really is one line each — checked because the alternative would have made it a bigger step
+
+`new-shows.tsx`:349-354 is `accessibilityRole="button"` + `accessibilityState={{ expanded }}` +
+`accessibilityLabel={series.title}`. `reconcile.tsx`:361-372 is the same three, with a joined label.
+**This was worth checking rather than assuming:** `aria-expanded` on an element with no role that
+supports it is invalid ARIA, not merely useless, and had either site been roleless, step 3 would have
+had to add one and decide what it is. Neither is. The swap is one line at each site and nothing else
+moves.
+
+### 3. **This PRD's Scope is wrong: the repo uses `accessibilityHint` at five sites, not nowhere**
+
+The Scope section says, under things excluded, "**`accessibilityHint`** anywhere. The repo uses it
+nowhere". That is false. It is at `app/(tabs)/index.tsx`:1041 and :1113 ("Opens the series. Long press
+to remove it from your library."), `app/reconcile.tsx`:373 ("Shows the seasons and films you can
+tick"), `src/components/PosterTile.tsx`:32 ("Add this show to your library") and
+`src/components/ReconcileBanner.tsx`:51. So the repo has a **division of labour** this PRD did not
+know about: the row's *facts* go in the label, and *what pressing does* goes in the hint.
+
+**The exclusion survives, on a reason that is stronger than the one it was given.**
+`accessibilityHint` is **also absent from react-native-web's forwarded-prop allowlist** — `grep -c
+accessibilityHint` over `dist/modules/forwardedProps/index.js` returns **0** — so it is dropped on web
+exactly as `accessibilityState` is, at all five sites. `aria-describedby` is forwarded but needs the
+id of a real element, so it is not a drop-in. **Therefore the action clause cannot live in a hint on
+the one platform this plan's check runs on, and q3(a)'s "Cover art and summary" goes in the label.**
+
+Two consequences recorded rather than acted on: the five hint sites announce nothing on web and belong
+with the `accessibilityState` seven in round thirty-eight's candidate, which is widened from "ten
+`accessibilityState` sites" to "the props react-native-web drops" (ten + five); and **this is the
+second false claim about repo-wide prop usage in two days**, both in PRDs written by a round that
+grepped for one prop and generalised. Grep for each prop named, not for the one the finding is about.
+
+### 4. q3 came back (a), and the form of the label changes with it — array-join, not the ternary
+
+The user took "row, then the action". The PRD proposed building it on `[id].tsx`:875's shape, which is
+two whole template literals in a ternary on `airing`. **That is the older form.** The established
+pattern is three `accessibilityLabel` sites — `index.tsx`:1033-1040, `index.tsx`:1105-1112 and
+`reconcile.tsx`:370-372 — each `[...].filter(Boolean).join(', ')`, and each citing
+`prd/19-the-track-nobody-hears.md` for the same reason: a clause that can be empty would otherwise
+leave a trailing `", "` on every row that lacks it. The airing clause is exactly such a clause.
+
+So the label is built as `[entry.title, subtitle, airing ? 'currently airing' : null, 'Cover art and
+summary'].filter(Boolean).join(', ')` — the content q3(a) chose, in the form the repo settled on. **q3
+was right about what to say and wrong about how to build it.** `[id].tsx`:875 is **not** converted:
+out of scope, and noted here only so the divergence is deliberate.
+
+### 5. q3's premise was not a new question — `reconcile.tsx` had already answered it once, in a comment
+
+`reconcile.tsx`:365-369 says, of its own label, that "the meter is hidden from assistive tech and this
+label replaces the subtree's announcement, so this is the only channel its counts have", citing
+`prd/19`. That is the whole of q3's premise, written in the repo before this PRD restated it as a
+question — and the answer it gave there is (a): put the subtree's facts in the label, because nothing
+else will say them. The question was still worth asking, because what is *added* to those facts
+differs (counts there, an action here), but the sign-off should record that the repo was already
+consistent with the answer.
+
+### 6. The five settled by verification, so none is re-opened
+
+- **q2 (the synopsis's name) — (a), a static name, "Read the full summary".** The twin
+  (`preview.tsx`:92-96) already uses that exact string with a comment defending the wording, and with
+  the state carried by `aria-expanded` a changing name would be a second channel for the same fact.
+- **q4 (role at both sites) — yes, `button`.** Finding 3 of the PRD establishes it is legal at both,
+  and finding 4 establishes it is what stops Space scrolling the page.
+- **q5 (`SummaryBlurb`) — unchanged, and it must not gain `aria-expanded`**: it opens a dialog and has
+  no collapsed state to report.
+- **q6 (test shape) — the source-text form**, with the `EntryRow.tsx` `checkbox` assertion included.
+  **Plus one line finding 3 forces:** the test's header must state why the repo now holds three
+  conventions at once — three working `aria-expanded` sites, seven dead `accessibilityState` ones and
+  five dead `accessibilityHint` ones — or round thirty-eight reads the split as drift rather than as a
+  scoped decision.
+- **q7 (where the check runs) — web.** `accessibilityState` works on native, so native is the one
+  platform where today's code is not broken; and Space is a key only a browser has. The check is a
+  keyboard pass on the user's own dev server.
+
+### The steps as signed off — **five, as written, with step 2 and step 4 amended**
+
+1. `app/series/[id].tsx`'s synopsis `Pressable` — `accessibilityRole="button"`,
+   `accessibilityLabel="Read the full summary"`, `aria-expanded={synopsisExpanded}`, with the comment
+   saying why the prop is not `accessibilityState`.
+2. `app/series/preview.tsx`'s `PreviewEntryRow` — role, and the label **array-joined** per finding 4,
+   with a comment citing `prd/19` for why it carries the subtitle and the badge, and citing finding 3
+   for why the action is in the label rather than in a hint.
+3. The one-line `aria-expanded` swap at `new-shows.tsx`:352 and `reconcile.tsx`:364 (q1(b); finding 2
+   confirms nothing else moves).
+4. The test, plus the three-conventions note in its header (q6).
+5. The user's check — Tab to the Detail synopsis on the web dev server, press **Space**, and watch the
+   text expand rather than the page scroll.

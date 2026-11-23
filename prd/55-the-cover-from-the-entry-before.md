@@ -283,3 +283,101 @@ candidate, and wording it is that plan's job, not this one's.
 3. **The source-text assertion** that the component calls the function from step 1 (q4's trap), added
    to step 1's test file rather than a second one.
 4. **The user's check** (q6), written into the message and the commit.
+
+---
+
+## SIGNED OFF 2026-11-23 — **two of the six went to the user, both as recommended; four settled by verification. Reading the two answers together SETTLED q2 outright (it is no longer a decision) and changed what step 1's function returns — a boolean would not have earned a module, and the preview itself is the whole of what the component needs. Four steps, unchanged in count**
+
+**Asked:** q1 (which fix) and q4 (where the identity decision lives). **Settled by verification before
+asking:** q2, q3, q5, q6.
+
+### 1. q1 came back (a) — the held data carries its own `malId`, and "loading" is derived
+
+So the three state variables become one nullable object, and the component asks "is what I hold *for*
+the entry I am drawing?" rather than "am I mid-fetch?". This is the only one of the four options that
+covers finding 5 (the "No summary available for this one." paint on the first open after mount) as
+well as finding 2, which is why the PRD recommended it and why the other three were not close.
+
+### 2. q1's answer settles q2, which stops being a question at all
+
+q2 asked whether re-opening the same entry should re-fetch or paint the held data immediately. With
+data keyed by `malId`, re-opening entry A finds `held.malId === entry.malId` and is **ready by
+construction** — there is no state in which the component could decide to re-fetch without being
+given a second mechanism to do it. So q2's recommended answer (paint immediately, no spinner, no round
+trip) falls out of q1 for free and is **not a decision this plan makes**. Recorded so nobody designs a
+re-fetch path to satisfy a question that no longer exists.
+
+### 3. q4 came back (a), and reading it with q1 changed what the function returns
+
+q4 chose a small pure function in `src/domain/`. The PRD's own honest objection was that the function
+would be thin — and it would have been, had it returned a boolean. **Read together with q1(a) it
+should return the preview:**
+
+```
+previewFor(held: HeldPreview | null, entry: EntryImageTarget | null): EntryPreview | null
+```
+
+`null` means "nothing to draw for this entry" — which covers all three of nothing held, held for
+another entry, and held for this entry but cancelled before it stored — and a non-null result is
+exactly what both render branches need. The component becomes `const preview = previewFor(held,
+entry)` with `preview === null` driving the spinner, and there is no second `ready` boolean beside it.
+A function returning the thing the caller wants is a deeper seam than one returning a fact about it.
+
+### 4. The "too thin for a module" objection is answered by the repo's own granularity
+
+`src/domain/` holds 33 single-purpose modules and the smallest are `title.ts` at **21 lines** and
+`seriesShape.ts` at **31**. A ~30-line `src/domain/entryPreview.ts` is squarely within the established
+grain, so q4(a) costs nothing the repo has not already decided it is happy to pay. Recorded because the
+objection was raised in the PRD and should not be re-raised in review.
+
+### 5. The stored `malId` must be the **requested** one, captured in the closure
+
+The effect must store `{ malId: entry.malId, ...preview }` where `entry` is the value the closure
+captured when the fetch was issued — never a value read at resolve time from current props or from a
+ref. Read the other way round, the identity check would validate A's data against B's id and approve
+it, which is the original defect with extra steps. One line, and it is the line the whole fix rests
+on, so it gets a comment.
+
+### 6. `cancelled` changes meaning, keeps its flag, and needs its comment rewritten
+
+With identity-keyed data a late write is already harmless: a write for a different entry fails the
+check and a write for the same entry is the right data. So `cancelled` no longer prevents a wrong
+*paint* — it prevents a `setState` on an unmounted tree, and that is all. It **stays** for that reason,
+and its comment must say the new reason, or the next reader correctly observes it is redundant for
+correctness and deletes it.
+
+### 7. The fallback sentence becomes structurally honest — and this plan still does not fix the defect next door
+
+With q1(a), `:78`'s "No summary available for this one." is reachable only when `previewFor` returned
+a non-null preview whose `synopsis` is `null` — i.e. a resolved fetch for *this* entry that carried no
+summary. Criterion 4 is then satisfied by construction rather than by care.
+
+**It is still the wrong sentence after a failed fetch**, because `getEntryPreview` catches and returns
+`{ null, null }`, which is indistinguishable from a resolved-and-empty preview. That is finding 6's
+defect, it is round thirty-eight's candidate, and **this plan must not be read as having absorbed
+it** — the identity fix makes the sentence true about *whose* data it is, not about whether the data
+arrived.
+
+### 8. The four settled by verification, so none is re-opened
+
+- **q2** — settled by q1, per finding 2 above.
+- **q3 (spinner placement) — unchanged.** `imageBox`'s `minHeight: 220` already keeps the layout
+  stable while loading and the summary's absence during load is the honest state.
+- **q5 (the fallback's wording) — unchanged**, per finding 7: wording a failure is the other plan's
+  job.
+- **q6 (the check) — the two-part one**, as recommended. The behaviour half (a second season's popup
+  after a first) and the first-open half (cold reload, one popup, watch for the sentence before the
+  cover). Finding 8 of the PRD stands: this is one of the cases where the test is the stronger
+  evidence, and the check is run anyway because every step ends with one.
+
+### The steps as signed off — **four, unchanged in count, with step 1's signature fixed**
+
+1. `src/domain/entryPreview.ts` — `previewFor` per finding 3, plus
+   `__tests__/entryPreview.test.ts` over the four cases named in Edge cases, every expected value
+   derived from those cases rather than from what the implementation returns.
+2. `src/components/EntryImageDialog.tsx` — one state object replacing three, the effect storing the
+   **requested** `malId` with the preview (finding 5), both render branches reading `previewFor`'s
+   result, `cancelled` kept with its comment rewritten (finding 6), and `:49-54`'s separately guarded
+   children untouched.
+3. The source-text assertion that the component calls `previewFor`, in step 1's test file.
+4. The user's two-part check (q6).

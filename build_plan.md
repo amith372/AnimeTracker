@@ -23,12 +23,23 @@ check the user runs, and stop.
 > > answer a dead link with "No new seasons found"** — the only one of the three that looked like
 > > success.
 > >
-> > 🆕 **ROUND THIRTY-SEVEN RAN 2026-11-22 AND LEFT TWO UNSIGNED PRDs — `prd/54`/PLAN 68 and
-> > `prd/55`/PLAN 69**, written in one sitting on the user's instruction. **They do NOT change what
-> > "continue" means**: that is still plan 63 step 1, and no code may be written for 68 or 69 until
-> > its PRD is signed. If the user asks for a sign-off, these two are the only ones in the file.
-> > Round thirty-seven's own record, the two corrections it made to the inherited entries, and the
-> > fresh pool it left for round thirty-eight are further down this banner.
+> > 🆕 **ROUND THIRTY-SEVEN RAN 2026-11-22 AND WROTE `prd/54`/PLAN 68 AND `prd/55`/PLAN 69 in one
+> > sitting on the user's instruction — and BOTH WERE SIGNED OFF 2026-11-23, the next day, so the
+> > file holds NO unsigned PRD again.** Four questions went to the user across the two, all four as
+> > recommended; nine of the thirteen were settled by verification. **Both are buildable, neither
+> > shares a file with any other unbuilt plan, and neither needs a migration or a deploy.**
+> > **They do NOT change what "continue" means**: that is still plan 63 step 1, the user's deploy,
+> > and the queue was not re-ordered for either of them.
+> >
+> > **What the two sign-offs changed, because neither was a rubber stamp:** plan 68's re-read
+> > **falsified that PRD's own Scope claim** that the repo uses `accessibilityHint` nowhere — it uses
+> > it at five sites, `accessibilityHint` is dropped on web exactly as `accessibilityState` is, and
+> > that is what decided the action clause goes in the **label**; its label also changes form to the
+> > array-join the repo settled on in `prd/19`, not the ternary the PRD pointed at. Plan 69's re-read
+> > **collapsed q2 out of existence** (identity-keyed data is ready by construction, so re-opening
+> > the same entry cannot re-fetch) and **changed step 1's signature** — `previewFor` returns the
+> > preview, not a boolean. Round thirty-seven's full record and the pool it left for round
+> > thirty-eight are further down this banner.
 > >
 > > **PLAN 48 IS COMPLETE in code and in documents and owes only CHECK X.** Step 6 landed
 > > 2026-11-22 — the document corrections, and they came to
@@ -172,12 +183,27 @@ check the user runs, and stop.
 > choice and nothing new was brought in** — the second time that has happened, and both times because
 > the user asked for it rather than because a round ran out of options.
 >
-> **BOTH ARE UNSIGNED. They are the only unsigned PRDs in this file**, which had none between
-> 2026-11-21 and this sitting. **"continue" still means PLAN 63 STEP 1** — the user's deploy, decided
-> 2026-11-22 and not re-opened by this round — and **neither 68 nor 69 may be built before its PRD is
-> signed** (`CLAUDE.md`: no code before a signed-off PRD). Both are small, both are self-contained,
-> and **neither shares a file with any other unbuilt plan**, so they can be signed and built in any
-> order relative to each other and to everything else.
+> ~~**BOTH ARE UNSIGNED. They are the only unsigned PRDs in this file**~~ — **BOTH SIGNED OFF
+> 2026-11-23, the next day, in one sitting.** Four of the thirteen questions went to the user, **all
+> four as recommended**, and the other nine were settled by verification before asking. **"continue"
+> still means PLAN 63 STEP 1** — the user's deploy, decided 2026-11-22 and not re-opened by this
+> round or by its sign-offs. Both are small, both are self-contained, and **neither shares a file with
+> any other unbuilt plan**, so they can be built in any order relative to each other and to everything
+> else. Each plan's own section holds its sign-off; the per-question record is at the foot of its PRD.
+>
+> **Neither sign-off was a rubber stamp, and the two findings worth carrying are:**
+>
+> - **Plan 68's PRD was wrong in its own Scope section.** It excluded `accessibilityHint` on the
+>   ground that "the repo uses it nowhere"; the repo uses it at **five** sites, which between them
+>   describe a division of labour the PRD had not noticed — facts in the label, action in the hint.
+>   The exclusion survived on a **better** reason: `accessibilityHint` is absent from the same
+>   react-native-web allowlist, so it is dropped on web too, and the action therefore has to go in the
+>   label. **That is the second false repo-wide prop claim in two days, both from grepping for one
+>   prop and generalising — grep for each prop you name.**
+> - **Plan 69's two answers, read together, deleted one of its own questions.** q2 asked whether
+>   re-opening the same entry re-fetches; with data keyed by `malId` it is ready by construction, so
+>   there is no state from which a re-fetch could be chosen. The same reading changed step 1's
+>   signature: `previewFor` hands back the preview, because a boolean would not have earned a module.
 >
 > **Each entry was right and each was wrong, and the two corrections are worth carrying:**
 >
@@ -361,12 +387,11 @@ check the user runs, and stop.
 > load-bearing, not because they are the most valuable thing left. **Plan 52 is the counter-example
 > worth copying** — it starts from a guardrail sentence too, but the sentence is false *and* the code
 > behind it can cost someone their account, so it is a defect plan rather than a wording one.
-> **"continue with the sign-offs"** → **THERE ARE TWO, as of 2026-11-22: PLANS 68 AND 69.** Round
-> thirty-seven wrote both PRDs in one sitting and signed neither, so for the first time since
-> 2026-11-21 this file holds unsigned work. Each is small and independent; **68 has the richer
-> question set** (its q1 decides whether the plan touches two files or four, and the answer rests on a
-> react-native-web allowlist the PRD has already read), while **69's q1 is a straight choice of four
-> fixes where only one covers both of its defects.** ~~THERE ARE NONE LEFT AGAIN, as of 2026-11-22.~~ Plan 67
+> **"continue with the sign-offs"** → **THERE ARE NONE LEFT AGAIN, as of 2026-11-23.** ~~THERE ARE
+> TWO, as of 2026-11-22: PLANS 68 AND 69.~~ Round thirty-seven wrote both PRDs on 2026-11-22 and
+> **both were signed the next day**, so every PRD in this file is signed once more and the whole
+> backlog is buildable work plus the user's checks. Four questions went to the user across the two,
+> all four as recommended, and nine of the thirteen were settled by verification. ~~THERE ARE NONE LEFT AGAIN, as of 2026-11-22.~~ Plan 67
 > (`prd/53`) was written and signed the same day, so every PRD in this file was signed once more and
 > the whole backlog was buildable work plus the user’s checks — true until this round. ~~THERE ARE NONE LEFT, as of 2026-11-21.~~ Plan 48 (`prd/34`)
 > was the last, and it was **signed off 2026-11-21** once step 2's measurement was taken the same
@@ -509,8 +534,9 @@ check the user runs, and stop.
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
 > ~~**Twelve sign-offs are now waiting.**~~ ~~**ONE is, as of 2026-11-20: plan 48.**~~ ~~**NONE are,
-> as of 2026-11-21**~~ **TWO are, as of 2026-11-22 — plans 68 and 69, both written by round
-> thirty-seven and neither signed. Everything below about the twelve stays historical** — plan 48 was signed the day its measurement was taken, and plans 55, 56, 57,
+> as of 2026-11-21**~~ ~~**TWO are, as of 2026-11-22 — plans 68 and 69**~~ **NONE are, as of
+> 2026-11-23: both were signed the day after they were written. Everything below about the twelve
+> stays historical** — plan 48 was signed the day its measurement was taken, and plans 55, 56, 57,
 > 59 and 60 were each signed the day they were written or the day after (2026-11-18 through
 > 2026-11-20). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
 > 53 and 54 — each one's answers recorded in its own PRD under a `## SIGNED OFF 2026-11-18` block at
@@ -683,8 +709,14 @@ check the user runs, and stop.
 > deliberately kept out of its scope — so the pool is non-empty again and **round thirty-eight need
 > not sweep to have something to offer.**
 >
-> - **Seven `accessibilityState` sites announce a role with no state on web — and two of them pair
->   `role="checkbox"` with no `aria-checked`, which is invalid rather than merely absent.** The
+> - **The props react-native-web drops: seven `accessibilityState` sites and FIVE `accessibilityHint`
+>   sites — and two of the former pair `role="checkbox"` with no `aria-checked`, which is invalid
+>   rather than merely absent.** *(Widened at plan 68's sign-off, 2026-11-23: the hint half was found
+>   when that PRD's claim "the repo uses it nowhere" was falsified. `accessibilityHint` is absent from
+>   the same allowlist, so `index.tsx`:1041 and :1113, `reconcile.tsx`:373, `PosterTile.tsx`:32 and
+>   `ReconcileBanner.tsx`:51 all announce no hint on web. `aria-describedby` is forwarded but needs a
+>   real element's id, so the fix is not a rename — which is most of why this is a PRD and not a
+>   sweep.)* The
 >   mechanism is fully read in `prd/54` findings 5 and 7 and must not be re-derived:
 >   react-native-web 0.21.2's forwarded-prop allowlist has no `accessibilityState` key and `View`'s
 >   `pickProps` is a strict allowlist, so the prop never reaches the DOM — while
@@ -4289,7 +4321,7 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
-# Plan 69 — The cover from the entry before · **WRITTEN 2026-11-22 by round thirty-seven and UNSIGNED. Four steps, one file plus a test, no migration, no deploy, nothing blocked on anyone. It shares no file with any other unbuilt plan**
+# Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. It shares no file with any other unbuilt plan**
 
 `prd/55-the-cover-from-the-entry-before.md`. The second of round thirty-seven's two inherited
 candidates, left by round thirty-six when the user chose the share page's index keys over it.
@@ -4339,7 +4371,37 @@ two-part and the test is the stronger evidence — the PRD says so rather than p
 **Out of scope and deliberately not folded in:** a failed fetch reading as "no summary" — same file's
 repository, round thirty-eight's candidate, and wording it needs the user.
 
-# Plan 68 — The twins that carry no label · **WRITTEN 2026-11-22 by round thirty-seven and UNSIGNED. Five steps, two files plus two one-line edits and a test, no migration, no deploy, nothing blocked on anyone. q1 decides whether it is two files or four**
+## The sign-off, 2026-11-23 — **two asked, both as recommended; one question collapsed and one signature changed**
+
+q1 = **(a)**, the held data carries its own `malId` and "loading" is derived. q4 = **(a)**, a small
+pure function in `src/domain/`. Full block at the foot of `prd/55`.
+
+- **q2 stopped being a question.** It asked whether re-opening the same entry should re-fetch or paint
+  what is held. With data keyed by `malId`, re-opening entry A finds `held.malId === entry.malId` and
+  is **ready by construction** — there is no state from which the component could choose to re-fetch
+  without being handed a second mechanism to do it. Its recommended answer falls out of q1 for free.
+  **Do not build a re-fetch path to satisfy it.**
+- **The function returns the preview, not a boolean** — `previewFor(held, entry): EntryPreview | null`.
+  The PRD's own objection to q4(a) was that the module would be thin, and it would have been, had it
+  answered a fact about the data rather than handing over the data itself. `null` covers all three of
+  nothing held, held for another entry, and held-but-cancelled, and a non-null result is exactly what
+  both render branches need — so there is no second `ready` boolean beside it.
+- **The "too thin for a module" worry is answered by the repo's own grain:** `src/domain/` holds 33
+  single-purpose modules and its smallest are `title.ts` at **21 lines** and `seriesShape.ts` at
+  **31**. A ~30-line `entryPreview.ts` is nothing new. Recorded so review does not re-raise it.
+- **The stored `malId` must be the REQUESTED one, captured in the effect's closure** — never read at
+  resolve time from current props or a ref, or the check validates A's data against B's id and
+  approves it, which is the original defect with extra steps. One line, and the line the fix rests on.
+- **`cancelled` changes meaning and keeps its flag.** A late write is now harmless either way (wrong
+  entry fails the check, right entry is the right data), so it guards only `setState` on an unmounted
+  tree. It stays **and its comment must say the new reason**, or the next reader is correct to delete
+  it as redundant.
+- **This plan still does not fix the defect next door.** `:78`'s sentence becomes reachable only for a
+  resolved preview of *this* entry with no synopsis — structurally honest about *whose* data it is,
+  and still the wrong sentence after a caught failure, because `getEntryPreview` returns
+  `{ null, null }` for that too. Round thirty-eight's candidate, not absorbed here.
+
+# Plan 68 — The twins that carry no label · **SIGNED OFF 2026-11-23, the day after it was written. Two of the seven went to the user, both as recommended — and the re-read found the PRD's OWN Scope was false about `accessibilityHint` (the repo uses it at five sites), which moved where q3's action clause goes and widened round thirty-eight's candidate. FIVE steps, four files plus a test, no migration, no deploy, nothing blocked on anyone. q1 came back (b), so it is four files**
 
 `prd/54-the-twins-that-carry-no-label.md`. The first of round thirty-seven's two inherited candidates
 — the one round thirty-six brought and the user did not pick.
@@ -4397,6 +4459,42 @@ copied across.
 survives on web and the state does not, so a row announces as a checkbox with **no checked state** —
 an invalid ARIA pairing rather than a missing nicety. Seven sites, two behind Paper components whose
 own forwarding has not been read, none in this plan's files. Round thirty-eight's candidate.
+
+## The sign-off, 2026-11-23 — **two asked, both as recommended, and the re-read falsified one of the PRD's own Scope claims**
+
+q1 = **(b)**, the two holes plus the two `expanded` twins — four files. q3 = **(a)**, the row's facts
+then the action. Full block at the foot of `prd/54`.
+
+- **Step 3 really is one line at each site, and that was checked rather than assumed.** Both twins
+  already carry `accessibilityRole="button"` **and** a label (`new-shows.tsx`:349-354,
+  `reconcile.tsx`:361-372), so `aria-expanded` is valid ARIA at both. Had either been roleless the
+  swap would have been invalid rather than merely useless, and step 3 would have had to add a role and
+  decide what it is.
+- **The PRD's Scope says "`accessibilityHint` — the repo uses it nowhere". THAT IS FALSE: five
+  sites** — `index.tsx`:1041 and :1113, `reconcile.tsx`:373, `PosterTile.tsx`:32,
+  `ReconcileBanner.tsx`:51 — and between them they describe a **division of labour the PRD did not
+  know about**: the row's facts in the label, what pressing does in the hint. **The exclusion survives
+  on a better reason:** `accessibilityHint` is *also* absent from react-native-web's allowlist
+  (`grep -c` returns **0**), so it is dropped on web exactly as `accessibilityState` is, and
+  `aria-describedby` needs a real element's id, so it is no drop-in. **Hence q3(a)'s action clause goes
+  in the LABEL**, not in a hint.
+- **Step 2's label changes form: array-join, not the ternary.** The PRD pointed at `[id].tsx`:875,
+  which is two whole template literals under a ternary on `airing` — the older form. The established
+  pattern is three sites (`index.tsx`:1033-1040 and :1105-1112, `reconcile.tsx`:370-372), each
+  `[...].filter(Boolean).join(', ')` and each citing `prd/19`, precisely so an empty clause leaves no
+  trailing `", "`. The airing clause is such a clause. **q3 was right about what to say and wrong about
+  how to build it.** `[id].tsx`:875 is not converted — out of scope, and the divergence is deliberate.
+- **q3's premise was already answered in the repo, in a comment.** `reconcile.tsx`:365-369 says of its
+  own label that it "replaces the subtree's announcement, so this is the only channel its counts have",
+  citing `prd/19`. The question was still worth asking because what gets *added* to those facts differs
+  — counts there, an action here — but the repo was already consistent with (a).
+- **The test's header gains a line:** it must say why the repo now holds three conventions at once —
+  three working `aria-expanded` sites, seven dead `accessibilityState` ones, five dead
+  `accessibilityHint` ones — or round thirty-eight reads the split as drift rather than as a scoped
+  decision.
+- **A lesson about the rounds, not about this plan:** this is the **second false claim about repo-wide
+  prop usage in two days**, both from a round that grepped for one prop and generalised to the rest.
+  **Grep for each prop you name.**
 
 # Plan 66 — The sweep with no budget and no isolation · **SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 
