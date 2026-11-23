@@ -23,13 +23,33 @@ check the user runs, and stop.
 > > answer a dead link with "No new seasons found"** — the only one of the three that looked like
 > > success.
 > >
+> > ✅ **PLAN 68 IS COMPLETE IN CODE — all four build steps landed 2026-11-23, the same day it was
+> > signed off. It owes CHECK AA, the user's, and nothing else; `prd/54` is kept until that clears.**
+> > **CHECK AA IS THE FIRST DOUBLE-LETTER CHECK — A–Z are all spent, so the scheme from here is AA,
+> > AB, AC.** Four of its five clauses are read in DevTools rather than seen, because the plan changed
+> > nothing a sighted user looks at; clause 1 is the only behaviour, and it is the one worth
+> > remembering — **pressing Space on the Detail synopsis used to scroll the page**, because
+> > react-native-web activates on a spacebar only for a button-ish role and that control had none.
+> >
+> > **The build produced a finding about testing this repo that outlives plan 68: a source-text test
+> > must strip comments before asserting anything.** All three of the new test's negative assertions
+> > failed on their first run and **all three failed against a comment** — each edited site's own
+> > comment explains why `accessibilityState` is not used there. The positive assertions take the same
+> > treatment, or a prop could be documented and never rendered with the suite green. **Inside that, a
+> > second one: the repo has mixed line endings** (`app/series/[id].tsx` is CRLF, `app/reconcile.tsx`
+> > is LF) and a per-line `/\/\/.*$/` strips **nothing** on a CRLF file, so use `[^\r\n]*` over the
+> > whole string. It worked on two files of three and the failure looked like a code defect.
+> >
 > > 🆕 **ROUND THIRTY-SEVEN RAN 2026-11-22 AND WROTE `prd/54`/PLAN 68 AND `prd/55`/PLAN 69 in one
 > > sitting on the user's instruction — and BOTH WERE SIGNED OFF 2026-11-23, the next day, so the
 > > file holds NO unsigned PRD again.** Four questions went to the user across the two, all four as
 > > recommended; nine of the thirteen were settled by verification. **Both are buildable, neither
 > > shares a file with any other unbuilt plan, and neither needs a migration or a deploy.**
 > > **They do NOT change what "continue" means**: that is still plan 63 step 1, the user's deploy,
-> > and the queue was not re-ordered for either of them.
+> > and the queue was not re-ordered for either of them. **PLAN 68 WAS THEN BUILT ON REQUEST,
+> > 2026-11-23** — asked for by name, which is how plan 67 was taken too, and it did not re-order
+> > anything either. **PLAN 69 IS SIGNED AND UNBUILT**, four steps, and it is the cheapest buildable
+> > thing in this file.
 > >
 > > **What the two sign-offs changed, because neither was a rubber stamp:** plan 68's re-read
 > > **falsified that PRD's own Scope claim** that the repo uses `accessibilityHint` nowhere — it uses
@@ -2314,7 +2334,23 @@ mostly; **V, W and X are the exceptions — a look at the app in both appearance
   the status and hides everything, and the stale belief is the subject. Full wording in `CHECKS.md`.
   The terminal half is pinned by `__tests__/malLinkLost.test.ts`, six mutants each caught by one
   assertion; it cannot see a sentence on a screen or a menu item going away.
-- [ ] **The two marks a stranger sees — check X, written 2026-11-22 and the newest line here.**
+- [ ] **The spacebar that used to scroll the page — check AA, written 2026-11-23 and the newest line
+  here. THE FIRST DOUBLE-LETTER CHECK: A–Z are all spent, so the scheme from here is AA, AB, AC.**
+  Plan 68 steps 1–4. **Four of its five clauses are read in DevTools rather than seen**, because the
+  plan deliberately changed nothing a sighted user looks at — which makes clause 1 the only one that
+  is a behaviour: Tab to a series' synopsis on the web dev server and press **Space**, and the text
+  must expand where it used to **scroll the page** (react-native-web activates on a spacebar only for
+  a button-ish role, and the control had none). The other four read `aria-label` and `aria-expanded`
+  off the synopsis, a preview entry row and a "Check for new shows" header, and confirm nothing
+  visible moved. **Needs `npx expo start --clear`** — this machine's Metro does not rebuild on a file
+  change, so without it the check reads last night's bundle. **A `validateDOMNesting` warning in the
+  console is a failure and a specific one:** the two rows now carry a `button` role on the sign-off's
+  reading that neither subtree holds a real `<button>`, so a warning means that reading was wrong.
+  **The seven other sites that still write a state web discards are NOT a failure of this check** —
+  out of scope on purpose, round thirty-eight's candidate. Pinned where a test can reach it by
+  `__tests__/announcedControls.test.ts`, 15 assertions, mutation-checked five ways; it cannot see a
+  focus ring move or a key scroll a page. Full wording in `CHECKS.md`.
+- [ ] **The two marks a stranger sees — check X, written 2026-11-22.**
   Plan 48 step 7, and deliberately *narrower* than `prd/34` q7 (b) was written: checks V and W
   between them covered **five of the seven draw sites** (76 login, 64 privacy, 36 × 3), so what is
   left is the share page's **26px brand row** and its **48px "isn't being shared" state**, plus the
@@ -4401,7 +4437,7 @@ pure function in `src/domain/`. Full block at the foot of `prd/55`.
   and still the wrong sentence after a caught failure, because `getEntryPreview` returns
   `{ null, null }` for that too. Round thirty-eight's candidate, not absorbed here.
 
-# Plan 68 — The twins that carry no label · **SIGNED OFF 2026-11-23, the day after it was written. Two of the seven went to the user, both as recommended — and the re-read found the PRD's OWN Scope was false about `accessibilityHint` (the repo uses it at five sites), which moved where q3's action clause goes and widened round thirty-eight's candidate. FIVE steps, four files plus a test, no migration, no deploy, nothing blocked on anyone. q1 came back (b), so it is four files**
+# Plan 68 — The twins that carry no label · **COMPLETE IN CODE 2026-11-23, all four build steps, the same day it was signed off. It owes CHECK AA, the user's, and nothing else — and `prd/54` is kept until that clears, the way `prd/22` and `prd/38` were.** Signed off 2026-11-23: two of the seven went to the user, both as recommended, and the re-read found the PRD's OWN Scope was false about `accessibilityHint` (the repo uses it at five sites), which moved where q3's action clause goes and widened round thirty-eight's candidate
 
 `prd/54-the-twins-that-carry-no-label.md`. The first of round thirty-seven's two inherited candidates
 — the one round thirty-six brought and the user did not pick.
@@ -4495,6 +4531,49 @@ then the action. Full block at the foot of `prd/54`.
 - **A lesson about the rounds, not about this plan:** this is the **second false claim about repo-wide
   prop usage in two days**, both from a round that grepped for one prop and generalised to the rest.
   **Grep for each prop you name.**
+
+## Steps 1–4 landed 2026-11-23 — **and the test's first three failures were all against a comment, not against code**
+
+Four files and one new test, `__tests__/announcedControls.test.ts`, 15 assertions. `npx tsc --noEmit`
+clean, `npx jest` green at 87 suites / 1241 tests. **Owes CHECK AA and nothing else.**
+
+What landed, against what was signed:
+
+- **`app/series/[id].tsx`'s synopsis** — `accessibilityRole="button"`, `accessibilityLabel="Read the
+  full summary"` (the twin's string verbatim), `aria-expanded={synopsisExpanded}`.
+- **`app/series/preview.tsx`'s `PreviewEntryRow`** — role, plus a `label` const built as
+  `[entry.title, subtitle, airing ? 'currently airing' : null, 'Cover art and summary']` joined
+  through `.filter(Boolean).join(', ')`, per the sign-off's form correction. The comment says why the
+  action is in the label and not in a hint.
+- **The two one-line swaps** at `app/onboarding/new-shows.tsx` and `app/reconcile.tsx`. Nothing else
+  moved at either site, as the sign-off's finding 2 predicted.
+
+**THE FINDING THIS BUILD PRODUCED, and it is about testing this repo rather than about accessibility:
+a source-text test must strip comments before it asserts anything.** All three of the test's negative
+assertions failed on their first run, and **all three failed against a comment** — each edited site's
+own comment explains why `accessibilityState` is not used there, and `EntryRow.tsx`'s header quotes
+`accessibilityRole="button"` in order to forbid it. An absence claim over raw source is really the
+claim "nobody has written this word down", which is not the claim. **The positive assertions take the
+same treatment for the mirror reason:** `toContain` over raw source is satisfied by a comment
+mentioning a prop, so a label could be documented and never rendered with the suite still green.
+`stripComments` now runs on every read.
+
+**And a second finding inside the first: the repo has MIXED LINE ENDINGS, which broke the stripper on
+exactly one of the three files.** `app/series/[id].tsx` is CRLF on disk while `app/reconcile.tsx` and
+`app/onboarding/new-shows.tsx` are LF. The first stripper split on `'\n'` and ran `/\/\/.*$/` per
+line, which **silently strips nothing on a CRLF file**: without the `m` flag `$` must match the true
+end of the string, and the `\r` left by the split is in the way. So it worked on two files of three
+and the test reported one failure that looked like a defect in the code. **Any future source-text test
+must use `[^\r\n]*` over the whole string, never `.*$` per line** — this is the second thing in this
+file to be bitten by line endings and the first to be bitten silently.
+
+**Mutation-checked five ways, each turned round separately, each failing alone:** the `aria-expanded`
+swap reverted (2 assertions fail), the preview label deleted (1), the action moved into an
+`accessibilityHint` (1), the Detail label's wording changed (1), the Detail role removed (2). **A
+sixth attempt was a no-op and is worth recording as a trap:** the mutation's pattern spanned a line
+break with `\n` against the CRLF file, so `replace` changed nothing, the suite stayed green, and for
+a minute that read as a hole in the test. **A mutation check must assert that its own mutation
+applied** — the script now does.
 
 # Plan 66 — The sweep with no budget and no isolation · **SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 

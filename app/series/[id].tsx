@@ -363,10 +363,29 @@ export default function SeriesDetailScreen() {
   );
 
   // Shared by both layouts — same text, same tap-to-expand, just placed differently.
+  //
+  // The name is static and the state is a separate prop, deliberately: with no `accessibilityLabel`
+  // at all the computed name was the whole synopsis paragraph followed by "Read more", and a name
+  // that changed to "Show less" on press would carry the state a second time, under a control the
+  // user already has focus on. The wording is `preview.tsx`'s `SummaryBlurb` verbatim — that label
+  // was written to match *this* screen's visible "Read more" (see its comment), and this is the
+  // screen that never had one (prd/54-the-twins-that-carry-no-label.md, q2).
+  //
+  // **`aria-expanded`, not `accessibilityState={{ expanded }}` — do not "correct" this back.**
+  // `accessibilityState` is absent from react-native-web's forwarded-prop allowlist
+  // (`modules/forwardedProps`, and `View`'s `pickProps` is a strict allowlist), so on web it is
+  // dropped before it reaches the DOM and announces nothing. React Native's own `View` merges the
+  // `aria-*` props into `accessibilityState` with aria winning, so this one form is read on both
+  // platforms. `role="button"` is what makes the state legal to claim — and is also what makes
+  // Space work: react-native-web's press responder needs a button-ish role before it will treat a
+  // spacebar press as an activation, and without one the key scrolls the page instead (prd/54).
   const synopsisBlock = synopsis && (
     <Pressable
       style={({ pressed }) => pressed && synopsisPress}
       onPress={() => setSynopsisExpanded((current) => !current)}
+      accessibilityRole="button"
+      accessibilityLabel="Read the full summary"
+      aria-expanded={synopsisExpanded}
     >
       <Text
         variant="bodyMedium"

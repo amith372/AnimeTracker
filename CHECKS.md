@@ -7,9 +7,12 @@ including the reasoning this file compresses away.
 
 **3 of 34 gate checks left.** Nothing of the region move starts until they are all ticked.
 
-**Outside the gate, Y is the newest** — written 2026-11-22, and it is the one check in this file
-that has to be run **inside another one** (check U, between its clauses 2 and 3). **X**, also from
-that day, is the only look the share page's two marks will ever get. **T** is the one check in this file that asks you to turn the
+**Outside the gate, AA is the newest** — written 2026-11-23, and it is the **first double-letter
+check: A–Z are all spent**, so the scheme from here is AA, AB, AC. It is also the most
+inspection-heavy check in this file: four of its five clauses are read in DevTools rather than seen,
+because plan 68 deliberately changed nothing a sighted user looks at. **Y** is the one check that has
+to be run **inside another one** (check U, between its clauses 2 and 3). **X** is the only look the
+share page's two marks will ever get. **T** is the one check in this file that asks you to turn the
 network off.
 
 **Cleared, 31 of them:** 1–12, 15, 19–34, 36, 37 — i.e. everything but **13, 14, 35**. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 31 of 34 is the whole gate rather than 31 of 37. *(Rewritten 2026-11-12: the per-line
@@ -681,6 +684,59 @@ reason to read each of these for what it actually needs before assuming it needs
   in a short window. **If the 26px corner is simply too round or too square for your eye, say which
   — that is a band change in `markRadius`, one line, and it is yours to call**, exactly as the
   band question in check V was.
+
+- [ ] **AA. The spacebar that used to scroll the page — and three props you read in DevTools rather than see.**
+  Plan 68, built 2026-11-23. **The first double-letter check: A–Z are all spent**, so the scheme
+  from here is AA, AB, AC. Two of the app's tap targets had no accessible name, no role and no
+  expanded state while their own twins had all three, and the `expanded` state that two other
+  controls *did* write was being thrown away before it reached the browser. **Most of this plan is
+  invisible by design — nothing a sighted user reads changed — so four of the five clauses are an
+  inspection, and only the first is a behaviour you can feel.**
+
+  **On the web dev server, and start it with `npx expo start --clear`** — this machine's Metro does
+  not rebuild on a file change, so without `--clear` you would be checking last night's bundle.
+
+  1. **The one that is a real behaviour.** Open any series' Detail screen and press **Tab** until the
+     **synopsis paragraph** takes focus (you will see the focus ring land on the block of summary
+     text with "Read more" under it). Press **Space**. The text should **expand**, and pressing Space
+     again should collapse it. **Before today that keypress scrolled the page** and left the synopsis
+     alone — react-native-web only treats a spacebar as an activation on a button-ish role, and this
+     control had no role at all, so the browser's default scroll ran instead. **Press Enter** too: it
+     worked before and must still work.
+  2. **The synopsis's name.** Right-click the same synopsis block → **Inspect**. The element should
+     carry `aria-label="Read the full summary"` and `aria-expanded` reading **`true` when expanded
+     and `false` when collapsed**. Toggle it once and watch the attribute change. The label is the
+     *same string* the not-yet-tracked preview screen already used for the same job, which is the
+     point — before this, a screen reader read out the entire synopsis paragraph as the control's
+     name.
+  3. **The preview row's name.** Find a show you are **not** tracking (Discover → tap one you have
+     not added) to reach the preview screen, then **Inspect** one of the season/movie rows in its
+     list. It should carry `aria-label` reading roughly **"<title>, Season · 12 episodes, currently
+     airing, Cover art and summary"** — the airing clause only on a row that shows the green
+     **Currently airing** badge, and the last clause on every row. **What it must not be** is a label
+     that says only "Cover art and summary", because a label on a row replaces everything its
+     contents would have announced, so the season number and the airing badge would go silent.
+  4. **The two headers whose state was being dropped.** On the **"Check for new shows"** screen (or
+     the reconcile queue, if you have one), **Inspect** a show's header row — the one you tap to
+     expand its seasons. It should carry `aria-expanded`, flipping between `true` and `false` as you
+     expand and collapse. **Before today those two wrote the state in a form react-native-web
+     discards**, so the attribute was simply absent from the page.
+  5. **And the whole plan should be invisible.** Nothing's wording, spacing, size or position should
+     have moved on any of those screens. Look at the Detail synopsis, the preview rows and the
+     "Check for new shows" headers and confirm they look exactly as they did.
+
+  **What failure looks like:** Space scrolling the page instead of expanding the synopsis (clause 1
+  is the one that matters most — it is the only user-visible defect this plan fixes); a missing
+  `aria-label`, `aria-expanded` or wrong attribute value in any inspection; a preview row whose label
+  has lost the season number or the airing clause; a `validateDOMNesting` warning in the browser
+  console on either the Detail or the preview screen, at any window width — those two rows now carry
+  a `button` role, and the sign-off's reading says that is legal here because neither contains a real
+  `<button>`, so a warning would mean that reading was wrong; or anything at all looking different.
+
+  **Not in this check, deliberately:** the seven other places the app still writes a state web
+  discards, including the entry checkboxes on the Detail screen. They are out of plan 68's scope on
+  purpose and are round thirty-eight's candidate — so a checkbox row that announces no checked state
+  is **known**, not a failure of this check.
 
 - [x] **Z. PASSED 2026-11-22, the day it was built — the covers on a shared list when a stranger taps a filter, and the pass was that nothing happened.**
   Plan 67, built 2026-11-22. The public share page used to key its list by position in the

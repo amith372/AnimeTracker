@@ -361,7 +361,12 @@ function QueuedShow({
         style={({ pressed }) => [styles.showHeader, pressed && press]}
         onPress={onToggleExpanded}
         accessibilityRole="button"
-        accessibilityState={{ expanded }}
+        // `aria-expanded`, not `accessibilityState={{ expanded }}`, which this was until 2026-11-23:
+        // `accessibilityState` is absent from react-native-web's forwarded-prop allowlist, so on web
+        // it was dropped before reaching the DOM and this header announced no expanded/collapsed
+        // state at all. React Native merges `aria-*` into `accessibilityState` natively, so this
+        // form is the only one both platforms read (prd/54-the-twins-that-carry-no-label.md, q1).
+        aria-expanded={expanded}
         // An array joined rather than the template literal this used to be, for the one reason the
         // Library's two labels are arrays: `meterAnnouncement` returns '' when the drawn track has
         // nothing to add, and a template would leave a trailing ", " on every such row

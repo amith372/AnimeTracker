@@ -357,8 +357,32 @@ function PreviewEntryRow({ entry, kindNumber, onOpenInfo }: { entry: ReconcileEn
       : `${entry.episodeCount} episode${entry.episodeCount === 1 ? '' : 's'}`;
   const subtitle = detail === null ? kindLabel : `${kindLabel} · ${detail}`;
 
+  // One label carrying the row's facts *and* what pressing does, array-joined.
+  //
+  // It has to carry the facts because a label on a row **replaces** the announcement its subtree
+  // would have made (prd/19-the-track-nobody-hears.md, which exists because three rows' labels
+  // silenced a ProgressMeter that was drawing a half-filled track). So labelling this row for its
+  // action alone would mute the subtitle and `AiringBadge` below — the same defect, one screen over.
+  //
+  // The action is in the label rather than in an `accessibilityHint`, which is where the Library's
+  // rows and `reconcile.tsx` put theirs, for one reason: `accessibilityHint` is **also** absent from
+  // react-native-web's forwarded-prop allowlist, so on web it is dropped and the action would never
+  // be announced at all (prd/54-the-twins-that-carry-no-label.md, q3 and its sign-off).
+  //
+  // Joined from an array rather than written as a template literal, for the reason `reconcile.tsx`'s
+  // label is an array: the airing clause is empty on most rows, and a template would leave a
+  // trailing ", " on every one of them.
+  const label = [entry.title, subtitle, entry.airingStatus === 'AIRING' ? 'currently airing' : null, 'Cover art and summary']
+    .filter(Boolean)
+    .join(', ');
+
   return (
-    <Pressable style={({ pressed }) => [styles.entryRow, pressed && press]} onPress={onOpenInfo}>
+    <Pressable
+      style={({ pressed }) => [styles.entryRow, pressed && press]}
+      onPress={onOpenInfo}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
       <View style={styles.entryText}>
         <Text variant="bodyLarge" style={styles.entryTitle} numberOfLines={1}>
           {entry.title}
