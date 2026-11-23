@@ -617,8 +617,10 @@ export default function LibraryScreen() {
         <View style={styles.webHeader}>
           {/* 36, the same as the narrow register below and the sidebar — this was 34 until plan 48
               step 5, two pixels off its own sibling with nothing at either site saying why. Same
-              role, same screen, two registers: prd/34 q4 read the difference as an accident rather
-              than a decision, and nothing turned up to contradict that. Both fall in markRadius's
+              role, same screen, two registers: plan 48 q4 read the difference as an accident
+              rather than a decision, and nothing turned up to contradict that. (Plan 48's PRD was
+              deleted 2026-11-23, its last check (X) having cleared; its q numbers resolve with
+              `git show 6e2c568:prd/34-one-mark-six-roundnesses.md` — its final revision, written by that plan's step 7.) Both fall in markRadius's
               `sm` band either way, so the radius never depended on it. */}
           <AtLogoMark size={36} />
           <Text style={styles.webHeaderTitle}>Library</Text>

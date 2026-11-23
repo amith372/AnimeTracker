@@ -8,6 +8,11 @@
 // `coverRadius` is, and the next person who adds a mark site finds out immediately whether their
 // size is in band. This file is deliberately that file's shape — see `__tests__/coverRadius.test.ts`.
 //
+// plan 48's PRD was deleted 2026-11-23, its last check (X) having cleared.
+// Its criteria and q numbers — cited four times below — resolve with
+// `git show 6e2c568:prd/34-one-mark-six-roundnesses.md`, its final revision,
+// written by that plan's step 7.
+//
 // **Every expected value below is read off the rule's own statement** — `xs` under 32, `sm` from 32
 // to under 72, `md` through 140, `lg` above — and off `radii`, never off what the function
 // returned. A test written by reading the implementation records whatever the implementation does,
@@ -61,7 +66,7 @@ describe('markRadius bands', () => {
 });
 
 describe('the rule cannot cut the artwork', () => {
-  // prd/34's success criterion 1, pinned as the property that implies it rather than by decoding an
+  // plan 48's success criterion 1, pinned as the property that implies it rather than by decoding an
   // image. Measured against assets/mark.webp with that document's own definition of ink (luminance
   // < 100, 29,955 pixels): corner fractions of 0.08, 0.107, 0.158, 0.20 and 0.25 clip ZERO ink
   // pixels, and 0.30 clips 48. So 0.25 is the largest fraction measured safe, and it is the bound.
@@ -70,7 +75,7 @@ describe('the rule cannot cut the artwork', () => {
   // 29,458 ink pixels rather than 29,955 — a 1.7% difference in WebP decode, with the clip counts
   // themselves reproducing exactly. Plan 57 learned the same thing and took a tolerance. An
   // absolute ink total asserted here would fail on a different decoder while the rule stayed
-  // correct, and putting an image decoder in the unit-test path was declined (prd/34 q6 option b).
+  // correct, and putting an image decoder in the unit-test path was declined (plan 48 q6 option b).
   const SAFE_FRACTION = 0.25;
 
   it.each([
@@ -135,7 +140,7 @@ describe('six is two different numbers', () => {
 });
 
 describe('the sizes the app actually draws', () => {
-  // prd/34 q6 option (c). The band assertions above are only meaningful over the real call sites,
+  // plan 48 q6 option (c). The band assertions above are only meaningful over the real call sites,
   // so the call sites are pinned here the way __tests__/consentBeforeSignup.test.ts pins the
   // privacy notice's size={64}: a later edit then has to come through this file deliberately
   // instead of quietly putting a mark in a band nobody checked.
@@ -162,7 +167,7 @@ describe('the sizes the app actually draws', () => {
     }
   });
 
-  // plan 48 step 5 / prd/34 q4. The Library header drew 34 on the wide register and 36 on the
+  // plan 48 step 5 / q4. The Library header drew 34 on the wide register and 36 on the
   // narrow one — same role, same screen, two pixels apart, with no comment at either site saying
   // why. Pinned as one size so the pair cannot drift apart again silently; the radius was never at
   // stake, since both values fall in the `sm` band.

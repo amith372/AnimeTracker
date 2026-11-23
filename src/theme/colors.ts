@@ -287,8 +287,10 @@ export const meterSkippedOpacity = 0.4;
 // it: the 26px share-page brand row is the only site in the app where `sm` 8 is too *large* a
 // fraction of the object it rounds. 8/26 is 0.308, and the mark's artwork starts losing ink above
 // a ~0.25 fraction (see markRadius below), so the smallest existing token clipped the picture.
-// prd/34's success criterion 2 permits extending the scale rather than writing a one-off, and this
-// is that extension.
+// Plan 48's success criterion 2 permits extending the scale rather than writing a one-off, and
+// this is that extension. **Plan 48's PRD was deleted 2026-11-23, its last check (X) having
+// cleared; its criteria and q numbers — cited three times in this file — resolve with
+// `git show 6e2c568:prd/34-one-mark-six-roundnesses.md`, its final revision.**
 //
 // **It collides in value with a number that must stay derived.** The For-you card's cover radius is
 // `radii.lg - 10` = 6, the *concentric* value (outer − inset) that the Cover-Art Shape Rule names
@@ -323,13 +325,13 @@ export function coverRadius(width: number): number {
  * three roundnesses reads as three objects* — because `AtLogoMark` was drawing it at **six**.
  * Before this, the radius was `size * (radii.md / 40)`, a flat 0.3 of the side, which produced
  * 7.8, 10.2, 10.8, 14.4, 19.2 and 22.8 across seven call sites: six values, none of them on the
- * scale, and the Scale-First Rule broken six times (prd/34). The `40` in that expression was this
+ * scale, and the Scale-First Rule broken six times (plan 48). The `40` in that expression was this
  * component's own default `size`, **which no call site passes** — so the fraction was anchored to a
  * size the app never draws.
  *
  * It is deliberately a *separate* function from `coverRadius` rather than a reuse of it: that
  * rule's own comment and `DESIGN.md` both say it is the cover-art rule applied by `CoverImage`
- * alone, so widening it would have made two documents false to save one function (prd/34 q2).
+ * alone, so widening it would have made two documents false to save one function (plan 48 q2).
  * The band *boundaries* are `coverRadius`'s, which is what keeps this from inventing numbers.
  *
  * **Why `xs` exists at the bottom, since this is the only caller that needs it.** The radius has to

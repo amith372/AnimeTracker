@@ -17,9 +17,13 @@
 // Headroom, recorded so the next person does not re-derive it: 512px covers a drawn size up to
 // 170px at 3× DPR. The largest size drawn today is 76 (the login screen), so the deferred "let the
 // mark be large" decision has no asset work attached to it. **That decision was taken 2026-11-21
-// and the answer was 76, unchanged** (prd/34 q3) — measured first: the login column is 400px tall
-// and the screen stops working below a 504px viewport, so the size was a taste call made with the
-// number in hand rather than against it.
+// and the answer was 76, unchanged** (plan 48 q3) — measured first: the login column is 400px
+// tall and the screen stops working below a 504px viewport, so the size was a taste call made with
+// the number in hand rather than against it.
+//
+// Plan 48's PRD was deleted 2026-11-23, its last check (X) having cleared. Its q numbers resolve
+// with `git show 6e2c568:prd/34-one-mark-six-roundnesses.md` — its final revision,
+// written by that plan's step 7.
 //
 // **The corner radius is not decided here.** It used to be, as `size * (radii.md / 40)` — a flat
 // 0.3 of the side, which gave this one object six different roundnesses across seven call sites and

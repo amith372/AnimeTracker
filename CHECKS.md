@@ -17,6 +17,11 @@ A–Z are spent and AA is gone, so the scheme from here is AB, AC.
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
 
+**Two PRDs this file used to cite by path were deleted 2026-11-23**, each plan having cleared its
+last check. Their q and step numbers are cited below as `plan 48` and `plan 43`, and they resolve
+with `git show 6e2c568:prd/34-one-mark-six-roundnesses.md` and
+`git show 51a2384:prd/29-back-where-you-were.md` — each PRD's final revision.
+
 ---
 
 # How to check, from now on
@@ -350,7 +355,7 @@ reason to read each of these for what it actually needs before assuming it needs
   restoration is off the table**: putting someone back at row 200 of a list that has lost its filter
   is worse than leaving it alone. Plan 43 step 2a (check P) is what picks the cause.
 
-  *The count lens was deliberately left out of this check, though `prd/29` step 2 listed it: the
+  *The count lens was deliberately left out of this check, though plan 43 step 2 listed it: the
   "Count" control only renders when the status filter is `WATCHED_PARTIAL`
   (`app/(tabs)/index.tsx`:590 and :770), so including it would have forced the filter to one
   specific value for no extra information.*
@@ -529,7 +534,7 @@ reason to read each of these for what it actually needs before assuming it needs
 
 - [x] **V. The mark's corners, after a rule replaced a multiplication — PASSED 2026-11-21, the day
   it was built.** Plan 48 step 4. The clause only the user could call — whether 8px reads as too
-  square at 64 — came back fine, so `coverRadius`'s own band boundaries stand and `prd/34` q2
+  square at 64 — came back fine, so `coverRadius`'s own band boundaries stand and plan 48 q2
   option (b) is **not** needed. The original wording follows, kept because it is the evidence of
   what was looked at. `AtLogoMark` used to
   compute its own radius as `size * 0.3`, so the one piece of artwork was drawn at **six different
@@ -567,7 +572,7 @@ reason to read each of these for what it actually needs before assuming it needs
   **Also a failure, and the only one that is yours alone to call:** 8px simply reading as too square
   for a 64px mark. You chose `coverRadius`'s own band boundaries over a set tuned to preserve
   today's look, having been shown this exact cost — **if it reads wrong in the app, the bands are
-  the thing to change, not the mechanism**, and `prd/34` q2's second option is written out and
+  the thing to change, not the mechanism**, and plan 48 q2's second option is written out and
   waiting.
 
   *Terminal side is green and is not what this line is for: 1203 tests over 85 suites pass, `tsc
@@ -584,7 +589,7 @@ reason to read each of these for what it actually needs before assuming it needs
   looked at — and the honest version of it was *"you probably cannot see it, and that is the
   point."* The Library header drew
   the mark at **34** on the wide-web register and **36** on the narrow one — same role, same screen,
-  two pixels apart, with no comment at either site saying why. `prd/34` q4 read that as an accident
+  two pixels apart, with no comment at either site saying why. Plan 48 q4 read that as an accident
   rather than a decision and you signed off collapsing it. Both are now **36**, the value the
   sidebar and the phone header already used.
 
@@ -666,7 +671,7 @@ reason to read each of these for what it actually needs before assuming it needs
      It is the smallest draw in the app, so look at it closely rather than in passing.
   3. **Then make the browser window short** — drag the bottom edge up until the window is roughly
      half the screen's height — on **both** of those two screens, and confirm nothing overlaps,
-     clips or becomes unreachable. This is the clause `prd/34` q7 (b) asked for and the one state a
+     clips or becomes unreachable. This is the clause plan 48 q7 (b) asked for and the one state a
      measurement at two fixed frames could not settle. **The login screen's own short-window defect
      is already known and is not this line** — it is the first entry in `build_plan.md`'s "What is
      still owed", measured at 504px, and it is a layout fix rather than a mark one.
