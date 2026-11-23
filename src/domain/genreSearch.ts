@@ -1,4 +1,8 @@
-// Searching within the genre filter's own list — plan 38 step 2a, `prd/22-genre-dialog.md`.
+// Searching within the genre filter's own list — plan 38 step 2a.
+//
+// **Plan 38's PRD was deleted 2026-11-23**, its last checks (L and M) having cleared. The Q
+// numbers and criteria cited below resolve with
+// `git show 5cb3e21:plan 38`, its final revision.
 //
 // Pure, and in `src/domain/` rather than inside the dialog, for the usual reason: the threshold at
 // which the box appears and the wording of "nothing matched" are both decisions the PRD made, and a
@@ -9,7 +13,7 @@
 // and #6 are not in play here at all.
 
 /**
- * Whether the genre list is long enough to deserve a search box — `prd/22` Q1, answered: only
+ * Whether the genre list is long enough to deserve a search box — plan 38 Q1, answered: only
  * above a threshold.
  *
  * **10, and the number comes from the box rather than from taste.** `styles.dialogScrollArea` caps
@@ -28,7 +32,7 @@ export function showsGenreSearch(genreCount: number): boolean {
 /**
  * The genres a query leaves visible — case-insensitive substring, and nothing cleverer.
  *
- * **Selection is deliberately not consulted** (`prd/22` Q3): a selected genre excluded by the query
+ * **Selection is deliberately not consulted** (plan 38 Q3): a selected genre excluded by the query
  * is filtered out like any other, because the alternative — pinning selected rows above the
  * results — is a visibly different list shape, and criterion 3 wants an empty query to give back
  * exactly the dialog that exists today. The selection itself survives; only the row is gone, and
@@ -47,7 +51,7 @@ export function filterGenres(genres: string[], query: string): string[] {
 }
 
 /**
- * What the dialog says when a query matches no genre — `prd/22` criterion 4.
+ * What the dialog says when a query matches no genre — plan 38 criterion 4.
  *
  * **It quotes the query**, which is check 27's rule ("name what emptied them") applied to the one
  * list that check did not cover. A bare "No genres" would leave the user looking at a list they

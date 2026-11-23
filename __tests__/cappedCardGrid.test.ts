@@ -1,6 +1,7 @@
 // Where the capped grid column is wired, read off the source — the three properties that make
-// prd/25-even-gutters.md's fix work, each of which is invisible in a browser until exactly the
-// window width that breaks it.
+// plan 39's fix work, each of which is invisible in a browser until exactly the window width that
+// breaks it. (That plan's PRD was deleted 2026-11-23; its text resolves with
+// `git show 0475847:prd/25-even-gutters.md`.)
 //
 // Source-reading rather than rendering, the way __tests__/statusDotSurfaces.test.ts does, because
 // all three claims are about two call sites agreeing with each other and with a style object. The

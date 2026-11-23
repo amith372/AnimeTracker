@@ -1,4 +1,6 @@
-// plan 38 step 2a / prd/22 — searching within the genre filter's list.
+// plan 38 step 2a — searching within the genre filter's list. (That plan's PRD was deleted
+// 2026-11-23; its text resolves with
+// `git show 5cb3e21:plan 38`.)
 //
 // **Every expected value is derived from the PRD's answers, not from what the functions return.**
 // Q1 fixed the threshold at 10, Q3 said a selected genre is filtered out like any other, and

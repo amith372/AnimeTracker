@@ -12,6 +12,12 @@
 // it were effectively hidden, and conflating "seasons you skipped" with "shows you've never seen"
 // blurs the distinction the two lists exist to draw in the first place.
 //
+// **Two deleted PRDs are cited by plan number below, and this is where their text resolves.** Plan
+// 38's (the genre dialog — its Q numbers and findings) with
+// `git show 5cb3e21:prd/22-genre-dialog.md`, and plan 39's (the grid's gutters — its Constraints)
+// with `git show 0475847:prd/25-even-gutters.md`. Both were deleted 2026-11-23, each plan's last
+// check having cleared; each hash is that PRD's final revision.
+//
 // Wide web (see useWebLayout.ts) reshapes both lists into **wrapping card grids inside the page's
 // own vertical scroll** — Catch up inside a tinted band — to match the "AnimeTracker Web" design
 // doc, using the same catchUpSections/ForYouList data and handlers as the mobile branch. See the
@@ -158,7 +164,7 @@ export default function RecommendScreen() {
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   // Whether those genres mean "any of these" or "all of these" (plan 38 step 2b). Held here rather
   // than inside GenreFilterControl, unlike that control's search query: the predicate below reads
-  // it, `clearFilters` resets it (prd/22 Q6), and the button label quotes it — three things outside
+  // it, `clearFilters` resets it (plan 38 Q6), and the button label quotes it — three things outside
   // the dialog, where the query is read by nothing but the list it narrows.
   const [genreMode, setGenreMode] = useState<GenreMatchMode>(DEFAULT_GENRE_MATCH_MODE);
   const [genreDialogVisible, setGenreDialogVisible] = useState(false);
@@ -302,7 +308,7 @@ export default function RecommendScreen() {
 
   // OR *by default*, and now AND on request — plan 38 step 2b. The predicate and the "any"/"all"
   // wording both live in src/domain/genreFilter.ts; this is one wrapper so that both tabs below
-  // cannot end up asking the question two different ways (prd/22 Q4: the mode applies to Catch up
+  // cannot end up asking the question two different ways (plan 38 Q4: the mode applies to Catch up
   // as well as Recommended, because it is one selection and one dialog serving both).
   const matchesGenre = (genres: string[]) => matchesSelectedGenres(genres, selectedGenres, genreMode);
   const filteredCatchUp = catchUp.filter((item) => matchesGenre(item.series.genres));
@@ -319,7 +325,7 @@ export default function RecommendScreen() {
       : filteredRecommended;
   // Keeps its name: it is read by the button, by `activeForYouFilters` and by `catchUpEmpty`, and
   // the mode now rides inside it rather than being handled again at each of those three
-  // (prd/22 finding 5).
+  // (plan 38 finding 5).
   const genreButtonLabel = genreFilterLabel(selectedGenres, genreMode);
 
   // Resets the three controls that can *hide* a row, and deliberately not the sort: sorting
@@ -328,7 +334,7 @@ export default function RecommendScreen() {
   // clearFilters follows (app/(tabs)/index.tsx) — "clear filters" means the things filtering.
   const clearFilters = useCallback(() => {
     setSelectedGenres([]);
-    // The mode goes back with them (prd/22 Q6) — not because a sticky "all" could strand an empty
+    // The mode goes back with them (plan 38 Q6) — not because a sticky "all" could strand an empty
     // list (it cannot: the predicate is inert with nothing selected), but because "Clear filters"
     // means the list comes back as it was found, and a surviving "all" would silently change what
     // the *next* genre the user picks means.
@@ -516,7 +522,7 @@ export default function RecommendScreen() {
           </Dialog.ScrollArea>
           <Dialog.Actions>
             {/* Resets the mode along with the selection, for the same reason `clearFilters` does
-                (prd/22 Q6): this is the genre filter's own clear, the mode is part of that filter,
+                (plan 38 Q6): this is the genre filter's own clear, the mode is part of that filter,
                 and the two clears disagreeing about it is exactly the drift to avoid. */}
             <Button
               onPress={() => {
@@ -1013,7 +1019,7 @@ function WebForYouSections({ series, onPress }: { series: ReconcileSeries[]; onP
  * them**: the styles that draw the cards, and `useCappedGridWidth` below, which works out how wide
  * a box made of whole columns is. A second copy of either number would drift, and the first symptom
  * would be a grid capped one column short at exactly one window width
- * (prd/25-even-gutters.md, Constraints).
+ * (plan 39, Constraints — see this file's header for where that deleted PRD resolves).
  */
 const WEB_CARD_WIDTH = 158 + 20;
 const WEB_CARD_GAP = 16;
@@ -1025,7 +1031,7 @@ const WEB_BAND_PADDING = 22;
  *
  * **Why both halves.** A wrapping row of fixed-width cards packs from the left, so the left gutter
  * is a constant while the right one carries the whole remainder — up to one full column short of
- * the next card, which at eight columns reads as a mistake (prd/25-even-gutters.md, raised by the
+ * the next card, which at eight columns reads as a mistake (plan 39, raised by the
  * user from a screenshot). Capping the box to `pitch x n - gap` alone would change **nothing
  * visible**: the cards wrap at the same count and sit at the same x positions, and the box draws
  * nothing. It is the centring that moves the remainder, splitting it evenly between the two sides.
@@ -1187,7 +1193,7 @@ function GenreFilterControl({
   // is bounded by the genres actually present in the current list, so there is nothing to window.
   return (
     <>
-      {/* plan 38 step 2b / prd/22 — the two meanings of a multi-genre selection, with "any" (the
+      {/* plan 38 step 2b — the two meanings of a multi-genre selection, with "any" (the
           OR this filter has always been) as the default. `SegmentedButtons` rather than a third
           radio group: it is one ~40px row instead of two ~52px ones inside a box capped at 400px,
           and a radio pair stacked directly above a column of checkboxes asks the user to work out
@@ -1209,7 +1215,7 @@ function GenreFilterControl({
           { value: 'ALL', label: 'All of these' },
         ]}
       />
-      {/* plan 38 step 2a / prd/22 Q1 — only above the threshold, and the threshold is read off
+      {/* plan 38 step 2a, Q1 — only above the threshold, and the threshold is read off
           `genres` (the whole list) rather than `visible`. Reading it off the filtered list would
           make the box delete itself the moment a query narrowed the list below ten, which is
           precisely when the user is mid-word and still typing.
@@ -1503,7 +1509,7 @@ const useStyles = makeStyles((colors) => ({
   // Wraps to as many 158px cards as the window fits, rather than running off the right edge — see
   // WebForYouSections for why this list scrolls down and Catch up's still scrolls sideways. The
   // ragged right edge this used to leave is dealt with by capping the *column* around it, never by
-  // touching the grid or the cards — prd/25-even-gutters.md.
+  // touching the grid or the cards — plan 39.
   webCardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: WEB_CARD_GAP },
   // overflow:hidden + a self-width on the title keep a long show name inside the column instead of
   // spilling into the next card in the row.

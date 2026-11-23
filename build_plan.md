@@ -45,19 +45,41 @@ check the user runs, and stop.
 > > them, not one:** `app/s/[slug].tsx`, `ShareListDialog.tsx`, `src/domain/shareLink.ts`,
 > > `sharedLibraryMapping.ts`, `SharedLibraryRepository.ts`, `ShareRepository.ts`,
 > > `supabase/functions/shared-library/index.ts`, three `__tests__/` files and `public/robots.txt`.
-> > Eight cited it only as provenance and now name `SPECS.md` §9, where plan 4's decisions actually
+> > **Then THIRTEEN, not eleven:** the check's own grep carried an `--include` list with no
+> > `*.sql` in it, and two migrations (`20261015010000_shared_libraries.sql`,
+> > `20261015020000_service_role_library_grants.sql`) cited it too — found 2026-11-23 while
+> > re-running the check over every *tracked* file instead of a glob list. **So the check itself had
+> > the defect it was written to catch, twice over. Any citation sweep from here greps
+> > `git ls-files`, never an `--include` list.** Ten of the thirteen cited it only as provenance and now name `SPECS.md` §9, where plan 4's decisions actually
 > > live; the two that cite its **Constraints section** and its **numbered criterion 5** carry
 > > `git show 6c9bd9f:prd/2-public-share.md` as well, because §9 holds the decisions and not the
 > > criteria. **THE LESSON, AND IT WAS LEARNED TWICE IN ONE SITTING: "nothing cites it" is a grep,
 > > not a recollection — and so is "one file cites it".** Yesterday's commit asserted the first
 > > without running one; this sitting then believed `robots.txt` was the only prd/2 site because
 > > three documents said so, and **its own user-facing check is what caught that**, by returning ten
-> > lines it was supposed to return none of. **`prd/11`, `prd/22`, `prd/25`, `prd/32`, `prd/38`, `prd/44` and
-> > `prd/54` are all deletable now and are NOT deleted**, because each is cited by path from live
-> > files — `prd/54` from five, `prd/25` from four, `prd/11` from `SPECS.md`, `prd/38` from `prd/15`
-> > (which `CLAUDE.md` itself cites) — and deleting one without re-pointing its citations is the
-> > `prd/36` defect committed deliberately. **That re-pointing is the one piece of bookkeeping this
-> > sitting left.**
+> > lines it was supposed to return none of.
+> >
+> > ✅ **THREE OF THE SEVEN DELETABLE PRDs ARE NOW RE-POINTED AND DELETED — `prd/11` (plan 21),
+> > `prd/22` (plan 38) and `prd/25` (plan 39), on 2026-11-23**, 59 citations across 20 files. These
+> > three were taken first for one reason: **no other PRD cites them**, so nothing a future sitting
+> > builds from had to be edited. The plan-14 condition was checked site by site and held
+> > everywhere. `SPECS.md` §1's citation of `prd/11` went in the same edit, which is what gate
+> > line 35 said its deletion must do — **and that line named the wrong file**: it says
+> > `CLAUDE.md` §1, but §1 moved to `SPECS.md` on 2026-11-08 and the line was never updated.
+> >
+> > **The counts this banner gave were wrong in the same direction as everything else in this
+> > sitting:** it said `prd/25` was cited "from four" files — it was **six files, ten citations** —
+> > and it did not mention that `prd/22` had **28** citations across six files, the largest of the
+> > seven. Measured, not recalled, this time.
+> >
+> > 🚨 **FOUR ARE LEFT AND THEY ARE NOT INTERCHANGEABLE WITH THOSE THREE, which is a decision for
+> > the user and not a judgment call for a session.** `prd/32`, `prd/38`, `prd/44` and `prd/54` are
+> > each cited **by the PRD of a plan that is not finished**: `prd/33` (plan 47, steps 4–5 open)
+> > cites `prd/32` **eleven** times, `prd/56` and `prd/55` (plans 70 and 69, signed and next in the
+> > queue) cite `prd/54` **five** times between them, `prd/45` (plan 59) cites `prd/44`, and
+> > `prd/41` (plan 55) plus `prd/15` — the standing §3(c) record that `CLAUDE.md` itself cites —
+> > both cite `prd/38`. So deleting any of the four means **editing a document a later sitting is
+> > about to build from**. That was put to the user rather than decided here.
 > >
 > > **"The gate is empty" still does not mean "every check has run."** The unlettered reading and
 > > terminal checks under "Checks that are not gate lines" — plans 2, 7, 19, 25, 27, 29, 30c, 31,
@@ -3796,8 +3818,12 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
   built in full: step 1 on 2026-10-23, steps 2 and 3 on 2026-11-07. Checks are gate lines 36 and 37,
   plus step 1's query above.
 - **Plan 20 — Four reviews** · superseded 2026-10-20 by plan 24, which ran all four.
-- **Plan 21 — Forgot password** · `prd/11-forgot-password.md`, signed off and built in full
-  2026-11-07, four steps. Checks are gate lines 34 and 35 — **34 blocks 35** — plus a clause on 25.
+- **Plan 21 — Forgot password** · signed off and built in full 2026-11-07, four steps. Checks were
+  gate lines 34 and 35 — **34 blocked 35** — plus a clause on 25; both cleared 2026-11-23.
+  `prd/11-forgot-password.md` is **deleted** that same day, its 21 citations across eleven files
+  re-pointed at `plan 21`, `git show 2bcecd9:prd/11-forgot-password.md` behind each.
+  `SPECS.md` §1 was the citation gate line 35 named — as `CLAUDE.md` §1, which §1 stopped being on
+  2026-11-08.
 - **Plan 22 — What the two reviews found, worth building** · seven items, built 2026-10-23, no PRD
   needed. Checks are gate lines 4-11, 13, 15, 17, 27 and 28.
 - **Plan 23 — One entry row for the five surfaces that draw it** · `prd/12-one-entry-row.md`, all
@@ -3915,7 +3941,7 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 38 — The genre dialog · **CLOSED 2026-11-23 — checks L and M both passed, so all three of J/L/M are clear and the plan owes nothing.** Raised by the user 2026-11-10 with a screenshot, mid-check-32; complete in code 2026-11-14, all three steps that day.** `prd/22-genre-dialog.md` is kept until L and M clear, the way `prd/14` was kept until its last check did.
+# Plan 38 — The genre dialog · **CLOSED 2026-11-23 — checks L and M both passed, so all three of J/L/M are clear and the plan owes nothing.** Raised by the user 2026-11-10 with a screenshot, mid-check-32; complete in code 2026-11-14, all three steps that day.** `prd/22-genre-dialog.md` was kept until L and M cleared, the way `prd/14` was kept until its last check did — **both cleared 2026-11-23 and it is RE-POINTED AND DELETED the same day: 28 citations across six files, the largest of the seven, all now reading `plan 38`, with `git show 5cb3e21:prd/22-genre-dialog.md` behind each file.**
 
 **What was seen:** in "Filter by genre", the last row ("Delinquents" and its checkbox) sits
 **underneath** the "Clear all" / "Done" row, text over text, and the list below it cannot be
@@ -4053,9 +4079,9 @@ must settle:
     reason to refuse it — it is what the user asked for — but the empty state above is what keeps
     it from reading as a broken filter.
 
-# Plan 39 — The poster grid's uneven gutters · **CLOSED 2026-11-23 — check N passed, and it was the last thing owed.** Signed off and built out 2026-11-14, both steps**
+# Plan 39 — The poster grid's uneven gutters · **CLOSED 2026-11-23 — check N passed, and it was the last thing owed. `prd/25` is RE-POINTED AND DELETED, same day: ten citations across six files, all now reading `plan 39`, with `git show 0475847:prd/25-even-gutters.md` behind each file.** Signed off and built out 2026-11-14, both steps**
 
-`prd/25-even-gutters.md`. The carried "What is still owed" entry on "For you"'s narrow left gutter
+Its PRD was `prd/25-even-gutters.md` (deleted; see the hash above). The carried "What is still owed" entry on "For you"'s narrow left gutter
 and wide right one, raised by the user 2026-11-10 with a marked-up screenshot mid-check-23 and
 promoted to a plan by round thirteen of the asking.
 

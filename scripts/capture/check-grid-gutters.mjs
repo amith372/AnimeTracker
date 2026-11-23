@@ -1,4 +1,7 @@
-// Mechanics for plan 39 step 2: the wide-web poster grid's gutters (`prd/25-even-gutters.md`).
+// Mechanics for plan 39 step 2: the wide-web poster grid's gutters.
+//
+// **Plan 39's PRD was deleted 2026-11-23**, its last check (N) having cleared; the Q numbers cited
+// below resolve with `git show 0475847:prd/25-even-gutters.md`, its final revision.
 //
 // This is not the whole of owed check N — that one is the user's, because the **Recommended**
 // ("For you") grid needs a recommendation supply, which needs a linked MyAnimeList account and a
@@ -9,7 +12,7 @@
 //
 // **What is measured, and why the box rather than the cards.** The criterion is about the *box*:
 // with fewer cards than columns the last card is nowhere near the right edge, and that empty space
-// is correct (prd/25 Q2, answered "nothing special"). So each clause below measures the capped
+// is correct (plan 39 Q2, answered "nothing special"). So each clause below measures the capped
 // element against its own uncapped parent:
 //
 //   1. |leftGutter - rightGutter| <= 1px at every width from 900 to 2560. The defect was 24px

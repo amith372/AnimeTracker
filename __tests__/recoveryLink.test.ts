@@ -1,10 +1,13 @@
-// src/domain/recoveryLink.ts — plan 21 step 3 / prd/11 D5 steps 1-2.
+// src/domain/recoveryLink.ts — plan 21 step 3, D5 steps 1-2.
+//
+// **Plan 21's PRD was deleted 2026-11-23**; the D-number and the edge case cited below resolve
+// with `git show 2bcecd9:plan 21`, its final revision.
 //
 // This is the cheapest coverage in the whole feature and the only coverage of its failure paths.
 // Reaching the dead-link state for real means an expired link, a reused link or a forged one, each
 // needing a real inbox and a browser; every one of them is a hand-written string here.
 //
-// Every fragment below is written from the shape Supabase's implicit flow produces, as prd/11's
+// Every fragment below is written from the shape Supabase's implicit flow produces, as plan 21's
 // Constraints state it (`#access_token=…&refresh_token=…&type=recovery`, plus `error_description`
 // on a dead link), rather than from anything the parser returned.
 import { MIN_PASSWORD_LENGTH, parseRecoveryFragment } from '@/domain/recoveryLink';
@@ -52,7 +55,7 @@ describe('every way a link is dead is the same null', () => {
   // something to make someone read.
 
   test('an expired or already-used link, which Supabase labels itself', () => {
-    // The second use of a one-time link — prd/11's first edge case, and the one whose state must
+    // The second use of a one-time link — plan 21's first edge case, and the one whose state must
     // read as "ask for another" rather than as a failure the user caused.
     expect(
       parseRecoveryFragment('#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired'),

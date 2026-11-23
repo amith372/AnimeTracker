@@ -20,7 +20,9 @@ This file is now only what is left and how to run it.)*
 **Two PRDs this file used to cite by path were deleted 2026-11-23**, each plan having cleared its
 last check. Their q and step numbers are cited below as `plan 48` and `plan 43`, and they resolve
 with `git show 6e2c568:prd/34-one-mark-six-roundnesses.md` and
-`git show 51a2384:prd/29-back-where-you-were.md` — each PRD's final revision.
+`git show 51a2384:prd/29-back-where-you-were.md` — each PRD's final revision. **`prd/25` went the
+same way on 2026-11-23**, its plan 39 having closed: its criteria are cited below as `plan 39`'s and
+resolve with `git show 0475847:prd/25-even-gutters.md`.
 
 ---
 
@@ -274,10 +276,11 @@ unverified, and what still nets each one, is recorded under the same heading in
   **PASSED 2026-11-23, user-reported.** It ran on the deployed site without a push first, which is
   possible because `app/reset-password.tsx` is already in `origin/master` — verified 2026-11-23,
   against this line's old claim that the deploy was 117 commits behind and the route therefore
-  absent. One web target for every platform is `prd/11` D2's whole claim, and this is the only line
+  absent. One web target for every platform is plan 21 D2's whole claim, and this is the only line
   that tests it.
-  **When 35 is ticked, `prd/11-forgot-password.md` is deleted** — and the same edit turns
-  `CLAUDE.md` §1's citation of it into the commits that built it.
+  **DONE 2026-11-23: 35 was ticked and plan 21's PRD is deleted** — and the same
+  edit re-pointed the citation this line said was `CLAUDE.md` §1's. It is **`SPECS.md` §1's**:
+  §1 moved to that file on 2026-11-08, and this line was not updated with it.
 
 ## Last, and treat it as a stop — now cleared
 
@@ -868,7 +871,7 @@ reason to read each of these for what it actually needs before assuming it needs
   window once across a column change and the gap **between** cards must not move.
   **Fails if** the gutters are uneven there, if the heading and the first card come apart, or if the
   gaps within a row vary — any of which would mean the one style used twice reached only one of its
-  two call sites, which is the drift `prd/25`'s criterion 6 exists for.
+  two call sites, which is the drift plan 39's criterion 6 exists for.
   **What a pass accepts:** that column now sits inboard by up to ≈96px more on a wide window — the
   trade you chose, not a failure.
 - [x] **A.** Refresh "For you" once, then in the SQL editor:

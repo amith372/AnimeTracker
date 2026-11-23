@@ -3,7 +3,11 @@
 //
 // Pure and separate from the screen that draws it (app/(tabs)/recommend.tsx's `webCardGrid`) for
 // the reason this layer exists at all — the off-by-one is the part that can be wrong, and a number
-// is cheaper to test than a window (prd/25-even-gutters.md, criterion 8).
+// is cheaper to test than a window (plan 39, criterion 8).
+//
+// **Plan 39's PRD was deleted 2026-11-23**, its last check (N) having cleared. Its criteria and
+// Constraints — cited twice in this file — resolve with
+// `git show 0475847:prd/25-even-gutters.md`, its final revision.
 //
 // **Not shared with the Library's grid**, which does its own column arithmetic inline
 // (app/(tabs)/index.tsx's `gridColumns`) and answers a different question: how many columns a
@@ -36,7 +40,7 @@
  *
  * Takes a *measured* width, never one computed from the window: the two grids this serves sit in
  * containers with different insets, so there is no single "window minus chrome" that is right for
- * both (prd/25-even-gutters.md, Constraints).
+ * both (plan 39, Constraints).
  */
 export function gridWidthForCards(availableWidth: number, cardWidth: number, gap: number): number {
   const pitch = cardWidth + gap;

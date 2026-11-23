@@ -1,5 +1,9 @@
 // src/domain/appUrl.ts — the one rule for turning a configured origin into a URL the app owns.
-// plan 21 step 1 / prd/11.
+// plan 21 step 1.
+//
+// **Plan 21's PRD was deleted 2026-11-23**, gate lines 34 and 35 both having cleared. The D- and
+// q-numbers and the edge cases cited below resolve with
+// `git show 2bcecd9:plan 21`, its final revision.
 //
 // Every expectation below is derived from the rule as stated (trim, strip trailing slashes, refuse
 // an empty result, append a path we own) rather than from what the implementation returned, per
@@ -27,7 +31,7 @@ describe('normalizeOrigin', () => {
   });
 
   test('keeps a port, which the dev origin depends on', () => {
-    // prd/11 q2, answered yes 2026-11-07: http://localhost:8081 is an allowlisted reset
+    // plan 21 q2, answered yes 2026-11-07: http://localhost:8081 is an allowlisted reset
     // destination, so a rule that mangled the port would break the dev flow specifically.
     expect(normalizeOrigin('http://localhost:8081')).toBe('http://localhost:8081');
   });
@@ -81,7 +85,7 @@ describe('buildResetUrl', () => {
   });
 
   test('builds the two destinations that are allowlisted', () => {
-    // prd/11 D2 (one web target for every platform) and q2 (loopback too), both signed off
+    // plan 21 D2 (one web target for every platform) and q2 (loopback too), both signed off
     // 2026-11-07. These two strings are what must appear in the dashboard, character for
     // character.
     expect(buildResetUrl('https://animetracker-btpk.onrender.com')).toBe(
@@ -92,7 +96,7 @@ describe('buildResetUrl', () => {
 
   test('is null when this build has no origin — the "no reset at all" case', () => {
     // A native build with EXPO_PUBLIC_SITE_URL unset has no origin (an app bundle has none, and
-    // there is no window to fall back to), which prd/11's edge cases answer as "then there is no
+    // there is no window to fall back to), which plan 21's edge cases answer as "then there is no
     // reset at all". requestPasswordReset turns this null into a refusal rather than sending a
     // mail whose link goes nowhere useful.
     expect(buildResetUrl(null)).toBeNull();

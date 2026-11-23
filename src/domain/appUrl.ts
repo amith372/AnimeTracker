@@ -42,14 +42,16 @@ export function buildAppUrl(origin: string | null | undefined, path: string): st
 /** The route the emailed reset link lands on: `app/reset-password.tsx`, built in plan 21 step 3.
  * Outside the tabs group for the same reason `/s/` is — the login gate lives in
  * `app/(tabs)/index.tsx`, and someone arriving from an email has no session yet, so a route inside
- * that group would bounce them to the screen they cannot get past (prd/11, Constraints). */
+ * that group would bounce them to the screen they cannot get past (plan 21, Constraints). */
 export const RESET_PASSWORD_PATH = '/reset-password';
 
 /**
  * Where Supabase should send someone who asked to reset their password, or null when this build
  * has no origin to send them to.
  *
- * **One target for every platform** (prd/11 D2, signed off 2026-11-07): the web app's own origin,
+ * **One target for every platform** (plan 21 D2, signed off 2026-11-07 — that PRD was deleted
+ * 2026-11-23 and its D-numbers and Constraints resolve with
+ * `git show 2bcecd9:plan 21`): the web app's own origin,
  * on a phone as much as in a browser. The alternative — `animetracker://reset-password` on native,
  * mirroring §1's OAuth split — means hand-parsing a token out of a URL *fragment* on the one flow
  * where getting it wrong half-applies a credential change, since supabase-js runs the implicit

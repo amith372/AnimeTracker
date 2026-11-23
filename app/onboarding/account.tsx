@@ -95,7 +95,9 @@ function CredentialsHint({ email, password, style }: { email: string; password: 
 }
 
 /**
- * "Forgot your password?" — plan 21 step 2 / prd/11 D1.
+ * "Forgot your password?" — plan 21 step 2, D1. (That plan's PRD was deleted 2026-11-23, both
+ * its gate lines having cleared; its D-numbers resolve with
+ * `git show 2bcecd9:plan 21`.)
  *
  * One component for the same reason `PasswordField` is one: it renders on **both** branches that
  * have a password field, and the guest branch needs it as much as the signed-out one. A guest who
@@ -121,7 +123,7 @@ function ForgotPasswordLink({ onPress, disabled, style }: { onPress: () => void;
 }
 
 /**
- * The standing line of help for an account that has no password to reset — prd/11 D3.
+ * The standing line of help for an account that has no password to reset — plan 21 D3.
  *
  * **Shown always, never conditionally**, which is the whole point: a sentence that appeared only
  * when the typed address belonged to a MAL-created account would answer the question D4 exists to
@@ -202,7 +204,7 @@ export default function AccountScreen() {
     if (!result.success) setMessage(result.message);
   }
 
-  // Asks for the reset email — plan 21 step 2 / prd/11 D4.
+  // Asks for the reset email — plan 21 step 2, D4.
   //
   // There is nothing to branch on but success, and that is the design rather than a shortcut:
   // `requestPasswordReset` already collapses every outcome into one neutral sentence except a 429

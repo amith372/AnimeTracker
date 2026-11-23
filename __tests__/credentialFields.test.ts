@@ -124,7 +124,7 @@ describe('the login screen names its two choices', () => {
   });
 });
 
-// plan 21 step 2 / prd/11 D1, D3 and D4 — the way back into an account, read as source for the
+// plan 21 step 2, D1, D3 and D4 — the way back into an account, read as source for the
 // same reason the block above is: every claim is about *both* form branches at once, and the one
 // that matters most is a claim about what the screen refuses to say.
 describe('the way back into an account', () => {
@@ -132,7 +132,7 @@ describe('the way back into an account', () => {
   const accountCode = codeLines(account);
 
   test('the link is on both branches, and there is one of it', () => {
-    // Two, derived from the branch count rather than from a grep: prd/11 D1 puts it on the
+    // Two, derived from the branch count rather than from a grep: plan 21 D1 puts it on the
     // signed-out branch and the guest branch, and on no other — the signed-in branch has no
     // password field, and changing a password while signed in is explicitly out of scope. The
     // definition is the third occurrence, and the words appear only there, so the two call sites

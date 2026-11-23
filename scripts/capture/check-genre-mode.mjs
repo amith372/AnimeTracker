@@ -1,4 +1,7 @@
-// Mechanics for plan 38 step 2b: the genre filter's **any/all** toggle (`prd/22`).
+// Mechanics for plan 38 step 2b: the genre filter's **any/all** toggle.
+//
+// **Plan 38's PRD was deleted 2026-11-23**; the Q numbers and criteria cited below resolve with
+// `git show 5cb3e21:plan 38`, its final revision.
 //
 // This is not the user's check — that one is in `CHECKS.md` and needs their own library. This
 // answers the narrower question a script can answer on a seeded guest: does the toggle exist in
@@ -19,7 +22,7 @@
 //   - On **All of these**, exactly `{card : A ∈ card.genres ∧ B ∈ card.genres}` — the intersection.
 //     If that is empty, the list must be empty *and* say `Nothing here matches "all of 2 genres".`
 //   - With **one** genre selected the two modes return the identical set, and the button reads the
-//     plain genre name in both (`prd/22` Q5).
+//     plain genre name in both (plan 38 Q5).
 //   - The button reads `2 genres` in ANY and `all of 2 genres` in ALL (Q5).
 //   - After **Clear all** or **Clear filters** the mode is back on ANY, which is observable by
 //     re-selecting the same two genres and reading `2 genres` rather than `all of 2 genres` (Q6).
@@ -361,7 +364,7 @@ clause('2b. ALL with two selected reads "all of 2 genres"', allLabel === 'all of
 if (expectedInter.length === 0) {
   clause('2b. ALL returns the intersection', allCards.length === 0, `got ${allCards.length}, derived 0`);
   clause(
-    '2b. an empty ALL list quotes the mode (prd/22 criterion 6)',
+    '2b. an empty ALL list quotes the mode (plan 38 criterion 6)',
     emptyText === 'Nothing here matches "all of 2 genres".',
     `message=${JSON.stringify(emptyText)}`,
   );

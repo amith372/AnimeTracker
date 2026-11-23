@@ -1,4 +1,8 @@
-// plan 38 step 2b / prd/22 — "any of these" vs "all of these".
+// plan 38 step 2b — "any of these" vs "all of these".
+//
+// **Plan 38's PRD was deleted 2026-11-23**, its last checks (L and M) having cleared. The Q
+// numbers, findings and criteria cited below resolve with
+// `git show 5cb3e21:plan 38`, its final revision.
 //
 // Every expected value below is derived on paper from the inputs, never read off what the
 // implementation returned (CLAUDE.md's rule). Where that was hard — the three-genre AND cases —
@@ -7,7 +11,7 @@
 //
 // Two kinds of test here, deliberately:
 //   - the predicate and the label, as pure functions;
-//   - a read of `recommend.tsx` itself for the answers prd/22 gave that are properties of the
+//   - a read of `recommend.tsx` itself for the answers plan 38 gave that are properties of the
 //     *screen* rather than of a function: the mode applies to both tabs (Q4), both clears reset it
 //     (Q6), and the badge never counts it (Q7). The same source-reading shape
 //     __tests__/emptyStateCause.test.ts uses, and for the same reason.
@@ -22,7 +26,7 @@ import {
 import { emptyListState } from '../src/domain/emptyReason';
 
 describe('the default mode is the OR this filter has always been', () => {
-  // prd/22 criterion 5: a library that never touches the toggle sees today's list.
+  // plan 38 criterion 5: a library that never touches the toggle sees today's list.
   it('is ANY', () => {
     expect(DEFAULT_GENRE_MATCH_MODE).toBe('ANY');
   });
@@ -107,7 +111,7 @@ describe('ALL requires every selected genre to be present', () => {
 });
 
 describe('with exactly one genre selected the two modes are the same predicate', () => {
-  // prd/22 Q5's premise, and the reason the label claims no distinction at one genre. `some` and
+  // plan 38 Q5's premise, and the reason the label claims no distinction at one genre. `some` and
   // `every` over a one-element selection ask the identical question.
   const selected = ['Action'];
   const rows: Array<[string[], boolean]> = [
@@ -144,13 +148,13 @@ describe('the label carries the mode, and only where it means something', () => 
     expect(genreFilterLabel(['Action', 'Comedy'], 'ALL')).toBe('all of 2 genres');
   });
 
-  it('ALL with three selected is prd/22 Q5 verbatim', () => {
+  it('ALL with three selected is plan 38 Q5 verbatim', () => {
     expect(genreFilterLabel(['Action', 'Comedy', 'Drama'], 'ALL')).toBe('all of 3 genres');
   });
 });
 
 describe('both empty states say what emptied them, in ALL mode', () => {
-  // Check 27's rule applied to the mode (prd/22 criterion 6). The sentences are emptyListState's,
+  // Check 27's rule applied to the mode (plan 38 criterion 6). The sentences are emptyListState's,
   // derived from its own documented shape: `Nothing here matches <quoted labels>.`
   it('Catch up, whose only filter is the genre one', () => {
     const label = genreFilterLabel(['Action', 'Comedy', 'Drama'], 'ALL');
@@ -190,7 +194,7 @@ describe('both empty states say what emptied them, in ALL mode', () => {
   });
 });
 
-describe('the screen wires the mode where prd/22 says it goes', () => {
+describe('the screen wires the mode where plan 38 says it goes', () => {
   const screen = readFileSync(join(__dirname, '..', 'app/(tabs)/recommend.tsx'), 'utf8');
 
   it('asks the domain predicate, not an inline OR', () => {

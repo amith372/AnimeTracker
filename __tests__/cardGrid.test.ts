@@ -73,7 +73,9 @@ describe('gridWidthForCards', () => {
   });
 
   test('never leaves more than one column pitch over, at any width the layout can reach', () => {
-    // prd/25-even-gutters.md criterion 4, as a property rather than a sample: across every width
+    // plan 39's criterion 4 — the PRD was deleted 2026-11-23 and resolves with
+    // `git show 0475847:prd/25-even-gutters.md` — as a property rather
+    // than a sample: across every width
     // from the 900px breakpoint to 2560px the box is never wider than the room it was given, never
     // more than one pitch (194px) narrower, and is always a whole number of columns — (width + gap)
     // divisible by the pitch. A result that satisfied the first two by shrinking three columns
