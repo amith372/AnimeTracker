@@ -40,80 +40,49 @@ check the user runs, and stop.
 > > is LF) and a per-line `/\/\/.*$/` strips **nothing** on a CRLF file, so use `[^\r\n]*` over the
 > > whole string. It worked on two files of three and the failure looked like a code defect.
 > >
-> > 🆕 **ROUND THIRTY-EIGHT RAN 2026-11-23 AND WROTE `prd/56`/PLAN 70 — THE FILE HOLDS AN UNSIGNED
-> > PRD AGAIN, which is what the round-thirty-seven block below says it does not.** The user **picked
-> > which** of the two pooled candidates it took (asked, answered, one sitting, one PRD — the
-> > standing shape), taking **the props react-native-web drops**: twelve props across nine files,
-> > seven `accessibilityState` and five `accessibilityHint`, all dead on web and all correct on
-> > native. **Six provisional steps, nine files, no migration, no deploy. It does NOT change what
-> > "continue" means** — that is still **plan 63 step 1**, the user's deploy, and the queue was not
-> > re-ordered.
+> > 🆕 **ROUND THIRTY-EIGHT RAN 2026-11-23, WROTE `prd/56`/PLAN 70 AND HAD IT SIGNED OFF THE SAME
+> > DAY — so the file holds NO unsigned PRD again.** The user **picked which** of the two pooled
+> > candidates it took (asked, answered, one sitting, one PRD — the standing shape), taking **the
+> > props react-native-web drops**: twelve props across ten files, seven `accessibilityState` and
+> > five `accessibilityHint`, all dead on web and all correct on native. **SEVEN steps as signed, up
+> > from six provisional — the answers bought one new module, `src/a11y/webAria.ts`. No migration, no
+> > deploy, nothing blocked on anyone. It does NOT change what "continue" means** — that is still
+> > **plan 63 step 1**, the user's deploy, and the queue was not re-ordered. **PLAN 70 IS SIGNED AND
+> > UNBUILT**, alongside plan 69.
 > >
-> > **Four questions go to the user, and only one of them is a confirmation — which is the unusual
-> > part.** q2 (`WebSidebar`'s `role="link"`) and q3 (`AppChip`'s role-dependent state) have **no
-> > typed-and-valid answer available at all**, because **React Native declares exactly five `aria-*`
-> > state props** (`busy`, `checked`, `disabled`, `expanded`, `selected`) and `aria-pressed`,
-> > `aria-current` and `aria-describedby` are **forwarded by react-native-web and typed by neither**,
-> > against a repo with **zero `.d.ts` files of its own** under `strict`. That one fact is what makes
-> > the fix non-uniform: **six of the seven state sites are a one-line typed substitution and two are
-> > not.** Both recommendations fall back to folding the state into the **label**, and the PRD says out
-> > loud why plan 68's rejection of a state-dependent name does not reach them — that objection turned
-> > on the state being carried elsewhere, and here nothing else can carry it.
+> > **All four questions went to the user and all four came back as recommended** — both halves in
+> > scope, the untyped attributes reached through one small typed helper rather than the repo's first
+> > `.d.ts`, `AppChip` branching three ways with its native state kept, and four shortened hint
+> > clauses. **The sign-off's re-read falsified the PRD'S OWN FINDING 6 TWICE, and that is the part
+> > worth carrying:** it claimed `AppChip` has ten call sites of which eight pass no role, leaving
+> > "a focusable `div` with no role, on which no ARIA state attribute is valid at all." There are
+> > **eleven**, and **`AppChip.tsx`:82 defaults `accessibilityRole` to `'button'`** — so **no site is
+> > roleless**, every chip renders a real `<button>`, and the problem **inverts**: not "no role to
+> > attach a state to" but a role that **forbids both** typed attributes, since a button's state
+> > attribute is `aria-pressed`.
 > >
-> > **The round corrected the pool entry three times and added to it once, and the first correction is
-> > the one that outlives the plan: the hazard a pool entry names is a hypothesis, not a finding.**
-> > The entry told the round to read, before designing anything, that `AppChip` and `AddSeriesDialog`
-> > "route through Paper components whose own prop forwarding has not been read, so the count of
-> > genuinely-dead sites may be smaller than eight." **Both carry the prop on a plain
-> > `react-native` `Pressable`** — so the count is seven, firmly, and no Paper reading was owed.
-> > **That is the second round running whose inherited entry had to be corrected rather than built
-> > from** (round thirty-seven falsified `prd/54`'s own Scope). The other two: `AppChip`'s `disabled`
-> > key is **redundant rather than dead** on both platforms, so it is deleted with nothing put back;
-> > and a **third** dead family exists (`accessibilityElementsHidden` / `importantForAccessibility`,
-> > also unforwarded) whose harm was **measured and found small** — the meter's hidden subtree holds no
-> > `Text` at all — and which was refused on the ground that it would be a fourth convention in a plan
-> > that ends two.
+> > **THE STANDING LESSON OUT OF THAT: a prop's value at a call site is not its value at the
+> > element.** The roleless claim came from grepping eleven callers without reading the component's
+> > own default. Finding 2 of the same PRD — the one that corrected the inherited pool entry — came
+> > from the opposite discipline, reading what the element actually is. **Same sitting, both
+> > disciplines, one of them wrong.**
 > >
-> > **Round thirty-nine's pool is THREE, all three brought in by round thirty-eight itself** — no
-> > `tablist`/`radiogroup` anywhere and the hide-a-subtree props (this sitting), plus the discarded
-> > persisted library (the parallel sitting). **This block said THREE by counting the entry-preview one
-> > as untouched, and the sitting below took it the same day; the number survived and its contents did
-> > not.** Further down this banner.
-> >
-> > 🆕 **AND A SECOND SITTING THE SAME DAY WROTE `prd/57`/PLAN 71 — SIGNED OFF 2026-11-23, so the
-> > file holds plan 70 unsigned and plan 71 signed.** Round thirty-eight ran **twice, in parallel, on
-> > the user's instruction**, and between the two sittings it took **both** of round thirty-seven's
-> > candidates. This one is the entry-preview failure: **a failed fetch is indistinguishable from "MAL
-> > has no summary"**, and the user chose to fix **all five render sites**, the wording
-> > ("Couldn't load this summary just now."), a **compact in-place "Try again"**, and **one** unified
-> > absence sentence where there were two. **Six steps, no migration, no deploy. It does NOT change
-> > what "continue" means** — still **plan 63 step 1** — but it **is ordered behind plan 69**, same
-> > file, and it shares `app/series/[id].tsx` with plan 70 in a different region.
-> >
-> > **The two sittings collided on numbering: both drafted as `prd/56`/plan 70.** The second renumbered
-> > on landing, the first having committed those numbers while it was writing. **Two parallel sittings
-> > take the next two numbers; check `git log` before claiming one.**
-> >
-> > **Three findings from this sitting outlive its plan.** First, **`button` IS in react-native-web's
-> > role→element map** (`propsToAccessibilityComponent.js`:14), so a `Pressable
-> > accessibilityRole="button"` renders a real `<button>` on web — which means round thirty-seven's
-> > clearance of the `validateDOMNesting` hazard (button-inside-button only, and a subtree holding no
-> > `<button>`) **is exactly the case that now bites**: adding a Paper `Button` inside one of those
-> > Pressables would nest two. Two sites in this plan are such Pressables, so the failure line
-> > **replaces** each control rather than sitting inside it. Second, **a settled-by-verification check
-> > was falsified by its own sign-off**: q6 said "run it with the network off", and offline reaches
-> > **none** of the five sites, because `useLibrary` surfaces `query.error` and `[id].tsx` replaces the
-> > whole screen with `LoadFailure` — so the check is a hand-added one-line `throw`, reverted after,
-> > the same manufacture-the-precondition move as plans 63 and 64. **A check settled by verification is
-> > not thereby verified.** Third, that falsification **is** round thirty-nine's third candidate and it
-> > is in the pool: **a persisted library that painted correctly is discarded for a `LoadFailure` the
-> > moment a background refetch fails**, on four screens.
+> > **And the finding that forced an exception to the plan's own constraint: `aria-pressed` and
+> > `aria-current` are WEB-ONLY, not merely untyped.** A grep across all of
+> > `node_modules/react-native/Libraries/`, `types/` and `types_generated/` returns **nothing** for
+> > either — no declaration *and no runtime handling*. RN merges exactly five `aria-*` keys into
+> > `accessibilityState` (`busy`, `checked`, `disabled`, `expanded`, `selected`) and these are not
+> > among them, so **"one form both platforms read" does not exist at a toggle button**: `AppChip`
+> > keeps `accessibilityState` as the nine button-role chips' only native channel and adds the web
+> > attribute beside it, as a documented two-prop site. `WebSidebar`'s state prop is **deleted**
+> > instead, because `useWebLayout.ts`:15-17 gates that component on `Platform.OS === 'web'` and it
+> > never renders on native at all.
 > >
 > > 🆕 **ROUND THIRTY-SEVEN RAN 2026-11-22 AND WROTE `prd/54`/PLAN 68 AND `prd/55`/PLAN 69 in one
 > > sitting on the user's instruction — and BOTH WERE SIGNED OFF 2026-11-23, the next day, so the
-> > file held NO unsigned PRD for part of that day — and that stopped being true the same day, because
-> > round thirty-eight then wrote `prd/56`/plan 70, which is unsigned. Read the block above, not this
-> > sentence, for the current state. Four questions went to the user across the two, all four as
+> > file holds NO unsigned PRD — round thirty-eight then wrote `prd/56`/plan 70 and that was signed
+> > the same day too, so the claim survived the day it was written. Read the block above for the
+> > current state. Four questions went to the user across the two, all four as
 > > recommended; nine of the thirteen were settled by verification. **Both are buildable and neither
 > > needs a migration or a deploy. "Neither shares a file with any other unbuilt plan" was true when
 > > written and is not now** — plan 71 landed on plan 69's `EntryImageDialog.tsx` and
@@ -798,7 +767,8 @@ check the user runs, and stop.
 > ### The candidates for round THIRTY-NINE — **THREE, all brought in by round thirty-eight itself. Its two sittings took BOTH inherited ones**
 >
 > **Round thirty-eight ran 2026-11-23 in TWO PARALLEL SITTINGS, on the user's instruction, and took
-> both of round thirty-seven's two** — the props react-native-web drops (`prd/56`/plan 70, unsigned)
+> both of round thirty-seven's two** — the props react-native-web drops (`prd/56`/plan 70, **signed
+> off the same day**)
 > and the entry-preview failure (`prd/57`/plan 71, signed the same day). It wrote **two** PRDs and
 > brought **two** new candidates in, so the pool is non-empty and **round thirty-nine need not sweep.**
 > **The two sittings collided on numbering** — both drafted as `prd/56`/plan 70, and the second
@@ -806,12 +776,15 @@ check the user runs, and stop.
 > one day take the next two numbers, not the same one twice**; nothing else about either changed.
 >
 > - ~~**The props react-native-web drops.**~~ **TAKEN by round thirty-eight 2026-11-23 — `prd/56`,
->   plan 70, unsigned.** Twelve props, nine files. Three of this entry's own claims were falsified in
->   the writing and the corrections are in plan 70's section, not here; the one worth re-reading from
->   the pool's point of view is that **the "Paper forwarding" hazard this entry told a round to read
->   first does not exist** — both sites carry the prop on a plain `Pressable`. **A pool entry's named
->   hazard is a hypothesis, not a finding**, and this is the second round running in which the
->   inherited entry's own text had to be corrected rather than built from.
+>   plan 70, SIGNED OFF the same day.** Twelve props, ten files. Three of this entry's own claims
+>   were falsified in the writing and the corrections are in plan 70's section, not here; the one
+>   worth re-reading from the pool's point of view is that **the "Paper forwarding" hazard this entry
+>   told a round to read first does not exist** — both sites carry the prop on a plain `Pressable`.
+>   **A pool entry's named hazard is a hypothesis, not a finding**, and this is the second round
+>   running in which the inherited entry's own text had to be corrected rather than built from.
+>   **The sign-off then falsified the PRD's own finding 6 as well** — so in one sitting this entry
+>   produced a corrected pool claim *and* a corrected PRD claim, which is why plan 70's section
+>   carries the lesson that **a prop's value at a call site is not its value at the element.**
 > - ~~**A failed entry-preview fetch is indistinguishable from "MAL has no summary".**~~ **TAKEN by
 >   round thirty-eight's second sitting, 2026-11-23 — `prd/57`, plan 71, SIGNED.** The entry as it
 >   stood is kept below, because the plan's Scope depends on the boundary it drew — and **two of its
@@ -4572,7 +4545,7 @@ background refetch fails.** `useLibrary` surfaces `query.error` with no regard f
 your library." That is arguably the opposite of what plan 19 step 3 was for, and it is what makes
 this plan's check impossible to run offline. Wider blast radius than anything here.
 
-# Plan 70 — The props that stop at the allowlist · **WRITTEN 2026-11-23 by round thirty-eight and UNSIGNED. Six provisional steps, nine files, no migration and no deploy. Four questions, three of them live decisions rather than confirmations — the fix is NOT uniform and that is the finding. Shares `app/(tabs)/index.tsx`, `app/reconcile.tsx`, `src/components/EntryRow.tsx` and `src/components/AppChip.tsx` with no other UNBUILT plan, but it rebases on plan 68's test file**
+# Plan 70 — The props that stop at the allowlist · **SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
 
 `prd/56-the-props-that-stop-at-the-allowlist.md`. Round thirty-eight's candidate, **picked by the
 user from the two round thirty-seven left** — the widened one: seven `accessibilityState` sites plus
@@ -4642,23 +4615,71 @@ available**, which is the unusual part: both recommendations fall back to foldin
 reach them — that objection turned on the state being carried elsewhere, and here nothing else can
 carry it. q4 is the wording.
 
-## Steps, provisional until sign-off
+## What the sign-off changed, 2026-11-23 — **the PRD was wrong about its own hardest site, and the correction made the fix bigger rather than smaller**
 
-1. **The six typed-and-valid substitutions** — `SquareCheckbox.tsx`:44, `EntryRow.tsx`:148,
+**Finding 6 was falsified twice.** It said `AppChip` has ten call sites, that eight pass no role, and
+that those eight "render a focusable `div` with no role, on which no ARIA state attribute is valid at
+all." **There are eleven call sites, and `AppChip.tsx`:82 defaults `accessibilityRole` to
+`'button'`** — so **no site is roleless**, every chip renders a real `<button>` (`button` IS in
+RNW's `roleComponents`), and the problem is not "no role to attach a state to" but **a role that
+forbids both typed attributes**: a button's state attribute is `aria-pressed`, and nine of the eleven
+chips pass a meaningful `selected`.
+
+**THE LESSON, which outlives the plan: a prop's value at a call site is not its value at the
+element.** The roleless claim was derived by grepping the eleven callers and never reading the
+component's own default. Finding 2 of the same PRD — the one that *corrected* the pool entry — was
+produced by the opposite discipline, reading what the element actually is. **Same sitting, both
+disciplines, and only one of them was right.**
+
+**And the deeper finding, which forces a documented exception to this plan's own Constraint 2:
+`aria-pressed` and `aria-current` are WEB-ONLY, not merely untyped.** A grep across all of
+`node_modules/react-native/Libraries/`, `types/` and `types_generated/` returns **nothing** for
+either — no declaration *and no runtime handling*; RN merges exactly five `aria-*` keys into
+`accessibilityState` and these are not among them. So **"one form both platforms read" does not
+exist at a toggle button**, and `AppChip` becomes a deliberate two-prop site instead of pretending
+otherwise.
+
+**The four answers, all as recommended:** both halves in scope (12 sites); the untyped attributes
+reached through **one small typed helper** holding a single visible cast rather than the repo's first
+`.d.ts`; `AppChip` branching three ways with its native `accessibilityState` **kept**; and the four
+shortened hint clauses.
+
+**Two things fell out that were not decisions.** `AppChip`'s `selected = false` default has to go —
+`preview.tsx`:195 and :285 pass no `selected` at all (they are one-shot adds, not toggles) and the
+default would make them announce `aria-pressed="false"`, so the PRD's edge case 2 became a step. And
+`WebSidebar`'s `accessibilityState` is **deleted** rather than kept, because `useWebLayout.ts`:15-17
+gates that component on `Platform.OS === 'web'` — it never renders on native, so there is no native
+half to preserve.
+
+## Steps as signed off — **seven**
+
+1. **`src/a11y/webAria.ts`** + `__tests__/webAria.test.ts`. The module holds the one cast and two
+   **asymmetric** rules: `pressed: false` **is** emitted (a toggle that is off announces "not
+   pressed"), `currentPage: false` is **not** (`aria-current="false"` is legal noise). The three
+   expected figures are derived from those rules on paper, before the function exists.
+2. **The six typed-and-valid substitutions** — `SquareCheckbox.tsx`:44, `EntryRow.tsx`:148,
    `app/series/[id].tsx`:893 and :1006, `AddSeriesDialog.tsx`:334 → `aria-checked`;
    `app/(tabs)/index.tsx`:1164 → `aria-selected`. Plan-68-form comment at each.
-2. **`AppChip`** — `disabled` deleted, q3's translation applied, the role→attribute mapping documented
-   in the component header where its ten callers will read it.
-3. **`WebSidebar`**:88 — q2's answer, one site, web-only but still typechecked.
-4. **The hint half** — q4's answer at five sites, two of which must stay character-identical
-   (`index.tsx`:1041 and :1113 are different components carrying the same string).
-5. **`__tests__/announcedControls.test.ts` extended, and its header rewritten** — conventions 2 and 3
-   in that header currently describe these twelve sites as untouched and as round thirty-eight's
-   candidate, and both end here. Comments stripped before every assertion, `[^\r\n]*` not `.*$`, and
-   every mutation check asserting that its own mutation applied — the three lessons plan 68 paid for.
-6. **CHECK AB** — web, in DevTools, read off the element rather than seen, as CHECK AA's four clauses
-   are. No visual change is expected anywhere, in either register or appearance, and that is itself a
-   clause.
+3. **`AppChip`** — `button` → `webAria({ pressed: selected })`, `tab` → `aria-selected`, `radio` →
+   `aria-checked`; `accessibilityState` **kept and reduced** to `{ selected, checked: selected }` as
+   the nine button chips' only native channel; `disabled` deleted; `selected`'s default dropped; the
+   role→attribute table in the component header where its eleven callers will read it.
+4. **`WebSidebar`**:88 — `webAria({ currentPage: active })`, `accessibilityState` **deleted**, the
+   web-only warrant in the comment.
+5. **The hint half** — five labels: "long press to remove" at `index.tsx`:1041 and :1113 (character
+   for character), "shows its seasons and films" at `reconcile.tsx`:378, "adds it to your library"
+   at `PosterTile.tsx`:32, "opens the list" at `ReconcileBanner.tsx`:51. **Two are not a one-line
+   append** — `PosterTile`:31 is a ternary template and `ReconcileBanner`:50 a pluralised template
+   literal, and both become array-joins.
+6. **`__tests__/announcedControls.test.ts` extended, and its header rewritten** — conventions 2 and
+   3 in that header currently describe these twelve sites as untouched and as round thirty-eight's
+   candidate, and both end here. **It must also record `AppChip`'s surviving `accessibilityState` as
+   deliberate**, or the next reader deletes the nine chips' native announcement. Comments stripped
+   before every assertion, `[^\r\n]*` not `.*$`, and every mutation check asserting that its own
+   mutation applied — the three lessons plan 68 paid for.
+7. **CHECK AB** — web, in DevTools, read off the element rather than seen, as CHECK AA's four
+   clauses are. No visual change is expected anywhere, in either register or appearance, and that is
+   itself a clause.
 
 # Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
 

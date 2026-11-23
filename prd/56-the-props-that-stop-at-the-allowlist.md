@@ -429,3 +429,144 @@ does it emit?**
    singly, comments stripped first.
 6. **CHECK AB** — web, in DevTools: inspect one row of each kind and read the attributes off the
    element, the way CHECK AA's four clauses are read rather than seen.
+
+---
+
+## SIGNED OFF 2026-11-23 — **the day it was written. All four questions went to the user and all four came back as recommended. But the re-read FALSIFIED THIS PRD'S OWN FINDING 6 TWICE, and the correction inverts what the hardest site's problem is: there are no roleless chips, there are nine chips whose role is `button`, on which both typed attributes are invalid. SEVEN steps, up from six — the answers bought one new module**
+
+### 1. Finding 6 is wrong twice, and the second error was hiding the real defect
+
+Finding 6 says `AppChip` has "ten call sites", that "only two pass one [a role]", and that "the other
+eight … render a focusable `div` with no role, on which no ARIA state attribute is valid at all."
+Measured again:
+
+- **There are eleven call sites**, not ten: `index.tsx`:810 and :853, `recommend.tsx`:752,
+  `s/[slug].tsx`:427, :471 and :494, `preview.tsx`:195 and :285, `[id].tsx`:573 and :689,
+  `DropReasonChips.tsx`:57.
+- **`AppChip.tsx`:82 declares `accessibilityRole = 'button'` as a default.** So **no call site is
+  roleless.** All eleven carry a role, and `button` **is** in react-native-web's `roleComponents`
+  map — so every chip in this app renders a **real `<button>` element**, and has all along.
+
+**That inverts the problem rather than shrinking it.** The PRD's premise was "no role, so no valid
+attribute exists". The truth is "a role that **forbids both** of the typed attributes":
+`aria-checked` is for `checkbox`/`radio`, `aria-selected` is for `option`/`tab`/`row`, and a
+`button`'s state attribute is **`aria-pressed`** — the one ARIA has for a toggle. Nine of the eleven
+chips pass a meaningful `selected` and are therefore toggle buttons that never say so on web.
+
+**How the error happened, which is worth more than the correction:** the roleless claim was derived
+from the call sites (nine omit the prop) without reading the component's own default. **A prop's
+value at a call site is not its value at the element.** Finding 2 in this same PRD was produced by
+exactly the opposite discipline — reading what the element actually is rather than what the entry
+said it was — and it was right.
+
+### 2. `aria-pressed` and `aria-current` are **web-only**, not merely untyped — so "one form both platforms read" does not exist here
+
+Finding 4 established that RN declares neither. The re-read went further, because q2 and q3 both
+turned on it: a grep for `aria-pressed` and `aria-current` over **all** of
+`node_modules/react-native/Libraries/`, `types/` and `types_generated/` returns **nothing at all** —
+no type declaration *and no runtime handling*. RN's `View.js`:86-101 and `Pressable.js`:227-232 merge
+exactly five `aria-*` keys into `accessibilityState`, and these two are not among them.
+
+So unlike `aria-expanded`, `aria-checked` and `aria-selected`, these two are **inert on native**.
+Constraint 2 ("both platforms, from one prop") **cannot be satisfied** at a toggle button — there is
+no single prop. That is a real exception to this plan's own rule, and q3's answer takes it
+deliberately rather than pretending otherwise.
+
+### 3. q2 came back (a) — one small typed helper, not the repo's first `.d.ts`
+
+`src/a11y/webAria.ts`: a new module whose only job is to hold **one** cast, with the comment
+explaining why it exists, returning a spreadable object. A `.d.ts` augmenting `AccessibilityProps`
+would have widened RN's types for every file in the repo so that two sites could use two attributes —
+the cast stays visible and local instead, which is the same instinct `src/repositories/siteOrigin.ts`
+and `src/hooks/useWebLayout.ts` were split out on.
+
+**Two asymmetric rules, derived rather than copied, and they are what the module's test pins:**
+
+- **`pressed: false` must be emitted.** A toggle button that is off announces "not pressed"; omitting
+  the attribute makes it an ordinary button instead, which is a different control.
+- **`currentPage: false` must NOT be emitted.** `aria-current="false"` is legal and is noise; absence
+  is the idiom for "not the current page".
+
+So `webAria({})` is `{}`, `webAria({ pressed: false })` is `{ 'aria-pressed': false }`, and
+`webAria({ currentPage: false })` is `{}`. Those three figures are derived from the two rules above,
+on paper, before the function exists — not read off what it returns.
+
+### 4. q3 came back (a), and finding 1 forces it to branch three ways rather than two
+
+`AppChip` becomes a **deliberate two-prop site**, with the comment saying why:
+
+| Role | Web | Native |
+|---|---|---|
+| `button` (the default — 9 of 11 sites) | `webAria({ pressed: selected })` | `accessibilityState` |
+| `tab` (`recommend.tsx`:757) | `aria-selected={selected}` — typed | merged from the same prop |
+| `radio` (`[id].tsx`:580) | `aria-checked={selected}` — typed | merged from the same prop |
+
+**`accessibilityState` is KEPT at this one site**, reduced to `{ selected, checked: selected }` with
+the `disabled` key deleted (finding 3). It is the only native channel for the nine button-role chips,
+since `aria-pressed` is inert there (§2), and its existing comment at :131-132 — "a radio announces
+the former and a button the latter" — is already the reason both keys stay. **This is the one place
+in the repo where `accessibilityState` survives on purpose, and the test must assert that rather than
+forbid it.**
+
+**One signature change falls out of q3, and it fixes a defect nobody had named:** `selected = false`
+(`AppChip.tsx`:68) must lose its default. `preview.tsx`:195 and :285 pass **no `selected`** — they are
+one-shot "add with this status" actions, not toggles — and with the default in place they would emit
+`aria-pressed="false"`, announcing a toggle state they do not have. Dropping the default makes
+`selected` `boolean | undefined`, which is still falsy for every style branch that reads it
+(`!selected && hover && hovered`, and `check = selected && showCheck && !leading`), and lets the
+component emit **nothing** where there is no selection concept. **Edge case 2 is therefore not an
+edge case but a step.**
+
+### 5. q2's answer settles `WebSidebar` without a separate decision — and its `accessibilityState` is **deleted**, not kept
+
+`webAria({ currentPage: active })`, label untouched. Unlike `AppChip` there is no native half to
+preserve: `useWebLayout.ts`:15-17 gates the sidebar on `Platform.OS === 'web' && width >=
+WEB_WIDE_BREAKPOINT`, so **the component never renders on native at all** and the prop it writes
+today could not be read even if it were forwarded. A web-only attribute in a web-only component is
+free of the tension §2 describes.
+
+This also retires the PRD's own q2(c): `aria-selected` on a `role="link"` is invalid and was listed
+to be rejected, and it is rejected.
+
+### 6. q4 came back (a) — the four shortened clauses, with one form correction
+
+The strings are as proposed: **"long press to remove"** at `index.tsx`:1041 **and** :1113, character
+for character (edge case 7); **"shows its seasons and films"** at `reconcile.tsx`:378; **"adds it to
+your library"** at `PosterTile.tsx`:32; **"opens the list"** at `ReconcileBanner.tsx`:51.
+
+**The form differs per site and two of the five are not a one-line append.** `index.tsx` and
+`reconcile.tsx` already build their labels through `.filter(Boolean).join(', ')`, so the clause joins
+the array — but **`PosterTile.tsx`:31 is a ternary template** and **`ReconcileBanner.tsx`:50 is a
+template literal with a pluralised count**. Both become array-joins, which is the form `prd/19`
+settled and `prd/54`'s sign-off re-affirmed; `PosterTile`'s ternary exists for precisely the
+trailing-comma reason that makes the array the right shape.
+
+### 7. What the answers did **not** change
+
+- **The six typed-and-valid substitutions stand exactly as written** (finding 5's first six rows),
+  re-verified against the merge at `Pressable.js`:229. Unchanged but for its step number.
+- **Every "out" in Scope stays out**, including the container roles and the hide-a-subtree family —
+  and `src/a11y/webAria.ts` is **not** the `.d.ts` that Scope forbids, which is what q2's answer
+  turns on.
+- **No role changes anywhere.** `AppChip`'s default role is now *known* rather than assumed, and it
+  is still not touched: changing it would alter which DOM element nine call sites emit.
+- **CHECK AB stays the only check**, on web, read in DevTools.
+
+### The steps as signed off — **seven, and the first is new**
+
+1. **`src/a11y/webAria.ts`** — the one cast, both asymmetric rules, and `__tests__/webAria.test.ts`
+   pinning the three figures in §3.
+2. **The six typed-and-valid substitutions** — `SquareCheckbox.tsx`:44, `EntryRow.tsx`:148,
+   `app/series/[id].tsx`:893 and :1006, `AddSeriesDialog.tsx`:334 to `aria-checked`;
+   `app/(tabs)/index.tsx`:1164 to `aria-selected`. Plan-68-form comment at each.
+3. **`AppChip`** — the three-way branch of §4, `accessibilityState` kept and reduced, `disabled`
+   deleted, `selected`'s default dropped, and the role-to-attribute table in the component header
+   where its eleven callers will read it.
+4. **`WebSidebar`**:88 — `webAria({ currentPage: active })`, `accessibilityState` deleted, with the
+   web-only warrant in the comment.
+5. **The hint half** — five labels, two character-identical, two converted to array-joins.
+6. **`__tests__/announcedControls.test.ts` extended, header rewritten** — conventions 2 and 3 end
+   here, and the header must record the one surviving `accessibilityState` site (§4) as deliberate,
+   or the next reader deletes it. Comments stripped before every assertion, `[^\r\n]*` not `.*$`,
+   every mutation check asserting its own mutation applied.
+7. **CHECK AB** — web, DevTools, read off the element. No visual change anywhere is itself a clause.
