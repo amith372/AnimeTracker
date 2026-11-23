@@ -79,7 +79,24 @@ check the user runs, and stop.
 > > queue) cite `prd/54` **five** times between them, `prd/45` (plan 59) cites `prd/44`, and
 > > `prd/41` (plan 55) plus `prd/15` — the standing §3(c) record that `CLAUDE.md` itself cites —
 > > both cite `prd/38`. So deleting any of the four means **editing a document a later sitting is
-> > about to build from**. That was put to the user rather than decided here.
+> > about to build from**. That was put to the user rather than decided here, and
+> > **ANSWERED 2026-11-23: LEAVE ALL FOUR until the plan whose PRD cites each one has landed.** The
+> > standing rule still applies — it just applies later, and the reason is that a PRD about to be
+> > built from is the worst document to churn. **Do not delete these on a tidy-up; each has a
+> > named precondition:**
+> >
+> > | PRD | its plan | deletable once | because |
+> > |---|---|---|---|
+> > | `prd/44` | plan 58 (closed) | **plan 59 lands** | `prd/45` cites it ×1 |
+> > | `prd/54` | plan 68 (closed) | **plans 69 AND 70 land** | `prd/55` ×1, `prd/56` ×4 — both next in the queue |
+> > | `prd/32` | plan 46 (closed) | **plan 47 lands** (steps 4–5 open) | `prd/33` cites it ×11 |
+> > | `prd/38` | plan 52 (closed) | **plan 55 lands AND `prd/15` is re-pointed** | `prd/41` ×1, `prd/15` ×2 — and `prd/15` is the standing §3(c) record that `CLAUDE.md` cites, so it is not going away on its own |
+> >
+> > **`prd/38` is the one that will not resolve by waiting**: `prd/15` is a permanent record, not a
+> > plan's working document, so its two citations have to be re-pointed deliberately whenever
+> > `prd/38` goes. The other three clear themselves as their citers land. **When one of those plans
+> > lands, deleting its dependency's PRD is part of the same sitting** — that is what this table is
+> > here to say.
 > >
 > > **"The gate is empty" still does not mean "every check has run."** The unlettered reading and
 > > terminal checks under "Checks that are not gate lines" — plans 2, 7, 19, 25, 27, 29, 30c, 31,
@@ -4683,6 +4700,8 @@ this plan's check impossible to run offline. Wider blast radius than anything he
 
 # Plan 70 — The props that stop at the allowlist · **SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. **Then an ADDENDUM the same day added STEP 0 — a cited ARIA reading — so it is EIGHT steps, and step 0 is a GATE on q2 and q3. 🚨 STEP 0 LANDED 2026-11-23 AND THE GATE FIRED: six of its nine claims needed correcting, two of them in a way that decides an emitted value, so q2 and q3 were RE-OPENED AND RE-ANSWERED the same day. **STEPS 1–7 ARE UNBLOCKED**, with `selected` emitted only when true and `webAria`'s rules now THREE rather than two asymmetric. See "Step 0 landed" below.** Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
 
+> 🧹 **`prd/54` (plan 68's) is deletable once THIS plan AND plan 69 have both landed** — this plan's `prd/56` cites it four times and plan 69's `prd/55` once, so whichever lands second does the deletion. Decided 2026-11-23 — see the banner's table.
+
 `prd/56-the-props-that-stop-at-the-allowlist.md`. Round thirty-eight's candidate, **picked by the
 user from the two round thirty-seven left** — the widened one: seven `accessibilityState` sites plus
 the five `accessibilityHint` sites the hint half was added for at plan 68's sign-off. Twelve props
@@ -4933,6 +4952,8 @@ is no longer one shape**: `aria-checked` is *Required* on `checkbox`/`radio`, so
 omit it there, where `aria-selected` on a tab is omitted when false. **Nothing re-opens q1 or q4.**
 
 # Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
+
+> 🧹 **`prd/54` (plan 68's) is deletable once THIS plan AND plan 70 have both landed** — this plan's `prd/55` cites it once and plan 70's `prd/56` cites it four times, so whichever lands second does the deletion. Decided 2026-11-23 — see the banner's table.
 
 `prd/55-the-cover-from-the-entry-before.md`. The second of round thirty-seven's two inherited
 candidates, left by round thirty-six when the user chose the share page's index keys over it.
@@ -5891,6 +5912,8 @@ the `typeof id` loosening in `mal-anime-detail`:16 and `mal-recommendations`:31,
 
 # Plan 59 — The refresh that never comes back · **SIGNED OFF 2026-11-19, the day it was written, all nine as recommended. The re-read of the answers together found that q2's answer, taken literally, re-creates the permanent spinner this plan exists to remove — so the failure line gets its OWN state in the shared slot. Five steps, the first buildable thing on this file after plan 52**
 
+> 🧹 **When this plan lands, delete `prd/44` in the same sitting** (plan 58's PRD, kept only because this plan's `prd/45` cites it once). Decided 2026-11-23 — see the banner's table.
+
 **The answers are in `prd/45`'s own `## SIGNED OFF 2026-11-19` block**, which is where to read them
 rather than here: q1 **(a)** the rejection is in scope (asked alone), q2 **(a)** the existing notice
 slot, q3 **(a)** only a requested failure speaks, q4a **(a)** mapped cause + a standing clause about
@@ -6179,6 +6202,8 @@ can be answered together. **Criterion 3 is what makes the step reviewable:** eve
 `DEFAULT_WEIGHT` — so a moved figure is a defect in the change, not a cost of it.
 
 # Plan 55 — The export that says nothing happened · **SIGNED OFF 2026-11-18, the day it was written. q1's read found a THIRD ceiling nobody had modelled — a 150s request idle timeout, the same on free and paid — and it is reachable at this user's own N, so batching is required and criterion 7 is unconditional**
+
+> 🧹 **When this plan lands, `prd/38` becomes deletable — but not automatically.** This plan's `prd/41` cites it once, and `prd/15` (the standing §3(c) record `CLAUDE.md` cites, and no plan's working document) cites it twice, so those two citations have to be re-pointed deliberately. Decided 2026-11-23 — see the banner's table.
 
 **Seven steps, against the two the PRD guessed at before q1 was read.** Every answer is in
 `prd/41`'s own `## SIGNED OFF 2026-11-18` block; what follows is only what another plan needs.
@@ -7039,6 +7064,8 @@ with a test behind it, the size a taste decision with a signature behind it. The
 and should revert independently.
 
 # Plan 47 — The icon that covers its own background · **STEP 3 LANDED 2026-11-17, and it re-decided Q8 before cutting anything. Steps 4 (the test) and 5 (the look, the user's) are what is left**
+
+> 🧹 **When this plan lands, delete `prd/32` in the same sitting** (plan 46's PRD, kept only because this plan's `prd/33` cites it eleven times). Decided 2026-11-23 — see the banner's table.
 
 `prd/33-the-icon-that-covers-its-own-background.md`. **Round nineteen's pick, and the candidate was
 new that sitting** — the second round running to promote something the asking brought rather than
