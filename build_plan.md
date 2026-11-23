@@ -150,9 +150,9 @@ check the user runs, and stop.
 > > **not** the unreproduced tab-bar entry below it; different screen, and this one is measured.
 > >
 > > **NOTHING HAS BEEN PUSHED SINCE 2026-11-21 — `git log
-> > --oneline origin/master..HEAD | wc -l` says **76** unpushed, measured 2026-11-23 immediately
-> > before the commit that carries this line — **so it is 77 counting that commit**, and the figure
-> > was 74 earlier the same day, after plan 68's build. **That arithmetic is written out because a
+> > --oneline origin/master..HEAD | wc -l` says **79** unpushed, measured 2026-11-23 immediately
+> > before the commit that carries this line — **so it is 80 counting that commit**. It read 74, then
+> > 76, earlier the same day. **That arithmetic is written out because a
 > > banner recording its own count is always one behind itself**, which is half of why this number has
 > > drifted twice. **RUN THE COMMAND; DO NOT TRUST THIS NUMBER, INCLUDING THIS ONE** — the figure here has
 > > now been caught drifting twice. It read 66 "measured" on 2026-11-22 when 67 was the arithmetic
