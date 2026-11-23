@@ -14,6 +14,19 @@
 //    plus a separate shared `x-cron-secret` header that this function checks itself to authorize
 //    the "run every account" mode, checked *before* falling through to the per-user path below.
 //
+// This is the only server-authored library write in the whole app, and that is exactly how the
+// missing owner id below went unnoticed for so long: every other writer of series/series_entries
+// runs under RLS with auth.uid() in scope (20261019020000, 20260807000004, 20260812000000) and
+// mal-import writes no library rows at all. Nothing here has a session to inherit from, while
+// series_entries.user_id is `not null` with no default and no trigger to fill it — so this is the
+// one path that has to pass an owner id by hand, and a TypeScript row literal that simply omits
+// the key is still perfectly well typed. Both callers already hold that id authoritatively (the
+// button's from the request JWT, the cron branch's from mal_accounts), so syncOneSeries takes it
+// as an argument and names it in the row literal, rather than reading it back off a sibling row —
+// a *wrong* owner id is a quieter failure than a missing one, since it satisfies `not null`,
+// writes a row nobody can see, and flips a NEW badge on a series whose season list did not change.
+// See prd/49-the-season-that-cannot-be-written.md.
+//
 // Eligibility ("series currently derived as Watched or Watched X/Y", SPECS.md §6)
 // reduces to a plain `manual_status = 'NONE'` filter: PLAN/CURRENTLY_WATCHING/DROPPED/WATCHED_FORGOT
 // are all manual and excluded, and deriveSeriesStatus's two NONE-branches (Watched vs Watched X/Y)
@@ -79,8 +92,12 @@ async function fetchDetailOrNull(id: number): Promise<AnimeDetail | null> {
 
 /** Walks forward from one series' last known TV season, same algorithm as the old client-side
  * syncSeries — just reading/writing Postgres directly instead of local SQLite. Returns true if it
- * found (and wrote) at least one new season. */
-async function syncOneSeries(seriesId: string): Promise<boolean> {
+ * found (and wrote) at least one new season.
+ *
+ * `userId` is the owner of `seriesId`, threaded in from the caller rather than looked up here: the
+ * callers selected this series *by* that id, so the pair agrees by construction. See the header
+ * comment for why this one write path has to carry an owner id at all. */
+async function syncOneSeries(seriesId: string, userId: string): Promise<boolean> {
   const { data: tvSeasons, error: entriesError } = await supabaseAdmin
     .from('series_entries')
     .select('mal_id, order_index')
@@ -110,6 +127,8 @@ async function syncOneSeries(seriesId: string): Promise<boolean> {
 
   const newEntries = discovered.map((detail, index) => ({
     series_id: seriesId,
+    // Not optional and not defaultable — see the header comment and syncOneSeries' own.
+    user_id: userId,
     mal_id: detail.id,
     kind: 'TV_SEASON',
     order_index: lastKnownSeason.order_index + 1 + index,
@@ -145,7 +164,7 @@ async function syncUserSeries(userId: string): Promise<number> {
 
   let seriesWithNewSeasons = 0;
   for (const row of eligible) {
-    if (await syncOneSeries(row.id)) seriesWithNewSeasons++;
+    if (await syncOneSeries(row.id, userId)) seriesWithNewSeasons++;
   }
   return seriesWithNewSeasons;
 }
