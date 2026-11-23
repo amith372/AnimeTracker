@@ -74,17 +74,50 @@ check the user runs, and stop.
 > > `Text` at all — and which was refused on the ground that it would be a fourth convention in a plan
 > > that ends two.
 > >
-> > **Round thirty-nine's pool is THREE** — the inherited entry-preview one, untouched, plus the two
-> > this round brought in (no `tablist`/`radiogroup` anywhere; the hide-a-subtree props). Further down
-> > this banner.
+> > **Round thirty-nine's pool is THREE, all three brought in by round thirty-eight itself** — no
+> > `tablist`/`radiogroup` anywhere and the hide-a-subtree props (this sitting), plus the discarded
+> > persisted library (the parallel sitting). **This block said THREE by counting the entry-preview one
+> > as untouched, and the sitting below took it the same day; the number survived and its contents did
+> > not.** Further down this banner.
+> >
+> > 🆕 **AND A SECOND SITTING THE SAME DAY WROTE `prd/57`/PLAN 71 — SIGNED OFF 2026-11-23, so the
+> > file holds plan 70 unsigned and plan 71 signed.** Round thirty-eight ran **twice, in parallel, on
+> > the user's instruction**, and between the two sittings it took **both** of round thirty-seven's
+> > candidates. This one is the entry-preview failure: **a failed fetch is indistinguishable from "MAL
+> > has no summary"**, and the user chose to fix **all five render sites**, the wording
+> > ("Couldn't load this summary just now."), a **compact in-place "Try again"**, and **one** unified
+> > absence sentence where there were two. **Six steps, no migration, no deploy. It does NOT change
+> > what "continue" means** — still **plan 63 step 1** — but it **is ordered behind plan 69**, same
+> > file, and it shares `app/series/[id].tsx` with plan 70 in a different region.
+> >
+> > **The two sittings collided on numbering: both drafted as `prd/56`/plan 70.** The second renumbered
+> > on landing, the first having committed those numbers while it was writing. **Two parallel sittings
+> > take the next two numbers; check `git log` before claiming one.**
+> >
+> > **Three findings from this sitting outlive its plan.** First, **`button` IS in react-native-web's
+> > role→element map** (`propsToAccessibilityComponent.js`:14), so a `Pressable
+> > accessibilityRole="button"` renders a real `<button>` on web — which means round thirty-seven's
+> > clearance of the `validateDOMNesting` hazard (button-inside-button only, and a subtree holding no
+> > `<button>`) **is exactly the case that now bites**: adding a Paper `Button` inside one of those
+> > Pressables would nest two. Two sites in this plan are such Pressables, so the failure line
+> > **replaces** each control rather than sitting inside it. Second, **a settled-by-verification check
+> > was falsified by its own sign-off**: q6 said "run it with the network off", and offline reaches
+> > **none** of the five sites, because `useLibrary` surfaces `query.error` and `[id].tsx` replaces the
+> > whole screen with `LoadFailure` — so the check is a hand-added one-line `throw`, reverted after,
+> > the same manufacture-the-precondition move as plans 63 and 64. **A check settled by verification is
+> > not thereby verified.** Third, that falsification **is** round thirty-nine's third candidate and it
+> > is in the pool: **a persisted library that painted correctly is discarded for a `LoadFailure` the
+> > moment a background refetch fails**, on four screens.
 > >
 > > 🆕 **ROUND THIRTY-SEVEN RAN 2026-11-22 AND WROTE `prd/54`/PLAN 68 AND `prd/55`/PLAN 69 in one
 > > sitting on the user's instruction — and BOTH WERE SIGNED OFF 2026-11-23, the next day, so the
 > > file held NO unsigned PRD for part of that day — and that stopped being true the same day, because
 > > round thirty-eight then wrote `prd/56`/plan 70, which is unsigned. Read the block above, not this
 > > sentence, for the current state. Four questions went to the user across the two, all four as
-> > recommended; nine of the thirteen were settled by verification. **Both are buildable, neither
-> > shares a file with any other unbuilt plan, and neither needs a migration or a deploy.**
+> > recommended; nine of the thirteen were settled by verification. **Both are buildable and neither
+> > needs a migration or a deploy. "Neither shares a file with any other unbuilt plan" was true when
+> > written and is not now** — plan 71 landed on plan 69's `EntryImageDialog.tsx` and
+> > `src/domain/entryPreview.ts` and is ordered behind it.
 > > **They do NOT change what "continue" means**: that is still plan 63 step 1, the user's deploy,
 > > and the queue was not re-ordered for either of them. **PLAN 68 WAS THEN BUILT ON REQUEST,
 > > 2026-11-23** — asked for by name, which is how plan 67 was taken too, and it did not re-order
@@ -762,12 +795,15 @@ check the user runs, and stop.
 > `new_season_available = true` anywhere in the repo — `toSeriesPayload` never sends the key, so
 > every `add_series` coalesce is `false` — and that line sits immediately after the failing insert.
 >
-> ### The candidates for round THIRTY-NINE — **THREE: one inherited and untouched, two brought in by round thirty-eight**
+> ### The candidates for round THIRTY-NINE — **THREE, all brought in by round thirty-eight itself. Its two sittings took BOTH inherited ones**
 >
-> **Round thirty-eight ran 2026-11-23 and took the first of round thirty-seven's two, by the user's
-> pick** — the props react-native-web drops, now `prd/56`/plan 70, unsigned. It wrote **one** PRD,
-> brought **two** new candidates in, and left the inherited second one exactly as it found it. The
-> pool is non-empty and **round thirty-nine need not sweep either.**
+> **Round thirty-eight ran 2026-11-23 in TWO PARALLEL SITTINGS, on the user's instruction, and took
+> both of round thirty-seven's two** — the props react-native-web drops (`prd/56`/plan 70, unsigned)
+> and the entry-preview failure (`prd/57`/plan 71, signed the same day). It wrote **two** PRDs and
+> brought **two** new candidates in, so the pool is non-empty and **round thirty-nine need not sweep.**
+> **The two sittings collided on numbering** — both drafted as `prd/56`/plan 70, and the second
+> renumbered to `57`/`71` on landing because the first had committed those numbers. **Two sittings in
+> one day take the next two numbers, not the same one twice**; nothing else about either changed.
 >
 > - ~~**The props react-native-web drops.**~~ **TAKEN by round thirty-eight 2026-11-23 — `prd/56`,
 >   plan 70, unsigned.** Twelve props, nine files. Three of this entry's own claims were falsified in
@@ -776,7 +812,16 @@ check the user runs, and stop.
 >   first does not exist** — both sites carry the prop on a plain `Pressable`. **A pool entry's named
 >   hazard is a hypothesis, not a finding**, and this is the second round running in which the
 >   inherited entry's own text had to be corrected rather than built from.
-> - **A failed entry-preview fetch is indistinguishable from "MAL has no summary".**
+> - ~~**A failed entry-preview fetch is indistinguishable from "MAL has no summary".**~~ **TAKEN by
+>   round thirty-eight's second sitting, 2026-11-23 — `prd/57`, plan 71, SIGNED.** The entry as it
+>   stood is kept below, because the plan's Scope depends on the boundary it drew — and **two of its
+>   claims were falsified in the writing**, the same way the other entry's were: it is **two
+>   repositories and five render sites**, not one repository and two files (`SynopsisRepository.ts`
+>   is the twin, with two callers), and **"a dead MAL link" is not a failure mode on this path at
+>   all** — `mal-anime-detail` is a public client-id endpoint that never sees a user token. **That
+>   is now three rounds running in which an inherited entry had to be corrected rather than built
+>   from, and both of round thirty-eight's were wrong about size.** The entry, as round thirty-seven
+>   left it:
 >   `EntryImageRepository.ts`:21-31 catches everything and returns `{ imageUrl: null, synopsis: null }`
 >   — which is also exactly what a successful fetch of a season MAL has no synopsis for returns — and
 >   `EntryImageDialog.tsx`:78 renders that as "No summary available for this one.", a sentence whose
@@ -784,8 +829,7 @@ check the user runs, and stop.
 >   present as a confident fact about the show. **Same family as plan 64** ("the sweep that cannot say
 >   it failed"), and `prd/55` finding 6 holds the reading. Narrow, client-visible, two files, no
 >   migration. **It needs wording the user signs off on**, which is why plan 69 was not allowed to fix
->   it in passing. **Untouched by round thirty-eight, which took the other one and brought in two
->   more.**
+>   it in passing.
 > - **No `tablist` and no `radiogroup` exists anywhere in the repo**, so every `role="tab"` and
 >   `role="radio"` in the app sits without the container role ARIA requires: `app/(tabs)/index.tsx`:1163,
 >   `app/(tabs)/recommend.tsx`:757, `src/components/AddSeriesDialog.tsx`:333 and
@@ -807,6 +851,22 @@ check the user runs, and stop.
 >   weakest of the three and is listed to be *decided* rather than assumed worth doing**; it is also
 >   the only one of the three that would be a fourth convention rather than the end of one, which is
 >   exactly why plan 70 refused it.
+>
+> - **A persisted library that painted correctly is discarded for a `LoadFailure` the moment a
+>   background refetch fails.** `useLibrary` returns `error: query.error`
+>   (`src/repositories/AnimeRepository.ts`:73) with **no regard for whether `query.data` exists**, and
+>   every screen gated on it replaces real, freshly painted content with "Couldn't load your library."
+>   — `app/series/[id].tsx`:170, `app/(tabs)/index.tsx`:419, `app/(tabs)/recommend.tsx`:632,
+>   `app/reconcile.tsx`:220. **That is arguably the opposite of what plan 19 step 3 built the persisted
+>   cache for** (`CLAUDE.md`'s Tech stack: "a cold start paints the last known library and revalidates
+>   underneath instead of blocking on a round trip"). **Found by plan 71's sign-off, where it is
+>   finding 8, because it is what makes that plan's check impossible to run offline** — the Detail
+>   screen becomes a `LoadFailure` seconds into a cold offline start, before a title can be tapped.
+>   **Two things to read before designing it:** `LoadFailure` is also the *right* answer when there is
+>   genuinely nothing on disk, so this is a question about precedence between `data` and `error` and
+>   not about deleting the branch; and the 24-hour `PERSISTED_MAX_AGE_MS` bound plus
+>   `CLAUDE.md`'s "a persisted read cache is not offline support" rule both constrain what a stale-but-
+>   painted library may claim about itself. **Widest blast radius of the three — four screens.**
 >
 > **Round thirty-seven cleared these, and they are not to be re-run:** React's DOM-nesting rule for
 > `<button>` is **button-inside-button only** (`react-dom-client.development.js`:2545-2546), so the
@@ -4405,6 +4465,113 @@ thing worth building was in neither the entry nor the asking.**
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
 
+# Plan 71 — The failure that reads as an absence · **SIGNED OFF 2026-11-23, the day it was written. All four asked came back as recommended — and the re-read then turned q3 from (a) into (c), FALSIFIED q6's settled check outright, added two files to the plan's own Scope, and found a web DOM hazard that decides where the retry control may sit. SIX steps, no migration, no deploy. Build it AFTER plan 69 — same file, and 69 changes the state shape this plan adds an outcome to. It shares `app/series/[id].tsx` with plan 70, in a different region of the file**
+
+`prd/57-the-failure-that-reads-as-an-absence.md`. Round thirty-eight's **other** candidate, written
+in a parallel sitting to plan 70's on the user's instruction — the two round thirty-seven left.
+**Drafted as `prd/56`/plan 70 and renumbered on landing**, the other sitting having committed those
+numbers first.
+
+**The defect:** `getEntryPreview` (`EntryImageRepository.ts`:21-31) converts every failure into
+`{ imageUrl: null, synopsis: null }`, which is byte-identical to a successful fetch of a season MAL
+has no synopsis for, and `EntryImageDialog.tsx`:78 renders that as **"No summary available for this
+one."** — a sentence whose own comment at `:76-77` says it means a genuine absence. A 429, a timeout,
+a revoked `MAL_CLIENT_ID` and an unreachable network all present as a confident fact about the show.
+
+**The inherited entry was wrong about the size in both directions, and that is most of the plan:**
+
+- **It is TWO repositories, not one, and FIVE render sites, not two files.**
+  `SynopsisRepository.ts`:21-29 is the same swallow with two callers where `getEntryPreview` has one.
+  Three sites print a false sentence (`EntryImageDialog.tsx`:78, `preview.tsx`:217 and :328, the last
+  two being the layout registers); **two silently omit a section the show actually has**
+  (`preview.tsx`:91's blurb, `[id].tsx`:382's synopsis block), making no claim but leaving the same
+  wrong belief. q1 came back **(a)**, all five.
+- **"A dead MAL link" is NOT a failure mode on this path.** `mal-anime-detail` calls `malGetPublic`,
+  the **client-id** half of the proxy; it never reads `mal_accounts` and never sees a user token. What
+  can fail: offline, and everything else — which `index.ts`:19-20 flattens into a **500** carrying
+  developer text. 500 is the one status `isUserFacingEdgeStatus` excludes by design, so **the client
+  can name exactly one failure class, offline, and must word the rest generically.** That is not a gap
+  to close here: classifying MAL's statuses means the function words its own sentence at a deliberate
+  status (plan 64's shape) and therefore a **deploy**, and it is out of scope.
+- **The repo had already decided this class of question, three times in writing, and the fix is quoted
+  by the code it fixes.** `LoadFailure.tsx`'s header is the whole argument ("three different screens
+  telling the user their data was gone when the real answer was 'the network dropped'… one honest,
+  retryable state rather than three cheerful lies"). `writeFailuresReported.test.ts`'s header states
+  the contract both files break ("repositories re-throw by contract"). And
+  `GeneratedCandidateRepository.ts` already separates `NOTICE_NO_MATCHES` from `NOTICE_UNAVAILABLE`
+  on purpose, which is the authority for not classifying. Meanwhile
+  **`SynopsisRepository.ts`:27 cites guardrail #5 in its own defence** — a guardrail whose second
+  clause is "surface a retry", which none of the five sites does.
+- **One claim in a test header is true of its regex and false of its English.**
+  `writeFailuresReported.test.ts` says "`src/` holds no bare swallow today". Its `SWALLOW` pattern
+  matches a discarded `.catch(…)`, of which `src/` has none — while `src/` holds **ten** `catch {`
+  blocks, these two among them. Recorded so the next reader does not take that sentence as clearance.
+
+## The sign-off, 2026-11-23 — **four asked, all as recommended, and the re-read then did four things to them**
+
+q1 = **(a)** all five sites. q2 = **(a)** "Couldn't load this summary just now." q3 = **(a)** a compact
+in-place "Try again". q4 = **(a)** unify the absence string. q5 (re-throw rather than a
+discriminated union) and q6 (the check) were settled by verification — **and q6 did not survive.**
+Full block at the foot of `prd/57`. **Five things a builder must carry:**
+
+- **q1(a) read with q3(a) makes the answer q3(c): one shared `src/components/InlineLoadFailure.tsx`.**
+  The five sites are **four** contexts (the two `preview.tsx` sentences are one dialog in two
+  registers), and four hand-written copies of one state is the thing `LoadFailure`'s header objects
+  to. **But the sites do not all look alike** — `preview.tsx`:412 styles the blurb
+  `colors.heroMutedText` on a gradient hero where everything around it is `#fff`, so a component
+  hard-coding `textMuted` would be near-invisible at exactly one of the four. The fix is a prop the
+  repo already invented: `CoverImage`'s `placeholder`, whose header says the hero banners "tint their
+  own". Same shape, same documentation.
+- **`button` IS in react-native-web's role→element map, and this is the first time that hazard bites.**
+  `propsToAccessibilityComponent.js`:14 maps `button: 'button'`, and both `preview.tsx`'s
+  `SummaryBlurb` and `[id].tsx`'s synopsis block are `Pressable accessibilityRole="button"` — so each
+  renders a real `<button>` on web, and a Paper `Button` inside either would be `<button>` in
+  `<button>`, the one nesting React forbids. **So the failure line REPLACES each control; it is never
+  rendered inside it.** Round thirty-seven's clearance of this hazard does **not** cover this — and it
+  does not contradict it either: that clearance is "button-inside-button only, so it does not reach a
+  Pressable **whose subtree holds no `<button>`**", and a Paper `Button` is one. Its own proviso is the
+  thing being honoured here. The checkbox case it was written about stays clear, because `checkbox`
+  is *absent* from that map and `button` is *present*.
+- **The plan's own Scope was missing two files.** A third outcome cannot live in plan 69's shape as
+  plan 69 lands it — `previewFor` returns `EntryPreview | null` and `null` already means "spinner" —
+  so **`src/domain/entryPreview.ts` and `__tests__/entryPreview.test.ts` are in scope** and
+  `previewFor` widens to a three-way result. **Plan 69 is not re-signed and not re-opened**: it lands
+  as signed, and this plan widens what it landed and says so in the commit. The alternative (a second
+  state beside the held preview) re-creates the two-parallel-states shape plan 69 exists to collapse.
+- **q6 IS FALSIFIED: offline reaches NONE of the five sites.** `useLibrary` returns `error:
+  query.error` (`AnimeRepository.ts`:73) and `[id].tsx`:170-179 replaces **the whole screen** with
+  `LoadFailure` whenever that is truthy — so a persisted library paints (plan 19 step 3) and is then
+  thrown away seconds later when the background refetch fails, before a title can be tapped. The
+  preview screen is reachable only through Discover, which needs the network at all. **The
+  replacement, asked and answered: a one-line `throw` added to `getAnimeDetailCached` by hand**, all
+  five sites looked at, "Try again" pressed, then `git checkout src/repositories/apiCache.ts` and one
+  site confirmed to recover. Same move as plan 63's deleted row and plan 64's invalid
+  `MAL_CLIENT_ID` — **manufacture the precondition rather than wait for the world.** It becomes
+  **CHECK AB** when built. **The line must not be committed.**
+- **Two retry triggers have to be added, which q3 did not price.** The dialog's retry is plan 69's
+  held object being cleared, free; the two screen sites fetch in a `useEffect` keyed on a MAL id
+  (`[id].tsx`:134-142, `preview.tsx`:74-84) and need a dependency that changes, so **one `attempt`
+  counter per screen**. And **`NO_SUMMARY_MESSAGE` lands in `SynopsisRepository.ts`** — the
+  precedent is `errorMessage.ts`:66's `MAL_LINK_LOST_MESSAGE`, a user-facing constant exported from
+  `src/repositories/` so a test can pin it. That placement is the one thing nobody was asked about.
+
+**The steps as signed off — six.** (1) `InlineLoadFailure.tsx` with the hero colour override.
+(2) Both repositories re-throw, `NO_SUMMARY_MESSAGE` exported. (3) `previewFor` widens, its test
+extended to the failed case. (4) `EntryImageDialog.tsx` — the failure outcome, the q2 sentence through
+`userFacingMessage`, a retry that clears the held failure so it can never be re-served. (5) `[id].tsx`
+and `preview.tsx` — real handlers, an `attempt` counter each, the failure line *replacing* each
+`Pressable`, all three absence sentences reading one string. (6) One new test, comment-stripped with
+`announcedControls.test.ts`'s whole-string helper (plan 68's finding — and **`[id].tsx` is CRLF**),
+plus CHECK AB.
+
+**A candidate left for round thirty-nine, found by the falsified check and deliberately not fixed
+here: a persisted library that painted correctly is thrown away for a `LoadFailure` the moment a
+background refetch fails.** `useLibrary` surfaces `query.error` with no regard for whether
+`query.data` exists, so every screen gated on it — `[id].tsx`:170, `index.tsx`:419,
+`recommend.tsx`:632, `reconcile.tsx`:220 — replaces real, freshly painted content with "Couldn't load
+your library." That is arguably the opposite of what plan 19 step 3 was for, and it is what makes
+this plan's check impossible to run offline. Wider blast radius than anything here.
+
 # Plan 70 — The props that stop at the allowlist · **WRITTEN 2026-11-23 by round thirty-eight and UNSIGNED. Six provisional steps, nine files, no migration and no deploy. Four questions, three of them live decisions rather than confirmations — the fix is NOT uniform and that is the finding. Shares `app/(tabs)/index.tsx`, `app/reconcile.tsx`, `src/components/EntryRow.tsx` and `src/components/AppChip.tsx` with no other UNBUILT plan, but it rebases on plan 68's test file**
 
 `prd/56-the-props-that-stop-at-the-allowlist.md`. Round thirty-eight's candidate, **picked by the
@@ -4493,7 +4660,7 @@ carry it. q4 is the wording.
    are. No visual change is expected anywhere, in either register or appearance, and that is itself a
    clause.
 
-# Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. It shares no file with any other unbuilt plan**
+# Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
 
 `prd/55-the-cover-from-the-entry-before.md`. The second of round thirty-seven's two inherited
 candidates, left by round thirty-six when the user chose the share page's index keys over it.
