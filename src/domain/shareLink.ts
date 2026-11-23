@@ -1,4 +1,4 @@
-// The share link's pure parts — plan 4 step 1 / prd/2-public-share.md.
+// The share link's pure parts — plan 4 step 1; the decisions are `SPECS.md` §9.
 //
 // Pure so Jest can test them directly, the same split displayName.ts uses: the Postgres row and
 // the live origin belong to src/repositories/ShareRepository.ts (the origin itself to

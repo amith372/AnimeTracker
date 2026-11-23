@@ -1,4 +1,4 @@
-// The page a stranger opens — plan 4 step 3 / prd/2-public-share.md.
+// The page a stranger opens — plan 4 step 3; the decisions are `SPECS.md` §9.
 //
 // The only screen in the app written for someone who is not a user: no account, no app, quite
 // possibly no idea what MyAnimeList is. Everything that follows from that is deliberate:

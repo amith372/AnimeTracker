@@ -1,4 +1,4 @@
-// "Share your list" — plan 4 step 1 / prd/2-public-share.md. Create a public link, name it, copy
+// "Share your list" — plan 4 step 1; the decisions are `SPECS.md` §9. Create a public link, name it, copy
 // it, stop sharing.
 //
 // A dialog off the Library's three-dot menu, not a screen and not a block on the account screen

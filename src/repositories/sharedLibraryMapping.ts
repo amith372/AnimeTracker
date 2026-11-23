@@ -1,4 +1,4 @@
-// What a shared-library payload means — plan 4 step 3 / prd/2-public-share.md.
+// What a shared-library payload means — plan 4 step 3; the decisions are `SPECS.md` §9.
 //
 // The seam between the public Edge Function's wire format and something a screen can render, the
 // same job seriesMapping.ts does for Postgres rows and for the same reason it lives in

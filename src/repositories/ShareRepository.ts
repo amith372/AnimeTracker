@@ -1,4 +1,4 @@
-// The public share link's round trip — plan 4 step 1 / prd/2-public-share.md.
+// The public share link's round trip — plan 4 step 1; the decisions are `SPECS.md` §9.
 //
 // Owns one Postgres row (`shared_libraries`, one per account) and the three things the account
 // screen does to it: create, rename, revoke. Split the way every repository here is (CLAUDE.md's

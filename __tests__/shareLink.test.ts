@@ -1,4 +1,5 @@
-// src/domain/shareLink.ts — the share link's pure parts (plan 4 step 1 / prd/2-public-share.md).
+// src/domain/shareLink.ts — the share link's pure parts (plan 4 step 1; the decisions are
+// `SPECS.md` §9).
 //
 // Every figure below is derived from the input on paper, not read off what the implementation
 // returned: the URLs are written out by hand, and the 60-character cases are counted with

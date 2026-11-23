@@ -1,5 +1,9 @@
-// src/repositories/sharedLibraryMapping.ts — what a shared-library payload means (plan 4 step 3 /
-// prd/2-public-share.md).
+// src/repositories/sharedLibraryMapping.ts — what a shared-library payload means (plan 4 step 3;
+// the decisions are `SPECS.md` §9).
+//
+// **Plan 4's PRD was deleted 2026-10-16 when the plan closed, so the numbered criterion below
+// resolves with `git show 6c9bd9f:prd/2-public-share.md`, its final
+// revision** — `SPECS.md` §9 carries the decisions but not the criteria.
 //
 // The property under test is success criterion 5: a viewer and the owner must never read a
 // different status for the same show. The mapping is what carries that, by handing the payload

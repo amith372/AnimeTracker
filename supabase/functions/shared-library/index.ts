@@ -1,4 +1,4 @@
-// The public read behind a share link — plan 4 step 2 / prd/2-public-share.md. A slug in, one
+// The public read behind a share link — plan 4 step 2; the decisions are `SPECS.md` §9. A slug in, one
 // account's library out, to a caller who has no account and never will.
 //
 // This is the only function in the app that reads a library it was not asked to read *by its

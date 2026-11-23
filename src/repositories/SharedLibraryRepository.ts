@@ -1,4 +1,4 @@
-// Reading a public share link — plan 4 step 3 / prd/2-public-share.md.
+// Reading a public share link — plan 4 step 3; the decisions are `SPECS.md` §9.
 //
 // The viewer's side of the feature, and the only repository here that reads data belonging to
 // someone other than the person holding the device. It has no writes at all: the page is read-only
