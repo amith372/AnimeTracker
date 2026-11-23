@@ -33,8 +33,9 @@ Deno.serve(async (req) => {
     // because it has to survive the same round trip. Web only: the native flow redirects to
     // `animetracker://auth`, which has no origin to preserve. Null here means "use SITE_URL" —
     // which is what every caller got before this existed, so a rejected or absent Origin leaves
-    // production behaving exactly as it did. See prd/4-dev-oauth-origin.md for why the allowlist,
-    // not the header, is the control.
+    // production behaving exactly as it did. See plan 8's PRD — deleted when that plan closed,
+    // `git show dcb6998:prd/4-dev-oauth-origin.md` — for why the allowlist, and not the header,
+    // is the control.
     const returnOrigin =
       platform === 'web' ? resolveReturnOrigin(req.headers.get('Origin'), Deno.env.get('SITE_URL')) : null;
 

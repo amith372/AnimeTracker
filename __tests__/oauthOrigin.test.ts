@@ -1,4 +1,7 @@
-// Plan 7's allowlist — the one piece of prd/4-dev-oauth-origin.md with a decision in it.
+// Plan 8's allowlist — the one piece of that plan's PRD with a decision in it. (The PRD was
+// deleted when the plan closed 2026-10-14 and resolves with
+// `git show dcb6998:prd/4-dev-oauth-origin.md`. This header read "Plan 7" until 2026-11-23 — the
+// plan was renumbered to 8 before it closed.)
 //
 // Unlike __tests__/deleteAccount.test.ts, this imports the Edge Function module directly rather
 // than reading its source: supabase/functions/_shared/oauthOrigin.ts is written with no imports and

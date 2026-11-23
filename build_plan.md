@@ -168,6 +168,50 @@ check the user runs, and stop.
 > > running every `git show` line it touched, over `git ls-files`.** **It does NOT change what
 > > "continue" means** — that is still plan 63 step 1, the user's deploy.
 >
+> > 🔧 **AND THE OTHER HALF OF IT, 2026-11-23: TWELVE CITATIONS NAMED A DELETED PRD WITH NO
+> > POINTER AT ALL, AND THEY ARE RE-POINTED.** (Counted off the diff, not off this paragraph — it
+> > was drafted saying eleven, because the draft forgot plan 4's own entry, which is the fifth PRD
+> > in the table below.) This is the class the pointer check is blind to by
+> > construction — it proves every pointer that *exists* resolves, and says nothing about a citation
+> > that offers none. **The sweep is a different grep: every `prd/<n>-<name>.md` string in a tracked
+> > file, against `ls prd/`.** Run for the first time, it found **five** deleted PRDs cited as live
+> > paths, not the two the owed entry predicted:
+> >
+> > | PRD | sites | final revision |
+> > |---|---|---|
+> > | `prd/4-dev-oauth-origin.md` (plan 8) | 5 code/SQL/test + gate line 31 + plan 8's own entry | `dcb6998` |
+> > | `prd/3-welcome-greeting.md` (plan 6) | `src/domain/displayName.ts`:1 | `03a7ee1` |
+> > | `prd/1-recommendation-variety.md` (plan 1) | plan 1's finished entry | `7dfe7f3` |
+> > | `prd/53-the-keys-that-deny-the-filters.md` (plan 67) | this banner + plan 67's entry | `d7f4397` |
+> > | `prd/2-public-share.md` (plan 4) | plan 4's finished entry | `9978805` |
+> >
+> > **The five code sites were the MAL OAuth allowlist, and the plan-14 condition held at every
+> > one** — `_shared/oauthOrigin.ts` restates both allowlist entries and the whole loopback
+> > open-redirect argument, the migration restates why the column is nullable, and
+> > `oauthOrigin.test.ts` restates the two rules its figures come from. Nothing's reasoning depended
+> > on the deleted file.
+> >
+> > 🚨 **AND THE RE-POINT TURNED UP A NUMBER THIS FILE HAS WRONG IN FIVE PLACES: plan 8 shipped as
+> > "plan 7".** `d65eada`'s message says "Plan 7's only step"; by `03a7ee1` the same work is "plan
+> > 8" and that is what "The finished plans" records. So `oauthOrigin.test.ts` and
+> > `20261014000000_oauth_return_origin.sql` said **plan 7**, `_shared/oauthOrigin.ts` and gate line
+> > 31 said **plan 8**, and two Edge Functions named neither. All six now say **plan 8 and carry the
+> > pointer**, each noting the renumber, because a reader who follows the pointer into `git log`
+> > lands on a commit that says 7. **A `plan N` citation is only as good as the number, and a
+> > renumbered plan makes every citation written before the renumber wrong.**
+> >
+> > **Plan 4's finished entry had a second defect in the same line:** it named `CLAUDE.md` §9 for
+> > the share link's decisions. §9 moved to `SPECS.md` on 2026-11-08 — **the identical staleness
+> > gate line 35 carried**, caught the same way, which is twice now that a §-reference outlived the
+> > file it pointed into.
+> >
+> > **What is deliberately NOT re-pointed, so the next sweep does not re-open it:** this banner's
+> > **historical round narrative** (lines naming `prd/34`, `prd/25`, `prd/22` as the document in
+> > flight at the time) and `CHECKS.md`'s prose, which names deleted PRDs as *examples of the
+> > defect*. Those are past-tense narrative about a document, not a path a reader would follow.
+> > **The rule: a pointer belongs wherever the citation is a standing record — a source comment, or
+> > a "finished plans" entry. Narrative prose about a deletion does not need one.**
+>
 > > ✅ **PLAN 52 IS CLOSED — steps 3, 4 and 5 all landed 2026-11-22, and CHECKS U AND Y BOTH PASSED
 > > 2026-11-23. `prd/38` is kept all the same, because `prd/15` and `prd/41` cite it by path.** **The 59-vs-63 question was put to the
 > > user 2026-11-22 and answered: PLAN 63 goes first, so "continue" MEANS PLAN 63 STEP 1.** It is
@@ -456,7 +500,8 @@ check the user runs, and stop.
 >
 > **ROUND THIRTY-SIX RAN 2026-11-22 AND WROTE `prd/53-the-keys-that-deny-the-filters.md`
 > (plan 67 — the file is **deleted**, the plan having closed the same day; it is one line in "The
-> finished plans" and the rest is in `git log`)** — the first round to start with an **empty** pool, so it had nothing to inherit and
+> finished plans", it resolves with
+> `git show d7f4397:prd/53-the-keys-that-deny-the-filters.md`, and the rest is in `git log`)** — the first round to start with an **empty** pool, so it had nothing to inherit and
 > swept `app/` and `src/components/` as this banner directed before it had anything to offer. **It
 > found TWO candidates, put both up, and the user picked the share page's index keys over the two
 > unlabelled `Pressable`s.** **SIGNED OFF THE SAME DAY** — two of the eight to the user,
@@ -2168,7 +2213,7 @@ they used to be.
   was drained for check 31 — in which case it is recorded blocked, not hunted for.
 
 - [x] 30. **An optional chip tap costs nothing** (plan 26c), in a browser, on an account that has a taste profile. Open Recommended and let "For you" settle. Then Detail → **Dropped** on a finished show, pick a reason, change it to a different one, and tick a season or two in the picker — then come back to Recommended: the list must render **instantly, with no "Fetching…" line at all**. Then press **Regenerate** on the taste card and come back once more: that one *must* recompute. Failure looks like a recompute after the chip taps (the decoupling did not take), no recompute after the regenerate (the profile stamp is not being read), or a recompute on **every** visit including the first (the profile row is being compared before it has loaded).
-- [x] 31. **Neither reachable-cold screen has a dead exit** (plan 26d), browser only — the bug cannot occur on a phone. Work the reconcile queue to zero (or open `/reconcile` on an account with nothing unfinished), then **refresh the page**: the drained state must appear and **"Back to your library" must land you on the Library**, not sit there doing nothing. Then open **`/onboarding/new-shows`** directly in the address bar on a MAL-linked account, let it report "You're up to date", and press **Done** — same thing. Failure is either button being inert after a refresh; the pre-fix behaviour is a tap with no response at all, so check twice before calling it slow. **Cleared 2026-11-11, both halves locally on `localhost:8081`** — `/reconcile` on 2026-11-10 and `/onboarding/new-shows` on 2026-11-11, each a cold refresh whose button landed on the Library. **The 2026-11-10 split was unnecessary and is withdrawn:** it moved the MAL-linked half to the deployed site on the belief that dev could not run it, and localhost web MAL OAuth does work — `_shared/oauthOrigin.ts` allowlists any loopback port by design (plan 8 / `prd/4-dev-oauth-origin.md`), which is what that note predicted. **So this line no longer pairs with 35**, and 35 is the gate's only deployed-only check. Worth keeping: the deployed site could not have cleared this half anyway — `app/onboarding/new-shows.tsx` does not exist at `origin/master`, so the route would have SPA-rewritten to the Library gate and the Done button pressed there would not have been the one `faae22f` fixed. **A check routed to the deploy is a check run against code from three weeks ago.**
+- [x] 31. **Neither reachable-cold screen has a dead exit** (plan 26d), browser only — the bug cannot occur on a phone. Work the reconcile queue to zero (or open `/reconcile` on an account with nothing unfinished), then **refresh the page**: the drained state must appear and **"Back to your library" must land you on the Library**, not sit there doing nothing. Then open **`/onboarding/new-shows`** directly in the address bar on a MAL-linked account, let it report "You're up to date", and press **Done** — same thing. Failure is either button being inert after a refresh; the pre-fix behaviour is a tap with no response at all, so check twice before calling it slow. **Cleared 2026-11-11, both halves locally on `localhost:8081`** — `/reconcile` on 2026-11-10 and `/onboarding/new-shows` on 2026-11-11, each a cold refresh whose button landed on the Library. **The 2026-11-10 split was unnecessary and is withdrawn:** it moved the MAL-linked half to the deployed site on the belief that dev could not run it, and localhost web MAL OAuth does work — `_shared/oauthOrigin.ts` allowlists any loopback port by design (plan 8, whose PRD was deleted when it closed and resolves with `git show dcb6998:prd/4-dev-oauth-origin.md`), which is what that note predicted. **So this line no longer pairs with 35**, and 35 is the gate's only deployed-only check. Worth keeping: the deployed site could not have cleared this half anyway — `app/onboarding/new-shows.tsx` does not exist at `origin/master`, so the route would have SPA-rewritten to the Library gate and the Done button pressed there would not have been the one `faae22f` fixed. **A check routed to the deploy is a check run against code from three weeks ago.**
 
 - [x] 32. **Every chip is the same chip** (plan 30a and 30b, one sitting, a browser is enough). All eleven chip sites are now one `AppChip` and **five of them stopped being Paper `Chip`s** — the Library's filter chips, Recommended's genre row and sort chip, the drop-reason chips, Detail's status row, `preview.tsx`'s chips. Visit each in **both registers and both appearances** and read three things: a **selected** chip's **checkmark is visible** (30b's finding was a tick painted `textPrimary` on `primaryDark`, 1.07:1, i.e. invisible); the chip still **looks like the others around it** now that Paper is not drawing it; and it still **responds under a finger** with its press state. Then glance at the **Catch up / Recommended** toggle: it must read exactly as it did before, because 30b's prescribed fix would have taken it to **1.175:1** and was deliberately **not applied** — if that toggle's label has gone pale, someone applied it anyway. Failure looks like a selected chip with no visible tick, a chip whose fill or border no longer matches its neighbours, a chip that no longer reacts to a press, or an unreadable segmented toggle.
 
@@ -2236,6 +2281,22 @@ they used to be.
   *quote* a broken pointer as an example write it as `… <sha>:<path>`, never with the `git show`
   prefix** — otherwise the check's own grep finds the documentation of the defect and reports three
   `BROKEN` lines that are prose. It did, on its first run.
+  **THE SECOND RULE, added the same day: a missing pointer is invisible to that check, so the
+  deletion sweep is TWO greps, not one.** The first runs every `git show <sha>:<path>`. The second
+  finds every `prd/<n>-<name>.md` string in a tracked file and tests it against `ls prd/` — on its
+  first run, **twelve citations named a deleted PRD with no pointer at all**, across five PRDs, and
+  five of those sites were the MAL OAuth allowlist. **Where a pointer belongs:** wherever the
+  citation is a standing record — a source comment, or a "finished plans" entry. Narrative prose
+  *about* a deletion (this file's round history, `CHECKS.md`'s worked examples) does not need one,
+  and a sweep that flags those is reporting its own vocabulary back at itself.
+  **AND THE THIRD, which is about `plan N` and not about pointers: a plan can be renumbered, and
+  every citation written before the renumber is then wrong.** Plan 8 shipped as "plan 7" —
+  `d65eada`'s message says "Plan 7's only step" and `03a7ee1` closes "plan 8" — so of its six
+  citations two said 7, two said 8 and two said neither. **A `plan N` citation is only as good as
+  the number, so check it against "The finished plans" and not against the commit that built the
+  thing.** In the same line, plan 4's entry named `CLAUDE.md` §9 for decisions that moved to
+  `SPECS.md` on 2026-11-08 — the identical staleness gate line 35 carried, so that is twice a
+  §-reference has outlived the file it pointed into.
 
 
 **A cold start and a second account — the one check in this list whose failure is a revert, not a fix**
@@ -3899,8 +3960,9 @@ numbers are not repeated here except where this file had already stated them. Wh
 decided and cost is in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
 - **Plan 1 — Recommendations with deeper taste and real variety** · done 2026-10-14. Nine steps,
-  all checked. `prd/1-recommendation-variety.md` deleted when step 8 landed; what it left owed is
-  in "What is still owed".
+  all checked. Its PRD was deleted when step 8 landed and resolves with
+  `git show 7dfe7f3:prd/1-recommendation-variety.md`; what it left owed is in "What is still
+  owed".
 - **Plan 2 — The practices adopted 2026-10-11** · both halves done 2026-11-08. The split
   (`SPECS.md`, a "Where to read" table of eleven grep anchors, 47 citations re-pointed over 31
   files, `CLAUDE.md` 64,767 → 32,860 chars) and the two `docs/agents/` pointer files plus the
@@ -3908,15 +3970,21 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
   that are not gate lines"; `__tests__/specsPointers.test.ts` and `__tests__/agentPointers.test.ts`
   hold the mechanical halves.
 - **Plan 4 — A public, account-free share link for your list** · done 2026-10-16. Four steps, all
-  checked. `prd/2-public-share.md` deleted; its decisions are `CLAUDE.md` §9, and its compliance
-  reading is in the commits that built it.
+  checked. Its PRD was deleted by the closing commit and resolves with
+  `git show 9978805:prd/2-public-share.md`; its decisions are **`SPECS.md`** §9 — this line said
+  `CLAUDE.md` §9 until 2026-11-23, the same stale pointer gate line 35 carried, §9 having moved to
+  `SPECS.md` on 2026-11-08 — and its compliance reading is in the commits that built it.
 - **Plan 5 — Eight things found 2026-10-14** · all eight built. Its two outstanding checks are on
   the gate — the Edge Function error message, and the Account screen's phone register.
 - **Plan 6 — "Welcome X" in the web sidebar** · done 2026-10-14. The one account shape it does not
   cover is in "What is still owed".
 - **Plan 7 — What the design critique found** · five steps built 2026-10-15/19. Checks on the gate,
   plus step 2's four in `prd/6-draw-the-rollup.md`. Step 5 is `prd/5-reconcile-at-scale.md` in full.
-- **Plan 8 — MAL sign-in that works in dev and production at once** · done 2026-10-14.
+- **Plan 8 — MAL sign-in that works in dev and production at once** · done 2026-10-14. Its PRD
+  was deleted by the closing commit and resolves with
+  `git show dcb6998:prd/4-dev-oauth-origin.md`. **It shipped as "plan 7" and was renumbered to 8
+  before it closed**, so `git log` names plan 7 where this line names plan 8; five source files
+  said one or the other until 2026-11-23, when they were all pointed here.
 - **Plan 9 — Make "For you" fast** · done and checked 2026-10-18. Three steps.
 - **Plans 10, 12, 14 and 16 — how far you got, and why, at the moment you drop a show** ·
   `prd/7-how-far-and-why.md`, all seven steps built 2026-10-19/20. Checks on the gate.
@@ -4049,8 +4117,8 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
   identity only while the server's order is deterministic and nothing client-side can enforce it;
   and the key test is written as the defect, asserting the survivors of a filter keep `1, 3, 4`
   where an index would have called them `0, 1, 2`. Sign-off withdrew two options because a
-  content-derived key can make React omit a row. `prd/53-the-keys-that-deny-the-filters.md`
-  deleted when Z passed.
+  content-derived key can make React omit a row. Its PRD was deleted when Z passed and resolves
+  with `git show d7f4397:prd/53-the-keys-that-deny-the-filters.md`.
 - **Plan 68 — The twins that carry no label** · signed off and complete in code 2026-11-23, four
   build steps; **check AA passed the same day**. `accessibilityState` is absent from
   react-native-web's forwarded-prop allowlist, so **all ten** of the repo's sites announce nothing
@@ -4438,28 +4506,6 @@ a revoked `MAL_CLIENT_ID` and an unreachable network all present as a confident 
   `writeFailuresReported.test.ts` says "`src/` holds no bare swallow today". Its `SWALLOW` pattern
   matches a discarded `.catch(…)`, of which `src/` has none — while `src/` holds **ten** `catch {`
   blocks, these two among them. Recorded so the next reader does not take that sentence as clearance.
-
-- **Six citations name `prd/4-dev-oauth-origin.md` as a live document and it has not existed since
-  plan 8 closed. FOUND AND MEASURED 2026-11-23, during the `git show` pointer repair; deliberately
-  not fixed in that sitting, which was one step.** It is the *other* half of the same defect class
-  and the one a pointer sweep cannot see, because these citations carry **no `git show` line at
-  all** — nothing to run, so nothing reports `BROKEN`. The sites:
-  `supabase/functions/_shared/oauthOrigin.ts`:1, `mal-oauth-callback/index.ts`:112,
-  `mal-oauth-start/index.ts`:36, `supabase/migrations/20261014000000_oauth_return_origin.sql`:1,
-  `__tests__/oauthOrigin.test.ts`:1, and this file's own gate line 31. Five of the six read as
-  though the file were there to open. **The final revision is `dcb6998`** — the parent of `03a7ee1`
-  ("Close out plan 8 — dev and production both sign in"), which deleted it.
-- **`prd/3-welcome-greeting.md` is a seventh, and a milder one:** `src/domain/displayName.ts`:1
-  does say "deleted when its last check cleared", so it misleads nobody — it just gives the reader
-  nothing to run. Its last two commits are `766a3c0` and `45c4946`.
-- **Why this is a step and not a tidy-up:** the plan 14 condition has to be checked site by site
-  first (does each comment already restate what it relies on?), and the five code sites are the MAL
-  OAuth allowlist — the one place `CLAUDE.md` says to flag before touching. It is prose only, but
-  it is prose about the auth flow.
-- **And the generalisation worth having before it is done:** the pointer check committed 2026-11-23
-  proves every pointer that *exists* resolves. It says nothing about a citation that names a
-  deleted file and offers no pointer, which is this entry. A sweep for that is a different grep —
-  every `prd/<n>-<name>.md` string in a tracked file, against `ls prd/`.
 
 ## The sign-off, 2026-11-23 — **four asked, all as recommended, and the re-read then did four things to them**
 

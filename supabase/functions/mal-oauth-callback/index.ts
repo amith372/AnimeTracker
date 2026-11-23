@@ -109,7 +109,8 @@ function webFinish(payload: Record<string, string>, returnOrigin?: string | null
   // The origin mal-oauth-start allowlisted for this flow, or SITE_URL when there wasn't one —
   // which is every flow that predates plan 7 and every caller whose Origin didn't pass. The popup
   // has to land on the same origin as the window that opened it or its postMessage is never
-  // delivered; see prd/4-dev-oauth-origin.md.
+  // delivered; see plan 8's PRD, deleted when that plan closed —
+  // `git show dcb6998:prd/4-dev-oauth-origin.md`.
   return redirect(`${returnOrigin ?? SITE_URL}/oauth-complete?${qs}`);
 }
 

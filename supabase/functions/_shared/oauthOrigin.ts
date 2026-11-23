@@ -1,4 +1,7 @@
-// Which origins a web MAL OAuth flow is allowed to finish on — plan 8 / prd/4-dev-oauth-origin.md.
+// Which origins a web MAL OAuth flow is allowed to finish on — plan 8. (That plan's PRD was
+// deleted when it closed 2026-10-14; its text resolves with
+// `git show dcb6998:prd/4-dev-oauth-origin.md`. The commit that added this file calls the work
+// "plan 7" — it was renumbered to 8 before it closed, and `build_plan.md` is the record.)
 //
 // Deliberately free of imports and of `Deno.` globals, so the one piece of this with real decision
 // logic can be imported and tested directly by Jest (__tests__/oauthOrigin.test.ts) instead of

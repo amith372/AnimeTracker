@@ -1,5 +1,6 @@
-// Who the sidebar greets — originally plan 6 (`prd/3-welcome-greeting.md`, deleted when its last
-// check cleared), narrowed by plan 31 step 4 / `prd/15-server-side-storage.md`.
+// Who the sidebar greets — originally plan 6 (its PRD was deleted when its last check cleared and
+// resolves with `git show 03a7ee1:prd/3-welcome-greeting.md`), narrowed by plan 31 step 4 /
+// `prd/15-server-side-storage.md`.
 //
 // **The MAL username used to win here and is gone on purpose.** It was read from
 // `user_metadata.mal_username`, which is personal information of a MAL user held on our server —

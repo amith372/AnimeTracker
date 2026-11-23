@@ -105,7 +105,7 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — two reading checks, both written 2026-11-23
+# What is left — three reading checks, all written 2026-11-23
 
 **Every *lettered* check in this file has been run and reported passed: all eighteen that were open,
 in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
@@ -155,6 +155,53 @@ substitution, and it rewrote the pointer that was meant to survive it — and th
 the commit that **deleted** `prd/2-public-share.md` instead of the last one that still held it, so
 they had never resolved from the day they were written. **Nothing but comments, `CHECKS.md` and
 `build_plan.md` changed: `npx tsc --noEmit` is silent and all 1,242 tests in 87 suites pass.**
+
+**The third is the other half of the second, and the shorter of the two.** A pointer that is
+*missing* is invisible to the command above — it proves every pointer that exists resolves and says
+nothing about a citation that offers none. Twelve such citations named a deleted PRD as though it
+were a file you could open, across five PRDs, and five of them were the MAL OAuth allowlist. **Run
+this from the repo root:**
+
+```bash
+git ls-files -z | xargs -0 grep -nE 'prd/[0-9]+-[a-z0-9-]+\.md' \
+  | awk '{ n = index($0, ":"); rest = substr($0, n+1); m = index(rest, ":");
+           loc = substr($0, 1, n) substr(rest, 1, m-1); body = substr(rest, m+1);
+           gsub(/git show [0-9a-f]+:prd\/[0-9]+-[a-z0-9-]+\.md/, "", body);
+           while (match(body, /prd\/[0-9]+-[a-z0-9-]+\.md/)) {
+             print loc " " substr(body, RSTART, RLENGTH);
+             body = substr(body, RSTART + RLENGTH) } }' \
+  | sort -u | while read -r loc f; do
+      [ -f "$f" ] && continue
+      case "$loc" in build_plan.md:*|CHECKS.md:*) continue ;; esac
+      echo "BARE $loc -> $f"
+    done; echo done
+```
+
+It must print `done` and nothing else. **The `awk` is there because the obvious version of this is
+wrong and was caught being wrong:** `grep -o` prints the match without the line, so the step that
+strips `git show <sha>:` never fires and every working pointer gets reported as a bare citation —
+44 false positives on the first run. The line has to survive to the strip. **Mutation-checked, so
+the `done` means something:** with the skip-list line removed the same pipeline prints **28** hits,
+all of them the narrated mentions in the two documents, so it is the skip list suppressing them and
+not a regex that matches nothing.
+
+**Those two files are skipped on purpose and that is the part to agree or disagree with**, because
+it is the one judgement in this check: `build_plan.md` and `CHECKS.md` *narrate* deletions — the
+round history names `prd/34` as the document that was in flight at the time, and the check above
+names `prd/2-public-share.md` as a worked example of the defect. Those are prose about a document,
+not a path a reader would follow. **A pointer belongs wherever the citation is a standing record:
+a source comment, or a "finished plans" entry.** Every one of those now has one.
+
+**Then the part that is a reading, not a command.** Open
+`supabase/functions/_shared/oauthOrigin.ts` and `supabase/migrations/20261014000000_oauth_return_origin.sql`.
+Both now say **plan 8** and carry `git show dcb6998:prd/4-dev-oauth-origin.md`. **They said
+different things before:** the migration and `__tests__/oauthOrigin.test.ts` said *plan 7*,
+`oauthOrigin.ts` and gate line 31 said *plan 8*, and the two Edge Functions named no plan at all.
+The record is plan 8 — `d65eada` built it calling it "Plan 7's only step" and `03a7ee1` closed it as
+plan 8, so **the plan was renumbered and every citation written before that is wrong**. Each site
+now notes the renumber, because following the pointer into `git log` lands you on a commit that says
+7. **Failure is any `BARE` line, a site that still says plan 7, or the skip-list judgement above
+being one you disagree with** — say so and the two documents get pointers too.
 
 **Three of them are ticked with less behind them than the rest, written down here rather than left
 to be discovered.** The user made that call with the shortfall in front of them:
@@ -399,6 +446,12 @@ reason to read each of these for what it actually needs before assuming it needs
   "What is left" above and confirm every line reads `OK`, then read the top comment of
   `src/domain/genreSearch.ts` and `public/robots.txt`. **The full wording, the failure cases and why
   twenty pointers were broken are up there**, written once rather than twice.
+
+- [ ] **The citations with no pointer at all — unlettered, written 2026-11-23, and it carries the
+  one judgement call of the three.** Run the second command under "What is left" above (count 0, no
+  `BARE` lines), then read `_shared/oauthOrigin.ts` and `20261014000000_oauth_return_origin.sql` and
+  confirm both say **plan 8**. **The skip-list — why `build_plan.md` and `CHECKS.md` are exempt —
+  is the thing to agree or disagree with**, and it is argued up there rather than here.
 
 - [ ] **The eight compressed plans — unlettered, written 2026-11-23.** Read the eight new
   entries under "The finished plans" in `build_plan.md` and say whether anything you would have
