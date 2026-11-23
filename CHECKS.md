@@ -105,11 +105,27 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — nothing, as of 2026-11-23
+# What is left — one reading check, written 2026-11-23
 
-**Every check in this file has been run and reported passed: all eighteen that were open, in one
-sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M, N, Q, R,
-S, T, U, X, Y, AA). They were ticked here and in `build_plan.md` on the user's report, 2026-11-23.
+**Every *lettered* check in this file has been run and reported passed: all eighteen that were open,
+in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
+N, Q, R, S, T, U, X, Y, AA). They were ticked here and in `build_plan.md` on the user's report,
+2026-11-23.
+
+**What is left is one unlettered reading check, and it needs no device, no server and no library.**
+The eight closed plans (38, 39, 43, 46, 48, 52, 58, 68) were compressed to one entry each the same
+day — 1,091 lines of plan section out of `build_plan.md`, plus the 30 lines of "What is still owed"
+those plans had already paid off. **Open `build_plan.md` at "The finished plans — one line each" and
+read the eight new entries. One screen.** Then say whether anything you would have wanted is gone.
+**It fails on something specific, not on a feeling:** a decision you still need that now exists
+nowhere, or a `git show` line inside one of those eight entries that does not resolve when you run
+it. The four decisions kept on purpose are plan 38's "Clear all" also resetting the genre mode,
+plan 46's `favicon.png` instruction for the day plan 47 step 5 is ticked, plan 52's three
+`findUserIdByEmail` constraints (via `prd/38`, which is kept), and plan 58's write-reporting census.
+**Deliberately not in those entries, so it is not read as a loss:** the four source-text-test rules
+and the two question-ordering rules moved up to `build_plan.md`'s "Standing lessons", because eight
+PRDs cite them by plan number. **It is unlettered on purpose** — `AB` is plan 70's and `AC` plan
+71's, so a letter here would have been the third sitting to claim one.
 
 **Three of them are ticked with less behind them than the rest, written down here rather than left
 to be discovered.** The user made that call with the shortfall in front of them:
@@ -349,6 +365,12 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **The eight compressed plans — unlettered, written 2026-11-23, and the only unticked line in
+  this file.** Read the eight new entries under "The finished plans" in `build_plan.md` and say
+  whether anything you would have wanted is gone. **The full wording, including what counts as a
+  failure and the four decisions kept on purpose, is under "What is left" above** — it is written
+  once there rather than twice, so the two cannot drift.
 
 - [x] **O. RUN 2026-11-15, and it found the thing it was written to find.** Does the Library
   remember anything when you come back from a show? **No — it remembers nothing.** The user's

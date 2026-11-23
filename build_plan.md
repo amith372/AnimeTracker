@@ -2622,7 +2622,10 @@ more were added since.
 > terminal checks below — the ones that were never surfaced in `CHECKS.md` and so were never part
 > of what the user reported on — are untouched by that sitting.** They are reading checks, mostly:
 > read a document and say whether you agree with it. None of them blocks plan 3, and none should be
-> ticked on anyone's behalf.
+> ticked on anyone's behalf. **One exception, and it is the newest line here:** the eight-compressed-
+> plans check *is* in `CHECKS.md` (under "What is left", with a pointer line in the owed list), so it
+> is handed over the way a lettered check is and is the only unticked line in that file. Being
+> unlettered is about the letter scheme having been double-claimed, not about hiding from the handoff.
 
 - [x] **The dead MyAnimeList link — check Y, written 2026-11-22, and the only line in this file
   that must be run *inside* another check.** Plan 52 step 5. Check U's clause 2 deletes the
@@ -3311,7 +3314,9 @@ more were added since.
   `DESIGN.md:131` rather than a narrowing of it.
 - **The eight compressed plans — written 2026-11-23, and deliberately unlettered: `AB` is plan 70's
   and `AC` is plan 71's (`prd/56`:619-620, which settled a collision between those two over AB), so
-  a letter here would have been the third sitting to take one.** Read
+  a letter here would have been the third sitting to take one. It IS in `CHECKS.md` all the same —
+  under "What is left", which is where a cleared session looks first — so a tick lands in both
+  files, same as a lettered line.** Read
   the eight new entries for plans 38, 39, 43, 46, 48, 52, 58 and 68 under "The finished plans" — one
   screen — and say whether anything you would have wanted is gone. **Failure is specific, not a
   feeling:** a decision you still need that now exists nowhere (the four it kept on purpose are
