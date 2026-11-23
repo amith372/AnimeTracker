@@ -453,7 +453,7 @@ reaches the dialog, the Detail block and all three preview sites: never.**
 `getAnimeDetailCached` by hand, all five sites looked at, "Try again" pressed, then
 `git checkout src/repositories/apiCache.ts` and one site confirmed to recover. It is the same move as
 plan 63's deleted row and plan 64's invalid `MAL_CLIENT_ID` — **manufacture the precondition rather than
-wait for the world**, which is round thirty-two's standing lesson. It becomes **CHECK AB** when the plan
+wait for the world**, which is round thirty-two's standing lesson. It becomes **CHECK AC** when the plan
 is built (AA is plan 68's, and A–Z are spent).
 
 **The line must not be committed**, and the step says so in the message and the commit.
@@ -502,4 +502,4 @@ of scope** — different file, different question, wider blast radius than anyth
 5. **`[id].tsx` and `preview.tsx`** — real handlers on both `getSynopsis` calls, one `attempt` counter
    each (finding 6), the failure line **replacing** each `Pressable` rather than sitting inside it
    (finding 3), and all three absence sentences reading `NO_SUMMARY_MESSAGE`.
-6. **One new test**, plus **CHECK AB** (finding 5) written into the message and the commit.
+6. **One new test**, plus **CHECK AC** (finding 5) written into the message and the commit.

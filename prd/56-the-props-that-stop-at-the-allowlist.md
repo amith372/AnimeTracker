@@ -570,3 +570,52 @@ trailing-comma reason that makes the array the right shape.
    or the next reader deletes it. Comments stripped before every assertion, `[^\r\n]*` not `.*$`,
    every mutation check asserting its own mutation applied.
 7. **CHECK AB** — web, DevTools, read off the element. No visual change anywhere is itself a clause.
+
+---
+
+## ADDENDUM 2026-11-23, after the sign-off above — **ONE STEP 0, decided by the user in a parallel sitting that re-verified this PRD independently. The sign-off above stands in full; nothing in it is re-opened**
+
+**What happened, recorded because it is the only honest way to read two sign-off blocks on one PRD:**
+round thirty-eight's second sitting was asked to sign this plan off without knowing the first sitting
+was already doing it. It re-verified the PRD from scratch, put the four questions to the user again,
+and got the same four recommendations — **and its reading of finding 6 was the WRONG one**: it
+measured the eleven call sites and the nine that omit `accessibilityRole`, and concluded "nine
+roleless chips" **without reading `AppChip.tsx`:82's `accessibilityRole = 'button'` default.** The
+sign-off above got it right, and its own words are the reason: **a prop's value at a call site is not
+its value at the element.** That block is the record for q2 and q3; this addendum does not touch them.
+
+**What the second sitting did produce, and it is not in the block above: a fifth question.**
+
+**q5. The ARIA validity claims are this plan's load-bearing facts and nothing cites them.** Which
+attribute is legal on which role decides every row of finding 5's table, the whole of q3's three-way
+branch, and both asymmetric rules in §3 above (`pressed: false` emitted, `currentPage: false` not).
+The sign-off derives the *typing* and *forwarding* halves from primary sources — RN's
+`ViewAccessibility.d.ts`, RNW's `forwardedProps`, `Pressable.js`'s merge, `roleComponents` — all
+read in the repo's own `node_modules`, and **those are not in question.** What is asserted rather
+than cited is the **ARIA specification's own** role→attribute support: that `aria-pressed` is the
+toggle-button attribute, that `aria-checked` belongs to `checkbox`/`radio`, that `aria-selected`
+belongs to `option`/`tab`/`row`, and that `aria-current="false"` is legal-but-noise.
+**`docs/research/` holds ten readings and none of them is about ARIA.** And `tsc` cannot catch a
+mistake here — Constraint 7 — because RNW drops an unknown attribute silently, which is the very
+failure mode the twelve props are being fixed for.
+
+**ASKED AND ANSWERED 2026-11-23: cite it first.** This becomes **STEP 0**, before
+`src/a11y/webAria.ts`:
+
+0. **`docs/research/aria-state-attributes.md`** — written with the `research` skill off the **W3C
+   ARIA specification itself**, primary source only, indexed in `docs/research/README.md` in the same
+   sitting (the index rule is in that file: "a file nobody is pointed at is a file nobody reads").
+   It records the role→supported-state table for the five roles this plan touches — `button`,
+   `checkbox`, `radio`, `tab`, `link` — plus whether `aria-current` has a defined "false" semantics.
+
+**It is a gate, not a formality.** If the reading contradicts the table, **q2 and q3 re-open before
+any code is written**, and so do §3's two rules. If it confirms it, every later step cites the file
+instead of re-deriving it, which is what `CLAUDE.md`'s Vendor facts section asks for: "a fact that
+decides a build choice is cited as of its date."
+
+**The seven steps above keep their numbers and their content.** This one runs first, and the plan is
+**eight steps** in total.
+
+**Also settled here, because two sittings allocated the same letter:** this plan keeps **CHECK AB**,
+which the block above already says is its only check. `prd/57`/plan 71 claimed AB too and is corrected
+to **CHECK AC**, this PRD having been committed first. A–Z are spent and AA is plan 68's.

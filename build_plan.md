@@ -45,7 +45,12 @@ check the user runs, and stop.
 > > candidates it took (asked, answered, one sitting, one PRD — the standing shape), taking **the
 > > props react-native-web drops**: twelve props across ten files, seven `accessibilityState` and
 > > five `accessibilityHint`, all dead on web and all correct on native. **SEVEN steps as signed, up
-> > from six provisional — the answers bought one new module, `src/a11y/webAria.ts`. No migration, no
+> > from six provisional — the answers bought one new module, `src/a11y/webAria.ts` — **and then an
+> > ADDENDUM the same day made it EIGHT, adding a STEP 0 that is a GATE: a cited ARIA reading into
+> > `docs/research/`, because the role→attribute table every answer rests on was asserted and not
+> > cited, and `tsc` cannot catch a wrong attribute. The parallel sitting that produced it also got
+> > finding 6 wrong the other way — "nine roleless chips", missing `AppChip.tsx`:82's `button`
+> > default — so the signed block, not that sitting, is the record for q1–q4.** No migration, no
 > > deploy, nothing blocked on anyone. It does NOT change what "continue" means** — that is still
 > > **plan 63 step 1**, the user's deploy, and the queue was not re-ordered. **PLAN 70 IS SIGNED AND
 > > UNBUILT**, alongside plan 69.
@@ -4520,7 +4525,7 @@ Full block at the foot of `prd/57`. **Five things a builder must carry:**
   five sites looked at, "Try again" pressed, then `git checkout src/repositories/apiCache.ts` and one
   site confirmed to recover. Same move as plan 63's deleted row and plan 64's invalid
   `MAL_CLIENT_ID` — **manufacture the precondition rather than wait for the world.** It becomes
-  **CHECK AB** when built. **The line must not be committed.**
+  **CHECK AC** when built. **The line must not be committed.**
 - **Two retry triggers have to be added, which q3 did not price.** The dialog's retry is plan 69's
   held object being cleared, free; the two screen sites fetch in a `useEffect` keyed on a MAL id
   (`[id].tsx`:134-142, `preview.tsx`:74-84) and need a dependency that changes, so **one `attempt`
@@ -4535,7 +4540,7 @@ extended to the failed case. (4) `EntryImageDialog.tsx` — the failure outcome,
 and `preview.tsx` — real handlers, an `attempt` counter each, the failure line *replacing* each
 `Pressable`, all three absence sentences reading one string. (6) One new test, comment-stripped with
 `announcedControls.test.ts`'s whole-string helper (plan 68's finding — and **`[id].tsx` is CRLF**),
-plus CHECK AB.
+plus CHECK AC.
 
 **A candidate left for round thirty-nine, found by the falsified check and deliberately not fixed
 here: a persisted library that painted correctly is thrown away for a `LoadFailure` the moment a
@@ -4545,7 +4550,7 @@ background refetch fails.** `useLibrary` surfaces `query.error` with no regard f
 your library." That is arguably the opposite of what plan 19 step 3 was for, and it is what makes
 this plan's check impossible to run offline. Wider blast radius than anything here.
 
-# Plan 70 — The props that stop at the allowlist · **SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
+# Plan 70 — The props that stop at the allowlist · **SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. **Then an ADDENDUM the same day added STEP 0 — a cited ARIA reading, decided by the user in the parallel sitting that re-verified this PRD — so it is EIGHT steps, and step 0 is a GATE on q2 and q3.** Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
 
 `prd/56-the-props-that-stop-at-the-allowlist.md`. Round thirty-eight's candidate, **picked by the
 user from the two round thirty-seven left** — the widened one: seven `accessibilityState` sites plus
@@ -4680,6 +4685,39 @@ half to preserve.
 7. **CHECK AB** — web, in DevTools, read off the element rather than seen, as CHECK AA's four
    clauses are. No visual change is expected anywhere, in either register or appearance, and that is
    itself a clause.
+
+
+## The addendum, 2026-11-23 — **STEP 0: the ARIA facts get a citation, and the second sitting's own reading of finding 6 was the wrong one**
+
+**Two sittings signed this PRD, which needs saying plainly.** Round thirty-eight's second sitting was
+asked to sign plan 70 off without knowing the first was already doing it. It re-verified the PRD from
+scratch, asked the user the same four questions, and got the same four recommendations — **and it got
+finding 6 wrong in the opposite direction**: it measured the eleven call sites and the nine that omit
+`accessibilityRole`, and concluded "nine roleless chips" **without reading `AppChip.tsx`:82's
+`accessibilityRole = 'button'` default**. The signed block above is right, and its own sentence is the
+lesson: **a prop's value at a call site is not its value at the element.** The block above is the
+record for q1–q4 and **nothing in it is re-opened.**
+
+**What the second sitting did produce is a fifth question and a step 0.** The *typing* and
+*forwarding* halves of this plan are all cited to primary sources inside the repo's own
+`node_modules` — `ViewAccessibility.d.ts`, `forwardedProps`, `Pressable.js`'s five-key merge,
+`roleComponents` — **and those are not in question.** What was asserted rather than cited is the
+**ARIA specification's own** role→attribute support: `aria-pressed` for a toggle button,
+`aria-checked` for `checkbox`/`radio`, `aria-selected` for `option`/`tab`/`row`, and
+`aria-current="false"` as legal-but-noise. Every row of finding 5's table, the whole of q3's
+three-way branch and both asymmetric rules in the sign-off's §3 rest on it; `docs/research/` holds
+ten readings and **none is about ARIA**; and **`tsc` cannot catch a wrong attribute** (Constraint 7),
+because RNW drops an unknown one silently — the same failure mode as the twelve props themselves.
+
+**Asked and answered 2026-11-23:** step 0 is **`docs/research/aria-state-attributes.md`**, written
+with the `research` skill off the **W3C ARIA specification**, primary source only, indexed in
+`docs/research/README.md` in the same sitting. **It is a gate, not a formality:** if it contradicts
+the table, **q2 and q3 re-open before any code**, and so do §3's two rules. If it confirms it, every
+later step cites the file instead of re-deriving it. The repo's first plan step that is a reading
+rather than an edit.
+
+**And the check letter, because both sittings allocated AB:** plan 70 keeps **CHECK AB**, having been
+committed first; plan 71's is corrected to **CHECK AC**.
 
 # Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
 
