@@ -2,7 +2,7 @@
 //
 // **Plan 38's PRD was deleted 2026-11-23**, its last checks (L and M) having cleared. The Q
 // numbers and criteria cited below resolve with
-// `git show 5cb3e21:plan 38`, its final revision.
+// `git show 5cb3e21:prd/22-genre-dialog.md`, its final revision.
 //
 // Pure, and in `src/domain/` rather than inside the dialog, for the usual reason: the threshold at
 // which the box appears and the wording of "nothing matched" are both decisions the PRD made, and a

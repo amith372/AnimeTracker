@@ -1,6 +1,6 @@
 -- Plan 4 step 1: one revocable public share link per account; the decisions are `SPECS.md` §9.
 -- (That plan's PRD was deleted 2026-10-16; its text resolves with
--- `git show 6c9bd9f:prd/2-public-share.md`.)
+-- `git show 9978805:prd/2-public-share.md`.)
 --
 -- This is the first table in the app whose rows are read on behalf of someone with no account at
 -- all. Nothing about *this* table changes to allow that: RLS below is owner-only, exactly like

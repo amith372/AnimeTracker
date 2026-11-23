@@ -51,7 +51,7 @@ export const RESET_PASSWORD_PATH = '/reset-password';
  *
  * **One target for every platform** (plan 21 D2, signed off 2026-11-07 — that PRD was deleted
  * 2026-11-23 and its D-numbers and Constraints resolve with
- * `git show 2bcecd9:plan 21`): the web app's own origin,
+ * `git show 2bcecd9:prd/11-forgot-password.md`): the web app's own origin,
  * on a phone as much as in a browser. The alternative — `animetracker://reset-password` on native,
  * mirroring §1's OAuth split — means hand-parsing a token out of a URL *fragment* on the one flow
  * where getting it wrong half-applies a credential change, since supabase-js runs the implicit

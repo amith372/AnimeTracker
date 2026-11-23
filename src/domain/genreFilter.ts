@@ -2,7 +2,7 @@
 //
 // **Plan 38's PRD was deleted 2026-11-23**, its last checks (L and M) having cleared. The Q
 // numbers and findings cited below resolve with
-// `git show 5cb3e21:plan 38`, its final revision.
+// `git show 5cb3e21:prd/22-genre-dialog.md`, its final revision.
 //
 // The filter has always been OR: pick Action and Comedy, see anything tagged either. That was a
 // recorded decision, not a default (the comment it replaces in `recommend.tsx` said so in as many

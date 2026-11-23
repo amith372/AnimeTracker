@@ -3,7 +3,7 @@
 //
 // **Plan 21's PRD was deleted 2026-11-23**, gate lines 34 and 35 both having cleared. The D- and
 // q-numbers and the edge cases cited below resolve with
-// `git show 2bcecd9:plan 21`, its final revision.
+// `git show 2bcecd9:prd/11-forgot-password.md`, its final revision.
 //
 // Every expectation below is derived from the rule as stated (trim, strip trailing slashes, refuse
 // an empty result, append a path we own) rather than from what the implementation returned, per

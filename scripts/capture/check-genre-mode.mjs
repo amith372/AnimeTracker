@@ -1,7 +1,7 @@
 // Mechanics for plan 38 step 2b: the genre filter's **any/all** toggle.
 //
 // **Plan 38's PRD was deleted 2026-11-23**; the Q numbers and criteria cited below resolve with
-// `git show 5cb3e21:plan 38`, its final revision.
+// `git show 5cb3e21:prd/22-genre-dialog.md`, its final revision.
 //
 // This is not the user's check — that one is in `CHECKS.md` and needs their own library. This
 // answers the narrower question a script can answer on a seeded guest: does the toggle exist in

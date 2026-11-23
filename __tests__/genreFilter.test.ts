@@ -2,7 +2,7 @@
 //
 // **Plan 38's PRD was deleted 2026-11-23**, its last checks (L and M) having cleared. The Q
 // numbers, findings and criteria cited below resolve with
-// `git show 5cb3e21:plan 38`, its final revision.
+// `git show 5cb3e21:prd/22-genre-dialog.md`, its final revision.
 //
 // Every expected value below is derived on paper from the inputs, never read off what the
 // implementation returned (CLAUDE.md's rule). Where that was hard — the three-genre AND cases —

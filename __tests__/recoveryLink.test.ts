@@ -1,7 +1,7 @@
 // src/domain/recoveryLink.ts — plan 21 step 3, D5 steps 1-2.
 //
 // **Plan 21's PRD was deleted 2026-11-23**; the D-number and the edge case cited below resolve
-// with `git show 2bcecd9:plan 21`, its final revision.
+// with `git show 2bcecd9:prd/11-forgot-password.md`, its final revision.
 //
 // This is the cheapest coverage in the whole feature and the only coverage of its failure paths.
 // Reaching the dead-link state for real means an expired link, a reused link or a forged one, each

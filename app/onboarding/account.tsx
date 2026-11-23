@@ -97,7 +97,7 @@ function CredentialsHint({ email, password, style }: { email: string; password: 
 /**
  * "Forgot your password?" — plan 21 step 2, D1. (That plan's PRD was deleted 2026-11-23, both
  * its gate lines having cleared; its D-numbers resolve with
- * `git show 2bcecd9:plan 21`.)
+ * `git show 2bcecd9:prd/11-forgot-password.md`.)
  *
  * One component for the same reason `PasswordField` is one: it renders on **both** branches that
  * have a password field, and the guest branch needs it as much as the signed-out one. A guest who

@@ -79,7 +79,7 @@ function resetRedirectUrl(): string | null {
 
 /**
  * Asks Supabase to email a password-reset link — plan 21 step 1. (Its PRD was deleted
- * 2026-11-23; the text resolves with `git show 2bcecd9:plan 21`.)
+ * 2026-11-23; the text resolves with `git show 2bcecd9:prd/11-forgot-password.md`.)
  *
  * **It never says whether the address has an account** (D4, success criterion 2). Supabase's
  * `resetPasswordForEmail` returns success for an unknown address by design, and reporting

@@ -105,14 +105,14 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — one reading check, written 2026-11-23
+# What is left — two reading checks, both written 2026-11-23
 
 **Every *lettered* check in this file has been run and reported passed: all eighteen that were open,
 in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
 N, Q, R, S, T, U, X, Y, AA). They were ticked here and in `build_plan.md` on the user's report,
 2026-11-23.
 
-**What is left is one unlettered reading check, and it needs no device, no server and no library.**
+**Both are unlettered, and neither needs a device, a server or a library. The first:**
 The eight closed plans (38, 39, 43, 46, 48, 52, 58, 68) were compressed to one entry each the same
 day — 1,091 lines of plan section out of `build_plan.md`, plus the 30 lines of "What is still owed"
 those plans had already paid off. **Open `build_plan.md` at "The finished plans — one line each" and
@@ -126,6 +126,35 @@ plan 46's `favicon.png` instruction for the day plan 47 step 5 is ticked, plan 5
 and the two question-ordering rules moved up to `build_plan.md`'s "Standing lessons", because eight
 PRDs cite them by plan number. **It is unlettered on purpose** — `AB` is plan 70's and `AC` plan
 71's, so a letter here would have been the third sitting to claim one.
+
+**The second is the same shape and needs nobody but you for one paragraph of it.** Twenty
+`git show` provenance pointers across nineteen files did not resolve — they are the lines that keep a
+deleted PRD readable — and they were repaired 2026-11-23. **Run this from the repo root. It must
+print `OK` on every line and `BROKEN` on none:**
+
+```bash
+git ls-files -z | xargs -0 grep -hoE 'git show [0-9a-f]{7,40}:[A-Za-z0-9_./-]+' \
+  | sed 's/^git show //' | sort -u \
+  | while read -r p; do
+      git cat-file -e "$p" 2>/dev/null && echo "OK     $p" || echo "BROKEN $p"
+    done
+```
+
+Seven distinct pointers, seven `OK`. **Then the half a command cannot do:** open
+`src/domain/genreSearch.ts` and `public/robots.txt` and read the comment at the top of each. Each
+names a PRD path you can actually run — `prd/22-genre-dialog.md`, `prd/2-public-share.md` — where
+before one said `plan 38` and the other named a commit that does not contain the file.
+
+**Failure is specific:** any `BROKEN` line, or a comment whose pointer ends `… <sha>:plan 21` or
+`… <sha>:plan 38`, which is a plan number sitting where a filename belongs and resolves to nothing.
+(Written that way on purpose: a quoted example carrying the real `git show` prefix would be found by
+the command above and reported as a `BROKEN` line, which is how this check failed its own first run.)
+**Worth knowing while you look, because it is why this check exists:** thirteen of the twenty were
+*created* by the three commits that deleted those PRDs — re-pointing a citation is a blanket text
+substitution, and it rewrote the pointer that was meant to survive it — and the other seven named
+the commit that **deleted** `prd/2-public-share.md` instead of the last one that still held it, so
+they had never resolved from the day they were written. **Nothing but comments, `CHECKS.md` and
+`build_plan.md` changed: `npx tsc --noEmit` is silent and all 1,242 tests in 87 suites pass.**
 
 **Three of them are ticked with less behind them than the rest, written down here rather than left
 to be discovered.** The user made that call with the shortfall in front of them:
@@ -366,9 +395,14 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **The eight compressed plans — unlettered, written 2026-11-23, and the only unticked line in
-  this file.** Read the eight new entries under "The finished plans" in `build_plan.md` and say
-  whether anything you would have wanted is gone. **The full wording, including what counts as a
+- [ ] **The provenance pointers — unlettered, written 2026-11-23.** Run the one command under
+  "What is left" above and confirm every line reads `OK`, then read the top comment of
+  `src/domain/genreSearch.ts` and `public/robots.txt`. **The full wording, the failure cases and why
+  twenty pointers were broken are up there**, written once rather than twice.
+
+- [ ] **The eight compressed plans — unlettered, written 2026-11-23.** Read the eight new
+  entries under "The finished plans" in `build_plan.md` and say whether anything you would have
+  wanted is gone. **The full wording, including what counts as a
   failure and the four decisions kept on purpose, is under "What is left" above** — it is written
   once there rather than twice, so the two cannot drift.
 

@@ -1,6 +1,6 @@
 // What a password-recovery link carries, and whether it is usable — plan 21 step 3, D5 (that
 // plan's PRD was deleted 2026-11-23; its text resolves with
-// `git show 2bcecd9:plan 21`)
+// `git show 2bcecd9:prd/11-forgot-password.md`)
 // steps 1 and 2.
 //
 // Pure and import-free so Jest can test it directly, which matters more here than for most of

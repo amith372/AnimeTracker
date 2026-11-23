@@ -1,5 +1,5 @@
 // app/reset-password.tsx — plan 21 step 3, D5. (That plan's PRD was deleted 2026-11-23; its
-// D-numbers and Constraints resolve with `git show 2bcecd9:plan 21`.)
+// D-numbers and Constraints resolve with `git show 2bcecd9:prd/11-forgot-password.md`.)
 //
 // Read as source, like __tests__/credentialFields.test.ts and __tests__/entryRowShape.test.ts, and
 // for the sharper version of their reason: every claim below is about a screen that can only be

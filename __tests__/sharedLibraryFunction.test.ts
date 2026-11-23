@@ -12,7 +12,7 @@
 //
 // Every assertion below maps to a line in plan 4's Constraints section. **That PRD was deleted
 // 2026-10-16 when the plan closed; its Constraints resolve with
-// `git show 6c9bd9f:prd/2-public-share.md`, its final revision.** The
+// `git show 9978805:prd/2-public-share.md`, its final revision.** The
 // decisions themselves are `SPECS.md` §9, which is where they went.
 /// <reference types="node" />
 import { readFileSync } from 'fs';

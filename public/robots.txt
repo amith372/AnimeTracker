@@ -2,7 +2,7 @@
 # being found, and this keeps a link someone pasted in public from being archived and surfaced in
 # search long after it was revoked. See `SPECS.md` §9, which is where plan 4's decisions went
 # when its PRD was deleted 2026-10-16; the PRD's own text resolves with
-# `git show 6c9bd9f:prd/2-public-share.md`.
+# `git show 9978805:prd/2-public-share.md`.
 #
 # This withholds nothing from MyAnimeList: §2(b) of their API agreement grants them crawler rights
 # over pages displaying MyAnimeList Content, and that is about their access to our pages rather

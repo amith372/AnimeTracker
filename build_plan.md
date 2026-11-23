@@ -68,7 +68,7 @@ check the user runs, and stop.
 > > the defect it was written to catch, twice over. Any citation sweep from here greps
 > > `git ls-files`, never an `--include` list.** Ten of the thirteen cited it only as provenance and now name `SPECS.md` §9, where plan 4's decisions actually
 > > live; the two that cite its **Constraints section** and its **numbered criterion 5** carry
-> > `git show 6c9bd9f:prd/2-public-share.md` as well, because §9 holds the decisions and not the
+> > `git show 9978805:prd/2-public-share.md` as well, because §9 holds the decisions and not the
 > > criteria. **THE LESSON, AND IT WAS LEARNED TWICE IN ONE SITTING: "nothing cites it" is a grep,
 > > not a recollection — and so is "one file cites it".** Yesterday's commit asserted the first
 > > without running one; this sitting then believed `robots.txt` was the only prd/2 site because
@@ -138,6 +138,35 @@ check the user runs, and stop.
 > >
 > > **IT DOES NOT CHANGE WHAT "CONTINUE" MEANS.** That is still **PLAN 63 STEP 1**, the user's
 > > `mal-monthly-sync` deploy — decided 2026-11-22 and not re-opened. **Do not re-ask this.**
+>
+> > 🔧 **THE PROVENANCE POINTERS ARE REPAIRED — 2026-11-23, 20 BROKEN `git show` LINES ACROSS 19
+> > FILES, AND EVERY POINTER IN THE REPO NOW RESOLVES.** This is the document-only work this file
+> > owed and did not name. Two distinct faults, both measured with `git cat-file -e` over
+> > `git ls-files` rather than recalled:
+> >
+> > **Thirteen were broken by the re-pointing sweeps themselves.** Deleting a PRD re-points its
+> > citations by blanket substitution (`prd/11-forgot-password.md` → `plan 21`), and **the
+> > substitution also rewrote the `git show` line that exists to keep the path reachable** — so
+> > thirteen comments ended with `… 2bcecd9:plan 21` or `… 5cb3e21:plan 38`, which are not
+> > paths. Eight plan-21 sites (`src/domain/appUrl.ts`, `recoveryLink.ts`,
+> > `src/account/accountRepository.ts`, `app/reset-password.tsx`, `app/onboarding/account.tsx` and
+> > three `__tests__/`) and five plan-38 sites (`src/domain/genreFilter.ts`, `genreSearch.ts`,
+> > `scripts/capture/check-genre-mode.mjs`, two `__tests__/`). **The commit that fixed a dangling
+> > pointer is what created thirteen more.**
+> >
+> > **Seven were an older and different error: the pointer `… 6c9bd9f:prd/2-public-share.md` never
+> > resolved at all.** 6c9bd9f is the commit that **deleted** the file, so it has no `prd/` tree;
+> > the convention every working pointer follows is **the last commit in which the file still
+> > exists**, here **`9978805`** — 6c9bd9f's parent, same date, so "deleted 2026-10-16" stays true.
+> > Cited from `build_plan.md` ×2, `public/robots.txt`, two migrations and two `__tests__/` files.
+> > **So the Standing-lessons entry that records the robots.txt fix as *done* shipped a pointer that
+> > had never been run** — and the two sittings that copied it into six more files did not run it
+> > either.
+> >
+> > Comments and prose only: `npx tsc --noEmit` silent, **1,242 tests in 87 suites pass**. **The
+> > standing rule out of it is in "Standing lessons": a sweep that re-points citations ends by
+> > running every `git show` line it touched, over `git ls-files`.** **It does NOT change what
+> > "continue" means** — that is still plan 63 step 1, the user's deploy.
 >
 > > ✅ **PLAN 52 IS CLOSED — steps 3, 4 and 5 all landed 2026-11-22, and CHECKS U AND Y BOTH PASSED
 > > 2026-11-23. `prd/38` is kept all the same, because `prd/15` and `prd/41` cite it by path.** **The 59-vs-63 question was put to the
@@ -2180,12 +2209,34 @@ they used to be.
   why its figures stay derivable. **Check that before deleting the next PRD**, rather than assuming
   the landing commit holds the reasoning. `public/robots.txt`'s dangling pointer at the deleted
   `prd/2-public-share.md` was this mistake already made once — **fixed 2026-11-23**, pointed at
-  `SPECS.md` §9 with `git show 6c9bd9f:prd/2-public-share.md` behind it. It was then **made twice
+  `SPECS.md` §9 with `git show 9978805:prd/2-public-share.md` behind it. It was then **made twice
   more on 2026-11-23 itself**, by the commit that deleted `prd/29` and `prd/34` while claiming
   nothing cited them; thirteen citations were live. See the banner. **And this entry itself was
   wrong about the example it cited:** `robots.txt` was one of **eleven** files pointing at
   `prd/2-public-share.md`, all re-pointed in the same pass. **The mistake is not forgetting the
   rule — it is asserting its precondition, or its size, instead of grepping for it.**
+  **MADE A THIRD TIME, AND THE THIRD TIME IT WAS THE REPAIR — ALL OF IT FIXED 2026-11-23, 20 broken
+  pointers across 19 files, with every `git show` line in the repo now run and resolving.** Two
+  faults, neither of them the one this entry was written about. **Thirteen were created by the
+  re-pointing sweeps themselves:** the substitution that rewrites `prd/11-forgot-password.md` to
+  `plan 21` also rewrites the **`git show` pointer that exists to keep that path reachable**, so
+  thirteen comments ended up reading `… 2bcecd9:plan 21` / `… 5cb3e21:plan 38` — not
+  paths, and resolving to nothing. **Re-point the prose, never the pointer:** exclude the `git show`
+  line from the substitution, or restore it after. **The other seven had never resolved at any
+  point:** `… 6c9bd9f:prd/2-public-share.md`, because **6c9bd9f is the commit that *deleted*
+  the file** and therefore has no `prd/` tree at all. The convention every working pointer in this
+  repo follows is **the last commit in which the file still exists** — `9978805` here, 6c9bd9f's
+  parent and the same date, so the surrounding "deleted 2026-10-16" prose stayed true. **Which means
+  the paragraph directly above, recording the `robots.txt` fix as done, shipped a pointer nobody had
+  run**, and the later sitting that copied it into six more files did not run it either.
+  **THE STANDING RULE: a sweep that re-points citations ends by running every `git show` line it
+  touched — `git ls-files -z | xargs -0 grep -ho 'git show [0-9a-f]*:[^ `]*'`, then `git cat-file -e`
+  on each.** Asserting a pointer resolves is the same error as asserting nothing cites a file.
+  **And one consequence of that sweep being honest: the four places above and in `CHECKS.md` that
+  *quote* a broken pointer as an example write it as `… <sha>:<path>`, never with the `git show`
+  prefix** — otherwise the check's own grep finds the documentation of the defect and reports three
+  `BROKEN` lines that are prose. It did, on its first run.
+
 
 **A cold start and a second account — the one check in this list whose failure is a revert, not a fix**
 - [x] 37. **The persisted cache paints, refreshes, and never crosses accounts** (plan 19 step 3, added 2026-11-07). Sign in, let the Library paint, then **force-close and reopen**: the Library is **on screen immediately** and refreshes underneath — no spinner first. Reload the **web** app with the network throttled in the Network tab: content first. Then the half that must not fail — **sign out and sign in as a different account** (a guest will do), watching the whole way in: **no trace of the first account's library, and no share link, at any moment.** Open the share dialog on the second account and confirm it *fetches* rather than showing something already there. Both registers. Worth knowing while you look: only the library and its meta row are ever written to disk, the bound is 24 hours, and the second account's queries key by a different `auth.uid()` — so a leak would mean the allowlist in `src/domain/persistedQueries.ts` is wrong, not that a purge was forgotten. **Failure looks like** any flash of the first account's library or share link (**stop and say so — that is a revert, not a tweak**), a Library that paints and then never refreshes, a spinner on a warm start (nothing is being restored), or a crash where storage is blocked — try a private window.

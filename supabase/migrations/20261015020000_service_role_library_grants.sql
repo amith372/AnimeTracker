@@ -26,6 +26,6 @@
 -- No change for `anon`, which still has no grant on either table and must never have one: the
 -- public share page reaches these rows through an Edge Function that resolves a slug first, never
 -- through a direct client read (plan 4's Constraints — that PRD was deleted 2026-10-16 and
--- resolves with `git show 6c9bd9f:prd/2-public-share.md`).
+-- resolves with `git show 9978805:prd/2-public-share.md`).
 grant select, insert, update, delete on public.series to service_role;
 grant select, insert, update, delete on public.series_entries to service_role;

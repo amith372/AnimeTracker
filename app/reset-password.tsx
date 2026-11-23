@@ -1,5 +1,5 @@
 // Where an emailed password-reset link lands — plan 21 step 3, D5. (That plan's PRD was deleted
-// 2026-11-23; its D-numbers resolve with `git show 2bcecd9:plan 21`.)
+// 2026-11-23; its D-numbers resolve with `git show 2bcecd9:prd/11-forgot-password.md`.)
 //
 // **Outside `app/(tabs)/`, and that is load-bearing.** The login-and-consent gate lives in
 // `app/(tabs)/index.tsx`, and someone arriving here came from an email with no session yet: a
