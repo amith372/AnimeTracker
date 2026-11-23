@@ -4439,6 +4439,28 @@ a revoked `MAL_CLIENT_ID` and an unreachable network all present as a confident 
   matches a discarded `.catch(…)`, of which `src/` has none — while `src/` holds **ten** `catch {`
   blocks, these two among them. Recorded so the next reader does not take that sentence as clearance.
 
+- **Six citations name `prd/4-dev-oauth-origin.md` as a live document and it has not existed since
+  plan 8 closed. FOUND AND MEASURED 2026-11-23, during the `git show` pointer repair; deliberately
+  not fixed in that sitting, which was one step.** It is the *other* half of the same defect class
+  and the one a pointer sweep cannot see, because these citations carry **no `git show` line at
+  all** — nothing to run, so nothing reports `BROKEN`. The sites:
+  `supabase/functions/_shared/oauthOrigin.ts`:1, `mal-oauth-callback/index.ts`:112,
+  `mal-oauth-start/index.ts`:36, `supabase/migrations/20261014000000_oauth_return_origin.sql`:1,
+  `__tests__/oauthOrigin.test.ts`:1, and this file's own gate line 31. Five of the six read as
+  though the file were there to open. **The final revision is `dcb6998`** — the parent of `03a7ee1`
+  ("Close out plan 8 — dev and production both sign in"), which deleted it.
+- **`prd/3-welcome-greeting.md` is a seventh, and a milder one:** `src/domain/displayName.ts`:1
+  does say "deleted when its last check cleared", so it misleads nobody — it just gives the reader
+  nothing to run. Its last two commits are `766a3c0` and `45c4946`.
+- **Why this is a step and not a tidy-up:** the plan 14 condition has to be checked site by site
+  first (does each comment already restate what it relies on?), and the five code sites are the MAL
+  OAuth allowlist — the one place `CLAUDE.md` says to flag before touching. It is prose only, but
+  it is prose about the auth flow.
+- **And the generalisation worth having before it is done:** the pointer check committed 2026-11-23
+  proves every pointer that *exists* resolves. It says nothing about a citation that names a
+  deleted file and offers no pointer, which is this entry. A sweep for that is a different grep —
+  every `prd/<n>-<name>.md` string in a tracked file, against `ls prd/`.
+
 ## The sign-off, 2026-11-23 — **four asked, all as recommended, and the re-read then did four things to them**
 
 q1 = **(a)** all five sites. q2 = **(a)** "Couldn't load this summary just now." q3 = **(a)** a compact
