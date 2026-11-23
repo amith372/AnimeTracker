@@ -8,7 +8,7 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-22
+> ## What a session told "continue" does, as of 2026-11-23
 >
 > > ✅ **PLAN 52 IS COMPLETE IN CODE — steps 3, 4 and 5 all landed 2026-11-22. It owes CHECK U and
 > > CHECK Y, both the user's, and `prd/38` is kept until both clear.** **The 59-vs-63 question was put to the
@@ -108,12 +108,10 @@ check the user runs, and stop.
 > > **not** the unreproduced tab-bar entry below it; different screen, and this one is measured.
 > >
 > > **NOTHING HAS BEEN PUSHED SINCE 2026-11-21 — `git log
-> > --oneline origin/master..HEAD | wc -l` says 71 unpushed, measured 2026-11-22 after round
-> > THIRTY-SEVEN's commit. The figure here before it read 66, also marked measured, and it was
-> > wrong by four: exactly one commit landed in between, so 67 was the most it could have been.
-> > That is the second time this banner's running figure has been caught drifting, so **run the
-> > command and distrust the number beside it, this one included** (it read 58 earlier on
-> > 2026-11-22, before plan 52's last steps and round thirty-six landed). ASK BEFORE
+> > --oneline origin/master..HEAD | wc -l` says 74 unpushed, measured 2026-11-23 after plan 68's
+> > build. **RUN THE COMMAND; DO NOT TRUST THIS NUMBER, INCLUDING THIS ONE** — the figure here has
+> > now been caught drifting twice. It read 66 "measured" on 2026-11-22 when 67 was the arithmetic
+> > maximum, and 58 earlier that day. The only reliable figure is the one you just ran. ASK BEFORE
 > > PUSHING**; the old blanket permission was spent on a backlog that no longer exists. The tree
 > > is clean. **Count it, do not carry this number forward** — the running tally in this banner
 > > had drifted by one before it was measured, which is what a hand-incremented count does.
