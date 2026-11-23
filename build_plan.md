@@ -13,8 +13,12 @@ check the user runs, and stop.
 > > 🚨 **EVERY CHECK IN `CHECKS.md` WAS RUN AND REPORTED PASSED ON 2026-11-23 — ALL EIGHTEEN, IN
 > > ONE SITTING, ON THE USER'S REPORT. THE CHECK GATE IS EMPTY (34 of 34) AND NO LETTERED CHECK IS
 > > OUTSTANDING ANYWHERE.** The three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K,
-> > L, M, N, Q, R, S, T, U, X, Y, AA) are ticked here and in `CHECKS.md`. **The next check written
-> > takes AB** — A–Z and AA are spent. **Plan 3's region move is unblocked for the first time**, and
+> > L, M, N, Q, R, S, T, U, X, Y, AA) are ticked here and in `CHECKS.md`. ~~**The next check written
+> > takes AB** — A–Z and AA are spent.~~ **CORRECTED 2026-11-23: the next one takes `AD`.** A–Z and
+> > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
+> > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
+> > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
+> > is run**, which is the whole reason this sentence was wrong. **Plan 3's region move is unblocked for the first time**, and
 > > it is still scheduled last.
 > >
 > > **Three ticks carry a shortfall, and they are recorded rather than buried — the user made that
@@ -27,8 +31,20 @@ check the user runs, and stop.
 > > by script on 2026-11-14.
 > >
 > > **What closed, and what that deleted.** Plans **38, 39, 43, 46, 48, 52, 58 and 68** all owed
-> > nothing but checks and are now closed; their sections still sit under "The plans with work left"
-> > and **the compression to one line each has not been done**. `prd/29` and `prd/34` are
+> > nothing but checks and are now closed. **THEIR SECTIONS WERE COMPRESSED 2026-11-23**, which is
+> > what this line used to say had not been done: eight entries in "The finished plans" in place of
+> > **1,091 lines** of plan section, plus the **30 lines** of "What is still owed" those same plans
+> > had paid off, and plan 67 moved into numeric order while the section was open. **What was lifted
+> > out rather than dropped:** the two question-ordering rules (plan 43's q1, plan 46's
+> > dependency-first) and the four source-text-test rules, all now in "Standing lessons", because
+> > **eight PRDs cite them by plan number** and a compressed section cannot answer a citation; plan
+> > 46's standing instruction about `favicon.png` on the day plan 47 step 5 is ticked, kept in its
+> > own entry; and plan 38's one unanswered decision, the genre dialog's "Clear all" resetting the
+> > mode. The preamble under "The plans with work left" went too — it held four stacked counts, each
+> > stale, where the rule is to count the headings. **Its own check is one UNLETTERED line under
+> > "Checks that are not gate lines"**, because `AB` and `AC` are already plans 70's and 71's — the
+> > same finding that corrected this banner's letter sentence above, where taking AB here would have
+> > been the third sitting to claim it. `prd/29` and `prd/34` are
 > > **deleted** — but **"nothing having cited them" was FALSE, and the `prd/36` defect this sitting
 > > says it avoided on purpose for seven PRDs was committed by accident for these two.** `prd/34`
 > > was cited by path from **twelve live sites across five files** (`app/(tabs)/index.tsx`:620,
@@ -245,8 +261,9 @@ check the user runs, and stop.
 > > **PLAN 48 WAS SIGNED OFF AND STEPS 4 AND 5 BOTH LANDED, all on 2026-11-21.** It was the **last
 > > unsigned PRD in this file**, so "continue with the sign-offs" had nothing to take — and after
 > > round thirty-six wrote **and signed** plan 67 on 2026-11-22, it has nothing to take again. Step 2's measurement (the login column, on the user's own dev server) is what
-> > unblocked it, and the whole sitting is in `prd/34`'s `## SIGNED OFF 2026-11-21` block and in
-> > plan 48's own section. Four questions went to the user; q6 and q7 were settled by verification;
+> > unblocked it, and the whole sitting is in `prd/34`'s `## SIGNED OFF 2026-11-21` block
+> > (`git show 6e2c568:prd/34-one-mark-six-roundnesses.md`), that plan's section having been
+> > compressed 2026-11-23. Four questions went to the user; q6 and q7 were settled by verification;
 > > **the re-read forced an eighth the PRD did not contain** — the chosen bands clip *more* ink than
 > > the old formula at the 26px site, which is why the radius scale now has `xs: 6`. **q3 came back
 > > *unchanged* (76)**, so no mark got bigger and q5 is nearly moot.
@@ -831,7 +848,8 @@ check the user runs, and stop.
 >
 > ### Round twenty-eight RAN 2026-11-19 and brought its own candidate — **the ninth time in ten
 > rounds.** It is `prd/44-the-remove-that-says-nothing.md` and **plan 58**, signed off and complete
-> in code the same day; what the round found is in that file and in plan 58's section. **The round
+> in code the same day; what the round found is in that file, plan 58's section having been
+> compressed 2026-11-23. **The round
 > also left one new candidate behind it** — `app/(tabs)/recommend.tsx` having no `Snackbar` at
 > all — and **round twenty-nine took it**, which is the first time in nine rounds an inherited entry
 > was the pick.
@@ -1780,6 +1798,58 @@ sessions of 2026-10-23 did, and claim a plan number by message rather than assum
   publish, a product call, anything outward-facing. Simplify the question, never the decision, and
   never resolve a real ambiguity by picking quietly.
 
+- **Two rules about *which* question to ask, and in what order — both learned by a plan that nearly
+  built the wrong thing. Eight PRDs cite them, which is why they are here rather than in a plan
+  section.** **A question whose two answers share a symptom must be asked on the cause** (plan 43's
+  q1, 2026-11-15): the first answer named the landing — *"it went to the Library top"* — which
+  **both** branches produce, so taking it at face value would have closed the plan with no code
+  against a complaint that was live. The distinguishing fact was never where you land but **how the
+  series page had been opened**, and asking that separately is what found the bug. **And when one
+  question's answer changes what another question costs, ask them in separate rounds, dependency
+  first** (plan 46, 2026-11-16): "how much headroom" decided what "which format" could even be, and
+  asking both in one round would have produced a 512px PNG and a success criterion quietly relaxed
+  to fit it. **A criterion that moves to accommodate an answer is the failure this ordering
+  prevents.**
+
+- **"Read the source, never answer from memory" covers our own installed packages, not only a
+  vendor's pages. Plan 46, 2026-11-16.** `prd/32` recommended PNG over WebP on the ground that
+  WebP rendering "has not been verified here" — and four greps of `node_modules` settled it:
+  `expo-image` 57.0.2 declares `SDWebImageWebPCoder` in its podspec and registers it
+  unconditionally at module init, Android decodes through Glide, web renders a plain `<img>`, and
+  `webp` is in Metro's default `assetExts`. **A PRD's own hedge about a package we have installed
+  is a grep, not a risk.**
+
+- **What a source-text test has to do in this repo, paid for four times over.** These tests are the
+  main verification route for anything with no render harness, so each rule below cost a green suite
+  that proved nothing:
+  - **Strip comments before asserting anything** (plan 68, 2026-11-23). All three of
+    `__tests__/announcedControls.test.ts`'s negative assertions failed on their first run **against
+    comments** — each edited site explains in a comment why it does *not* use the prop the test
+    forbids. An absence claim over raw source is really the claim "nobody has written this word
+    down", which is not the claim. The **positive** assertions need the same treatment for the
+    mirror reason: `toContain` is satisfied by a comment mentioning a prop, so a label could be
+    documented and never rendered with the suite still green.
+  - **Match with `[^\r\n]*` over the whole string, never `/.*$/` per line** (plan 68). **The repo
+    has mixed line endings** — `app/series/[id].tsx` is CRLF while `app/reconcile.tsx` and
+    `app/onboarding/new-shows.tsx` are LF — and without the `m` flag the `\r` left by a split on
+    `'\n'` is in the way of `$`, so the first stripper silently stripped nothing on one file of
+    three and the test reported what looked like a defect in the code.
+  - **A mutation check must assert that its own mutation applied** (plan 68). One mutant's pattern
+    spanned a line break with `\n` against the CRLF file, `replace` changed nothing, the suite
+    stayed green, and for a minute that read as a hole in the test.
+  - **Count occurrences rather than asserting presence, the moment two call sites agree** (plan 48
+    step 5). `toContain` cannot tell one file drawing the mark twice at the same size from drawing
+    it once, so the pair step 5 had just collapsed could have drifted apart again silently.
+
+- **"Every expected figure derived on paper" covers a test's *inputs* too, not only its expected
+  values. Plan 43, 2026-11-15, and the gap cost eight weeks.**
+  `__tests__/backDestination.test.ts` hand-built every fixture from Expo Router's route tree — and
+  the route tree is *right*. But the function is never handed the route tree; it is handed the
+  one-route `__root` slot above it. The expected values were derived exactly as `CLAUDE.md`
+  requires; the **input shape** was assumed, and nothing in the discipline catches that. Four
+  pre-existing tests fail against the old code once fed the real shape, which is the proof that they
+  had been testing a state production never produces.
+
 ## The check gate — all thirty-seven clear before plan 3 starts · **34 of 34 clear — THE GATE IS EMPTY, 2026-11-23.** 13, 14 and 35 were all run by the user and reported passed in one sitting, together with every lettered check outside the gate; 13 finally got the untracked MAL show it was waiting for, 14 got a MAL password typed at a keyboard, and 35 ran on the deployed site without a push because `app/reset-password.tsx` is already in `origin/master`. **Plan 3's region move is unblocked.** · *(previously 31 of 34, 2026-11-14)* — *the headline read "thirty-six" until 2026-11-10; the lines are numbered 1–37 with no gaps and always were, the count having gone unupdated when line 37 was added 2026-11-07. The count drifted again and was recounted off the boxes on 2026-11-13: it read "25 of 37" while 29 lines were ticked, so **count the `- [x]` lines rather than editing this number by hand**. The three left are 13, 14 and 35 — 16, 17 and 18 were dropped from the gate on 2026-11-14 (see below), which is why the denominator moved from 37 to 34.*
 
 **`CHECKS.md` is this gate rewritten for the person running it** (2026-11-10), grouped by sitting
@@ -2541,7 +2611,8 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AB** — A–Z and AA are spent. Three of those ticks carry a shortfall
+> next check written takes **AD** — A–Z and AA are spent, and **`AB` is plan 70's and `AC` plan
+> 71's**, both claimed in a PRD and neither built (`prd/56`:619-620). Three of those ticks carry a shortfall
 > that is recorded rather than buried: **I and K were ticked without their probe numbers** (they
 > asked for console figures, not a verdict), which is why **plan 37 step 3 is closed as abandoned**
 > — K was the measurement that decided whether it ships; and **H's hearing clause was ticked without
@@ -2664,7 +2735,7 @@ more were added since.
   suites**, the new suite being `__tests__/imagePayload.test.ts` — whose two mutations each fail
   their own test and no other. `webp` is in Metro's default `assetExts` and there is no
   `metro.config.js` overriding it; `expo-image` 57.0.2 decodes WebP on all three platforms (the
-  sign-off's four greps, recorded in plan 46's section).*
+  sign-off's four greps, now the installed-packages bullet in "Standing lessons").*
 - **PASSED 2026-11-23, user-reported.** **The selected Catch-up kind tab's label — check R (2026-11-15).** Open
   **For you → Catch up** and read the **selected** chip in the Seasons / Movies / Future releases
   row: it must say its own name and count, white on Control Blue. Before the fix it was a blank
@@ -3238,6 +3309,18 @@ more were added since.
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
   reason you do not agree with, or the Faint Ink correction reading as a contradiction of
   `DESIGN.md:131` rather than a narrowing of it.
+- **The eight compressed plans — written 2026-11-23, and deliberately unlettered: `AB` is plan 70's
+  and `AC` is plan 71's (`prd/56`:619-620, which settled a collision between those two over AB), so
+  a letter here would have been the third sitting to take one.** Read
+  the eight new entries for plans 38, 39, 43, 46, 48, 52, 58 and 68 under "The finished plans" — one
+  screen — and say whether anything you would have wanted is gone. **Failure is specific, not a
+  feeling:** a decision you still need that now exists nowhere (the four it kept on purpose are
+  plan 38's "Clear all" resetting the mode, plan 46's `favicon.png` instruction, plan 52's three
+  `findUserIdByEmail` constraints via `prd/38`, and plan 58's write-reporting census), or a `git
+  show` line in one of them that does not resolve when you run it. **What is deliberately not in
+  them**, so it is not read as a loss: the testing rules and the two question-ordering rules moved
+  up to "Standing lessons" because eight PRDs cite them by plan number, and everything else is in
+  `git log`, in the kept PRDs and in the code's comments.
 
 ## What is still owed
 
@@ -3329,12 +3412,6 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   viewport it covered the privacy notice's own "I understand — continue" button and no click could
   reach it. 200px is not a viewport anyone has, so this is a note rather than a defect.
 
-- **The × should land you where you were last — PROMOTED, 2026-11-14.** It is
-  `prd/29-back-where-you-were.md` and **plan 43** now, written and awaiting sign-off; the two
-  branches the reading **settled** (the caption is unreachable, the lost state mostly evaporates),
-  the two candidates that are left, the ungated sibling tabs that constrain the remaining one and
-  the six open questions are all there rather than here. **Its question 1 is the user's alone** —
-  which of the two symptoms they saw — and the answer may close the entry with no code.
 - **The shared list page reads too small — PROMOTED, 2026-11-14.** It is
   `prd/27-share-page-scale.md` and **plan 41** now, written and awaiting sign-off; the row's real
   278px measure, the status label that **already truncates at 12px**, the two things this entry had
@@ -3352,10 +3429,6 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   `prd/26-many-drop-reasons.md` and **plan 40** now, written and awaiting sign-off; the eleven
   consumers, the storage decision (and the false claim this entry used to make about it), the
   `add_series` hazard and the seven open questions are all there rather than here.
-- **"For you"'s poster grid has a narrow left gutter and a wide right one — PROMOTED, 2026-11-14.**
-  It is `prd/25-even-gutters.md` and **plan 39** now, signed off with step 1 landed; the cause
-  (fixed-width cards in a wrapped row pack from the left, so the right gutter carries the whole
-  remainder), the four candidate fixes and the one open decision are all there rather than here.
 - **Arc tracking covers one show, and three more have the same shape — PROMOTED, 2026-11-14.** It is
   `prd/28-more-arc-tracked-shows.md` and **plan 42** now, written and awaiting sign-off; the four
   consumers (one of which this entry named by a function that does not exist), the import path's
@@ -3375,8 +3448,8 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   — 83 test files, so the regression net is not a gap worth a plan.
 - **A dead MAL refresh token deletes the only record that says which account you are — PROMOTED,
   2026-11-16.** It is `prd/38-the-link-that-deletes-the-way-back.md` and **plan 52**, round
-  twenty-four's pick, brought by that round. One line, because the PRD and plan 52's section hold the
-  rest — **what a future round needs is only that the MAL failure paths have already been read**:
+  twenty-four's pick, brought by that round. One line, because the PRD holds the rest (plan 52's
+  section was compressed 2026-11-23) — **what a future round needs is only that the MAL failure paths have already been read**:
   `user_metadata.mal_user_id` is written at `mal-oauth-callback`:97/:115/:136/:145 and read nowhere,
   both writes are best-effort by design, resolution keys on `mal_accounts.mal_user_id` alone, and the
   synthetic email is derived from the MAL id. Also cleared in the same reading and not to be
@@ -3640,18 +3713,6 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   **`retro`** — worth running, at the wrong moment: its output is proposals for more checks and
   steering files, which is what to spend *after* the gate is empty, not while 34 checks wait.
 - **Phase 13's list-performance cleanup** is still open in `PLAN.md` and untouched by this plan.
-- **"Let the mark be large" on the login screen — PROMOTED, 2026-11-16.** It is
-  `prd/34-one-mark-six-roundnesses.md` and **plan 48** now, written and awaiting sign-off. Round
-  twenty's pick, chosen by the user from four candidates. **Everything this entry used to say is in
-  that file, and three of its claims are corrected there:** "any size up to 170 is a one-line change"
-  (the line also sets the **corner radius**, at a fixed 0.3 of the side — 45px at a drawn 150);
-  "four draw sites at three sizes" (there are **seven at six**, two of them on the share page); and
-  `DESIGN.md`:318's own inventory of radius one-offs, which says two and should say eight. The two
-  free copy fixes it named **both landed 2026-10-22** and are confirmed in the PRD rather than
-  carried on. The asset half of the correction stands: 512px covers a drawn size up to **170px at
-  3× DPR**, so no q3 answer at or below 170 costs any asset work. Seven questions, each with a
-  recommendation, **q1 to be asked alone.**
-- ~~**`src/theme/colors.ts`'s `shadows` use the deprecated `shadow*` style props.**~~ **Paid
   2026-10-22** by plan 28 step 2, in the same sitting as moving `shadows` into `Palette`, as that
   step said it would. It is a `depth()` resolver, not the find-and-replace ruled out here:
   `shadow*` on native, where it is still the correct iOS API, `boxShadow` on web, both built from
@@ -3712,14 +3773,6 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   reach `tasteFingerprint`, whose own comment rules out "season progress short of completion" so a
   tick cannot cost a Groq call. Eight open questions; q1 (does `WONT_WATCH` count as progress) and
   q2 (`DEPTH_BONUS`, a derived table) are the two with real stakes.
-- **The Remove that says nothing — PROMOTED, 2026-11-19.** It is
-  `prd/44-the-remove-that-says-nothing.md` and **plan 58**, round twenty-eight's pick, brought by
-  that round. One line, because the PRD and plan 58's section hold the rest — **what a future round
-  needs is only that the write-reporting census has now been run and must not be re-run**: every
-  write call site in `app/` was read against how it reports, and all of them do except
-  `app/series/[id].tsx`:247's Remove; the one other swallow (`clearNewSeasonAvailable`:139) carries
-  a stated reason; and there is no cross-screen message channel anywhere
-  (`useLocalSearchParams` is in three files, none of them a tab screen).
 - ~~**`app/(tabs)/recommend.tsx` has no `Snackbar` at all**~~ — **PROMOTED 2026-11-19**, round
   twenty-nine's pick and the user's choice of the three put up. It is
   `prd/45-the-refresh-that-never-comes-back.md` and **plan 59**, signed off the same day. One line, because the PRD
@@ -3789,19 +3842,6 @@ checks live. The gate's own detail bullets name the plan each line belongs to, w
 numbers are not repeated here except where this file had already stated them. What each plan found,
 decided and cost is in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
-- **Plan 67 — The keys that deny the filters** · written, signed and done 2026-11-22, one
-  step; **check Z passed the same day**. Round thirty-six's candidate. The public share page keyed
-  its list by index into the *filtered* array while three chip rows narrow it, so a tap slid every
-  row below the first removal onto another show's cell and `expo-image` held the previous cover —
-  posters beside the wrong titles, on the one route a stranger can land on. `toSharedLibrary` now
-  stamps each row with its position in the **unfiltered** response. **Two things worth knowing
-  live in tests rather than here:** a source-text test requires
-  `supabase/functions/shared-library`'s `.order('title')`, because the stamped position is an
-  identity only while the server's order is deterministic and nothing client-side can enforce it;
-  and the key test is written as the defect, asserting the survivors of a filter keep `1, 3, 4`
-  where an index would have called them `0, 1, 2`. Sign-off withdrew two options because a
-  content-derived key can make React omit a row. `prd/53-the-keys-that-deny-the-filters.md`
-  deleted when Z passed.
 - **Plan 1 — Recommendations with deeper taste and real variety** · done 2026-10-14. Nine steps,
   all checked. `prd/1-recommendation-variety.md` deleted when step 8 landed; what it left owed is
   in "What is still owed".
@@ -3872,38 +3912,110 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
 - **Plan 30 — What the finished critique found** · 30a, 30b and 30c built 2026-11-06; 30d
   re-verified the same day and its two live items became plan 14's PRD (deleted 2026-11-12),
   signed off and built in full 2026-11-06/07. Checks are gate lines 32 and 33, plus 30c's read above.
+- **Plan 38 — The genre dialog** · raised by the user 2026-11-10 with a screenshot, mid-check-32;
+  complete in code 2026-11-14, three steps; **checks J, L and M all passed, L and M on 2026-11-23**.
+  A `Dialog.ScrollArea` with nothing scrolling inside it, then a search box above ten genres and an
+  any/all mode — both inside `GenreFilterControl`, so the wide dialog and the phone sheet get them
+  from one component and cannot drift. `src/domain/genreSearch.ts` and `src/domain/genreFilter.ts`
+  hold every decision as a pure function and carry the q numbers in their comments.
+  `prd/22-genre-dialog.md` deleted 2026-11-23, its 28 citations re-pointed first; it resolves with
+  `git show 5cb3e21:prd/22-genre-dialog.md`. **One decision beyond the seven the PRD answered,
+  flagged when it landed and still standing:** the genre dialog's own "Clear all" resets the mode
+  too, not only `clearFilters`. Say so if you want it back.
+- **Plan 39 — The poster grid's uneven gutters** · signed off and built out 2026-11-14, both steps;
+  **check N passed 2026-11-23**, eight of its nine clauses having gone by script on the 14th.
+  `src/domain/cardGrid.ts`'s `gridWidthForCards` plus `useCappedGridWidth`, which caps **and
+  centres** the heading and its grid as one column — the PRD's own `alignSelf: 'flex-start'` would
+  have rendered exactly what the screen already rendered, and centring the grid alone would have
+  pulled the first card off its heading. `prd/25-even-gutters.md` deleted 2026-11-23; it resolves
+  with `git show 0475847:prd/25-even-gutters.md`.
+- **Plan 43 — The × should land you where you were** · built 2026-11-15; checks O and P both ran
+  that day and **check Q passed 2026-11-23**, all three clauses. `useRootNavigationState()` is not
+  the root Stack but Expo Router's one-route `__root` slot, so `routePathBelow` could only ever
+  return `null`: the × had never once called `router.back()`, it always ran `router.replace('/')`
+  (which remounts the Library and loses its filter, its search and its scroll), and "Back to
+  recommended" had never been drawn in the app's life. `unwrapInternalRoot` in
+  `src/domain/backDestination.ts` carries the full account and the vendor citations; why eight weeks
+  of green tests missed it is in "Standing lessons". `prd/29-back-where-you-were.md` deleted
+  2026-11-23; it resolves with `git show 51a2384:prd/29-back-where-you-were.md`.
+- **Plan 46 — The mark that weighs four megabytes** · complete in code 2026-11-16, five steps;
+  **check S passed 2026-11-23**. `AtLogoMark` stopped `require()`ing a 4,489,518-byte store icon to
+  draw a 34–76px mark and started drawing `assets/mark.webp` at 28,446 bytes; the web export's image
+  bytes fell 4,524,289 → 63,217, and no drawn size changed. The measurement table, the four numbers
+  other work cites and the three byte-identical 4.28 MB copies it declined to rebuild are in
+  `prd/32-the-mark-that-weighs-four-megabytes.md`, which is **kept** — `prd/33` cites it eleven
+  times. **The one thing it left owed:** `favicon.png`, the third copy, gets its own "What is still
+  owed" entry with the 14,510-byte figure **the day plan 47's step 5 is ticked** — `prd/33` q6,
+  answered 2026-11-17, and plan 47's own section repeats the instruction.
+- **Plan 48 — One mark, six roundnesses** · step 2 (the measurement) 2026-11-21, steps 4–6 on
+  2026-11-21/22; **checks V, W and X all passed, X on 2026-11-23**. A flat 0.3-of-the-side radius —
+  whose `40` denominator came from a default size no call site passes — clipped 48 ink pixels at
+  every one of seven draw sites and broke the Scale-First Rule six times. `radii.xs: 6` and
+  `markRadius(size)` band it over the scale and clip zero at all six sizes, and the Library header's
+  34 became 36 so all three header-role marks are one size. **What a reader needs is `DESIGN.md`'s
+  Brand-Mark Shape Rule**, written by step 6, including why the For-you card's `radii.lg - 10` = 6
+  stays that subtraction. q3 came back **76, unchanged**, which is what satisfied criterion 5 — not
+  a size change someone should go looking for. `prd/34-one-mark-six-roundnesses.md` deleted
+  2026-11-23, its twelve citations re-pointed first; it resolves with
+  `git show 6e2c568:prd/34-one-mark-six-roundnesses.md`.
+- **Plan 52 — The link that deletes the way back** · signed off 2026-11-18 and moved to the front of
+  the queue; complete in code 2026-11-22, five steps; **checks U and Y both passed 2026-11-23**.
+  MAL's refresh token lasts one month, and a refused refresh deletes the `mal_accounts` row that was
+  the only thing resolving a MAL identity to a Supabase account — so the synthetic address became a
+  second resolution key. Also: `mal-oauth-callback`'s catch-all stopped rendering backend sentences
+  and MAL's own `error` parameter verbatim; `user_metadata.mal_user_id` stopped being written and is
+  null-cleared, which shrank guardrail #6's inventory by a row; and a dead link now says so once and
+  refreshes `useMalLinkStatus`, where **"Check for new seasons" used to answer it with "No new
+  seasons found"** — the one symptom of the three that looked like success.
+  `prd/38-the-link-that-deletes-the-way-back.md` is **kept** — `prd/15` and `prd/41` cite it by
+  path — and it holds the three things q1's read decided about `findUserIdByEmail` that a later edit
+  must not undo. The side effect it deliberately did not fix (the cron's work list drops an unlinked
+  account silently) is in "What is still owed".
+- **Plan 58 — The Remove that says nothing** · complete in code 2026-11-19, all three steps, the day
+  it was signed off; **check T passed 2026-11-23**, network-off clause included. Remove was the only
+  write in `app/` whose failure was both invisible and not re-offered, and the comment claiming the
+  Library had no snackbar path for it contradicted itself in its own sentence. It commits before it
+  navigates now, reports the Library's own words on failure, and
+  `__tests__/writeFailuresReported.test.ts` holds a **two-entry allowlist** — comment proximity is
+  not the rule — so a new bare swallow names itself and its call. **The write-reporting census it
+  ran must not be re-run:** every write call site in `app/` was read against how it reports and all
+  the others do; the one other swallow (`clearNewSeasonAvailable`) carries a stated reason; and
+  there is no cross-screen message channel anywhere. `prd/44-the-remove-that-says-nothing.md` is
+  kept until plan 59 lands (`prd/45` cites it).
+- **Plan 67 — The keys that deny the filters** · written, signed and done 2026-11-22, one
+  step; **check Z passed the same day**. Round thirty-six's candidate. The public share page keyed
+  its list by index into the *filtered* array while three chip rows narrow it, so a tap slid every
+  row below the first removal onto another show's cell and `expo-image` held the previous cover —
+  posters beside the wrong titles, on the one route a stranger can land on. `toSharedLibrary` now
+  stamps each row with its position in the **unfiltered** response. **Two things worth knowing
+  live in tests rather than here:** a source-text test requires
+  `supabase/functions/shared-library`'s `.order('title')`, because the stamped position is an
+  identity only while the server's order is deterministic and nothing client-side can enforce it;
+  and the key test is written as the defect, asserting the survivors of a filter keep `1, 3, 4`
+  where an index would have called them `0, 1, 2`. Sign-off withdrew two options because a
+  content-derived key can make React omit a row. `prd/53-the-keys-that-deny-the-filters.md`
+  deleted when Z passed.
+- **Plan 68 — The twins that carry no label** · signed off and complete in code 2026-11-23, four
+  build steps; **check AA passed the same day**. `accessibilityState` is absent from
+  react-native-web's forwarded-prop allowlist, so **all ten** of the repo's sites announce nothing
+  on web and `aria-expanded` is the only form that works on both platforms; the sharpest symptom
+  was Space **scrolling the page** on a roleless `Pressable` instead of expanding the synopsis.
+  Four files and `__tests__/announcedControls.test.ts`. What it paid for about testing this repo is
+  in "Standing lessons"; the seven `checked`/`selected` sites it left out of scope became plan 70.
+  `prd/54-the-twins-that-carry-no-label.md` is kept until plans 69 and 70 land — `prd/55` and
+  `prd/56` cite it five times between them.
 
 ---
 
 # The plans with work left
 
-**Twenty-four sections as of 2026-11-16, and eleven have unbuilt code: plan 37, plan 40, plan 41,
-plan 42, plan 44, plan 45, plan 47, plan 48, plan 49, plan 50 and plan 51 — plan 43's remaining code
-is scroll restoration or nothing, and its step 2 decides which.** (Plan 38 was on this list until
-2026-11-16 while the sentence below it already said it was complete in code; it is off it now.) **Count the `# Plan` headings
-below rather than editing this number by hand** — the same rule the check gate's headline carries,
-and for the same reason: this sentence read "eighteen" and "seven" for a day after plans 46 to 49
-were written. Plans 46 to 51 are the newest; **43 is signed off and its step 2 is the user's**, 46 is
-complete in code and owes only check S, and every one of the other ten is a session's only move,
-each one's step 1 being a sign-off.
-**Plan 44 and plan 41 are the one pair with an order between them: 44 first** (`prd/30` q3 — 44
-closes the truncation that is plan 41's bug-fix warrant, so signing 41 first wastes its status-line
-work).
-Plan 38 is complete in code and plan 37's step 3
-waits on the user reading step 2's probe, so those two are not takeable.
-Plan 39 was signed off and built out entire on 2026-11-14 and has only its check left.
-**Eleven sections as of 2026-11-10, and two of them had unbuilt code: plan 37 and plan 38**
-(the latter raised by the user mid-check-32, whose step 1 is a fix and so needs no sign-off), whose
-step 1 is its sign-off, so a session cannot take it until that lands. The other nine — plans 3, 31,
-32, 33, 34, 35 and 36, plus 26g and plan 27 step 6 — are **checks, decisions or conditions only**.
-The last code built was plan 36 step 3, on 2026-11-10. (The count in this sentence said "six"
-until 2026-11-09 while nine headings sat below it, which is why it now states what it is.) Plans 33,
-34 and 35 were each built out entire on 2026-11-09 and what is left of all three is checks. The other three have never been work a session can
-take: one needs a device (26g), one is a
-condition rather than a step (plan 27 step 6), and the region move is last behind the gate whatever
-else happens. **Plan 2 and plan 25 cleared 2026-11-08; plan 31 was built out the same day and plan
-32 on 2026-11-09** — what is left of those two is checks and the decision to send a notice, both in
-the sections above.
+**Count the `# Plan` headings below rather than editing a number into this sentence** — a standing
+rule here and on the check gate, because every count this preamble ever stated had gone stale within
+a day. **Every ordering constraint is stated in the heading of the plan it binds** — plan 41 after
+44, plans 64 and 66 after 63, plan 71 after 69, and plan 3 last of all whatever else happens — so
+nothing here repeats them. **A plan whose last check has cleared is compressed into "The finished
+plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
+in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
 # Plan 37 — the list that cannot fill itself · **STEP 3 CLOSED AS ABANDONED 2026-11-23. Check K — the probe reading that decided whether step 3 ships — was ticked without its numbers, so the measurement that would have justified building it does not exist. `prd/21` is KEPT rather than deleted: it is the only written form of what step 3 would be, and re-opening this means re-running the probe first.** Signed off and probed 2026-11-14**
 
@@ -3957,206 +4069,6 @@ one-turn-per-series property, the unknown multiplier, and the real price of merg
 into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new category of MAL-obtained
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
-
-# Plan 38 — The genre dialog · **CLOSED 2026-11-23 — checks L and M both passed, so all three of J/L/M are clear and the plan owes nothing.** Raised by the user 2026-11-10 with a screenshot, mid-check-32; complete in code 2026-11-14, all three steps that day.** `prd/22-genre-dialog.md` was kept until L and M cleared, the way `prd/14` was kept until its last check did — **both cleared 2026-11-23 and it is RE-POINTED AND DELETED the same day: 28 citations across six files, the largest of the seven, all now reading `plan 38`, with `git show 5cb3e21:prd/22-genre-dialog.md` behind each file.**
-
-**What was seen:** in "Filter by genre", the last row ("Delinquents" and its checkbox) sits
-**underneath** the "Clear all" / "Done" row, text over text, and the list below it cannot be
-reached at all.
-
-**The cause, verified in the installed package rather than recalled.**
-`node_modules/react-native-paper/src/components/Dialog/DialogScrollArea.tsx` renders a plain
-`View`, and its own doc comment says so: *"The component only provides appropriate styling. For the
-scrollable content you can use `ScrollView`, `FlatList` etc."* The genre dialog
-(`app/(tabs)/recommend.tsx`:476) wraps `GenreFilterControl` in a `Dialog.ScrollArea` carrying
-`maxHeight: 400` — **and nothing that scrolls**. `GenreFilterControl` is a bare
-`<>{genres.map(…)}</>`, so a genre list longer than 400px simply overflows its own box and runs
-under `Dialog.Actions`.
-
-**It is a regression with its cause written in the code.** `GenreFilterControl`'s comment states
-it *"was a `FlatList` while it owned its dialog's scroll area"* and was flattened so it could sit
-inside the phone sheet's `ScrollView`. That conversion was right for the sheet and left this dialog
-with no scroller. **The phone sheet at :548 is correct** — it wraps its children in a real
-`<ScrollView>` — so this is **one call site, not a pattern**: :476 is the only `Dialog.ScrollArea`
-in the file without a scroller inside it.
-
-**The overlap and the unreachable rows are one defect, not two** (asked 2026-11-10, answered
-here so it is not re-derived). `Dialog.Actions` is the next sibling after the 400px box and is laid
-out at its bottom edge; the unclipped rows keep going past that edge, so they pass *under* the
-actions row. Bounding the content at 400px removes both symptoms at once — there is no second fix
-owed for the overlay.
-
-**Step 1 — the fix. DONE 2026-11-14.** `GenreFilterControl` at `recommend.tsx`:480 is now wrapped
-in a bare `<ScrollView>`, the same shape as the phone sheet at :553 — one call site, with a comment
-recording why `Dialog.ScrollArea` is not itself a scroller so the next flattening does not undo it.
-Verified repo-wide first rather than assumed: **every other `Dialog.ScrollArea`** in `app/` and
-`src/` (`series/preview.tsx` ×2, `AddSeriesDialog`, `DropSheet`, `EntryImageDialog`) already holds
-a `ScrollView`, so the defect really was the single site this section claimed. `npx tsc --noEmit`
-and `npx jest` (1080 tests / 76 suites) both clean. **Its check is the user's and is owed check J**
-— a long genre list *and* a short one, since this is the flex/overflow shape the standing
-short-list lesson exists for and a two-genre library would show nothing either way.
-
-**Steps 2 and 3 now have their PRD: `prd/22-genre-dialog.md`, written 2026-11-14, unsigned — seven
-open questions, each with a recommendation.** Read it rather than the summaries below, which are
-kept only because they are what the PRD was written against. **Three of the worries stated here
-turned out not to hold, and the PRD's "What reading the code corrected" section is the authority:**
-  - **"The Library has its own genre filter" — it does not.** `grep -ic genre` on
-    `app/(tabs)/index.tsx` returns **0**; its three narrowing controls are the status chip, the
-    search box and the count lens. Nothing is owed there.
-  - **"Three screens disagreeing" — only one can.** The share page's genre filter is
-    **single-select** (`app/s/[slug].tsx`:133, `useState<string | null>`), so any/all is meaningless
-    there. The Recommend dialog is the app's only multi-select genre filter.
-  - **"`all` surviving a clear can leave the list empty, which check 27 forbids" — it cannot.**
-    `matchesGenre` short-circuits on `selectedGenres.length === 0`, so with nothing selected the
-    mode is inert. Still worth deciding, but as tidiness, not as a broken button.
-  **And two things this section never said:** the genre filter applies to **Catch up as well as
-  Recommended** (so a mode changes both tabs), and **`genreButtonLabel` is read by the button and
-  by both empty states**, so quoting the mode in that one string satisfies check 27 everywhere at
-  once.
-
-**`prd/22` was SIGNED OFF 2026-11-14 — all seven answers taken with the recommendation**, and the
-steps were renumbered by it: **2a is the search box, 2b is the mode toggle.**
-
-**Step 2a — the search box. BUILT 2026-11-14.** `AppSearchbar` inside `GenreFilterControl`, so the
-wide dialog and the phone sheet get it from one component and cannot drift (plan 14 step 1's point).
-`src/domain/genreSearch.ts` holds the three decisions as pure functions — the threshold
-(`GENRE_SEARCH_MIN_OPTIONS = 10`, read off the 400px box at the ~52px row check J measured), the
-substring filter, and the empty message that **quotes the query** (check 27's rule on the one list
-that check never reached). **12 tests, derived on paper** — and one of them caught its own author:
-the expected result for the query `"a"` was written by eye and included *Super Power*, which has no
-`a` in it. The test failed, the expectation was corrected, and the code was never touched. That is
-the rule about deriving figures on paper working exactly as intended.
-**Two details that are decisions, not defaults.** The threshold reads `genres.length`, **not** the
-filtered length — reading the filtered one would make the box delete itself the moment a query
-narrowed the list below ten, i.e. mid-word. And the box sits **inside** the scroller rather than
-pinned above it, because in the phone sheet this control is one section in the middle of a
-`ScrollView` with three controls above it and there is nothing to pin to.
-**Verified by script on a guest, mechanics only — the user's check is below.** 5 of 5: the box
-appears at exactly 10 genres and not at 3 (which is also why **check J still passes 9/9** — the
-short-list box is still 158px for 3 rows, so the search box really is absent there); typing `act`
-left exactly `Action`, derived before typing; the box shrank **400px → 116px**; `zzz` drew
-`No genre matches "zzz".`; clearing restored all 10.
-
-**Step 2b — the mode toggle. BUILT 2026-11-14.** `src/domain/genreFilter.ts` holds all three
-decisions as pure functions: `matchesSelectedGenres(genres, selected, mode)`, `genreFilterLabel`
-(`"all of 3 genres"` for two or more, the plain genre name for exactly one — Q5), and
-`DEFAULT_GENRE_MATCH_MODE`, which is `'ANY'` and is read by both the initial state and every reset
-so the default and the reset cannot come apart. A `SegmentedButtons` row inside
-`GenreFilterControl` — so the wide dialog and the phone sheet get it from the one component (plan
-14 step 1) — labelled **"Any of these" / "All of these"**, which is a decision: "All genres"
-collides with the button's own zero-selection label, which already means *no genre filter at all*.
-Rendered unconditionally, unlike the search box, which has a threshold; the toggle is the dialog's
-own question and a control that comes and goes is harder to find than one that is always there.
-**26 tests derived on paper**, and the five mutations that should break them do (ALL collapsed to
-ANY: 3 fail; the direction reversed: 6; the empty-selection short-circuit removed: 2; the label
-claiming a distinction at one genre: 3; the default flipped to ALL: 1). 1137 tests / 79 suites,
-`npx tsc --noEmit` clean.
-**One decision beyond the seven the PRD answered, and it is flagged rather than buried:** the genre
-dialog's own **"Clear all"** resets the mode too, not just `clearFilters`. Q6 answered only for
-"Clear filters"; the same reasoning applies to the genre filter's own clear, and two clears
-disagreeing about the mode is the drift to avoid. Say so if you want it back.
-**Verified by script on a guest, mechanics only** (`scripts/capture/check-genre-mode.mjs`,
-11 of 11) — and the *first* run of that script proved nothing and was rewritten: it picked two
-genres off the same single card, where the union and the intersection are the same row, so ANY and
-ALL returned identical lists and every clause passed without ever telling them apart. With a pair
-that discriminates: ANY over two genres returned the derived union (2 cards), ALL returned the
-derived intersection (0), and the empty state read **`Nothing here matches "all of 2 genres".`** —
-criterion 6, live. The 400px box still measured 400.0 with the toggle in it, so owed check J's
-budget survives. **The user's check is owed check M.**
-
-**Step 3 — an any/all toggle. Built as `prd/22`'s step 2b, 2026-11-14 (see above); the wording
-below is what the PRD was written against, kept because the answers are read against it.** Asked
-for by the user 2026-11-10, in the same
-dialog as step 2 and therefore **the same PRD and the same sign-off**: one screen, one decision.
-Today the filter is **OR**, and that is a *recorded* choice, not a default — `recommend.tsx`:285-289
-carries the comment *"OR, not AND — a show tagged both Action and Comedy should show up whichever
-of those two the user picked… Matches how the genre chips read"*. So **this step amends a
-documented decision, and the PRD has to say why the choice is now the user's rather than ours**
-instead of quietly flipping a predicate.
-
-**The predicate is one line; everything expensive is downstream of it**, and these are what the PRD
-must settle:
-  - **The empty state.** `genreButtonLabel` reads "3 genres". In **all** mode an empty list is the
-    *normal* outcome of picking three, and "3 genres" alone does not say why nothing matched — it
-    has to quote the mode. **This is check 27's rule** ("name what emptied them"), which passed
-    2026-11-10 and would be reopened by shipping step 3 without it.
-  - **The filter badge.** Check 33's rule is that the badge counts only controls that **narrow**.
-    A mode toggle narrows when it is on `all` and not when it is on `any`, so it is the first
-    control that is sometimes a filter and sometimes not. **Decide this explicitly** — it is the
-    exact distinction check 33 was written to protect.
-  - **`clearFilters`.** It resets the three narrowing controls and deliberately leaves sort alone.
-    If `all` survives a clear, "Clear filters" can leave the list still empty — which **check 27
-    forbids** ("restores the list in one press"). So either the mode resets with them, or it is not
-    a filter and the badge must agree.
-  - **Where else it applies.** The Library has its own genre filter with its own `clearFilters`
-    (`app/(tabs)/index.tsx`), and the share page has a genre chip row. The user asked about the
-    Recommend dialog only; whether the other two gain the toggle is open, and **three screens
-    disagreeing about what selecting two genres means is the thing to avoid**.
-  - **The trap:** `all` with three or more genres returns almost nothing on a normal library. Not a
-    reason to refuse it — it is what the user asked for — but the empty state above is what keeps
-    it from reading as a broken filter.
-
-# Plan 39 — The poster grid's uneven gutters · **CLOSED 2026-11-23 — check N passed, and it was the last thing owed. `prd/25` is RE-POINTED AND DELETED, same day: ten citations across six files, all now reading `plan 39`, with `git show 0475847:prd/25-even-gutters.md` behind each file.** Signed off and built out 2026-11-14, both steps**
-
-Its PRD was `prd/25-even-gutters.md` (deleted; see the hash above). The carried "What is still owed" entry on "For you"'s narrow left gutter
-and wide right one, raised by the user 2026-11-10 with a marked-up screenshot mid-check-23 and
-promoted to a plan by round thirteen of the asking.
-
-**Two steps, both landed 2026-11-14.** Step 2 was blocked for part of the sitting on a question the
-PRD's own criteria answered differently from its chosen mechanism; that was put to the user and
-answered the same day.
-
-**Check N — eight of its nine clauses passed by script 2026-11-14; only the Recommended grid is
-left, and that needs the user's own library.** Full detail is on the owed-check line in "Checks that
-are not gate lines" above. The check as originally written, for reference: on wide web, open
-**For you → Recommended** and
-**Catch up** and look at a few window widths, including a slow drag from about 900px out to full
-screen. The space to the left of the first card and to the right of the last must look **equal**;
-the first card's left edge must stay **under its section heading** ("Series (56)"), and in Catch up
-under the Series/Movies tabs; the gap **between** cards must not change as the window moves; and the
-Catch up band's tint must **end where its cards end** rather than running on past them. **Fails if**
-the gutters are even because the grid lost several columns at once, if a heading and its first card
-come apart, if the gaps within a row vary, or if a one-column grid flashes on load.
-
-**Step 1 — the arithmetic, DONE 2026-11-14.** `src/domain/cardGrid.ts`'s `gridWidthForCards`, ten
-paper-derived tests in `__tests__/cardGrid.test.ts`, mutation-checked against four broken variants
-(5, 2, 7 and 10 of 10 failing). No user check — the step draws nothing.
-
-**Step 2 — the capped column, DONE 2026-11-14.** `useCappedGridWidth` measures an uncapped wrapper
-inside each scroll's content and hands back a `maxWidth` for the caller's own box, `undefined` until
-the first layout so nothing flashes at one column. Recommended caps each `webBandSection` (heading
-and grid as one column); Catch up caps the tinted band itself, adding its own 22px padding back, so
-the tint ends where the cards do. Both carry `alignSelf: 'center'` and `width: '100%'`. Four
-source-level tests pin criterion 6, mutation-checked — and the first version of that test file
-**failed its own mutation check** (a style-body slice that ran forward into later styles, so
-deleting `webBandSection`'s `width: '100%'` passed on a neighbour's copy of the string). It
-brace-matches now, and that is the second time this month a test needed checking for whether it
-*could* fail.
-
-**What it was blocked on, kept because the mistake is instructive.** The PRD said to set the
-computed width as the grid's `maxWidth` with `alignSelf: 'flex-start'`. **That renders exactly what
-the screen renders today**:
-the box wraps at the same column count it already wrapped at, the cards sit at the same x positions,
-and the box draws nothing, so the leftover stays entirely on the right. Capping only moves the
-leftover if the capped box is **centred** — which the PRD lists as explicitly out, by conflating
-*centring the grid alone* (declined 2026-11-14, and rightly: it pulls the first card off its
-heading) with *centring the heading and the grid together as one capped column*, which keeps them
-flush and meets every criterion. The three candidate answers, and why each costs something, are in
-`prd/25`'s "Step 2 is blocked"; the question was what the page should look like, so it was the
-user's. **Answered 2026-11-14: cap and centre the column, and the Catch up band narrows itself**
-rather than leaving a strip of empty tint on its right.
-
-**What the sign-off found, beyond that.** Three of the PRD's four claims about the code were wrong
-and are corrected in place: the Catch up band has no `marginHorizontal: -24` (that is `webHeader`;
-the band has `padding: 22`, so its available width is `W − 92` against Recommended's `W − 48` — the
-conclusion survives on corrected arithmetic), `webCardGrid` is not the only `flexWrap: 'wrap'` style
-in the app (four others, none of them card grids, so the point holds and the grep does not), and the
-Catch up band has no `SectionLabel` for its grid to align with (it sits under `CatchUpKindTabs`).
-**And one hazard the PRD never named, which this repo has hit twice before:** `maxWidth` needs
-`width: '100%'` beside it, or `alignSelf: 'flex-start'` shrink-wraps a `flexWrap` row to max-content
-and it never wraps — see `webTabs`' and `webGridContent`' own comments. A fifth sign-off question
-the PRD had not asked was answered too: the new function does **not** replace the Library's inline
-`gridColumns`, which answers a different question.
 
 # Plan 40 — A dropped show takes more than one reason · **SIGNED OFF 2026-11-18, all seven as recommended. Buildable: one migration (the user applies it), then the dialog. The `check` cannot be read back from this machine — a live insert that must fail is the verification**
 
@@ -4315,168 +4227,6 @@ and an arc row has **no won't-watch control**, so any arc a real viewer legitima
 that season permanently un-`WATCHED` — which is why the recommendation is to **fold filler into the
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
-
-# Plan 43 — The × should land you where you were · **CLOSED 2026-11-23 — check Q passed, all three of its clauses, which was everything this plan owed, and `prd/29` is DELETED — claimed as "nothing cited it", which was wrong: `CHECKS.md`:353 cited it by path, and was re-pointed at `plan 43` on 2026-11-23 with `git show 51a2384:prd/29-back-where-you-were.md` behind it.** Built 2026-11-15. `routePathBelow` could only ever return `null`, so the × had never once called `router.back()`. Three user checks outstanding**
-
-`prd/29-back-where-you-were.md`. Raised by the user 2026-11-10 while gate line 4 was passing — the
-control works everywhere it was asked to, which is why 4 is ticked; this is a want about *where* it
-goes. Promoted 2026-11-14, round fifteen's pick, over §4(f)'s minimum-age gap, §4(f)'s
-policy-change version and the share row's double-printed figures.
-
-**Three steps. Step 1 landed 2026-11-15; step 2 is the user's and has no code in it.**
-
-**Step 1 — SIGNED OFF 2026-11-15, and question 1 resolved to the scroll branch.** The six answers
-are written into `prd/29`. Q2 **decided** (leave the cold load alone — a refresh still sends × to
-the Library captioned "Back to library", which gate line 4 ticked and which is truthful), q3 measure
-first, q4 **moot** and q5 **closed** by the session on q1's answer, q6 by hand.
-
-**Getting q1 right took a second question, and that is the thing worth keeping.** The first answer
-named the *landing* — "it went to the Library top" — which **both** branches produce. The
-distinguishing fact is not where you land but **how the series page was opened**, so it was asked
-separately: tapped from a list, therefore a route existed underneath, `router.back()` ran, the
-destination was correct, and **what was lost is the scroll offset**. Had the first answer been taken
-at face value the plan would have gone to q2 and closed with no code, against a complaint that is
-live. **A question whose two answers share a symptom must be asked on the cause** — criterion 1's
-"a fix for the wrong one is worse than nothing", in practice.
-
-**What the sign-off removed:** two of the probe's four parts (the cold load, now decided; the
-caption, which correction 1 had already shown unreachable), and two of the three candidate fixes. So
-step 3 is scroll restoration or nothing.
-
-**Step 2 — RUN 2026-11-15, and it overturned the plan. Read this before touching anything.**
-
-The user's report, verbatim: *"the filter is no longer selected, its back to all, the search is
-empty and its back to the top of the library with no filters basically"*. **All three are lost.**
-
-**This is the outcome the plan named as the most valuable thing it could find, and it found it.**
-`prd/29`'s correction 2 — that the Library stays mounted so every `useState` survives
-`router.back()` — is **overturned**, and so is the comment it was built on,
-`app/(tabs)/index.tsx:134-143`, which asserts in the repo's own words that "the Library never
-unmounts". **Scroll restoration is now the wrong fix**: putting the user back at row 200 of a list
-that has lost its filter and its search box is worse than leaving it alone, and building it was the
-expensive mistake step 2 existed to prevent.
-
-**Step 2a — the 30-second observation that picks the cause. Do this before any code.** Two
-candidates survive and **nothing in the source separates them** — both produce exactly this symptom
-and **both show the same caption**:
-
-- **(a) The Library unmounts** when a screen is pushed over it on this register. `router.back()`
-  then runs correctly and the state was already gone. No `unmountOnBlur`, `freezeOnBlur` or
-  `detachInactiveScreens` is set anywhere (`app/_layout.tsx`, `app/(tabs)/_layout.tsx`), so this
-  would be framework default — **and the native-stack's default differs between native and web**,
-  which is why the register matters and is **still unreported**.
-- **(b) `router.back()` never runs.** `useBackDestination` calls `router.replace('/')` whenever
-  `routePathBelow()` returns `null`, and **a replace remounts the Library by definition**.
-  `routePathBelow` returns `null` on `root.index <= 0` (`src/domain/backDestination.ts`), silently.
-
-**Why looking cannot tell you:** `backDestinationLabel(null)` returns `'Back to library'` — the
-**same string** as `LABELS['(tabs)/index')]`. A user who came from the Library sees identical words
-on both branches while the action differs. Not a defect (both wordings are true), but it is why this
-plan could not diagnose itself, and it wants a comment wherever the fix lands.
-
-**The discriminator, on web:** from Series Detail press the **browser's own Back button** instead of
-the ×. That is a pure history pop with none of this app's code in it. **State comes back → cause is
-(b)**, the × is replacing when it should be popping, and the fix is small and lives in
-`routePathBelow`/`useBackDestination`. **State lost either way → cause is (a)**, the Library is being
-unmounted and the fix is about where that state lives.
-
-**Step 2a — RUN 2026-11-15. "everything comes back."** The browser's Back button restores the
-filter, the search and the scroll. So **the Library stays mounted** — candidate (a) is dead,
-`app/(tabs)/index.tsx:134-143` is vindicated, and the bug is **(b): the × was never calling
-`router.back()` at all.**
-
-**Step 3 — BUILT 2026-11-15, and the cause is one word.**
-
-`useRootNavigationState()` is **not** the root Stack. It resolves to
-`useNavigation().getParent('__root').getState()`
-(`expo-router/build/hooks/useRootNavigationState.js`), and that navigator is built in
-`expo-router/build/ExpoRoot.js`:138-148 with **exactly one child** — `<Screen name="__root">` —
-under `id: '__root'`. Expo Router says so in its own source: *"INTERNAL_SLOT_NAME, which is the only
-route in the root navigator in Expo Router"* (`fork/useLinking.js`:106).
-
-So the state `routePathBelow` was handed was always `{ index: 0, routes: [{ name: '__root', state:
-<the real Stack> }] }`, its `focused <= 0` guard fired **every single time**, and the function
-**could only ever return `null`** — on every platform, from every origin, since the day it was
-written. Three consequences, all of them live until today:
-
-1. **The exit always ran `router.replace('/')`**, and a replace **remounts** the Library. That is
-   the whole of check O's symptom: filter, search and scroll reset together because the screen was
-   rebuilt, not returned to.
-2. **"Back to recommended" has never been displayed.** `LABELS`, `SHORT_LABELS` and the entire
-   nested descent were unreachable code. The caption read "Back to library" everywhere because
-   `backDestinationLabel(null)` returns that string — right by coincidence from the Library, and
-   **wrong from "For you"**, where `series/preview`'s exit also sent the user to the Library.
-3. **`prd/29`'s correction 1 was true and beside the point.** It proved the `?? 'Back'` fallback
-   unreachable because every origin is in the map. The map itself was unreachable.
-
-**The fix** is `unwrapInternalRoot` in `src/domain/backDestination.ts`: step past the `__root` slot,
-then run the existing descent, which was correct all along. One level, not a loop — Expo Router
-wraps exactly once and a `while` would walk into a real single-screen navigator. Guarded on **both**
-the name and the presence of nested state, so a slot that has not mounted its child yet and a real
-single-screen stack are both left alone.
-
-**Why eight weeks of tests missed it, and this is the part worth keeping.**
-`__tests__/backDestination.test.ts` hand-built every fixture from Expo Router's route tree — and the
-route tree is *right*: the Stack really does hold `(tabs)` and `series/[id]` as siblings. But the
-function is never handed the Stack. **The expected values were derived on paper exactly as this
-repo requires; the *input shape* was assumed, and nothing in the discipline catches that.** Four
-pre-existing tests now fail against the old code once fed the real shape — verified by reverting the
-fix and re-running — which is the proof that they were testing a state production never produces.
-**`CLAUDE.md`'s rule should be read as covering the inputs too, not only the expected figures.**
-
-**Check (the user's), and it has a second clause that has never been checkable before:**
-1. From the Library, set a filter, type in the search box, scroll down, tap a show, press **×**.
-   **Expected: the filter, the search text and the scroll are all still there.** Failure is any of
-   the three resetting.
-2. **From "For you", tap a show and read the exit's words.** **Expected: "Back to recommended"** —
-   a string the app has never once drawn. Failure is "Back to library", which would mean the unwrap
-   is not reaching the tab group.
-3. **A cold load still works**: open a `/series/<id>` URL directly, press **×**, and expect the
-   Library with the caption "Back to library". Failure is a control that does nothing — the
-   dead-end plans 11/17 existed to fix.
-
-**What writing it found. The entry's three-way question is two-way, and two branches were settled by
-reading the code rather than by asking.**
-- **The vague-caption branch is unreachable in the shipped app.** Traced exhaustively: only
-  `(tabs)/index` and `(tabs)/recommend` push to `/series/<id>` and **both are mapped**;
-  `series/preview` is pushed from `recommend` alone and hands off with `router.replace`, so the
-  route left under Detail is `(tabs)/recommend`; and **Discover never navigates at all** — its Add
-  is a dialog, `handleAdd` does `setPendingAdd(null)` and nothing else, and its search and expanded
-  grid are local state rather than routes. `reconcile` and `new-shows` are pushed only from the
-  Library. So every reachable origin of all four `useBackDestination` callers is already in
-  `LABELS`, and `?? 'Back'` is a guard that cannot fire. **`backDestination.ts`'s own comment is
-  right and the PRD's first draft doubted it**; `backDestination.test.ts` pinning
-  `(tabs)/discover` → `"Back"` tests the guard, not a thing a user sees. **There is no map entry to
-  add.**
-- **The lost-state branch mostly evaporates, and the repo already said so.**
-  `app/(tabs)/index.tsx:134-143` documents it in its own words — *"the Account screen, which is
-  pushed on top of this one — so the Library never unmounts and never re-fetched"* — with a shipped
-  bug as the evidence and a `useFocusEffect` as the fix. So `searchQuery`, `statusFilter`,
-  `countScope` and `gridWidth` are all plain `useState` on a screen that stays mounted, and
-  `router.back()` loses none of them. **What is left of the branch is one thing: the FlatList's
-  scroll offset**, which this app does not hold at all — the one claim in the file that is an
-  expectation rather than a read fact, and the one thing the probe measures.
-- **Round thirteen's finding was half right for the wrong reason.** It said (a) and (b) collapse
-  into one piece of work. (b) does not collapse into (a); it **evaporates**, and the remainder is a
-  different kind of problem (a view's own scroll offset) from what (a) is (a destination the
-  navigator cannot supply).
-- **The binding constraint the entry never named: the sibling tabs have no gate.**
-  `(tabs)/index` is the only tab that tests `session`, `consentDestination`, `malLinked` and
-  `hasImported`; greps of `discover.tsx` and `recommend.tsx` for any of them return nothing. So
-  `router.replace('/')` is what routes a cold load through the app's only front door, and the
-  one-line version of "remember where they were" — `router.replace(remembered)` — would walk a cold
-  start **around the login gate and around the privacy notice**, the ordering `consentGate.ts`'s
-  header calls "the compliance property". The only gate-safe shape is a hand-off the **Library**
-  performs after its own gate clears, which is real machinery on a cold-start path for a rare case.
-  **Hence the recommendation on question 2 is to leave the cold-load fallback alone**: the caption
-  says "Back to library", the action goes there, and gate line 4 ticked exactly that.
-- **Gate line 4 already passed on six origins including both candidates**, the cold `/series/<id>`
-  tab among them. So the behaviour is known and confirmed and the want is about whether it is the
-  behaviour we should have — which is why **"which did you see?" is the whole of step 1.**
-
-**The most valuable outcome available** is the probe reporting something correction 1 or 2 says is
-impossible — a lost filter, or an exit reading just "Back". Either would mean a navigation shape
-this repo does not account for, and finding it is worth more than any of the three fixes.
 
 # Plan 44 — The share row prints its figures twice, in two different numbers · **SIGNED OFF 2026-11-18, all seven as recommended, and taken first of the twelve because its q1 also decided plan 41. The part-way row becomes "Part-way through"**
 
@@ -5032,144 +4782,6 @@ pure function in `src/domain/`. Full block at the foot of `prd/55`.
   resolved preview of *this* entry with no synopsis — structurally honest about *whose* data it is,
   and still the wrong sentence after a caught failure, because `getEntryPreview` returns
   `{ null, null }` for that too. Round thirty-eight's candidate, not absorbed here.
-
-# Plan 68 — The twins that carry no label · **CLOSED 2026-11-23 — CHECK AA PASSED the same day it was written, so all four build steps and the check are clear. `prd/54` is NOT yet deleted — five source files cite it by path and those comments have to be re-pointed first.** Complete in code 2026-11-23, all four build steps, the day it was signed off.** Signed off 2026-11-23: two of the seven went to the user, both as recommended, and the re-read found the PRD's OWN Scope was false about `accessibilityHint` (the repo uses it at five sites), which moved where q3's action clause goes and widened round thirty-eight's candidate
-
-`prd/54-the-twins-that-carry-no-label.md`. The first of round thirty-seven's two inherited candidates
-— the one round thirty-six brought and the user did not pick.
-
-**The entry survives verification, and the sitting found the convention's other half is dead on web
-at every site that writes it.** That is what shaped the plan:
-
-- **`accessibilityState` is dropped by react-native-web before it reaches the DOM.** RNW 0.21.2's
-  forwarded-prop allowlist (`dist/modules/forwardedProps/index.js`) carries `'aria-expanded'`,
-  `accessibilityExpanded`, `accessibilityLabel` and `accessibilityRole` but **not**
-  `accessibilityState`, and `View`'s `pickProps` is a strict allowlist (`dist/modules/pick/index.js`).
-  So **all ten** of the repo's `accessibilityState` sites emit nothing on web, and the repo has zero
-  `aria-*` props today.
-- **`aria-expanded` is the only form that works on both platforms** — RN 0.86.2's `View.js`:86-101
-  merges the `aria-*` props into `accessibilityState` natively with `aria` taking precedence, and
-  `ViewAccessibility.d.ts`:55-58 declares it on `AccessibilityProps`, which `PressableProps` extends.
-- **Two of those ten are this plan's own twins:** `new-shows.tsx`:352 and `reconcile.tsx`:364 both
-  write `accessibilityState={{ expanded }}`. So the `expanded` convention exists, is written twice,
-  and announces nothing on web at either site — which is why q1 asks whether this plan fixes two
-  files or four, and recommends four.
-
-**The hazard the inherited entry told a round to read first was read, and it clears** — a correction
-to the entry. React warns for a `button` child only on `ancestorInfo.buttonTagInScope`
-(`react-dom-client.development.js`:2545-2546): the rule is **button inside button**. `AiringBadge` is
-two `View`s and a Paper `Text`, RNW renders `Text` as a `div`, and `div` warns only under a `<p>`,
-which RNW emits only for `accessibilityRole="paragraph"`. So `role="button"` is legal at both sites.
-**`EntryRow.tsx`:13-19 stays exactly as it is** — its rows carry Paper `IconButton`s, which really are
-`<button>`s, and its `checkbox` role is what makes its own shape legal.
-
-**The keyboard consequence is worse than the entry said.** `PressResponder.js`:66-72 activates on
-Enter but needs `isButtonish` for Space — and `:248-254` only calls `preventDefault()` when the role
-is button or menuitem, so today **Space scrolls the page** while the control keeps focus. That is a
-visible wrong behaviour, and it is the strongest single argument in the PRD.
-
-**One trap carried from plan 35:** a label on a row **replaces** its subtree's announcement
-(`prd/19`), so labelling `preview.tsx`:360 would silence its subtitle *and* `AiringBadge`'s "Currently
-airing". The label has to carry them — which is q3, and why `[id].tsx`:905's string cannot just be
-copied across.
-
-**Steps, provisional until sign-off:**
-
-1. `app/series/[id].tsx`'s synopsis `Pressable` — role, a static name (q2), `aria-expanded` bound to
-   `synopsisExpanded`, with a comment saying why the prop is not `accessibilityState` so the next
-   reader does not "correct" it back.
-2. `app/series/preview.tsx`'s `PreviewEntryRow` — role and a name that carries the row *and* the
-   action (q3), with a comment citing `prd/19` for why.
-3. The `expanded` prop swap at `new-shows.tsx`:352 and `reconcile.tsx`:364 — **gated on q1 coming back
-   (b)**, two lines.
-4. The test (q6), source-text in the style of `statusDotSurfaces.test.ts`, including the one assertion
-   that `EntryRow.tsx` still says `accessibilityRole="checkbox"` — the guard against a future tidy-up.
-5. The user's check: Tab to the Detail synopsis on the web dev server and press **Space** — the text
-   should expand rather than the page scrolling.
-
-**Out of scope and deliberately not folded in:** the seven `checked`/`selected` sites, where the role
-survives on web and the state does not, so a row announces as a checkbox with **no checked state** —
-an invalid ARIA pairing rather than a missing nicety. Seven sites, two behind Paper components whose
-own forwarding has not been read, none in this plan's files. Round thirty-eight's candidate.
-
-## The sign-off, 2026-11-23 — **two asked, both as recommended, and the re-read falsified one of the PRD's own Scope claims**
-
-q1 = **(b)**, the two holes plus the two `expanded` twins — four files. q3 = **(a)**, the row's facts
-then the action. Full block at the foot of `prd/54`.
-
-- **Step 3 really is one line at each site, and that was checked rather than assumed.** Both twins
-  already carry `accessibilityRole="button"` **and** a label (`new-shows.tsx`:349-354,
-  `reconcile.tsx`:361-372), so `aria-expanded` is valid ARIA at both. Had either been roleless the
-  swap would have been invalid rather than merely useless, and step 3 would have had to add a role and
-  decide what it is.
-- **The PRD's Scope says "`accessibilityHint` — the repo uses it nowhere". THAT IS FALSE: five
-  sites** — `index.tsx`:1041 and :1113, `reconcile.tsx`:373, `PosterTile.tsx`:32,
-  `ReconcileBanner.tsx`:51 — and between them they describe a **division of labour the PRD did not
-  know about**: the row's facts in the label, what pressing does in the hint. **The exclusion survives
-  on a better reason:** `accessibilityHint` is *also* absent from react-native-web's allowlist
-  (`grep -c` returns **0**), so it is dropped on web exactly as `accessibilityState` is, and
-  `aria-describedby` needs a real element's id, so it is no drop-in. **Hence q3(a)'s action clause goes
-  in the LABEL**, not in a hint.
-- **Step 2's label changes form: array-join, not the ternary.** The PRD pointed at `[id].tsx`:875,
-  which is two whole template literals under a ternary on `airing` — the older form. The established
-  pattern is three sites (`index.tsx`:1033-1040 and :1105-1112, `reconcile.tsx`:370-372), each
-  `[...].filter(Boolean).join(', ')` and each citing `prd/19`, precisely so an empty clause leaves no
-  trailing `", "`. The airing clause is such a clause. **q3 was right about what to say and wrong about
-  how to build it.** `[id].tsx`:875 is not converted — out of scope, and the divergence is deliberate.
-- **q3's premise was already answered in the repo, in a comment.** `reconcile.tsx`:365-369 says of its
-  own label that it "replaces the subtree's announcement, so this is the only channel its counts have",
-  citing `prd/19`. The question was still worth asking because what gets *added* to those facts differs
-  — counts there, an action here — but the repo was already consistent with (a).
-- **The test's header gains a line:** it must say why the repo now holds three conventions at once —
-  three working `aria-expanded` sites, seven dead `accessibilityState` ones, five dead
-  `accessibilityHint` ones — or round thirty-eight reads the split as drift rather than as a scoped
-  decision.
-- **A lesson about the rounds, not about this plan:** this is the **second false claim about repo-wide
-  prop usage in two days**, both from a round that grepped for one prop and generalised to the rest.
-  **Grep for each prop you name.**
-
-## Steps 1–4 landed 2026-11-23 — **and the test's first three failures were all against a comment, not against code**
-
-Four files and one new test, `__tests__/announcedControls.test.ts`, 15 assertions. `npx tsc --noEmit`
-clean, `npx jest` green at 87 suites / 1241 tests. **Owes CHECK AA and nothing else.**
-
-What landed, against what was signed:
-
-- **`app/series/[id].tsx`'s synopsis** — `accessibilityRole="button"`, `accessibilityLabel="Read the
-  full summary"` (the twin's string verbatim), `aria-expanded={synopsisExpanded}`.
-- **`app/series/preview.tsx`'s `PreviewEntryRow`** — role, plus a `label` const built as
-  `[entry.title, subtitle, airing ? 'currently airing' : null, 'Cover art and summary']` joined
-  through `.filter(Boolean).join(', ')`, per the sign-off's form correction. The comment says why the
-  action is in the label and not in a hint.
-- **The two one-line swaps** at `app/onboarding/new-shows.tsx` and `app/reconcile.tsx`. Nothing else
-  moved at either site, as the sign-off's finding 2 predicted.
-
-**THE FINDING THIS BUILD PRODUCED, and it is about testing this repo rather than about accessibility:
-a source-text test must strip comments before it asserts anything.** All three of the test's negative
-assertions failed on their first run, and **all three failed against a comment** — each edited site's
-own comment explains why `accessibilityState` is not used there, and `EntryRow.tsx`'s header quotes
-`accessibilityRole="button"` in order to forbid it. An absence claim over raw source is really the
-claim "nobody has written this word down", which is not the claim. **The positive assertions take the
-same treatment for the mirror reason:** `toContain` over raw source is satisfied by a comment
-mentioning a prop, so a label could be documented and never rendered with the suite still green.
-`stripComments` now runs on every read.
-
-**And a second finding inside the first: the repo has MIXED LINE ENDINGS, which broke the stripper on
-exactly one of the three files.** `app/series/[id].tsx` is CRLF on disk while `app/reconcile.tsx` and
-`app/onboarding/new-shows.tsx` are LF. The first stripper split on `'\n'` and ran `/\/\/.*$/` per
-line, which **silently strips nothing on a CRLF file**: without the `m` flag `$` must match the true
-end of the string, and the `\r` left by the split is in the way. So it worked on two files of three
-and the test reported one failure that looked like a defect in the code. **Any future source-text test
-must use `[^\r\n]*` over the whole string, never `.*$` per line** — this is the second thing in this
-file to be bitten by line endings and the first to be bitten silently.
-
-**Mutation-checked five ways, each turned round separately, each failing alone:** the `aria-expanded`
-swap reverted (2 assertions fail), the preview label deleted (1), the action moved into an
-`accessibilityHint` (1), the Detail label's wording changed (1), the Detail role removed (2). **A
-sixth attempt was a no-op and is worth recording as a trap:** the mutation's pattern spanned a line
-break with `\n` against the CRLF file, so `replace` changed nothing, the suite stayed green, and for
-a minute that read as a hole in the test. **A mutation check must assert that its own mutation
-applied** — the script now does.
 
 # Plan 66 — The sweep with no budget and no isolation · **SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 
@@ -6012,59 +5624,6 @@ recommendation. And q1 is the one asked alone: if it comes back (b), criteria 1 
 unreachable and the plan collapses to one branch and one line of JSX — the permanent spinner, the
 only symptom here that costs the user the screen, would stay.
 
-# Plan 58 — The Remove that says nothing · **CLOSED 2026-11-23 — check T passed, network-off clause included.** Complete in code 2026-11-19, all three steps, the day it was signed off**
-
-**Step 3 is in too — `__tests__/writeFailuresReported.test.ts`, three assertions, proved by three
-mutations rather than by passing.** Adding a bare swallow anywhere in `app/` names the file and the
-call in the failure (`app/(tabs)/discover.tsx → refetchLibrary`); restoring the old
-`deleteSeries(seriesId).catch(() => {})` names that one; and rewording the Detail screen's sentence
-by one word fails the clause that pins the two Remove paths to the same words. Each mutation failed
-exactly one assertion and left the other two green. **The one thing the test had to be taught** is
-what a comment is: `confirmRemove`'s own new header quotes the line it replaced, so a scanner
-without `isCommentLine` fails on the fix it exists to hold. **The allowlist is the rule**, not
-comment proximity — two entries, each carrying the reason that earns it.
-
-**Step 2 is in**, and the implementation confirmed the sign-off's finding rather than discovering a
-new one: the hold is what makes the whole branch work. `confirmRemove()` now awaits `deleteSeries`,
-navigates with `back.onPress()` on success and reports the Library's own sentence on failure; the
-component keeps the last non-null series in a ref and renders from it while `removing` is set, so
-the dialog — which lives inside the main return — survives the optimistic write that empties the
-cache. `removing` stays set on the success path deliberately (clearing it would flash the
-not-in-library branch between the write landing and the navigation finishing) and is cleared before
-the message on the failure path (so the restored series renders under the snackbar, not the held
-copy). **Step 3 is the test and is owed**, which means nothing yet stops a new bare swallow.
-
-`prd/44-the-remove-that-says-nothing.md`. One function and one branch in `app/series/[id].tsx`,
-plus one test. No domain logic, no repository change, no migration.
-
-**What the census found, and three of the six are new:**
-- **`deleteSeries` has two call sites and only one reports.** `app/(tabs)/index.tsx`:496 awaits it
-  in a `try`/`catch` and messages on **both** outcomes (`Removed "<title>"`, and
-  `Couldn't remove "<title>". It's still in your library.`). `app/series/[id].tsx`:247 navigates
-  away first and `.catch(() => {})`s. So this is **one action behaving two ways**, not a write with
-  no reporting anywhere.
-- **The comment at `app/series/[id].tsx`:236-240 is false and contradicts itself in its own
-  sentence** — it says the Library "shows its own snackbar path... which it doesn't for this". The
-  Library *does* have the path and uses it at :497/:499. **What is missing is a channel, not a
-  surface.**
-- **You do not necessarily return to the Library.** `useBackDestination` maps `(tabs)/index` and
-  `(tabs)/recommend`, both of which push to Detail — and **`recommend.tsx` has no `Snackbar` at
-  all**, so the "report where you land" family needs a second screen's worth of work. That is the
-  main input to q1, whose recommendation is **(b), say it before you leave**.
-- **Every other write on that screen reports**: `runWrite` covers five paths, `markAllEntriesWatched`
-  has its own catch, and the one other swallow (`clearNewSeasonAvailable`:139) carries a stated
-  reason. **Remove is the only write in `app/` whose failure is both invisible and not re-offered.**
-- **There is no cross-screen message channel today** — `useLocalSearchParams` appears in three
-  files, none of them a tab screen.
-- **The comment's fallback ("the row rolls back, which is the visible feedback") is conditional**:
-  the Library is a virtualised grid, so the row returns to a position that is off-screen as often as
-  not, on a screen the user is no longer on.
-
-**Two things for the sign-off:** **q1 is the only real fork** — (c) is a two-line plan, (b) a
-three-step one, (a) brings in a second screen. And **the step-2 check needs the network turned off**
-(airplane mode, or the browser's offline mode), which is a kind of check this gate has not asked for
-before.
-
 # Plan 57 — Two icon slots pointing at the wrong file · **SIGNED OFF 2026-11-19, the day after it was written, all seven as recommended: (d) cut the A by script, (a) delete the favicon copy. The sign-off's re-measurement changed nothing material — the first time in nine rounds — but it found that the pixel count is resampler-dependent, so step 4's assertions take a tolerance**
 
 `prd/43-two-icon-slots-pointing-at-the-wrong-file.md`. Both halves are `prd/33` follow-ups:
@@ -6383,249 +5942,6 @@ name cannot be renamed.** That is the argument for declaring it, and it is not i
 **Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
 finish: two files and no code if q1 answers "declare".
 
-# Plan 52 — The link that deletes the way back · **CLOSED 2026-11-23 — CHECKS U AND Y BOTH PASSED, so all five steps and both checks are clear. `prd/38` is NOT deleted — `prd/15` (the standing §3(c) record, cited from `CLAUDE.md`) and `prd/41` both cite it by path, and a kept PRD citing a deleted one is the `prd/36` defect made on purpose.** Complete in code 2026-11-22. Signed off 2026-11-18 and moved to the front of the queue: q1's read found `createUser` hard-rejects a duplicate email (422), and MAL's refresh token lasts ONE MONTH — so the lockout is routine**
-
-`prd/38-the-link-that-deletes-the-way-back.md`. **Round twenty-four's pick, and a candidate the
-round brought — the seventh time running.** The user chose it over the two left on the inherited
-list, now offered and passed over four times each.
-
-**Step 1 was the sign-off itself and is done** (q1 alone, then the other six; the read is
-`docs/research/supabase-admin-users-and-mal-token-lifetime.md`). **Step 2 landed 2026-11-20** —
-`mal-oauth-callback`'s sign-in variant has two resolution keys now: the `mal_accounts` row, then the
-synthetic address, which is derived from the MAL id and so survives the row's deletion. It owes
-**check U**, the user's, which needs a deploy and the SQL editor and **costs that account's MAL
-tokens** (re-linking restores them; the library is in other tables). **Steps 3, 4 and 5 all landed
-2026-11-22**, each below.
-
-## Step 3 landed 2026-11-22 — **the one failure path in the app that never met `userFacingMessage`**
-
-`mal-oauth-callback` had `finishError(e instanceof Error ? e.message : …)` in its catch-all, and
-that text is shown **verbatim**: it rides the redirect as a URL parameter, `app/auth.tsx`:34 hands
-it to the login screen as `error`, and `login.tsx`:76 renders the string as given. So a PostgREST
-sentence about a row violating a policy, or step 2's own `Could not finish checking existing
-accounts.`, was the login screen's error line. `src/repositories/errorMessage.ts` has stated the
-rule against exactly that since the direct-Postgres cutover — **this path bypassed it because a URL
-parameter never passes through `userFacingMessage()`**, which is a reason that file could not have
-told anyone by itself.
-
-**Two sentences, not one, and the split is free:** `session.user_id` is set only by the linking
-variant, so the function already knows which flow the user started. "Couldn't sign in with
-MyAnimeList." for sign-in, "Couldn't link MyAnimeList to your account." for linking, each naming
-the retry because every failure that reaches here is retryable.
-
-**The second half was not in the plan and is the same defect.** `finishError(malError ?? …)`
-forwarded **MAL's own `error` query parameter** — so a user who pressed Deny read `access_denied`,
-and, because that parameter arrives in the callback URL, *supplied* text was rendered inside this
-app's own UI. It is mapped now: `access_denied`, or a missing `code` with no error at all, is the
-decline sentence and anything else is the failure sentence. Criterion 3's second clause — *"anything
-a user sees on a failed MAL sign-in is a sentence this app wrote"* — reaches it even though the
-Scope list named only the catch.
-
-**Nothing is printed in exchange, and that is `prd/38` constraint 6 rather than an oversight**: the
-MAL id travelling through this function is inside guardrail #6's scope, so the cause of a failure is
-now **not recoverable from the function at all**. That cost is named in check U, whose next move on
-a failure is the SQL editor rather than a log.
-
-**Five assertions, over source text like step 2's, and they measure the value positions rather than
-the whole argument** — a ternary's *condition* is allowed to mention `malError`, since telling the
-decline apart is the point; what must never mention it is the text that comes out. They pin: no
-`finishError` value derives from an error's `message`, from `describeError` or from the vendor
-parameter; `access_denied` is distinguished; each flow has its own sentence; every sentence ends in
-a full stop and carries none of the developer-text giveaways; and nothing is logged.
-**Six mutants, each caught** — the old catch restored, `malError` forwarded, every code read as a
-decline, a backend string in a sentence slot, one sentence for both flows, and a `console.error`
-added. Five of the six fail exactly one assertion; the forwarding mutant fails two, which is double
-coverage rather than a free pass. **One bound was loosened because of what the probe showed**: the
-value count was asserted `>= 3`, which made the collapse-the-mapping mutant fail an assertion that
-is another test's business, so it is `>= 2` now — derived from there being two failure exits, not
-counted off the file. **1209 tests over 85 suites pass; `tsc --noEmit` clean.** The probe was
-deleted after it ran.
-
-**What step 3 did NOT do, deliberately:** q3 option 3 — recovering from the 422 itself — is still
-unsigned, so a 422 from a genuine race, or from an account past the page cap, still reaches the
-catch-all and now shows the generic sentence. **The deploy is the user's**, and it is the same one
-check U already asks for.
-
-## Step 5 landed 2026-11-22 — **three actions, three different wrong answers to one dead link**
-
-q2's "both" half, and the inventory is what makes it a step rather than a line. All three MAL
-actions are **only drawn when the app believes MAL is linked**, so reaching any of them with a
-deleted `mal_accounts` row means the belief is stale — routine, since MAL's refresh tokens last a
-month. What each one did:
-
-- **"Check for new seasons"** reported **"No new seasons found"**. `runMonthlySync` returned `0` for
-  an unlinked account, so the worst of the three symptoms was the one that **looked like success** —
-  a false negative about the user's own library, indistinguishable from the ordinary answer. It now
-  **throws** `UserFacingError(MAL_NOT_LINKED_MESSAGE)`; the gate's only caller is that button, and
-  the button is never drawn for a guest.
-- **"Export to MyAnimeList"** showed `mal-push`'s own sentence — accurate, and the wrong sentence
-  for this cause, with nothing attached to it. This is the path `prd/38` is named after.
-- **All three stayed in the more-menu afterwards.** `useMalLinkStatus` is one-shot-per-mount with
-  `index.tsx`'s focus effect as its only refresh, and **the Library is already focused when a push
-  fails**, so the menu kept offering what could not work until the app was restarted.
-
-**One handler, two things.** `reportMalLinkLost()` says the app's own sentence — *"Your MyAnimeList
-link has stopped working."* — **and calls `refreshMalLinked()`**, which is the half that outlives
-the message. The Snackbar carries a **"Link again"** action to `/onboarding/account`, because a
-notice the user can do nothing with is precisely what `prd/38` objects to; the action is gated on
-the dead-link message, since "No new seasons found" with a Link button would be worse than silence.
-**The two duplicate Snackbars became one builder** used by both registers — otherwise this step
-would have made them two identical copies of a conditional.
-
-**Recognition is by message, not by status, and that was forced.** `isUserFacingEdgeStatus` turns a
-403 body into a `UserFacingError` and the status does not survive — and **403 is not unambiguous
-anyway**: `mal-import` and `mal-push` mean "no MAL link", while `taste-candidates` and
-`taste-profile` mean "no privacy consent". So `MAL_NOT_LINKED_MESSAGE` lives in
-`src/repositories/errorMessage.ts` beside `isSessionError`, and the test **pins it against both
-function sources at 403** — the client only recognises a format the functions own, so a drift there
-would be silent. It matches on **containment**, because `ImportRepository` prefixes
-"Error while fetching your list:" before the sentence reaches a screen.
-
-**The third action got the same treatment, which the Scope list did not name.**
-`app/onboarding/new-shows.tsx` answered a dead link with the function's sentence and a **Retry** —
-the one affordance that cannot work, since the next attempt makes the same call. It shows the app's
-sentence and "Link again" now. It needs no status refresh of its own: it is a pushed route, so the
-Library re-reads the status on focus when the user comes back.
-
-**Ten assertions in `__tests__/malLinkLost.test.ts`** — four on the predicate (including both shapes
-the message really arrives in, and the taste functions' 403 sentence as a negative) and six over
-source text. **Six mutants, each caught by exactly one**: the constant reworded, the sync gate
-returning 0, the push catch losing its branch, the handler no longer refreshing, the Snackbar's
-action made unconditional, and new-shows keeping Retry. The `includes`-vs-`===` choice was checked
-by **rebuilding the predicate both ways** rather than editing it — equality passes the plain case
-and loses the import path, which is why the wrapped case is in the test. **1221 tests over 86 suites
-pass; `tsc --noEmit` clean.** The probe was deleted after it ran.
-
-**What it deliberately did not do:** `mal-monthly-sync`'s *cron* work list still drops an unlinked
-account silently (the other side effect `prd/38` names) — that is a server-side omission with nobody
-on screen to read a notice, and it stays recorded in "What is still owed" rather than being invented
-here. **Check Y is step 5's own**, and it is the one check in `CHECKS.md` that must be run **inside**
-another: check U's clause 2 produces the exact state it needs and U's clause 3 restores it, so in
-that window it costs nothing. **No deploy** — this step is client-side only.
-
-## Step 4 landed 2026-11-22 — **a guardrail's own sentence was the thing that was wrong**
-
-**`user_metadata.mal_user_id` stops being written and is null-cleared** on every sign-in and link
-(`prd/38` q4 option 1, plan 31 step 4's mechanism: Supabase drops a null key, so the removal is
-retroactive with no migration). `createUser` now passes **no `user_metadata` at all** — nothing to
-store and nothing to clear on an account being made that second — where the two update calls pass
-nulls, and the difference is commented at both.
-
-**The claim this step deletes, and why it is worth more than the field.** `CLAUDE.md` guardrail #6
-said `mal_user_id` *"stays because it is what makes 'Continue with MyAnimeList' idempotent"*. It was
-**written in four places and read in none**, and it could not have done that job even if something
-read it: both writes are `.catch(() => {})`, best-effort by design, so it is a resolution key
-allowed to be absent. What actually resolves the question is the **`unique` constraint on
-`mal_accounts.mal_user_id`**, which says so in its own migration comment, plus the derived synthetic
-address that plan 52 step 2 added as a second key. So **the column is load-bearing and the
-`user_metadata` copy was §3(c) exposure with no function** — guardrail #6's own inventory shrinks by
-one row rather than gaining an argument. The guardrail, `prd/15`'s inventory table and
-`__tests__/displayName.test.ts`:95 were all corrected in the same commit, which is what q4's
-sign-off said it would take.
-
-**`prd/15` needed a correction note rather than an edit**, because two of its passages argue
-*against* this change (*"`mal_user_id` **stays**"*, *"load-bearing and cannot simply go"*). They were
-about the **wrong copy of the field** — the column, not the metadata — so the note says which copy
-each sentence is true of and leaves the passages standing as the record of what that PRD decided.
-
-**Three assertions, and one of them is an inversion.** `displayName.test.ts`:95 used to pin
-`mal_user_id: me.id` as the idempotency mechanism; it now asserts no `user_metadata` write carries
-it. Plan 52's own file gained the rest: **one test**, not two, for "cleared, never stored" —
-splitting the no-`me.id` half from the null-is-the-clear half made every mutation fail both halves
-for one reason, and they are one claim — plus a test that the **`mal_accounts` column stays**, which
-is the mutation a later reader is most likely to write ("the field went, so remove it"). **Five
-mutants, each caught**: the id written again, the clear turned into an omission, the clear guarded,
-`createUser` storing metadata again, and the column dropped from an upsert. Each fails exactly one
-assertion in that file; the first also trips the inverted pin in `displayName.test.ts`, which is the
-inversion doing its job. **1211 tests over 85 suites pass; `tsc --noEmit` clean.** The probe was
-deleted after it ran.
-
-**The check is clause 6 of check U** — one query, in the SQL editor the check already sends the user
-to, after two sign-ins that are themselves the clearing writes. The same sitting also gained a hint
-the check was missing: `auth.uid()` is null in the dashboard's SQL editor unless user-impersonation
-is set, so clause 2's `DELETE 0` had one more cause than it listed.
-
-**Three things in step 2 were decided by q1's read rather than chosen, and a later edit must not
-undo them:**
-
-- **`findUserIdByEmail` is a full scan, not a lookup, and that is the only option.** There is no
-  supported admin lookup by email: `listUsers` sends only `page`/`per_page`, the server's
-  undocumented `filter` reaches `email LIKE` and `full_name` only and cannot be sent from the SDK,
-  and `generate_link` — the one email-keyed route that returns a user — **creates the account on a
-  miss**, so it can never be an existence probe. Affordable because the table is small and because
-  it only runs when the indexed fast path missed.
-- **A `listUsers` failure throws and is never read as "no such user".** `listUsers` answers an auth
-  error as `{ data: { users: [] }, error }` — an empty list *beside* the error — so a caller
-  looking only at `data` would read a transient 503 as "this account does not exist", create a
-  second one, and get the 422 lockout back.
-- **Paging stops on a short page, never on `data.nextPage`.** supabase-js parses the `Link` header
-  with `.substring(0, 1)`, taking only the first digit, so **page 10 reports itself as page 1**. A
-  short page is the only trustworthy end-of-list signal. The scan is capped at 20 pages and the cap
-  **throws** rather than falling through, because falling through would call `createUser` for an
-  account that may exist further down the table — the lockout again.
-
-**The synthetic address moved into `malAccountEmail()`** because it now has two callers, and
-`__tests__/malAccountResolution.test.ts` pins the domain literal to **exactly one occurrence**:
-spelled inline twice, the resolution key and the address actually created could drift by one
-character and the only symptom would be the lockout this step removes.
-
-**And the test took two corrections while being written, both of the kind `CLAUDE.md` warns about —
-a test that records what the code does rather than what it must do.** Its first version measured
-positions across the whole file, so *"the fallback is consulted before `createUser`"* was satisfied
-by `findUserIdByEmail`'s own **declaration** near the top of the file and asserted nothing; order has
-to be measured inside the sign-in branch. Its second version then matched the word `createUser`
-inside **that branch's own header comment**. **Both passed on the correct code and would have passed
-on the broken code too** — which is exactly what the mutation check is for, and it is what caught
-them. Five mutations, each failing its own test and no other.
-
-**One thing step 2 deliberately does not do:** q3 option 3 — recovering from the 422 itself — was
-**not** signed, so a 422 from a genuine race, or from an account beyond the page cap, still throws to
-`finishError` and shows the generic message. That wording is **step 3**, and a builder should not
-quietly fold option 3 in while there.
-
-**The defect, in three lines of code that are each individually reasonable.**
-`mal_refresh_token_if_needed` (`20260812010000_fix_mal_refresh_ambiguous_column.sql`:57-64) deletes
-the whole `mal_accounts` row when MAL refuses a refresh token, on purpose and with a comment saying
-why. `mal-oauth-callback`:126 resolves *which Supabase account is this MAL identity* from that table
-and **nowhere else**. The synthetic email it then creates, `mal-${id}@mal-users.animetracker.app`,
-is **derived from the MAL id**, so it is already registered to the account the user is trying to
-reach. Whatever `createUser` does with a duplicate — the one unread fact, and `prd/38` q1 — the
-user's only credential has stopped resolving.
-
-**The measurement that makes it a plan rather than a worry, and it is about a guardrail.**
-`CLAUDE.md` guardrail #6 says `mal_user_id` in `user_metadata` *"stays because it is what makes
-'Continue with MyAnimeList' idempotent"*, and the callback repeats it at :112 and :132 while
-`__tests__/displayName.test.ts`:95 pins the write. **It is written in four places and read in
-none** — verified by grep across `src/`, `app/`, `supabase/` and `__tests__/`. The idempotency comes
-from `mal_accounts.mal_user_id`'s `unique` constraint, whose own comment
-(`20260807000002_mal_accounts.sql`:12-14) says so. **And the field could not do the job even if
-something read it:** both writes are `.updateUserById(…).catch(() => {})`, best-effort by design
-(:105), so it is a resolution key that is allowed to be absent. That is a MAL identity field held
-server-side, inside guardrail #6's named scope, for a reason that does not hold — so `prd/38` q4 is
-a §3(c) decision and goes back to the user, not a cleanup.
-
-**Narrow about who is hurt, because the broad version would be wrong.** A signed-in user loses
-nothing permanent: the Supabase session is independent of MAL, the library is untouched, and the
-next MAL action re-links through the *linking* variant, which keys on `session.user_id` and never
-consults `mal_user_id`. It takes **both** a dead link and a lost device session — a reinstall, a
-second device, a cleared browser profile — and then password reset is not a route either, because
-the address is at a domain this project does not own (the same unavailability `prd/35` found for
-§14's email half).
-
-**Two silent side effects, recorded so a later round does not file them separately.**
-`mal-monthly-sync`:162 draws its work list from `mal_accounts`, so a deleted row drops the user from
-new-season detection with no notice; and `useMalLinkStatus` is one-shot-per-mount with
-`index.tsx`:144's `useFocusEffect` as its only refresh, so the three MAL actions stay in the
-more-menu after the link has stopped existing — `handlePushToMal` (:253-269) does not refresh status
-on the 403.
-
-**What the round checked and found *correct*, so it is not re-audited:** the 403 bodies in
-`mal-import`:146 and `mal-push`:20 are user-facing by status and word their own sentences, exactly as
-`errorMessage.ts`:62-80 documents; the transient-5xx branch of the refresh RPC rightly raises without
-touching the row; and the client/server `api_cache` halves still share one `DETAIL_FIELDS` constant,
-so the divergence `CLAUDE.md`'s Conventions warn about has **not** happened. The grant surface was
-left alone — plan 51 owns it.
-
 # Plan 51 — The grant guardrail #2 does not mention · **SIGNED OFF 2026-11-18. q1's read CONFIRMED privileges union (so three steps, cumulative test) and found a second defect: `REVOKE ALL` also destroys the column grant**
 
 `prd/37-the-grant-guardrail-2-does-not-mention.md`. **Round twenty-three's pick, the second PRD of
@@ -6833,236 +6149,6 @@ settled in `docs/research/mal-api-agreement.md`; and the contact/complaint short
 partway. **One deliberate departure recorded:** `prd/18` criterion 7 said the notice's text does not
 change — this plan changes it.
 
-# Plan 48 — One mark, six roundnesses · **CLOSED 2026-11-23 — CHECK X PASSED, which was step 7 and the last thing owed, so `prd/34` is DELETED — claimed as "nothing cited it", which was wrong by twelve sites across five files, all re-pointed at `plan 48` on 2026-11-23 with `git show 6e2c568:prd/34-one-mark-six-roundnesses.md` behind each file.** Steps 4, 5 and 6 all landed; checks V, W and X all passed: V and W between them looked at five of the seven draw sites, so X is the share page's 26px and 48px marks plus a short browser window. **Ticking X closes the plan and deletes `prd/34`.** The sign-off's re-read forced an EIGHTH question the PRD never contained, which is why the scale now has `xs: 6`**
-
-## Step 2 landed 2026-11-21 — **the measurement, and it priced q3 rather than eliminating anything**
-
-Playwright against the local web dev server at `/onboarding/login`, every figure a
-`getBoundingClientRect()` read. **The full table is in `prd/34`’s “The measurement” section**; what
-belongs here is the four numbers a later session needs and the two things the sitting found.
-
-- **The column is 400px** at 390 wide (380 at 1440 — the subtitle wraps to two lines on the phone,
-  so **the phone is the binding frame, not the browser**). The PRD’s paper estimate was 406; it was
-  right to within 6px and still could not produce the number below.
-- **The screen stops working below a 504px viewport**, measured: at exactly 504 the lowest
-  control’s bottom edge and the attribution’s top edge are both at y=452, and below it the control
-  sits under an element that **intercepts pointer events**. Below 400 the mark leaves the top of the
-  screen. **Neither is recoverable — this screen does not scroll.**
-- **V_min = H + 104**, pinned at **three measured sizes** (76→504, 110→538, 170→598, each confirmed
-  by a run at that exact height reading 0px clearance and the height 8px below reading −4px). 150
-  is the one interpolation, on a line of slope exactly 1.
-- **No q3 option fails at either capture frame** — 170 still keeps 123px of clearance at 390×844.
-  **What a larger mark costs is the short-window floor**, 504 → 538 → 578 → 598. A half-height
-  window on a 1080p screen is ~540 and is **already inside 110’s failure band**, which is the one
-  fact q3 should be read against.
-
-**Two findings that are not about the mark.** First, **the short-window defect is the attribution,
-not the column**: at every size the first thing to break is a control sliding under the floating
-`MalAttribution`, a full 100px before anything is clipped by the viewport — so a `ScrollView`, or an
-attribution that participates in layout, would raise every V_min in the table at once. That is a
-login-screen layout change rather than a mark change, so it is **out of scope for plan 48** and is
-recorded in “What is still owed”. Second, **Metro on this machine does not rebuild on a file
-change**: three runs returned byte-identical bounds while the source said otherwise, and only
-`expo start --clear` picked it up. The giveaway was the mark rendering 76×76 while the file read
-110 — the same class of trap as the emulator’s stale embedded bundle, now seen on web.
-
-**The temporary edit that produced the 110/170 rows was reverted in the same sitting** and the tree
-is clean at `size={76}`; the measurement harness was a scratch file, not a committed script.
-
-## The sign-off, 2026-11-21 — **four asked, two settled by verification, and an eighth question the PRD did not contain**
-
-**`prd/34` holds the whole thing** — the answer table, the signed rule, the seven findings and the
-corrected implementation plan are in its `## SIGNED OFF 2026-11-21` block. What belongs here is the
-decisions and the two things a later session must not re-derive.
-
-**The answers.** q1 (a) measure first, answered 2026-11-18 and taken 2026-11-21. q2 (a) a
-`markRadius(size)` in `colors.ts` banded over the scale, using `coverRadius`’s own boundaries.
-**q3 (a) — 76, UNCHANGED**, which is the signature `design_review.md` item 22 had been waiting for
-since 2026-10-22. q4 (b) collapse 34 and 36 to one number, **which is 36** (already the value at two
-of the three header sites, so it is the one-line change). q5 (a) anything up to 170 is still a mark.
-**q6 and q7 were not put** — q6’s premise is `__tests__/coverRadius.test.ts`, which exists and whose
-header is verbatim the template q6 describes, and q7 is the user’s check whatever is chosen.
-
-**THE FINDING, and it is why a sign-off re-reads its own answers.** q2’s bands and q3’s unchanged
-sizes, read together, **break this plan’s own success criterion 1**: the 26px share-page brand row
-takes `sm` 8, a **0.3077** fraction, which clips **56 ink pixels against today’s 48**. Every other
-site clips zero. The chosen rule is therefore *worse* than the formula it replaces, at the one site a
-stranger sees without the app — and `sm` 8 is the smallest token on the scale, so no existing token
-fixes it. **Resolved as q8, by the user: the scale gains `xs: 6` and the rule a `<32` band**
-(6/26 = 0.2308, clips zero), which criterion 2’s own wording already permits. The 32 boundary is
-clear of the 34/36 pair.
-
-**Two things already paid for, which a builder must not re-derive:**
-- **The ink table reproduces** — re-run with the PRD’s own definition (luminance < 100):
-  0.08/0.107/0.158/0.20/0.25 clip zero, **0.30 clips 48**. The ink *count* came out 29,458 against
-  the document’s 29,955, a **1.7% WebP-decode difference** — **plan 57’s lesson a second time**, so
-  the test asserts *zero clipped* and the band arithmetic, **never an absolute ink total**.
-- **`6` already exists in this codebase and must not be folded into the new token.** The For-you
-  card’s cover radius is `radii.lg - 10` = 6, pinned at `__tests__/coverRadius.test.ts`:48-51 as the
-  **concentric** value (outer − inset) precisely because the width rule would have said 16.
-  “Simplifying” it to `radii.xs` would delete a documented exception to the Cover-Art Shape Rule
-  while leaving every pixel identical — a silent regression a diff cannot show.
-
-**What the signed rule produces at the six sites:** 26 → **6**, 36 → **8**, 48 → **8**, 64 → **8**,
-76 → **12**. Five of six on `sm`/`xs`, which is a real squaring at 48 and 64 (14.4 → 8 and
-19.2 → 8) and was chosen with that cost stated. **The `>140` band is unreachable** at every size the
-app draws and is kept for parity with `coverRadius`; q6’s test pins its edge anyway.
-
-**Two consequences for the steps.** q3 changing nothing means **step 5 is q4’s one line and nothing
-else**, and `__tests__/consentBeforeSignup.test.ts`:194’s `size={64}` pin **does not move** — so the
-PRD’s note that steps 4 and 5 “fail differently” now has them the other way round, step 5 being the
-smaller. And **criterion 5 is satisfied by the decision to keep 76**, not by a change: a builder must
-not read it as unmet and go looking for a size to move.
-
-## Step 4 landed 2026-11-21 — **and running its own check corrected the PRD's Problem section**
-
-`radii.xs: 6` and `markRadius(size)` in `src/theme/colors.ts`, `AtLogoMark` calling it (and
-importing `radii` no longer, which is what a later reader can check in one line), plus
-`__tests__/markRadius.test.ts`: **28 assertions**, the four band edges stated explicitly, the safe
-corner fraction pinned at **0.25**, the concentric-6 distinction pinned at `recommend.tsx`:1362, and
-the seven draw sites pinned so step 5's edit has to come through this file. **1203 tests in 85 suites
-pass; `tsc --noEmit` clean.** Nothing else changed — no size moved, so
-`consentBeforeSignup.test.ts`'s `size={64}` pin did not have to.
-
-**The correction, and it makes the plan worth more than it looked.** `prd/34`'s Problem section reads
-as though the clipped ink were one site's problem. **The old formula was a constant 0.3 of the side,
-so it was clipping those 48 pixels at every one of the seven call sites** — re-measured against the
-rule as built, the signed radii clip **0 at all six sizes**. So this step removes clipping at six
-sites, not at one; the 26px row was only ever special in that `sm` 8 would have clipped there too.
-
-**Mutation-checked, and by a method worth reusing.** Thirteen mutants — each of the three boundaries
-moved both ways, the `140` edge made exclusive, the unreachable `lg` band returning `xl`, each token
-value changed, the flat 0.3 restored, one-token-everywhere — **all thirteen caught**. They were run
-against **rebuilt copies of the rule in a throwaway test**, not by editing source and reverting it:
-same evidence, no window in which the working tree holds a deliberate bug. The probe was deleted
-after it ran. The one assertion that proved itself live the ordinary way was the text one, which
-**failed on the first run** — `AtLogoMark`'s new header quotes the old formula to explain why it
-went, so a bare search for `radii.md / 40` found the explanation; it is asserted structurally now.
-
-## Step 5 landed 2026-11-21 — **one literal, and the pin step 4 added had to change shape to follow it**
-
-`app/(tabs)/index.tsx`:548 goes **34 → 36**, so all three header-role marks (wide register, narrow
-register, sidebar) are one size. A comment at the site records *why*, which neither site had: the
-pair was two pixels apart with nothing saying so, and `prd/34` q4 read that as an accident.
-**The radius never depended on it** — 34 and 36 both fall in `markRadius`'s `sm` band — which is
-what made the collapse free. `consentBeforeSignup.test.ts`'s `size={64}` pin did not move, exactly
-as the sign-off predicted, because q3 changed no size. 1204 tests over 85 suites pass; `tsc` clean.
-
-**The one thing worth carrying forward, because it is a general lesson about source-text pins.**
-Step 4's draw-site pins used `toContain`, and after this collapse **one file draws the mark twice at
-the same size** — which `toContain` cannot distinguish from drawing it once. The assertion now
-**counts occurrences** (two `size={36}` in the Library screen, `size={34}` nowhere), so the pair
-cannot silently drift apart again. A presence assertion over source text stops being enough the
-moment two call sites agree; that is not specific to this plan.
-
-**Check W passed 2026-11-22** — and it was a **resize** rather than a look: 2px at a 35px draw is
-~6%, so a pass looks like nothing happening, and the only way the difference was ever visible is
-by comparing two states of the same screen. **Nothing moved**, so the three header-role sites are
-confirmed at one size on a screen and not only in a test.
-
-## Step 6 landed 2026-11-22 — **the documents, and the inventory line is now true rather than nearly true**
-
-Four edits, no code: `DESIGN.md`:316's scale line gains **`xs` 6px** (and the Scale-First Rule's own
-token list with it, since it enumerates the scale and would otherwise name five of six); :318's
-*"two observed one-offs"* keeps its two and **now says why it was false** — the mark multiplied its
-radius, so six more values sat outside the scale across seven call sites while this line read "two",
-and the standing instruction is to **re-derive the count rather than trust it** the next time a
-radius is computed instead of named; a new **Brand-Mark Shape Rule** beside the Cover-Art Shape
-Rule, naming `markRadius`, its four bands, the seven sites and the one reason the two rules are not
-one function (**the mark is a baked raster with a ~0.25 ink ceiling; a photograph has no such
-edge**); and the hazard in its own paragraph — the For-you card's `radii.lg - 10` = 6 **stays that
-subtraction**, because folding it into `radii.xs` changes no pixel and deletes a documented
-exception. The Do/Don't checklist at :456 gained `markRadius` for the same reason as the
-Scale-First Rule.
-
-**`AtLogoMark.tsx`'s header was re-read, as the banner asked, and it was right about the radius** —
-step 4 had already rewritten that paragraph to say the radius is decided elsewhere. Two *other*
-things in it were stale and are fixed: it listed two of the seven sites (login, header/sidebar) and
-named the drawn range as **34–76**, which step 5 ended when the 34 became 36. It now names all five
-sizes, 26 to 76.
-
-**1204 tests over 85 suites pass and `tsc --noEmit` is clean** — which proves only that nothing was
-broken, since no test reads `DESIGN.md`. The check is the user reading the rule.
-
-**What step 7 has left, which is less than q7 (b) and more than nothing.** Check V looked at 76
-login, 64 privacy and 36 header/sidebar in both appearances; check W looked at the 36 pair across
-the breakpoint. **Neither visited the share page's 26px brand row or its 48px "isn't being shared"
-state** — the two sites a stranger sees, and 26 is the only site `xs` exists for — and neither was
-run in a short browser window. So the banner's "owes no check" is right about V and W and must not
-be read as closing q7 (b); what remains is the user's to call, not a session's.
-
-
-`prd/34-one-mark-six-roundnesses.md`. **Round twenty's pick**, chosen by the user from four
-candidates — over the two §4(f) rows, over a third `EntryKind`, and over a narrower version of this
-same finding — on the ground that the radius question becomes unavoidable the moment the size moves,
-so the two are one decision about one component.
-
-**The size half is inherited** (`design_review.md` §5 item 22 clause (b), carried since 2026-10-22,
-and plan 46's sign-off **unblocked** it by removing the asset work). **The radius half is new this
-round**, found by reading that entry closely enough to add a finding, and it reverses the entry's
-conclusion.
-
-**The entry said the change is now one line. It is two things, and the second is undecided.**
-`src/components/AtLogoMark.tsx`:28 is `borderRadius: size * (radii.md / 40)` — the radius is a fixed
-**0.3 of the side** at every site. Consequences, all derived rather than observed:
-
-- **Six roundnesses of one object, none of them on the scale.** Seven draw sites at six sizes — 76
-  login, 64 privacy, **48 the share page's "isn't being shared" state**, 36 sidebar, 36 phone
-  Library header, 34 wide-web Library header, **26 the share page's brand row** — yielding 7.8,
-  10.2, 10.8, 14.4, 19.2 and 22.8 against a `radii` scale of 8/12/16/22. **The Scale-First Rule**
-  (`DESIGN.md`:321) broken six times, and the entry named neither share-page site.
-- **`DESIGN.md`:318 is false.** It says *"two observed one-offs sit outside the scale"*; there are
-  **eight**. It was missed because a design review reads rendered screens and this radius is never
-  written down — it is a multiplication.
-- **The formula is the one value tested that cuts the artwork.** Of 29,955 ink pixels in
-  `assets/mark.webp`, fractions 0.08 / 0.107 / 0.158 / 0.20 / 0.25 clip **zero**; **0.30 clips 48**,
-  all four in the bottom-left corner. 0.16% and nobody has complained — it is cited as evidence the
-  fraction was never derived, not as a visible defect.
-- **Its `40` is a dead default.** `radii.md / 40` takes its denominator from `AtLogoMark`'s own
-  `size = 40` default, **which no call site passes.** The fraction is anchored to a size the app
-  never draws.
-- **At the sizes "large" means, it is the largest radius in the app.** 33 at a 110px draw, **45 at
-  150**, 51 at 170 — against the 30px banner and 20px `DetailHeroCard` that `DESIGN.md` sanctions as
-  its only exceptions.
-
-**The repo already built the rule this breaks, for this exact failure.** The **Cover-Art Shape
-Rule** — *"The same object drawn at three roundnesses reads as three objects"* — exists because
-thirteen cover sites carried four unrelated radii. The reason transfers verbatim; **the mechanism
-does not**, because `coverRadius` is documented as the cover-art rule applied by `CoverImage` alone.
-That gap is q2's whole content.
-
-**Three constraints the PRD found that nothing else in this file names:**
-
-- **`__tests__/imagePayload.test.ts` asserts the bundle holds exactly one image**, by deep equality,
-  with both `icon.png` and `mark.webp` pinned by sha-256 and an error message forbidding a hash
-  edit. A damped dark-appearance variant is the only mechanism that could damp a baked raster, and
-  **it fails that test by construction** — which is the cost in q5, where one of three options
-  contradicts a decision `colors.ts`:171-175 and `DESIGN.md` both argue for in writing.
-- **`__tests__/consentBeforeSignup.test.ts`:194 pins the literal `<AtLogoMark size={64} />`.** The
-  privacy notice's size is already load-bearing for another plan's test.
-- **The login screen does not scroll.** `login.tsx`:66 is a plain `View`, `flex: 1`,
-  `justifyContent: 'center'`, over eight children, and `MalAttribution` sits absolutely positioned at
-  `bottom: 24` **intercepting pointer events** — the owed short-viewport entry recorded it covering a
-  button at a 200px viewport. A taller column pushes the lowest control toward that line.
-
-**q1 is asked alone, and it is a yes/no on one measurement**: measure the column's real height
-before any size is chosen. This is plan 46's ordering lesson in the form that sitting left it — *a
-criterion that moves to accommodate an answer is the failure this ordering prevents* — and the
-criterion at risk is named: **4 would quietly become "fits on a phone" if a size were chosen first.**
-**The asymmetry kept from `prd/33`: success criterion 1 does not depend on q1**, so a declined
-measurement still leaves the radius half standing. **The measurement needs the dev server and the
-user's own go-ahead**, which is why it is a question and not a step already taken.
-
-**One thing the PRD is careful to say it does not know:** where between 36 and 200 a mark becomes a
-field. `colors.ts` draws that line with two numbers and no threshold, and **unlike `prd/33` there is
-nothing to go and read** — it is this project's own judgement, made once at 36 and never revisited.
-q5's area arithmetic (a 150px mark is under 30% of the area that produced the damping decision) is
-an argument, and is labelled one.
-
-**Steps 4 and 5 are deliberately separate commits:** the radius rule is a correctness-shaped change
-with a test behind it, the size a taste decision with a signature behind it. They fail differently
-and should revert independently.
-
 # Plan 47 — The icon that covers its own background · **STEP 3 LANDED 2026-11-17, and it re-decided Q8 before cutting anything. Steps 4 (the test) and 5 (the look, the user's) are what is left**
 
 > 🧹 **When this plan lands, delete `prd/32` in the same sitting** (plan 46's PRD, kept only because this plan's `prd/33` cites it eleven times). Decided 2026-11-23 — see the banner's table.
@@ -7261,71 +6347,6 @@ dependency-first. This plan's sign-off: re-read the answers together, because an
 nobody's question. **Step 3 adds the bluntest one — the sign-off measured the file the PRD pointed
 at and never looked at it.** `getbbox()` on an alpha channel cannot tell you the shape is wrong.
 One resize and a glance caught in a minute what two rounds of questions had built on.
-
-# Plan 46 — The mark that weighs four megabytes · **CLOSED 2026-11-23 — check S passed.** Complete in code 2026-11-16, all five steps**
-
-`prd/32-the-mark-that-weighs-four-megabytes.md` holds the whole of it — the seven answers, the
-measurement table, the three choices step 4 took that the PRD did not specify, and the before/after
-export. Round eighteen's pick, and the first candidate the asking ever **brought** rather than
-inherited.
-
-**What it did, in one line: `AtLogoMark` stopped `require()`ing the 4,489,518-byte store icon to
-draw a 34–76 px mark and started drawing `assets/mark.webp` — 512×512, RGB, WebP q90 at
-`method=6`, 28,446 bytes. No drawn size changed.** Also: `splash-icon.png` deleted (referenced by
-nothing), `scripts/assets/generate-mark.py` added, `__tests__/imagePayload.test.ts` added.
-
-**The four numbers worth carrying forward, because other work cites them:**
-
-- **The web export's image bytes fell 4,524,289 → 63,217, a 98.60% fall**, against criterion 1's
-  ≥95%. The total went 27,140,445 → 22,679,372 (**4.25 MB**). The fonts were **byte-identical across
-  the two exports**, which is the control that makes the 4.25 MB the image and nothing else.
-- **63,217 was derived on paper before the script ran** — 28,446 for the mark plus expo-router's
-  untouched 34,771 — so the measurement confirmed the arithmetic rather than supplying it.
-- **512px covers a drawn size up to 170px at 3× DPR**, against the 76px the login screen draws. This
-  is the number that **unblocks "let the mark be large"**: that decision now has no asset work
-  attached and can be taken on its design merits alone.
-- **`method=6` is load-bearing and the PRD's table did not name it.** The encoder's default
-  `method=4` gives **28,842** from the same source, filter and quality. Step 4 pins this file's
-  hash, so a step that had accepted "about 28 KB" would have pinned a different file than the one
-  the PRD costed. **Reproducing a measured byte count is how an unstated parameter surfaces** — all
-  four are now in `generate-mark.py`'s header with the reason for each.
-
-**Two lessons, and the first is the one to reuse.**
-
-- **When one question's answer changes what another question costs, ask them in separate rounds,
-  dependency first.** q3 (how much headroom) was asked before q1 (what format), and it decided the
-  answer: a 512px RGB PNG is 275,491 bytes, a **93.14%** fall against a criterion written at ≥95%,
-  and **there is no PNG route that keeps 512px of headroom and clears 220 K**. So the real choice
-  was WebP or moving the criterion. WebP was taken, **criterion 1 stood unchanged**, and asking both
-  in one round would have produced a 512 PNG and a success criterion quietly relaxed to fit it. **A
-  criterion that moves to accommodate an answer is the failure this ordering prevents.** This is the
-  sharper form of plan 43's lesson that a question whose two answers share a *symptom* must be asked
-  on the *cause*.
-- **The PRD's own recommendation hedged on a fact four greps of `node_modules` settled.** It said
-  WebP rendering "has not been verified here" and recommended PNG on that basis; `expo-image`
-  **57.0.2** declares `SDWebImageWebPCoder` in its podspec and registers it unconditionally at
-  module init, Android decodes through Glide, web renders a plain `<img>`, and `webp` is in Metro's
-  default `assetExts`. **The standing "read the source, never answer from memory" rule applies to
-  our own installed packages, not only to vendors' pages.**
-
-**Three corrections it made to things this file and that PRD had wrong**, all caught by measuring
-the export rather than reasoning about it: the favicon is **converted** by `expo export`, not copied
-(`dist/favicon.ico` is 14,510 bytes), so `favicon.png` costs 4.28 MB of *repository* and nothing at
-runtime; the export's 19.02 MB of fonts is **plan 33's intended drawn set to the kilobyte**, not a
-second finding, and `prd/17` is not reopened; and the "Let the mark be large" entry's "96px" is
-wrong — the login mark is `size={76}`.
-
-**What it declined, with the cost attached** (`prd/32` q5): the repo still holds **three
-byte-identical 4.28 MB copies** of one picture — `icon.png`, `favicon.png`,
-`android-icon-foreground.png`. Rebuilding them recovers **~12.8 MB of repository** and is blocked
-not on the work but on **one unread vendor fact**: what Expo and the two stores require of an icon.
-**Plan 47 has since taken most of this over.** `prd/33` q1 is that exact vendor read, and
-`android-icon-foreground.png` — one of the three copies — is the thing it rewrites, for a reason
-that has nothing to do with bytes: it is in the wrong slot. What is left over for a follow-up is
-`favicon.png` alone, which `prd/33` q6 recommends naming here the day plan 47 lands — **q6 was
-answered "no, a follow-up" on 2026-11-17, so this line is now the standing instruction and not a
-recommendation: add `favicon.png`'s own entry here, with the 14,510-byte figure, the day plan 47's
-step 5 is ticked.**
 
 # Plan 3 — Move the Supabase project to a closer region · **specified, tooled, and still scheduled last**
 

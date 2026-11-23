@@ -10,8 +10,11 @@ user and reported passed in one sitting, together with every outstanding lettere
 holding plan 3's region move any more.
 
 **Outside the gate, all fifteen are ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
-the last of them (AA) written the same day it passed. **The next check written takes the letter AB**:
-A–Z are spent and AA is gone, so the scheme from here is AB, AC.
+the last of them (AA) written the same day it passed. **The next check written takes the letter AD**
+— corrected 2026-11-23: A–Z are spent, AA is gone, and **AB and AC are already taken by plans 70
+and 71**, each claimed in that plan's own PRD and neither built yet (`prd/56` records that both of
+those sittings claimed AB and that plan 71 moved to AC). **A letter is spent when a PRD claims it,
+not when the check is run.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
