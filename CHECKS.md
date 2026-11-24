@@ -10,9 +10,10 @@ user and reported passed in one sitting, together with every outstanding lettere
 holding plan 3's region move any more.
 
 **Outside the gate, all fifteen were ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
-the last of them (AA) written the same day it passed. **Plan 63's `AD` and `AE` were written AND passed on
-2026-11-24**; **`AF`, plan 63 step 3's, is OPEN** — all three are under "Not part of the gate"
-below. **The next check written takes `AG`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
+the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and `AF` were written and reported on
+2026-11-24** — AD and AE passed, **AF passed on its first measurement with its second NOT RUN**
+(recorded as a shortfall, not rounded up). **`AG`, plan 63 step 4's, is OPEN.** All four are under
+"Not part of the gate" below. **The next check written takes `AH`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -115,10 +116,12 @@ first time. **Step 3 — the migration — is unblocked**, and its own check car
 that can contradict the plan (`validate constraint` audits every row in the live table against the
 premise plan 63 rests on).
 
-**Step 3 is built and its check is `AF`, which is OPEN.** It is two measurements, and the one that
-can contradict the plan has *already run* — inside the migration — so a clean `npx supabase db
-push` **is** that measurement passing. The other half needs two `auth.users` rows; AF says what to
-do if there is only one.
+**All four of plan 63's steps are now built, and `AG` — step 4's — is the only one left open.** It
+needs no device, no server and no SQL: three short reads, and its pass condition is you agreeing
+that a document is now honest. **`AF` passed on measurement 1** — the `db push` landed, so
+`validate constraint` succeeded and plan 63's premise holds — **and its measurement 2 was NOT RUN**,
+so no refusal was ever observed behaviourally. That is written into AF as a shortfall rather than
+smoothed over.
 
 **Every other lettered check is passed — the eighteen below plus plan 63's AD and AE.** The
 eighteen, **all run and reported in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
@@ -442,9 +445,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **except `AF`, which is the one live
-piece of work in the file: plan 63 step 4 waits on it, and its first measurement can send plan 63
-back to the drawing board.** `AD` and `AE` passed 2026-11-24; everything after AF is older. **Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
+These do not block the region move. Clear them whenever — **`AG` is the newest and is plan 63's
+last open item**; everything after it is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
+**AF with half of it not run.** **Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
 the blank Catch-up tab you sent the screenshot of. **O and P both
 ran 2026-11-15**: O passed by failing, which is the best thing a check can do, and P named the cause
 in thirty seconds. **I is the one that matters** —
@@ -530,8 +533,27 @@ reason to read each of these for what it actually needs before assuming it needs
   verbatim — then `git checkout` the file. **Failure is a red suite on the unmodified tree, or a
   green one with that line removed.**
 
-- [ ] **AF. Plan 63 step 3 — the invariant. Written 2026-11-24, and it is TWO measurements; the
-  second is the one easily misread as a formality.** `20261124000000_series_entries_owner_fk.sql`
+- [x] **AF. PASSED 2026-11-24 on measurement 1 — and measurement 2 was NOT RUN. The shortfall is
+  recorded here rather than buried, the same way H's hearing clause is.**
+
+  **What passed, and it is the half that could have contradicted the plan.** The user ran
+  `npx supabase db push --remote`; `migration list --remote` then showed **22 applied on both sides
+  with no drift**, confirmed independently by the user and by Claude. **A migration is recorded only
+  once its statements commit**, so this establishes three things and not merely "the file ran":
+  `validate constraint` succeeded — **not one row in the live table has a `user_id` disagreeing with
+  its series' owner**, so finding 7 stays latent and plan 63's premise holds — and the two
+  constraints exist, on the columns the file declares, since a `validate` naming a constraint that
+  did not exist would have errored.
+
+  **What was NOT run: the probe insert, so NO REFUSAL WAS EVER OBSERVED BEHAVIOURALLY.** The user
+  cannot run SQL against the project at all, and this repo has no dev or staging database — the
+  local stack needs Docker, which is not installed, and a second Supabase project would hold no
+  series to join against. A read-only `pg_constraint` query was offered as a substitute and could
+  not be run either. **So the constraint is known to be declared and validated, and is not known to
+  have refused anything.** The gap is small — a validated, non-deferrable foreign key enforces on
+  every insert and that is not configurable per constraint — but it is a gap, and it is not to be
+  written up later as though a refusal was seen. **Re-run the probe below if it is ever worth
+  closing.** The wording it would have used: `20261124000000_series_entries_owner_fk.sql`
   adds `unique (id, user_id)` on `series` and a composite FK
   `(series_id, user_id) → series(id, user_id) on delete cascade`, as `not valid`, then validates
   it. The existing single-column FK **stays** (q9(a)) — the migration only adds. It is re-runnable.
@@ -623,6 +645,33 @@ reason to read each of these for what it actually needs before assuming it needs
   **Nothing about either read changes** — that is the point of the step, so it is also worth a
   glance: open your Library and confirm it still loads, and open your share link if you have one
   live. The share page resolves its entries on `series_id` exactly as before.
+
+- [ ] **AG. Plan 63 step 4 — the corrections. Written 2026-11-24. No device, no server, no SQL:
+  it is three short reads, and the first is the one the step exists for.**
+
+  **1. The paragraph that was wrong for five weeks.** In `build_plan.md`, find the monthly-sync
+  entry — grep **"never once performed its only write"**, and do not go by a line number, which is
+  the defect this step also repaired. Read it. **It should name BOTH reasons** the sync had never
+  worked: the missing `service_role` grant (found 2026-10-15) *and* the insert's missing `user_id`
+  (found 2026-11-20), and it should say that fixing the first **uncovered** the second rather than
+  removing it. **Failure is it naming only one, or reading as though the job were finished in
+  October.** It should also carry the two lessons: that **a clean run is not a successful run** when
+  the only write is conditional, and that *"waiting on the world rather than on anyone"* is what let
+  this sit for a month — the precondition was manufacturable all along.
+
+  **2. The migration comment.** `20261015020000_service_role_library_grants.sql`, item 1 of its
+  header. Same test: it should now say the grant was the **first of two** reasons. **The DDL is
+  untouched**, which is this repo's rule for an applied migration.
+
+  **3. The new invariant, in `SPECS.md` §6.** One bullet. It should say that the monthly sync is the
+  only server-authored library write and the only one passing an owner id by hand, that the
+  composite FK makes a disagreeing-owner row impossible, and that **what this buys is closing the
+  asymmetry between the two readers** — the app's owner-scoped select against the share page's
+  `series_id` embed — **with neither read changing.** Failure is it describing a problem nobody
+  has, or claiming a behaviour change.
+
+  **Say so if you disagree with any of the three** — this is the one check in plan 63 whose pass
+  condition is a person agreeing that a document is now honest, so a shrug is not a pass.
 
 - [ ] **The provenance pointers — unlettered, written 2026-11-23.** Run the one command under
   "What is left" above and confirm every line reads `OK`, then read the top comment of

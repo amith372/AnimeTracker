@@ -10,15 +10,22 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-24
 >
-> > 🚧 **PLAN 63 STEPS 1–3 ARE BUILT. `AD` AND `AE` PASSED 2026-11-24; `AF` — STEP 3'S — IS
-> > OPEN, AND IT IS THE USER'S `db push`. "CONTINUE" MEANS PLAN 63 STEP 4, WHICH WAITS ON `AF`.**
+> > 🚧 **ALL FOUR OF PLAN 63'S STEPS ARE BUILT, 2026-11-24. `AD`, `AE` AND `AF` ARE REPORTED;
+> > `AG` — STEP 4'S — IS THE ONLY ONE OPEN, AND IT IS THREE SHORT READS. "CONTINUE" MEANS PLAN 64
+> > STEP 1** (and plan 66's steps 2+ queue behind 63 and 64 — same function).
 > >
-> > **`AF`'s first measurement can send this plan back to the drawing board, and it has already
-> > run** — inside the migration. `validate constraint` audits every row in the live table against
-> > the premise plan 63 rests on (that nothing today writes a row whose two owners disagree), so a
-> > clean `npx supabase db push` **is** that measurement passing, and a failure on that statement is
-> > a **finding**: finding 7 is live rather than latent, and the offending rows come back before
-> > anything else is built. The enumeration query is in the migration's trailer and in `AF`.
+> > **`AF` PASSED ON MEASUREMENT 1 AND ITS MEASUREMENT 2 WAS NOT RUN. The shortfall is recorded, not
+> > rounded up.** The `db push --remote` landed and `migration list --remote` showed 22 on both
+> > sides with no drift, confirmed by the user and by Claude. **A migration is recorded only once its
+> > statements commit**, so that establishes `validate constraint` succeeded — **not one row in the
+> > live table has a `user_id` disagreeing with its series' owner, so finding 7 stays latent and
+> > plan 63's premise holds** — and that both constraints exist on the declared columns. **What was
+> > never done is the probe insert, so no refusal has been observed behaviourally**: the user cannot
+> > run SQL against the project, and **this repo has no dev or staging database** (the local stack
+> > needs Docker, which is absent; a second project would hold no series to join against). A
+> > read-only `pg_constraint` substitute was offered and could not be run either. The gap is narrow
+> > — a validated, non-deferrable FK enforces on every insert and that is not configurable per
+> > constraint — but **it is not to be written up later as though a refusal was seen.**
 > >
 > > ⚠️ **`AF` SHIPPED WITH THE WRONG COMMAND and was corrected the same day: it is
 > > `npx supabase db push --remote`.** Without `--remote` this CLI's `db`/`migration` commands
@@ -152,6 +159,7 @@ check the user runs, and stop.
 > > | `prd/54` | plan 68 (closed) | **plans 69 AND 70 land** | `prd/55` ×1, `prd/56` ×4 — both next in the queue |
 > > | `prd/32` | plan 46 (closed) | **plan 47 lands** (steps 4–5 open) | `prd/33` cites it ×11 |
 > > | `prd/38` | plan 52 (closed) | **plan 55 lands AND `prd/15` is re-pointed** | `prd/41` ×1, `prd/15` ×2 — and `prd/15` is the standing §3(c) record that `CLAUDE.md` cites, so it is not going away on its own |
+> > | `prd/49` | plan 63 (all four steps built 2026-11-24, `AG` open) | **plans 64 AND 66 land** | `prd/50` and `prd/52` both cite it, and both are next in the queue |
 > >
 > > **`prd/38` is the one that will not resolve by waiting**: `prd/15` is a permanent record, not a
 > > plan's working document, so its two citations have to be re-pointed deliberately whenever
@@ -1004,7 +1012,7 @@ check the user runs, and stop.
 > file and in plan 63's section. **Three of its findings outlive the plan.**
 >
 > **The round's lesson, and it is the one the whole file keeps re-learning in a new place: a clean
-> run is not a successful run.** `build_plan.md`:1710 recorded the monthly sync as fixed on
+> run is not a successful run.** `build_plan.md`'s monthly-sync entry recorded the monthly sync as fixed on
 > 2026-10-15 and the button as "completed cleanly on 2026-10-18" — and both are *consistent with a
 > write path that has never once executed*, because a run that discovers no new season never reaches
 > the insert. The entry even said so ("a new season actually appearing is the only way to know the
@@ -2641,23 +2649,38 @@ IconButton, checkbox or chip threw "Invalid hook call" — in light appearance t
 a dark-mode bug. **Step 3's own check would have caught it on first load**, which is the argument
 for the three emulator checks above in one sentence.
 
-**The monthly sync has never actually worked, and now can.** Found 2026-10-15 while checking
-plan 4 step 3: `series`/`series_entries` were granted to `authenticated` only, never to
-`service_role` (every table added after Phase 7 got both). So `mal-monthly-sync` — which selects
-eligible series, inserts new `TV_SEASON` rows and flips `new_season_available`, all as
-service_role — has been failing with "permission denied for table series" since Phase 11, in the
-cron run and behind the "Check for new seasons" button alike. `20261015020000_service_role_library_grants.sql`
-fixes it and is pushed. **The button completed cleanly on 2026-10-18** — no "permission denied",
-which is as far as a check can get on demand. A new season actually appearing is the only way to
-know the walk itself is right, so that half is waiting on the world rather than on anyone.
+**The monthly sync had never once performed its only write. It took TWO fixes, five weeks apart,
+and the first one's entry claimed the job was done.** *(Rewritten in place 2026-11-24 by plan 63
+step 4. What stood here from 2026-10-15 to 2026-11-20 was "has never actually worked, and now can" —
+right in its first half, wrong in the half that mattered. The original wording and the 2026-11-20
+annotation that caught it are in `git show c7f3f4d:build_plan.md`.)*
 
-> **CORRECTED 2026-11-20, round thirty-two: "and now can" was wrong.** The grant was the first of
-> *two* reasons the sync has never worked — the second is that its insert omits `user_id`, a
-> `not null` column, so the write raises `23502` and the run 500s. **The clean 2026-10-18 run is
-> fully consistent with that**: a run that discovers no new season never reaches the insert. See
-> plan 63 / `prd/49`, whose step 4 rewrites this paragraph in place once the plan is signed off; the
-> bracketed sentence above about waiting on the world is the thing that let it sit for a month, and
-> plan 63's q6 manufactures the precondition instead of waiting for it.
+**Reason one, the grant — found 2026-10-15 while checking plan 4 step 3.** `series`/`series_entries`
+were granted to `authenticated` only, never to `service_role` (every table added after Phase 7 got
+both). So `mal-monthly-sync` — which selects eligible series, inserts new `TV_SEASON` rows and
+flips `new_season_available`, all as service_role — failed with "permission denied for table
+series" from Phase 11 onward, in the cron run and behind the "Check for new seasons" button alike.
+`20261015020000_service_role_library_grants.sql` fixed it and is pushed.
+
+**Reason two, the missing owner id — found 2026-11-20, round thirty-two.** The insert built nine
+keys and **no `user_id`**, a `not null` column with no default and no trigger to fill it, so the
+write raised `23502`, the error rethrew, and `Deno.serve`'s catch returned 500. Fixed by plan 63
+step 1 (`8b7be48`), deployed 2026-11-23, and **check `AD` passed 2026-11-24**: the first time this
+feature has ever written a row, and the first time the `NEW` badge has been drawn from real data
+rather than a Jest fixture.
+
+**Two lessons, and the second is the one that cost five weeks.**
+
+- **Fixing the first reason did not reveal the second; it uncovered it and hid it at the same time.**
+  The button completed cleanly on 2026-10-18 with no "permission denied" — and that run is **fully
+  consistent with reason two still being live**, because a run that discovers no new season never
+  reaches the insert at all. **A clean run is not a successful run** when the only write is
+  conditional.
+- **"That half is waiting on the world rather than on anyone" is what let it sit for a month.** The
+  entry treated "a new season actually appearing" as unobservable and stopped there. It was not:
+  plan 63's q6 **manufactures the precondition** — delete a series' last `TV_SEASON` row and let the
+  sync restore it — which is what finally ran the write. **When a check is blocked on an external
+  event, ask whether the precondition can be created before recording it as unverifiable.**
 
 **The live project is in step with the code, and nothing is owed on it** — re-verified
 2026-10-19 after the eighteenth migration's push: eighteen applied on both sides, nothing pending,
@@ -5301,16 +5324,27 @@ half of the convention, so no new test is needed for that.
 >   first, the new one is untested. That second half **needs two `auth.users` rows**, since naming
 >   one of your own series with your own id is a legitimate entry; `CHECKS.md`'s `AF` says what to
 >   do if there is only one, and why inventing a uuid would pass for the wrong reason.
+>   **`AF` PASSED on measurement 1; measurement 2 was NOT RUN** — see the banner.
+> - **Step 4 — the corrections. BUILT 2026-11-24. Check `AG`, OPEN**, and it is the one check in
+>   this plan whose pass condition is a person agreeing a document is now honest. Four things
+>   landed: the monthly-sync paragraph **rewritten in place** to name both reasons and both lessons;
+>   `20261015020000`'s header comment corrected (**comment only — the DDL of an applied migration is
+>   never touched**, per `apiCache.ts`:19-27); `SPECS.md` §6's new bullet carrying **finding 5's**
+>   wording rather than the PRD's draft; and **q8 needed nothing — its two leftover candidates were
+>   taken as `prd/50`/plan 64 and `prd/52`/plan 66 on 2026-11-20–21**, so that answer is satisfied
+>   and superseded. **Nine `build_plan.md`:1710 citations were re-pointed in the same step** — not
+>   the seven predicted — and none of them names a line any more.
 > - **Step 4 — the corrections.** Unstarted. The "and now can" paragraph, `20261015020000`'s
 >   comment, `SPECS.md` §6's sentence per q7 carrying finding 5's wording, and the two leftover
 >   candidates per q8.
 >
->   **`build_plan.md`:1710 is a stale pointer and was already stale before this plan was written.**
->   The paragraph it names — **"The monthly sync has never actually worked, and now can."** — is at
->   **:2626** as of 2026-11-24, and the number will move again. `prd/49` cites `:1710` five times
->   (§6's heading, :228, :243, :446, :560) and this file twice more (:989, :5302). **Step 4 should
->   grep the sentence, not open the line**, and it is the step that owns re-pointing those seven.
->   Same failure class as the 20 `git show` pointers repaired 2026-11-23: a citation nobody re-ran.
+>   **The `build_plan.md`:1710 citations were stale and are REPAIRED 2026-11-24 — all nine of them,
+>   not the seven this note predicted.** The paragraph had moved to :2644; `prd/49` cited `:1710`
+>   five times and this file four more. **None of them names a line number now** — each cites
+>   `build_plan.md`'s monthly-sync entry by name, because a line pointer into a 5,000-line file that
+>   grows at the top is stale the moment it is written. Same failure class as the 20 `git show`
+>   pointers repaired 2026-11-23: a citation nobody re-ran. **The standing lesson is in
+>   "Standing lessons": cite a long document's paragraph by its text, never by its line.**
 
 `prd/49-the-season-that-cannot-be-written.md`. Brought by the round — the inherited pool was empty —
 and **the feature it is about has never once performed its only write.**
@@ -5334,7 +5368,7 @@ update` — and not one of the 21 migrations alters the column. So the insert at
   failing insert, so `hasVisibleNewSeasonAlert` has never returned true outside its Jest test and
   `clearNewSeasonAvailable` has never had anything to clear. **The defect is not "a write fails" but
   "the feature has never produced its user-visible output."**
-- **`build_plan.md`:1710 is half wrong, and it is the half that mattered.** "Has never actually
+- **`build_plan.md`'s monthly-sync entry is half wrong, and it is the half that mattered.** "Has never actually
   worked" was right; **"and now can" was not.** The missing `service_role` grant was the first of two
   reasons, and fixing it uncovered the second rather than removing it. The clean 2026-10-18 button
   run is fully consistent with this bug — a run that discovers nothing never reaches the insert.

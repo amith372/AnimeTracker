@@ -130,7 +130,7 @@ read, `hasVisibleNewSeasonAlert` has never returned `true` outside its Jest test
 This is the finding that prices the plan. **The defect is not "a write fails"; it is "the feature
 has never once produced its user-visible output."**
 
-### 6. `build_plan.md`:1710's claim is half right, and it is the half that mattered
+### 6. `build_plan.md`'s monthly-sync entry's claim is half right, and it is the half that mattered
 
 > **The monthly sync has never actually worked, and now can.** […] `20261015020000_service_role_library_grants.sql`
 > fixes it and is pushed. **The button completed cleanly on 2026-10-18** — no "permission denied",
@@ -225,7 +225,7 @@ The monthly sync's only write raises a not-null violation, so:
 3. The row appears on that owner's share page and on no other account's.
 4. A `series_entries` insert added to any Edge Function in future without an owner id fails a Jest
    run, not a user's month.
-5. `build_plan.md`:1710's "and now can" is corrected in place, naming both reasons.
+5. `build_plan.md`'s monthly-sync entry's "and now can" is corrected in place, naming both reasons.
 6. The check that proves 1–3 does not wait on MyAnimeList publishing a sequel.
 7. Nothing in the swallowed-error or time-budget findings is built here, and both are recorded as
    candidates with their reading intact.
@@ -240,7 +240,7 @@ The monthly sync's only write raises a not-null violation, so:
 - One new test file (`__tests__/monthlySyncOwner.test.ts`), form per q5.
 - `supabase/migrations/` — one migration **only if q3 says so**, applied by the user.
 - `SPECS.md` §6 — one sentence on where a server-authored row's owner id comes from, per q7.
-- `build_plan.md`:1710 — the correction, and the two leftover candidates' entries.
+- `build_plan.md`'s monthly-sync entry — the correction, and the two leftover candidates' entries.
 
 **Out, explicitly:**
 
@@ -443,7 +443,7 @@ source-scan test that cannot fail is the failure mode `build_plan.md`'s standing
 3. **The invariant**, if q3 says so: one migration, applied by the user. **Check:** in the SQL
    editor, an insert naming another series' id with your own `user_id` must be refused — a refusal
    is the pass — and the `validate constraint` statement must report no existing violations.
-4. **The corrections.** `build_plan.md`:1710's "and now can"; `20261015020000`'s comment;
+4. **The corrections.** `build_plan.md`'s monthly-sync entry's "and now can"; `20261015020000`'s comment;
    `SPECS.md` §6 per q7; the two leftover candidates per q8. **Check:** the user reads the corrected
    paragraph and agrees it now names both reasons.
 
@@ -557,7 +557,7 @@ PRD drafted.
    valid`, then `validate constraint`. **The user applies it, after step 1's check has passed.**
    **Check:** both halves — an insert naming another series' id with your own `user_id` is refused
    (a refusal is the pass), and the `validate` reports no existing violations.
-4. **The corrections.** `build_plan.md`:1710 (already annotated in the writing sitting, rewritten in
+4. **The corrections.** `build_plan.md`'s monthly-sync entry (already annotated in the writing sitting, rewritten in
    place here), `20261015020000`'s comment, and `SPECS.md` §6's sentence per q7 — carrying finding 5
    above rather than the PRD's drafted wording. **Check:** the user reads the corrected paragraph and
    agrees it names both reasons.

@@ -13,6 +13,19 @@
 --     flips new_season_available -- all as service_role. Every one of those calls has been failing
 --     with "permission denied for table series", in the cron run and behind the "Check for new
 --     seasons" button alike. It could never have reported a new season.
+--
+--     **Corrected 2026-11-24, plan 63 step 4 (q7): this grant was the FIRST of TWO reasons that
+--     function had never worked, and fixing it uncovered the second rather than removing it.** The
+--     insert built nine keys and no `user_id` -- a `not null` column with no default and no trigger
+--     -- so once the grant was in place the write raised 23502 instead, and the run still 500'd.
+--     Fixed by plan 63 step 1 in `mal-monthly-sync/index.ts`, deployed 2026-11-23 and verified
+--     2026-11-24: that was the first time the feature ever wrote a row. **The comment is edited and
+--     the DDL is not**, which is this repo's rule for an applied migration (the precedent is
+--     `src/repositories/apiCache.ts`:19-27).
+--
+--     **The lesson worth more than the fix:** the button completed cleanly on 2026-10-18 and that
+--     was read as proof. It was not -- a run that discovers no new season never reaches the insert
+--     at all, so **a clean run is not a successful run** when the only write is conditional.
 --  2. **delete-account**'s explicit sweep deletes from both tables. It is best-effort and reports
 --     failures in `remaining` rather than throwing, and the `on delete cascade` does the real
 --     work, so the failure never surfaced -- which is exactly why a belt-and-braces mechanism
