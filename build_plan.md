@@ -8,13 +8,40 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-23
+> ## What a session told "continue" does, as of 2026-11-24
+>
+> > 🚧 **PLAN 63 IS HALF BUILT. STEPS 1 AND 2 ARE COMMITTED AND THEIR CHECKS ARE
+> > OUTSTANDING — `AD` AND `AE` IN `CHECKS.md`. "CONTINUE" NOW MEANS PLAN 63 STEP 3, WHICH IS
+> > BLOCKED ON `AD`.** Built 2026-11-24:
+> >
+> > - **Step 1, `8b7be48`** — `syncOneSeries(seriesId, userId)` and `user_id: userId` in the row
+> >   literal, plus finding 2's sentence in the header. **The user deployed it the same day**:
+> >   `mal-monthly-sync` version 8, 2026-11-23 21:53:33 UTC, confirmed against
+> >   `npx supabase functions list`. **Its check is `AD`** — delete a series' last `TV_SEASON` row
+> >   and watch the sync put it back, with a `NEW` badge. **Not run yet.**
+> > - **Step 2, `0b78335`** — `__tests__/monthlySyncOwner.test.ts`, q5(a)'s literal rule over
+> >   `supabase/functions/**`. Mutation-checked here (green; red with the key removed, printing the
+> >   defect's own nine keys; green again). 88 suites, 1247 tests. **Its check is `AE`**, which is
+> >   just `npx jest`.
+> >
+> > **STEP 3 — THE MIGRATION — MUST NOT BE WRITTEN OR APPLIED UNTIL `AD` PASSES**, and the hazard
+> > is a misread rather than a breakage: the old bundle's insert fails on `not null` before any FK
+> > is consulted, so a user who migrates first would run `AD` against the old function, see today's
+> > 500, and read it as the constraint's fault. `prd/49`'s sign-off §4 is the authority.
+> > **Step 3 also carries a measurement that can contradict the plan**: `validate constraint` tests,
+> > against every row in the live table at once, the premise that nothing today writes a row whose
+> > two owners disagree. A violation means finding 7 is live rather than latent, and the named rows
+> > go back to the user before anything else is built.
 >
 > > 🚨 **EVERY CHECK IN `CHECKS.md` WAS RUN AND REPORTED PASSED ON 2026-11-23 — ALL EIGHTEEN, IN
-> > ONE SITTING, ON THE USER'S REPORT. THE CHECK GATE IS EMPTY (34 of 34) AND NO LETTERED CHECK IS
-> > OUTSTANDING ANYWHERE.** The three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K,
-> > L, M, N, Q, R, S, T, U, X, Y, AA) are ticked here and in `CHECKS.md`. ~~**The next check written
-> > takes AB** — A–Z and AA are spent.~~ **CORRECTED 2026-11-23: the next one takes `AD`.** A–Z and
+> > ONE SITTING, ON THE USER'S REPORT. THE CHECK GATE IS EMPTY (34 of 34).** The three gate lines
+> > (13, 14, 35) and the fifteen outside it (A, H, I, K,
+> > L, M, N, Q, R, S, T, U, X, Y, AA) are ticked here and in `CHECKS.md`. **This sentence used to end
+> > "and no lettered check is outstanding anywhere", which stopped being true on 2026-11-24**: plan
+> > 63's `AD` and `AE` are open, per the banner above. The gate itself is still empty — both are
+> > outside it. ~~**The next check written
+> > takes AB** — A–Z and AA are spent.~~ ~~**CORRECTED 2026-11-23: the next one takes `AD`.**~~
+> > **CORRECTED AGAIN 2026-11-24: `AD` and `AE` are now plan 63's, so the next one takes `AF`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -136,8 +163,9 @@ check the user runs, and stop.
 > > `prd/56`, and no `row` exists in this repo today), and the **tablist finding is a round 39
 > > candidate** with step 2 proceeding as signed. Plan 70's own section has the detail.
 > >
-> > **IT DOES NOT CHANGE WHAT "CONTINUE" MEANS.** That is still **PLAN 63 STEP 1**, the user's
-> > `mal-monthly-sync` deploy — decided 2026-11-22 and not re-opened. **Do not re-ask this.**
+> > **IT DOES NOT CHANGE WHAT "CONTINUE" MEANS.** That is still **PLAN 63**, then its step 1, the
+> > user's `mal-monthly-sync` deploy — decided 2026-11-22 and not re-opened. **Do not re-ask this.**
+> > *(**Steps 1–2 landed 2026-11-24 — the top banner holds the current step.**)*
 >
 > > 🔧 **THE PROVENANCE POINTERS ARE REPAIRED — 2026-11-23, 20 BROKEN `git show` LINES ACROSS 19
 > > FILES, AND EVERY POINTER IN THE REPO NOW RESOLVES.** This is the document-only work this file
@@ -166,7 +194,7 @@ check the user runs, and stop.
 > > Comments and prose only: `npx tsc --noEmit` silent, **1,242 tests in 87 suites pass**. **The
 > > standing rule out of it is in "Standing lessons": a sweep that re-points citations ends by
 > > running every `git show` line it touched, over `git ls-files`.** **It does NOT change what
-> > "continue" means** — that is still plan 63 step 1, the user's deploy.
+> > "continue" means** — that is still plan 63, then its step 1, the user's deploy. *(step 1 then; **steps 1–2 landed 2026-11-24 — the top banner holds the current step**)*
 >
 > > 🔧 **AND THE OTHER HALF OF IT, 2026-11-23: TWELVE CITATIONS NAMED A DELETED PRD WITH NO
 > > POINTER AT ALL, AND THEY ARE RE-POINTED.** (Counted off the diff, not off this paragraph — it
@@ -214,7 +242,9 @@ check the user runs, and stop.
 >
 > > ✅ **PLAN 52 IS CLOSED — steps 3, 4 and 5 all landed 2026-11-22, and CHECKS U AND Y BOTH PASSED
 > > 2026-11-23. `prd/38` is kept all the same, because `prd/15` and `prd/41` cite it by path.** **The 59-vs-63 question was put to the
-> > user 2026-11-22 and answered: PLAN 63 goes first, so "continue" MEANS PLAN 63 STEP 1.** It is
+> > user 2026-11-22 and answered: PLAN 63 goes first, so "continue" MEANT PLAN 63 STEP 1** — the
+> > decision was the *plan's* place in the queue, which still stands; the step number has since
+> > moved, and the top banner is where it lives. **It is
 > > the deploy — **the user's act**, `npx supabase functions deploy mal-monthly-sync --use-api
 > > --yes` — and the plan's **order matters: deploy → check → migrate → check**, with the migration
 > > also theirs. Taking it first is what unblocks **plan 64** and **plan 66's steps 2+**, all three
@@ -254,7 +284,7 @@ check the user runs, and stop.
 > > finding 6 wrong the other way — "nine roleless chips", missing `AppChip.tsx`:82's `button`
 > > default — so the signed block, not that sitting, is the record for q1–q4.** No migration, no
 > > deploy, nothing blocked on anyone. It does NOT change what "continue" means** — that is still
-> > **plan 63 step 1**, the user's deploy, and the queue was not re-ordered. **PLAN 70 IS SIGNED AND
+> > **plan 63**, then its step 1, the user's deploy, and the queue was not re-ordered. *(step 1 then; **steps 1–2 landed 2026-11-24 — the top banner holds the current step**)* **PLAN 70 IS SIGNED AND
 > > UNBUILT**, alongside plan 69.
 > >
 > > **All four questions went to the user and all four came back as recommended** — both halves in
@@ -294,8 +324,8 @@ check the user runs, and stop.
 > > needs a migration or a deploy. "Neither shares a file with any other unbuilt plan" was true when
 > > written and is not now** — plan 71 landed on plan 69's `EntryImageDialog.tsx` and
 > > `src/domain/entryPreview.ts` and is ordered behind it.
-> > **They do NOT change what "continue" means**: that is still plan 63 step 1, the user's deploy,
-> > and the queue was not re-ordered for either of them. **PLAN 68 WAS THEN BUILT ON REQUEST,
+> > **They do NOT change what "continue" means**: that is still plan 63, then its step 1, the
+> > user's deploy, and the queue was not re-ordered for either of them. *(step 1 then; **steps 1–2 landed 2026-11-24 — the top banner holds the current step**)* **PLAN 68 WAS THEN BUILT ON REQUEST,
 > > 2026-11-23** — asked for by name, which is how plan 67 was taken too, and it did not re-order
 > > anything either. **PLAN 69 IS SIGNED AND UNBUILT**, four steps, and it is the cheapest buildable
 > > thing in this file.
@@ -457,8 +487,8 @@ check the user runs, and stop.
 > ~~**BOTH ARE UNSIGNED. They are the only unsigned PRDs in this file**~~ — **BOTH SIGNED OFF
 > 2026-11-23, the next day, in one sitting.** Four of the thirteen questions went to the user, **all
 > four as recommended**, and the other nine were settled by verification before asking. **"continue"
-> still means PLAN 63 STEP 1** — the user's deploy, decided 2026-11-22 and not re-opened by this
-> round or by its sign-offs. Both are small, both are self-contained, and **neither shares a file with
+> still means PLAN 63** — then its step 1, the user's deploy, decided 2026-11-22 and not re-opened
+> by this round or by its sign-offs. *(step 1 then; **steps 1–2 landed 2026-11-24 — the top banner holds the current step**)* Both are small, both are self-contained, and **neither shares a file with
 > any other unbuilt plan**, so they can be built in any order relative to each other and to everything
 > else. Each plan's own section holds its sign-off; the per-question record is at the foot of its PRD.
 >
@@ -5225,7 +5255,34 @@ cover this (its scope is `app/` by an explicit decision in its own header, and t
 `supabase/functions/`), and `errorMessage.test.ts`:72-91 **already** polices the new worded branch's
 half of the convention, so no new test is needed for that.
 
-# Plan 63 — The season that cannot be written · **SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
+# Plan 63 — The season that cannot be written · **STEPS 1 AND 2 BUILT 2026-11-24, CHECKS `AD` AND `AE` OUTSTANDING. SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
+
+> **Where this plan stands, 2026-11-24.**
+>
+> - **Step 1 — the fix. BUILT, `8b7be48`. DEPLOYED by the user the same day** (`mal-monthly-sync`
+>   version 8, 2026-11-23 21:53:33 UTC, confirmed against `npx supabase functions list`).
+>   `syncOneSeries(seriesId, userId)`, `user_id: userId` in the row literal at `index.ts`:131, and
+>   finding 2's sentence in the header comment. **Check `AD` NOT RUN.**
+> - **Step 2 — the test. BUILT, `0b78335`.** `__tests__/monthlySyncOwner.test.ts`: every object
+>   literal under `supabase/functions/` naming a `series_id:` key must name `user_id:`. One subject
+>   in the tree (`mal-monthly-sync/index.ts`:129). Mutation-checked — green; with the key deleted,
+>   red, and the failure prints the defect's own nine keys verbatim; green again. 88 suites, 1247
+>   tests, up from 87 and 1242. **Check `AE` NOT RUN** (it is `npx jest` and nothing else).
+> - **Step 3 — the migration. BLOCKED ON `AD`, and the hazard is a misread rather than a breakage**
+>   (sign-off §4). Not to be written until `AD` passes. **Its check is two measurements, and the
+>   second is the one easily misread**: `validate constraint` audits every row in the live table
+>   against the premise this plan rests on, so a violation means finding 7 is live rather than
+>   latent and the named rows go back to the user before anything else is built.
+> - **Step 4 — the corrections.** Unstarted. The "and now can" paragraph, `20261015020000`'s
+>   comment, `SPECS.md` §6's sentence per q7 carrying finding 5's wording, and the two leftover
+>   candidates per q8.
+>
+>   **`build_plan.md`:1710 is a stale pointer and was already stale before this plan was written.**
+>   The paragraph it names — **"The monthly sync has never actually worked, and now can."** — is at
+>   **:2626** as of 2026-11-24, and the number will move again. `prd/49` cites `:1710` five times
+>   (§6's heading, :228, :243, :446, :560) and this file twice more (:989, :5302). **Step 4 should
+>   grep the sentence, not open the line**, and it is the step that owns re-pointing those seven.
+>   Same failure class as the 20 `git show` pointers repaired 2026-11-23: a citation nobody re-ran.
 
 `prd/49-the-season-that-cannot-be-written.md`. Brought by the round — the inherited pool was empty —
 and **the feature it is about has never once performed its only write.**

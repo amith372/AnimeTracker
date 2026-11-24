@@ -9,12 +9,13 @@ including the reasoning this file compresses away.
 user and reported passed in one sitting, together with every outstanding lettered check. Nothing is
 holding plan 3's region move any more.
 
-**Outside the gate, all fifteen are ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
-the last of them (AA) written the same day it passed. **The next check written takes the letter AD**
-— corrected 2026-11-23: A–Z are spent, AA is gone, and **AB and AC are already taken by plans 70
-and 71**, each claimed in that plan's own PRD and neither built yet (`prd/56` records that both of
-those sittings claimed AB and that plan 71 moved to AC). **A letter is spent when a PRD claims it,
-not when the check is run.**
+**Outside the gate, all fifteen were ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
+the last of them (AA) written the same day it passed. **Two new ones are open as of 2026-11-24:
+`AD` and `AE`, both plan 63's**, under "Not part of the gate" below. **So the next check written
+takes `AF`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
+(each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
+sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
+**A letter is spent when a PRD claims it, not when the check is run.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -105,12 +106,17 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — three reading checks, all written 2026-11-23
+# What is left — three reading checks written 2026-11-23, and plan 63's two
 
-**Every *lettered* check in this file has been run and reported passed: all eighteen that were open,
+**Plan 63 is being built, and its first two steps are committed and waiting on you: `AD` and `AE`,
+both under "Not part of the gate" below.** AD is the live one — it is a round trip against the
+deployed function, and **step 3's migration is blocked until it passes.** AE is `npx jest` and
+nothing else.
+
+**Every lettered check that was open before them has been run and reported passed: all eighteen,
 in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
 N, Q, R, S, T, U, X, Y, AA). They were ticked here and in `build_plan.md` on the user's report,
-2026-11-23.
+2026-11-23. **The three reading checks below were never lettered and are untouched by that.**
 
 **Both are unlettered, and neither needs a device, a server or a library. The first:**
 The eight closed plans (38, 39, 43, 46, 48, 52, 58, 68) were compressed to one entry each the same
@@ -429,8 +435,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever. **Q and R are the newest and each verifies
-a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
+These do not block the region move. Clear them whenever — **except `AD`, which is the one live
+piece of work in the file: plan 63 steps 3 and 4 are waiting on it.** Everything after AE is older.
+**Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
 the blank Catch-up tab you sent the screenshot of. **O and P both
 ran 2026-11-15**: O passed by failing, which is the best thing a check can do, and P named the cause
 in thirty seconds. **I is the one that matters** —
@@ -441,6 +448,75 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AD. Plan 63 step 1 — the season that could not be written. Written 2026-11-24, and it is
+  the one thing blocking the rest of plan 63.** `mal-monthly-sync`'s new-season insert built nine
+  keys and no `user_id`, against a `not null` column with no default — so **the feature has never
+  once performed its only write**, and the `NEW` badge has never been drawn from real data. The fix
+  is `8b7be48`; **you already deployed it** (version 8, 2026-11-23 21:53 UTC, confirmed against
+  `supabase functions list`).
+
+  **Sign in on the account that has MyAnimeList linked** — "Check for new seasons" lives in the
+  Library's three-dot menu and is only *drawn* when `malLinked`, so an unlinked account has no
+  button to press. Then, in the SQL editor, pick a series with **two or more `TV_SEASON` entries**
+  and `manual_status = 'NONE'`, **not One Piece** (its `watched_arc_keys` are the expensive ones to
+  lose), whose `user_id` is the account you are signed in as:
+
+  ```sql
+  select s.user_id, s.id as series_id, s.title,
+         count(*) as tv_seasons, max(e.order_index) as last_order_index
+  from public.series s
+  join public.series_entries e on e.series_id = s.id and e.kind = 'TV_SEASON'
+  where s.manual_status = 'NONE' and s.root_mal_id <> 21 and s.deleted_at is null
+  group by s.user_id, s.id, s.title
+  having count(*) >= 2
+  order by s.title;
+  ```
+
+  Delete its last season — a **hard** delete, not a `deleted_at` stamp, or `unique (series_id,
+  mal_id)` makes the sync's re-insert collide with the tombstone — keeping what came out:
+
+  ```sql
+  delete from public.series_entries
+  where series_id = '<paste series_id>' and kind = 'TV_SEASON'
+    and order_index = (select max(order_index) from public.series_entries
+                       where series_id = '<paste series_id>' and kind = 'TV_SEASON')
+  returning mal_id, title, order_index, watch_state;
+  ```
+
+  Then press **"Check for new seasons"**. **Four outcomes, and only one is the fail:**
+
+  - **Pass:** *"1 series have new seasons"*, the season back in the list, **and a `NEW` badge on the
+    tile** — all three. The badge matters as much as the row: it is written on the line *after* the
+    insert that was failing, so it has never fired from real data. And because the app's library
+    read is itself owner-scoped (`AnimeRepository.ts`:49-50), the season merely *appearing* proves
+    the id written is yours — **no confirming `select` belongs in this check**, and none should be
+    run.
+  - **Fail:** *"Couldn't check for new seasons. Try again."* — today's symptom, unchanged.
+  - **Neither:** *"No new seasons found"* means the precondition did not take — MAL's relation edge
+    from the new last season is not `sequel`, or the season is not `media_type: tv`. Pick a
+    different series; this is not a verdict on the fix.
+  - **Also neither:** a "MyAnimeList isn't linked" message means the refresh token lapsed (they last
+    a month). Re-link and press again.
+
+  **Cost, and it is real:** the restored season comes back `UNWATCHED`, so the `watch_state` in
+  your `returning` output is what you re-tick by hand. **Step 3's migration must not be applied
+  before this passes** — nothing breaks if it is, but the old bundle fails on `not null` first and
+  you would read today's 500 as the constraint's fault.
+
+- [ ] **AE. Plan 63 step 2 — the test, written 2026-11-24. It is just the suite.** `npx jest`:
+  expect **88 suites and 1247 tests** passing, up from 87 and 1242. `__tests__/monthlySyncOwner.test.ts`
+  (`0b78335`) holds one rule — every object literal under `supabase/functions/` naming a
+  `series_id:` key must also name `user_id:` — because the two obvious assertions are worthless
+  here: `toContain('user_id')` **passes on the unfixed file**, and anything keyed to `.insert({`
+  matches nothing in this repo.
+
+  **The mutation half, if you want it yourself** (Claude already ran it): delete the
+  `user_id: userId` line at `supabase/functions/mal-monthly-sync/index.ts`:131, re-run, and the
+  failure should print `["series_id", "mal_id", "kind", "order_index", "title", "episode_count",
+  "watch_state", "airing_status", "updated_by_device_id"]` — the nine keys of the original defect,
+  verbatim — then `git checkout` the file. **Failure is a red suite on the unmodified tree, or a
+  green one with that line removed.**
 
 - [ ] **The provenance pointers — unlettered, written 2026-11-23.** Run the one command under
   "What is left" above and confirm every line reads `OK`, then read the top comment of
