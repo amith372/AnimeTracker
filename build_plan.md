@@ -10,25 +10,33 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-24
 >
-> > 🚧 **PLAN 63 IS HALF BUILT. STEPS 1 AND 2 ARE COMMITTED AND THEIR CHECKS ARE
-> > OUTSTANDING — `AD` AND `AE` IN `CHECKS.md`. "CONTINUE" NOW MEANS PLAN 63 STEP 3, WHICH IS
-> > BLOCKED ON `AD`.** Built 2026-11-24:
+> > 🚧 **PLAN 63 STEPS 1 AND 2 ARE BUILT AND BOTH CHECKS PASSED 2026-11-24 — `AD` AND `AE`,
+> > TICKED HERE AND IN `CHECKS.md`. "CONTINUE" MEANS PLAN 63 STEP 3, WHICH IS NOW UNBLOCKED.**
+> >
+> > **What AD's pass actually establishes, because it is more than "the insert works":** the monthly
+> > sync **performed its only write for the first time in its life**, and the `NEW` badge was drawn
+> > from real data for the first time — that line sits *after* the insert that was failing, so every
+> > `NEW` badge before this run came from a Jest fixture. It also proves the id written is the
+> > **owner's**, with no `select` needed: the app's library read is itself owner-scoped
+> > (`AnimeRepository.ts`:49-50), so the season reappearing *is* that proof (sign-off §2).
+> >
+> > Built 2026-11-24:
 > >
 > > - **Step 1, `8b7be48`** — `syncOneSeries(seriesId, userId)` and `user_id: userId` in the row
 > >   literal, plus finding 2's sentence in the header. **The user deployed it the same day**:
 > >   `mal-monthly-sync` version 8, 2026-11-23 21:53:33 UTC, confirmed against
-> >   `npx supabase functions list`. **Its check is `AD`** — delete a series' last `TV_SEASON` row
-> >   and watch the sync put it back, with a `NEW` badge. **Not run yet.**
+> >   `npx supabase functions list`. **Check `AD` PASSED** — a series' last `TV_SEASON` row deleted,
+> >   the sync put it back with a `NEW` badge.
 > > - **Step 2, `0b78335`** — `__tests__/monthlySyncOwner.test.ts`, q5(a)'s literal rule over
 > >   `supabase/functions/**`. Mutation-checked here (green; red with the key removed, printing the
-> >   defect's own nine keys; green again). 88 suites, 1247 tests. **Its check is `AE`**, which is
-> >   just `npx jest`.
+> >   defect's own nine keys; green again). 88 suites, 1247 tests. **Check `AE` PASSED.**
 > >
-> > **STEP 3 — THE MIGRATION — MUST NOT BE WRITTEN OR APPLIED UNTIL `AD` PASSES**, and the hazard
-> > is a misread rather than a breakage: the old bundle's insert fails on `not null` before any FK
-> > is consulted, so a user who migrates first would run `AD` against the old function, see today's
-> > 500, and read it as the constraint's fault. `prd/49`'s sign-off §4 is the authority.
-> > **Step 3 also carries a measurement that can contradict the plan**: `validate constraint` tests,
+> > **STEP 3 — THE MIGRATION — IS THE NEXT THING TO BUILD.** It was blocked until `AD` passed, for
+> > a reason worth keeping rather than deleting: the hazard was a misread, not a breakage — the old
+> > bundle's insert failed on `not null` before any FK was consulted, so a user who migrated first
+> > would have run `AD` against the old function, seen the same 500, **and read it as the
+> > constraint's fault.** `prd/49`'s sign-off §4 is the authority. That ordering is now satisfied.
+> > **Step 3 carries a measurement that can contradict the plan**: `validate constraint` tests,
 > > against every row in the live table at once, the premise that nothing today writes a row whose
 > > two owners disagree. A violation means finding 7 is live rather than latent, and the named rows
 > > go back to the user before anything else is built.
@@ -165,7 +173,7 @@ check the user runs, and stop.
 > >
 > > **IT DOES NOT CHANGE WHAT "CONTINUE" MEANS.** That is still **PLAN 63**, then its step 1, the
 > > user's `mal-monthly-sync` deploy — decided 2026-11-22 and not re-opened. **Do not re-ask this.**
-> > *(**Steps 1–2 landed 2026-11-24 — the top banner holds the current step.**)*
+> > *(**Steps 1–2 landed and passed 2026-11-24 — the top banner holds the current step.**)*
 >
 > > 🔧 **THE PROVENANCE POINTERS ARE REPAIRED — 2026-11-23, 20 BROKEN `git show` LINES ACROSS 19
 > > FILES, AND EVERY POINTER IN THE REPO NOW RESOLVES.** This is the document-only work this file
@@ -194,7 +202,7 @@ check the user runs, and stop.
 > > Comments and prose only: `npx tsc --noEmit` silent, **1,242 tests in 87 suites pass**. **The
 > > standing rule out of it is in "Standing lessons": a sweep that re-points citations ends by
 > > running every `git show` line it touched, over `git ls-files`.** **It does NOT change what
-> > "continue" means** — that is still plan 63, then its step 1, the user's deploy. *(step 1 then; **steps 1–2 landed 2026-11-24 — the top banner holds the current step**)*
+> > "continue" means** — that is still plan 63, then its step 1, the user's deploy. *(step 1 then; **steps 1–2 landed and passed 2026-11-24 — the top banner holds the current step**)*
 >
 > > 🔧 **AND THE OTHER HALF OF IT, 2026-11-23: TWELVE CITATIONS NAMED A DELETED PRD WITH NO
 > > POINTER AT ALL, AND THEY ARE RE-POINTED.** (Counted off the diff, not off this paragraph — it
@@ -284,7 +292,7 @@ check the user runs, and stop.
 > > finding 6 wrong the other way — "nine roleless chips", missing `AppChip.tsx`:82's `button`
 > > default — so the signed block, not that sitting, is the record for q1–q4.** No migration, no
 > > deploy, nothing blocked on anyone. It does NOT change what "continue" means** — that is still
-> > **plan 63**, then its step 1, the user's deploy, and the queue was not re-ordered. *(step 1 then; **steps 1–2 landed 2026-11-24 — the top banner holds the current step**)* **PLAN 70 IS SIGNED AND
+> > **plan 63**, then its step 1, the user's deploy, and the queue was not re-ordered. *(step 1 then; **steps 1–2 landed and passed 2026-11-24 — the top banner holds the current step**)* **PLAN 70 IS SIGNED AND
 > > UNBUILT**, alongside plan 69.
 > >
 > > **All four questions went to the user and all four came back as recommended** — both halves in
@@ -325,7 +333,7 @@ check the user runs, and stop.
 > > written and is not now** — plan 71 landed on plan 69's `EntryImageDialog.tsx` and
 > > `src/domain/entryPreview.ts` and is ordered behind it.
 > > **They do NOT change what "continue" means**: that is still plan 63, then its step 1, the
-> > user's deploy, and the queue was not re-ordered for either of them. *(step 1 then; **steps 1–2 landed 2026-11-24 — the top banner holds the current step**)* **PLAN 68 WAS THEN BUILT ON REQUEST,
+> > user's deploy, and the queue was not re-ordered for either of them. *(step 1 then; **steps 1–2 landed and passed 2026-11-24 — the top banner holds the current step**)* **PLAN 68 WAS THEN BUILT ON REQUEST,
 > > 2026-11-23** — asked for by name, which is how plan 67 was taken too, and it did not re-order
 > > anything either. **PLAN 69 IS SIGNED AND UNBUILT**, four steps, and it is the cheapest buildable
 > > thing in this file.
@@ -488,7 +496,7 @@ check the user runs, and stop.
 > 2026-11-23, the next day, in one sitting.** Four of the thirteen questions went to the user, **all
 > four as recommended**, and the other nine were settled by verification before asking. **"continue"
 > still means PLAN 63** — then its step 1, the user's deploy, decided 2026-11-22 and not re-opened
-> by this round or by its sign-offs. *(step 1 then; **steps 1–2 landed 2026-11-24 — the top banner holds the current step**)* Both are small, both are self-contained, and **neither shares a file with
+> by this round or by its sign-offs. *(step 1 then; **steps 1–2 landed and passed 2026-11-24 — the top banner holds the current step**)* Both are small, both are self-contained, and **neither shares a file with
 > any other unbuilt plan**, so they can be built in any order relative to each other and to everything
 > else. Each plan's own section holds its sign-off; the per-question record is at the foot of its PRD.
 >
@@ -5262,14 +5270,18 @@ half of the convention, so no new test is needed for that.
 > - **Step 1 — the fix. BUILT, `8b7be48`. DEPLOYED by the user the same day** (`mal-monthly-sync`
 >   version 8, 2026-11-23 21:53:33 UTC, confirmed against `npx supabase functions list`).
 >   `syncOneSeries(seriesId, userId)`, `user_id: userId` in the row literal at `index.ts`:131, and
->   finding 2's sentence in the header comment. **Check `AD` NOT RUN.**
+>   finding 2's sentence in the header comment. **Check `AD` PASSED 2026-11-24, user-reported** —
+>   the season came back, with a `NEW` badge, which is also the proof the id written is the owner's
+>   (the app's library read is owner-scoped, so no confirming `select` was run or needed).
 > - **Step 2 — the test. BUILT, `0b78335`.** `__tests__/monthlySyncOwner.test.ts`: every object
 >   literal under `supabase/functions/` naming a `series_id:` key must name `user_id:`. One subject
 >   in the tree (`mal-monthly-sync/index.ts`:129). Mutation-checked — green; with the key deleted,
 >   red, and the failure prints the defect's own nine keys verbatim; green again. 88 suites, 1247
->   tests, up from 87 and 1242. **Check `AE` NOT RUN** (it is `npx jest` and nothing else).
-> - **Step 3 — the migration. BLOCKED ON `AD`, and the hazard is a misread rather than a breakage**
->   (sign-off §4). Not to be written until `AD` passes. **Its check is two measurements, and the
+>   tests, up from 87 and 1242. **Check `AE` PASSED 2026-11-24** (it is `npx jest` and nothing else).
+> - **Step 3 — the migration. UNBLOCKED 2026-11-24 and next to build.** `unique (id, user_id)` on
+>   `series`, the composite FK `(series_id, user_id) → series(id, user_id) on delete cascade` as
+>   `not valid`, then `validate constraint`. q9(a): the existing single-column FK **stays** — the
+>   migration only adds. **The user applies it.** **Its check is two measurements, and the
 >   second is the one easily misread**: `validate constraint` audits every row in the live table
 >   against the premise this plan rests on, so a violation means finding 7 is live rather than
 >   latent and the named rows go back to the user before anything else is built.

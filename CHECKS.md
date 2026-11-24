@@ -10,9 +10,9 @@ user and reported passed in one sitting, together with every outstanding lettere
 holding plan 3's region move any more.
 
 **Outside the gate, all fifteen were ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
-the last of them (AA) written the same day it passed. **Two new ones are open as of 2026-11-24:
-`AD` and `AE`, both plan 63's**, under "Not part of the gate" below. **So the next check written
-takes `AF`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
+the last of them (AA) written the same day it passed. **Plan 63's two, `AD` and `AE`, were written AND passed on
+2026-11-24**, under "Not part of the gate" below — so all seventeen outside the gate are ticked.
+**The next check written takes `AF`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -108,13 +108,15 @@ than ticked, and that is the system working.
 
 # What is left — three reading checks written 2026-11-23, and plan 63's two
 
-**Plan 63 is being built, and its first two steps are committed and waiting on you: `AD` and `AE`,
-both under "Not part of the gate" below.** AD is the live one — it is a round trip against the
-deployed function, and **step 3's migration is blocked until it passes.** AE is `npx jest` and
-nothing else.
+**Plan 63's first two steps are built and BOTH their checks PASSED 2026-11-24** — `AD` and `AE`,
+ticked under "Not part of the gate" below. **AD's pass is the one that matters**: the monthly sync
+performed its only write for the first time, and the `NEW` badge was drawn from real data for the
+first time. **Step 3 — the migration — is unblocked**, and its own check carries a measurement
+that can contradict the plan (`validate constraint` audits every row in the live table against the
+premise plan 63 rests on).
 
-**Every lettered check that was open before them has been run and reported passed: all eighteen,
-in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
+**Every lettered check is passed again, then — the eighteen below plus plan 63's two.** The
+eighteen, **all run and reported in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
 N, Q, R, S, T, U, X, Y, AA). They were ticked here and in `build_plan.md` on the user's report,
 2026-11-23. **The three reading checks below were never lettered and are untouched by that.**
 
@@ -435,9 +437,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **except `AD`, which is the one live
-piece of work in the file: plan 63 steps 3 and 4 are waiting on it.** Everything after AE is older.
-**Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
+These do not block the region move. Clear them whenever. **`AD` and `AE` passed 2026-11-24 and
+unblocked plan 63 step 3**; everything after them is older. **Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
 the blank Catch-up tab you sent the screenshot of. **O and P both
 ran 2026-11-15**: O passed by failing, which is the best thing a check can do, and P named the cause
 in thirty seconds. **I is the one that matters** —
@@ -449,8 +450,12 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **AD. Plan 63 step 1 — the season that could not be written. Written 2026-11-24, and it is
-  the one thing blocking the rest of plan 63.** `mal-monthly-sync`'s new-season insert built nine
+- [x] **AD. PASSED 2026-11-24, user-reported — and it is the first time this feature has ever
+  performed its only write.** Plan 63 step 1. **The `NEW` badge had never once been drawn from real
+  data before this run**: its line sits after the insert that was failing, so every `NEW` badge in
+  the app's history came from a Jest fixture. **Step 3 is unblocked.** *(If you have not already:
+  the restored season came back `UNWATCHED` and needs re-ticking — that was the check's stated
+  cost.)* The wording it passed on: `mal-monthly-sync`'s new-season insert built nine
   keys and no `user_id`, against a `not null` column with no default — so **the feature has never
   once performed its only write**, and the `NEW` badge has never been drawn from real data. The fix
   is `8b7be48`; **you already deployed it** (version 8, 2026-11-23 21:53 UTC, confirmed against
@@ -504,7 +509,8 @@ reason to read each of these for what it actually needs before assuming it needs
   before this passes** — nothing breaks if it is, but the old bundle fails on `not null` first and
   you would read today's 500 as the constraint's fault.
 
-- [ ] **AE. Plan 63 step 2 — the test, written 2026-11-24. It is just the suite.** `npx jest`:
+- [x] **AE. PASSED 2026-11-24, user-reported.** Plan 63 step 2 — the test. **It is just the
+  suite.** `npx jest`:
   expect **88 suites and 1247 tests** passing, up from 87 and 1242. `__tests__/monthlySyncOwner.test.ts`
   (`0b78335`) holds one rule — every object literal under `supabase/functions/` naming a
   `series_id:` key must also name `user_id:` — because the two obvious assertions are worthless
