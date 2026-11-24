@@ -20,6 +20,14 @@ check the user runs, and stop.
 > > a **finding**: finding 7 is live rather than latent, and the offending rows come back before
 > > anything else is built. The enumeration query is in the migration's trailer and in `AF`.
 > >
+> > ⚠️ **`AF` SHIPPED WITH THE WRONG COMMAND and was corrected the same day: it is
+> > `npx supabase db push --remote`.** Without `--remote` this CLI's `db`/`migration` commands
+> > target the **local Docker stack** and fail `ECONNREFUSED 127.0.0.1:54322` — which is not a
+> > paused project and not a connection problem with the hosted one. **`functions` commands default
+> > the other way**, to the linked project, which is how the wrong flag went unnoticed: every
+> > Supabase command this repo's checks had used before was a `functions` one. **Measured before the
+> > push: 21 applied both sides, no drift, `20261124000000` pending.**
+> >
 > > **What AD's pass actually establishes, because it is more than "the insert works":** the monthly
 > > sync **performed its only write for the first time in its life**, and the `NEW` badge was drawn
 > > from real data for the first time — that line sits *after* the insert that was failing, so every

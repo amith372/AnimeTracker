@@ -536,14 +536,25 @@ reason to read each of these for what it actually needs before assuming it needs
   `(series_id, user_id) → series(id, user_id) on delete cascade`, as `not valid`, then validates
   it. The existing single-column FK **stays** (q9(a)) — the migration only adds. It is re-runnable.
 
-  **Apply it:**
+  **Apply it — and `--remote` is not optional:**
 
   ```bash
-  npx supabase db push
-  npx supabase migration list
+  npx supabase db push --remote
+  npx supabase migration list --remote
   ```
 
-  The second command should show **22** migrations applied on both sides, nothing pending, no drift.
+  **Without `--remote`, every `db`/`migration` command in this CLI targets the LOCAL Docker stack**
+  and fails with `ECONNREFUSED 127.0.0.1:54322` — which says nothing about the hosted project and
+  is **not** a paused project. (`functions` commands are the other way round: those default to the
+  linked project. See `reference_supabase_cli_access`.) Do not run `supabase start`: it is not on
+  PATH, and it would want Docker, which this machine does not have.
+
+  `db push --remote` prints what it is about to apply and asks for confirmation — say yes. It will
+  name `20261124000000_series_entries_owner_fk.sql` and nothing else.
+
+  **Measured 2026-11-24, before the push:** `migration list --remote` showed **21 applied on both
+  sides with no drift**, and `20261124000000` with an empty `remote` column — pending. **After the
+  push it should read 22 on both sides**, that row filled in.
 
   ### Measurement 1 — the validate, which can CONTRADICT the plan
 
