@@ -10,8 +10,15 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-24
 >
-> > 🚧 **PLAN 63 STEPS 1 AND 2 ARE BUILT AND BOTH CHECKS PASSED 2026-11-24 — `AD` AND `AE`,
-> > TICKED HERE AND IN `CHECKS.md`. "CONTINUE" MEANS PLAN 63 STEP 3, WHICH IS NOW UNBLOCKED.**
+> > 🚧 **PLAN 63 STEPS 1–3 ARE BUILT. `AD` AND `AE` PASSED 2026-11-24; `AF` — STEP 3'S — IS
+> > OPEN, AND IT IS THE USER'S `db push`. "CONTINUE" MEANS PLAN 63 STEP 4, WHICH WAITS ON `AF`.**
+> >
+> > **`AF`'s first measurement can send this plan back to the drawing board, and it has already
+> > run** — inside the migration. `validate constraint` audits every row in the live table against
+> > the premise plan 63 rests on (that nothing today writes a row whose two owners disagree), so a
+> > clean `npx supabase db push` **is** that measurement passing, and a failure on that statement is
+> > a **finding**: finding 7 is live rather than latent, and the offending rows come back before
+> > anything else is built. The enumeration query is in the migration's trailer and in `AF`.
 > >
 > > **What AD's pass actually establishes, because it is more than "the insert works":** the monthly
 > > sync **performed its only write for the first time in its life**, and the `NEW` badge was drawn
@@ -31,15 +38,10 @@ check the user runs, and stop.
 > >   `supabase/functions/**`. Mutation-checked here (green; red with the key removed, printing the
 > >   defect's own nine keys; green again). 88 suites, 1247 tests. **Check `AE` PASSED.**
 > >
-> > **STEP 3 — THE MIGRATION — IS THE NEXT THING TO BUILD.** It was blocked until `AD` passed, for
-> > a reason worth keeping rather than deleting: the hazard was a misread, not a breakage — the old
-> > bundle's insert failed on `not null` before any FK was consulted, so a user who migrated first
-> > would have run `AD` against the old function, seen the same 500, **and read it as the
-> > constraint's fault.** `prd/49`'s sign-off §4 is the authority. That ordering is now satisfied.
-> > **Step 3 carries a measurement that can contradict the plan**: `validate constraint` tests,
-> > against every row in the live table at once, the premise that nothing today writes a row whose
-> > two owners disagree. A violation means finding 7 is live rather than latent, and the named rows
-> > go back to the user before anything else is built.
+> > **The step order was load-bearing and is now satisfied**, and the reason is kept rather than
+> > deleted: the hazard was a misread, not a breakage — the old bundle's insert failed on `not null`
+> > before any FK was consulted, so a user who migrated first would have run `AD` against the old
+> > function, seen the same 500, **and read it as the constraint's fault.** `prd/49`'s sign-off §4.
 >
 > > 🚨 **EVERY CHECK IN `CHECKS.md` WAS RUN AND REPORTED PASSED ON 2026-11-23 — ALL EIGHTEEN, IN
 > > ONE SITTING, ON THE USER'S REPORT. THE CHECK GATE IS EMPTY (34 of 34).** The three gate lines
@@ -5278,13 +5280,19 @@ half of the convention, so no new test is needed for that.
 >   in the tree (`mal-monthly-sync/index.ts`:129). Mutation-checked — green; with the key deleted,
 >   red, and the failure prints the defect's own nine keys verbatim; green again. 88 suites, 1247
 >   tests, up from 87 and 1242. **Check `AE` PASSED 2026-11-24** (it is `npx jest` and nothing else).
-> - **Step 3 — the migration. UNBLOCKED 2026-11-24 and next to build.** `unique (id, user_id)` on
->   `series`, the composite FK `(series_id, user_id) → series(id, user_id) on delete cascade` as
->   `not valid`, then `validate constraint`. q9(a): the existing single-column FK **stays** — the
->   migration only adds. **The user applies it.** **Its check is two measurements, and the
->   second is the one easily misread**: `validate constraint` audits every row in the live table
->   against the premise this plan rests on, so a violation means finding 7 is live rather than
->   latent and the named rows go back to the user before anything else is built.
+> - **Step 3 — the invariant. BUILT 2026-11-24**, `20261124000000_series_entries_owner_fk.sql` (the
+>   twenty-second migration). `unique (id, user_id)` on `series`, the composite FK
+>   `(series_id, user_id) → series(id, user_id) on delete cascade` as `not valid`, then
+>   `validate constraint`. q9(a): the existing single-column FK **stays** — the migration only
+>   adds, and the new FK is deliberately named `series_entries_series_owner_fkey` so it cannot
+>   collide with or silently replace it. Re-runnable, and **the order of its two drops is why**: the
+>   FK depends on the unique constraint it points at, so it has to be dropped first.
+>   **The user applies it — `npx supabase db push`. Check `AF`, OPEN**, and it is two measurements:
+>   the validate (which has already run, inside the migration, and can contradict the plan) and a
+>   mismatched insert that must be refused **naming the new constraint** — if an older FK catches it
+>   first, the new one is untested. That second half **needs two `auth.users` rows**, since naming
+>   one of your own series with your own id is a legitimate entry; `CHECKS.md`'s `AF` says what to
+>   do if there is only one, and why inventing a uuid would pass for the wrong reason.
 > - **Step 4 — the corrections.** Unstarted. The "and now can" paragraph, `20261015020000`'s
 >   comment, `SPECS.md` §6's sentence per q7 carrying finding 5's wording, and the two leftover
 >   candidates per q8.

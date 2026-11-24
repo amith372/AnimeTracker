@@ -10,9 +10,9 @@ user and reported passed in one sitting, together with every outstanding lettere
 holding plan 3's region move any more.
 
 **Outside the gate, all fifteen were ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
-the last of them (AA) written the same day it passed. **Plan 63's two, `AD` and `AE`, were written AND passed on
-2026-11-24**, under "Not part of the gate" below — so all seventeen outside the gate are ticked.
-**The next check written takes `AF`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
+the last of them (AA) written the same day it passed. **Plan 63's `AD` and `AE` were written AND passed on
+2026-11-24**; **`AF`, plan 63 step 3's, is OPEN** — all three are under "Not part of the gate"
+below. **The next check written takes `AG`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -115,7 +115,12 @@ first time. **Step 3 — the migration — is unblocked**, and its own check car
 that can contradict the plan (`validate constraint` audits every row in the live table against the
 premise plan 63 rests on).
 
-**Every lettered check is passed again, then — the eighteen below plus plan 63's two.** The
+**Step 3 is built and its check is `AF`, which is OPEN.** It is two measurements, and the one that
+can contradict the plan has *already run* — inside the migration — so a clean `npx supabase db
+push` **is** that measurement passing. The other half needs two `auth.users` rows; AF says what to
+do if there is only one.
+
+**Every other lettered check is passed — the eighteen below plus plan 63's AD and AE.** The
 eighteen, **all run and reported in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
 N, Q, R, S, T, U, X, Y, AA). They were ticked here and in `build_plan.md` on the user's report,
 2026-11-23. **The three reading checks below were never lettered and are untouched by that.**
@@ -437,8 +442,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever. **`AD` and `AE` passed 2026-11-24 and
-unblocked plan 63 step 3**; everything after them is older. **Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
+These do not block the region move. Clear them whenever — **except `AF`, which is the one live
+piece of work in the file: plan 63 step 4 waits on it, and its first measurement can send plan 63
+back to the drawing board.** `AD` and `AE` passed 2026-11-24; everything after AF is older. **Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
 the blank Catch-up tab you sent the screenshot of. **O and P both
 ran 2026-11-15**: O passed by failing, which is the best thing a check can do, and P named the cause
 in thirty seconds. **I is the one that matters** —
@@ -523,6 +529,82 @@ reason to read each of these for what it actually needs before assuming it needs
   "watch_state", "airing_status", "updated_by_device_id"]` — the nine keys of the original defect,
   verbatim — then `git checkout` the file. **Failure is a red suite on the unmodified tree, or a
   green one with that line removed.**
+
+- [ ] **AF. Plan 63 step 3 — the invariant. Written 2026-11-24, and it is TWO measurements; the
+  second is the one easily misread as a formality.** `20261124000000_series_entries_owner_fk.sql`
+  adds `unique (id, user_id)` on `series` and a composite FK
+  `(series_id, user_id) → series(id, user_id) on delete cascade`, as `not valid`, then validates
+  it. The existing single-column FK **stays** (q9(a)) — the migration only adds. It is re-runnable.
+
+  **Apply it:**
+
+  ```bash
+  npx supabase db push
+  npx supabase migration list
+  ```
+
+  The second command should show **22** migrations applied on both sides, nothing pending, no drift.
+
+  ### Measurement 1 — the validate, which can CONTRADICT the plan
+
+  **It already ran, inside the migration.** `validate constraint` tests, against every row in the
+  live table at once, the premise plan 63 rests on: that nothing today writes a row whose two
+  owners disagree. Nothing in the PRD can establish that and this machine cannot read the remote
+  data back. **A clean `db push` IS this measurement passing** — that is the bit easy to read as
+  "the statement ran".
+
+  **If the push fails on that statement, that is a FINDING, not a broken migration**: finding 7 is
+  live rather than latent. Postgres names only the first offending row, so enumerate them all (this
+  query is also in the migration's trailer, and is safe to run beforehand):
+
+  ```sql
+  select e.id, e.series_id, e.user_id as entry_owner, s.user_id as series_owner, e.title
+  from public.series_entries e
+  join public.series s on s.id = e.series_id
+  where e.user_id <> s.user_id;
+  ```
+
+  **Bring those rows back to me before anything else gets built.** Nothing in plan 63 proceeds.
+
+  ### Measurement 2 — a mismatched insert must be REFUSED
+
+  **A refusal is the pass**, and **the error must name `series_entries_series_owner_fkey`** — if it
+  names `series_entries_series_id_fkey` or `series_entries_user_id_fkey` instead, an older
+  constraint caught it and the new one proved nothing.
+
+  **This half needs two `auth.users` rows**, because naming one of your *own* series with your own
+  id is a legitimate entry and is supposed to succeed. List them:
+
+  ```sql
+  select id, email, created_at from auth.users order by created_at;
+  ```
+
+  **If there is only one account, say so and I will find another way** — the cheap option is to
+  press "Continue as a guest" in the app once, which mints a real anonymous `auth.users` row and
+  carries zero MyAnimeList exposure. Do not invent a uuid: a random one fails on
+  `user_id references auth.users(id)` first, which would pass for the wrong reason.
+
+  With two accounts, take any series of **account A** and try to write an entry for it owned by
+  **account B**. The transaction is rolled back either way, so this leaves nothing behind even if
+  it wrongly succeeds:
+
+  ```sql
+  begin;
+  insert into public.series_entries
+    (series_id, user_id, mal_id, kind, order_index, title, episode_count, watch_state, airing_status)
+  values
+    ('<a series id owned by A>', '<account B''s id>', 999999999, 'TV_SEASON', 999,
+     'constraint probe', 0, 'UNWATCHED', 'FINISHED');
+  rollback;
+  ```
+
+  **Pass:** the insert is refused, naming `series_entries_series_owner_fkey`.
+  **Fail:** it succeeds (the constraint is not doing its job), or it is refused by a
+  differently-named constraint (something older caught it first and this one is untested).
+
+  **Nothing about either read changes** — that is the point of the step, so it is also worth a
+  glance: open your Library and confirm it still loads, and open your share link if you have one
+  live. The share page resolves its entries on `series_id` exactly as before.
 
 - [ ] **The provenance pointers — unlettered, written 2026-11-23.** Run the one command under
   "What is left" above and confirm every line reads `OK`, then read the top comment of
