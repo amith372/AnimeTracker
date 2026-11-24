@@ -10,22 +10,28 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-24
 >
-> > 🚧 **PLAN 64 STEP 1 IS BUILT, 2026-11-24. "CONTINUE" MEANS PLAN 64 STEP 2 — AND ITS DEPLOY
-> > WAITS ON `AH`.** Step 1 is the failure vocabulary and is deliberately behaviour-preserving;
-> > check **`AH` is OPEN** and needs the user's deploy
-> > (`npx supabase functions deploy mal-monthly-sync --use-api --yes`) plus one press of "Check for
-> > new seasons".
+> > 🚧 **PLAN 64 STEP 1 IS BUILT AND CHECK `AH` PASSED, 2026-11-24. "CONTINUE" MEANS PLAN 64
+> > STEP 2**, whose deploy is now unblocked. Step 1 is the failure vocabulary and is deliberately
+> > behaviour-preserving, which is exactly what `AH` measured: the user deployed, pressed "Check for
+> > new seasons" and reported *"works fine"*. **The deploy was confirmed independently** —
+> > `npx supabase functions list` shows `mal-monthly-sync` at **version 9, 2026-11-24 13:18:13 UTC**,
+> > up from the version 8 plan 63 step 1 left, so the press landed on this step's bundle.
 > >
-> > ⚠️ **`AH` CAN ONLY BE RUN AGAINST STEP 1'S DEPLOYED BUNDLE, AND STEP 2'S DEPLOY DESTROYS IT.**
-> > `AH`'s whole pass condition is *the message is exactly what it says today* — and step 2 is the
-> > step that changes the message. So step 2 may be **built** while `AH` is outstanding, but it must
-> > not be **deployed** until `AH` is reported. Same shape as plan 63's deploy → check → migrate →
-> > check, and for the same reason: a check run against the wrong bundle measures nothing.
+> > **What `AH` did NOT establish, and it matters for step 2:** no failure was induced, so **not one
+> > classified failure has been observed in the wild yet.** The classifier, the log lines and the
+> > 429 abort are all unexercised. Step 2's check is the one that induces a failure (an invalid
+> > `MAL_CLIENT_ID` in the dashboard), and it is where the plan is actually proved.
+> >
+> > ⚠️ **THE ORDERING HAZARD IS SPENT, AND IT WAS REAL:** `AH`'s pass condition was *the message is
+> > exactly what it says today*, and step 2 is the step that changes the message — so once step 2
+> > deploys there is nothing left to compare against. It ran first. Same shape as plan 63's
+> > deploy → check → migrate → check, and for the same reason.
 > >
 > > **What step 1 did NOT do, on purpose:** the response is still the single `seriesWithNewSeasons`
 > > field. The three counts, the failure classes and `stoppedEarly` are computed and logged but not
 > > on the wire, because that is what makes `AH` a real measurement. `prd/50`'s step 2 puts them on
-> > the wire and words the sentence; `AG` (plan 63 step 4) is still open and is three short reads.
+> > the wire and words the sentence; **`AG` (plan 63 step 4) is now the only lettered check open**,
+> > and it is three short reads.
 >
 > > 🚧 **ALL FOUR OF PLAN 63'S STEPS ARE BUILT, 2026-11-24. `AD`, `AE` AND `AF` ARE REPORTED;
 > > `AG` — STEP 4'S — IS THE ONLY ONE OPEN, AND IT IS THREE SHORT READS.** *("Continue" meant plan
@@ -5226,7 +5232,7 @@ write from a second device or the table editor must still reach the first device
 looks like requests still on a timer, a remote change never arriving, or a doubled library fetch on
 launch.
 
-# Plan 64 — The sweep that cannot say it failed · **STEP 1 BUILT 2026-11-24, CHECK `AH` OPEN. SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Built AFTER plan 63 — same function, and 63 changed the signature step 1 rebased on**
+# Plan 64 — The sweep that cannot say it failed · **STEP 1 BUILT AND CHECK `AH` PASSED 2026-11-24. SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Built AFTER plan 63 — same function, and 63 changed the signature step 1 rebased on**
 
 > **Where this plan stands, 2026-11-24.**
 >
@@ -5243,13 +5249,14 @@ launch.
 >   what puts the three counts, the classes and `stoppedEarly` on the wire. `npx jest` green, 88
 >   suites / 1247 tests, unchanged — this step adds no test, because the thing it changes is only
 >   observable against a deployed function.
->   **Check `AH`, OPEN. It needs the user's deploy** —
->   `npx supabase functions deploy mal-monthly-sync --use-api --yes` — **and its pass condition is
->   that nothing changed:** "Check for new seasons" on a healthy account says exactly what it says
->   today. **It cannot be run after step 2 is deployed**, because step 2 is the step that changes
->   the sentence, so the order is deploy → `AH` → step 2's deploy.
-> - **Steps 2 and 3 — the counts/sentence/test, and `SPECS.md` §6's clause.** Unstarted. Step 2 may
->   be built while `AH` is outstanding; it may not be deployed.
+>   **Check `AH` PASSED 2026-11-24, user-reported** (*"works fine"*), **and the deploy is confirmed:**
+>   `mal-monthly-sync` **version 9, 2026-11-24 13:18:13 UTC** per `npx supabase functions list`, up
+>   from the version 8 plan 63 step 1 left. Its pass condition was that nothing changed, and nothing
+>   did. **It had to run before step 2's deploy** — step 2 changes the sentence — and it did.
+>   **What it leaves unproved: no failure was induced, so the classifier, the log lines and the 429
+>   abort have never run in the wild.** That is step 2's check, not a gap in this one.
+> - **Steps 2 and 3 — the counts/sentence/test, and `SPECS.md` §6's clause.** Unstarted, and **step
+>   2's deploy is now unblocked.**
 
 `prd/50-the-sweep-that-cannot-say-it-failed.md`. **The defect verified exactly as the entry described
 it, and the writing's work went almost entirely into finding what the repo had already decided.**
