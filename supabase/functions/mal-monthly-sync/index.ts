@@ -316,22 +316,40 @@ Deno.serve(async (req) => {
       if (error) throw error;
       let usersProcessed = 0;
       let totalSeriesWithNewSeasons = 0;
+      let totalSeriesUnreachable = 0;
+      let totalSeriesIncomplete = 0;
+      const failureClasses = new Set<FetchFailure>();
       for (const { user_id } of linkedAccounts ?? []) {
-        totalSeriesWithNewSeasons += (await syncUserSeries(user_id)).seriesWithNewSeasons;
+        const result = await syncUserSeries(user_id);
+        totalSeriesWithNewSeasons += result.seriesWithNewSeasons;
+        totalSeriesUnreachable += result.seriesUnreachable;
+        totalSeriesIncomplete += result.seriesIncomplete;
+        for (const cls of result.failureClasses) failureClasses.add(cls);
         usersProcessed++;
       }
-      return jsonResponse({ usersProcessed, totalSeriesWithNewSeasons });
+      // Nothing reads this body — pg_net drops the response — so the counts are here for the one
+      // reader who ever will, a developer running the function by hand. The logs are the real trace
+      // of a scheduled failure (prd/50's Scope, "Out": there is no channel to a user for a cron
+      // run, and inventing an in-app "last sync failed" banner is a feature, not this fix).
+      // **Per-account counts are deliberately absent**: an `accountsFailed` integer is plan 66's,
+      // along with the per-account isolation that would make it mean anything.
+      return jsonResponse({
+        usersProcessed,
+        totalSeriesWithNewSeasons,
+        totalSeriesUnreachable,
+        totalSeriesIncomplete,
+        failureClasses: [...failureClasses],
+      });
     }
 
     const userId = await getRequestUserId(req);
     if (!userId) return jsonResponse({ error: 'Not signed in.' }, 401);
-    // Plan 64 step 1 classifies, counts and logs failures but deliberately returns today's single
-    // field, so the step is behaviour-preserving for anyone pressing the button: step 2 is what puts
-    // seriesUnreachable/seriesIncomplete/failureClasses/stoppedEarly on the wire and words a
-    // sentence from them. Keeping the two apart is what makes step 1's check meaningful — "the
-    // message is exactly what it says today" proves the refactor before any new sentence exists.
-    const { seriesWithNewSeasons } = await syncUserSeries(userId);
-    return jsonResponse({ seriesWithNewSeasons });
+    // The whole UserSyncResult goes on the wire (plan 64 step 2): three counts, the classes seen,
+    // and whether the sweep stopped early. The *sentence* is built from them in
+    // src/domain/syncResult.ts — this function reports what happened and does not decide what it
+    // means. A client on an older bundle than this one reads the missing fields as zero
+    // (readSyncRun), so the window between the two deploys says exactly what it said before.
+    return jsonResponse(await syncUserSeries(userId));
   } catch (e) {
     return jsonResponse({ error: `mal-monthly-sync failed: ${describeError(e)}` }, 500);
   }

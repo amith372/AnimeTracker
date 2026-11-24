@@ -8,11 +8,17 @@
 // walk it used to trigger.
 import { isMalLinked } from '@/account/malLinkRepository';
 import { callMalMonthlySync } from '@/api/edgeFunctions';
+import { readSyncRun, type SyncRunResult } from '@/domain/syncResult';
 import { MAL_NOT_LINKED_MESSAGE, UserFacingError } from './errorMessage';
 import { libraryKeys, queryClient } from './queryClient';
 import { currentUserId } from '@/account/session';
 
 /**
+ * Returns what the run actually did, not just a count: three counts, which failure classes the
+ * sweep met, and whether a 429 cut it short. The caller turns that into one sentence with
+ * `describeSyncRun` — plan 64, prd/50-the-sweep-that-cannot-say-it-failed.md. It used to return a
+ * bare `number`, which is why **every MyAnimeList failure reported as "No new seasons found"**.
+ *
  * Triggers a monthly-sync run for just the current account — the "Check for new seasons" action in the Library
  * screen's overflow menu. Real (scheduled) monthly sync runs server-side for every linked account
  * regardless of whether anyone taps this; this exists because that real schedule is opaque and
@@ -31,16 +37,20 @@ import { currentUserId } from '@/account/session';
  * from the ordinary outcome. The caller recognises this error by its message
  * (`isMalNotLinkedError`), says what happened, and offers re-linking.
  */
-export async function runMonthlySync(): Promise<number> {
+export async function runMonthlySync(): Promise<SyncRunResult> {
   if (!(await isMalLinked())) throw new UserFacingError(MAL_NOT_LINKED_MESSAGE);
-  const { seriesWithNewSeasons } = await callMalMonthlySync();
+  // readSyncRun rather than the raw body: plan 64 step 2 added three counts, the failure classes
+  // and `stoppedEarly`, and a function bundle deployed before that step returns none of them. The
+  // normalization is what keeps `undefined` out of a sentence in the window between the two
+  // deploys — see src/domain/syncResult.ts's RawSyncRun.
+  const result = readSyncRun(await callMalMonthlySync());
   // The Edge Function wrote straight to Postgres — this device's own Realtime subscription will
   // pick the change up on its own shortly, but invalidating right away means the button's "N series
   // have new seasons" result and the visibly-updated Library list land together instead of the
   // list lagging a beat behind the message.
-  if (seriesWithNewSeasons > 0) {
+  if (result.seriesWithNewSeasons > 0) {
     const userId = await currentUserId();
     if (userId) void queryClient.invalidateQueries({ queryKey: libraryKeys.library(userId) });
   }
-  return seriesWithNewSeasons;
+  return result;
 }

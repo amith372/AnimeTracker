@@ -13,9 +13,9 @@ holding plan 3's region move any more.
 the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and `AF` were written and reported on
 2026-11-24** — AD and AE passed, **AF passed on its first measurement with its second NOT RUN**
 (recorded as a shortfall, not rounded up). **`AG`, plan 63 step 4's, is the only lettered check
-OPEN** — **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
-version 9. All five are under
-"Not part of the gate" below. **The next check written takes `AI`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
+OPEN** alongside **`AI`, plan 64 step 2's, written 2026-11-24** — **`AH`, plan 64 step 1's, was
+written and PASSED on 2026-11-24**, deploy confirmed at version 9. All six are under
+"Not part of the gate" below. **The next check written takes `AJ`** (`AI` is plan 64 step 2's, written 2026-11-24) — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -109,7 +109,7 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — three reading checks written 2026-11-23, and plan 63's `AG`
+# What is left — three reading checks written 2026-11-23, plan 63's `AG`, and plan 64's `AI`
 
 **Plan 63's first two steps are built and BOTH their checks PASSED 2026-11-24** — `AD` and `AE`,
 ticked under "Not part of the gate" below. **AD's pass is the one that matters**: the monthly sync
@@ -125,8 +125,11 @@ that a document is now honest. **`AF` passed on measurement 1** — the `db push
 so no refusal was ever observed behaviourally. That is written into AF as a shortfall rather than
 smoothed over.
 
-**`AH` PASSED 2026-11-24, the day it was written — plan 64 step 1, and step 2's deploy is now
-unblocked.** The monthly sync used to report a MyAnimeList
+**`AH` PASSED 2026-11-24, the day it was written — plan 64 step 1, which unblocked step 2.**
+**Step 2 is now built, and its check `AI` is the whole plan in one observation:** with
+`MAL_CLIENT_ID` set to an invalid value in the dashboard, the button must say MyAnimeList isn't
+accepting requests instead of "No new seasons found". It is the one check in this file that asks you
+to break something on purpose, so it ends by putting it back. The monthly sync used to report a MyAnimeList
 outage, a rate limit and a revoked client id as **"No new seasons found"**; step 1 teaches it to tell
 those apart, count them and log them, while deliberately changing **nothing** a user sees. So `AH`
 is a deploy and one press of "Check for new seasons", and it passes if the message is exactly what it
@@ -455,8 +458,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AH` is the newest (plan 64 step 1,
-written and passed 2026-11-24) and `AG` is the one still open**; everything after it is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
+These do not block the region move. Clear them whenever — **`AI` is the newest (plan 64 step 2,
+2026-11-24: the invalid-secret observation) and `AG` is the other one still open**; everything after it is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
 **AF with half of it not run.** **Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
 the blank Catch-up tab you sent the screenshot of. **O and P both
 ran 2026-11-15**: O passed by failing, which is the best thing a check can do, and P named the cause
@@ -725,6 +728,62 @@ reason to read each of these for what it actually needs before assuming it needs
   ⚠️ ~~**Do not deploy anything else before running this.**~~ **Satisfied: `AH` ran first, so step
   2's deploy is now free to land.** The hazard it guarded against was real — step 2 changes the
   sentence, and after that there is nothing left to compare against.
+
+- [ ] **AI. Plan 64 step 2 — the sentence. Written 2026-11-24, and it is the whole plan in one
+  observation. It needs the dashboard, and it needs you to break something on purpose and put it
+  back.**
+
+  **0. The terminal half first.** `npx jest`: expect **90 suites and 1290 tests**, up from 88 and
+  1247. Two new files — `__tests__/syncResult.test.ts` (the sentence, every expectation derived on
+  paper) and `__tests__/monthlySyncFailureClassified.test.ts` (the source scan). Both were
+  mutation-checked here; the mutants are listed in `build_plan.md` if you want to repeat them.
+
+  **1. Deploy both halves.** `npx supabase functions deploy mal-monthly-sync --use-api --yes`, and
+  start the app on a **fresh bundle** — on web that means `npx expo start --clear`, because this
+  machine's Metro does not rebuild on a file change and without it you are reading last night's
+  code. The sentence is built client-side, so an old bundle cannot show it.
+
+  **2. Sanity: press "Check for new seasons" once while everything is healthy.** It must still say
+  `No new seasons found` (or `N series have new seasons`). **If this does not hold, stop here** —
+  the rest of the check cannot mean anything.
+
+  **3. Now break it.** Supabase dashboard → Edge Functions → Secrets → set **`MAL_CLIENT_ID`** to
+  something invalid (append `-nope` to it; **copy the real value somewhere first**). Press "Check for
+  new seasons" again. The message must be:
+
+  > **MyAnimeList isn't accepting requests from this app. N series couldn't be checked. Trying again won't help.**
+
+  **and it must NOT be "No new seasons found".** That sentence is the entire point of plan 64: before
+  it, a revoked or misconfigured client id was reported as a confident "nothing new" on every press,
+  forever.
+
+  **Four things that would otherwise read as failures and are not:**
+
+  - **The first press still says "No new seasons found".** A secret change does not always restart a
+    warm function worker, which reads `MAL_CLIENT_ID` once at startup. Wait ~30 seconds and press
+    again. **If it never changes, that is a finding — tell me** rather than marking it a pass.
+  - **It says `Couldn't reach MyAnimeList. N series couldn't be checked. Try again later.`** instead.
+    Then MyAnimeList answered an invalid client id with something other than 401/403, and the plan's
+    core claim still holds — a failure is no longer reported as "nothing new". **Send me the exact
+    sentence**; the class is a one-line fix in the classifier, not a redesign.
+  - **The Snackbar vanishes before you finish reading.** It is 4 seconds for every sync message and
+    this sentence is longer than the old one. Press again, and tell me if it is genuinely too fast —
+    the duration is a candidate, not part of this step.
+  - **N is 0, or you see "No new seasons found" with the secret broken.** The sweep only looks at
+    series whose status is **Auto** (`manual_status = 'NONE'`) — the same kind of series check `AD`
+    used. If every series in your library has a manual status, nothing is attempted, nothing fails,
+    and "No new seasons found" is the correct answer. Set one series back to Auto and press again.
+
+  **4. Optional, and it is the second observation:** the function's Logs in the dashboard should now
+  carry one line per failed read — `mal-monthly-sync: anime/<id> could not be read (HTTP 401) —
+  classified not-accepting.` That is the only trace a *scheduled* failure can ever leave, so it is
+  worth seeing once.
+
+  **5. Put it back, and this clause is part of the check.** Restore the real `MAL_CLIENT_ID`, wait
+  for the worker, and press the button once more: it must be back to `No new seasons found`.
+  ⚠️ **While the secret is wrong, every MyAnimeList feature is broken** — Discover, Recommendations,
+  import and push all use the same client id. Do not leave it that way, and do not do other MAL work
+  in the window.
 
 - [ ] **The provenance pointers — unlettered, written 2026-11-23.** Run the one command under
   "What is left" above and confirm every line reads `OK`, then read the top comment of

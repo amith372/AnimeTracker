@@ -10,28 +10,68 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-24
 >
-> > 🚧 **PLAN 64 STEP 1 IS BUILT AND CHECK `AH` PASSED, 2026-11-24. "CONTINUE" MEANS PLAN 64
-> > STEP 2**, whose deploy is now unblocked. Step 1 is the failure vocabulary and is deliberately
+> > 🚧 **PLAN 64 STEPS 1 AND 2 ARE BUILT, 2026-11-24. `AH` PASSED; `AI` — STEP 2'S, AND THE
+> > WHOLE PLAN IN ONE OBSERVATION — IS OPEN. "CONTINUE" MEANS PLAN 64 STEP 3**, one clause in
+> > `SPECS.md` §6, folded into the sentence plan 63 already added there.
+> >
+> > **`AI` needs the dashboard and asks the user to break something on purpose:** with
+> > `MAL_CLIENT_ID` set to an invalid value, the button must say *MyAnimeList isn't accepting
+> > requests from this app* instead of **"No new seasons found"**. It ends by restoring the secret,
+> > and that clause is part of the check — while it is wrong, every MAL feature in the app is.
+> > **Two near-misses are written into it as explicit non-failures:** a warm worker still holding
+> > the old secret (a secret change does not always restart one, and `MAL_CLIENT_ID` is read at
+> > module scope), and MAL answering with something other than 401/403, which lands on the
+> > transient sentence — the plan's claim still holds there and the class is a one-line fix.
+> >
+> > **Step 2's build, in one paragraph.** `src/domain/syncResult.ts` holds `readSyncRun` (every
+> > field but `seriesWithNewSeasons` optional on the wire, so the window between the client landing
+> > and the deploy reads as today), `worstFailureClass` (finding 4's precedence) and
+> > `describeSyncRun`. The Edge Function now returns the whole `UserSyncResult`; the cron branch
+> > sums the three counts and unions the classes, and **deliberately has no per-account count** —
+> > that is plan 66's. `app/(tabs)/index.tsx`'s ternary is gone, replaced by one
+> > `describeSyncRun(await runMonthlySync())`. **90 suites / 1290 tests**, up from 88 / 1247.
+> >
+> > **Two decisions a later sitting should not re-litigate.** (1) **With nothing failed the sentence
+> > is byte-identical to what the button always said** — `No new seasons found` /
+> > `N series have new seasons`, no period, "series" per `GLOSSARY.md`, verb-agreement bug included:
+> > the healthy path is what `AH` measured and the grammar is not this plan's to fix. (2) **On a
+> > failed run `No new seasons found` is not said at all** — with three counts there is no way to
+> > tell "everything failed" from "a few failed and the rest had nothing new", so the sentence
+> > claims neither, which is edge case 1's answer and where q1(c) ended up (the sign-off said it
+> > becomes a branch inside the sentence function, and this is that branch).
+> >
+> > **The five mutants step 2's two tests were checked against**, since the repo's rule is that a
+> > green suite proves nothing on its own: precedence reversed (7 failures), a failed run allowed to
+> > claim "no new seasons" (6), the stopped-early clause dropped together with the
+> > unknown-class-to-transient rule (4), the walk's stop condition re-conflated with an `||` (2),
+> > and the swallow reintroduced beside a renamed wire field (3). **The fourth mutant is why one
+> > assertion counts occurrences instead of matching once:** `kind === 'failed'` survives in the
+> > first-fetch branch when the mid-walk split is undone, so a single `toMatch` passed on the
+> > defect.
+> >
+> > **One paper-derived expectation was wrong and the code was right** — a malformed
+> > `failureClasses: 'rate-limited'` is *wrapped*, so it keeps its class rather than falling to
+> > transient. Recorded because it is the rule working: 30 of 31 derivations held, and the one that
+> > did not was the test's error, not the implementation's. Step 1 is the failure vocabulary and is deliberately
 > > behaviour-preserving, which is exactly what `AH` measured: the user deployed, pressed "Check for
 > > new seasons" and reported *"works fine"*. **The deploy was confirmed independently** —
 > > `npx supabase functions list` shows `mal-monthly-sync` at **version 9, 2026-11-24 13:18:13 UTC**,
 > > up from the version 8 plan 63 step 1 left, so the press landed on this step's bundle.
 > >
-> > **What `AH` did NOT establish, and it matters for step 2:** no failure was induced, so **not one
-> > classified failure has been observed in the wild yet.** The classifier, the log lines and the
-> > 429 abort are all unexercised. Step 2's check is the one that induces a failure (an invalid
-> > `MAL_CLIENT_ID` in the dashboard), and it is where the plan is actually proved.
+> > **What `AH` did NOT establish:** no failure was induced, so **not one classified failure has
+> > been observed in the wild** — the classifier, the log lines and the 429 abort are all still
+> > unexercised code. **`AI` is where that changes**, and it is why that check exists.
 > >
 > > ⚠️ **THE ORDERING HAZARD IS SPENT, AND IT WAS REAL:** `AH`'s pass condition was *the message is
 > > exactly what it says today*, and step 2 is the step that changes the message — so once step 2
 > > deploys there is nothing left to compare against. It ran first. Same shape as plan 63's
 > > deploy → check → migrate → check, and for the same reason.
 > >
-> > **What step 1 did NOT do, on purpose:** the response is still the single `seriesWithNewSeasons`
-> > field. The three counts, the failure classes and `stoppedEarly` are computed and logged but not
-> > on the wire, because that is what makes `AH` a real measurement. `prd/50`'s step 2 puts them on
-> > the wire and words the sentence; **`AG` (plan 63 step 4) is now the only lettered check open**,
-> > and it is three short reads.
+> > **What step 1 did not do, on purpose, and step 2 then did:** step 1 left the response at the
+> > single `seriesWithNewSeasons` field — the counts were computed and logged but kept off the
+> > wire, because that is what made `AH` a real measurement. **Step 2 put them on the wire and
+> > worded the sentence.** **`AG` (plan 63 step 4, three short reads) and `AI` are the two lettered
+> > checks open.**
 >
 > > 🚧 **ALL FOUR OF PLAN 63'S STEPS ARE BUILT, 2026-11-24. `AD`, `AE` AND `AF` ARE REPORTED;
 > > `AG` — STEP 4'S — IS THE ONLY ONE OPEN, AND IT IS THREE SHORT READS.** *("Continue" meant plan
@@ -91,8 +131,8 @@ check the user runs, and stop.
 > > outside it. ~~**The next check written
 > > takes AB** — A–Z and AA are spent.~~ ~~**CORRECTED 2026-11-23: the next one takes `AD`.**~~
 > > ~~**CORRECTED AGAIN 2026-11-24: `AD` and `AE` are now plan 63's, so the next one takes `AF`.**~~
-> > **AND AGAIN, THE SAME DAY: `AF` and `AG` went to plan 63's steps 3 and 4 and `AH` to plan 64
-> > step 1, so the next one takes `AI`.** A–Z and
+> > **AND AGAIN, THE SAME DAY: `AF` and `AG` went to plan 63's steps 3 and 4, `AH` to plan 64
+> > step 1 and `AI` to its step 2, so the next one takes `AJ`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -2820,8 +2860,8 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AI** — `AD`–`AG` went to plan 63's four steps and `AH` to plan 64's
-> step 1, all on 2026-11-24 (this line said `AD` until then). A–Z and AA are spent, and **`AB` is plan 70's and `AC` plan
+> next check written takes **AJ** — `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
+> 64's steps 1 and 2, all on 2026-11-24 (this line said `AD` until then). A–Z and AA are spent, and **`AB` is plan 70's and `AC` plan
 > 71's**, both claimed in a PRD and neither built (`prd/56`:619-620). Three of those ticks carry a shortfall
 > that is recorded rather than buried: **I and K were ticked without their probe numbers** (they
 > asked for console figures, not a verdict), which is why **plan 37 step 3 is closed as abandoned**
@@ -5232,7 +5272,7 @@ write from a second device or the table editor must still reach the first device
 looks like requests still on a timer, a remote change never arriving, or a doubled library fetch on
 launch.
 
-# Plan 64 — The sweep that cannot say it failed · **STEP 1 BUILT AND CHECK `AH` PASSED 2026-11-24. SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Built AFTER plan 63 — same function, and 63 changed the signature step 1 rebased on**
+# Plan 64 — The sweep that cannot say it failed · **STEPS 1 AND 2 BUILT 2026-11-24, `AH` PASSED AND `AI` OPEN. SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Built AFTER plan 63 — same function, and 63 changed the signature step 1 rebased on**
 
 > **Where this plan stands, 2026-11-24.**
 >
@@ -5255,8 +5295,17 @@ launch.
 >   did. **It had to run before step 2's deploy** — step 2 changes the sentence — and it did.
 >   **What it leaves unproved: no failure was induced, so the classifier, the log lines and the 429
 >   abort have never run in the wild.** That is step 2's check, not a gap in this one.
-> - **Steps 2 and 3 — the counts/sentence/test, and `SPECS.md` §6's clause.** Unstarted, and **step
->   2's deploy is now unblocked.**
+> - **Step 2 — the counts, the sentence and the test. BUILT.** `src/domain/syncResult.ts`
+>   (`readSyncRun` / `worstFailureClass` / `describeSyncRun`), the whole `UserSyncResult` on the
+>   wire, the cron branch's three sums and class union (**no per-account count — that is plan
+>   66's**), `RawSyncRun` through `edgeFunctions.ts` to `SyncRepository.ts`, and the screen's
+>   ternary replaced by one call. Two new suites: `__tests__/syncResult.test.ts` (paper-derived) and
+>   `__tests__/monthlySyncFailureClassified.test.ts` (q8(a)'s source scan, the server-side sibling
+>   of `writeFailuresReported.test.ts`). **90 suites / 1290 tests.** Mutation-checked five ways —
+>   see the top banner for the list, and for the one assertion that had to count occurrences rather
+>   than match once. **Check `AI`, OPEN**, and it needs the user's dashboard: an invalid
+>   `MAL_CLIENT_ID`, one press, and the secret restored afterwards as part of the check.
+> - **Step 3 — one clause in `SPECS.md` §6.** Unstarted, and it is a document read.
 
 `prd/50-the-sweep-that-cannot-say-it-failed.md`. **The defect verified exactly as the entry described
 it, and the writing's work went almost entirely into finding what the repo had already decided.**
@@ -5347,7 +5396,7 @@ cover this (its scope is `app/` by an explicit decision in its own header, and t
 `supabase/functions/`), and `errorMessage.test.ts`:72-91 **already** polices the new worded branch's
 half of the convention, so no new test is needed for that.
 
-# Plan 63 — The season that cannot be written · **STEPS 1 AND 2 BUILT 2026-11-24, CHECKS `AD` AND `AE` OUTSTANDING. SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
+# Plan 63 — The season that cannot be written · **ALL FOUR STEPS BUILT 2026-11-24; `AD`/`AE` PASSED, `AF` PASSED ON MEASUREMENT 1 ONLY, `AG` OPEN. (This heading said "steps 1 and 2 built, AD and AE outstanding" until 2026-11-24, when it was already contradicted by its own standing block below.) SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
 
 > **Where this plan stands, 2026-11-24.**
 >

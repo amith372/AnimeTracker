@@ -48,6 +48,7 @@ import { ReconcileBanner } from '@/components/ReconcileBanner';
 import { STATUS_FILTER_KINDS, progressPhrase, statusKindLabel, statusLabel } from '@/domain/statusLabel';
 import { entryProgress, hasVisibleNewSeasonAlert, libraryTotals, type Series } from '@/domain/series';
 import { reconcileQueue } from '@/domain/reconcileQueue';
+import { describeSyncRun } from '@/domain/syncResult';
 import { buildPushTargets } from '@/domain/malPush';
 import { statusDotColor } from '@/theme/statusColors';
 import { depth, layout, minTouchTarget, radii, spacing } from '@/theme/colors';
@@ -264,8 +265,13 @@ export default function LibraryScreen() {
     setLinkLost(false);
     setSyncing(true);
     try {
-      const count = await runMonthlySync();
-      setSyncMessage(count > 0 ? `${count} series have new seasons` : 'No new seasons found');
+      // The sentence is built in src/domain/syncResult.ts, not here — plan 64 step 2
+      // (prd/50-the-sweep-that-cannot-say-it-failed.md). The push handler below words its own
+      // `Exported 12 …, 3 failed` inline, and this deliberately does not copy that half of the
+      // precedent: a sweep has three counts, three failure classes with a precedence between them
+      // and an aborted-run rule, and a ternary in a screen is where none of that can be tested.
+      // With nothing failed, describeSyncRun returns the two strings this line used to build.
+      setSyncMessage(describeSyncRun(await runMonthlySync()));
     } catch (e) {
       // Before plan 52 step 5 this could not happen: runMonthlySync returned 0 for an unlinked
       // account, so a dead link reported "No new seasons found" — a false negative about the

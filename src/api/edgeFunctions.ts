@@ -5,6 +5,7 @@
 // unauthenticated call (mal-discover, mal-anime-detail, mal-recommendations, the sign-in variant
 // of mal-oauth-start) just goes through with none.
 import { supabase } from '@/account/supabaseClient';
+import type { RawSyncRun } from '@/domain/syncResult';
 import { UserFacingError, isUserFacingEdgeStatus } from '@/repositories/errorMessage';
 
 async function invoke<T>(name: string, body?: Record<string, unknown>): Promise<T> {
@@ -75,8 +76,14 @@ export function callMalPush(targets: { malId: number; status: 'plan_to_watch' | 
 
 /** Phase 11: runs monthly sync for just the calling user, synchronously — the "Check for new seasons" button's
  * path. A scheduled pg_cron job calls the same Edge Function for every linked account instead;
- * see supabase/functions/mal-monthly-sync's header comment. */
-export function callMalMonthlySync(): Promise<{ seriesWithNewSeasons: number }> {
+ * see supabase/functions/mal-monthly-sync's header comment.
+ *
+ * Typed as `RawSyncRun` rather than as the shape the sentence needs, because **every field but
+ * `seriesWithNewSeasons` is optional on the wire** (plan 64 step 2): a bundle deployed before that
+ * step returns the single field it always did, and `readSyncRun` is what turns either response into
+ * something a sentence can be built from. Trusting the new shape here would put `undefined` in
+ * front of a user for as long as the two deploys are apart. */
+export function callMalMonthlySync(): Promise<RawSyncRun> {
   return invoke('mal-monthly-sync');
 }
 
