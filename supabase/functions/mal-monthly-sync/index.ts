@@ -27,6 +27,13 @@
 // writes a row nobody can see, and flips a NEW badge on a series whose season list did not change.
 // See prd/49-the-season-that-cannot-be-written.md.
 //
+// A MAL read that fails is classified, counted and logged rather than swallowed — plan 64,
+// prd/50-the-sweep-that-cannot-say-it-failed.md. Before it, every failure returned `null` and the
+// walk read `null` as "no sequel", so a revoked MAL_CLIENT_ID reported "No new seasons found" on
+// every press forever and a scheduled failure left no trace of any kind. This function reports
+// counts and classes; the *sentence* is built client-side in src/domain/, per CLAUDE.md's
+// Edge-Function convention and because nothing under supabase/functions/ can be tested under Jest.
+//
 // Eligibility ("series currently derived as Watched or Watched X/Y", SPECS.md §6)
 // reduces to a plain `manual_status = 'NONE'` filter: PLAN/CURRENTLY_WATCHING/DROPPED/WATCHED_FORGOT
 // are all manual and excluded, and deriveSeriesStatus's two NONE-branches (Watched vs Watched X/Y)
@@ -39,7 +46,7 @@
 // closure expansion already makes; groupIntoSeries/deriveSeriesStatus/buildPushTargets etc. stay
 // client-side only, same as always.
 import { supabaseAdmin, getRequestUserId } from '../_shared/supabaseAdmin.ts';
-import { malGetPublic } from '../_shared/malProxy.ts';
+import { MalRequestError, malGetPublic } from '../_shared/malProxy.ts';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';
 
@@ -82,48 +89,132 @@ function seasonStartEpochMillis(year: number, season: string): number {
   return Date.UTC(year, month - 1, 1);
 }
 
-async function fetchDetailOrNull(id: number): Promise<AnimeDetail | null> {
+// --- Plan 64's failure vocabulary (prd/50-the-sweep-that-cannot-say-it-failed.md). The function
+// this replaced, fetchDetailOrNull, caught everything malGetPublic can throw — every non-2xx, the
+// 20 s timeout, a parse failure — logged nothing, and returned `null`, which the walk below read as
+// "no sequel". So a revoked MAL_CLIENT_ID, a rate limit and a MAL outage all reported to the user as
+// "No new seasons found", and a scheduled run left no trace at all.
+//
+// Three classes, and the client (not this function) turns them into a sentence — CLAUDE.md's
+// Edge-Function convention: the function reports what happened, it does not decide what it means.
+//
+//  - `rate-limited`  429: MyAnimeList told us to stop asking, so continuing would add load to an
+//                    API that just said no. It is the one class that aborts the account's sweep.
+//  - `not-accepting` 401/403: our own client id is wrong, revoked, or the API has been withdrawn —
+//                    guardrail #5, and the one failure a user cannot act on.
+//  - `transient`     everything else: 5xx, the timeout, a network error, a non-JSON 200 body.
+type FetchFailure = 'rate-limited' | 'not-accepting' | 'transient';
+
+type DetailFetch =
+  | { kind: 'detail'; detail: AnimeDetail }
+  /** A 404 on a known mal_id: MAL no longer has the entry. q4(a) — a legitimate, silent stop, not a
+   *  failure, or a library holding one dead id would report a failure every month forever. It is
+   *  still logged, which is q4(c)'s benefit for free. */
+  | { kind: 'gone' }
+  | { kind: 'failed'; failure: FetchFailure };
+
+/** The status is only available as a field because malGetPublic throws MalRequestError (q6(a)).
+ *  Everything with no status at all — the 20 s timeout's own Error, a network error, and edge case
+ *  5's SyntaxError from a 200 with a non-JSON body — falls through to `transient` by design. */
+function classifyFetchFailure(status: number | null): FetchFailure {
+  if (status === 429) return 'rate-limited';
+  if (status === 401 || status === 403) return 'not-accepting';
+  return 'transient';
+}
+
+/** One MAL detail read, classified instead of swallowed, with exactly one log line per failure
+ *  (q7(a)). The line names the mal_id and the HTTP status and nothing else: no secret, no token, no
+ *  URL, no user id, and not the response body — see CLAUDE.md's "no secrets, tokens, or PII in
+ *  logs". The logs are the *only* trace a scheduled run can honestly leave, since pg_net drops the
+ *  response and nobody reads it. */
+async function fetchDetail(id: number): Promise<DetailFetch> {
   try {
-    return await malGetPublic<AnimeDetail>(`anime/${id}`, { fields: DETAIL_FIELDS });
-  } catch {
-    return null;
+    return { kind: 'detail', detail: await malGetPublic<AnimeDetail>(`anime/${id}`, { fields: DETAIL_FIELDS }) };
+  } catch (e) {
+    const status = e instanceof MalRequestError ? e.status : null;
+    if (status === 404) {
+      console.error(`mal-monthly-sync: anime/${id} returned HTTP 404 — MyAnimeList no longer has that entry; stopping this chain.`);
+      return { kind: 'gone' };
+    }
+    const failure = classifyFetchFailure(status);
+    console.error(`mal-monthly-sync: anime/${id} could not be read (HTTP ${status ?? 'no status'}) — classified ${failure}.`);
+    return { kind: 'failed', failure };
   }
 }
 
+/** What one series' sync actually did. Replaces the old `boolean`, which could say only "found
+ *  seasons" and therefore could not distinguish a real "nothing new" from a failed read.
+ *
+ *  `foundNewSeasons` and `incomplete` are NOT mutually exclusive, and that is q2(a) rather than an
+ *  accident: a walk can write two seasons and then lose the chain, which is simultaneously a result
+ *  and a partial failure for the same series. */
+interface SeriesSyncOutcome {
+  /** At least one newly-discovered season was written. */
+  foundNewSeasons: boolean;
+  /** The *first* fetch failed: we never got to ask about sequels at all. */
+  unreachable: boolean;
+  /** A *mid-walk* fetch failed: whatever was found is kept, the rest of the chain was never seen. */
+  incomplete: boolean;
+  /** The class of the one failed fetch, or null. At most one per series by construction — the walk
+   *  ends at its first failure, whichever site it happened at. */
+  failure: FetchFailure | null;
+}
+
+const NOTHING_HAPPENED: SeriesSyncOutcome = { foundNewSeasons: false, unreachable: false, incomplete: false, failure: null };
+
 /** Walks forward from one series' last known TV season, same algorithm as the old client-side
- * syncSeries — just reading/writing Postgres directly instead of local SQLite. Returns true if it
- * found (and wrote) at least one new season.
+ * syncSeries — just reading/writing Postgres directly instead of local SQLite. Returns what
+ * happened (SeriesSyncOutcome) rather than the old bare `true if it wrote a season`, so a failed
+ * MAL read can no longer be reported as "no new seasons".
  *
  * `userId` is the owner of `seriesId`, threaded in from the caller rather than looked up here: the
  * callers selected this series *by* that id, so the pair agrees by construction. See the header
  * comment for why this one write path has to carry an owner id at all. */
-async function syncOneSeries(seriesId: string, userId: string): Promise<boolean> {
+async function syncOneSeries(seriesId: string, userId: string): Promise<SeriesSyncOutcome> {
   const { data: tvSeasons, error: entriesError } = await supabaseAdmin
     .from('series_entries')
     .select('mal_id, order_index')
     .eq('series_id', seriesId)
     .eq('kind', 'TV_SEASON');
-  if (entriesError || !tvSeasons || tvSeasons.length === 0) return false;
+  if (entriesError || !tvSeasons || tvSeasons.length === 0) return NOTHING_HAPPENED;
 
   const knownTvIds = new Set(tvSeasons.map((e) => e.mal_id));
   const lastKnownSeason = tvSeasons.reduce((latest, e) => (e.order_index > latest.order_index ? e : latest));
 
+  const first = await fetchDetail(lastKnownSeason.mal_id);
+  // A failure here means we never got to ask about sequels at all, so it is *unreachable* rather
+  // than *incomplete*. A 404 ('gone') is neither: MAL simply has nothing to ask about any more.
+  if (first.kind === 'failed') return { foundNewSeasons: false, unreachable: true, incomplete: false, failure: first.failure };
+  if (first.kind === 'gone') return NOTHING_HAPPENED;
+
   const discovered: AnimeDetail[] = [];
-  let currentDetail = await fetchDetailOrNull(lastKnownSeason.mal_id);
-  if (!currentDetail) return false;
+  let currentDetail = first.detail;
+  let incomplete = false;
+  let failure: FetchFailure | null = null;
 
   for (;;) {
     const sequel = (currentDetail.related_anime ?? []).find((r) => r.relation_type === 'sequel');
     if (!sequel) break;
     const sequelId = sequel.node.id;
     if (knownTvIds.has(sequelId) || discovered.some((d) => d.id === sequelId)) break; // cycle guard
-    const nextDetail = await fetchDetailOrNull(sequelId);
-    if (!nextDetail || nextDetail.media_type !== 'tv') break;
-    discovered.push(nextDetail);
-    currentDetail = nextDetail;
+    const next = await fetchDetail(sequelId);
+    // The old `if (!nextDetail || nextDetail.media_type !== 'tv') break;` put a failure and a
+    // legitimate stop in one expression, so no amount of counting here could tell them apart.
+    // Splitting it is a precondition of this plan, not a tidy-up: a `sequel` edge pointing at a
+    // movie or an OVA is a *correct* reason to stop (seriesGrouping.ts could not place it anyway)
+    // and must stay silent, while a lost fetch truncates a chain we believed in.
+    if (next.kind === 'failed') {
+      incomplete = true;
+      failure = next.failure;
+      break;
+    }
+    if (next.kind === 'gone') break;
+    if (next.detail.media_type !== 'tv') break;
+    discovered.push(next.detail);
+    currentDetail = next.detail;
   }
 
-  if (discovered.length === 0) return false;
+  if (discovered.length === 0) return { foundNewSeasons: false, unreachable: false, incomplete, failure };
 
   const newEntries = discovered.map((detail, index) => ({
     series_id: seriesId,
@@ -153,20 +244,63 @@ async function syncOneSeries(seriesId: string, userId: string): Promise<boolean>
     .eq('id', seriesId);
   if (updateError) throw updateError;
 
-  return true;
+  return { foundNewSeasons: true, unreachable: false, incomplete, failure };
+}
+
+/** What one account's whole sweep did. The three counts are deliberately NOT a partition —
+ *  `seriesIncomplete` may overlap `seriesWithNewSeasons` (q2(a)) — which is why there are three
+ *  integers and not two: a two-count sentence would read one such series as two shows.
+ *
+ *  `failureClasses` carries every class seen and no precedence between them; choosing which one a
+ *  single sentence names is the client's job (plan 64 step 2's src/domain/ module). */
+interface UserSyncResult {
+  seriesWithNewSeasons: number;
+  /** We never got to ask MAL about these at all. */
+  seriesUnreachable: number;
+  /** The chain was truncated part-way, so what was found may not be everything. */
+  seriesIncomplete: number;
+  failureClasses: FetchFailure[];
+  /** A 429 ended the sweep before every eligible series was attempted (q5(a)). The series never
+   *  reached are counted nowhere: counting them as unreachable would be a lie about what was
+   *  attempted, so the honest report is "stopped early" with no number attached to it. */
+  stoppedEarly: boolean;
 }
 
 /** All of one user's eligible series — see the header comment for why `manual_status = 'NONE'`
- * alone is the correct eligibility check. Returns how many series got at least one new season. */
-async function syncUserSeries(userId: string): Promise<number> {
+ * alone is the correct eligibility check. */
+async function syncUserSeries(userId: string): Promise<UserSyncResult> {
   const { data: eligible, error } = await supabaseAdmin.from('series').select('id').eq('user_id', userId).eq('manual_status', 'NONE');
-  if (error || !eligible) return 0;
+  if (error || !eligible) return { seriesWithNewSeasons: 0, seriesUnreachable: 0, seriesIncomplete: 0, failureClasses: [], stoppedEarly: false };
 
   let seriesWithNewSeasons = 0;
+  let seriesUnreachable = 0;
+  let seriesIncomplete = 0;
+  let stoppedEarly = false;
+  const failureClasses = new Set<FetchFailure>();
+  let attempted = 0;
+
   for (const row of eligible) {
-    if (await syncOneSeries(row.id, userId)) seriesWithNewSeasons++;
+    const outcome = await syncOneSeries(row.id, userId);
+    attempted++;
+    if (outcome.foundNewSeasons) seriesWithNewSeasons++;
+    if (outcome.unreachable) seriesUnreachable++;
+    if (outcome.incomplete) seriesIncomplete++;
+    if (outcome.failure) failureClasses.add(outcome.failure);
+    if (outcome.failure === 'rate-limited') {
+      // q5(a): MAL has asked us to stop, and the remaining series would each be one more request at
+      // an API that just said no. The accepted limit, recorded in prd/50's finding 6: in cron mode
+      // this aborts only *this* account, so N accounts still cost up to N-1 further first requests.
+      // That was taken on a size argument (N is a handful in a single-developer, non-commercial
+      // app), not a principle — if the account count ever grows, aborting the whole run is right.
+      stoppedEarly = true;
+      console.error(
+        `mal-monthly-sync: rate-limited by MyAnimeList (HTTP 429) — stopped this account's sweep after ${attempted} of ${eligible.length} eligible series.`,
+      );
+      break;
+    }
   }
-  return seriesWithNewSeasons;
+
+  return { seriesWithNewSeasons, seriesUnreachable, seriesIncomplete, failureClasses: [...failureClasses], stoppedEarly };
 }
 
 function isCronCall(req: Request): boolean {
@@ -183,7 +317,7 @@ Deno.serve(async (req) => {
       let usersProcessed = 0;
       let totalSeriesWithNewSeasons = 0;
       for (const { user_id } of linkedAccounts ?? []) {
-        totalSeriesWithNewSeasons += await syncUserSeries(user_id);
+        totalSeriesWithNewSeasons += (await syncUserSeries(user_id)).seriesWithNewSeasons;
         usersProcessed++;
       }
       return jsonResponse({ usersProcessed, totalSeriesWithNewSeasons });
@@ -191,7 +325,12 @@ Deno.serve(async (req) => {
 
     const userId = await getRequestUserId(req);
     if (!userId) return jsonResponse({ error: 'Not signed in.' }, 401);
-    const seriesWithNewSeasons = await syncUserSeries(userId);
+    // Plan 64 step 1 classifies, counts and logs failures but deliberately returns today's single
+    // field, so the step is behaviour-preserving for anyone pressing the button: step 2 is what puts
+    // seriesUnreachable/seriesIncomplete/failureClasses/stoppedEarly on the wire and words a
+    // sentence from them. Keeping the two apart is what makes step 1's check meaningful — "the
+    // message is exactly what it says today" proves the refactor before any new sentence exists.
+    const { seriesWithNewSeasons } = await syncUserSeries(userId);
     return jsonResponse({ seriesWithNewSeasons });
   } catch (e) {
     return jsonResponse({ error: `mal-monthly-sync failed: ${describeError(e)}` }, 500);

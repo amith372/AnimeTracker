@@ -28,12 +28,36 @@ function buildUrl(path: string, params: Record<string, string | number>): string
   return url.toString();
 }
 
+/**
+ * The HTTP status as a *field*, not buried in a message string — added for plan 64 (q6(a),
+ * `prd/50-the-sweep-that-cannot-say-it-failed.md`), because mal-monthly-sync has to tell four
+ * failures apart to report them honestly: 429 (we are rate-limited and must stop asking), 401/403
+ * (our own MAL_CLIENT_ID is wrong or the API has been withdrawn — guardrail #5, and nothing the
+ * user can act on), 404 (MAL deleted that entry; a legitimate stop, not a failure) and everything
+ * else (transient). Parsing the number back out of `MAL request failed (HTTP 429): …` would work
+ * until someone reworded the message.
+ *
+ * Deliberately additive and deliberately `malGetPublic` only: the three authed helpers below throw
+ * plain Errors and keep doing so (plan 55 owns the push path). The message is byte-identical to the
+ * string this used to throw, so every existing caller — all of which just let it reach their
+ * handler's 500 catch-all via describeError — behaves exactly as before.
+ */
+export class MalRequestError extends Error {
+  readonly status: number;
+
+  constructor(status: number, body: string) {
+    super(`MAL request failed (HTTP ${status}): ${body}`);
+    this.name = 'MalRequestError';
+    this.status = status;
+  }
+}
+
 /** For endpoints that never needed user context: search, ranking, season, anime detail, recommendations. */
 export async function malGetPublic<T>(path: string, params: Record<string, string | number>): Promise<T> {
   const response = await timedFetch(buildUrl(path, params), { headers: { 'X-MAL-CLIENT-ID': MAL_CLIENT_ID } });
   if (!response.ok) {
     const body = await response.text().catch(() => '');
-    throw new Error(`MAL request failed (HTTP ${response.status}): ${body}`);
+    throw new MalRequestError(response.status, body);
   }
   return response.json();
 }

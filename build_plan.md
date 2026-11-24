@@ -10,9 +10,27 @@ check the user runs, and stop.
 
 > ## What a session told "continue" does, as of 2026-11-24
 >
+> > 🚧 **PLAN 64 STEP 1 IS BUILT, 2026-11-24. "CONTINUE" MEANS PLAN 64 STEP 2 — AND ITS DEPLOY
+> > WAITS ON `AH`.** Step 1 is the failure vocabulary and is deliberately behaviour-preserving;
+> > check **`AH` is OPEN** and needs the user's deploy
+> > (`npx supabase functions deploy mal-monthly-sync --use-api --yes`) plus one press of "Check for
+> > new seasons".
+> >
+> > ⚠️ **`AH` CAN ONLY BE RUN AGAINST STEP 1'S DEPLOYED BUNDLE, AND STEP 2'S DEPLOY DESTROYS IT.**
+> > `AH`'s whole pass condition is *the message is exactly what it says today* — and step 2 is the
+> > step that changes the message. So step 2 may be **built** while `AH` is outstanding, but it must
+> > not be **deployed** until `AH` is reported. Same shape as plan 63's deploy → check → migrate →
+> > check, and for the same reason: a check run against the wrong bundle measures nothing.
+> >
+> > **What step 1 did NOT do, on purpose:** the response is still the single `seriesWithNewSeasons`
+> > field. The three counts, the failure classes and `stoppedEarly` are computed and logged but not
+> > on the wire, because that is what makes `AH` a real measurement. `prd/50`'s step 2 puts them on
+> > the wire and words the sentence; `AG` (plan 63 step 4) is still open and is three short reads.
+>
 > > 🚧 **ALL FOUR OF PLAN 63'S STEPS ARE BUILT, 2026-11-24. `AD`, `AE` AND `AF` ARE REPORTED;
-> > `AG` — STEP 4'S — IS THE ONLY ONE OPEN, AND IT IS THREE SHORT READS. "CONTINUE" MEANS PLAN 64
-> > STEP 1** (and plan 66's steps 2+ queue behind 63 and 64 — same function).
+> > `AG` — STEP 4'S — IS THE ONLY ONE OPEN, AND IT IS THREE SHORT READS.** *("Continue" meant plan
+> > 64 step 1 when this was written; **step 1 landed the same day** — the banner above holds the
+> > current step.)* Plan 66's steps 2+ queue behind 63 and 64 — same function.
 > >
 > > **`AF` PASSED ON MEASUREMENT 1 AND ITS MEASUREMENT 2 WAS NOT RUN. The shortfall is recorded, not
 > > rounded up.** The `db push --remote` landed and `migration list --remote` showed 22 on both
@@ -66,7 +84,9 @@ check the user runs, and stop.
 > > 63's `AD` and `AE` are open, per the banner above. The gate itself is still empty — both are
 > > outside it. ~~**The next check written
 > > takes AB** — A–Z and AA are spent.~~ ~~**CORRECTED 2026-11-23: the next one takes `AD`.**~~
-> > **CORRECTED AGAIN 2026-11-24: `AD` and `AE` are now plan 63's, so the next one takes `AF`.** A–Z and
+> > ~~**CORRECTED AGAIN 2026-11-24: `AD` and `AE` are now plan 63's, so the next one takes `AF`.**~~
+> > **AND AGAIN, THE SAME DAY: `AF` and `AG` went to plan 63's steps 3 and 4 and `AH` to plan 64
+> > step 1, so the next one takes `AI`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -2794,7 +2814,8 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AD** — A–Z and AA are spent, and **`AB` is plan 70's and `AC` plan
+> next check written takes **AI** — `AD`–`AG` went to plan 63's four steps and `AH` to plan 64's
+> step 1, all on 2026-11-24 (this line said `AD` until then). A–Z and AA are spent, and **`AB` is plan 70's and `AC` plan
 > 71's**, both claimed in a PRD and neither built (`prd/56`:619-620). Three of those ticks carry a shortfall
 > that is recorded rather than buried: **I and K were ticked without their probe numbers** (they
 > asked for console figures, not a verdict), which is why **plan 37 step 3 is closed as abandoned**
@@ -5205,7 +5226,30 @@ write from a second device or the table editor must still reach the first device
 looks like requests still on a timer, a remote change never arriving, or a doubled library fetch on
 launch.
 
-# Plan 64 — The sweep that cannot say it failed · **SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Build it AFTER plan 63 — same function, and 63 changes the signature step 1 rebases on**
+# Plan 64 — The sweep that cannot say it failed · **STEP 1 BUILT 2026-11-24, CHECK `AH` OPEN. SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Built AFTER plan 63 — same function, and 63 changed the signature step 1 rebased on**
+
+> **Where this plan stands, 2026-11-24.**
+>
+> - **Step 1 — the failure vocabulary. BUILT, and deliberately behaviour-preserving.**
+>   `MalRequestError { status }` in `_shared/malProxy.ts` (q6(a) — additive, `malGetPublic` only,
+>   and the message string is byte-identical so the five other public callers are untouched);
+>   `fetchDetailOrNull` replaced by `fetchDetail`, returning `detail | gone | failed` with a
+>   `rate-limited | not-accepting | transient` class and **one `console.error` per failed fetch
+>   naming only the `mal_id` and the status**; `:104`'s conflated expression split into three
+>   separate reasons to stop, so `media_type !== 'tv'` stays silent; `syncOneSeries` returning
+>   `SeriesSyncOutcome` instead of a `boolean`; and q5(a)'s 429 abort of the account's remaining
+>   series, logged with how many of how many were attempted.
+>   **The HTTP response still carries only `seriesWithNewSeasons`**, which is the point: step 2 is
+>   what puts the three counts, the classes and `stoppedEarly` on the wire. `npx jest` green, 88
+>   suites / 1247 tests, unchanged — this step adds no test, because the thing it changes is only
+>   observable against a deployed function.
+>   **Check `AH`, OPEN. It needs the user's deploy** —
+>   `npx supabase functions deploy mal-monthly-sync --use-api --yes` — **and its pass condition is
+>   that nothing changed:** "Check for new seasons" on a healthy account says exactly what it says
+>   today. **It cannot be run after step 2 is deployed**, because step 2 is the step that changes
+>   the sentence, so the order is deploy → `AH` → step 2's deploy.
+> - **Steps 2 and 3 — the counts/sentence/test, and `SPECS.md` §6's clause.** Unstarted. Step 2 may
+>   be built while `AH` is outstanding; it may not be deployed.
 
 `prd/50-the-sweep-that-cannot-say-it-failed.md`. **The defect verified exactly as the entry described
 it, and the writing's work went almost entirely into finding what the repo had already decided.**

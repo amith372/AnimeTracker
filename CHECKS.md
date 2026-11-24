@@ -12,8 +12,10 @@ holding plan 3's region move any more.
 **Outside the gate, all fifteen were ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
 the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and `AF` were written and reported on
 2026-11-24** — AD and AE passed, **AF passed on its first measurement with its second NOT RUN**
-(recorded as a shortfall, not rounded up). **`AG`, plan 63 step 4's, is OPEN.** All four are under
-"Not part of the gate" below. **The next check written takes `AH`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
+(recorded as a shortfall, not rounded up). **`AG`, plan 63 step 4's, is OPEN**, and so is **`AH`,
+plan 64 step 1's, written 2026-11-24 — it needs a deploy and one press, and it passes by nothing
+changing.** All five are under
+"Not part of the gate" below. **The next check written takes `AI`** — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -107,7 +109,7 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — three reading checks written 2026-11-23, and plan 63's two
+# What is left — three reading checks written 2026-11-23, plan 63's `AG`, and plan 64's `AH`
 
 **Plan 63's first two steps are built and BOTH their checks PASSED 2026-11-24** — `AD` and `AE`,
 ticked under "Not part of the gate" below. **AD's pass is the one that matters**: the monthly sync
@@ -116,12 +118,19 @@ first time. **Step 3 — the migration — is unblocked**, and its own check car
 that can contradict the plan (`validate constraint` audits every row in the live table against the
 premise plan 63 rests on).
 
-**All four of plan 63's steps are now built, and `AG` — step 4's — is the only one left open.** It
+**All four of plan 63's steps are now built, and `AG` — step 4's — is the only one left open there.** It
 needs no device, no server and no SQL: three short reads, and its pass condition is you agreeing
 that a document is now honest. **`AF` passed on measurement 1** — the `db push` landed, so
 `validate constraint` succeeded and plan 63's premise holds — **and its measurement 2 was NOT RUN**,
 so no refusal was ever observed behaviourally. That is written into AF as a shortfall rather than
 smoothed over.
+
+**`AH` is new, 2026-11-24, and it is plan 64 step 1.** The monthly sync used to report a MyAnimeList
+outage, a rate limit and a revoked client id as **"No new seasons found"**; step 1 teaches it to tell
+those apart, count them and log them, while deliberately changing **nothing** a user sees. So `AH`
+is a deploy and one press of "Check for new seasons", and it passes if the message is exactly what it
+has always said. **It has to be run before step 2 is deployed** — step 2 is what changes the
+sentence, and after that there is nothing left to compare against.
 
 **Every other lettered check is passed — the eighteen below plus plan 63's AD and AE.** The
 eighteen, **all run and reported in one sitting** — the three gate lines (13, 14, 35) and the fifteen outside it (A, H, I, K, L, M,
@@ -445,7 +454,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AG` is the newest and is plan 63's
+These do not block the region move. Clear them whenever — **`AH` is the newest (plan 64 step 1,
+2026-11-24: a deploy and one press, passing by nothing changing) and `AG` is plan 63's
 last open item**; everything after it is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
 **AF with half of it not run.** **Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
 the blank Catch-up tab you sent the screenshot of. **O and P both
@@ -672,6 +682,41 @@ reason to read each of these for what it actually needs before assuming it needs
 
   **Say so if you disagree with any of the three** — this is the one check in plan 63 whose pass
   condition is a person agreeing that a document is now honest, so a shrug is not a pass.
+
+- [ ] **AH. Plan 64 step 1 — the failure vocabulary. Written 2026-11-24. One deploy, one press, and
+  the pass condition is that NOTHING CHANGED.**
+
+  **1. Deploy.** `npx supabase functions deploy mal-monthly-sync --use-api --yes` (no Docker on this
+  machine, so `--use-api`; `--yes` or the CLI refuses). Expect it to report a new version.
+
+  **2. Press the button, on a healthy account** — MAL linked, nothing tampered with. Library →
+  three-dot menu → **"Check for new seasons"**. The message must be **exactly one of the two
+  sentences it says today**: `No new seasons found`, or `N series have new seasons` if you happen to
+  have one.
+
+  **That is the whole check, and the "nothing changed" is the measurement.** This step rewrote what
+  the sweep does with a failed MyAnimeList read — it now classifies it as rate-limited, not-accepting
+  or transient, counts it, and logs it — but it deliberately puts **none of that on the wire yet**,
+  so the only honest thing to verify is that the refactor did not break the ordinary path. **Step 2
+  is the step that changes the sentence**, which is why this has to be run first.
+
+  **Failure is anything other than those two sentences.** In particular: *"mal-monthly-sync
+  failed…"* (a 500 — the refactor threw), a spinner that never finishes, or the words
+  *"Your MyAnimeList link has stopped working."* on an account you know is linked. **Also a failure,
+  and the subtler one: a show you know has no new season suddenly getting one, or a `NEW` badge
+  appearing where you did not expect it.** The walk's single stopping condition
+  (`if (!nextDetail || nextDetail.media_type !== 'tv') break;`) was split into three separate
+  reasons, and a wrong split shows up as the sweep walking past a stop it used to respect.
+
+  **3. Optional, and it needs the dashboard:** Supabase → Edge Functions → `mal-monthly-sync` →
+  Logs, right after the press. Lines beginning `mal-monthly-sync: anime/<id>` are the new failure
+  logs. **A 404 line is not a failure** — it means MyAnimeList has deleted a show in your library
+  and the sweep now says so instead of pretending the chain ended; it was always silent before.
+  Many `could not be read` lines on a run that reported "No new seasons found" **are** worth telling
+  me about, because that is the defect this plan exists for, finally visible.
+
+  ⚠️ **Do not deploy anything else before running this.** Step 2's deploy changes the sentence, so
+  once it lands this check can no longer be run against anything.
 
 - [ ] **The provenance pointers — unlettered, written 2026-11-23.** Run the one command under
   "What is left" above and confirm every line reads `OK`, then read the top comment of
