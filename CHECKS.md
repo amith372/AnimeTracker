@@ -584,34 +584,41 @@ reason to read each of these for what it actually needs before assuming it needs
   constraint caught it and the new one proved nothing.
 
   **This half needs two `auth.users` rows**, because naming one of your *own* series with your own
-  id is a legitimate entry and is supposed to succeed. List them:
+  id is a legitimate entry and is supposed to succeed. **Do not invent a uuid** to get around that:
+  a random one fails on `user_id references auth.users(id)` first and would pass for the wrong
+  reason. **First check a usable pair exists**, and this is not optional — see the trap below:
 
   ```sql
-  select id, email, created_at from auth.users order by created_at;
+  select count(*) as usable_pairs
+  from public.series s
+  join auth.users u on u.id <> s.user_id;
   ```
 
-  **If there is only one account, say so and I will find another way** — the cheap option is to
-  press "Continue as a guest" in the app once, which mints a real anonymous `auth.users` row and
-  carries zero MyAnimeList exposure. Do not invent a uuid: a random one fails on
-  `user_id references auth.users(id)` first, which would pass for the wrong reason.
+  **If that is 0 there is only one account and the probe cannot run as written. Say so** — the cheap
+  fix is pressing "Continue as a guest" in the app once, which mints a real anonymous `auth.users`
+  row and carries zero MyAnimeList exposure (guardrail #6: a guest has never linked MAL).
 
-  With two accounts, take any series of **account A** and try to write an entry for it owned by
-  **account B**. The transaction is rolled back either way, so this leaves nothing behind even if
-  it wrongly succeeds:
+  With a non-zero count, this picks a series and a *different* owner for you. The transaction rolls
+  back either way, so nothing is left behind even if it wrongly succeeds:
 
   ```sql
   begin;
   insert into public.series_entries
     (series_id, user_id, mal_id, kind, order_index, title, episode_count, watch_state, airing_status)
-  values
-    ('<a series id owned by A>', '<account B''s id>', 999999999, 'TV_SEASON', 999,
-     'constraint probe', 0, 'UNWATCHED', 'FINISHED');
+  select s.id, u.id, 999999999, 'TV_SEASON', 999, 'constraint probe', 0, 'UNWATCHED', 'FINISHED'
+  from public.series s
+  join auth.users u on u.id <> s.user_id
+  limit 1;
   rollback;
   ```
 
-  **Pass:** the insert is refused, naming `series_entries_series_owner_fkey`.
+  **Pass:** the insert is refused, **naming `series_entries_series_owner_fkey`**.
   **Fail:** it succeeds (the constraint is not doing its job), or it is refused by a
-  differently-named constraint (something older caught it first and this one is untested).
+  differently-named constraint — `series_entries_series_id_fkey` or `series_entries_user_id_fkey`
+  means something older caught it first and the new one is untested.
+  **NOT a pass: `INSERT 0`.** A `select`-driven insert that matches no rows reports success while
+  writing nothing and testing nothing — which is exactly what happens with one account, and is why
+  the count above runs first. **Only an error counts.**
 
   **Nothing about either read changes** — that is the point of the step, so it is also worth a
   glance: open your Library and confirm it still loads, and open your share link if you have one
