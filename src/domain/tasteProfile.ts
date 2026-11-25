@@ -16,7 +16,7 @@
 // comedy" — a distinction between tolerating and seeking out that no amount of tag arithmetic over
 // the user's own library expresses. That sentence is what this profile is for, and step 7's
 // generator is its only machine-side reader.
-import { DROP_REASON_LABELS, type DropReason } from './dropReason';
+import { DROP_REASON_LABELS, canonicalDropReasons, type DropReason } from './dropReason';
 import type { Series } from './series';
 import { isResolved, type WatchState } from './types';
 
@@ -122,6 +122,29 @@ const DROP_POINT_PHRASES: Record<DropPointBucket, string> = {
 };
 
 /**
+ * Several reason labels as one phrase — prd/26 q4: " and " between the last two, commas before
+ * that. `Boring`, `Boring and Too long`, `Boring, Repetitive and Too long`.
+ *
+ * **Why not comma-join all of them**, which is what the single-reason line effectively did: the
+ * comma is already separating the reason from the drop-point phrase inside the same parentheses,
+ * so `Bravo (Boring, Too long, dropped around halfway)` reads as one flat list of three
+ * annotations and loses which is which. " and " marks the reasons off as a group.
+ *
+ * **An honest limit of that, recorded rather than fixed:** at three or more reasons the commas
+ * come back and the ambiguity q4 was avoiding partly returns — `Bravo (Boring, Repetitive and Too
+ * long, dropped around halfway)`. q4 chose this knowingly, and it is reachable only by a user
+ * selecting three chips on one show. A second parenthetical would fix it and is more change than
+ * this earns (q4's own rejected alternative).
+ *
+ * Takes labels rather than codes so the caller owns the one-vocabulary rule, and so this is a
+ * string function with nothing to know about `DropReason` at all.
+ */
+function joinReasonLabels(labels: readonly string[]): string {
+  if (labels.length <= 1) return labels[0] ?? '';
+  return `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
+}
+
+/**
  * One line of the `dropped` list: the title, plus whichever of the two annotations exist.
  *
  * The reason is sent as its **chip label** rather than its code or a second prompt-only wording.
@@ -133,14 +156,19 @@ const DROP_POINT_PHRASES: Record<DropPointBucket, string> = {
  * Parentheses rather than an em dash because a title may well contain an em dash and none of this
  * is ever parsed back — the annotation only has to be visibly an annotation.
  */
-function droppedLine(title: string, reason: DropReason | null, point: DropPointBucket | null): string {
+function droppedLine(
+  title: string,
+  reasons: readonly DropReason[],
+  point: DropPointBucket | null,
+): string {
   const notes: string[] = [];
-  // **Still one reason, on purpose — plan 40 step 4 is where this becomes a set** (prd/26 q4:
-  // joined with " and " inside these same parentheses). Step 3 widened the column and the chips
-  // and left this reader deliberately behaviour-preserving, because the PRD's ordering puts the
-  // risky half first: a wrong column is a broken library where a wrong sentence in a prompt is a
-  // cosmetic bug. Until then a show with two reasons names the first in DROP_REASONS order.
-  if (reason) notes.push(DROP_REASON_LABELS[reason]);
+  // All of them, joined per q4 — a set since plan 40 (prd/26), one code before that. `[]` adds no
+  // note at all, which is the same line a show with no verdict has always produced.
+  //
+  // Read in the order they are stored, which is `DROP_REASONS` order and therefore the order the
+  // chips were drawn in: a user who sees "Boring and Too long" sees their own two chips left to
+  // right, not the order they happened to tap them.
+  if (reasons.length > 0) notes.push(joinReasonLabels(reasons.map((r) => DROP_REASON_LABELS[r])));
   if (point) notes.push(DROP_POINT_PHRASES[point]);
   return notes.length > 0 ? `${title} (${notes.join(', ')})` : title;
 }
@@ -223,7 +251,7 @@ export function buildTastePayload(library: Series[], privacyConsentedAt: string 
   for (const { series, bucket } of bucketedSeries(library)) {
     payload[bucket].push(
       bucket === 'dropped'
-        ? droppedLine(series.title, series.dropReasons[0] ?? null, dropPointBucket(series.entries))
+        ? droppedLine(series.title, series.dropReasons, dropPointBucket(series.entries))
         : series.title,
     );
   }
@@ -263,7 +291,8 @@ export function tasteBucketDigest(library: Series[]): string {
  * has touched and sit on an out-of-date profile on one that changed this morning.
  *
  * What is in it: each contributing series' `rootMalId` and its bucket, plus — for a dropped
- * series only — its reason code and its coarse drop bucket, each `-` when absent. So it moves when
+ * series only — its reason codes and its coarse drop bucket, each `-` when absent. The reasons
+ * are the sorted set joined with `+` (prd/26 q6): `1002:dropped:BORING+TOO_LONG:half`. So it moves when
  * a series is liked or unliked, dropped or undropped, or finally finished (the three triggers the
  * PRD names), when a contributing series is added or removed, and now when the user says *why*
  * they dropped something or crosses one of the three drop-point thirds on a show they dropped.
@@ -284,25 +313,41 @@ export function tasteBucketDigest(library: Series[]): string {
  *
  * Sorted by rootMalId, so library order can never produce two fingerprints for one library. The
  * version prefix is there so a change to what counts as taste-bearing can invalidate every stored
- * fingerprint on purpose, rather than silently comparing old digests against new rules — and this
- * is that change, so it reads `v2:`. Every stored profile is therefore stale once, which the card
- * already has a sentence for; the cost is one press of a button the user owns.
+ * fingerprint on purpose, rather than silently comparing old digests against new rules — and
+ * **plan 40 (prd/26 q6) is the second such change, so it reads `v3:`.** Every stored profile is
+ * therefore stale once, which the card already has a sentence for; the cost is one press of a
+ * button the user owns.
+ *
+ * **Why the bump rather than making one reason and a one-element set stamp identically**, which is
+ * achievable and would have saved that regeneration: the two encodings coinciding is a fact a
+ * reader would have to know, and the next change to this format is where that trap closes. q6 took
+ * the one-off cost over the standing hazard.
+ *
+ * **The `+` separator is chosen against the two already in use.** `:` separates the fields of a
+ * segment and `|` separates segments, so either would make a two-reason show's stamp
+ * indistinguishable from a different library — `1002:dropped:BORING:TOO_LONG:half` reads as a
+ * five-field segment, and a collision here is a profile that silently fails to regenerate.
  */
+/** The reasons field of one dropped segment: the sorted set joined with `+`, or `-` for none. */
+function stampReasons(reasons: readonly DropReason[]): string {
+  const canonical = canonicalDropReasons(reasons);
+  return canonical.length > 0 ? canonical.join('+') : '-';
+}
+
 export function tasteFingerprint(library: Series[]): string {
   const parts = bucketedSeries(library)
     .map(({ series, bucket }) =>
       bucket === 'dropped'
-        // `[0] ?? '-'` keeps this stamp byte-identical to what it produced before plan 40 step 3
-        // for every row the migration backfilled, which is what makes `v2:` still honest here: no
-        // stored profile goes stale on the strength of a column rename. **Step 4 bumps it to `v3:`
-        // and stamps the whole sorted set** (q6) — until then, adding a second reason to a show
-        // does not invalidate a profile, which is the known and accepted cost of splitting the two
-        // steps.
-        ? `${series.rootMalId}:dropped:${series.dropReasons[0] ?? '-'}:${dropPointBucket(series.entries) ?? '-'}`
+        // **`canonicalDropReasons` here is belt and braces over an invariant the writers already
+        // hold**, and it is worth the call in this one place: every write goes through
+        // `dropReasonsColumn`, so a stored set is canonical — but *this* is the function where a
+        // non-canonical value costs the user a model call, which is exactly what criterion 6
+        // forbids. Cheap insurance at the only site where the failure has a price.
+        ? `${series.rootMalId}:dropped:${stampReasons(series.dropReasons)}:${dropPointBucket(series.entries) ?? '-'}`
         : `${series.rootMalId}:${bucket}`,
     )
     .sort();
-  return `v2:${parts.join('|')}`;
+  return `v3:${parts.join('|')}`;
 }
 
 /**

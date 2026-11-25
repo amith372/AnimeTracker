@@ -41,6 +41,13 @@ check the user runs, and stop.
 > > MEANS A PLAN 64 STEP**: the next buildable step is whatever the plan order gives below, and two
 > > sign-offs (plans 72 and 73) are still waiting on the user.
 > >
+> > **PLAN 40 IS BUILT ENTIRE — ALL FOUR STEPS IN ONE SITTING, 2026-11-25 — and `AM` and `AN`
+> > BOTH PASSED the same day. `AO`, step 4's, IS THE ONLY OPEN CHECK ON IT**, and when it clears
+> > the plan closes and `prd/26` is deleted. **So "CONTINUE" NO LONGER MEANS A PLAN 40 STEP:** the
+> > next buildable step is whatever the plan order gives below — plan 41, which its own heading
+> > gates behind plan 44 — and plans 72 and 73 are still awaiting sign-off.
+> >
+> > *(What follows was written as each step landed.)*
 > > **The plan order gave PLAN 40, and STEPS 2 AND 3 BOTH LANDED 2026-11-25.** Step 2 was the
 > > `drop_reasons` migration and **`AM` PASSED** — the user ran `db push --remote` and reported 23
 > > applied on both sides with no drift. Step 3 was `DropReason[]` through the client, built the
@@ -185,7 +192,8 @@ check the user runs, and stop.
 > > step 3, written when that step landed, so the next one takes `AM`.**~~ **AND AGAIN, 2026-11-25:
 > > `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`.**~~ **AND AGAIN,
 > > THE SAME DAY — the third time in one sitting: `AN` went to plan 40 step 3, so the next one
-> > takes `AO`.** A–Z and
+> > takes `AO`.**~~ **AND AGAIN, THE FOURTH TIME IN THE SAME SITTING: `AO` went to plan 40 step 4,
+> > so the next one takes `AP`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3041,8 +3049,8 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AO** — **`AM` and `AN` went to plan 40's steps 2 and 3 on 2026-11-25,
-> `AM` passing the same day** (this line said `AM` until then, then `AN`); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
+> next check written takes **AP** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
+> 2026-11-25, `AM` and `AN` passing the same day** (this line said `AM`, then `AN`, then `AO`); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
 > 64's steps 1 and 2, all on 2026-11-24 (this line said `AD` until then); `AJ` and `AK` were
 > claimed by plans 72 and 73 on 2026-11-25, and `AL` by plan 64 step 3 the same day (this line
 > said `AJ` until then — **it is the second time it went stale, so read the top banner's letter
@@ -4520,7 +4528,7 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 40 — A dropped show takes more than one reason · **STEPS 2 AND 3 BOTH BUILT 2026-11-25. `AM` PASSED — 23 migrations both sides, no drift — and `AN` IS OPEN. Only STEP 4 is left, the taste profile's two readers. SIGNED OFF 2026-11-18, all seven as recommended**
+# Plan 40 — A dropped show takes more than one reason · **ALL FOUR STEPS BUILT 2026-11-25, IN ONE SITTING. `AM` AND `AN` BOTH PASSED THE SAME DAY; `AO` (step 4's) IS THE ONLY THING LEFT — once it clears, this plan closes and `prd/26` is deleted. SIGNED OFF 2026-11-18, all seven as recommended**
 
 `prd/26-many-drop-reasons.md`. The carried "What is still owed" entry, raised by the user
 2026-11-10 mid-check-6: "Boring" and "Too long" are not alternatives, and today picking the second
@@ -4541,8 +4549,40 @@ clears the first. Promoted 2026-11-14 when the user chose it over the share page
 >   it — check `AM`.**
 > - **Step 3 — `DropReason[]` through the client. BUILT 2026-11-25, check `AN` open.** Twelve
 >   consumers, not eleven — see below. **91 suites / 1319 tests**, up from 90 / 1295.
-> - **Step 4 — not started.** The taste profile's two readers: `droppedLine`'s " and " join (q4)
->   and `tasteFingerprint`'s `v3:` bump over the sorted set (q6).
+> - **Step 3 — `AN` PASSED 2026-11-25**, the day it was written: the user reported both chips
+>   staying selected, which is the request itself.
+> - **Step 4 — the taste profile's two readers. BUILT 2026-11-25, check `AO` open.** q4's " and "
+>   join and q6's `v3:` bump over the sorted set. **91 suites / 1327 tests.**
+>
+> **Step 4's build.** `joinReasonLabels` (new, pure, takes labels rather than codes so it knows
+> nothing about `DropReason`) gives q4's wording: " and " between the last two, commas before that.
+> `droppedLine` takes the whole set. `stampReasons` (new) gives q6's `BORING+TOO_LONG` and the
+> prefix moves to `v3:`, **so every stored profile is stale exactly once** — the known one-off cost
+> q6 took over the standing hazard of making a one-reason stamp and a one-element-set stamp
+> coincide.
+>
+> **Why `+` and not `:` or `|`**, which the PRD did not say: those two already separate a segment's
+> fields and the segments themselves, so `1002:dropped:BORING:TOO_LONG:half` reads as a five-field
+> segment and could collide with a different library. A collision here is a profile that silently
+> fails to regenerate.
+>
+> **One asymmetry built on purpose, and it is pinned by a test rather than left to be re-derived:**
+> `tasteFingerprint` canonicalises what it reads and `droppedLine` does not. Every write goes
+> through `dropReasonsColumn`, so a stored set is already canonical and neither strictly needs to —
+> but in the fingerprint a lapse costs the user a **model call** (criterion 6), and in the prose it
+> costs two words reading in an odd order. The defence is at the site where the failure has a
+> price. A test asserts the prose reads stored order, so nobody later "fixes" it into a defence
+> that was deliberately not built.
+>
+> **Seven mutants, all killed**, counts derived before running: comma-joining throughout (4
+> failures), " and "-joining throughout (2), the prose naming only the first reason — the step 3
+> regression (4), the stamp joining with `:` (2), the stamp losing its canonicalisation (2), the
+> prefix reverted to `v2:` (18), and the stamp keeping only the first code (3).
+>
+> ⚠️ **q4's own ambiguity partly returns at three or more reasons** — `Bravo (Boring, Repetitive
+> and Too long, dropped around halfway)` has commas doing two jobs in one parenthetical. q4 chose
+> this knowingly over a second parenthetical, it is reachable only by selecting three chips on one
+> show, and the test that pins it says so. **Recorded, not a defect to fix without re-asking.**
 >
 > **Step 3's build, in one paragraph.** The domain field is `dropReasons: DropReason[]` — **always
 > an array, `[]` for none**, which is what the PRD's Scope line says literally and what keeps

@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4, so the next one takes `AP`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,13 +110,14 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AI`, `AL` AND `AN`**
+# What is left — **`AI`, `AL` AND `AO`**
 
 **`AM` PASSED 2026-11-25, the day it was written** — plan 40 step 2's migration applied, 23 on both
 sides with no drift, **with its stated shortfall standing**: the three SQL-editor statements
 `prd/26` signed off could not be run, so the containment constraint is verified as *declared* and
-never as *refusing*. **`AN` replaced it the same day** — plan 40 step 3, the chips themselves, and
-it is the one check in this file that is purely you tapping things in the app. Both are under "Not
+never as *refusing*. **`AN` PASSED the same day too** — plan 40 step 3, the chips
+themselves; you reported both staying selected, which is the request itself. **`AO` replaced it**
+— plan 40 step 4, the taste card, and **plan 40 closes when it clears**. All three are under "Not
 part of the gate" below.
 
 **Everything that is not a live check is done, 2026-11-25.** `AG` passed (plan 63 closed), and so
@@ -481,8 +482,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AN` is the newest (plan 40 step 3,
-2026-11-25: tap the drop-reason chips), `AM` passed the same day it was written, `AL` is next (plan 64 step 3,
+These do not block the region move. Clear them whenever — **`AO` is the newest (plan 40 step 4,
+2026-11-25: regenerate the taste card and read one sentence), `AM` and `AN` both passed the same day they were written, `AL` is next (plan 64 step 3,
 2026-11-25, a read), and `AI` is the other open one (plan 64 step 2,
 2026-11-24: the invalid-secret observation). `AG` passed 2026-11-25 and this line said it was still
 open until then**; everything after them is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
@@ -498,9 +499,42 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **AN. Plan 40 step 3 — the drop-reason chips hold more than one.** Written 2026-11-25. **This
-  is the one check in the file that is purely you tapping things in the app**: no device setup, no
-  dashboard, no SQL, and no deploy beyond the migration you already applied for `AM`.
+- [ ] **AO. Plan 40 step 4 — the taste card names every reason.** Written 2026-11-25. **Plan 40
+  closes when this clears.** Browser or device, your own library, no SQL and no deploy.
+
+  **Expect the card to be stale once, and that is the check's first half.** The taste fingerprint's
+  version moved from `v2:` to `v3:` (prd/26 q6), which invalidates every stored profile on purpose
+  — the alternative was making a one-reason stamp and a one-element-set stamp produce the same
+  string, which works and leaves a trap for whoever changes the format next. So:
+
+  1. With **a dropped show carrying two reasons** in your library, open **For you**. The card
+     should say the profile is **stale** and offer to regenerate. **Expected exactly once**, from
+     the version bump.
+  2. **Regenerate.** The generated prose should reflect a show dropped for **two** reasons rather
+     than one — it is sent as e.g. `Bravo (Boring and Too long, dropped around halfway)`, so the
+     profile should read as though it knows both.
+  3. **Then toggle those two reasons into the opposite order** — clear both and re-select them the
+     other way round. Reopen **For you**: the card must **NOT** go stale again. That is criterion
+     6, and it is the one clause here that would cost you a model call every time you re-tapped a
+     chip if it were wrong.
+
+  **Fails if** the card goes stale on a reorder (criterion 6 broken), if it never goes stale at all
+  after the bump (the version did not move, or the stored fingerprint is not being compared), or if
+  the regenerated prose names only one of the two reasons.
+
+  **Worth knowing before you read the prose:** the model writes what it writes, so judge whether it
+  had *both* reasons available to it rather than whether it used them gracefully. The deterministic
+  half — the exact string sent — is pinned by tests; what a language model does with "Boring and
+  Too long" is not something a check can fail on.
+
+  Claude has run `npx jest` (91 suites / 1327 tests) and `npx tsc --noEmit` clean, and
+  mutation-checked step 4 with seven deliberate defects, all caught — including reverting the
+  prefix to `v2:`, which broke 18 tests.
+
+- [x] **AN. PASSED 2026-11-25, the day it was written — you tapped two chips and both stayed, which
+  is the whole of what plan 40 was raised for.** Plan 40 step 3 — the drop-reason chips hold more
+  than one. **The one check in the file that was purely tapping things in the app**: no device
+  setup, no dashboard, no SQL, and no deploy beyond the migration applied for `AM`.
 
   **What it is.** The request you raised on 2026-11-10 mid-check-6: "Boring" and "Too long" are not
   alternatives, and picking the second cleared the first. The chips are a set now.

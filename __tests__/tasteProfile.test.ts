@@ -21,7 +21,7 @@ import {
   tasteBucketDigest,
   tasteFingerprint,
 } from '@/domain/tasteProfile';
-import { DROP_REASON_LABELS, type DropReason } from '@/domain/dropReason';
+import { DROP_REASONS, DROP_REASON_LABELS, type DropReason } from '@/domain/dropReason';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import type { Series, SeriesEntry } from '@/domain/series';
 import type { WatchState } from '@/domain/types';
@@ -73,6 +73,8 @@ function dropped(opts: {
   resolved?: number;
   total?: number;
   reason?: DropReason;
+  /** Several, for plan 40's cases. Deliberately NOT canonicalised here — see the prose tests. */
+  reasons?: DropReason[];
 }): Series {
   return makeSeries({
     id: `series-id-${opts.rootMalId}`,
@@ -81,7 +83,7 @@ function dropped(opts: {
     manualStatus: 'DROPPED',
     status: { kind: 'DROPPED' },
     entries: entries(opts.resolved ?? 0, opts.total ?? 0, opts.rootMalId * 10),
-    dropReasons: opts.reason ? [opts.reason] : [],
+    dropReasons: opts.reasons ?? (opts.reason ? [opts.reason] : []),
   });
 }
 
@@ -128,7 +130,7 @@ const LIBRARY: Series[] = [
 // test of the commonest drop (one nobody annotated) and leaves the annotated cases to their own
 // describes below, where the figures are stated rather than inherited.
 const LIBRARY_FINGERPRINT =
-  'v2:1001:liked|1002:dropped:-:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked';
+  'v3:1001:liked|1002:dropped:-:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked';
 
 const CONSENTED_AT = '2026-10-11T00:00:00.000Z';
 
@@ -296,6 +298,64 @@ describe('buildTastePayload annotates the dropped bucket', () => {
     expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual(['Bravo', 'Yankee (Too long)']);
   });
 
+  // **Plan 40's own example** (prd/26 q4, and the user's words on 2026-11-10: "'Boring' and 'Too
+  // long' are not alternatives"). Two reasons join with " and " INSIDE the existing parentheses,
+  // before the drop-point phrase, so the comma still separates the reasons from the how-far and
+  // the three annotations do not read as one flat list. 2 of 6 resolved is 'early'.
+  test('two reasons join with " and ", before the drop point', () => {
+    const library = [
+      ...LIBRARY,
+      dropped({ title: 'Zulu', rootMalId: 1101, resolved: 2, total: 6, reasons: ['BORING', 'TOO_LONG'] }),
+    ];
+    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+      'Bravo',
+      'Zulu (Boring and Too long, dropped early on)',
+    ]);
+  });
+
+  // Three: commas before, " and " between the last two. **This is where q4's own ambiguity partly
+  // returns** — the commas are doing two jobs in one parenthetical — and q4 chose it knowingly
+  // over a second parenthetical. Pinned so that the chosen wording is the one that ships, not so
+  // that it is the best one imaginable. Labels from DROP_REASON_LABELS: Boring, Repetitive, Too
+  // long.
+  test('three reasons take commas before the final " and "', () => {
+    const library = [
+      ...LIBRARY,
+      dropped({ title: 'Yankee', rootMalId: 1102, total: 1, reasons: ['BORING', 'REPETITIVE', 'TOO_LONG'] }),
+    ];
+    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+      'Bravo',
+      'Yankee (Boring, Repetitive and Too long)',
+    ]);
+  });
+
+  // All six, which q5 declined to cap: "permitted and self-defeating, and the interesting half is
+  // what the prose does with it". Derived by hand from DROP_REASON_LABELS in DROP_REASONS order.
+  test('all six read as a sentence, which is the most q5 promised', () => {
+    const library = [...LIBRARY, dropped({ title: 'Whiskey', rootMalId: 1104, total: 1, reasons: [...DROP_REASONS] })];
+    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+      'Bravo',
+      "Whiskey (Boring, Repetitive, Didn't like the story, Didn't like the characters, Too long and Lost interest)",
+    ]);
+  });
+
+  // **The prose reads the stored order, and does NOT re-sort** — which is the asymmetry worth
+  // pinning, because `tasteFingerprint` *does* canonicalise. Every write goes through
+  // `dropReasonsColumn`, so a stored set is already canonical; the fingerprint defends against a
+  // lapse anyway because there a lapse costs the user a model call, and here it costs nothing but
+  // two words in a prompt reading in an odd order. A test that asserted re-sorting here would be
+  // asserting a defence that was deliberately not built.
+  test('the prose reads the set in the order it is stored', () => {
+    const library = [
+      ...LIBRARY,
+      dropped({ title: 'Victor', rootMalId: 1105, total: 1, reasons: ['TOO_LONG', 'BORING'] }),
+    ];
+    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+      'Bravo',
+      'Victor (Too long and Boring)',
+    ]);
+  });
+
   test('a drop point with no reason given still says how far', () => {
     const library = [...LIBRARY, dropped({ title: 'Xray', rootMalId: 1103, resolved: 0, total: 6 })];
     expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
@@ -348,7 +408,7 @@ describe('tasteFingerprint', () => {
   });
 
   test('a library with no verdicts digests to the bare version prefix', () => {
-    expect(tasteFingerprint([makeSeries({ manualStatus: 'PLAN', status: { kind: 'PLAN' } })])).toBe('v2:');
+    expect(tasteFingerprint([makeSeries({ manualStatus: 'PLAN', status: { kind: 'PLAN' } })])).toBe('v3:');
   });
 
   test('moves when a series is liked', () => {
@@ -356,7 +416,7 @@ describe('tasteFingerprint', () => {
     // position of 1003 is unchanged, so only that one segment differs.
     const liked = LIBRARY.map((s) => (s.title === 'Charlie' ? { ...s, liked: true } : s));
     expect(tasteFingerprint(liked)).toBe(
-      'v2:1001:liked|1002:dropped:-:-|1003:liked|1006:watchedNeutral|1007:liked',
+      'v3:1001:liked|1002:dropped:-:-|1003:liked|1006:watchedNeutral|1007:liked',
     );
   });
 
@@ -367,14 +427,14 @@ describe('tasteFingerprint', () => {
       s.title === 'Delta' ? { ...s, manualStatus: 'DROPPED' as const, status: { kind: 'DROPPED' as const } } : s,
     );
     expect(tasteFingerprint(nowDropped)).toBe(
-      'v2:1001:liked|1002:dropped:-:-|1003:watchedNeutral|1004:dropped:-:-|1006:watchedNeutral|1007:liked',
+      'v3:1001:liked|1002:dropped:-:-|1003:watchedNeutral|1004:dropped:-:-|1006:watchedNeutral|1007:liked',
     );
   });
 
   test('moves when a contributing series is removed', () => {
     const withoutBravo = LIBRARY.filter((s) => s.title !== 'Bravo');
     expect(tasteFingerprint(withoutBravo)).toBe(
-      'v2:1001:liked|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+      'v3:1001:liked|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
     );
   });
 
@@ -425,13 +485,48 @@ describe('tasteFingerprint across a drop reason and a drop point', () => {
     // Bravo's reason slot goes from '-' to 'BORING'. Nothing else about the library changes, and
     // 1002 keeps its sorted position, so exactly one segment differs.
     expect(tasteFingerprint(bravoWith({ dropReasons: ['BORING'] }))).toBe(
-      'v2:1001:liked|1002:dropped:BORING:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+      'v3:1001:liked|1002:dropped:BORING:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+    );
+  });
+
+  // **The whole set, joined with `+`** (prd/26 q6). BORING(0) and TOO_LONG(4), so the slot reads
+  // `BORING+TOO_LONG` — one segment differs from LIBRARY_FINGERPRINT and 1002 keeps its position.
+  test('a set stamps every code, joined with +', () => {
+    expect(tasteFingerprint(bravoWith({ dropReasons: ['BORING', 'TOO_LONG'] }))).toBe(
+      'v3:1001:liked|1002:dropped:BORING+TOO_LONG:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+    );
+  });
+
+  // **CRITERION 6, and the reason `canonicalDropReasons` is called in the fingerprint at all.**
+  // A reordering the user cannot see must not cost them a model call. Asserted against a stored
+  // value that is deliberately NOT canonical — which nothing in the app writes, and which is
+  // exactly the lapse the defence exists for.
+  test('tap order cannot change the digest', () => {
+    const tapped = tasteFingerprint(bravoWith({ dropReasons: ['TOO_LONG', 'BORING'] }));
+    const canonical = tasteFingerprint(bravoWith({ dropReasons: ['BORING', 'TOO_LONG'] }));
+    expect(tapped).toBe(canonical);
+    expect(tapped).toContain('1002:dropped:BORING+TOO_LONG:-');
+  });
+
+  // A duplicate goes the same way, for the same reason: containment accepts it, so nothing in the
+  // database would stop one reaching here.
+  test('a duplicated code cannot change the digest either', () => {
+    expect(tasteFingerprint(bravoWith({ dropReasons: ['BORING', 'BORING'] }))).toBe(
+      tasteFingerprint(bravoWith({ dropReasons: ['BORING'] })),
+    );
+  });
+
+  // **Adding a second reason DOES move it**, which is the half of q6 that justifies the bump: a
+  // one-reason stamp and a two-reason stamp are different strings, so the profile regenerates.
+  test('adding a second reason to a one-reason show moves the digest', () => {
+    expect(tasteFingerprint(bravoWith({ dropReasons: ['BORING', 'TOO_LONG'] }))).not.toBe(
+      tasteFingerprint(bravoWith({ dropReasons: ['BORING'] })),
     );
   });
 
   test('changing the reason moves it again, and clearing it goes back', () => {
     expect(tasteFingerprint(bravoWith({ dropReasons: ['TOO_LONG'] }))).toBe(
-      'v2:1001:liked|1002:dropped:TOO_LONG:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+      'v3:1001:liked|1002:dropped:TOO_LONG:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
     );
     expect(tasteFingerprint(bravoWith({ dropReasons: [] }))).toBe(LIBRARY_FINGERPRINT);
   });
@@ -440,7 +535,7 @@ describe('tasteFingerprint across a drop reason and a drop point', () => {
     // Six entries with two resolved is 'early' (see dropPointBucket), so the slot reads early with
     // no reason set.
     expect(tasteFingerprint(bravoWith({ entries: entries(2, 6, 10020) }))).toBe(
-      'v2:1001:liked|1002:dropped:-:early|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+      'v3:1001:liked|1002:dropped:-:early|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
     );
   });
 
@@ -454,7 +549,7 @@ describe('tasteFingerprint across a drop reason and a drop point', () => {
     expect(atOne).toBe(atTwo);
     expect(atThree).not.toBe(atTwo);
     expect(atThree).toBe(
-      'v2:1001:liked|1002:dropped:-:half|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
+      'v3:1001:liked|1002:dropped:-:half|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
     );
     // And so the profile only goes stale on the crossing tick.
     expect(isTasteProfileStale(atOne, bravoWith({ entries: entries(2, 6, 10020) }))).toBe(false);
