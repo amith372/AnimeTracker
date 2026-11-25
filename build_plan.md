@@ -41,13 +41,34 @@ check the user runs, and stop.
 > > MEANS A PLAN 64 STEP**: the next buildable step is whatever the plan order gives below, and two
 > > sign-offs (plans 72 and 73) are still waiting on the user.
 > >
-> > **PLAN 40 IS BUILT ENTIRE — ALL FOUR STEPS IN ONE SITTING, 2026-11-25 — and `AM` and `AN`
-> > BOTH PASSED the same day. `AO`, step 4's, IS THE ONLY OPEN CHECK ON IT**, and when it clears
-> > the plan closes and `prd/26` is deleted. **So "CONTINUE" NO LONGER MEANS A PLAN 40 STEP:** the
-> > next buildable step is whatever the plan order gives below — plan 41, which its own heading
-> > gates behind plan 44 — and plans 72 and 73 are still awaiting sign-off.
+> > ✅ **PLAN 40 IS CLOSED — ALL FOUR STEPS BUILT AND ALL THREE CHECKS (`AM`, `AN`, `AO`) REPORTED
+> > PASSED ON 2026-11-25, IN ONE SITTING. Its section is compressed into "The finished plans"**
+> > (159 lines → 15). `AO` passed on its own terms: the card went stale exactly once from the `v3:`
+> > bump, and the regenerated prose named both reasons.
 > >
-> > *(What follows was written as each step landed.)*
+> > ⚠️ **`prd/26` IS NOT DELETED, AND THAT IS THE STANDING RULE RATHER THAN AN OVERSIGHT.** The
+> > deletion sweep was run — two greps over `git ls-files`, per the lesson that cost this file
+> > twice — and it found **26 citations across 14 files**, plus the one that decides it: **`prd/28`
+> > cites `prd/26` twice, and `prd/28` is plan 42, signed off and unbuilt.** The user's answer of
+> > 2026-11-23 covers exactly this shape — leave it until the plan whose PRD cites it has landed,
+> > because a PRD about to be built from is the worst document to churn. It is in the precondition
+> > table above with that condition. **The plan 14 safety condition was checked and holds**: both
+> > `prd/28` sites restate what they rely on ("`prd/26` is already planning to re-create
+> > `add_series`"), so nothing's reasoning depends on the file.
+> >
+> > 🔧 **AND ONE FACT PLAN 40's LANDING SETTLES FOR PLAN 42, recorded so it is not re-derived:**
+> > `prd/28`'s two citations are both to a **rejected** alternative, worried about colliding with
+> > plan 40's `create or replace add_series`. **That collision is now spent** — plan 40's migration
+> > has landed, so there is nothing left to sequence against, and q5's answer (guard the write via
+> > `isTickableOnAdd`) needs no migration regardless. The sign-off's sentence "taking the guard
+> > keeps the two plans independent in either order" is now moot rather than wrong.
+> >
+> > **So "CONTINUE" NO LONGER MEANS A PLAN 40 STEP:** the next buildable step is whatever the plan
+> > order gives below — plan 41 is gated behind plan 44 by its own heading — and plans 72 and 73
+> > are still awaiting sign-off.
+> >
+> > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
+> > sitting needs the room.)*
 > > **The plan order gave PLAN 40, and STEPS 2 AND 3 BOTH LANDED 2026-11-25.** Step 2 was the
 > > `drop_reasons` migration and **`AM` PASSED** — the user ran `db push --remote` and reported 23
 > > applied on both sides with no drift. Step 3 was `DropReason[]` through the client, built the
@@ -287,6 +308,7 @@ check the user runs, and stop.
 > > | `prd/32` | plan 46 (closed) | **plan 47 lands** (steps 4–5 open) | `prd/33` cites it ×11 |
 > > | `prd/38` | plan 52 (closed) | **plan 55 lands AND `prd/15` is re-pointed** | `prd/41` ×1, `prd/15` ×2 — and `prd/15` is the standing §3(c) record that `CLAUDE.md` cites, so it is not going away on its own |
 > > | `prd/49` | plan 63 (all four steps built 2026-11-24, all four checks reported, `AG` passing 2026-11-25) | **plans 64 AND 66 land** | `prd/50` and `prd/52` both cite it, and both are next in the queue |
+> > | `prd/26` | plan 40 (closed 2026-11-25, all four steps and all three checks) | **plan 42 lands** | `prd/28` cites it ×2 — and **26 citations across 14 files** when it does go, measured 2026-11-25 over `git ls-files`, so that is not a tidy-up-sized sweep |
 > >
 > > **`prd/38` is the one that will not resolve by waiting**: `prd/15` is a permanent record, not a
 > > plan's working document, so its two citations have to be re-pointed deliberately whenever
@@ -4387,6 +4409,21 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
   have rendered exactly what the screen already rendered, and centring the grid alone would have
   pulled the first card off its heading. `prd/25-even-gutters.md` deleted 2026-11-23; it resolves
   with `git show 0475847:prd/25-even-gutters.md`.
+- **Plan 40 — A dropped show takes more than one reason** · **all four steps built 2026-11-25, in
+  ONE sitting, and all three checks (`AM`, `AN`, `AO`) reported passed the same day.** Raised by the
+  user 2026-11-10 mid-check-6: six drop-reason chips over a single `text` column behaved as a radio
+  group, so picking "Too long" cleared "Boring". `series.drop_reasons` is now a jsonb array with a
+  three-conjunct `check`, backfilled from the old column, which **stays in place and is no longer
+  written** until a later migration drops it (q3) — `deleted_at`'s precedent. **`prd/26` is NOT
+  deleted**: see the precondition table above — `prd/28` (plan 42, signed and unbuilt) cites it
+  twice. **Four things it found that outlived it:** the carried entry's whole case for a side table
+  was false (jsonb containment *is* an immutable single-row expression, docs read not recalled);
+  there were **twelve** client consumers, not the eleven the PRD listed, `app/series/preview.tsx`
+  being found by the typechecker rather than a grep; the `[]`-to-`NULL` rule needed **one** home
+  (`dropReasonsColumn`) because two writers had it and only one had a test; and `AM` shipped with a
+  **stated shortfall** — the containment constraint is known to be *declared* and never observed
+  *refusing*, the user being unable to run SQL. Checks are the three under "Checks that are not gate
+  lines".
 - **Plan 43 — The × should land you where you were** · built 2026-11-15; checks O and P both ran
   that day and **check Q passed 2026-11-23**, all three clauses. `useRootNavigationState()` is not
   the root Stack but Expo Router's one-route `__root` slot, so `routePathBelow` could only ever
@@ -4527,165 +4564,6 @@ one-turn-per-series property, the unknown multiplier, and the real price of merg
 into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new category of MAL-obtained
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
-
-# Plan 40 — A dropped show takes more than one reason · **ALL FOUR STEPS BUILT 2026-11-25, IN ONE SITTING. `AM` AND `AN` BOTH PASSED THE SAME DAY; `AO` (step 4's) IS THE ONLY THING LEFT — once it clears, this plan closes and `prd/26` is deleted. SIGNED OFF 2026-11-18, all seven as recommended**
-
-`prd/26-many-drop-reasons.md`. The carried "What is still owed" entry, raised by the user
-2026-11-10 mid-check-6: "Boring" and "Too long" are not alternatives, and today picking the second
-clears the first. Promoted 2026-11-14 when the user chose it over the share page's type sizes, the
-×'s destination and arc tracking.
-
-> **Where this plan stands, 2026-11-25.**
->
-> - **Step 1 — the sign-off.** Done 2026-11-18, the seven answers in `prd/26`'s own block.
-> - **Step 2 — the migration, and nothing else. BUILT, and `AM` PASSED 2026-11-25** — the user
->   ran `db push --remote` and reported **23 applied on both sides with no drift**, with the stated
->   shortfall standing (see below).
->   `supabase/migrations/20261125000000_series_drop_reasons.sql` — the `drop_reasons` jsonb column
->   with q1's three-conjunct constraint, the table grants re-stated, the backfill, and
->   `create or replace add_series` reading the new key. `__tests__/dropReason.test.ts` re-pointed at
->   it and extended from 7 tests to 12. **90 suites / 1295 tests, `tsc --noEmit` clean.** Nothing
->   client-side changed, so the app still reads `drop_reason` and is unchanged. **The user applies
->   it — check `AM`.**
-> - **Step 3 — `DropReason[]` through the client. BUILT 2026-11-25, check `AN` open.** Twelve
->   consumers, not eleven — see below. **91 suites / 1319 tests**, up from 90 / 1295.
-> - **Step 3 — `AN` PASSED 2026-11-25**, the day it was written: the user reported both chips
->   staying selected, which is the request itself.
-> - **Step 4 — the taste profile's two readers. BUILT 2026-11-25, check `AO` open.** q4's " and "
->   join and q6's `v3:` bump over the sorted set. **91 suites / 1327 tests.**
->
-> **Step 4's build.** `joinReasonLabels` (new, pure, takes labels rather than codes so it knows
-> nothing about `DropReason`) gives q4's wording: " and " between the last two, commas before that.
-> `droppedLine` takes the whole set. `stampReasons` (new) gives q6's `BORING+TOO_LONG` and the
-> prefix moves to `v3:`, **so every stored profile is stale exactly once** — the known one-off cost
-> q6 took over the standing hazard of making a one-reason stamp and a one-element-set stamp
-> coincide.
->
-> **Why `+` and not `:` or `|`**, which the PRD did not say: those two already separate a segment's
-> fields and the segments themselves, so `1002:dropped:BORING:TOO_LONG:half` reads as a five-field
-> segment and could collide with a different library. A collision here is a profile that silently
-> fails to regenerate.
->
-> **One asymmetry built on purpose, and it is pinned by a test rather than left to be re-derived:**
-> `tasteFingerprint` canonicalises what it reads and `droppedLine` does not. Every write goes
-> through `dropReasonsColumn`, so a stored set is already canonical and neither strictly needs to —
-> but in the fingerprint a lapse costs the user a **model call** (criterion 6), and in the prose it
-> costs two words reading in an odd order. The defence is at the site where the failure has a
-> price. A test asserts the prose reads stored order, so nobody later "fixes" it into a defence
-> that was deliberately not built.
->
-> **Seven mutants, all killed**, counts derived before running: comma-joining throughout (4
-> failures), " and "-joining throughout (2), the prose naming only the first reason — the step 3
-> regression (4), the stamp joining with `:` (2), the stamp losing its canonicalisation (2), the
-> prefix reverted to `v2:` (18), and the stamp keeping only the first code (3).
->
-> ⚠️ **q4's own ambiguity partly returns at three or more reasons** — `Bravo (Boring, Repetitive
-> and Too long, dropped around halfway)` has commas doing two jobs in one parenthetical. q4 chose
-> this knowingly over a second parenthetical, it is reachable only by selecting three chips on one
-> show, and the test that pins it says so. **Recorded, not a defect to fix without re-asking.**
->
-> **Step 3's build, in one paragraph.** The domain field is `dropReasons: DropReason[]` — **always
-> an array, `[]` for none**, which is what the PRD's Scope line says literally and what keeps
-> TypeScript down to one spelling of nothing the way q2 kept Postgres to one. The null↔`[]`
-> translation lives in exactly two places and nowhere else: `toDomainSeries`' `?? []` on the way in,
-> and **`dropReasonsColumn`** on the way out. Three new pure functions in `src/domain/dropReason.ts`
-> — `canonicalDropReasons` (de-duplicate, sort into `DROP_REASONS` order), `toggleDropReason` (the
-> whole of the request: add or remove one chip), and `dropReasonsColumn` (`[]` → `null`, canonical
-> otherwise) — with **21 paper-derived tests** in `__tests__/dropReasonSet.test.ts`.
->
-> **Why `dropReasonsColumn` exists rather than a ternary at each writer**, since it was not in the
-> PRD: there are **two** writers — `toSeriesPayload` building an `add_series` payload and
-> `setSeriesDropReasons` updating a live row — and the `[]`-is-forbidden rule was initially written
-> out in both. Only one copy had a test. A rule held in two places is a rule that gets fixed in one,
-> and the failure it buys is specific and silent: sending `[]` is a **rejected write**, which on the
-> drop sheet presents as a chip that will not clear.
->
-> ⚠️ **TWELVE CONSUMERS, NOT ELEVEN — `app/series/preview.tsx` was missing from the PRD's list**,
-> which had already corrected the carried entry's nine up to eleven by adding `discover.tsx` and
-> `series/[id].tsx`. Preview's Add chip row passes the reason argument positionally (`null`, now
-> `[]`) and is the one surface that deliberately never asks the question, so it reads as
-> boilerplate and is exactly the kind of site a census misses. **Found by the typechecker, not by a
-> grep** — which is the argument for doing the rename as a type change rather than a search and
-> replace.
->
-> **The taste profile is deliberately left behaviour-preserving**, reading `dropReasons[0] ?? null`
-> in both `droppedLine` and `tasteFingerprint`, with the stamp still `v2:`. For every row the
-> migration backfilled that is byte-identical to what it produced before, so **no stored profile
-> goes stale on the strength of a column rename**. The accepted cost until step 4: a show given a
-> second reason does not invalidate a profile, and its prose names only the first reason in
-> `DROP_REASONS` order. That is the PRD's own ordering argument — a wrong column is a broken
-> library where a wrong sentence in a prompt is cosmetic — and it is why step 4 is separable.
->
-> **Six mutants, all killed**, since a green suite proves nothing here: the toggle appending
-> instead of canonicalising (3 failures), the toggle losing its remove branch (3), the canonical
-> form returning its input (12), the canonical form filtering the *input* so duplicates survive
-> (12), an empty set reaching Postgres as `[]` (3), and the payload builder omitting the key
-> instead of sending an explicit null (3). **The fourth is the one worth keeping**: filtering the
-> input rather than filtering `DROP_REASONS` preserves tap order, so it breaks every ordering
-> assertion as well as both duplicate ones — which is why the implementation is written that way
-> round.
->
-> **One assertion that needed no change and reads as though it should have.**
-> `__tests__/sharedLibraryFunction.test.ts`'s `not.toContain('drop_reason')` now bars **both**
-> spellings, `drop_reason` being a prefix of `drop_reasons`, so criterion 8 (the share payload
-> byte-for-byte unaffected) is proven by the same two lines as before. There is now more to keep
-> off that page, not less.
->
-> ⚠️ **`AM` SHIPS WITH A SHORTFALL, DECIDED BY THE USER 2026-11-25, AND IT IS THE SAME SHORTFALL
-> `AF` CARRIES.** `prd/26` step 2's check is three statements in the Supabase SQL editor — an
-> insert of `'["NONSENSE"]'` refused, one of `'["BORING","TOO_LONG"]'` accepted, and
-> `count(*) = 0` on rows that lost a reason. **The user cannot run SQL against the project and this
-> repo has no dev or staging database** (`AF`'s own record; the local stack needs Docker, which is
-> absent), so that half was put to them and they chose to record it as unobserved rather than
-> invent a substitute. **So the containment operator is known to be DECLARED and never known to
-> have REFUSED anything** — do not write it up later as though an insert was seen to fail.
->
-> **What a clean `db push --remote` does establish**, by the lesson `AF` paid for — a migration is
-> recorded only once its statements commit: the constraint expression is one Postgres accepts on
-> the column (a malformed one errors at `add column`), the backfill ran, and the
-> `create or replace` landed with the new column name in both halves of the insert — which is the
-> one failure in this step with no symptom at all, since the row would insert successfully and
-> simply arrive with no reasons on it. **Measured 2026-11-25, before the push:** `migration list
-> --remote` shows **22 applied on both sides, no drift**, with `20261125000000` local-only and its
-> `remote` column empty.
->
-> **One hazard found while building and deliberately left as signed.** q1's expression relies on
-> `jsonb_typeof(...) = 'array'` being evaluated before `jsonb_array_length(...) > 0`, and
-> **Postgres does not guarantee `AND` short-circuits** — `jsonb_array_length` raises on a
-> non-array rather than returning null. The signed expression was built verbatim because the
-> outcome is identical where it matters (a `'{}'` write is rejected either way, with an array-length
-> error instead of a check violation) and **nothing in the app can write `'{}'` to this column**.
-> `drop_reasons <> '[]'::jsonb` would be the error-free spelling of the same conjunct if it ever
-> matters.
-
-**Four steps, and steps 2 and 3 are one deploy.** A migration (new column, containment constraint,
-backfill, and `create or replace add_series`), then `DropReason[]` through eleven client consumers,
-then the taste profile's two readers. A session cannot take any of it until step 1 lands.
-
-**What writing it found, and the first one matters most.**
-- **The owed entry's storage argument was false, and it was the whole case for a side table.** It
-  said a `jsonb` array "loses the `check` constraint that currently makes an impossible code a 400
-  at write time". It does not: jsonb containment is one immutable expression over the row's own
-  column and a literal, and the PostgreSQL docs were read rather than recalled to confirm it
-  (`datatype-json.html` §8.14.3 — "Order of array elements is not significant", "duplicate array
-  elements are effectively considered only once"; `ddl-constraints.html` §5.5.1 — the only
-  restriction is on referencing *other* rows; `functions-array.html` Table 9.56 for the `text[]`
-  equivalent). So the side table, which would have cost a join on the hottest query in the app to
-  buy a guarantee the array keeps for free, is recommended **against** rather than weighed.
-- **`add_series` has to be re-created a second time.** The owed entry listed nine client consumers
-  and no SQL beyond the column, but that function enumerates its insert columns by name — which is
-  why the 2026-10-19 migration already had to replace its whole body once. Left alone, it inserts a
-  row **successfully, with no reason on it**, and `__tests__/dropReason.test.ts` already carries a
-  clause for exactly that failure, which is evidence the hazard is real.
-- **Eleven consumers, not nine.** `app/(tabs)/discover.tsx` and `app/series/[id].tsx` were both
-  missing from the entry's list. And **the test reads its migration by filename**, so it has to be
-  re-pointed as well as extended.
-- **The fingerprint's `v2:` prefix already anticipates this change** in its own comment, so Q6 is a
-  decision with a precedent rather than an open worry — and criterion 6 (an order-insensitive
-  stamp) is what stops a reordering the user cannot see costing them a model call.
-
-**One thing a source-reading test cannot do**, so it is in step 2's check: the containment operator
-has to be seen to bite, by one rejected `insert` and one accepted one in the SQL editor.
 
 # Plan 41 — The shared list page reads too small · **SIGNED OFF 2026-11-18 — six as recommended, q3 CHANGED and q6 closed, both by plan 44 landing first. It is now purely the type-scale change. Build it AFTER 44**
 

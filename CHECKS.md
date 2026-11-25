@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4, so the next one takes `AP`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,15 +110,15 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AI`, `AL` AND `AO`**
+# What is left — **`AI` AND `AL`**
 
 **`AM` PASSED 2026-11-25, the day it was written** — plan 40 step 2's migration applied, 23 on both
 sides with no drift, **with its stated shortfall standing**: the three SQL-editor statements
 `prd/26` signed off could not be run, so the containment constraint is verified as *declared* and
-never as *refusing*. **`AN` PASSED the same day too** — plan 40 step 3, the chips
-themselves; you reported both staying selected, which is the request itself. **`AO` replaced it**
-— plan 40 step 4, the taste card, and **plan 40 closes when it clears**. All three are under "Not
-part of the gate" below.
+never as *refusing*. **`AN` AND `AO` PASSED the same day too** — all three of plan 40's
+checks in one sitting, so **PLAN 40 IS CLOSED**: the chips hold two reasons, and the taste card went
+stale exactly once and then named both. **`AI` and `AL` are what is left**, both plan 64's and both
+older than everything above. All of plan 40's three are ticked under "Not part of the gate" below.
 
 **Everything that is not a live check is done, 2026-11-25.** `AG` passed (plan 63 closed), and so
 did **all three unlettered reading checks** — the provenance pointers, the citations with no pointer
@@ -482,8 +482,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AO` is the newest (plan 40 step 4,
-2026-11-25: regenerate the taste card and read one sentence), `AM` and `AN` both passed the same day they were written, `AL` is next (plan 64 step 3,
+These do not block the region move. Clear them whenever — **plan 40's three (`AM`, `AN`, `AO`) were
+all written AND passed on 2026-11-25, so the newest open one is `AL`** (plan 64 step 3,
 2026-11-25, a read), and `AI` is the other open one (plan 64 step 2,
 2026-11-24: the invalid-secret observation). `AG` passed 2026-11-25 and this line said it was still
 open until then**; everything after them is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
@@ -499,8 +499,12 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **AO. Plan 40 step 4 — the taste card names every reason.** Written 2026-11-25. **Plan 40
-  closes when this clears.** Browser or device, your own library, no SQL and no deploy.
+- [x] **AO. PASSED 2026-11-25, the day it was written — the card went stale exactly once and the
+  regenerated prose named both reasons. PLAN 40 IS CLOSED**, all four steps and all three checks in
+  one sitting. *(`prd/26` is deliberately NOT deleted yet: `prd/28` — plan 42, signed and unbuilt —
+  cites it twice, so the standing rule leaves it until plan 42 lands. `build_plan.md`'s
+  precondition table holds that.)* Plan 40 step 4 — the taste card names every reason. Browser or
+  device, your own library, no SQL and no deploy.
 
   **Expect the card to be stale once, and that is the check's first half.** The taste fingerprint's
   version moved from `v2:` to `v3:` (prd/26 q6), which invalidates every stored profile on purpose
