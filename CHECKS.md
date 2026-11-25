@@ -749,7 +749,11 @@ reason to read each of these for what it actually needs before assuming it needs
   observation. It needs the dashboard, and it needs you to break something on purpose and put it
   back.**
 
-  **0. The terminal half first.** `npx jest`: expect **90 suites and 1290 tests**, up from 88 and
+  **0. The terminal half — ✅ DONE 2026-11-25, no need to run it.** The pre-commit hook on `d57c6d5`
+  ran the full suite and reported **exactly 90 suites and 1290 tests, all passing**, which is the
+  figure this clause predicts (up from 88 and 1247). *(Originally written as `npx jest` for the user
+  to run; it came free, so it is recorded rather than asked for twice.)* The clause as written:
+  expect **90 suites and 1290 tests**, up from 88 and
   1247. Two new files — `__tests__/syncResult.test.ts` (the sentence, every expectation derived on
   paper) and `__tests__/monthlySyncFailureClassified.test.ts` (the source scan). Both were
   mutation-checked here; the mutants are listed in `build_plan.md` if you want to repeat them.
