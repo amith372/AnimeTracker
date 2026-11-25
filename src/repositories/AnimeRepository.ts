@@ -15,7 +15,7 @@ import { useAccountSession } from '@/account/accountRepository';
 import { supabase } from '@/account/supabaseClient';
 import { currentUserId, requireUserId } from '@/account/session';
 import type { ManualStatus, WatchState } from '@/domain/types';
-import type { DropReason } from '@/domain/dropReason';
+import { dropReasonsColumn, type DropReason } from '@/domain/dropReason';
 import { entriesToMarkWatched, type Series } from '@/domain/series';
 import { consentDestination } from '@/domain/consentGate';
 import { readDeviceConsentAt } from './deviceConsent';
@@ -370,7 +370,7 @@ export async function setSeriesManualStatus(seriesId: string, manualStatus: Manu
 /**
  * Records — or clears — why a series was dropped. The reason chips on the Series Detail screen's
  * drop sheet (`src/components/DropSheet.tsx`, prd/7-how-far-and-why.md §8 step 5); the Add
- * dialog's own path writes its reason through `add_series` instead, since nothing is in the
+ * dialog's own path writes its reasons through `add_series` instead, since nothing is in the
  * library to update yet.
  *
  * **Deliberately independent of `manual_status`**, as a separate write and with no constraint
@@ -379,14 +379,32 @@ export async function setSeriesManualStatus(seriesId: string, manualStatus: Manu
  * on an un-dropped show is inert rather than wrong. Clearing it on every status change would mean
  * a second write path hanging off a control that has none.
  *
- * `null` is a real argument rather than an absence: it is how re-tapping the selected chip undoes
- * a mis-tap, which is the only way back out of a six-way choice.
+ * **The whole set every time, not one chip** (plan 40, prd/26): the caller hands over the set it
+ * wants the row to hold, which `toggleDropReason` has already produced from the set on screen.
+ * Last write wins on the whole array, as it does on every other column, and two devices toggling
+ * different chips at once agree once Realtime invalidates — no per-element merge, deliberately,
+ * because that is a sync engine and this app does not have one (prd/26's edge cases).
+ *
+ * **`dropReasonsColumn` decides what the column holds**, shared with `toSeriesPayload`: `[]`
+ * becomes NULL, because the column's `check` forbids an empty array and sending one would be a
+ * rejected write rather than a tidier "none". It canonicalises too, so this function does not have
+ * to trust that its caller did — and the optimistic update stores `column ?? []`, so the cache
+ * holds the domain's spelling of nothing while the row holds Postgres'.
+ *
+ * The optimistic update stores the canonical set too, so the chips redraw from the same value
+ * Postgres is about to hold rather than from the caller's ordering. A rejected write rolls back to
+ * the *previous* set rather than to empty — `optimisticLibraryUpdate` does that by construction,
+ * since it snapshots the cache rather than diffing it.
  */
-export async function setSeriesDropReason(seriesId: string, dropReason: DropReason | null): Promise<void> {
+export async function setSeriesDropReasons(
+  seriesId: string,
+  dropReasons: readonly DropReason[],
+): Promise<void> {
+  const column = dropReasonsColumn(dropReasons);
   await optimisticLibraryUpdate(
-    (current) => current.map((s) => (s.id === seriesId ? { ...s, dropReason } : s)),
+    (current) => current.map((s) => (s.id === seriesId ? { ...s, dropReasons: column ?? [] } : s)),
     async () => {
-      const { error } = await supabase.from('series').update({ drop_reason: dropReason }).eq('id', seriesId);
+      const { error } = await supabase.from('series').update({ drop_reasons: column }).eq('id', seriesId);
       if (error) throw error;
     },
   );

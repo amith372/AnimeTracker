@@ -12,7 +12,7 @@
 // It therefore holds no state at all. The ticks are read off the live library through `series`,
 // which re-renders on each optimistic write, so this is a view of the real rows rather than a
 // second copy of them that could disagree with the list underneath. The reason chips step 5 added
-// work the same way, off `series.dropReason`.
+// work the same way, off `series.dropReasons`.
 //
 // **Two questions, independently present** (step 5): how far you got needs more than one entry to
 // be worth asking, where why you stopped is a sentence about the whole show and so is asked of a
@@ -39,7 +39,7 @@ export function DropSheet({
   onToggleEntry,
   onMarkAll,
   markAllBusy,
-  onPickReason,
+  onToggleReason,
 }: {
   visible: boolean;
   series: Series;
@@ -51,7 +51,8 @@ export function DropSheet({
   markAllBusy: boolean;
   /** Sets or clears the reason. Its own write, for the same reason each tick is: the sheet holds
    * nothing pending, so there is nothing for a dismiss to lose. */
-  onPickReason: (reason: DropReason | null) => void;
+  /** Which reason chip was tapped. The screen applies `toggleDropReason` and writes the set. */
+  onToggleReason: (reason: DropReason) => void;
 }) {
   const styles = useStyles();
   // The Add dialog's own rule, reused rather than restated, exactly as app/series/[id].tsx does
@@ -109,7 +110,7 @@ export function DropSheet({
             )}
             {/* Read off the live row, like the ticks above — so a reason set here survives a
                 relaunch by being the row rather than by being remembered. */}
-            <DropReasonChips selected={series.dropReason} onSelect={onPickReason} />
+            <DropReasonChips selected={series.dropReasons} onToggle={onToggleReason} />
           </ScrollView>
         </Dialog.ScrollArea>
         {/* Pinned below the scrolling area for the same reason the Add dialog's buttons are: a

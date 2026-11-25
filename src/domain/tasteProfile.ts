@@ -135,6 +135,11 @@ const DROP_POINT_PHRASES: Record<DropPointBucket, string> = {
  */
 function droppedLine(title: string, reason: DropReason | null, point: DropPointBucket | null): string {
   const notes: string[] = [];
+  // **Still one reason, on purpose — plan 40 step 4 is where this becomes a set** (prd/26 q4:
+  // joined with " and " inside these same parentheses). Step 3 widened the column and the chips
+  // and left this reader deliberately behaviour-preserving, because the PRD's ordering puts the
+  // risky half first: a wrong column is a broken library where a wrong sentence in a prompt is a
+  // cosmetic bug. Until then a show with two reasons names the first in DROP_REASONS order.
   if (reason) notes.push(DROP_REASON_LABELS[reason]);
   if (point) notes.push(DROP_POINT_PHRASES[point]);
   return notes.length > 0 ? `${title} (${notes.join(', ')})` : title;
@@ -218,7 +223,7 @@ export function buildTastePayload(library: Series[], privacyConsentedAt: string 
   for (const { series, bucket } of bucketedSeries(library)) {
     payload[bucket].push(
       bucket === 'dropped'
-        ? droppedLine(series.title, series.dropReason, dropPointBucket(series.entries))
+        ? droppedLine(series.title, series.dropReasons[0] ?? null, dropPointBucket(series.entries))
         : series.title,
     );
   }
@@ -287,7 +292,13 @@ export function tasteFingerprint(library: Series[]): string {
   const parts = bucketedSeries(library)
     .map(({ series, bucket }) =>
       bucket === 'dropped'
-        ? `${series.rootMalId}:dropped:${series.dropReason ?? '-'}:${dropPointBucket(series.entries) ?? '-'}`
+        // `[0] ?? '-'` keeps this stamp byte-identical to what it produced before plan 40 step 3
+        // for every row the migration backfilled, which is what makes `v2:` still honest here: no
+        // stored profile goes stale on the strength of a column rename. **Step 4 bumps it to `v3:`
+        // and stamps the whole sorted set** (q6) — until then, adding a second reason to a show
+        // does not invalidate a profile, which is the known and accepted cost of splitting the two
+        // steps.
+        ? `${series.rootMalId}:dropped:${series.dropReasons[0] ?? '-'}:${dropPointBucket(series.entries) ?? '-'}`
         : `${series.rootMalId}:${bucket}`,
     )
     .sort();

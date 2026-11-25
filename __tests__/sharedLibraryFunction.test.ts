@@ -69,6 +69,13 @@ describe('shared-library Edge Function', () => {
   // table that is a *verdict the user typed* rather than tracking data. "I dropped this because it
   // was boring" on a page anyone holding a URL can read is a disclosure nobody asked for, and the
   // one-line change that would cause it (widening LIBRARY_SELECT) looks harmless.
+  //
+  // **Plan 40 (prd/26) replaced that column with `drop_reasons`, a set, and the assertions below
+  // did not need changing**: `drop_reason` is a prefix of `drop_reasons`, so each one now bars
+  // both spellings rather than only the old one. Recorded because it reads like an oversight and
+  // is the opposite — and because criterion 8 is that the share payload is byte-for-byte
+  // unaffected by that plan, which is what these two lines are the proof of. There is now *more*
+  // to keep off the page, not less: six codes instead of one.
   test('never puts a drop reason on the public page', () => {
     expect(source).not.toContain('drop_reason');
     expect(source).not.toContain('dropReason');

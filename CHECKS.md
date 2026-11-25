@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,13 +110,14 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AI`, `AL` AND `AM`**
+# What is left — **`AI`, `AL` AND `AN`**
 
-**`AM` was added 2026-11-25 — plan 40 step 2, the `drop_reasons` migration.** It is a
-`db push --remote` and a `migration list --remote`, and **it ships with a stated shortfall you
-chose**: the three SQL-editor statements `prd/26` signed off cannot be run here, so the containment
-constraint is verified as *declared* and never as *refusing*. Full wording under "Not part of the
-gate" below.
+**`AM` PASSED 2026-11-25, the day it was written** — plan 40 step 2's migration applied, 23 on both
+sides with no drift, **with its stated shortfall standing**: the three SQL-editor statements
+`prd/26` signed off could not be run, so the containment constraint is verified as *declared* and
+never as *refusing*. **`AN` replaced it the same day** — plan 40 step 3, the chips themselves, and
+it is the one check in this file that is purely you tapping things in the app. Both are under "Not
+part of the gate" below.
 
 **Everything that is not a live check is done, 2026-11-25.** `AG` passed (plan 63 closed), and so
 did **all three unlettered reading checks** — the provenance pointers, the citations with no pointer
@@ -480,8 +481,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AM` is the newest (plan 40 step 2,
-2026-11-25: apply one migration), `AL` is next (plan 64 step 3,
+These do not block the region move. Clear them whenever — **`AN` is the newest (plan 40 step 3,
+2026-11-25: tap the drop-reason chips), `AM` passed the same day it was written, `AL` is next (plan 64 step 3,
 2026-11-25, a read), and `AI` is the other open one (plan 64 step 2,
 2026-11-24: the invalid-secret observation). `AG` passed 2026-11-25 and this line said it was still
 open until then**; everything after them is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
@@ -497,8 +498,49 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **AM. Plan 40 step 2 — apply the `drop_reasons` migration.** Written 2026-11-25. No device,
-  no emulator, no dashboard: two commands in this repo.
+- [ ] **AN. Plan 40 step 3 — the drop-reason chips hold more than one.** Written 2026-11-25. **This
+  is the one check in the file that is purely you tapping things in the app**: no device setup, no
+  dashboard, no SQL, and no deploy beyond the migration you already applied for `AM`.
+
+  **What it is.** The request you raised on 2026-11-10 mid-check-6: "Boring" and "Too long" are not
+  alternatives, and picking the second cleared the first. The chips are a set now.
+
+  **On a show you have dropped**, open the Series Detail screen and open the drop sheet:
+
+  1. Tap **Boring**, then tap **Too long**. **Both must stay selected.** That is the whole request;
+     if the second clears the first, nothing else here matters.
+  2. Tap **Boring** again. **It alone clears**, leaving Too long selected.
+  3. Tap **Too long** again, so nothing is selected, then **reload cold** (or relaunch the app) and
+     reopen the sheet: **no chips selected**.
+  4. Select two again and **reload cold**: **the same two come back**, and in the chips' own
+     left-to-right order rather than the order you tapped them.
+
+  **Then the Add path**, which writes through a different function entirely (`add_series`, not an
+  update): add a show from **Discover** as **Dropped** with **two** reasons chosen, then open it
+  from the Library and reopen its drop sheet — **the same two are selected**.
+
+  **Fails if** a second tap clears the first, if a reload loses one or brings back one you cleared,
+  if the Add path saves none or only one, or if **a chip stays selected that the database does not
+  have** — which is what a rejected write looks like, since the screen updates optimistically and
+  rolls back. The hint line under the chips should now read **"Optional. Tap one again to remove
+  it."**; it said "Tap the chosen one again to clear it", which claimed there was exactly one.
+
+  **What has NOT changed yet, so it is not a failure:** the **For you** taste card. A show with two
+  reasons still has only its first one named in the generated prose, and adding a second reason
+  does **not** make the card go stale. That is plan 40 **step 4**, deliberately behind this one — a
+  wrong sentence in a prompt is cosmetic where a wrong column is a broken library. It also means
+  **no stored profile should go stale from this step at all**: if the card asks to regenerate right
+  after this release, that is worth reporting.
+
+  Claude has run `npx jest` (91 suites / 1319 tests) and `npx tsc --noEmit` clean, and
+  mutation-checked the new logic with six deliberate defects, all caught. None of that can tell you
+  whether two chips stay lit, which is why this check exists.
+
+- [x] **AM. PASSED 2026-11-25, the day it was written — you reported 23 applied on both sides with
+  no drift. Its SHORTFALL STANDS and is not to be rounded up later** (the warning at the end of
+  this entry): the constraint is known to be declared, and is not known to have refused anything.
+  Plan 40 step 2 — apply the `drop_reasons` migration. No device, no emulator, no dashboard: two
+  commands in this repo.
 
   **What it is.** `series.drop_reason` holds one code, so the six drop-reason chips behave as a
   radio group — picking "Too long" clears "Boring", which is the thing you raised on 2026-11-10

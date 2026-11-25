@@ -9,10 +9,15 @@
 // detail. src/domain/dropReason.ts owns the set and its labels, and the Postgres `check`
 // constraint owns what the column will accept — a test holds those two together.
 //
-// **Stateless, like EntryPicker and for the same reason.** The selected code is whatever the
-// caller says it is: on Detail that is the live `series.dropReason` re-read after each optimistic
+// **Stateless, like EntryPicker and for the same reason.** The selected set is whatever the
+// caller says it is: on Detail that is the live `series.dropReasons` re-read after each optimistic
 // write, so the chips are a view of the real row; in the Add dialog it is the dialog's own pending
 // state, since nothing exists to write to until Add is pressed.
+//
+// **A multi-select since plan 40 (prd/26).** It was a radio group in chip clothing — one code in
+// one column, so picking "Too long" cleared "Boring", which is not a thing those two words mean.
+// The component only reports which chip was tapped; what a tap *does* to the set is
+// `toggleDropReason`, in the domain, so both surfaces agree about it.
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { AppChip } from '@/components/AppChip';
@@ -23,14 +28,19 @@ import { makeStyles } from '@/theme/useTheme';
 
 export function DropReasonChips({
   selected,
-  onSelect,
+  onToggle,
 }: {
-  selected: DropReason | null;
+  /** The codes currently selected, in any order — `[]` for "they never said". */
+  selected: readonly DropReason[];
   /**
-   * Null means "clear it" — what re-tapping the chosen chip sends. A six-way choice with no way
-   * back out would make one mis-tap permanent, and there is nowhere else in the app to undo it.
+   * Which chip was tapped, and nothing about what that means. The caller applies
+   * `toggleDropReason`: re-tapping a selected chip removes it, which is the only way back out of
+   * the choice and the one thing a row of six chips gives no other affordance for.
+   *
+   * **Reporting the tap rather than the new set** is what keeps this component stateless while the
+   * two surfaces write to different places — a live row on Detail, pending dialog state on Add.
    */
-  onSelect: (reason: DropReason | null) => void;
+  onToggle: (reason: DropReason) => void;
 }) {
   const styles = useStyles();
 
@@ -43,8 +53,11 @@ export function DropReasonChips({
           (Done is enabled regardless, and "I bailed in the first episode with no opinion" is a
           real state — §6), and re-tapping as the undo is a convention a user has no reason to
           guess at on a row of six. */}
+      {/* q7: "the chosen one" said there was exactly one of them, which stopped being true. No
+          "Clear all" control either — with six independent toggles there is nothing it does that
+          six taps do not, and the Add dialog's own reset already covers abandoning the choice. */}
       <Text variant="bodySmall" style={styles.hint}>
-        Optional. Tap the chosen one again to clear it.
+        Optional. Tap one again to remove it.
       </Text>
       {/* Wraps rather than scrolling sideways, unlike the status chip row this sits under: that
           row is five short words in a fixed order you can learn, where these are six phrases up
@@ -52,13 +65,13 @@ export function DropReasonChips({
           nothing announces. Wrapping costs a line or two of dialog height and shows all six. */}
       <View style={styles.chipRow}>
         {DROP_REASONS.map((reason) => {
-          const active = selected === reason;
+          const active = selected.includes(reason);
           return (
             <AppChip
               key={reason}
               label={DROP_REASON_LABELS[reason]}
               selected={active}
-              onPress={() => onSelect(active ? null : reason)}
+              onPress={() => onToggle(reason)}
             />
           );
         })}

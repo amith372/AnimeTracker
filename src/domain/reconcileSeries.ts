@@ -29,14 +29,19 @@ export interface ReconcileSeries {
    * hasn't published one (too few scores) rather than 0, so callers don't render a "0.0". */
   rating?: number | null;
   /**
-   * Why the user dropped it, when they said so in the Add dialog's Dropped path — carried from
-   * there to `add_series` by `toSeriesPayload` (prd/7-how-far-and-why.md §8 step 5).
+   * Why the user dropped it — any subset of the six codes, when they said so in the Add dialog's
+   * Dropped path, carried from there to `add_series` by `toSeriesPayload`
+   * (prd/7-how-far-and-why.md §8 step 5; a set rather than one code since plan 40, prd/26).
    *
    * Optional, like the two fields above it: the import and additive-sync paths never set one,
    * since MAL has no equivalent of a reason and never will. `applyAddChoice` is the only thing
-   * that fills it, and it always states it — including as null.
+   * that fills it, and it always states it — including as `[]`.
+   *
+   * **Optional here and non-optional on `Series`**, which is not an inconsistency: a
+   * `ReconcileSeries` is a show that may never have been asked the question, where a `Series` is a
+   * row that has been through the mapping and so has an answer, even if that answer is `[]`.
    */
-  dropReason?: DropReason | null;
+  dropReasons?: DropReason[];
 }
 
 export function mapAiringStatus(malStatus: string | null | undefined): AiringStatus {

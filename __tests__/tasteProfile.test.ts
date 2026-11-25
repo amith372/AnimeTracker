@@ -41,7 +41,7 @@ function makeSeries(overrides: Partial<Series>): Series {
     entries: [],
     newSeasonAvailable: false,
     newSeasonAiredAtEpochMillis: null,
-    dropReason: null,
+    dropReasons: [],
     reconcileReviewedAtEpochMillis: null,
     liked: false,
     ...overrides,
@@ -81,7 +81,7 @@ function dropped(opts: {
     manualStatus: 'DROPPED',
     status: { kind: 'DROPPED' },
     entries: entries(opts.resolved ?? 0, opts.total ?? 0, opts.rootMalId * 10),
-    dropReason: opts.reason ?? null,
+    dropReasons: opts.reason ? [opts.reason] : [],
   });
 }
 
@@ -319,7 +319,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
       rootMalId: 1104,
       liked: true,
       status: { kind: 'WATCHED' },
-      dropReason: 'BORING',
+      dropReasons: ['BORING'],
       entries: entries(3, 6, 11040),
     });
     const payload = buildTastePayload([...LIBRARY, unDropped], CONSENTED_AT);
@@ -404,7 +404,7 @@ describe('tasteBucketDigest', () => {
     // Both of these change tasteFingerprint (the two tests below assert exactly that), and both
     // must be invisible here. Bravo is the dropped series; six entries with two resolved is
     // 'early'.
-    const annotated = bravoWith({ dropReason: 'BORING', entries: entries(2, 6, 10020) });
+    const annotated = bravoWith({ dropReasons: ['BORING'], entries: entries(2, 6, 10020) });
     expect(tasteBucketDigest(annotated)).toBe(tasteBucketDigest(LIBRARY));
     expect(tasteFingerprint(annotated)).not.toBe(tasteFingerprint(LIBRARY));
   });
@@ -424,16 +424,16 @@ describe('tasteFingerprint across a drop reason and a drop point', () => {
   test('setting a reason moves the digest', () => {
     // Bravo's reason slot goes from '-' to 'BORING'. Nothing else about the library changes, and
     // 1002 keeps its sorted position, so exactly one segment differs.
-    expect(tasteFingerprint(bravoWith({ dropReason: 'BORING' }))).toBe(
+    expect(tasteFingerprint(bravoWith({ dropReasons: ['BORING'] }))).toBe(
       'v2:1001:liked|1002:dropped:BORING:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
     );
   });
 
   test('changing the reason moves it again, and clearing it goes back', () => {
-    expect(tasteFingerprint(bravoWith({ dropReason: 'TOO_LONG' }))).toBe(
+    expect(tasteFingerprint(bravoWith({ dropReasons: ['TOO_LONG'] }))).toBe(
       'v2:1001:liked|1002:dropped:TOO_LONG:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked',
     );
-    expect(tasteFingerprint(bravoWith({ dropReason: null }))).toBe(LIBRARY_FINGERPRINT);
+    expect(tasteFingerprint(bravoWith({ dropReasons: [] }))).toBe(LIBRARY_FINGERPRINT);
   });
 
   test('the drop point fills the second slot', () => {
@@ -475,7 +475,7 @@ describe('tasteFingerprint across a drop reason and a drop point', () => {
     // staleness check — otherwise un-dropping a show would leave a profile permanently stale
     // against a field nothing sends.
     const charlieWithReason = LIBRARY.map((s) =>
-      s.title === 'Charlie' ? { ...s, dropReason: 'BORING' as const, entries: entries(3, 6, 10030) } : s,
+      s.title === 'Charlie' ? { ...s, dropReasons: ['BORING' as const], entries: entries(3, 6, 10030) } : s,
     );
     expect(tasteFingerprint(charlieWithReason)).toBe(LIBRARY_FINGERPRINT);
   });

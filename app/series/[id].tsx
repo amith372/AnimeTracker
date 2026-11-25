@@ -18,7 +18,7 @@ import {
   setArcWatched,
   setSeriesLiked,
   setSeriesManualStatus,
-  setSeriesDropReason,
+  setSeriesDropReasons,
   clearNewSeasonAvailable,
   markAllEntriesWatched,
 } from '@/repositories/AnimeRepository';
@@ -26,6 +26,7 @@ import { userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { MANUAL_STATUS_CHOICES, progressPhrase, statusKindLabel, statusLabel } from '@/domain/statusLabel';
 import { needsDropReason } from '@/domain/addChoice';
+import { toggleDropReason } from '@/domain/dropReason';
 import { entryKindLabel, entryProgress, groupEntriesByKind, hasVisibleNewSeasonAlert, type Series, type SeriesEntry } from '@/domain/series';
 import { isPartWayThrough } from '@/domain/progressMeter';
 import { arcsForMalId, type Arc } from '@/domain/arcs';
@@ -419,7 +420,14 @@ export default function SeriesDetailScreen() {
       // Its own write, like each tick: a reason is one column on the series row, independent of
       // manual_status by design (prd/7-how-far-and-why.md §7 q6), so nothing here has to be
       // sequenced against the Dropped write that opened the sheet.
-      onPickReason={(reason) => runWrite(() => setSeriesDropReason(series.id, reason))}
+      //
+      // The screen owns what a tap *means*, because it is the thing holding the current set:
+      // `toggleDropReason` turns the tapped chip plus the live row into the set to store, and the
+      // write is the whole array (plan 40, prd/26). Read off `series`, which is re-read after each
+      // optimistic write, so two quick taps compose instead of the second overwriting the first.
+      onToggleReason={(reason) =>
+        runWrite(() => setSeriesDropReasons(series.id, toggleDropReason(series.dropReasons, reason)))
+      }
     />
   );
 

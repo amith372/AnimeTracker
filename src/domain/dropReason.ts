@@ -74,3 +74,61 @@ export const DROP_REASON_LABELS: Record<DropReason, string> = {
   TOO_LONG: 'Too long',
   LOST_INTEREST: 'Lost interest',
 };
+
+/**
+ * A set of reasons in its one canonical form: de-duplicated, and sorted into `DROP_REASONS` order.
+ *
+ * **Why the data is canonical rather than every reader sorting** (prd/26's Constraints): criterion
+ * 6 says selecting Boring then Too long must stamp the same taste fingerprint as Too long then
+ * Boring, or a reordering the user cannot see costs them a model call. That could be bought by
+ * sorting inside `tasteFingerprint`, but then it is true only there — and the database cannot
+ * catch a lapse, because jsonb containment ignores both order and duplicates (the `check`
+ * constraint accepts `["STORY","STORY"]` quite happily). So the value is normalised once, on the
+ * way in, and every reader may assume it.
+ *
+ * `DROP_REASONS` order rather than alphabetical: it is the order the chips are drawn in, so a
+ * stored set read back in that order matches what the user saw themselves select.
+ */
+export function canonicalDropReasons(reasons: readonly DropReason[]): DropReason[] {
+  return DROP_REASONS.filter((reason) => reasons.includes(reason));
+}
+
+/**
+ * The value the `series.drop_reasons` column should hold for a given set — the one place the
+ * asymmetry between the two layers is written down.
+ *
+ * The domain model is always an array and spells "no reasons" `[]`; Postgres spells it `NULL` and
+ * **forbids `[]` outright** (prd/26 q2, and the `check` constraint's middle conjunct). So an empty
+ * set is not merely tidier as `null` — sending `[]` is a rejected insert, which on the drop sheet
+ * presents as a chip that will not clear.
+ *
+ * It exists because there are two writers — `toSeriesPayload` building an `add_series` payload and
+ * `setSeriesDropReasons` updating a live row — and a rule held in two places is a rule that gets
+ * fixed in one. Canonicalising here as well means neither writer has to remember to.
+ */
+export function dropReasonsColumn(reasons: readonly DropReason[]): DropReason[] | null {
+  const canonical = canonicalDropReasons(reasons);
+  return canonical.length > 0 ? canonical : null;
+}
+
+/**
+ * One chip tapped: the reason is added if the set does not hold it, removed if it does.
+ *
+ * The whole of plan 40's request lives in this function — six chips over a single column behaved
+ * as a radio group, where picking "Too long" cleared "Boring". It is pure and it returns a
+ * canonical set, so the two surfaces that draw the chips (the Detail drop sheet and the Add
+ * dialog's Dropped path) share one rule for what a tap means instead of each implementing a
+ * toggle.
+ *
+ * **Re-tapping the last selected chip yields `[]`, and that is a real answer** — "I bailed in the
+ * first episode with no opinion" (prd/26 q2). `[]` is what the domain spells "none"; the
+ * null that Postgres stores is `seriesMapping`'s business and nothing above it needs to know.
+ */
+export function toggleDropReason(
+  current: readonly DropReason[],
+  reason: DropReason,
+): DropReason[] {
+  return canonicalDropReasons(
+    current.includes(reason) ? current.filter((r) => r !== reason) : [...current, reason],
+  );
+}

@@ -41,14 +41,22 @@ check the user runs, and stop.
 > > MEANS A PLAN 64 STEP**: the next buildable step is whatever the plan order gives below, and two
 > > sign-offs (plans 72 and 73) are still waiting on the user.
 > >
-> > **The plan order gave PLAN 40, and its STEP 2 LANDED 2026-11-25** — the `drop_reasons`
-> > migration, check `AM` open, the user's to apply. **So "CONTINUE" NOW MEANS PLAN 40 STEP 3**
-> > (`DropReason[]` through the eleven client consumers), **and it is GATED ON `AM`**: steps 2 and 3
-> > are one deploy by `prd/26`'s own non-negotiable ordering, so step 3 must not land before the
-> > user has reported that the migration applied — between the two, every library read would ask
-> > Postgres for a column that is not there yet. `AM` carries a stated shortfall the user chose with
-> > it in front of them; plan 40's own section holds it, and it is not to be rounded up later.
+> > **The plan order gave PLAN 40, and STEPS 2 AND 3 BOTH LANDED 2026-11-25.** Step 2 was the
+> > `drop_reasons` migration and **`AM` PASSED** — the user ran `db push --remote` and reported 23
+> > applied on both sides with no drift. Step 3 was `DropReason[]` through the client, built the
+> > same day once `AM` was reported, since the two are one deploy. **So "CONTINUE" NOW MEANS
+> > PLAN 40 STEP 4** — the taste profile's two readers, `droppedLine`'s " and " join (q4) and
+> > `tasteFingerprint`'s `v3:` bump (q6) — **and check `AN` is open on step 3**.
 > > **Plan 37's step 3 is closed as abandoned, which is why the order skipped past it.**
+> >
+> > **Three things from step 3 a later sitting should not re-derive.** (1) The domain field is
+> > `dropReasons: DropReason[]`, **always an array with `[]` for none** — the Scope line's literal
+> > wording, and the null↔`[]` translation lives only in `toDomainSeries`' `?? []` and
+> > `dropReasonsColumn`. (2) **There were TWELVE consumers, not eleven** — `app/series/preview.tsx`
+> > was missing from the PRD's own corrected list, found by the typechecker rather than a grep.
+> > (3) **The taste profile is deliberately still on `v2:` and still names one reason**, reading
+> > `dropReasons[0] ?? null`, so no stored profile went stale on a column rename; step 4 is what
+> > changes both.
 > >
 > > **`AI` needs the dashboard and asks the user to break something on purpose:** with
 > > `MAL_CLIENT_ID` set to an invalid value, the button must say *MyAnimeList isn't accepting
@@ -175,7 +183,9 @@ check the user runs, and stop.
 > > **AND AGAIN, THE SAME DAY — round forty ran in the same sitting: `AK` is plan 73's, claimed in
 > > `prd/59`, so the next one takes `AL`.**~~ **AND AGAIN, THE SAME DAY: `AL` went to plan 64
 > > step 3, written when that step landed, so the next one takes `AM`.**~~ **AND AGAIN, 2026-11-25:
-> > `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`.** A–Z and
+> > `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`.**~~ **AND AGAIN,
+> > THE SAME DAY — the third time in one sitting: `AN` went to plan 40 step 3, so the next one
+> > takes `AO`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3031,8 +3041,8 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AN** — **`AM` went to plan 40 step 2 on 2026-11-25** (this line said
-> `AM` until then); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
+> next check written takes **AO** — **`AM` and `AN` went to plan 40's steps 2 and 3 on 2026-11-25,
+> `AM` passing the same day** (this line said `AM` until then, then `AN`); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
 > 64's steps 1 and 2, all on 2026-11-24 (this line said `AD` until then); `AJ` and `AK` were
 > claimed by plans 72 and 73 on 2026-11-25, and `AL` by plan 64 step 3 the same day (this line
 > said `AJ` until then — **it is the second time it went stale, so read the top banner's letter
@@ -4510,7 +4520,7 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 40 — A dropped show takes more than one reason · **STEP 2 BUILT 2026-11-25; CHECK `AM` IS OPEN AND IT SHIPS WITH A STATED SHORTFALL. SIGNED OFF 2026-11-18, all seven as recommended. Steps 3 and 4 are what is left, and step 3 is ONE DEPLOY with step 2**
+# Plan 40 — A dropped show takes more than one reason · **STEPS 2 AND 3 BOTH BUILT 2026-11-25. `AM` PASSED — 23 migrations both sides, no drift — and `AN` IS OPEN. Only STEP 4 is left, the taste profile's two readers. SIGNED OFF 2026-11-18, all seven as recommended**
 
 `prd/26-many-drop-reasons.md`. The carried "What is still owed" entry, raised by the user
 2026-11-10 mid-check-6: "Boring" and "Too long" are not alternatives, and today picking the second
@@ -4520,15 +4530,66 @@ clears the first. Promoted 2026-11-14 when the user chose it over the share page
 > **Where this plan stands, 2026-11-25.**
 >
 > - **Step 1 — the sign-off.** Done 2026-11-18, the seven answers in `prd/26`'s own block.
-> - **Step 2 — the migration, and nothing else. BUILT.**
+> - **Step 2 — the migration, and nothing else. BUILT, and `AM` PASSED 2026-11-25** — the user
+>   ran `db push --remote` and reported **23 applied on both sides with no drift**, with the stated
+>   shortfall standing (see below).
 >   `supabase/migrations/20261125000000_series_drop_reasons.sql` — the `drop_reasons` jsonb column
 >   with q1's three-conjunct constraint, the table grants re-stated, the backfill, and
 >   `create or replace add_series` reading the new key. `__tests__/dropReason.test.ts` re-pointed at
 >   it and extended from 7 tests to 12. **90 suites / 1295 tests, `tsc --noEmit` clean.** Nothing
 >   client-side changed, so the app still reads `drop_reason` and is unchanged. **The user applies
 >   it — check `AM`.**
-> - **Steps 3 and 4 — not started.** Step 3 is `DropReason[]` through the eleven consumers and is
->   **one deploy with step 2**; step 4 is the taste profile's two readers.
+> - **Step 3 — `DropReason[]` through the client. BUILT 2026-11-25, check `AN` open.** Twelve
+>   consumers, not eleven — see below. **91 suites / 1319 tests**, up from 90 / 1295.
+> - **Step 4 — not started.** The taste profile's two readers: `droppedLine`'s " and " join (q4)
+>   and `tasteFingerprint`'s `v3:` bump over the sorted set (q6).
+>
+> **Step 3's build, in one paragraph.** The domain field is `dropReasons: DropReason[]` — **always
+> an array, `[]` for none**, which is what the PRD's Scope line says literally and what keeps
+> TypeScript down to one spelling of nothing the way q2 kept Postgres to one. The null↔`[]`
+> translation lives in exactly two places and nowhere else: `toDomainSeries`' `?? []` on the way in,
+> and **`dropReasonsColumn`** on the way out. Three new pure functions in `src/domain/dropReason.ts`
+> — `canonicalDropReasons` (de-duplicate, sort into `DROP_REASONS` order), `toggleDropReason` (the
+> whole of the request: add or remove one chip), and `dropReasonsColumn` (`[]` → `null`, canonical
+> otherwise) — with **21 paper-derived tests** in `__tests__/dropReasonSet.test.ts`.
+>
+> **Why `dropReasonsColumn` exists rather than a ternary at each writer**, since it was not in the
+> PRD: there are **two** writers — `toSeriesPayload` building an `add_series` payload and
+> `setSeriesDropReasons` updating a live row — and the `[]`-is-forbidden rule was initially written
+> out in both. Only one copy had a test. A rule held in two places is a rule that gets fixed in one,
+> and the failure it buys is specific and silent: sending `[]` is a **rejected write**, which on the
+> drop sheet presents as a chip that will not clear.
+>
+> ⚠️ **TWELVE CONSUMERS, NOT ELEVEN — `app/series/preview.tsx` was missing from the PRD's list**,
+> which had already corrected the carried entry's nine up to eleven by adding `discover.tsx` and
+> `series/[id].tsx`. Preview's Add chip row passes the reason argument positionally (`null`, now
+> `[]`) and is the one surface that deliberately never asks the question, so it reads as
+> boilerplate and is exactly the kind of site a census misses. **Found by the typechecker, not by a
+> grep** — which is the argument for doing the rename as a type change rather than a search and
+> replace.
+>
+> **The taste profile is deliberately left behaviour-preserving**, reading `dropReasons[0] ?? null`
+> in both `droppedLine` and `tasteFingerprint`, with the stamp still `v2:`. For every row the
+> migration backfilled that is byte-identical to what it produced before, so **no stored profile
+> goes stale on the strength of a column rename**. The accepted cost until step 4: a show given a
+> second reason does not invalidate a profile, and its prose names only the first reason in
+> `DROP_REASONS` order. That is the PRD's own ordering argument — a wrong column is a broken
+> library where a wrong sentence in a prompt is cosmetic — and it is why step 4 is separable.
+>
+> **Six mutants, all killed**, since a green suite proves nothing here: the toggle appending
+> instead of canonicalising (3 failures), the toggle losing its remove branch (3), the canonical
+> form returning its input (12), the canonical form filtering the *input* so duplicates survive
+> (12), an empty set reaching Postgres as `[]` (3), and the payload builder omitting the key
+> instead of sending an explicit null (3). **The fourth is the one worth keeping**: filtering the
+> input rather than filtering `DROP_REASONS` preserves tap order, so it breaks every ordering
+> assertion as well as both duplicate ones — which is why the implementation is written that way
+> round.
+>
+> **One assertion that needed no change and reads as though it should have.**
+> `__tests__/sharedLibraryFunction.test.ts`'s `not.toContain('drop_reason')` now bars **both**
+> spellings, `drop_reason` being a prefix of `drop_reasons`, so criterion 8 (the share payload
+> byte-for-byte unaffected) is proven by the same two lines as before. There is now more to keep
+> off that page, not less.
 >
 > ⚠️ **`AM` SHIPS WITH A SHORTFALL, DECIDED BY THE USER 2026-11-25, AND IT IS THE SAME SHORTFALL
 > `AF` CARRIES.** `prd/26` step 2's check is three statements in the Supabase SQL editor — an

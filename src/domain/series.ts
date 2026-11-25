@@ -32,11 +32,21 @@ export interface Series {
   newSeasonAvailable: boolean;
   newSeasonAiredAtEpochMillis: number | null;
   liked: boolean;
-  // Why the user stopped, or null if they never said — set from the drop sheet and the Add
+  // Why the user stopped — any subset of the six codes, set from the drop sheet and the Add
   // dialog's Dropped path (domain/dropReason.ts). Deliberately *not* cleared when the status moves
   // off Dropped (prd/7-how-far-and-why.md §7 q6): it is a historical verdict, and nothing reads
   // one for a series that is not currently dropped, so a stale reason is inert rather than wrong.
-  dropReason: DropReason | null;
+  //
+  // **A set, as of plan 40 (prd/26)** — it was one code until 2026-11-25, which made six chips
+  // behave as a radio group. **`[]` is the one spelling of "they never said"**, and it is always
+  // an array here even though Postgres stores NULL for none: q2 kept the database down to a single
+  // representation of nothing, and this keeps TypeScript down to one too. The translation between
+  // the two lives in `seriesMapping` alone, which is the layer whose whole job it is.
+  //
+  // **Canonical**: de-duplicated and in `DROP_REASONS` order, guaranteed by
+  // `canonicalDropReasons` on every write. Readers may assume it — jsonb containment cannot, and
+  // criterion 6 depends on it.
+  dropReasons: DropReason[];
   // When the user last confirmed this show's marks read correctly, or null if never — what takes
   // a WATCHED_PARTIAL show out of the reconcile queue (domain/reconcileQueue.ts). Epoch millis
   // for the same reason newSeasonAiredAtEpochMillis is: the row stores a timestamptz, the domain

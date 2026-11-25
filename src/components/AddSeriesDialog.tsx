@@ -24,7 +24,7 @@ import {
   needsEntryPicker,
   needsSecondStep,
 } from '@/domain/addChoice';
-import type { DropReason } from '@/domain/dropReason';
+import { toggleDropReason, type DropReason } from '@/domain/dropReason';
 import { EntryPicker } from '@/components/EntryPicker';
 import { DropReasonChips } from '@/components/DropReasonChips';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
@@ -73,7 +73,7 @@ export function AddSeriesDialog({
   error?: string | null;
   /** The status picked, the MAL ids of every entry ticked, and the reason if one was given —
    * `applyAddChoice`'s three inputs. */
-  onConfirm: (choice: AddChoice, watchedMalIds: number[], dropReason: DropReason | null) => void;
+  onConfirm: (choice: AddChoice, watchedMalIds: number[], dropReasons: DropReason[]) => void;
   onCancel: () => void;
 }) {
   const styles = useStyles();
@@ -84,8 +84,11 @@ export function AddSeriesDialog({
   const [watchedMalIds, setWatchedMalIds] = useState<ReadonlySet<number> | null>(null);
   // Held across a Back-and-change rather than cleared on one: a user who picked Dropped, said
   // "boring", went back to re-read the summary and returned should find their answer still there.
-  // What stops it being written against the wrong status is `reasonToSend` below, not a reset.
-  const [dropReason, setDropReason] = useState<DropReason | null>(null);
+  // What stops it being written against the wrong status is `reasonsToSend` below, not a reset.
+  //
+  // **A set since plan 40 (prd/26), and `[]` rather than null for none** — the same single
+  // spelling of nothing the domain model uses, so there is no second emptiness to test for here.
+  const [dropReasons, setDropReasons] = useState<DropReason[]>([]);
   const [synopsis, setSynopsis] = useState<string | null>(null);
   const [synopsisLoading, setSynopsisLoading] = useState(false);
   const [synopsisExpanded, setSynopsisExpanded] = useState(false);
@@ -101,9 +104,9 @@ export function AddSeriesDialog({
       // And back to step 1, for the same reason and with more at stake: ticks left over from the
       // last show would be ticks against *this* one, on entries it may not even have.
       setWatchedMalIds(null);
-      // And the reason, for the same reason and with the same stakes: "boring" left over from the
-      // last show would be a verdict on this one.
-      setDropReason(null);
+      // And the reasons, for the same reason and with the same stakes: "boring" left over from
+      // the last show would be a verdict on this one.
+      setDropReasons([]);
       // Collapsed again for each new show, for the same reason the radio resets: the dialog
       // outlives the show it is describing, and an expanded blurb left over from the last one
       // pushes this one's Add button down for no reason the user asked for.
@@ -138,7 +141,7 @@ export function AddSeriesDialog({
   // stopped is a sentence about the whole show.
   const showPicker = needsEntryPicker(selected, entries);
   /**
-   * The reason this dialog will actually write — null for any status that is not Dropped, however
+   * The reasons this dialog will actually write — `[]` for any status that is not Dropped, however
    * the state got there.
    *
    * One rule in one place, rather than clearing the state on every path that could change the
@@ -147,7 +150,7 @@ export function AddSeriesDialog({
    * deliberately does not enforce it — the column has no such constraint either (§7 q6), and this
    * is the dialog's decision to make, not the domain's.
    */
-  const reasonToSend = needsDropReason(selected) ? dropReason : null;
+  const reasonsToSend = needsDropReason(selected) ? dropReasons : [];
 
   /**
    * The primary button on step 1 — "Next" into the picker, or "Add" straight away for the two
@@ -158,7 +161,7 @@ export function AddSeriesDialog({
   function onPrimary() {
     const defaults = defaultWatchedMalIds(selected, entries);
     if (needsSecondStep(selected, entries)) setWatchedMalIds(new Set(defaults));
-    else onConfirm(selected, defaults, reasonToSend);
+    else onConfirm(selected, defaults, reasonsToSend);
   }
 
   function toggle(malId: number) {
@@ -215,7 +218,13 @@ export function AddSeriesDialog({
                     difference is where the answer goes: nothing is in the library yet, so this one
                     is pending state and rides along on `add_series`. */}
                 {needsDropReason(selected) && (
-                  <DropReasonChips selected={dropReason} onSelect={setDropReason} />
+                  <DropReasonChips
+                    selected={dropReasons}
+                    // `toggleDropReason` rather than a local toggle, so a tap means the same thing
+                    // here as it does on the Detail drop sheet — which is the whole reason the two
+                    // surfaces share one component (plan 40, prd/26).
+                    onToggle={(reason) => setDropReasons((current) => toggleDropReason(current, reason))}
+                  />
                 )}
               </>
             ) : (
@@ -288,7 +297,7 @@ export function AddSeriesDialog({
           </Button>
           <Button
             mode="contained"
-            onPress={picking ? () => onConfirm(selected, [...watchedMalIds], reasonToSend) : onPrimary}
+            onPress={picking ? () => onConfirm(selected, [...watchedMalIds], reasonsToSend) : onPrimary}
           >
             {picking || !needsSecondStep(selected, entries) ? 'Add' : 'Next'}
           </Button>

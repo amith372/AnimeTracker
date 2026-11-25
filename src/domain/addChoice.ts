@@ -9,7 +9,7 @@
 // every entry (§7 q4) and any other choice can carry ticks too (§7 q1 answer C: the status and how
 // far you got are two independent statements, as they already are everywhere else in the model).
 import { arcsForMalId } from './arcs';
-import type { DropReason } from './dropReason';
+import { canonicalDropReasons, type DropReason } from './dropReason';
 import type { AddChoice } from './statusLabel';
 import type { ReconcileEntry, ReconcileSeries } from './reconcileSeries';
 
@@ -169,24 +169,28 @@ export function defaultWatchedMalIds(choice: AddChoice, entries: readonly Reconc
  * unticking work in the picker, and it is safe here because a prospective series is always freshly
  * grouped from MAL with nothing marked — there is no existing mark for it to overwrite.
  *
- * `dropReason` is written through exactly as handed over, including a reason alongside a status
- * that is not `DROPPED`. Deliberately not guarded the way the arc-tracked tick above is: the
- * column carries no constraint tying it to `manual_status` either (§7 q6 — a reason survives
- * un-dropping as a historical verdict), so a guard here would be this file disagreeing with the
- * schema. Which choices are *offered* a reason is the dialog's rule, stated once in
- * `needsDropReason` and applied where the chips are drawn.
+ * `dropReasons` is written through as handed over — canonicalised, but not otherwise filtered,
+ * including reasons alongside a status that is not `DROPPED`. Deliberately not guarded the way the
+ * arc-tracked tick above is: the column carries no constraint tying it to `manual_status` either
+ * (§7 q6 — a reason survives un-dropping as a historical verdict), so a guard here would be this
+ * file disagreeing with the schema. Which choices are *offered* a reason is the dialog's rule,
+ * stated once in `needsDropReason` and applied where the chips are drawn.
+ *
+ * It canonicalises rather than trusting the caller because this is the last thing between the
+ * chips and `add_series`: the dialog's pending state is already canonical, and that is exactly the
+ * kind of invariant worth not depending on at the boundary.
  */
 export function applyAddChoice(
   series: ReconcileSeries,
   choice: AddChoice,
   watchedMalIds: readonly number[],
-  dropReason: DropReason | null,
+  dropReasons: readonly DropReason[],
 ): ReconcileSeries {
   const watched = new Set(watchedMalIds);
   return {
     ...series,
     manualStatus: choice === 'WATCHED' ? 'NONE' : choice,
-    dropReason,
+    dropReasons: canonicalDropReasons(dropReasons),
     entries: series.entries.map((e) => ({
       ...e,
       // isTickableOnAdd guards the write as well as the picker: a caller that passed an

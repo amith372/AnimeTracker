@@ -163,7 +163,7 @@ function limitNodes(nodes: AnimeBrowseNodeDto[], nodeLimit?: number): AnimeBrows
  * `applyAddChoice` is what turns those into a writable series — including the "Watched" pick,
  * which sets no manual status at all — see src/domain/addChoice.ts. Returns the new series id.
  *
- * `dropReason` is a required argument rather than one defaulting to null, on a function with two
+ * `dropReasons` is a required argument rather than one defaulting to `[]`, on a function with two
  * callers that offer different amounts of the question: the Add dialog asks for a reason, the
  * preview screen's chip row does not and passes null. A reason silently lost on the way to
  * `add_series` would insert a perfectly good row with nothing on it, so every caller says which
@@ -172,9 +172,9 @@ export async function addDiscoveredSeries(
   series: ReconcileSeries,
   choice: AddChoice,
   watchedMalIds: readonly number[],
-  dropReason: DropReason | null,
+  dropReasons: readonly DropReason[],
 ): Promise<string> {
-  return addSeriesToLibrary(applyAddChoice(series, choice, watchedMalIds, dropReason));
+  return addSeriesToLibrary(applyAddChoice(series, choice, watchedMalIds, dropReasons));
 }
 
 /** A minimal MAL node reference — just enough to fetch + group into a whole series. */

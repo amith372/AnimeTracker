@@ -56,7 +56,7 @@ function makeSeries(overrides: Partial<Series>): Series {
     entries: [],
     newSeasonAvailable: false,
     newSeasonAiredAtEpochMillis: null,
-    dropReason: null,
+    dropReasons: [],
     reconcileReviewedAtEpochMillis: null,
     liked: false,
     ...overrides,
@@ -146,8 +146,8 @@ describe('isRecommendationListStale', () => {
     // built from whichever profile is already stored. So BORING and TOO_LONG on the same dropped
     // show are the same library as far as a stored list is concerned, and tapping through both
     // while making up your mind must not throw a list away and re-run the MAL walk twice.
-    const boring = [WATCHED, LIKED, { ...DROPPED, dropReason: 'BORING' as const }];
-    const toolong = [WATCHED, LIKED, { ...DROPPED, dropReason: 'TOO_LONG' as const }];
+    const boring = [WATCHED, LIKED, { ...DROPPED, dropReasons: ['BORING' as const] }];
+    const toolong = [WATCHED, LIKED, { ...DROPPED, dropReasons: ['TOO_LONG' as const] }];
 
     expect(isRecommendationListStale(fresh, boring, PROFILE)).toBe(false);
     expect(recommendationListFingerprint(boring, PROFILE)).toBe(recommendationListFingerprint(toolong, PROFILE));

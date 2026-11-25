@@ -22,7 +22,7 @@ function series(status: SeriesStatus, entries: SeriesEntry[]): Series {
     entries,
     newSeasonAvailable: false,
     newSeasonAiredAtEpochMillis: null,
-    dropReason: null,
+    dropReasons: [],
     reconcileReviewedAtEpochMillis: null,
     liked: false,
   };

@@ -6,7 +6,7 @@
 // Postgres. Every schema difference between the two backends is handled here and nowhere else —
 // see each function's comment for the specific ones.
 import { allArcsWatched, type Series, type SeriesEntry } from '@/domain/series';
-import type { DropReason } from '@/domain/dropReason';
+import { dropReasonsColumn, type DropReason } from '@/domain/dropReason';
 import { deriveSeriesStatus } from '@/domain/seriesStatus';
 import { arcsForMalId } from '@/domain/arcs';
 import type { AiringStatus, EntryKind, ManualStatus, SeriesType, WatchState } from '@/domain/types';
@@ -24,10 +24,12 @@ export interface SeriesRow {
   new_season_available: boolean;
   new_season_aired_at: string | null;
   liked: boolean;
-  // Checked by Postgres against the same six codes DROP_REASONS lists, so an unexpected string
-  // cannot be in the column to read back — see that constraint and the test that pins the two
-  // together.
-  drop_reason: DropReason | null;
+  // A jsonb array of codes, checked by Postgres against the same six DROP_REASONS lists — see
+  // that constraint and the test that pins the two together, and note what the constraint does
+  // *not* police: order and duplicates, which containment ignores. NULL rather than `[]` for "no
+  // reasons given" (prd/26 q2), which is why the domain mapping below is `?? []` rather than
+  // straight through.
+  drop_reasons: DropReason[] | null;
   reconcile_reviewed_at: string | null;
 }
 
@@ -49,7 +51,7 @@ export interface SeriesEntryRow {
 // updated_by_device_id/deleted_at/user_id (sync/ownership bookkeeping columns with no UI meaning)
 // from ever reaching the client.
 export const SERIES_COLUMNS =
-  'id, title, cover_url, genres, root_mal_id, type, manual_status, new_season_available, new_season_aired_at, liked, drop_reason, reconcile_reviewed_at';
+  'id, title, cover_url, genres, root_mal_id, type, manual_status, new_season_available, new_season_aired_at, liked, drop_reasons, reconcile_reviewed_at';
 export const ENTRY_COLUMNS =
   'id, series_id, mal_id, kind, order_index, title, episode_count, watch_state, airing_status, watched_arc_keys';
 
@@ -90,9 +92,13 @@ function toDomainSeries(row: SeriesRow, entryRows: SeriesEntryRow[]): Series {
     // hasVisibleNewSeasonAlert does epoch arithmetic and is Jest-tested against that shape.
     newSeasonAiredAtEpochMillis: row.new_season_aired_at ? Date.parse(row.new_season_aired_at) : null,
     liked: row.liked,
-    // Straight through — the only column on this row whose values are a closed set the database
-    // enforces, so there is nothing to normalise and nothing to defend against.
-    dropReason: row.drop_reason,
+    // `?? []` is the whole of the null-to-empty translation, and this is the only place it
+    // happens: Postgres stores NULL for "no reasons given" and forbids `[]` (prd/26 q2), where the
+    // domain model is always an array so that no reader above this line has two ways to spell
+    // nothing. The codes themselves need no defending — they are a closed set the database
+    // enforces — but the *order* is not enforced there, so a row written by anything other than
+    // `canonicalDropReasons` could arrive unsorted; nothing in this app writes one.
+    dropReasons: row.drop_reasons ?? [],
     // Same timestamptz -> epoch-millis conversion as above, and null for every row until the
     // user dismisses that show from the reconcile queue.
     reconcileReviewedAtEpochMillis: row.reconcile_reviewed_at ? Date.parse(row.reconcile_reviewed_at) : null,
@@ -166,12 +172,16 @@ export function fullyWatchedArcKeys(malId: number): string[] | null {
 /** Builds one `add_series` RPC payload item from a not-yet-tracked ReconcileSeries — the JSON
  * shape that Postgres function expects (see its SQL body).
  *
- * `drop_reason` is the one key here that can be legitimately absent from the domain object, and
- * `?? null` rather than leaving it off: `add_series` reads `payload->>'drop_reason'`, which is
- * NULL for a missing key either way, so this is for the reader rather than for Postgres — a
- * reason chosen in the Add dialog and silently dropped on the floor is exactly the failure this
- * function and that migration were changed together to prevent, and it would insert cleanly.
- * `__tests__/seriesPayload.test.ts` is what actually holds the two halves together. */
+ * `drop_reasons` is the one key here that can be legitimately absent from the domain object, and
+ * it is stated explicitly rather than left off: `add_series` reads `payload->'drop_reasons'`,
+ * which is NULL for a missing key either way, so this is for the reader rather than for Postgres
+ * — a reason chosen in the Add dialog and silently dropped on the floor is exactly the failure
+ * this function and that migration were changed together to prevent, and it would insert cleanly.
+ * `__tests__/seriesPayload.test.ts` is what actually holds the two halves together.
+ *
+ * **`dropReasonsColumn` owns the `[]`-to-`null` inversion** (prd/26 q2), shared with
+ * `setSeriesDropReasons`, and it canonicalises too — which matters here because this payload can
+ * be built from a `ReconcileSeries` that no chip ever touched. */
 export function toSeriesPayload(item: ReconcileSeries) {
   return {
     title: item.title,
@@ -180,7 +190,7 @@ export function toSeriesPayload(item: ReconcileSeries) {
     root_mal_id: item.rootMalId,
     type: item.type,
     manual_status: item.manualStatus,
-    drop_reason: item.dropReason ?? null,
+    drop_reasons: dropReasonsColumn(item.dropReasons ?? []),
     entries: item.entries.map((entry) => ({
       mal_id: entry.malId,
       kind: entry.kind,

@@ -204,14 +204,14 @@ describe('defaultWatchedMalIds', () => {
 
 describe('applyAddChoice', () => {
   it('sets the manual status for the four deliberate statuses', () => {
-    const result = applyAddChoice(series([entry(10, 0), entry(11, 1)]), 'PLAN', [], null);
+    const result = applyAddChoice(series([entry(10, 0), entry(11, 1)]), 'PLAN', [], []);
     expect(result.manualStatus).toBe('PLAN');
     expect(result.entries.every((e) => e.watchState === 'UNWATCHED')).toBe(true);
   });
 
   // "Watched" is a derived status, so the manual one stays NONE and the ticks carry the meaning.
   it('leaves Watched on Auto and marks exactly what was ticked', () => {
-    const result = applyAddChoice(series([entry(10, 0), entry(11, 1), entry(12, 2)]), 'WATCHED', [10, 11, 12], null);
+    const result = applyAddChoice(series([entry(10, 0), entry(11, 1), entry(12, 2)]), 'WATCHED', [10, 11, 12], []);
     expect(result.manualStatus).toBe('NONE');
     expect(result.entries.map((e) => e.watchState)).toEqual(['WATCHED', 'WATCHED', 'WATCHED']);
   });
@@ -220,7 +220,7 @@ describe('applyAddChoice', () => {
   // user's word for the show; the ticks are how far they got, and both are recorded.
   it('records progress on a dropped show — the status and the ticks are independent', () => {
     const six = [entry(10, 0), entry(11, 1), entry(12, 2), entry(13, 3), entry(14, 4), entry(15, 5)];
-    const result = applyAddChoice(series(six), 'DROPPED', [10, 11, 12], null);
+    const result = applyAddChoice(series(six), 'DROPPED', [10, 11, 12], []);
     expect(result.manualStatus).toBe('DROPPED');
     expect(result.entries.map((e) => e.watchState)).toEqual([
       'WATCHED',
@@ -235,7 +235,7 @@ describe('applyAddChoice', () => {
   // The ticked set is the complete statement, so an entry left out of it is UNWATCHED even where
   // the ids are not contiguous — seasons 1 and 3 of 3 ticked, season 2 not.
   it('an entry absent from the set is unwatched, including in the middle of a run', () => {
-    const result = applyAddChoice(series([entry(10, 0), entry(11, 1), entry(12, 2)]), 'WATCHED', [10, 12], null);
+    const result = applyAddChoice(series([entry(10, 0), entry(11, 1), entry(12, 2)]), 'WATCHED', [10, 12], []);
     expect(result.entries.map((e) => e.watchState)).toEqual(['WATCHED', 'UNWATCHED', 'WATCHED']);
   });
 
@@ -246,13 +246,13 @@ describe('applyAddChoice', () => {
       series([entry(12, 0), entry(ONE_PIECE_MAL_ID, 1)]),
       'WATCHED',
       [12, ONE_PIECE_MAL_ID],
-      null,
+      [],
     );
     expect(result.entries.map((e) => e.watchState)).toEqual(['WATCHED', 'UNWATCHED']);
   });
 
   it('marks the movie itself for a standalone movie, which has no seasons', () => {
-    const result = applyAddChoice(series([entry(20, 0, 'MOVIE')], 'STANDALONE_MOVIE'), 'WATCHED', [20], null);
+    const result = applyAddChoice(series([entry(20, 0, 'MOVIE')], 'STANDALONE_MOVIE'), 'WATCHED', [20], []);
     expect(result.entries[0].watchState).toBe('WATCHED');
     expect(deriveSeriesStatus(result.manualStatus, result.entries).kind).toBe('WATCHED');
   });
@@ -263,7 +263,7 @@ describe('applyAddChoice', () => {
   // leave that entry unwatched. A fixture id is only arbitrary until it collides with a real one.)
   it('a fully-ticked multi-entry show derives straight to Watched', () => {
     const entries = [entry(10, 0), entry(11, 1), entry(12, 2), entry(20, 3, 'MOVIE'), entry(22, 4, 'MOVIE')];
-    const result = applyAddChoice(series(entries), 'WATCHED', [10, 11, 12, 20, 22], null);
+    const result = applyAddChoice(series(entries), 'WATCHED', [10, 11, 12, 20, 22], []);
     expect(deriveSeriesStatus(result.manualStatus, result.entries).kind).toBe('WATCHED');
   });
 
@@ -271,7 +271,7 @@ describe('applyAddChoice', () => {
   // 1, which here is 3 (ids 10/11/12 at orderIndex 0/1/2), out of 6 — and no movies, so 0/0.
   it('a partly-ticked show derives to Watched 3/6 seasons', () => {
     const six = [entry(10, 0), entry(11, 1), entry(12, 2), entry(13, 3), entry(14, 4), entry(15, 5)];
-    const result = applyAddChoice(series(six), 'WATCHED', [10, 11, 12], null);
+    const result = applyAddChoice(series(six), 'WATCHED', [10, 11, 12], []);
     expect(deriveSeriesStatus(result.manualStatus, result.entries)).toMatchObject({
       kind: 'WATCHED_PARTIAL',
       watchedSeasons: 3,
@@ -286,7 +286,7 @@ describe('applyAddChoice', () => {
   // a seasons-only picker would have got wrong.
   it('keeps the two halves separate when only the seasons are ticked', () => {
     const entries = [entry(10, 0), entry(11, 1), entry(20, 2, 'MOVIE')];
-    const result = applyAddChoice(series(entries), 'WATCHED', [10, 11], null);
+    const result = applyAddChoice(series(entries), 'WATCHED', [10, 11], []);
     expect(deriveSeriesStatus(result.manualStatus, result.entries)).toMatchObject({
       kind: 'WATCHED_PARTIAL',
       watchedSeasons: 2,
@@ -301,10 +301,10 @@ describe('applyAddChoice', () => {
   // PLAN add must still touch nothing.
   it('the picker-less paths land where they did before', () => {
     const single = series([entry(10, 0)]);
-    const watched = applyAddChoice(single, 'WATCHED', defaultWatchedMalIds('WATCHED', single.entries), null);
+    const watched = applyAddChoice(single, 'WATCHED', defaultWatchedMalIds('WATCHED', single.entries), []);
     expect(deriveSeriesStatus(watched.manualStatus, watched.entries).kind).toBe('WATCHED');
 
-    const planned = applyAddChoice(single, 'PLAN', defaultWatchedMalIds('PLAN', single.entries), null);
+    const planned = applyAddChoice(single, 'PLAN', defaultWatchedMalIds('PLAN', single.entries), []);
     expect(planned.manualStatus).toBe('PLAN');
     expect(planned.entries[0].watchState).toBe('UNWATCHED');
   });
@@ -315,17 +315,32 @@ describe('applyAddChoice', () => {
   // three land.
   it('carries the reason through alongside the status and the ticks', () => {
     const six = [entry(10, 0), entry(11, 1), entry(12, 2), entry(13, 3), entry(14, 4), entry(15, 5)];
-    const result = applyAddChoice(series(six), 'DROPPED', [10, 11, 12], 'REPETITIVE');
-    expect(result.dropReason).toBe('REPETITIVE');
+    const result = applyAddChoice(series(six), 'DROPPED', [10, 11, 12], ['REPETITIVE']);
+    expect(result.dropReasons).toEqual(['REPETITIVE']);
     expect(result.manualStatus).toBe('DROPPED');
     expect(result.entries.filter((e) => e.watchState === 'WATCHED')).toHaveLength(3);
   });
 
+  // **Several reasons, which is the whole of plan 40** (prd/26). Handed over in the order they
+  // were tapped — TOO_LONG(4) then BORING(0) — and stored canonically, because this is the last
+  // thing between the chips and `add_series` and a non-canonical stored value is a taste
+  // fingerprint that depends on tap order (criterion 6).
+  it('carries a whole set through, canonicalised', () => {
+    const result = applyAddChoice(
+      series([entry(10, 0), entry(11, 1)]),
+      'DROPPED',
+      [10],
+      ['TOO_LONG', 'BORING'],
+    );
+    expect(result.dropReasons).toEqual(['BORING', 'TOO_LONG']);
+  });
+
   // The normal state of every other add, and of every row written before step 5. Asserted as
-  // `null` rather than merely falsy: toSeriesPayload sends this straight to Postgres, where a
-  // missing key and an explicit null are the same thing but `undefined` in a JSON body is not.
-  it('leaves the reason null when none was given', () => {
-    const result = applyAddChoice(series([entry(10, 0), entry(11, 1)]), 'DROPPED', [10], null);
-    expect(result.dropReason).toBeNull();
+  // `[]` rather than merely falsy: `toSeriesPayload` turns an empty set into the explicit null
+  // Postgres wants (the column's `check` forbids `[]`), and it can only do that if what reaches it
+  // is an array rather than `undefined`, which disappears from a JSON body entirely.
+  it('leaves the reasons empty when none were given', () => {
+    const result = applyAddChoice(series([entry(10, 0), entry(11, 1)]), 'DROPPED', [10], []);
+    expect(result.dropReasons).toEqual([]);
   });
 });

@@ -90,13 +90,13 @@ export default function DiscoverScreen() {
    * security policy for table series" never reaches a user. See src/repositories/errorMessage.ts
    * for why reading `message` directly was worth stopping everywhere.
    */
-  async function handleAdd(choice: AddChoice, watchedMalIds: number[], dropReason: DropReason | null) {
+  async function handleAdd(choice: AddChoice, watchedMalIds: number[], dropReasons: DropReason[]) {
     if (!pendingAdd) return;
     // Cleared as the attempt starts, not when the dialog closes: a sentence left over from the
     // failed tap would otherwise sit above a retry that is succeeding.
     setAddError(null);
     try {
-      await addDiscoveredSeries(pendingAdd, choice, watchedMalIds, dropReason);
+      await addDiscoveredSeries(pendingAdd, choice, watchedMalIds, dropReasons);
       setPendingAdd(null);
     } catch (e) {
       setAddError(userFacingMessage(e, 'Could not add this show. Please try again.'));
