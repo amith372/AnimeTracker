@@ -13,10 +13,10 @@ holding plan 3's region move any more.
 the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and `AF` were written and reported on
 2026-11-24** — AD and AE passed, **AF passed on its first measurement with its second NOT RUN**
 (recorded as a shortfall, not rounded up). **`AG`, plan 63 step 4's, PASSED 2026-11-25**, which
-closes plan 63 entire — so **`AI`, plan 64 step 2's, written 2026-11-24, is the only lettered check
-OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
+closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
+written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ **CORRECTED 2026-11-25: the next one takes `AL`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ **CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,12 +110,13 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AI` ALONE**
+# What is left — **`AI` AND `AL`**
 
 **Everything that is not a live check is done, 2026-11-25.** `AG` passed (plan 63 closed), and so
 did **all three unlettered reading checks** — the provenance pointers, the citations with no pointer
 at all, and the eight compressed plans. **`AI`, plan 64 step 2's, is the only open check in this
-file**, and it is the one that needs a deploy and the dashboard.
+file** that needs a deploy and the dashboard — and **`AL`, plan 64 step 3's, was written
+2026-11-25 and is a read of `SPECS.md` §6, needing nothing at all.** Plan 64 is now built entire.
 
 **The three reading checks' own wording is kept below** rather than deleted, because each records a
 measurement worth not re-deriving: the pointer sweep returned **twelve** `OK` (not the seven it
@@ -473,8 +474,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AI` is the newest (plan 64 step 2,
-2026-11-24: the invalid-secret observation) and `AG` is the other one still open**; everything after it is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
+These do not block the region move. Clear them whenever — **`AL` is the newest (plan 64 step 3,
+2026-11-25, a read), and `AI` is the other open one (plan 64 step 2,
+2026-11-24: the invalid-secret observation). `AG` passed 2026-11-25 and this line said it was still
+open until then**; everything after them is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
 **AF with half of it not run.** **Q and R each verify a real fix** — Q's second clause shows you a label this app has never drawn in its life, and R is
 the blank Catch-up tab you sent the screenshot of. **O and P both
 ran 2026-11-15**: O passed by failing, which is the best thing a check can do, and P named the cause
@@ -804,6 +807,34 @@ reason to read each of these for what it actually needs before assuming it needs
   ⚠️ **While the secret is wrong, every MyAnimeList feature is broken** — Discover, Recommendations,
   import and push all use the same client id. Do not leave it that way, and do not do other MAL work
   in the window.
+
+- [ ] **AL. Plan 64 step 3 — the spec clause. Written 2026-11-25. A read, like `AG` was: no
+  device, no server, no terminal.**
+
+  Open `SPECS.md`, find **§6 Monthly sync**, and read the bullet that starts **"Client-side, this is
+  just a thin ‘Check for new seasons’ button"**. It now has a second half. Say whether §6 states
+  what a **failed** MyAnimeList read reports.
+
+  Four things it should say, and the check is whether you can find all four:
+
+  1. The sweep reports what it could **not** do, not just what it found — three counts (new seasons,
+     never asked, chain truncated), and one series can be in two of them.
+  2. The three failure classes, in the order one sentence picks between them: `rate-limited` →
+     `not-accepting` → `transient`.
+  3. A run that failed **does not say "No new seasons found" at all** — the sentence plan 64 exists
+     to remove.
+  4. A **scheduled** run can tell you nothing in the app; its only trace is one log line per failed
+     read, with the `mal_id` and the HTTP status and nothing else.
+
+  **Failure is the bullet reading as though the button only ever reports successes**, or any of those
+  four being absent, or the clause contradicting what you actually see when you run `AI`. A shrug is
+  not a pass — same as `AG`: the pass condition is you agreeing a document is now honest.
+
+  *(One deviation, flagged rather than buried: `prd/50` said this clause would be folded into the
+  §6 sentence plan 63 added. It is not. That sentence was written four days later and turned out to
+  be about the owner id the sync passes by hand — a different subject — so the clause went into the
+  bullet that already describes what the button reports. If you would rather it sat elsewhere, say
+  so; it is one paragraph to move.)*
 
 - [x] **The provenance pointers — PASSED 2026-11-25. Unlettered, written 2026-11-23.** Claude ran
   the command at the user's request (the user took the reading half): **twelve lines, every one

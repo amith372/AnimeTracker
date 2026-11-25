@@ -32,9 +32,14 @@ check the user runs, and stop.
 > > alternative they were given: declare the document-about-document checks not worth running.
 > > **Do not quietly start either one.**
 >
-> > 🚧 **PLAN 64 STEPS 1 AND 2 ARE BUILT, 2026-11-24. `AH` PASSED; `AI` — STEP 2'S, AND THE
-> > WHOLE PLAN IN ONE OBSERVATION — IS OPEN. "CONTINUE" MEANS PLAN 64 STEP 3**, one clause in
-> > `SPECS.md` §6, folded into the sentence plan 63 already added there.
+> > ✅ **PLAN 64 IS BUILT ENTIRE, STEP 3 LANDING 2026-11-25. `AH` PASSED; `AI` (step 2's, and the
+> > whole plan in one observation) AND `AL` (step 3's, a read) ARE OPEN.** Step 3 was one clause in
+> > `SPECS.md` §6. **It is NOT folded into the sentence plan 63 added there**, which the PRD
+> > predicted before plan 63 step 4 was written: that bullet turned out to be about the owner id
+> > the sync passes by hand, an unrelated subject. The clause went where what the button *reports*
+> > already lives — the "Client-side, this is just a thin button" bullet. **"CONTINUE" NO LONGER
+> > MEANS A PLAN 64 STEP**: the next buildable step is whatever the plan order gives below, and two
+> > sign-offs (plans 72 and 73) are still waiting on the user.
 > >
 > > **`AI` needs the dashboard and asks the user to break something on purpose:** with
 > > `MAL_CLIENT_ID` set to an invalid value, the button must say *MyAnimeList isn't accepting
@@ -159,7 +164,8 @@ check the user runs, and stop.
 > > step 1 and `AI` to its step 2, so the next one takes `AJ`.**~~ ~~**AND AGAIN, 2026-11-25: `AJ` is
 > > now plan 72's, claimed in `prd/58` on the round-thirty-nine pick, so the next one takes `AK`.**~~
 > > **AND AGAIN, THE SAME DAY — round forty ran in the same sitting: `AK` is plan 73's, claimed in
-> > `prd/59`, so the next one takes `AL`.** A–Z and
+> > `prd/59`, so the next one takes `AL`.**~~ **AND AGAIN, THE SAME DAY: `AL` went to plan 64
+> > step 3, written when that step landed, so the next one takes `AM`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3015,8 +3021,11 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AJ** — `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
-> 64's steps 1 and 2, all on 2026-11-24 (this line said `AD` until then). A–Z and AA are spent, and **`AB` is plan 70's and `AC` plan
+> next check written takes **AM** — `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
+> 64's steps 1 and 2, all on 2026-11-24 (this line said `AD` until then); `AJ` and `AK` were
+> claimed by plans 72 and 73 on 2026-11-25, and `AL` by plan 64 step 3 the same day (this line
+> said `AJ` until then — **it is the second time it went stale, so read the top banner's letter
+> sentence, which is the one kept current**). A–Z and AA are spent, and **`AB` is plan 70's and `AC` plan
 > 71's**, both claimed in a PRD and neither built (`prd/56`:619-620). Three of those ticks carry a shortfall
 > that is recorded rather than buried: **I and K were ticked without their probe numbers** (they
 > asked for console figures, not a verdict), which is why **plan 37 step 3 is closed as abandoned**
@@ -5538,7 +5547,7 @@ write from a second device or the table editor must still reach the first device
 looks like requests still on a timer, a remote change never arriving, or a doubled library fetch on
 launch.
 
-# Plan 64 — The sweep that cannot say it failed · **STEPS 1 AND 2 BUILT 2026-11-24, `AH` PASSED AND `AI` OPEN. SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Built AFTER plan 63 — same function, and 63 changed the signature step 1 rebased on**
+# Plan 64 — The sweep that cannot say it failed · **ALL THREE STEPS BUILT, 1 AND 2 ON 2026-11-24 AND 3 ON 2026-11-25. `AH` PASSED; `AI` AND `AL` OPEN. SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but the re-read produced FIVE findings and two of them changed the response shape: the counts are THREE integers, not two. Three steps, one deploy the user runs. Built AFTER plan 63 — same function, and 63 changed the signature step 1 rebased on**
 
 > **Where this plan stands, 2026-11-24.**
 >
@@ -5571,7 +5580,18 @@ launch.
 >   see the top banner for the list, and for the one assertion that had to count occurrences rather
 >   than match once. **Check `AI`, OPEN**, and it needs the user's dashboard: an invalid
 >   `MAL_CLIENT_ID`, one press, and the secret restored afterwards as part of the check.
-> - **Step 3 — one clause in `SPECS.md` §6.** Unstarted, and it is a document read.
+> - **Step 3 — one clause in `SPECS.md` §6. BUILT 2026-11-25, and it is the plan's last step.**
+>   The §6 bullet about the thin "Check for new seasons" button now also says what the sweep could
+>   *not* do: the three non-disjoint counts, the three classes in precedence order, `stoppedEarly`,
+>   `src/domain/syncResult.ts` as the thing that words the sentence, that a failed run does not say
+>   "No new seasons found" at all, and that a *scheduled* run's only trace is the per-failure log
+>   line. **The PRD's predicted placement was wrong and was not followed** — it says "folded into
+>   the sentence plan 63 is already adding there", written 2026-11-20, four days before plan 63
+>   step 4 existed; that bullet turned out to be about the owner id the sync passes by hand, which
+>   has nothing to do with a failed read. Folding a failure clause into it would have made both
+>   sentences harder to read, so the clause went into the bullet that already describes what the
+>   button reports. **Check `AL`, OPEN** — a read, like `AG`: the user reads §6 and says whether it
+>   now states what a failed read reports.
 
 `prd/50-the-sweep-that-cannot-say-it-failed.md`. **The defect verified exactly as the entry described
 it, and the writing's work went almost entirely into finding what the repo had already decided.**
