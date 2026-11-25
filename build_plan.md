@@ -48,7 +48,7 @@ check the user runs, and stop.
 > >
 > > ⚠️ **`prd/26` IS NOT DELETED, AND THAT IS THE STANDING RULE RATHER THAN AN OVERSIGHT.** The
 > > deletion sweep was run — two greps over `git ls-files`, per the lesson that cost this file
-> > twice — and it found **26 citations across 14 files**, plus the one that decides it: **`prd/28`
+> > twice — and it found **45 citations across 19 files** — 34 of them outside this file and `CHECKS.md` — plus the one that decides it: **`prd/28`
 > > cites `prd/26` twice, and `prd/28` is plan 42, signed off and unbuilt.** The user's answer of
 > > 2026-11-23 covers exactly this shape — leave it until the plan whose PRD cites it has landed,
 > > because a PRD about to be built from is the worst document to churn. It is in the precondition
@@ -308,7 +308,7 @@ check the user runs, and stop.
 > > | `prd/32` | plan 46 (closed) | **plan 47 lands** (steps 4–5 open) | `prd/33` cites it ×11 |
 > > | `prd/38` | plan 52 (closed) | **plan 55 lands AND `prd/15` is re-pointed** | `prd/41` ×1, `prd/15` ×2 — and `prd/15` is the standing §3(c) record that `CLAUDE.md` cites, so it is not going away on its own |
 > > | `prd/49` | plan 63 (all four steps built 2026-11-24, all four checks reported, `AG` passing 2026-11-25) | **plans 64 AND 66 land** | `prd/50` and `prd/52` both cite it, and both are next in the queue |
-> > | `prd/26` | plan 40 (closed 2026-11-25, all four steps and all three checks) | **plan 42 lands** | `prd/28` cites it ×2 — and **26 citations across 14 files** when it does go, measured 2026-11-25 over `git ls-files`, so that is not a tidy-up-sized sweep |
+> > | `prd/26` | plan 40 (closed 2026-11-25, all four steps and all three checks) | **plan 42 lands** | `prd/28` cites it ×2 — and **45 citations across 19 files** when it does go (34 outside `build_plan.md` and `CHECKS.md`), measured 2026-11-25 over `git ls-files`, so that is not a tidy-up-sized sweep |
 > >
 > > **`prd/38` is the one that will not resolve by waiting**: `prd/15` is a permanent record, not a
 > > plan's working document, so its two citations have to be re-pointed deliberately whenever
@@ -4416,7 +4416,7 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
   three-conjunct `check`, backfilled from the old column, which **stays in place and is no longer
   written** until a later migration drops it (q3) — `deleted_at`'s precedent. **`prd/26` is NOT
   deleted**: see the precondition table above — `prd/28` (plan 42, signed and unbuilt) cites it
-  twice. **Four things it found that outlived it:** the carried entry's whole case for a side table
+  twice, and it is cited 45 times across 19 files. **Four things it found that outlived it:** the carried entry's whole case for a side table
   was false (jsonb containment *is* an immutable single-row expression, docs read not recalled);
   there were **twelve** client consumers, not the eleven the PRD listed, `app/series/preview.tsx`
   being found by the typechecker rather than a grep; the `[]`-to-`NULL` rule needed **one** home
