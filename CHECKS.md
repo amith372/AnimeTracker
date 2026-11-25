@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,7 +110,12 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AI` AND `AL`**
+# What is left — **`AP`, `AI` AND `AL`**
+
+**`AP` is the newest and it is the one worth doing first**, because the whole of plan 42 is waiting
+on it — and it is a **measurement**, not a verdict: you read four things off the screen and tell me
+what they say. Nothing is written, no code changed, and I cannot run it (no MAL credential on this
+machine, and guardrail #3 forbids reading MAL's pages for data).
 
 **`AM` PASSED 2026-11-25, the day it was written** — plan 40 step 2's migration applied, 23 on both
 sides with no drift, **with its stated shortfall standing**: the three SQL-editor statements
@@ -482,8 +487,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **plan 40's three (`AM`, `AN`, `AO`) were
-all written AND passed on 2026-11-25, so the newest open one is `AL`** (plan 64 step 3,
+These do not block the region move. Clear them whenever — **`AP` is the newest (plan 42 step 2,
+2026-11-25: read four things off the screen, no code) and it is the one gating real work**; plan
+40's three (`AM`, `AN`, `AO`) were all written AND passed on 2026-11-25, so after `AP` the oldest
+open one is `AL`** (plan 64 step 3,
 2026-11-25, a read), and `AI` is the other open one (plan 64 step 2,
 2026-11-24: the invalid-secret observation). `AG` passed 2026-11-25 and this line said it was still
 open until then**; everything after them is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
@@ -498,6 +505,58 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AP. Plan 42 step 2 — what does grouping actually put in these three series?** Written
+  2026-11-25. **No code in this step at all, and the rest of plan 42 cannot be written until it
+  reports back.** Phone or browser, Discover tab.
+
+  **Why it is yours and not mine.** What ends up in each of these groups is a fact about MAL's
+  relation data — TV entries join on `sequel`/`prequel`, films on *any* relation type — and this
+  repo cannot see any of it: there is no MAL credential on this machine, and guardrail #3 forbids
+  reading MAL's own pages for data. The app can see it. **I am asking for the lists, not for a
+  verdict.**
+
+  ### Part 1 — the three lists. Nothing is written; Cancel discards everything.
+
+  In **Discover**, search each of **Hunter x Hunter**, **Naruto** and **Bleach** in turn. Tap the
+  poster, pick **any status except "Plan to watch"**, and press **Next**. The list that appears is
+  every season and film the app grouped into that series, each with its own title and
+  "Season N" / "Movie N". **Read it off and tell me what it says** — titles and numbers. Then
+  Cancel.
+
+  *(Plan to watch is the one status that skips this list, which is why the step says "except" it.
+  And a single-entry series shows no list at all — if that happens on one of the three, that is
+  itself the answer and worth saying.)*
+
+  ### Part 2 — one episode count, and this one needs the show added
+
+  **Add Hunter x Hunter** (any status), open it from the Library, and read the **episode count on
+  its TV season** — the Detail screen's rows say "Season 1 · N episodes". Remove it afterwards if
+  you would rather not keep it. **A row showing no count at all is a real answer**, not a blank: it
+  means MAL did not publish `num_episodes` for that season, which the app deliberately renders as
+  nothing rather than as "0 episodes".
+
+  *(Only this one question needs the show in your library. `prd/28` originally said all four could
+  be read off a preview screen without adding anything — that screen exists but is reachable only
+  from Recommendations, and the Add dialog's list carries no episode counts. The PRD is corrected.)*
+
+  ### What the four answers decide
+
+  1. **Is Boruto in the Naruto list?** If it is, Naruto has an ordinary tickable season and the
+     awkward "every entry is arc-tracked" case does not exist there — which makes step 6 simpler.
+  2. **Are the Thousand-Year Blood War cours in the Bleach list as seasons?** This decides whether
+     Bleach is one arc list or several.
+  3. **Hunter x Hunter's real episode count.** The arc boundaries are written against it, and the
+     standing rule is that no range is written from memory.
+  4. 🚨 **Is the 1999 Hunter x Hunter series in the HxH list?** It should **not** be — it is an
+     `alternative_version`, which the grouping is not supposed to follow. **If it is there, say so
+     and stop: the whole plan halts** until that is understood, because it would mean the grouping
+     is pulling in relation types nobody designed for.
+
+  **This check cannot "fail" in the usual sense** — there is no expected answer to compare against,
+  which is exactly why it is a step of its own rather than a sentence inside step 5. The only wrong
+  outcome is a list reported from memory of what these shows contain rather than read off the
+  screen.
 
 - [x] **AO. PASSED 2026-11-25, the day it was written — the card went stale exactly once and the
   regenerated prose named both reasons. PLAN 40 IS CLOSED**, all four steps and all three checks in

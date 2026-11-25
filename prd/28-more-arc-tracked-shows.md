@@ -342,9 +342,32 @@ of the change is a registry where there is now an id comparison, plus three hand
 
 **Step 2 — read what grouping actually produces, off the real data. No code.**
 Correction 3: what is in each of these three series is a fact about MAL's relation data, and this
-repo cannot see it. The app can. In Discover, search each of **Hunter x Hunter**, **Naruto** and
-**Bleach**, open the preview screen for each (`app/series/preview.tsx` lists "Seasons & movies" with
-each entry's own title and episode count), and read off the list.
+repo cannot see it. The app can.
+
+> ⚠️ **CORRECTED 2026-11-25, and this step could not be run as written.** It said: "In Discover,
+> search each of the three, open the preview screen for each (`app/series/preview.tsx` lists
+> 'Seasons & movies' with each entry's own title and episode count)". **`app/series/preview.tsx` is
+> not reachable from Discover.** The only `router.push` to that route in the repo is
+> `app/(tabs)/recommend.tsx`:261, so the Preview screen is reached from **Recommendations** and
+> shows only what the ranker happens to recommend — an arbitrary searched show cannot be opened
+> there at all. Tapping a Discover poster opens `AddSeriesDialog`.
+>
+> **Two facts about where the data is, measured not recalled.** `AddSeriesDialog`'s step-2 picker
+> draws `src/components/EntryRow.tsx`, whose subtitle is the **kind label alone** — so it gives
+> titles and "Season N"/"Movie N" but **no episode counts**. Episode counts exist on exactly two
+> surfaces: `app/series/preview.tsx`:355 and the Series Detail screen's own row,
+> `app/series/[id].tsx`:875. So three of this step's four questions come off the Add dialog with
+> nothing written, and the fourth needs the show added.
+>
+> **The route, as the user chose it 2026-11-25:** the Add dialog for the three structural
+> questions, then Hunter x Hunter added alone for the episode count. The PRD's intent is unchanged
+> — this is a correction to a claim about the code, not a re-decision.
+
+In Discover, search each of **Hunter x Hunter**, **Naruto** and **Bleach**, tap the poster, pick any
+status **except** Plan to watch, and press **Next** — the picker that appears lists every season and
+film in the group with its own title and number. Nothing is written until Add is pressed, so
+Cancel discards it. Then add **Hunter x Hunter** alone and read its Detail screen for the episode
+count.
 **Check (the user's):** for each of the three, the seasons and movies the preview shows, with their
 titles and episode counts. Three things are being settled: whether **Boruto** is in the Naruto
 chain (if it is, Naruto has a plain tickable season and correction 3's zero-tick case does not

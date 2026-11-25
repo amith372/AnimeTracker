@@ -67,6 +67,14 @@ check the user runs, and stop.
 > > order gives below — plan 41 is gated behind plan 44 by its own heading — and plans 72 and 73
 > > are still awaiting sign-off.
 > >
+> > 🔍 **PLAN 42 WAS TAKEN NEXT, AND ITS STEP 2 IS HANDED OVER AS CHECK `AP` — a measurement with
+> > NO CODE IN IT.** Everything from step 3 on is gated on it, so **"CONTINUE" MEANS WAITING ON
+> > `AP`, NOT BUILDING PLAN 42 STEP 3.** Two things a session must not do meanwhile: write any arc
+> > list (step 6 is written *only after* step 2 says what is in the Naruto group), and ignore the
+> > **stop condition** — if the HxH list shows the 1999 series, the plan halts until that is
+> > understood. **`prd/28`'s step 2 was corrected in the same sitting**: the route it named does
+> > not exist. Plan 42's own section has the detail.
+> >
 > > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
 > > sitting needs the room.)*
 > > **The plan order gave PLAN 40, and STEPS 2 AND 3 BOTH LANDED 2026-11-25.** Step 2 was the
@@ -214,7 +222,8 @@ check the user runs, and stop.
 > > `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`.**~~ **AND AGAIN,
 > > THE SAME DAY — the third time in one sitting: `AN` went to plan 40 step 3, so the next one
 > > takes `AO`.**~~ **AND AGAIN, THE FOURTH TIME IN THE SAME SITTING: `AO` went to plan 40 step 4,
-> > so the next one takes `AP`.** A–Z and
+> > so the next one takes `AP`.**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one
+> > takes `AQ`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3071,8 +3080,10 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AP** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
-> 2026-11-25, `AM` and `AN` passing the same day** (this line said `AM`, then `AN`, then `AO`); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
+> next check written takes **AQ** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
+> 2026-11-25 and all three passed, and `AP` to plan 42 step 2 the same day** (this line said `AM`,
+> then `AN`, then `AO`, then `AP` — **five corrections in one sitting, which is the argument for
+> reading the top banner's sentence instead of this one**); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
 > 64's steps 1 and 2, all on 2026-11-24 (this line said `AD` until then); `AJ` and `AK` were
 > claimed by plans 72 and 73 on 2026-11-25, and `AL` by plan 64 step 3 the same day (this line
 > said `AJ` until then — **it is the second time it went stale, so read the top banner's letter
@@ -4631,7 +4642,39 @@ which reopens the `WATCHED_FORGOT` "meter under no counts" hole that `DESIGN.md`
 the only surface to close — and closes "by accident of structure". It may arrive on its own the
 moment step 2's check puts a readable row in front of the user.
 
-# Plan 42 — Arc tracking for three more shows · **SIGNED OFF 2026-11-18, all seven as recommended. Seven steps, one show each with its own check, HxH → Naruto → Bleach. Needs no migration, so it does not collide with plan 40**
+# Plan 42 — Arc tracking for three more shows · **STEP 2 HANDED OVER 2026-11-25 — check `AP`, a measurement with NO CODE, and everything from step 3 on is gated on it. SIGNED OFF 2026-11-18, all seven as recommended. Seven steps, one show each with its own check, HxH → Naruto → Bleach. Needs no migration**
+
+> **Where this plan stands, 2026-11-25.**
+>
+> - **Step 1 — the sign-off.** Done 2026-11-18, the seven answers in `prd/28`'s own block.
+> - **Step 2 — the measurement. HANDED OVER, check `AP` open. No code at all**, and nothing from
+>   step 3 on may be written until it reports back: step 6 (Naruto) is written *only after* step 2
+>   says what else is in that group, and the whole plan **stops** if the HxH preview shows the 1999
+>   series as a season.
+> - **Steps 3–7 — not started.** Registry generalized, the import defect, then HxH → Naruto →
+>   Bleach.
+>
+> ⚠️ **STEP 2 COULD NOT BE RUN AS SIGNED, AND `prd/28` IS CORRECTED RATHER THAN WORKED AROUND.**
+> It said to open `app/series/preview.tsx` from Discover. **That route does not exist**: the only
+> `router.push` to it in the repo is `app/(tabs)/recommend.tsx`:261, so the Preview screen is
+> reached from **Recommendations** and shows only what the ranker recommends — an arbitrary
+> searched show cannot be opened there. Tapping a Discover poster opens `AddSeriesDialog`.
+>
+> **Where the data actually is, measured over the repo rather than recalled.** The Add dialog's
+> step-2 picker draws `src/components/EntryRow.tsx`, whose subtitle is the **kind label alone** —
+> titles and "Season N"/"Movie N", **no episode counts**. Episode counts exist on exactly **two**
+> surfaces: `app/series/preview.tsx`:355 and the Series Detail screen's own row,
+> `app/series/[id].tsx`:875. So three of step 2's four questions come off the Add dialog with
+> nothing written, and only question 3 needs a show added.
+>
+> **The route the user chose, 2026-11-25:** the Add dialog for the three structural questions, then
+> **Hunter x Hunter added alone** for the episode count. Two options were declined — adding all
+> three and reading each Detail screen (three Removes afterwards), and reading MAL's own site,
+> which is the one route that would **not** measure what this app's `groupIntoSeries` produces,
+> which is the whole point of correction 3.
+>
+> **This is a PRD corrected about a code fact, not a decision re-opened.** The step's intent,
+> its four questions and its stop condition are untouched.
 
 `prd/28-more-arc-tracked-shows.md`. The carried "What is still owed" entry, raised by the user
 2026-11-10 and deferred the same day ("skip it for now"). Promoted 2026-11-14 when the user chose it
