@@ -77,11 +77,16 @@ export interface SharedSeries {
    * whose status happens to be derived — which is backwards, since "1/4 seasons in and dropped" is
    * exactly the row a reader wants the number on.
    *
-   * It is also a plain tally rather than the status label's leading run, so a show with a gap
-   * (seasons 1 and 3 but not 2) reads "Watched 1/3 seasons" on the pill and 2/3 on the bar. That
-   * is not a bug and not new: the Series Detail screen already pairs `entryProgress`'s tally with
-   * `statusLabel`'s run for the same reason — the pill answers "where am I up to", the counter
-   * answers "how much have I got through".
+   * It is also a plain tally rather than the status label's leading run, so the two can give
+   * different numbers for one show: seasons 1 and 3 of 3 is a run of 1 and a tally of 2. The two
+   * questions are both worth answering — "where am I up to" against "how much have I got through"
+   * — but **whether one surface may print both at once is a per-surface decision, and the share
+   * page has now decided no** (plan 44). Series Detail's *phone* register still pairs them, its
+   * rollup sitting ~300px below the pill; its *wide* register stopped in plan 28 step 9, and
+   * `app/s/[slug].tsx`'s row follows the wide one — it drops a part-way show's label to the kind
+   * and leaves the tally as the row's only figures. So this comment is not authority for pairing
+   * the two here; the tally is published because a reader wants a number on a dropped show, which
+   * is the paragraph above.
    */
   progress: ProgressHalves;
 }

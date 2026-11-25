@@ -42,7 +42,12 @@ import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { REPOSITORY_URL } from '@/domain/contact';
 import { libraryTotals } from '@/domain/series';
 import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
-import { progressPhrase, statusLabel, type ProgressHalves } from '@/domain/statusLabel';
+import {
+  progressPhrase,
+  statusKindLabel,
+  statusLabel,
+  type ProgressHalves,
+} from '@/domain/statusLabel';
 import { scopedProgressHalves } from '@/domain/progressMeter';
 import { ProgressMeter } from '@/components/ProgressMeter';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
@@ -72,7 +77,10 @@ const SIDEBAR_WIDTH = 232;
  *    grounds that the app's "Watched X/Y" was shorthand its owner had learned and a puzzle to a
  *    stranger. Four design lenses then read the same label on the *home* screen as a template with
  *    its variables unfilled, and `statusKindLabel` adopted this wording in 2026-10-22's plan 28a.
- *    Both surfaces now say the same thing; the per-series row still shows the real figures.
+ *    Both surfaces now say the same thing; the per-series row still shows the real figures,
+ *    under the meter. As of plan 44 the row's own status line says "Part-way through" too, so
+ *    the chip and the rows beneath it no longer use two different words for one bucket — the row
+ *    was the last place on this page still printing the shorthand this comment calls a puzzle.
  *  - **`WATCHED_FORGOT` sits inside "Watched"**. It means "seen it, don't remember the details",
  *    which is a distinction that matters to the person tracking and to nobody else — and a bucket
  *    labelled "Watched (forgot details)" would publish something slightly embarrassing for no
@@ -598,7 +606,27 @@ function SeriesRow({
   // The halves the meter and the figures count, narrowed the same way the status just was — the
   // Library's own lens function, so a viewer and the owner cannot read one show differently.
   const halves: ProgressHalves = scopedProgressHalves(series.progress, scope ?? 'ALL');
-  const label = statusLabel(status);
+  // The *kind* for a part-way show, the full label for every other status — keyed on the status,
+  // like the `counts` line below, so a stray resolved entry cannot defeat it.
+  //
+  // Only `WATCHED_PARTIAL`'s label carries figures, and those figures count a **different thing**
+  // from the ones under the meter: `statusLabel` reads `leadingResolvedRun` — the consecutive run
+  // from season 1 — while `progressPhrase` reads the plain published tally. Seasons 1 and 3 watched
+  // of 3 is a run of 1 and a tally of 2, so this row used to read "Watched 1/3 seasons" above
+  // "2/3 seasons", 15-23px apart, to a stranger with no way to know which number means what. Both
+  // are correct; printing them that close is worse than printing either twice.
+  //
+  // This is the same decision `app/series/[id].tsx`'s wide hero pill took on the same facts (plan
+  // 28 step 9, prd/10 q2) — there the figures stayed and the label gave way, and the warrant was
+  // the distance between the two lines. The phone Detail pill keeps its figures because its rollup
+  // sits ~300px lower, beside the list it labels; nothing on this row is 300px from anything.
+  // So the next session's instinct to "restore the real label" here is the bug, not the fix.
+  //
+  // The other five statuses keep `statusLabel` verbatim, which for them *is* `statusKindLabel` —
+  // written as a branch rather than calling `statusKindLabel` unconditionally so that a future
+  // status whose label carries figures of its own still reaches this file's attention.
+  const label =
+    status.kind === 'WATCHED_PARTIAL' ? statusKindLabel(status.kind) : statusLabel(status);
   const colour = statusDotColor(status.kind);
   // The counts phrase, suppressed for `WATCHED_FORGOT` only. That status asserts the per-entry
   // marks are *unknown*, so "0/2 seasons" prints an unknown as a zero and sits under a pill saying
@@ -614,7 +642,8 @@ function SeriesRow({
       <View style={styles.statusLine}>
         <View style={[styles.dot, { backgroundColor: colour }]} />
         <Text variant="bodySmall" style={styles.statusText} numberOfLines={1}>
-          {/* The app's own label, verbatim — "Watched 3/5 seasons, 2/3 movies" and the rest. */}
+          {/* The app's own vocabulary — "Part-way through", "Dropped", "Plan to watch" and the
+              rest. The figures live one line down, under the meter, and only there. */}
           {label}
         </Text>
         {wide && <View style={styles.spacer} />}

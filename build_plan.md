@@ -75,6 +75,15 @@ check the user runs, and stop.
 > > understood. **`prd/28`'s step 2 was corrected in the same sitting**: the route it named does
 > > not exist. Plan 42's own section has the detail.
 > >
+> > 🧩 **PLAN 44 STEP 2 WAS THEN BUILT — the first code of the sitting — AND IS HANDED OVER AS
+> > CHECK `AQ`.** `AP` gates plan 42, so the plan order was walked past it to the next buildable
+> > thing, and that is plan 44 (plan 41 is gated behind 44 by its own heading). A part-way row's
+> > status line now reads **"Part-way through"** with no digits in it, and the figures stay under
+> > the meter where they were. **"CONTINUE" NOW MEANS PLAN 44 STEP 3** — the test,
+> > `__tests__/shareRowFigures.test.ts`, which is behaviour-neutral and needs no check of its own.
+> > Two open checks are now code-bearing (`AQ`, `AI`) and two are not (`AP` a measurement, `AL` a
+> > read).
+> >
 > > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
 > > sitting needs the room.)*
 > > **The plan order gave PLAN 40, and STEPS 2 AND 3 BOTH LANDED 2026-11-25.** Step 2 was the
@@ -223,7 +232,8 @@ check the user runs, and stop.
 > > THE SAME DAY — the third time in one sitting: `AN` went to plan 40 step 3, so the next one
 > > takes `AO`.**~~ **AND AGAIN, THE FOURTH TIME IN THE SAME SITTING: `AO` went to plan 40 step 4,
 > > so the next one takes `AP`.**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one
-> > takes `AQ`.** A–Z and
+> > takes `AQ`.**~~ **AND A SIXTH, THE SAME DAY: `AQ` went to plan 44 step 2 when that step
+> > landed, so the next one takes `AR`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3080,7 +3090,7 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AQ** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
+> next check written takes **AR** — **`AQ` went to plan 44 step 2 on 2026-11-25** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
 > 2026-11-25 and all three passed, and `AP` to plan 42 step 2 the same day** (this line said `AM`,
 > then `AN`, then `AO`, then `AP` — **five corrections in one sitting, which is the argument for
 > reading the top banner's sentence instead of this one**); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
@@ -4730,7 +4740,31 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 44 — The share row prints its figures twice, in two different numbers · **SIGNED OFF 2026-11-18, all seven as recommended, and taken first of the twelve because its q1 also decided plan 41. The part-way row becomes "Part-way through"**
+# Plan 44 — The share row prints its figures twice, in two different numbers · **STEP 2 BUILT AND HANDED OVER 2026-11-25 — check `AQ`, a browser at two widths. Step 3 (the test) is what is left. SIGNED OFF 2026-11-18, all seven as recommended, and taken first of the twelve because its q1 also decided plan 41. The part-way row becomes "Part-way through"**
+
+> ## Step 2 landed 2026-11-25 — the row now says "Part-way through", and the stale comment is re-aimed
+>
+> **Three edits, exactly the Scope's three minus the test.** `app/s/[slug].tsx`'s `SeriesRow` builds
+> `label` as `status.kind === 'WATCHED_PARTIAL' ? statusKindLabel(status.kind) : statusLabel(status)`
+> — **written as a branch rather than as an unconditional `statusKindLabel` call**, which is the one
+> implementation choice worth recording: for the other five kinds `statusLabel` already *is*
+> `statusKindLabel` (`src/domain/statusLabel.ts`:134 returns it directly), so the two spellings are
+> behaviourally identical today and the branch exists so that a seventh status whose label carries
+> figures of its own reaches this file rather than silently losing them. The comment carries the two
+> counting rules, the 15–23px, and the citation to the wide hero pill, because the next session's
+> instinct will be to restore the real label.
+>
+> `src/repositories/sharedLibraryMapping.ts`'s `progress` comment (q6, correction 6) was not merely
+> corrected but **re-aimed**: it used to cite Series Detail as authority that pairing the run and the
+> tally is fine, and it now says in terms that the pairing is a *per-surface* decision — the phone
+> register still pairs, the wide one stopped in plan 28 step 9, and this page follows the wide one.
+> `BUCKETS`' "one deliberate difference" list gained the clause that closes it: the row was the last
+> place on this page printing the shorthand that comment itself calls a puzzle.
+>
+> **No existing test moved and none needed to** — 91 suites / 1327 tests green, unchanged — which is
+> itself evidence for criterion 5, since nothing else source-reads this row. Step 3 is the new file
+> that pins the arithmetic, and it is deliberately *not* folded in here: `AQ` is a check on the
+> visible change; the test is a check on the decision.
 
 `prd/30-doubled-figures.md`. The carried "What is still owed" entry, found 2026-11-14 while writing
 `prd/27` and deliberately left out of it. Promoted the same day, round sixteen's pick, over §4(f)'s

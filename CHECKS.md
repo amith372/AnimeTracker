@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,9 +110,13 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AP`, `AI` AND `AL`**
+# What is left — **`AQ`, `AP`, `AI` AND `AL`**
 
-**`AP` is the newest and it is the one worth doing first**, because the whole of plan 42 is waiting
+**`AQ` is the newest** (plan 44 step 2, 2026-11-25) — a published share page in two browser widths,
+three things to look at, no deploy and no dashboard. It is the only one of the four that checks a
+change made in this sitting.
+
+**`AP` is next and it is the one gating the most work**, because the whole of plan 42 is waiting
 on it — and it is a **measurement**, not a verdict: you read four things off the screen and tell me
 what they say. Nothing is written, no code changed, and I cannot run it (no MAL credential on this
 machine, and guardrail #3 forbids reading MAL's pages for data).
@@ -487,8 +491,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AP` is the newest (plan 42 step 2,
-2026-11-25: read four things off the screen, no code) and it is the one gating real work**; plan
+These do not block the region move. Clear them whenever — **`AQ` is the newest (plan 44 step 2,
+2026-11-25: the share row's doubled figures, a browser at two widths)**, **`AP` is the one gating
+the most real work (plan 42 step 2, 2026-11-25: read four things off the screen, no code)**; plan
 40's three (`AM`, `AN`, `AO`) were all written AND passed on 2026-11-25, so after `AP` the oldest
 open one is `AL`** (plan 64 step 3,
 2026-11-25, a read), and `AI` is the other open one (plan 64 step 2,
@@ -505,6 +510,36 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AQ. Plan 44 step 2 — does a shared row still say its progress twice?** Written
+  2026-11-25. **A browser on the published share page, at two widths.** No deploy, no dashboard, no
+  device, and nothing to set up beyond having a share link (Library → three-dot menu → Share list).
+
+  **What changed.** A part-way show's row used to print its progress on two lines 15-23px apart,
+  and the two lines counted *different things*: the status line counted the consecutive run from
+  season 1, the line under the meter counted the plain tally. Seasons 1 and 3 watched of 3 read
+  "Watched 1/3 seasons" above "2/3 seasons" — both correct, and a stranger has no way to know which
+  is which. The status line now says **"Part-way through"** with no numbers in it; the figures stay
+  where they were, under the meter.
+
+  Open your share link and do this **twice: once in a window narrower than 900px, once at 900px or
+  wider.** The status block moves from under the title to beside it at that width, so both have to
+  be looked at.
+
+  1. **Find a part-way show.** Its row should read a status line with **no digits in it**
+     ("Part-way through"), then the meter, then one line of figures ("12/18 seasons, 2/4 movies").
+     **Failure looks like:** the figures appearing twice on the row, or the status line still
+     reading "Watched 12/18 seasons", or the status line ending in an ellipsis (...).
+  2. **Find a dropped show, or a currently-watching one.** Its figures line must **still be there**.
+     **Failure looks like:** a row whose status carries no numbers losing its figures line
+     altogether — that is the one way this change could take information away rather than
+     de-duplicate it, and it is worth the extra look.
+  3. **If you have a show you watched out of order** — an early season unwatched and a later one
+     watched — look at that row specifically. The two numbers that used to disagree should now be
+     one number. **Failure looks like:** any two figures on that row that are not the same.
+
+  Nothing else on the page should have moved: the filter chips, the covers, the titles and the
+  genre lines are untouched, and so is every other screen in the app.
 
 - [ ] **AP. Plan 42 step 2 — what does grouping actually put in these three series?** Written
   2026-11-25. **No code in this step at all, and the rest of plan 42 cannot be written until it
