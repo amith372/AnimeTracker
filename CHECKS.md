@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ **CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,7 +110,13 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AI` AND `AL`**
+# What is left — **`AI`, `AL` AND `AM`**
+
+**`AM` was added 2026-11-25 — plan 40 step 2, the `drop_reasons` migration.** It is a
+`db push --remote` and a `migration list --remote`, and **it ships with a stated shortfall you
+chose**: the three SQL-editor statements `prd/26` signed off cannot be run here, so the containment
+constraint is verified as *declared* and never as *refusing*. Full wording under "Not part of the
+gate" below.
 
 **Everything that is not a live check is done, 2026-11-25.** `AG` passed (plan 63 closed), and so
 did **all three unlettered reading checks** — the provenance pointers, the citations with no pointer
@@ -474,7 +480,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AL` is the newest (plan 64 step 3,
+These do not block the region move. Clear them whenever — **`AM` is the newest (plan 40 step 2,
+2026-11-25: apply one migration), `AL` is next (plan 64 step 3,
 2026-11-25, a read), and `AI` is the other open one (plan 64 step 2,
 2026-11-24: the invalid-secret observation). `AG` passed 2026-11-25 and this line said it was still
 open until then**; everything after them is older. `AD`, `AE` and `AF` were all reported 2026-11-24,
@@ -489,6 +496,57 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AM. Plan 40 step 2 — apply the `drop_reasons` migration.** Written 2026-11-25. No device,
+  no emulator, no dashboard: two commands in this repo.
+
+  **What it is.** `series.drop_reason` holds one code, so the six drop-reason chips behave as a
+  radio group — picking "Too long" clears "Boring", which is the thing you raised on 2026-11-10
+  mid-check-6. This migration adds `drop_reasons`, a jsonb array that can hold any subset of the
+  six, backfills every existing single reason into a one-element set, and re-points `add_series` at
+  the new column. **Nothing on screen changes yet** — the app still reads the old column until
+  step 3, which ships with this one.
+
+  **Run it — and `--remote` is not optional:**
+
+  ```bash
+  npx supabase db push --remote
+  npx supabase migration list --remote
+  ```
+
+  `db push --remote` prints what it is about to apply and asks for confirmation — say yes. **It
+  will name `20261125000000_series_drop_reasons.sql` and nothing else.** Without `--remote` these
+  commands target the local Docker stack and fail `ECONNREFUSED 127.0.0.1:54322`, which says
+  nothing about the hosted project (see `AF`, which shipped with the wrong flag).
+
+  **Measured 2026-11-25, before the push:** `migration list --remote` showed **22 applied on both
+  sides with no drift**, and `20261125000000` with an empty `remote` column — pending. **After the
+  push it should read 23 on both sides**, that row filled in.
+
+  **Passes if** the push completes without error and the list then shows 23 both sides, no drift.
+  **Fails if** the push errors on any statement, if the list shows drift, or if `20261125000000`
+  is still pending afterwards. Claude has already run `npx jest` (90 suites / 1295 tests) and
+  `npx tsc --noEmit` clean, so a failure here is about Postgres and not about the repo.
+
+  **Why a clean push is worth more than "the file ran".** A migration is recorded only once its
+  statements commit — the lesson `AF` paid for — so this establishes that Postgres accepts the
+  constraint expression on the column, that the backfill ran, and that the `create or replace` of
+  `add_series` landed with the new column name in **both** halves of its insert. That last one is
+  the only failure in this step with no symptom at all: the row would insert successfully and
+  simply arrive with no reasons on it.
+
+  ⚠️ **THE STATED SHORTFALL, YOUR DECISION 2026-11-25, RECORDED RATHER THAN SMOOTHED OVER.**
+  `prd/26` step 2 signed off a check of three statements in the SQL editor: an insert of
+  `'["NONSENSE"]'` **refused**, one of `'["BORING","TOO_LONG"]'` **accepted**, and
+  `select count(*) from series where drop_reason is not null and drop_reasons is null` returning
+  **0**. You cannot run SQL against the project and this repo has no dev or staging database, so
+  none of the three will be run. **So the containment constraint is known to be declared and
+  validated, and is NOT known to have refused anything — and the backfill's completeness is
+  inferred from the statement committing rather than counted.** Same treatment as `AF`'s
+  measurement 2, and the same rule applies: **do not write this up later as though an insert was
+  seen to fail.** The nearest real exercise of the constraint is step 3's own check, where the
+  chips write a set through the live path — though the chips cannot produce a code outside the six,
+  so the refusal half has no user-runnable form at all.
 
 - [x] **AD. PASSED 2026-11-24, user-reported — and it is the first time this feature has ever
   performed its only write.** Plan 63 step 1. **The `NEW` badge had never once been drawn from real

@@ -28,10 +28,16 @@ export type DropReason =
  *  - `LOST_INTEREST` is the honest common case that is *no verdict on the show*. Without it people
  *    pick `BORING` for it, and `BORING` stops meaning anything.
  *
- * **This list and the `check` constraint in `20261019020000_series_drop_reason.sql` must agree** —
+ * **This list and the `check` constraint in `20261125000000_series_drop_reasons.sql` must agree** —
  * a code here that Postgres does not allow is a write that 400s at the moment the user taps a
  * chip, and a code there that is missing here is one nothing can ever set.
  * `__tests__/dropReason.test.ts` reads the migration and holds the two together.
+ *
+ * **The authoritative constraint moved on 2026-11-25** (prd/26 step 2), from the single-code
+ * `drop_reason` column to the `drop_reasons` jsonb array that replaced it. The old column and its
+ * own `check` are still in the table, backfilled and no longer written, until a later migration
+ * drops them (prd/26 q3) — so this list is held against the new file, which is the one a write
+ * actually passes through.
  */
 export const DROP_REASONS: DropReason[] = [
   'BORING',

@@ -41,6 +41,15 @@ check the user runs, and stop.
 > > MEANS A PLAN 64 STEP**: the next buildable step is whatever the plan order gives below, and two
 > > sign-offs (plans 72 and 73) are still waiting on the user.
 > >
+> > **The plan order gave PLAN 40, and its STEP 2 LANDED 2026-11-25** — the `drop_reasons`
+> > migration, check `AM` open, the user's to apply. **So "CONTINUE" NOW MEANS PLAN 40 STEP 3**
+> > (`DropReason[]` through the eleven client consumers), **and it is GATED ON `AM`**: steps 2 and 3
+> > are one deploy by `prd/26`'s own non-negotiable ordering, so step 3 must not land before the
+> > user has reported that the migration applied — between the two, every library read would ask
+> > Postgres for a column that is not there yet. `AM` carries a stated shortfall the user chose with
+> > it in front of them; plan 40's own section holds it, and it is not to be rounded up later.
+> > **Plan 37's step 3 is closed as abandoned, which is why the order skipped past it.**
+> >
 > > **`AI` needs the dashboard and asks the user to break something on purpose:** with
 > > `MAL_CLIENT_ID` set to an invalid value, the button must say *MyAnimeList isn't accepting
 > > requests from this app* instead of **"No new seasons found"**. It ends by restoring the secret,
@@ -165,7 +174,8 @@ check the user runs, and stop.
 > > now plan 72's, claimed in `prd/58` on the round-thirty-nine pick, so the next one takes `AK`.**~~
 > > **AND AGAIN, THE SAME DAY — round forty ran in the same sitting: `AK` is plan 73's, claimed in
 > > `prd/59`, so the next one takes `AL`.**~~ **AND AGAIN, THE SAME DAY: `AL` went to plan 64
-> > step 3, written when that step landed, so the next one takes `AM`.** A–Z and
+> > step 3, written when that step landed, so the next one takes `AM`.**~~ **AND AGAIN, 2026-11-25:
+> > `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3021,7 +3031,8 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AM** — `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
+> next check written takes **AN** — **`AM` went to plan 40 step 2 on 2026-11-25** (this line said
+> `AM` until then); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
 > 64's steps 1 and 2, all on 2026-11-24 (this line said `AD` until then); `AJ` and `AK` were
 > claimed by plans 72 and 73 on 2026-11-25, and `AL` by plan 64 step 3 the same day (this line
 > said `AJ` until then — **it is the second time it went stale, so read the top banner's letter
@@ -4499,12 +4510,52 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 40 — A dropped show takes more than one reason · **SIGNED OFF 2026-11-18, all seven as recommended. Buildable: one migration (the user applies it), then the dialog. The `check` cannot be read back from this machine — a live insert that must fail is the verification**
+# Plan 40 — A dropped show takes more than one reason · **STEP 2 BUILT 2026-11-25; CHECK `AM` IS OPEN AND IT SHIPS WITH A STATED SHORTFALL. SIGNED OFF 2026-11-18, all seven as recommended. Steps 3 and 4 are what is left, and step 3 is ONE DEPLOY with step 2**
 
 `prd/26-many-drop-reasons.md`. The carried "What is still owed" entry, raised by the user
 2026-11-10 mid-check-6: "Boring" and "Too long" are not alternatives, and today picking the second
 clears the first. Promoted 2026-11-14 when the user chose it over the share page's type sizes, the
 ×'s destination and arc tracking.
+
+> **Where this plan stands, 2026-11-25.**
+>
+> - **Step 1 — the sign-off.** Done 2026-11-18, the seven answers in `prd/26`'s own block.
+> - **Step 2 — the migration, and nothing else. BUILT.**
+>   `supabase/migrations/20261125000000_series_drop_reasons.sql` — the `drop_reasons` jsonb column
+>   with q1's three-conjunct constraint, the table grants re-stated, the backfill, and
+>   `create or replace add_series` reading the new key. `__tests__/dropReason.test.ts` re-pointed at
+>   it and extended from 7 tests to 12. **90 suites / 1295 tests, `tsc --noEmit` clean.** Nothing
+>   client-side changed, so the app still reads `drop_reason` and is unchanged. **The user applies
+>   it — check `AM`.**
+> - **Steps 3 and 4 — not started.** Step 3 is `DropReason[]` through the eleven consumers and is
+>   **one deploy with step 2**; step 4 is the taste profile's two readers.
+>
+> ⚠️ **`AM` SHIPS WITH A SHORTFALL, DECIDED BY THE USER 2026-11-25, AND IT IS THE SAME SHORTFALL
+> `AF` CARRIES.** `prd/26` step 2's check is three statements in the Supabase SQL editor — an
+> insert of `'["NONSENSE"]'` refused, one of `'["BORING","TOO_LONG"]'` accepted, and
+> `count(*) = 0` on rows that lost a reason. **The user cannot run SQL against the project and this
+> repo has no dev or staging database** (`AF`'s own record; the local stack needs Docker, which is
+> absent), so that half was put to them and they chose to record it as unobserved rather than
+> invent a substitute. **So the containment operator is known to be DECLARED and never known to
+> have REFUSED anything** — do not write it up later as though an insert was seen to fail.
+>
+> **What a clean `db push --remote` does establish**, by the lesson `AF` paid for — a migration is
+> recorded only once its statements commit: the constraint expression is one Postgres accepts on
+> the column (a malformed one errors at `add column`), the backfill ran, and the
+> `create or replace` landed with the new column name in both halves of the insert — which is the
+> one failure in this step with no symptom at all, since the row would insert successfully and
+> simply arrive with no reasons on it. **Measured 2026-11-25, before the push:** `migration list
+> --remote` shows **22 applied on both sides, no drift**, with `20261125000000` local-only and its
+> `remote` column empty.
+>
+> **One hazard found while building and deliberately left as signed.** q1's expression relies on
+> `jsonb_typeof(...) = 'array'` being evaluated before `jsonb_array_length(...) > 0`, and
+> **Postgres does not guarantee `AND` short-circuits** — `jsonb_array_length` raises on a
+> non-array rather than returning null. The signed expression was built verbatim because the
+> outcome is identical where it matters (a `'{}'` write is rejected either way, with an array-length
+> error instead of a check violation) and **nothing in the app can write `'{}'` to this column**.
+> `drop_reasons <> '[]'::jsonb` would be the error-free spelling of the same conjunct if it ever
+> matters.
 
 **Four steps, and steps 2 and 3 are one deploy.** A migration (new column, containment constraint,
 backfill, and `create or replace add_series`), then `DropReason[]` through eleven client consumers,
