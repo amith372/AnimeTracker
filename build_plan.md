@@ -155,8 +155,11 @@ check the user runs, and stop.
 > > outside it. ~~**The next check written
 > > takes AB** — A–Z and AA are spent.~~ ~~**CORRECTED 2026-11-23: the next one takes `AD`.**~~
 > > ~~**CORRECTED AGAIN 2026-11-24: `AD` and `AE` are now plan 63's, so the next one takes `AF`.**~~
-> > **AND AGAIN, THE SAME DAY: `AF` and `AG` went to plan 63's steps 3 and 4, `AH` to plan 64
-> > step 1 and `AI` to its step 2, so the next one takes `AJ`.** A–Z and
+> > ~~**AND AGAIN, THE SAME DAY: `AF` and `AG` went to plan 63's steps 3 and 4, `AH` to plan 64
+> > step 1 and `AI` to its step 2, so the next one takes `AJ`.**~~ ~~**AND AGAIN, 2026-11-25: `AJ` is
+> > now plan 72's, claimed in `prd/58` on the round-thirty-nine pick, so the next one takes `AK`.**~~
+> > **AND AGAIN, THE SAME DAY — round forty ran in the same sitting: `AK` is plan 73's, claimed in
+> > `prd/59`, so the next one takes `AL`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -966,8 +969,16 @@ check the user runs, and stop.
 > re-deriving them**, and read the candidate closely enough to add one more.
 >
 > ~~**Twelve sign-offs are now waiting.**~~ ~~**ONE is, as of 2026-11-20: plan 48.**~~ ~~**NONE are,
-> as of 2026-11-21**~~ ~~**TWO are, as of 2026-11-22 — plans 68 and 69**~~ **NONE are, as of
-> 2026-11-23: both were signed the day after they were written. Everything below about the twelve
+> as of 2026-11-21**~~ ~~**TWO are, as of 2026-11-22 — plans 68 and 69**~~ ~~**NONE are, as of
+> 2026-11-23: both were signed the day after they were written.**~~ ~~**ONE IS, AS OF 2026-11-25:
+> PLAN 72.**~~ **TWO ARE, AS OF 2026-11-25 — PLANS 72 AND 73**, rounds thirty-nine and forty, both
+> written in one sitting because the user asked for a second ("continue to another once youre done").
+> **Plan 72** (`prd/58`) — seven questions, **q1 asked alone**, check `AJ`; read its findings 2, 3 and
+> 5 before answering anything, two of which correct the pool entry it came from and one of which
+> makes the plan smaller. **Plan 73** (`prd/59`) — seven questions, **q1 asked alone**, plus a
+> **STEP 0 GATE** on two ARIA facts the existing reading does not settle, check `AK`; its entry was
+> wrong in four places and q2 is unanswerable until step 0 lands. **Both are unbuilt and neither is
+> signed.** **Everything below about the twelve
 > stays historical** — plan 48 was signed the day its measurement was taken, and plans 55, 56, 57,
 > 59 and 60 were each signed the day they were written or the day after (2026-11-18 through
 > 2026-11-20). The other eleven were signed 2026-11-18 — plans 40, 41, 42, 44, 45, 49, 50, 51, 52,
@@ -1155,6 +1166,66 @@ check the user runs, and stop.
 > off the same day**)
 > and the entry-preview failure (`prd/57`/plan 71, signed the same day). It wrote **two** PRDs and
 > brought **two** new candidates in, so the pool is non-empty and **round thirty-nine need not sweep.**
+>
+> ### Round thirty-nine RAN 2026-11-25 — **it did not need to sweep and brought one of its own
+> anyway, and the one it brought it then KILLED by verifying it.** The user picked the widest of the
+> four: `prd/58-the-refetch-that-takes-the-screen-away.md` and **plan 72**, **awaiting sign-off:
+> seven questions, q1 asked alone, check `AJ` claimed.** What the round found is in that file — seven
+> findings, three of which change the plan; read findings 2, 3 and 5 before any code.
+>
+> **The candidate it brought and killed, recorded so nobody re-derives it:** the three
+> version-segment disciplines (`DETAIL_CACHE_VERSION`, `RECS_CACHE_VERSION`,
+> `PERSISTED_CACHE_VERSION`) looked comment-only, which would have been a live defect — and the
+> `api_cache` half is **already enforced by tests**. `__tests__/detailFields.test.ts` pins the two
+> `DETAIL_FIELDS` strings byte-identical (verified equal, 146 chars) and the client/server `v5`
+> match; `__tests__/apiCacheKeyShape.test.ts` covers the four key spaces against the live
+> constraint. **What survived is narrower and is now a pool entry below**: the identical coupling on
+> `PERSISTED_CACHE_VERSION` is enforced by a comment alone.
+>
+> **The round's own lesson, and it is the mirror of round thirty-eight's:** that round learned a pool
+> entry's named *hazard* is a hypothesis. This one learned **a brought candidate's named *gap* is a
+> hypothesis too, and the cheapest way to test it is to look for the test that would already catch
+> it.** One grep of `__tests__/` for the constant's name was the whole of it, and it turned a
+> four-constant PRD into a one-constant pool line.
+>
+> - **`PERSISTED_CACHE_VERSION` is held by a comment, where the identical coupling is held by a
+>   test.** `src/domain/persistedQueries.ts`:40's own header makes it a standing rule — "bump this
+>   whenever that shape changes", the stored shape being `Series[]` as `seriesMapping.ts` builds it —
+>   and `__tests__/persistedQueries.test.ts`:123-124 asserts only that it is a non-empty string. The
+>   repo enforces the same hazard for `api_cache` with a real test (`detailFields.test.ts`), so this
+>   is an **asymmetry, not an oversight in principle**, which is also why it is weak: **the shape has
+>   NOT drifted since `v1` was set** — verified by diffing `src/domain/series.ts`, `types.ts` and
+>   `seriesMapping.ts` across `fc4237f..HEAD`, where the only change is comment text re-pointing
+>   plan 14's deleted PRD. **So this is a missing guard, not a live bug**, and what makes it a PRD
+>   rather than a one-line test is that a test has to decide what "the stored shape" *is* — pinning
+>   field names means the test fails on a rename that does not change the wire shape, and pinning
+>   nothing means it never fails. Narrow, zero behaviour change, no migration.
+>
+> ### Round forty RAN 2026-11-25 — **the SECOND round of one sitting, at the user's instruction
+> ("continue to another once youre done"), and the inherited entry it took was wrong in four places
+> at once.** It is `prd/59-four-roles-with-no-container.md` and **plan 73**, **awaiting sign-off:
+> seven questions, q1 asked alone, a STEP 0 GATE on the two ARIA facts the existing reading does not
+> settle, check `AK` claimed.** The four corrections are in the pool entry above and the nine findings
+> are in the file. **The one-per-sitting rule is relaxed for this sitting only and is NOT amended** —
+> the user asked for the second PRD explicitly.
+>
+> **The round's own lesson, and it is the cheapest finding of the sitting: the correction was already
+> in the repo, in a file written for a different plan.** Everything that reshaped this PRD's scope
+> came from `docs/research/aria-state-attributes.md` §8 — `tab`'s MUST-level required context against
+> `radio`'s having none — which plan 70's step 0 wrote three days earlier and which the pool entry
+> itself pointed at ("read `prd/56` finding 5's role/attribute table"). **It pointed at the wrong
+> section of the right file**: finding 5 is the attribute table and settles nothing about containers;
+> §8 of the research file is what splits the four sites into two classes. **So "the reading is already
+> paid for" is worth checking against the reading rather than against the entry that cites it** — the
+> citation was one section off, and the section it missed is the one that decides whether the plan is
+> worth building.
+>
+> **Second lesson, a sibling of round thirty-eight's: a pool entry's named hazard is a hypothesis,
+> and a `node_modules` read is how you settle it.** One `cat` of
+> `propsToAccessibilityComponent.js` — nineteen lines of map — falsified the whole "each one changes
+> what element is emitted" claim the entry told a round to design around. **Three rounds running, the
+> inherited entry's named hazard has not survived contact with the source**, and in all three cases
+> the source was a file already in `node_modules/`.
 > **The two sittings collided on numbering** — both drafted as `prd/56`/plan 70, and the second
 > renumbered to `57`/`71` on landing because the first had committed those numbers. **Two sittings in
 > one day take the next two numbers, not the same one twice**; nothing else about either changed.
@@ -1187,7 +1258,32 @@ check the user runs, and stop.
 >   it failed"), and `prd/55` finding 6 holds the reading. Narrow, client-visible, two files, no
 >   migration. **It needs wording the user signs off on**, which is why plan 69 was not allowed to fix
 >   it in passing.
-> - **No `tablist` and no `radiogroup` exists anywhere in the repo**, so every `role="tab"` and
+> - ~~**No `tablist` and no `radiogroup` exists anywhere in the repo.**~~ **TAKEN by round forty
+>   2026-11-25 — `prd/59`, plan 73, AWAITING SIGN-OFF: seven questions, q1 asked alone, a STEP 0
+>   GATE, check `AK` claimed.** The sites are real; the entry is **wrong about almost everything that
+>   decides the plan**, and four corrections outlive it. **(1) Its named hazard is FALSIFIED — neither
+>   role changes the emitted DOM element.** `propsToAccessibilityComponent.js`:11-30's
+>   `roleComponents` map holds nineteen entries and **neither `tablist` nor `radiogroup` is among
+>   them**, so the lookup returns `undefined` and a `div` carries the role as an attribute.
+>   `EntryRow.tsx`:13-19's hazard class is not reached. **That is the THIRD inherited entry running
+>   whose named hazard evaporated on a read** (thirty-seven's `validateDOMNesting`, thirty-eight's
+>   Paper-forwarding, this). **(2) It is TWO classes with TWO obligations, and the repo already has
+>   the citation** — `docs/research/aria-state-attributes.md` §8: `tab` has
+>   `Required Context Role: tablist` at **MUST** level, and **`radio` has no `Required Context Role`
+>   row at all**, its grouping being a **SHOULD**. So the two `tab` sites are conformance failures and
+>   the two `radio` sites are shortfalls; "the container role ARIA requires" is true of half of them.
+>   **This is also the finding that justifies the plan.** **(3) It undercounts: five groups, not
+>   four** — `index.tsx`'s `COUNT_SCOPES.map` renders a second set of the same `role="tab"` component,
+>   and the Status rows' only wrapper also holds a heading, a nested conditional block and a prose
+>   paragraph, so that site needs a **new element** rather than a prop. **(4) On native the roles are
+>   NOT silent and the user cannot verify them**: `ReactAccessibilityDelegate.kt`:695-709 sets a
+>   spoken `roleDescription` of **"Radio Group"** / **"Tab List"**, and there is no device here that
+>   can install TalkBack — though two of the five groups are web-only (`useIsWideWeb` is
+>   `Platform.OS === 'web' && width >= …`) and cannot be reached on native at all. **And one prior
+>   question it never raised:** these tabs control no `tabpanel` and carry no `aria-controls`, so
+>   **`tab` may be the wrong role and the fix may be to change the child rather than add a
+>   container** — which is what step 0 gates. The entry, as round thirty-eight left it:
+>   every `role="tab"` and
 >   `role="radio"` in the app sits without the container role ARIA requires: `app/(tabs)/index.tsx`:1163,
 >   `app/(tabs)/recommend.tsx`:757, `src/components/AddSeriesDialog.tsx`:333 and
 >   `app/series/[id].tsx`:580 (`grep -rn "tablist\|radiogroup" app/ src/` returns nothing). **Found
@@ -1209,8 +1305,29 @@ check the user runs, and stop.
 >   the only one of the three that would be a fourth convention rather than the end of one, which is
 >   exactly why plan 70 refused it.
 >
-> - **A persisted library that painted correctly is discarded for a `LoadFailure` the moment a
->   background refetch fails.** `useLibrary` returns `error: query.error`
+> - ~~**A persisted library that painted correctly is discarded for a `LoadFailure` the moment a
+>   background refetch fails.**~~ **TAKEN by round thirty-nine 2026-11-25 — `prd/58`, plan 72,
+>   AWAITING SIGN-OFF: seven questions, q1 asked alone, check `AJ` claimed.** The entry is right
+>   about the defect and **wrong about how it is reached, which is the fourth round running in which
+>   an inherited entry had to be corrected rather than built from.** Two corrections outlive it.
+>   **(1) The cold-offline-start claim is FALSIFIED**: `staleTime: Infinity` (`queryClient.ts`:15)
+>   means a restored query is not stale, `refetchOnMount` only refetches a stale query, so an offline
+>   cold start issues **no fetch at all** and cannot produce this error — **so plan 71's finding 8
+>   needs re-reading before plan 71 is built, because whatever blocked its offline check, this was
+>   not the mechanism.** **(2) The real trigger is unconditional and on a timer, so this is not an
+>   edge case**: `realtime.ts`:89-93 invalidates the library every **60 seconds** regardless of
+>   whether anything changed or the device is online (and `:81-86` does it on every foreground), and
+>   an invalidated query *is* stale — which is what re-opens the path `staleTime: Infinity` otherwise
+>   closes. A user with the app open on a dropped connection loses their painted library within ~60s
+>   and keeps losing it. **And the plan is SMALLER than the entry implies**: TanStack Query already
+>   computes the distinction (`queryObserver.js`:399-402 — `isLoadingError = isError && !hasData`,
+>   `isRefetchError = isError && hasData`), so this is a precedence choice between two flags the
+>   observer hands us, not new state. **The lesson, and it is the entry's framing rather than its
+>   finding that was wrong: a pool entry's named TRIGGER is a hypothesis too, not just its named
+>   hazard** — round thirty-eight learned the second half, and building against this entry's sentence
+>   would have produced a check that passes while the bug is live. The entry, as round thirty-eight
+>   left it:
+>   `useLibrary` returns `error: query.error`
 >   (`src/repositories/AnimeRepository.ts`:73) with **no regard for whether `query.data` exists**, and
 >   every screen gated on it replaces real, freshly painted content with "Couldn't load your library."
 >   — `app/series/[id].tsx`:170, `app/(tabs)/index.tsx`:419, `app/(tabs)/recommend.tsx`:632,
@@ -4643,6 +4760,114 @@ thing worth building was in neither the entry nor the asking.**
 - **None of this is visible to the test suite**, which is why it survived three rounds of the asking:
   every dropped-series fixture is `liked: false` and every expected figure reads "positive 9/9 = 1" —
   the flattening recorded as expected behaviour, incidental to a drop-rate assertion.
+
+# Plan 73 — Four roles with no container · **AWAITING SIGN-OFF, written 2026-11-25. Seven questions, q1 asked alone, plus a STEP 0 GATE — two ARIA facts the existing reading explicitly does not settle, and q2 is unanswerable before it lands. Check `AK` is claimed. No migration, no deploy, no new dependency. REBASES ON PLAN 70: four shared files, and its `AddSeriesDialog` step must land after plan 70's or the two disagree about what that row announces**
+
+`prd/59-four-roles-with-no-container.md`. Round forty's pick, inherited from round thirty-eight,
+where `prd/56` finding 7 recorded it and scoped it out of plan 70 on purpose.
+
+**The defect in one sentence:** `grep -rn "tablist\|radiogroup" app/ src/` returns nothing, so every
+`role="tab"` and `role="radio"` in the app sits outside the container its role expects.
+
+**The entry was wrong in four places and the plan is a different shape for it. Read all four before
+answering any question.**
+
+- **Its named hazard does not exist.** `propsToAccessibilityComponent.js`:11-30's `roleComponents`
+  map has nineteen entries and **neither `tablist` nor `radiogroup` is in it**, so the lookup returns
+  `undefined` and the emitted element does not change — a `div` with the role as an attribute.
+  Criterion 3 is now *that no DOM element changes*, the inverse of what the entry told a round to
+  design around.
+- **Two classes, two obligations, already cited in the repo.**
+  `docs/research/aria-state-attributes.md` §8: `tab` has `Required Context Role: tablist` at **MUST**
+  level (ARIA 1.2 §5.2.7), and **`radio` has no such row at all** — its grouping is a **SHOULD**. So
+  `index.tsx`:1171 and `recommend.tsx`:763 are conformance failures; `[id].tsx`:580 and
+  `AddSeriesDialog.tsx`:333 are shortfalls. **q1 (a) recommends fixing only the MUST half.**
+- **Five groups, not four, and one site has nowhere to put the role.** `index.tsx`'s `COUNT_SCOPES.map`
+  renders a second set of the same `role="tab"` component, uncounted by the entry; and the Status
+  rows' only wrapper (`webFilterColumnContent`) also holds a `SectionLabel`, a conditional nested
+  block and a prose paragraph, so a `tablist` cannot go on it. **That site needs a new element.**
+- **On native the roles are audible, and that half is unverifiable here.**
+  `ReactAccessibilityDelegate.kt`:695-709 sets a spoken `roleDescription` — **"Radio Group"** /
+  **"Tab List"** (`values/strings.xml`:42-62) — so this adds an announcement rather than a silent
+  attribute. **There is no device here that can install TalkBack**, which bounds check `AK`. Two of
+  the five groups are web-only anyway (`useIsWideWeb` = `Platform.OS === 'web' && width >= …`).
+
+**The prior question the entry never raised, and the reason for step 0: these tabs control no
+`tabpanel` and carry no `aria-controls`.** The Library sidebar rows filter a grid; the Catch-up kind
+tabs switch a list section. **If `tab` is the wrong role, the fix is to change the child role, not to
+add a container** — and the existing reading settles neither what `tablist` requires of its owned
+elements nor whether an intervening roleless element satisfies §5.2.7 containment (which
+`recommend.tsx`'s `ScrollView` interposes). **Step 0 is a GATE on q2**, and plan 70's step 0 is the
+precedent: it fired and corrected six of its nine claims.
+
+**What this plan must NOT touch:** the state attributes. `aria-selected` on a tab and `aria-checked`
+on a radio are valid whatever the parent is (cited, same §8) and they are **plan 70's**, signed and
+unbuilt. Nor `AppChip`'s role prop and its eight roleless callers — a roleless `Pressable` has no
+role to contain, and that is plan 70's q3.
+
+
+# Plan 72 — The refetch that takes the screen away · **AWAITING SIGN-OFF, written 2026-11-25. Seven questions, q1 asked alone (it decides whether this is a one-function plan or a four-screen one). Check `AJ` is claimed. No migration, no Edge Function change, no deploy. It shares `app/series/[id].tsx` with plans 70 and 71 and `app/(tabs)/recommend.tsx` with **plan** 59 (`prd/45` — not `prd/59`, which is plan 73; the two numbers are a step apart and this file has collided on that before) — in all three cases a different region, and this plan touches those files' COMMENTS unless q1/q3/q6 say otherwise**
+
+`prd/58-the-refetch-that-takes-the-screen-away.md`. Round thirty-nine's pick, inherited from round
+thirty-eight — the widest of the four candidates put up, and the user chose it.
+
+**The defect in one sentence:** `useLibrary` (`src/repositories/AnimeRepository.ts`:73) returns
+`error: query.error` raw, so a failed *refresh* of a library that is already correctly on screen
+reports the same error as a failed *first load*, and four screens respond by replacing the library
+with "Couldn't load your library."
+
+**Three of the PRD's seven findings decide the plan, and two of them correct the pool entry this
+plan came from. Read these before any code.**
+
+- **The entry's trigger is FALSIFIED — an offline cold start cannot produce this.**
+  `queryClient.ts`:15 sets `staleTime: Infinity`, so a query restored from disk is not stale, and
+  `refetchOnMount` only refetches a stale query: the cold offline start issues **no fetch at all**.
+  **Consequence beyond this plan: plan 71's finding 8 needs re-reading before plan 71 is built**,
+  because it named this as what made its offline check impossible and that is not the mechanism.
+- **The real trigger is unconditional and on a 60-second timer.** `realtime.ts`:89-93 invalidates
+  the library every `PERIODIC_MS = 60_000` regardless of whether anything changed or the device is
+  online, and `:81-86` does the same on every foreground. An invalidated query *is* stale, which
+  re-opens the path `staleTime: Infinity` otherwise closes. With `retry: 1` that is two failed
+  attempts, and then `query.js`:522-534 sets `status: "error"` while spreading `...state`, so the
+  good data is still there. **A user with the app open on a dropped connection loses their painted
+  library within ~60 seconds and keeps losing it.** Not an edge case.
+- **The plan is SMALLER than the entry implies, because TanStack Query already computes the
+  distinction.** `queryObserver.js`:399-402 ships `isLoadingError = isError && !hasData` and
+  `isRefetchError = isError && hasData`. So this is a precedence choice between two flags the
+  observer already hands us — one function and four comments — not new state and not a new cache
+  concept. `@tanstack/query-core` 5.107.1 in the tree.
+
+**Two things a sign-off must not get wrong.**
+
+- **The `LoadFailure` branch is RIGHT and must not be moved or deleted.** All four gates are
+  deliberately ordered *before* their empty state, each with a comment recording the bug it
+  prevents: "Nothing here yet" to someone with a full library (`index.tsx`:418-420), "Nothing looks
+  unfinished" (`reconcile.tsx`:213-215), "you're all caught up!" (`recommend.tsx`:633-635), "Not
+  found" (`AnimeRepository.ts`:85-87). A fix that relaxes the gate without preserving the
+  no-data case re-introduces four separately-recorded bugs. **Criterion 2 is that all four comments
+  stay true statements about the code.**
+- **One hook feeds all four screens, and that is the hazard rather than the convenience.**
+  `useSeries` and `useCatchUp` both pass the error straight through untouched, so one edit in
+  `useLibrary` reaches `index.tsx`:421, `[id].tsx`:170, `recommend.tsx`:636 and `reconcile.tsx`:216
+  at once. Nothing lets one of the four opt out today, which is what q1 (c) and q6 are about.
+
+**Its sharpest edge case is q3, and it is the one place the recommendation fights a comment.** A
+genuinely empty library is `data: []`, which the observer counts as `hasData` — so "keep the content"
+keeps an *empty* library on screen through a failure, rendering "Nothing here yet", the exact
+sentence two of those four comments exist to prevent. The recommended answer (uniform rule, no
+exception) is the one that does that, and it is flagged in the PRD as needing finding 7 read first
+rather than taken off the recommendation.
+
+**`app/s/[slug].tsx`:222 is verified OUT of scope and must stay out** — a different query, excluded
+from the persisted allowlist by `persistedQueries.ts`, belonging to a viewer with no account and so
+with no stale copy to prefer. Strict precedence is correct there.
+
+**Check `AJ`, and its second half needs confirming at sign-off.** Drop the network with a library on
+screen, wait past two 60-second cycles, confirm the library is still there; then the no-data case
+must still show `LoadFailure`. Whether that second observation is reachable by hand is q7 — a
+signed-out start with no network may never run the library query at all. **Nothing in it may depend
+on SQL or on a dev/staging database**, neither of which this repo has.
+
 
 # Plan 71 — The failure that reads as an absence · **SIGNED OFF 2026-11-23, the day it was written. All four asked came back as recommended — and the re-read then turned q3 from (a) into (c), FALSIFIED q6's settled check outright, added two files to the plan's own Scope, and found a web DOM hazard that decides where the retry control may sit. SIX steps, no migration, no deploy. Build it AFTER plan 69 — same file, and 69 changes the state shape this plan adds an outcome to. It shares `app/series/[id].tsx` with plan 70, in a different region of the file**
 
