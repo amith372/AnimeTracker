@@ -12,9 +12,10 @@ holding plan 3's region move any more.
 **Outside the gate, all fifteen were ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
 the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and `AF` were written and reported on
 2026-11-24** — AD and AE passed, **AF passed on its first measurement with its second NOT RUN**
-(recorded as a shortfall, not rounded up). **`AG`, plan 63 step 4's, is the only lettered check
-OPEN** alongside **`AI`, plan 64 step 2's, written 2026-11-24** — **`AH`, plan 64 step 1's, was
-written and PASSED on 2026-11-24**, deploy confirmed at version 9. All six are under
+(recorded as a shortfall, not rounded up). **`AG`, plan 63 step 4's, PASSED 2026-11-25**, which
+closes plan 63 entire — so **`AI`, plan 64 step 2's, written 2026-11-24, is the only lettered check
+OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
+version 9. All six are under
 "Not part of the gate" below. **The next check written takes `AJ`** (`AI` is plan 64 step 2's, written 2026-11-24) — A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
@@ -109,7 +110,17 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — three reading checks written 2026-11-23, plan 63's `AG`, and plan 64's `AI`
+# What is left — **`AI` ALONE**
+
+**Everything that is not a live check is done, 2026-11-25.** `AG` passed (plan 63 closed), and so
+did **all three unlettered reading checks** — the provenance pointers, the citations with no pointer
+at all, and the eight compressed plans. **`AI`, plan 64 step 2's, is the only open check in this
+file**, and it is the one that needs a deploy and the dashboard.
+
+**The three reading checks' own wording is kept below** rather than deleted, because each records a
+measurement worth not re-deriving: the pointer sweep returned **twelve** `OK` (not the seven it
+predicted — the pinned count is gone), the bare-citation sweep returned `done` with its mutation
+re-run at **28**, and the compression was confirmed lossless.
 
 **Plan 63's first two steps are built and BOTH their checks PASSED 2026-11-24** — `AD` and `AE`,
 ticked under "Not part of the gate" below. **AD's pass is the one that matters**: the monthly sync
@@ -118,9 +129,9 @@ first time. **Step 3 — the migration — is unblocked**, and its own check car
 that can contradict the plan (`validate constraint` audits every row in the live table against the
 premise plan 63 rests on).
 
-**All four of plan 63's steps are now built, and `AG` — step 4's — is the only one left open there.** It
-needs no device, no server and no SQL: three short reads, and its pass condition is you agreeing
-that a document is now honest. **`AF` passed on measurement 1** — the `db push` landed, so
+**All four of plan 63's steps are built and all four checks are reported — `AG`, step 4's, PASSED
+2026-11-25, so nothing in plan 63 is open.** It needed no device, no server and no SQL: three short
+reads, with its pass condition being the user agreeing that a document is now honest. **`AF` passed on measurement 1** — the `db push` landed, so
 `validate constraint` succeeded and plan 63's premise holds — **and its measurement 2 was NOT RUN**,
 so no refusal was ever observed behaviourally. That is written into AF as a shortfall rather than
 smoothed over.
@@ -169,7 +180,11 @@ git ls-files -z | xargs -0 grep -hoE 'git show [0-9a-f]{7,40}:[A-Za-z0-9_./-]+' 
     done
 ```
 
-Seven distinct pointers, seven `OK`. **Then the half a command cannot do:** open
+**Every line `OK`, no `BROKEN` — whatever the count.** *(It read "seven distinct pointers, seven
+`OK`" until 2026-11-25, when the run returned **twelve**: five pointers have been written since the
+check, including plan 63 step 4's `c7f3f4d:build_plan.md` and `d7f4397:prd/53-…`. A pinned count
+goes stale every time a PRD is deleted and turns a passing check into a false alarm — the condition
+is the absence of `BROKEN`, not a number.)* **Then the half a command cannot do:** open
 `src/domain/genreSearch.ts` and `public/robots.txt` and read the comment at the top of each. Each
 names a PRD path you can actually run — `prd/22-genre-dialog.md`, `prd/2-public-share.md` — where
 before one said `plan 38` and the other named a commit that does not contain the file.
@@ -659,8 +674,9 @@ reason to read each of these for what it actually needs before assuming it needs
   glance: open your Library and confirm it still loads, and open your share link if you have one
   live. The share page resolves its entries on `series_id` exactly as before.
 
-- [ ] **AG. Plan 63 step 4 — the corrections. Written 2026-11-24. No device, no server, no SQL:
-  it is three short reads, and the first is the one the step exists for.**
+- [x] **AG. PASSED 2026-11-25, user-reported — all three reads right.** Plan 63 step 4 — the
+  corrections. Written 2026-11-24, run 2026-11-25. No device, no server, no SQL: three short reads,
+  and the first is the one the step exists for. **This was the last thing holding plan 63 open.**
 
   **1. The paragraph that was wrong for five weeks.** In `build_plan.md`, find the monthly-sync
   entry — grep **"never once performed its only write"**, and do not go by a line number, which is
@@ -785,22 +801,32 @@ reason to read each of these for what it actually needs before assuming it needs
   import and push all use the same client id. Do not leave it that way, and do not do other MAL work
   in the window.
 
-- [ ] **The provenance pointers — unlettered, written 2026-11-23.** Run the one command under
-  "What is left" above and confirm every line reads `OK`, then read the top comment of
-  `src/domain/genreSearch.ts` and `public/robots.txt`. **The full wording, the failure cases and why
-  twenty pointers were broken are up there**, written once rather than twice.
+- [x] **The provenance pointers — PASSED 2026-11-25. Unlettered, written 2026-11-23.** Claude ran
+  the command at the user's request (the user took the reading half): **twelve lines, every one
+  `OK`, no `BROKEN`** — five more pointers than the check predicted, which is why the pinned count
+  up there is now gone. The user then read the top comment of `src/domain/genreSearch.ts` and
+  `public/robots.txt` and reported both right — each naming a PRD path that opens, not a
+  `<sha>:plan 38` that resolves to nothing. **The full wording, the failure cases and why twenty
+  pointers were broken are up there**, written once rather than twice.
 
-- [ ] **The citations with no pointer at all — unlettered, written 2026-11-23, and it carries the
-  one judgement call of the three.** Run the second command under "What is left" above (count 0, no
-  `BARE` lines), then read `_shared/oauthOrigin.ts` and `20261014000000_oauth_return_origin.sql` and
-  confirm both say **plan 8**. **The skip-list — why `build_plan.md` and `CHECKS.md` are exempt —
-  is the thing to agree or disagree with**, and it is argued up there rather than here.
+- [x] **The citations with no pointer at all — PASSED 2026-11-25. Unlettered, written 2026-11-23,
+  and it carried the one judgement call of the three.** Claude ran the sweep: **`done` and nothing
+  else, no `BARE` lines** — **and re-ran its mutation, which printed 28**, so the empty result is
+  the skip list suppressing the two documents' narrated mentions and not a regex matching nothing.
+  *(Worth keeping as a habit: a bare `done` is indistinguishable from a broken pipeline, and the
+  obvious version of this sweep was already caught being wrong once.)* The user read
+  `_shared/oauthOrigin.ts` and `20261014000000_oauth_return_origin.sql` — **both say plan 8** — and
+  **accepted the skip-list judgement**, so `build_plan.md` and `CHECKS.md` stay exempt and get no
+  pointers. **The argument for the exemption is up there rather than here.**
 
-- [ ] **The eight compressed plans — unlettered, written 2026-11-23.** Read the eight new
-  entries under "The finished plans" in `build_plan.md` and say whether anything you would have
-  wanted is gone. **The full wording, including what counts as a
-  failure and the four decisions kept on purpose, is under "What is left" above** — it is written
-  once there rather than twice, so the two cannot drift.
+- [x] **The eight compressed plans — PASSED 2026-11-25, user-reported: "nothing missing".**
+  Unlettered, written 2026-11-23. The user read the eight entries (plans 38, 39, 43, 46, 48, 52, 58,
+  68) and found no decision they still needed that now exists nowhere. The `git show` half was
+  already settled by the pointer check run the same sitting — every pointer in the repo resolves,
+  those eight entries' included. **So the 1,091-line compression is confirmed lossless by the one
+  person who could say.** **The full wording, including what counts as a failure and the four
+  decisions kept on purpose, is under "What is left" above** — written once there rather than
+  twice, so the two cannot drift.
 
 - [x] **O. RUN 2026-11-15, and it found the thing it was written to find.** Does the Library
   remember anything when you come back from a show? **No — it remembers nothing.** The user's

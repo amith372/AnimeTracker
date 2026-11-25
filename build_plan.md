@@ -8,7 +8,29 @@ check the user runs, and stop.
 > build, and a step's own PRD says what the thing is and why. On any conflict the PRD wins and this
 > file is corrected.
 
-> ## What a session told "continue" does, as of 2026-11-24
+> ## What a session told "continue" does, as of 2026-11-25
+>
+> > 📄 **EVERY NON-CODE CHECK IS CLEARED, 2026-11-25 — `AI` IS THE ONLY OPEN CHECK IN THE REPO.**
+> > Four fell in one sitting at the user's request (*"i want to finish all the non code things and
+> > move on the coding"*): **`AG`** (plan 63 step 4's three reads — **plan 63 is now closed
+> > entire**) and **all three unlettered reading checks** — the provenance pointers (twelve `OK`, no
+> > `BROKEN`, and the check's pinned count of seven removed as stale), the citations with no pointer
+> > at all (`done`, mutation re-run at 28, both sites reading plan 8, skip-list judgement accepted),
+> > and the eight compressed plans (**the 1,091-line compression confirmed lossless**). Claude ran
+> > the two pipelines at the user's instruction and the user took every reading half. **Nothing
+> > document-shaped is owed.**
+> >
+> > ⚠️ **THE USER RAISED THE PAPERWORK ITSELF, AND IT IS MEASURED, NOT A MOOD:** **28,395 lines of
+> > process docs against 41,185 lines of source** (tests included) — ~69% — with **44 PRDs open**
+> > and `build_plan.md` at 7,239 lines. Three of the four checks just run were checks **on the
+> > documents, not on the app**, and the loop is visible in them: deleting a PRD re-points citations
+> > by blanket substitution → that broke 13 pointers → which needed a check → which failed its own
+> > first run → which needed a mutation check. **An offer is on the table and was NOT taken up in
+> > that sitting: one sitting that shrinks the paperwork instead of adding to it** — close or drop
+> > the open PRDs that will not be built, cut this file down. **That is a change to how the project
+> > is run, so it is the user's call and must be asked, never assumed.** The equally valid
+> > alternative they were given: declare the document-about-document checks not worth running.
+> > **Do not quietly start either one.**
 >
 > > 🚧 **PLAN 64 STEPS 1 AND 2 ARE BUILT, 2026-11-24. `AH` PASSED; `AI` — STEP 2'S, AND THE
 > > WHOLE PLAN IN ONE OBSERVATION — IS OPEN. "CONTINUE" MEANS PLAN 64 STEP 3**, one clause in
@@ -70,11 +92,13 @@ check the user runs, and stop.
 > > **What step 1 did not do, on purpose, and step 2 then did:** step 1 left the response at the
 > > single `seriesWithNewSeasons` field — the counts were computed and logged but kept off the
 > > wire, because that is what made `AH` a real measurement. **Step 2 put them on the wire and
-> > worded the sentence.** **`AG` (plan 63 step 4, three short reads) and `AI` are the two lettered
-> > checks open.**
+> > worded the sentence.** **`AG` (plan 63 step 4, three short reads) PASSED 2026-11-25 — the
+> > user read all three corrections and reported them right — so **`AI` IS THE ONLY LETTERED CHECK
+> > OPEN**, and plan 63 is closed entire.
 >
-> > 🚧 **ALL FOUR OF PLAN 63'S STEPS ARE BUILT, 2026-11-24. `AD`, `AE` AND `AF` ARE REPORTED;
-> > `AG` — STEP 4'S — IS THE ONLY ONE OPEN, AND IT IS THREE SHORT READS.** *("Continue" meant plan
+> > ✅ **ALL FOUR OF PLAN 63'S STEPS ARE BUILT AND ALL FOUR CHECKS ARE REPORTED, `AG` PASSING
+> > 2026-11-25. PLAN 63 IS CLOSED** — with `AF`'s measurement 2 standing as a recorded shortfall,
+> > below, rather than as an open check.** *("Continue" meant plan
 > > 64 step 1 when this was written; **step 1 landed the same day** — the banner above holds the
 > > current step.)* Plan 66's steps 2+ queue behind 63 and 64 — same function.
 > >
@@ -225,7 +249,7 @@ check the user runs, and stop.
 > > | `prd/54` | plan 68 (closed) | **plans 69 AND 70 land** | `prd/55` ×1, `prd/56` ×4 — both next in the queue |
 > > | `prd/32` | plan 46 (closed) | **plan 47 lands** (steps 4–5 open) | `prd/33` cites it ×11 |
 > > | `prd/38` | plan 52 (closed) | **plan 55 lands AND `prd/15` is re-pointed** | `prd/41` ×1, `prd/15` ×2 — and `prd/15` is the standing §3(c) record that `CLAUDE.md` cites, so it is not going away on its own |
-> > | `prd/49` | plan 63 (all four steps built 2026-11-24, `AG` open) | **plans 64 AND 66 land** | `prd/50` and `prd/52` both cite it, and both are next in the queue |
+> > | `prd/49` | plan 63 (all four steps built 2026-11-24, all four checks reported, `AG` passing 2026-11-25) | **plans 64 AND 66 land** | `prd/50` and `prd/52` both cite it, and both are next in the queue |
 > >
 > > **`prd/38` is the one that will not resolve by waiting**: `prd/15` is a permanent record, not a
 > > plan's working document, so its two citations have to be re-pointed deliberately whenever
@@ -285,11 +309,25 @@ check the user runs, and stop.
 > >
 > > Comments and prose only: `npx tsc --noEmit` silent, **1,242 tests in 87 suites pass**. **The
 > > standing rule out of it is in "Standing lessons": a sweep that re-points citations ends by
-> > running every `git show` line it touched, over `git ls-files`.** **It does NOT change what
+> > running every `git show` line it touched, over `git ls-files`.**
+> >
+> > ✅ **ITS CHECK PASSED 2026-11-25** — the sweep returned **twelve** `OK` and no `BROKEN`, and the
+> > user read both named comments and reported them right. **The check's pinned expectation of
+> > "seven" was wrong by then and is removed from `CHECKS.md`**: five pointers have been written
+> > since 2026-11-23, this entry's own `c7f3f4d:build_plan.md` among them. **A count is the wrong
+> > pass condition for a sweep whose population grows every time a PRD is deleted** — the condition
+> > is the absence of `BROKEN`. Same defect class as the stale line number plan 63 step 4 repaired.
+> > **It does NOT change what
 > > "continue" means** — that is still plan 63, then its step 1, the user's deploy. *(step 1 then; **steps 1–2 landed and passed 2026-11-24 — the top banner holds the current step**)*
 >
 > > 🔧 **AND THE OTHER HALF OF IT, 2026-11-23: TWELVE CITATIONS NAMED A DELETED PRD WITH NO
-> > POINTER AT ALL, AND THEY ARE RE-POINTED.** (Counted off the diff, not off this paragraph — it
+> > POINTER AT ALL, AND THEY ARE RE-POINTED.** ✅ **ITS CHECK PASSED 2026-11-25** — the sweep
+> > printed `done` and nothing else, **its mutation was re-run and printed 28** (so the empty result
+> > is the skip list working, not a regex matching nothing), both named sites read **plan 8**, and
+> > **the user accepted the skip-list judgement**: `build_plan.md` and `CHECKS.md` stay exempt and
+> > get no pointers. **Re-running the mutation is the part worth keeping as a habit** — a bare
+> > `done` is otherwise indistinguishable from a broken pipeline, which this very sweep was once
+> > caught being. (Counted off the diff, not off this paragraph — it
 > > was drafted saying eleven, because the draft forgot plan 4's own entry, which is the fifth PRD
 > > in the table below.) This is the class the pointer check is blind to by
 > > construction — it proves every pointer that *exists* resolves, and says nothing about a citation
@@ -3562,7 +3600,10 @@ more were added since.
   above them. Failure: a dark value that does not match `src/theme/useTheme.ts`, a row whose stated
   reason you do not agree with, or the Faint Ink correction reading as a contradiction of
   `DESIGN.md:131` rather than a narrowing of it.
-- **The eight compressed plans — written 2026-11-23, and deliberately unlettered: `AB` is plan 70's
+- **The eight compressed plans — PASSED 2026-11-25, user-reported: "nothing missing". The
+  1,091-line compression is confirmed lossless by the one person who could say so, and the `git
+  show` half was settled the same sitting by the pointer sweep, which showed every pointer in the
+  repo resolving. Written 2026-11-23, and deliberately unlettered: `AB` is plan 70's
   and `AC` is plan 71's (`prd/56`:619-620, which settled a collision between those two over AB), so
   a letter here would have been the third sitting to take one. It IS in `CHECKS.md` all the same —
   under "What is left", which is where a cleared session looks first — so a tick lands in both
@@ -5396,7 +5437,7 @@ cover this (its scope is `app/` by an explicit decision in its own header, and t
 `supabase/functions/`), and `errorMessage.test.ts`:72-91 **already** polices the new worded branch's
 half of the convention, so no new test is needed for that.
 
-# Plan 63 — The season that cannot be written · **ALL FOUR STEPS BUILT 2026-11-24; `AD`/`AE` PASSED, `AF` PASSED ON MEASUREMENT 1 ONLY, `AG` OPEN. (This heading said "steps 1 and 2 built, AD and AE outstanding" until 2026-11-24, when it was already contradicted by its own standing block below.) SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
+# Plan 63 — The season that cannot be written · **ALL FOUR STEPS BUILT 2026-11-24 AND ALL FOUR CHECKS REPORTED; `AD`/`AE`/`AG` PASSED, `AF` PASSED ON MEASUREMENT 1 ONLY. CLOSED 2026-11-25. (This heading said "steps 1 and 2 built, AD and AE outstanding" until 2026-11-24, when it was already contradicted by its own standing block below.) SIGNED OFF 2026-11-20, the day it was written. All eight as recommended, plus a ninth the re-read produced — but q5's option (b) had to be WITHDRAWN rather than declined, because it passes on the broken file. Four steps and the ORDER MATTERS: deploy → check → migrate → check. One deploy and one migration, both the user's**
 
 > **Where this plan stands, 2026-11-24.**
 >
@@ -5425,7 +5466,9 @@ half of the convention, so no new test is needed for that.
 >   one of your own series with your own id is a legitimate entry; `CHECKS.md`'s `AF` says what to
 >   do if there is only one, and why inventing a uuid would pass for the wrong reason.
 >   **`AF` PASSED on measurement 1; measurement 2 was NOT RUN** — see the banner.
-> - **Step 4 — the corrections. BUILT 2026-11-24. Check `AG`, OPEN**, and it is the one check in
+> - **Step 4 — the corrections. BUILT 2026-11-24. Check `AG` PASSED 2026-11-25**, user-reported:
+>   all three reads — the rewritten monthly-sync paragraph, the migration header's item 1, and
+>   `SPECS.md` §6's new bullet — were read and reported right. It is the one check in
 >   this plan whose pass condition is a person agreeing a document is now honest. Four things
 >   landed: the monthly-sync paragraph **rewritten in place** to name both reasons and both lessons;
 >   `20261015020000`'s header comment corrected (**comment only — the DDL of an applied migration is
