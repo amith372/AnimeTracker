@@ -83,9 +83,13 @@ check the user runs, and stop.
 > > `__tests__/shareRowFigures.test.ts`, nine tests and seven killed mutants — so PLAN 44 IS BUILT
 > > ENTIRE and `AQ` is all that is left of it.** Two open checks are code-bearing (`AQ`, `AI`) and
 > > two are not (`AP` a measurement, `AL` a read). **"CONTINUE" NOW MEANS THE NEXT PLAN IN THE
-> > ORDER**: plan 41 is unblocked by 44 landing but its `prd/27` must be **re-read before signing**
-> > (plan 44's own q3 says so, and q3's whole point is that finding 3 is now closed), and plan 45 is
-> > signed and unbuilt. Neither is a plan 44 step.
+> > ORDER, AND THAT IS PLAN 41** — signed off 2026-11-18 and gated on 44 by its own heading, which
+> > 44 landing has now cleared. **Its q3 was already re-answered at that sign-off**, by plan 44
+> > landing first, so `prd/27` needs no second re-read: it is "purely the type-scale change", three
+> > steps with the sign-off done, so the buildable thing is **plan 41 step 2** — pin the current
+> > numbers in a test, then move them. One caution carried from plan 44's own findings: `prd/27`
+> > finding 3's truncation **is now closed** and step 2 must not re-solve it (the wrap and the
+> > deleted `spacer` were that finding's fix). Plan 45 is signed and unbuilt behind it.
 > >
 > > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
 > > sitting needs the room.)*
