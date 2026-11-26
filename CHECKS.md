@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ **AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ **AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,7 +110,9 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+
+**`AX` is the newest** (plan 61 step 1, 2026-11-26) — a migration to push, and **it asks you to decide *when*** rather than only to report what happened. Read it before pushing anything.
 
 **`AW` is the newest** (plan 65, 2026-11-26) — **five idle minutes with a browser network panel open**, and it is the only check here that needs your dev server. It asks you to watch for requests that should no longer happen.
 
@@ -513,7 +515,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 These do not block the region move. Clear them whenever — **the two newest both have low letters,
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
-here that asks you to add a line of code and then undo it)**, **`AW` is the newest of all (plan 65, 2026-11-26: five idle
+here that asks you to add a line of code and then undo it)**, **`AX` is the newest of all (plan 61 step 1, 2026-11-26: a migration to push, and it asks you to
+decide WHEN — read it first)**, then **`AW` (plan 65, 2026-11-26: five idle
 minutes with a network panel open, and it needs your dev server — ask me to start it or start it
 yourself)**, then **`AV` and `AU` (plan 66, 2026-11-26: the
 same button, one sitting — `AV` edits a constant, deploys, presses, and puts it back; `AU` is its
@@ -668,6 +671,68 @@ reason to read each of these for what it actually needs before assuming it needs
   **Still expected, and not a bug:** a show MAL genuinely has no summary for still says **"No
   summary available."** That half has to keep working — it is the right answer to a real case, and
   the whole plan is that the two stopped being the same thing.
+
+- [ ] **AX. Plan 61 step 1 — can a signed-in stranger still overwrite the shared anime cache?**
+  Written 2026-11-26. **One migration pushed from this machine.** No app, no dashboard, no device.
+
+  **What changed.** `api_cache` is one table shared by every account. Its two write policies said
+  `with check (true)`, so **any** signed-in account — including a guest, which needs no email
+  address — could replace any row's contents, and the two worst rows to replace are the ones holding
+  a MyAnimeList response word for word: `detail:` (which carries `related_anime`, read when your
+  series tree is built, so a poisoned row outlives itself in rows you keep) and `recs:`. Those two
+  are now **service_role only** — writable by the Edge Function that made the MAL call and nothing
+  else. `browse:` and `resolve:` stay client-writable, because `resolve:` is computed on the device
+  and cannot move; that residual is written into the migration's header.
+
+  ⚠️ **Decide this first, because it is yours and not mine.** Nothing refills `detail:`/`recs:`
+  between this migration landing and **step 4** deploying the server-side write. The refused write is
+  **silent** by design, so the symptom is Discover and Recommendations going slow again — back to
+  fetching everything every time — not an error anywhere. Two defensible choices: push now and live
+  with that until step 4 lands, or **hold the push, let me build steps 2–4, and then push once.**
+  Steps 2 and 3 are pure code with no checks of their own, so holding costs little.
+
+  🚨 **AND READ THIS BEFORE YOU PUSH, because it changes what the push will do.** I measured the
+  remote list while working out this check's expected numbers, and **`20261125000000_series_drop_reasons`
+  is NOT applied on the remote.** Twenty-two are applied (through `20261124000000`); that one and
+  this new one are both pending. **That contradicts `AM`, which is ticked here and in
+  `build_plan.md` as "23 applied on both sides with no drift" on 2026-11-25** — so either that push
+  did not reach this project or the report was about something else. The measurement is
+  `npx supabase migration list --remote`, run 2026-11-26, and it is quoted in the commit.
+
+  **Why it matters more than a bookkeeping slip:** the client's library read names `drop_reasons` in
+  its column list (`src/repositories/seriesMapping.ts`:54), and plan 40 step 3 shipped that. If the
+  column is genuinely absent, **any build from `master` cannot read the library at all** — so if the
+  app is working for you today, you are running an older bundle. Pushing fixes it; **not pushing
+  leaves it broken for the next build**, which is a reason to push that has nothing to do with plan
+  61.
+
+  When you do push it:
+
+  ```bash
+  npx supabase db push --remote
+  npx supabase migration list --remote
+  ```
+
+  **Expected:** the push applies **two** migrations — `20261125000000_series_drop_reasons` first,
+  then `20261126000000_api_cache_write_provenance` — with no error, and the list then shows
+  **24 on both sides with no drift**. **Failure looks like:** any error from either (a policy name
+  that does not exist, a syntax error, a constraint the backfill violates), or a list where local
+  and remote disagree afterwards. `--remote` is **not optional**: without it these two commands
+  target the local Docker stack, which does not exist on this machine, and fail with
+  `ECONNREFUSED 127.0.0.1:54322`.
+
+  **Tell me which of the two migrations each line of output belongs to**, because they are two
+  plans' checks in one push: the first is `AM`'s, re-run, and the second is this one's.
+
+  **What this cannot establish, and it is the same gap `AF`'s second measurement left.** A migration
+  is recorded only once its statements commit, so a clean push proves the two policies exist exactly
+  as declared — and **not** that one of them refuses anything. The check as signed was an insert
+  **pair** in the SQL editor: `insert into public.api_cache (key, json) values ('detail:v5:1',
+  '{}'::jsonb)` must be **refused**, and `('browse:v1:ranking:all:0', '[]'::jsonb)` must **succeed**.
+  The pair matters — a refusal on its own would pass for the wrong reason if the whole table had
+  become unwritable. You cannot run SQL against this project, so **no refusal has been observed
+  behaviourally**, and this must not be written up later as though it had been. If you ever do get a
+  SQL session, those two lines are at the bottom of the migration file.
 
 - [ ] **AW. Plan 65 — does the app still poll the server once a minute for nothing?** Written
   2026-11-26. **Your dev server and a browser network panel, five idle minutes.** No deploy, no SQL,

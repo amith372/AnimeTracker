@@ -168,8 +168,53 @@ check the user runs, and stop.
 > > regression, with the 25 kept as what finding 1 derives on paper rather than as something to go
 > > and see. It needs the user's dev server, so **ask** — a session does not start Metro.
 > >
-> > **"CONTINUE" NOW MEANS PLAN 61** (`prd/47`, signed 2026-11-20, six steps) — or plan 41 step 3, a
-> > check. ~~**"CONTINUE" NOW MEANS PLAN 65** (one step, one file plus a test, nothing blocked on anyone), or
+> > 🔒 **PLAN 61 STEP 1 WAS THEN BUILT, 2026-11-26 — check `AX`, A MIGRATION THE USER APPLIES.**
+> > `20261126000000_api_cache_write_provenance.sql` replaces `api_cache`'s two `with check (true)`
+> > write policies with **key-scoped** ones: `authenticated` keeps `browse:`/`resolve:` and loses
+> > `detail:`/`recs:`, the two key spaces that hold a MAL response verbatim. **The grants are
+> > deliberately untouched** — RLS is what scopes the write, which is why `mal-import` (service_role,
+> > bypasses RLS) needs no change. `using` *and* `with check` on the update policy, because
+> > `with check` alone would let a client rewrite a `detail:` row *as* a `browse:` key. The residual
+> > (a client can still poison `browse:`/`resolve:` for everyone) is written into the migration header
+> > and **nowhere else** — not `prd/15`, which is a §3(c) document whose single mention of `api_cache`
+> > exists to exclude it. All **three** comment corrections landed with it (finding 5): the applied
+> > `20260812`'s "a guest's cache write always fails" and "only a signed-in user can write it" —
+> > comment only, never the DDL, the same rule that file already applies to itself at :19-27 — and
+> > `mal-anime-detail`'s header claim about a `SyncRepository` caller, which has been false since
+> > Phase 11.
+> >
+> > ⚠️ **THE ORDERING WINDOW IS REAL AND THE CHECK SAYS SO: nothing warms `detail:`/`recs:` between
+> > this migration being applied and step 4 deploying the server-side write-back.** The client's
+> > write-back discards its promise on purpose, so a refused write is **silent** — the symptom is
+> > Discover and Recommendations going slow again, not an error. So `AX` carries a decision rather
+> > than only a measurement: apply now and accept that, or hold the push until step 4 is built and do
+> > one push. **It is the user's call and a session must not pick for them.**
+> >
+> > **`AX` also cannot be run in full**, the same shortfall as `AF`'s measurement 2 and `AU`: q8's
+> > check is an insert pair in the SQL editor (a `detail:` insert that must be REFUSED and a `browse:`
+> > insert that must SUCCEED — the pair, because "expect a refusal" alone would pass for the wrong
+> > reason if the whole table had become unwritable). The user cannot run SQL, so the runnable half is
+> > the push: a migration is recorded only once its statements commit, so a clean
+> > `db push --remote` establishes the policies exist **as declared** — and never that one refuses.
+> >
+> > 🚨 **AND ONE MEASUREMENT THIS SITTING MADE BY ACCIDENT, WHICH CONTRADICTS A TICKED CHECK:
+> > `20261125000000_series_drop_reasons` IS NOT APPLIED ON THE REMOTE.** `npx supabase migration list
+> > --remote`, run 2026-11-26 while working out `AX`'s expected numbers, shows **22 applied** (through
+> > `20261124000000`) with `20261125000000` and `20261126000000` both pending. **`AM` is ticked in
+> > this file and in `CHECKS.md` as "23 applied on both sides with no drift" on 2026-11-25**, and that
+> > cannot be true of this project now — a migration does not un-apply. Either that push did not
+> > reach `hxyyoctoliogvyaewauz`, or the report was about something else. **The tick is NOT being
+> > quietly removed and NOT being defended**: the measurement is recorded here, `AX` carries it to the
+> > user, and whichever way it resolves, one of the two records is wrong and the user decides which.
+> > **It is also a live risk, not bookkeeping:** `seriesMapping.ts`:54 names `drop_reasons` in the
+> > library select, so if the column is genuinely absent, no build from `master` can read a library at
+> > all — which also means a working app today is an older bundle. `AX`'s push applies both files and
+> > settles it.
+> >
+> > **"CONTINUE" NOW MEANS PLAN 61 STEP 2** (`_shared/apiCache.ts` generalised from detail-only to
+> > key-space-agnostic, `mal-import` unchanged) — steps 2 and 3 are both pure code and need nothing
+> > from anyone, and **steps 4+5 are ONE unit**. ~~**"CONTINUE" NOW MEANS PLAN 61** (`prd/47`, signed 2026-11-20, six steps) — or plan 41 step 3, a
+> > check.~~ ~~**"CONTINUE" NOW MEANS PLAN 65** (one step, one file plus a test, nothing blocked on anyone), or
 > > plan 41 step 3 — a check.~~ **Plan 66's steps 1, 4 and 5 are all reads**: 1 and 4 need the SQL
 > > editor the user cannot use (that question is open, see `AU`), and 5 is `SPECS.md` §6, which is
 > > worth doing in the same sitting as whichever read settles steps 1 and 4.
@@ -334,7 +379,7 @@ check the user runs, and stop.
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
 > > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
 > > so the next one takes `AT`.**~~ **AND A NINTH, THE SAME DAY: `AT` went to plan 69, so the next
-> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ **AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.** A–Z and
+> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ ~~**AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.**~~ **AND A FOURTH TIME IN THAT SITTING: `AX` went to plan 61 step 1, so the next one takes `AY`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -6208,7 +6253,7 @@ already the PK, which is also why only the FK half takes `not valid` — unique 
 support it and do not need it here), and `delete-account`'s sweep is unaffected (auth user first,
 `series_entries` before `series`, both cascade paths kept by q9(a)).
 
-# Plan 61 — The cache anyone can write · **SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
+# Plan 61 — The cache anyone can write · **STEP 1 BUILT 2026-11-26 — the migration (`20261126000000_api_cache_write_provenance.sql`), key-scoped write policies, the residual in its header, and all three comment corrections. Check `AX` is open, carries a DECISION about when to apply it (nothing warms `detail:`/`recs:` until step 4), and can only be run in half: the push is runnable, q8’s insert pair needs the SQL editor. Steps 2 and 3 are pure code and next. · SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
 
 `prd/47-the-cache-anyone-can-write.md`. The carried candidate — the one real entry round thirty-one
 inherited — and **its prescription was wrong in the direction that would have produced a plan that

@@ -1,8 +1,17 @@
 // Single-anime detail proxy — public (see mal-discover's comment on why: this endpoint never
-// needed user context). Used by Discover tiles, Recommendations candidate expansion, the
-// not-yet-tracked preview screen's synopsis, and SyncRepository's new-season check (the one thing
-// that must keep calling the *uncached* client-side wrapper around this — see apiCache.ts's
-// existing rule, which still applies once this is the thing being called).
+// needed user context). Used by Discover tiles, Recommendations candidate expansion and the
+// not-yet-tracked preview screen's synopsis.
+//
+// **The fourth caller this comment used to name does not exist, and the correction is plan 61 step
+// 1's (prd/47's sign-off, finding 2).** It said the monthly sync's new-season check calls the
+// uncached client-side wrapper around this function. Both halves are wrong since Phase 11:
+// src/repositories/SyncRepository.ts imports exactly one API function, `callMalMonthlySync`, and
+// touches neither this endpoint nor the cache; and mal-monthly-sync calls `malGetPublic` directly
+// with its own, *shorter* DETAIL_FIELDS, so it could not share the `detail:v5:` key space even if it
+// wanted to. **The monthly sync is uncached by construction**, which is what CLAUDE.md's "a cache
+// hit there is a bug, not an optimization" requires — and nothing in plan 61 changes that. The
+// caller that genuinely needs a fresh read is the Recommendations refresh button, which is why plan
+// 61 step 3 threads a bypass flag this far down.
 import { malGetPublic } from '../_shared/malProxy.ts';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';

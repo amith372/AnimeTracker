@@ -53,10 +53,25 @@ create trigger trg_api_cache_stamp
 
 alter table public.api_cache enable row level security;
 
--- Any signed-in user or guest can read the shared cache; only a signed-in user can write it (a
--- guest's cache write always fails, which apiCache.ts treats as fire-and-forget/best-effort, not
--- an error — see that file's header comment). No delete policy for authenticated at all: one user
--- must never be able to wipe a cache everyone shares. Pruning is a scheduled service_role job (below).
+-- Any signed-in user or guest can read the shared cache. No delete policy for authenticated at
+-- all: one user must never be able to wipe a cache everyone shares. Pruning is a scheduled
+-- service_role job (below).
+--
+-- **TWO SENTENCES WERE CORRECTED HERE on 2026-11-26 (plan 61 step 1), and the DDL below is
+-- untouched** — this file is already applied everywhere, so only the comment is corrected, the same
+-- rule and the same reason as the key-shape comment at :19-27 of this file.
+--
+--   1. It said *"a guest's cache write always fails"*. **It does not.** An anonymous sign-in carries
+--      `role=authenticated` with `is_anonymous: true`, which `api_cache_write_auth` below admits — so
+--      a guest's writes land like anyone else's. src/repositories/apiCache.ts:33-41 has had this
+--      right for some time and names what the confusion cost: "reading 'a guest cannot write this
+--      table' is part of what made an empty table look expected for two plans."
+--   2. It said *"only a signed-in user can write it"*. True when written, and **no longer the whole
+--      truth**: 20261126000000_api_cache_write_provenance.sql replaces both write policies below
+--      with key-scoped ones, so `authenticated` may write `browse:`/`resolve:` keys and may not
+--      write `detail:`/`recs:` — those two hold a MAL response verbatim and are now service_role
+--      only. **Read that file for the policy that is actually in force**; the two below are the
+--      history, and they are what a `drop policy if exists` there removes.
 create policy "api_cache_read_all" on public.api_cache
   for select
   to authenticated, anon
