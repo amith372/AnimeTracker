@@ -108,7 +108,8 @@ check the user runs, and stop.
 > > **"CONTINUE" NOW MEANS PLAN 41 STEP 3** (gate line 9, re-run — a check, not code) **or, for
 > > code, PLAN 71** — ordered after 69 for sharing `EntryImageDialog.tsx` and
 > > `src/domain/entryPreview.ts`, both of which this sitting rewrote, **so re-read `prd/57` against
-> > what landed here before building it** — then plan 70, which also owes the `prd/54` deletion.
+> > what landed here before building it** — then plan 70. **The `prd/54` deletion that plan owed is
+> > DONE, 2026-11-26** (pointer: `git show bd24110:prd/54-the-twins-that-carry-no-label.md`).
 > > Plans 72 and 73 are still awaiting sign-off.
 > >
 > > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
@@ -353,7 +354,7 @@ check the user runs, and stop.
 > > | PRD | its plan | deletable once | because |
 > > |---|---|---|---|
 > > | `prd/44` | plan 58 (closed) | **plan 59 lands** | `prd/45` cites it ×1 |
-> > | `prd/54` | plan 68 (closed) | **plans 69 AND 70 land** | `prd/55` ×1, `prd/56` ×4 — both next in the queue |
+> > | ~~`prd/54`~~ | plan 68 (closed) | ~~plans 69 AND 70 land~~ | **DELETED 2026-11-26** — condition met, citations re-pointed, both greps run |
 > > | `prd/32` | plan 46 (closed) | **plan 47 lands** (steps 4–5 open) | `prd/33` cites it ×11 |
 > > | `prd/38` | plan 52 (closed) | **plan 55 lands AND `prd/15` is re-pointed** | `prd/41` ×1, `prd/15` ×2 — and `prd/15` is the standing §3(c) record that `CLAUDE.md` cites, so it is not going away on its own |
 > > | `prd/49` | plan 63 (all four steps built 2026-11-24, all four checks reported, `AG` passing 2026-11-25) | **plans 64 AND 66 land** | `prd/50` and `prd/52` both cite it, and both are next in the queue |
@@ -494,7 +495,9 @@ check the user runs, and stop.
 > > success.
 > >
 > > ✅ **PLAN 68 IS CLOSED — all four build steps landed 2026-11-23 and CHECK AA PASSED the same
-> > day. `prd/54` is kept all the same: five source files cite it by path.**
+> > day. `prd/54` was DELETED 2026-11-26 — the five source files that cited it by path were
+> > re-pointed to `git show bd24110:prd/54-the-twins-that-carry-no-label.md` in the same commit, which is what
+> > "kept all the same" had been standing in for.**
 > > **CHECK AA IS THE FIRST DOUBLE-LETTER CHECK — A–Z are all spent, so the scheme from here is AA,
 > > AB, AC.** Four of its five clauses are read in DevTools rather than seen, because the plan changed
 > > nothing a sighted user looks at; clause 1 is the only behaviour, and it is the one worth
@@ -4548,8 +4551,11 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
   was Space **scrolling the page** on a roleless `Pressable` instead of expanding the synopsis.
   Four files and `__tests__/announcedControls.test.ts`. What it paid for about testing this repo is
   in "Standing lessons"; the seven `checked`/`selected` sites it left out of scope became plan 70.
-  `prd/54-the-twins-that-carry-no-label.md` is kept until plans 69 and 70 land — `prd/55` and
-  `prd/56` cite it five times between them.
+  **`prd/54-the-twins-that-carry-no-label.md` was DELETED 2026-11-26**, plans 69, 70 and 71 having
+  all landed; it resolves with `git show bd24110:prd/54-the-twins-that-carry-no-label.md`, its final
+  revision. The five source citations were re-pointed in the same commit, and both verification
+  greps were run — see "Standing lessons", whose two rules this is the first deletion to follow
+  from the start rather than after a failure.
 
 ---
 
@@ -5247,7 +5253,7 @@ this plan's check impossible to run offline. Wider blast radius than anything he
 
 # Plan 70 — The props that stop at the allowlist · **BUILT ENTIRE 2026-11-26, steps 1–7 in one sitting at the user's request ("continue w plan 70 the coding part"); step 0 had landed 2026-11-23. `CHECK AB` is open and step 7 IS that check. `npx tsc --noEmit` clean, `npx jest` green at 1,432 across 97 suites, and the six mutation checks the test's header claims were all run, each asserting its own application — one of them twice, the first attempt having tried to revert an empty string (14,862 matches for `''`), which is plan 68's lesson arriving in a new shape. 🚩 **ONE SIGNED PREMISE IS FALSE, and it is the one q2 was asked about: writing an untyped `aria-*` attribute costs NOTHING — no cast, no `.d.ts`.** **TypeScript does not type-check a JSX attribute whose name contains a hyphen**, probed on a `Pressable` 2026-11-26: `zzz-nonsense={x}` compiles clean while `zzzNonsense={x}` is a TS2322. So q2's choice between "one small typed helper" and "the repo's first `.d.ts`" was a choice between two things neither of which was required, and `src/a11y/webAria.ts` **holds no cast** — its header says so and says not to add one. **The module still earns its place, on step 0's ground rather than the sign-off's:** two of its three rules omit the attribute when false, which inline is `{selected || undefined}` — a fragment that looks like a mistake and carries no citation. And the hyphen finding is a **hazard**: `aria-presed={x}` compiles, RNW drops it silently, nothing complains — the same failure mode as the twelve props themselves, so each attribute name now appears exactly once, in that module. 🧹 **THE `prd/54` DELETION THIS PLAN OWED IS NOT DONE, deliberately, and it goes back to the user:** the 🧹 note below says deletable once plans 69 and 70 both land (both now have), while line 497 says "`prd/54` is kept all the same: **five source files cite it by path**" — and they still do (`new-shows.tsx`, `reconcile.tsx`, `preview.tsx`, `[id].tsx` ×2). Deleting it means re-pointing five source comments, which is the blanket-substitution move that broke thirteen pointers last time. **Not a judgment call for a session.** One departure worth naming: `index.tsx`'s tab goes through `webAria({ selected: active })` rather than writing the typed `aria-selected` inline, because step 0's re-answer made it emit only when true and that rule belongs in one place. SIGNED OFF 2026-11-23, the day it was written. All four questions went to the user and all four came back as recommended — and the re-read FALSIFIED THE PRD'S OWN FINDING 6 TWICE, which inverted what the hardest site's problem is. SEVEN steps, up from six: the answers bought one new module, `src/a11y/webAria.ts`. **Then an ADDENDUM the same day added STEP 0 — a cited ARIA reading — so it is EIGHT steps, and step 0 is a GATE on q2 and q3. 🚨 STEP 0 LANDED 2026-11-23 AND THE GATE FIRED: six of its nine claims needed correcting, two of them in a way that decides an emitted value, so q2 and q3 were RE-OPENED AND RE-ANSWERED the same day. **STEPS 1–7 ARE UNBLOCKED**, with `selected` emitted only when true and `webAria`'s rules now THREE rather than two asymmetric. See "Step 0 landed" below.** Ten files, no migration, no deploy, nothing blocked on anyone. Shares no file with any other unbuilt plan, but it rebases on plan 68's test file**
 
-> 🧹 **`prd/54` (plan 68's) is deletable once THIS plan AND plan 69 have both landed** — this plan's `prd/56` cites it four times and plan 69's `prd/55` once, so whichever lands second does the deletion. Decided 2026-11-23 — see the banner's table.
+> 🧹 **`prd/54` (plan 68's) WAS DELETED 2026-11-26, at the user's instruction and after this plan landed** — the condition (this plan and plan 69 both landed) was met. It resolves with `git show bd24110:prd/54-the-twins-that-carry-no-label.md`. The eight standing-record citations were re-pointed first, and both verification greps were run clean.
 
 `prd/56-the-props-that-stop-at-the-allowlist.md`. Round thirty-eight's candidate, **picked by the
 user from the two round thirty-seven left** — the widened one: seven `accessibilityState` sites plus
@@ -5500,7 +5506,7 @@ omit it there, where `aria-selected` on a tab is omitted when false. **Nothing r
 
 # Plan 69 — The cover from the entry before · **BUILT ENTIRE 2026-11-26, steps 1–3 in one sitting; check `AT` is open and step 4 IS that check. SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
 
-> 🧹 **`prd/54` (plan 68's) is deletable once THIS plan AND plan 70 have both landed** — this plan's `prd/55` cites it once and plan 70's `prd/56` cites it four times, so whichever lands second does the deletion. Decided 2026-11-23 — see the banner's table.
+> 🧹 **`prd/54` (plan 68's) WAS DELETED 2026-11-26** — the condition (this plan and plan 70 both landed) was met. It resolves with `git show bd24110:prd/54-the-twins-that-carry-no-label.md`; this file's own citation of it was re-pointed in the same commit.
 
 > ## Steps 1–3 landed 2026-11-26 — one tagged object, and thirteen mutants across two files
 >
@@ -5534,8 +5540,9 @@ omit it there, where `aria-selected` on a tab is omitted when false. **Nothing r
 > is still the wrong one after a *caught* failure, because `getEntryPreview` returns
 > `{ null, null }` for that too — round thirty-eight's candidate, and q5 said leave the wording.
 >
-> 🧹 **The `prd/54` deletion condition is now half met** — this plan has landed, so **plan 70 is the
-> one that does the deletion** when it lands.
+> 🧹 **The `prd/54` deletion is DONE — 2026-11-26, at the user's instruction, once plan 70 had
+> landed and met the other half of the condition.** It resolves with
+> `git show bd24110:prd/54-the-twins-that-carry-no-label.md`.
 
 `prd/55-the-cover-from-the-entry-before.md`. The second of round thirty-seven's two inherited
 candidates, left by round thirty-six when the user chose the share page's index keys over it.

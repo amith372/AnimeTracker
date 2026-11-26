@@ -8,7 +8,9 @@ navigation controls never say which one is current, and five controls never say 
 does.
 
 Round thirty-eight's first candidate, inherited from round thirty-seven with its mechanism already
-read and cited (`prd/54` findings 5 and 7). Plan 68 fixed the *`expanded`* third of the same family
+read and cited (`prd/54` findings 5 and 7 — that PRD was **deleted 2026-11-26**, this plan having
+landed; all four citations of it in this file resolve with
+`git show bd24110:prd/54-the-twins-that-carry-no-label.md`, its final revision). Plan 68 fixed the *`expanded`* third of the same family
 on 2026-11-23 and **deliberately left these**, recording them as the residue of a decision rather
 than an oversight; the hint half was added to the entry at that plan's sign-off, when its own Scope
 claim that "the repo uses `accessibilityHint` nowhere" was falsified.

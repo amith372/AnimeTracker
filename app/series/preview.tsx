@@ -436,7 +436,8 @@ function PreviewEntryRow({ entry, kindNumber, onOpenInfo }: { entry: ReconcileEn
   // The action is in the label rather than in an `accessibilityHint`, which is where the Library's
   // rows and `reconcile.tsx` put theirs, for one reason: `accessibilityHint` is **also** absent from
   // react-native-web's forwarded-prop allowlist, so on web it is dropped and the action would never
-  // be announced at all (prd/54-the-twins-that-carry-no-label.md, q3 and its sign-off).
+  // be announced at all (plan 68 q3 and its sign-off — PRD deleted 2026-11-26, resolves with
+  // `git show bd24110:prd/54-the-twins-that-carry-no-label.md`, its final revision).
   //
   // Joined from an array rather than written as a template literal, for the reason `reconcile.tsx`'s
   // label is an array: the airing clause is empty on most rows, and a template would leave a

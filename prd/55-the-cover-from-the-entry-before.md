@@ -1,6 +1,7 @@
 # prd/55 — The cover from the entry before
 
-Round thirty-seven, 2026-11-22. Written together with `prd/54` in one sitting, at the user's
+Round thirty-seven, 2026-11-22. Written together with `prd/54` (**deleted 2026-11-26** — it
+resolves with `git show bd24110:prd/54-the-twins-that-carry-no-label.md`, its final revision) in one sitting, at the user's
 instruction ("do the 2 prds that are left"), the way round thirty-one wrote plans 61 and 62 — so no
 candidates were put up for a choice and none was brought in.
 

@@ -1,5 +1,11 @@
-// Plan 68 / prd/54-the-twins-that-carry-no-label.md — two tap targets that announced no name, no
-// role and no state, while their own twins carried all three.
+// Plan 68 — two tap targets that announced no name, no role and no state, while their own twins
+// carried all three.
+//
+// **Plan 68's PRD was deleted 2026-11-26**, both plans whose own PRDs cited it — plan 69's `prd/55`
+// and plan 70's `prd/56` — having landed. Every `prd/54` reference below is to that file, and
+// resolves with
+// `git show bd24110:prd/54-the-twins-that-carry-no-label.md` — its final revision, written by
+// plan 68's own sign-off.
 //
 // Source-text assertions, the way __tests__/statusDotSurfaces.test.ts and sectionLabel.test.ts make
 // their placement claims: no test in this repo imports a component (__tests__/ imports @/domain 90

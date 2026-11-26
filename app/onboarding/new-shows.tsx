@@ -354,7 +354,8 @@ function SeriesGroup({
         // allowlist, so on web it was dropped before reaching the DOM and this header announced no
         // expanded/collapsed state at all. React Native merges `aria-*` into `accessibilityState`
         // natively, so this form is the only one both platforms read
-        // (prd/54-the-twins-that-carry-no-label.md, q1).
+        // (plan 68 q1 — its PRD was deleted 2026-11-26, both plans that cited it having landed;
+        // the q numbers resolve with `git show bd24110:prd/54-the-twins-that-carry-no-label.md`, its final revision).
         aria-expanded={expanded}
         accessibilityLabel={series.title}
       >

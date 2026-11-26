@@ -401,7 +401,9 @@ export default function SeriesDetailScreen() {
   // that changed to "Show less" on press would carry the state a second time, under a control the
   // user already has focus on. The wording is `preview.tsx`'s `SummaryBlurb` verbatim — that label
   // was written to match *this* screen's visible "Read more" (see its comment), and this is the
-  // screen that never had one (prd/54-the-twins-that-carry-no-label.md, q2).
+  // screen that never had one (plan 68 q2 — its PRD was deleted 2026-11-26, both plans that cited
+  // it having landed; the q numbers here and below resolve with `git show bd24110:prd/54-the-twins-that-carry-no-label.md`,
+  // its final revision).
   //
   // **`aria-expanded`, not `accessibilityState={{ expanded }}` — do not "correct" this back.**
   // `accessibilityState` is absent from react-native-web's forwarded-prop allowlist
