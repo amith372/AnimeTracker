@@ -18,6 +18,16 @@ import { join } from 'path';
 const source = readFileSync(join(__dirname, '..', 'supabase', 'functions', 'delete-account', 'index.ts'), 'utf8');
 
 describe('delete-account', () => {
+  // **This list is not the completeness claim, and as of plan 62 it is deliberately not kept in
+  // step with `OWNED_TABLES`.** It is a hand-written list, and a hand-written list is what drifted:
+  // two tables were missing from the function for as long as they had existed, and nothing here
+  // could see it, because every assertion below is "this name appears" and none is "no name is
+  // absent". `__tests__/accountOwnedTables.test.ts` *derives* the set from the migration SQL and is
+  // what fails when a per-user table is added and the sweep is not — so a second growing list here
+  // would be two things to forget instead of one. What stays valuable in this file is everything a
+  // derivation cannot express: the cache's absence, the auth.users delete, the caller check, and
+  // that MAL is never called.
+  //
   // Every table holding rows owned by one account. Asserted as `from('<table>')`/a quoted list
   // entry rather than a bare substring, so `series` can't be satisfied by `series_entries`
   // happening to contain it.

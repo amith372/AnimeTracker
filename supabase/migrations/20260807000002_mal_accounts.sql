@@ -41,9 +41,21 @@ create or replace view public.mal_link_status
 
 grant select on public.mal_link_status to authenticated;
 
--- Short-lived rows bridging mal-oauth-start -> mal-oauth-callback (see src/account's linking flow
--- and the plan doc's two-variant OAuth design). user_id is null for the "sign in with MAL" variant
--- (no Supabase session yet when the flow starts) and set for the "link MAL to my account" variant.
+-- Rows bridging mal-oauth-start -> mal-oauth-callback (see src/account's linking flow and the plan
+-- doc's two-variant OAuth design). user_id is null for the "sign in with MAL" variant (no Supabase
+-- session yet when the flow starts) and set for the "link MAL to my account" variant.
+--
+-- This said "Short-lived rows" until plan 62, and that was true of the **validity window** —
+-- 10 minutes, enforced by `expires_at` below and checked by both functions — and false of the
+-- **lifetime**: mal-oauth-callback marks a spent row `used = true` and leaves it, and nothing
+-- pruned this table at all until `prune-oauth-transients`
+-- (20261127000000_prune_oauth_transients.sql), which is now what bounds it.
+--
+-- **The nullable user_id above is also why `delete-account`'s sweep is not sufficient here**, and
+-- that is structural rather than an oversight: a null owner cascades from nothing and matches no
+-- `.eq('user_id', …)`, so the sign-in variant's rows outlive every account deletion and only the
+-- prune removes them. Making the column `not null` would break that variant, so it stays. Comment
+-- corrected in place, DDL untouched — the same rule 20260812000000:19-27 applies to itself.
 create table if not exists public.mal_oauth_sessions (
   state text primary key,
   user_id uuid references auth.users(id) on delete cascade,
@@ -63,6 +75,12 @@ revoke all on public.mal_oauth_sessions from authenticated, anon;
 -- session existed yet, so the callback can't just attach cookies/headers the way the linking
 -- variant can) — traded for a real Supabase session by mal-session-exchange. Never put the actual
 -- session tokens in a redirect URL; this table plus a short TTL is what keeps that trade safe.
+--
+-- Same lifetime correction as mal_oauth_sessions above (plan 62): the 2-minute `expires_at` is the
+-- validity window, mal-session-exchange marks a spent row `used = true` rather than deleting it
+-- (prd/48 q5 answered "no" to changing that — it touches a credential path and is its own
+-- sign-off), and `prune-oauth-transients` is what bounds the lifetime. `user_id` here IS `not
+-- null`, so unlike the table above this one is fully reachable by delete-account's sweep.
 create table if not exists public.mal_session_handoffs (
   code text primary key,
   user_id uuid not null references auth.users(id) on delete cascade,

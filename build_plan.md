@@ -367,8 +367,66 @@ check the user runs, and stop.
 > >
 > > **"CONTINUE" STILL MEANS PLAN 62** — this step took nothing from the code order.
 > >
-> > **"CONTINUE" NOW MEANS PLAN 62** (`prd/48`, signed 2026-11-20, three steps, one migration the
-> > user applies and one deploy). ~~**"CONTINUE" NOW MEANS PLAN 61 STEP 6** (q7's source scan: the client no longer writes the
+> > 🧹 **PLAN 62 WAS THEN BUILT ENTIRE, ALL THREE STEPS, 2026-11-27 — check `BB`, AND THE DEPLOY
+> > IS ALREADY DONE AT THE USER'S INSTRUCTION ("I run it now").** `npx supabase functions list`
+> > confirms `delete-account` **ACTIVE at version 5, updated 2026-11-27**, so step 3 is closed and
+> > independently verified. **`BB` is therefore ONLY the migration push**, and the user chose to
+> > **fold it into `AX`** rather than ask for a second push — one action, three migrations
+> > (`20261125`, `20261126`, `20261127`), three plans' checks in one report. **`AX`'s
+> > decide-when-to-push warning is SPENT**: it existed because `20261126` stops the client warming
+> > `detail:`/`recs:` until plan 61 step 4 deployed, and step 4 has deployed.
+> >
+> > **Step 1, measured rather than taken on trust:** eleven tables, ten with a `user_id`,
+> > `OWNED_TABLES` listed eight — every figure in `prd/48` re-derived off the migration SQL before a
+> > line was written, and all of them held. `mal_oauth_sessions` and `mal_session_handoffs` are now
+> > listed, with the comment q6 asked for.
+> >
+> > 🔑 **THE ONE THING A LATER SITTING MUST NOT RE-DERIVE: `__tests__/accountOwnedTables.test.ts`
+> > CHECKS EVERY TABLE, NOT EVERY `user_id`-BEARING TABLE — and q2 reads as though it were the
+> > latter.** It cannot be: q3 says **`api_cache` gets the only exclusion entry**, and `api_cache` has
+> > no `user_id` at all, so a scan limited to `user_id`-bearing tables would never report it and the
+> > exclusions map would have nothing to hold. The universe is every `create table public.*`; the
+> > `user_id` parse serves the other three assertions instead (a swept table must *have* the column,
+> > and a **nullable** one must be acknowledged in writing). The PRD's own prose says so — "a naive
+> > 'every table must be listed' fails on it immediately" — and that is the reading to keep.
+> >
+> > ⚠️ **FINDING 1 IS ENFORCED, NOT JUST DOCUMENTED, AND THE DISTINCTION IS THE POINT.** The sign-off
+> > left it a build-time call whether the nullable case became "a second assertion or a documented
+> > convention". It is **an assertion**: a `NULLABLE_USER_ID` map, table → what removes the rows the
+> > sweep cannot reach, compared against what the SQL actually declares — so a future nullable
+> > table fails the suite rather than passing quietly. **And the reason has to name a prune**
+> > (`/prune/i`), because an entry reading "nullable by design, accepted" would record the defect as
+> > though it were the answer. The header carries the three things a green run does **not** prove.
+> >
+> > **Six mutations, each killed, each asserting its own application:** `mal_session_handoffs`
+> > dropped from `OWNED_TABLES` (2 failures, and the unaccounted list *named* it), `OWNED_TABLES`
+> > renamed (4 — the anchor guard), the nullable entry deleted (1), its reason reworded to stop
+> > naming a prune (1), a new `create table … user_id` migration added (1, named `probe_notes`), and
+> > **an `alter table api_cache add column user_id` (1) — which is the only exercise the
+> > `alter`-form branch gets, since no real migration uses it.** 100 suites / **1,466 tests**, up
+> > from 99 / 1,461.
+> >
+> > 📝 **TWO DEPARTURES FROM THE SIGNED SHAPE, both recorded in the files themselves.** (1) The
+> > prune migration **does not guard its own `cron.schedule` with an `unschedule`**, which a first
+> > draft did: `cron.schedule` keys on the job name and updates in place, neither existing job
+> > guards itself, and a `select … where exists (select 1 from cron.job …)` would be a statement
+> > shape this repo has never run — debugged by someone with no SQL editor. The idiom is the safer
+> > choice. (2) q8's comment correction is **an edit to `20260807000002` itself, not a
+> > `comment on table` in the new migration.** The latter was written and then removed: it is new
+> > DDL where an edited comment was what was signed, and it puts the explanation where a reader of
+> > the table's definition would not find it. Both the handoff and sessions comments now state that
+> > `expires_at` bounds the *validity window* and the cron job bounds the *lifetime*.
+> >
+> > **`deleteAccount.test.ts`'s hand-written list was deliberately NOT grown to ten.** It is a
+> > subset assertion ("this name appears"), which is exactly the shape that let two tables go
+> > missing; the derivation test is the completeness claim now, and a second growing list would be
+> > two things to forget instead of one. A comment at the top of that file says so.
+> >
+> > **"CONTINUE" NOW MEANS PLAN 60** (`prd/46`, signed 2026-11-20, five steps, nothing in it blocked
+> > on anyone — and read its q5 note first: the looser bound was taken deliberately after the PRD's
+> > reason for rejecting the tighter one was shown false, so **do not re-add the multiple-of check**).
+> > ~~**"CONTINUE" NOW MEANS PLAN 62** (`prd/48`, signed 2026-11-20, three steps, one migration the
+> > user applies and one deploy).~~ ~~**"CONTINUE" NOW MEANS PLAN 61 STEP 6** (q7's source scan: the client no longer writes the
 > > server-authored key spaces — note `apiCacheWriteIssued.test.ts` now asserts that behaviourally,
 > > so step 6 should be read against what landed rather than written as first planned), then plan 62.~~
 > > ~~**"CONTINUE" NOW MEANS PLAN 61 STEPS 4+5, WHICH ARE ONE UNIT** (the two proxies gain cache-first
@@ -544,7 +602,7 @@ check the user runs, and stop.
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
 > > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
 > > so the next one takes `AT`.**~~ **AND A NINTH, THE SAME DAY: `AT` went to plan 69, so the next
-> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ ~~**AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.**~~ ~~**AND A FOURTH TIME IN THAT SITTING: `AX` went to plan 61 step 1, so the next one takes `AY`.**~~ **AND A FIFTH, 2026-11-26: `AY` went to plan 66 step 5, so the next one takes `AZ`.**~~ **AND A SIXTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — the two-letter run A–AZ is now spent.** ⚠️ **AND THE REASON THERE WERE TWO “FIFTH”s FOR ONE SITTING: TWO SESSIONS WERE COMMITTING TO THIS REPO AT ONCE on 2026-11-26.** Plan 66 step 5 (`ec2f700`) and plan 61 steps 4+5 both claimed `AY` within minutes; the one that committed first kept it. **A letter is only safely free if it is free in the WORKING TREE at the moment of writing — re-read this line immediately before claiming one, and re-read it again if a `git log` shows a commit you did not make.** A–Z and
+> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ ~~**AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.**~~ ~~**AND A FOURTH TIME IN THAT SITTING: `AX` went to plan 61 step 1, so the next one takes `AY`.**~~ **AND A FIFTH, 2026-11-26: `AY` went to plan 66 step 5, so the next one takes `AZ`.**~~ ~~**AND A SIXTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — the two-letter run A–AZ is now spent.**~~ ~~**AND A SEVENTH, 2026-11-27: `BA` went to plan 53 step 2a (a CONCURRENT session), so the next one takes `BB`.**~~ **AND AN EIGHTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.** ⚠️ **AND THE RULE EARNED ITS KEEP A THIRD TIME:** this session had read "the next one takes `BA`" an hour before writing `BB`, and re-reading the line in the working tree is the only thing that stopped a collision — `abb2450` had taken `BA` meanwhile. ⚠️ **AND THE REASON THERE WERE TWO “FIFTH”s FOR ONE SITTING: TWO SESSIONS WERE COMMITTING TO THIS REPO AT ONCE on 2026-11-26.** Plan 66 step 5 (`ec2f700`) and plan 61 steps 4+5 both claimed `AY` within minutes; the one that committed first kept it. **A letter is only safely free if it is free in the WORKING TREE at the moment of writing — re-read this line immediately before claiming one, and re-read it again if a `git log` shows a commit you did not make.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -6534,7 +6592,7 @@ new way once the policy is key-scoped; and `mal-anime-detail`'s stale `SyncRepos
 partial-rejection case), and **`mal-import` needs no change** — it writes as `service_role`, which
 bypasses RLS entirely, and is the precedent this plan generalises rather than a casualty of it.
 
-# Plan 62 — The rows the sweep does not name · **SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but re-reading the answers together found that this plan's own green test must not be read as proving deletion is complete. Three steps, one migration the user applies, one deploy**
+# Plan 62 — The rows the sweep does not name · **BUILT ENTIRE 2026-11-27, ALL THREE STEPS. Step 3's deploy IS DONE at the user's instruction — `delete-account` ACTIVE at version 5, 2026-11-27, read back with `functions list`. Check `BB` is therefore the migration push ALONE, and the user folded it into `AX`: one push, three migrations, three plans' checks in one report. `AX`'s decide-when warning is spent (plan 61 step 4 has deployed). `BB` CANNOT BE RUN IN FULL — q7's before/after row counts need the SQL editor this project cannot use, so NO ROW HAS BEEN OBSERVED TO GO and the prune is unexercised in the wild, the same shortfall as `AX`'s second half, `AU` and `AF`'s measurement 2. The derivation test checks EVERY table, not every `user_id`-bearing one (q3's single `api_cache` exclusion is what forces that reading), and finding 1 landed as an ASSERTION rather than a convention. Previously: **SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but re-reading the answers together found that this plan's own green test must not be read as proving deletion is complete. Three steps, one migration the user applies, one deploy**
 
 `prd/48-the-rows-the-sweep-does-not-name.md`. **Brought by the round, not inherited** — which makes
 ten of the last twelve rounds carried by their own candidate. Found by checking whether

@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** **AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ **AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,9 +110,11 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`BA`, `AZ`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`** · *(`AY` passed 2026-11-26, the day it was written)*
+# What is left — **`BB`, `BA`, `AZ`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`** · *(`AY` passed 2026-11-26, the day it was written)*
 
-**`BA` is the newest** (plan 53 step 2a, 2026-11-27) — **a read of two documents and nothing else**, and the only check here where nothing about the app changed at all. It is the cheapest thing on this list.
+**`BB` is the newest** (plan 62, 2026-11-27) — **one migration push, and it is the SAME push `AX` already asks you for**, now carrying a third file. Read `AX` first; the two are one action and one report.
+
+**`BA`** (plan 53 step 2a, 2026-11-27) — **a read of two documents and nothing else**, and the only check here where nothing about the app changed at all. It is the cheapest thing on this list.
 
 **`AZ` is the newest** (plan 61 steps 4+5, 2026-11-26) — three Edge Function deploys and then ordinary use of Discover and "For you". **It and `AX` are the same plan and can go in one sitting**, in either order.
 
@@ -721,6 +723,79 @@ reason to read each of these for what it actually needs before assuming it needs
   if it can be made to fail for the right reason** — by removing the declaration from each file
   separately. If it cannot, the signed answer is that it is not written at all, because a test over
   prose that cannot fail is theatre. Step 4 then closes the carried entry in `build_plan.md`.
+
+- [ ] **BB. Plan 62 — does the deletion sweep now cover every table, and does the prune job exist?**
+  Written 2026-11-27. **One migration push from this machine, and nothing else.** No app, no
+  dashboard, no device. ⚠️ **It is the same push `AX` asks for** — read that one first.
+
+  **What changed, in plain terms.** When you delete your account, the function deletes your login
+  (which cascades your rows) and then sweeps a hand-written list of tables as a belt to that
+  braces. The list named **eight** tables. The schema has **eleven**, ten of them keyed to an
+  account. Two had been missing since they were created: `mal_oauth_sessions` and
+  `mal_session_handoffs`, the two short-lived rows that carry a MyAnimeList sign-in from one step
+  to the next.
+
+  **Nothing was leaking**, and that matters for how to read this: both missing tables delete
+  themselves when the login goes, and the rows hold no name, no email, no MyAnimeList id and no
+  token — just a one-time code, a spent verifier and some timestamps. What was wrong is the
+  *promise*: the function's own comment says the sweep exists so deletion does not depend on those
+  cascades staying as they are today, and it failed at that for two tables out of ten. And because
+  the app tells you a deletion was clean based on that same list, **you were being told it was clean
+  about tables nothing had looked at.**
+
+  **One of the two cannot be fixed by listing it, and that is the other half of this plan.** A
+  "Continue with MyAnimeList" sign-in starts before you have an account, so its row has no owner
+  recorded. A row with no owner is deleted by nothing — not by the cascade, not by the sweep. **Every
+  MyAnimeList sign-in you have ever started has left one behind.** Those are now removed by age
+  instead: a new daily job, `prune-oauth-transients`, deletes anything more than a day past its
+  expiry at 04:00 UTC, alongside the cache prune that already runs then.
+
+  **Already done, and you do not need to check it:** I deployed `delete-account` and read the
+  version back — `npx supabase functions list` shows it **ACTIVE at version 5**, updated
+  2026-11-27. So the new list is live. The 1,466 tests pass, including a new one that derives the
+  table list from the migration files and fails if a per-user table is ever added and the sweep is
+  not.
+
+  **What is yours is the push**, because the prune job is a migration:
+
+  ```bash
+  npx supabase db push --remote
+  npx supabase migration list --remote
+  ```
+
+  **Expected:** the push applies **three** migrations in order —
+  `20261125000000_series_drop_reasons`, then `20261126000000_api_cache_write_provenance`, then
+  `20261127000000_prune_oauth_transients` — with no error, and the list then shows **25 on both
+  sides with no drift**. **Failure looks like:** any error from any of the three, or local and
+  remote disagreeing afterwards. `--remote` is **not optional**: without it these commands target a
+  local Docker stack that does not exist on this machine and fail with
+  `ECONNREFUSED 127.0.0.1:54322`.
+
+  **Tell me which line of output belongs to which file**, because this is three plans' checks in
+  one push: the first is `AM`'s re-run, the second is `AX`'s, and the third is this one's.
+
+  ✅ **`AX`'s ordering worry is spent and you do not need to weigh it any more.** `AX` asked you to
+  decide *when* to push, because `20261126` stops the app from warming two cache key spaces and
+  nothing refilled them until plan 61 step 4 deployed. **Step 4 has since landed and been deployed**
+  (that is `AZ`). So there is no longer a reason to hold this push.
+
+  ⚠️ **What this cannot establish — the same gap as `AX`'s second half and `AU`'s.** The check as
+  signed off was yours in the SQL editor: count the expired rows in both tables, run the prune's
+  delete by hand, count again and see zero, plus
+  `select count(*) from mal_oauth_sessions where user_id is null` falling. **You cannot run SQL on
+  this project**, so what the push establishes is that the job was *created* exactly as declared —
+  a migration is recorded only once its statements commit. It does **not** establish that the job
+  has ever fired, or that one row has ever been deleted by it. **No row has been observed to go.**
+  That is the same shortfall as `prd/52` q1's open question about whether the monthly-sync job has
+  ever run at all, and it is the same unanswered question underneath: **what replaces a SQL-editor
+  read on this project is a decision for you, not something a session should keep working around.**
+
+  🔍 **And one thing a green test must not be read as proving, written here because it is easy to
+  get backwards.** The new test compares the list against the tables the migrations declare. Under
+  this change both missing tables are listed, so **it goes green** — while the defect that actually
+  leaves rows behind, the owner-less row, is invisible to it. A future table with the same shape
+  would re-create this exact bug with that test still passing. The test's own header says so, and
+  it is why the prune is a separate half rather than a tidy-up.
 
 - [ ] **AZ. Plan 61 steps 4+5 — does the cache still warm itself, now that only the server can
   write it?** Written 2026-11-26. **Three deploys, then ordinary use.** No SQL. It is the check for

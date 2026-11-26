@@ -22,6 +22,17 @@
 // step's check looks for. The explicit sweep that follows is the belt to that braces: it is a
 // no-op today, and it is what still deletes the rows if a per-user table is ever added without a
 // cascading FK (or with none at all).
+//
+// **One limit of that belt, stated here because the response below claims otherwise by omission**
+// (plan 62): the sweep matches on `.eq('user_id', userId)`, so a row whose `user_id` is **null**
+// is unreachable by it *and* cascades from nothing. `mal_oauth_sessions` has exactly that shape
+// for the sign-in variant. Adding the table to OWNED_TABLES — which plan 62 step 1 did — cannot
+// fix it; only the `prune-oauth-transients` cron job can, and that is the other half of the same
+// plan. A table absent from OWNED_TABLES can never appear in `remaining`, which is why keeping
+// that list honest matters at all: `remaining: []` is rendered into a sentence the user reads
+// (src/account/accountRepository.ts), so an unlisted table means the user is told the deletion was
+// clean about something nothing checked. __tests__/accountOwnedTables.test.ts is what holds the
+// list to the schema; it cannot see the null case, and says so.
 import { supabaseAdmin, getRequestUserId } from '../_shared/supabaseAdmin.ts';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';
@@ -48,6 +59,24 @@ const OWNED_TABLES = [
   // could revoke it. The `on delete cascade` is what actually removes it (the auth.users row goes
   // first, above), and this is the belt to that braces.
   'shared_libraries',
+  // The two OAuth transients, added by plan 62 step 1 — and `mal_oauth_sessions` is the one entry
+  // in this list where **the sweep is not sufficient, and listing it here cannot make it so.**
+  // Its `user_id` is nullable by design (20260807000002:46-48): the "sign in with MAL" variant has
+  // no Supabase session yet when the flow starts, so those rows carry a null owner. A null
+  // `user_id` cascades from nothing and matches no `.eq('user_id', …)`, so every "Continue with
+  // MyAnimeList" ever started has left a row behind that no account deletion can reach. **The
+  // other half is the scheduled prune** (`prune-oauth-transients`, plan 62 step 2) — this entry
+  // covers only the link variant's rows, which do carry an owner.
+  //
+  // `mal_session_handoffs.user_id` is `not null`, so for that table the sweep is the whole of it,
+  // and the prune is there because both functions mark a spent row `used: true` and leave it —
+  // "short-lived" describes the validity window, not the lifetime.
+  //
+  // Neither row holds identity, a MAL id, an email or a token: `state`, a spent `code_verifier`,
+  // `platform`, `return_origin` and timestamps. This is hygiene and an honest report, not secret
+  // retention — do not re-read it as a guardrail #6 category.
+  'mal_oauth_sessions',
+  'mal_session_handoffs',
 ] as const;
 
 /**
