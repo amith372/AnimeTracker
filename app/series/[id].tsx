@@ -24,6 +24,7 @@ import {
 } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
+import { InlineLoadFailure } from '@/components/InlineLoadFailure';
 import { MANUAL_STATUS_CHOICES, progressPhrase, statusKindLabel, statusLabel } from '@/domain/statusLabel';
 import { needsDropReason } from '@/domain/addChoice';
 import { toggleDropReason } from '@/domain/dropReason';
@@ -126,6 +127,15 @@ export default function SeriesDetailScreen() {
   // several paragraphs, which would push the season list — the thing this screen is actually for —
   // off the bottom of the phone screen.
   const [synopsisExpanded, setSynopsisExpanded] = useState(false);
+  // Plan 71. `getSynopsis` used to catch everything and return the same `null` it returns for "MAL
+  // has no summary for this show", and this screen renders nothing at all for that `null` — so a
+  // failed fetch silently removed a section the show actually has. No false sentence; the same
+  // false belief, which is why prd/57's q1 answered (a) and brought this site along with the three
+  // that did print one.
+  const [synopsisError, setSynopsisError] = useState<string | null>(null);
+  // "Try again" has to change something the effect below depends on: the show has not changed, so
+  // the id it is keyed on has not either (prd/57 sign-off finding 6).
+  const [synopsisAttempt, setSynopsisAttempt] = useState(0);
 
   // The show's own summary, matching the one the preview screen shows before you add it (a tracked
   // show shouldn't be the version with *less* information). Same cached detail response the rest of
@@ -135,13 +145,34 @@ export default function SeriesDetailScreen() {
   useEffect(() => {
     if (rootMalId === null) return;
     let cancelled = false;
-    getSynopsis(rootMalId).then((text) => {
-      if (!cancelled) setSynopsis(text?.trim() || null);
-    });
+    getSynopsis(rootMalId)
+      .then((text) => {
+        if (!cancelled) {
+          setSynopsis(text?.trim() || null);
+          // A retry that succeeds has to take the failure line away, not sit beside it.
+          setSynopsisError(null);
+        }
+      })
+      .catch((e: unknown) => {
+        // A real handler, not a bare `.catch(() => {})` — which `__tests__/writeFailuresReported`
+        // would fail the build over, and rightly: its header is the argument this whole plan makes.
+        // `userFacingMessage` carries the offline sentence for the one failure class the app can
+        // name here, and this fallback for every other (prd/57 finding 3). The wording is the same
+        // string the entry popup and the preview screen use, so one failure reads one way.
+        if (!cancelled) setSynopsisError(userFacingMessage(e, "Couldn't load this summary just now."));
+      });
     return () => {
       cancelled = true;
     };
-  }, [rootMalId]);
+  }, [rootMalId, synopsisAttempt]);
+
+  /** Re-fetches the summary. Clearing the error first is what makes the screen go quiet rather
+   * than keep a stale failure on screen while the second attempt is in flight — this block renders
+   * nothing while loading, which is its existing behaviour and deliberately unchanged. */
+  function retrySynopsis() {
+    setSynopsisError(null);
+    setSynopsisAttempt((current) => current + 1);
+  }
 
   // Every write here is now a network call that can fail (optimistic — see AnimeRepository.ts —
   // so it rolls back on its own, but the user still needs to be told why their tap didn't stick).
@@ -401,6 +432,24 @@ export default function SeriesDetailScreen() {
     </Pressable>
   );
 
+  // What actually goes in the summary slot: the paragraph above, or the failure line *instead of*
+  // it. Two names rather than one nested expression, because the two are different things — one is
+  // the show's summary and one is a report that there is no summary to show — and because the
+  // choice is what plan 71 added.
+  //
+  // **The failure REPLACES the Pressable and is never rendered inside it, which is a web DOM
+  // constraint rather than a layout preference.** `button` is in react-native-web's role ->
+  // element map (`modules/AccessibilityUtil/propsToAccessibilityComponent.js`), so the Pressable
+  // above is a real `<button>` on web — and `InlineLoadFailure` holds a Paper `Button`, which is
+  // another. `<button>` inside `<button>` is the one nesting React actually forbids. Round
+  // thirty-seven's clearance of this hazard does not reach here: what it cleared was a Pressable
+  // "whose subtree holds no `<button>`", and this one's would (prd/57 sign-off finding 3).
+  const synopsisSection = synopsisError ? (
+    <InlineLoadFailure message={synopsisError} onRetry={retrySynopsis} />
+  ) : (
+    synopsisBlock
+  );
+
   // Built once and rendered in both registers, same as removeConfirmDialog below: it is the same
   // sheet on a phone and on a wide window, and only the chip that opens it is laid out
   // differently. Rendered before the Snackbar in both branches so "Mark all"'s count lands on top
@@ -549,7 +598,7 @@ export default function SeriesDetailScreen() {
         }
       >
         <View style={styles.webEntriesColumn}>
-          {synopsisBlock && <View style={styles.webSynopsisBlock}>{synopsisBlock}</View>}
+          {synopsisSection && <View style={styles.webSynopsisBlock}>{synopsisSection}</View>}
           {/* The label and the button only. The counts phrase and the meter that used to sit here
               are in the hero now (see `figures` above) — they are the screen's headline figure,
               and below the fold at y ~460 was the one place they could not act as one. The phone
@@ -705,7 +754,7 @@ export default function SeriesDetailScreen() {
         })}
       </ScrollView>
 
-      {synopsisBlock && <View style={styles.synopsisRow}>{synopsisBlock}</View>}
+      {synopsisSection && <View style={styles.synopsisRow}>{synopsisSection}</View>}
 
       {/* Gated on there being entries at all, not on there being *seasons*: the old
           `seasons > 0` gate meant a standalone movie's Detail screen got no header and no count,

@@ -504,7 +504,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AT` is the newest (plan 69,
+These do not block the region move. Clear them whenever — **`AC` is the newest despite its low
+letter (plan 71, 2026-11-26: it reserved `AC` back on 2026-11-23, and it is the one check here that
+asks you to add a line of code and then undo it)**, **`AT` is next (plan 69,
 2026-11-26: two taps and a reload, and the test is the stronger evidence)**, **`AS` is plan 45's
 (2026-11-26) and its "before" must be read BEFORE you rebuild**, **`AR` is plan 41 step 2's (2026-11-26,
 2026-11-26: the share row's type scale) and it reads the SAME page as `AQ`, so do both in one
@@ -527,6 +529,67 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AC. Plan 71 — does a failed summary fetch still claim the show has no summary?** Written
+  2026-11-26. **Three places you can see, and a one-line edit you then undo.** No dashboard, no
+  SQL, no deploy. (The fix lands at four places; the fourth cannot be opened by hand — step 4.)
+
+  ⚠️ **The low letter is not a mistake.** `AC` was reserved for this plan on 2026-11-23, before
+  `AD`–`AT` were written; it is the newest check here despite sorting near the top.
+
+  ⚠️ **This one cannot be run by turning the network off, and that was checked rather than
+  assumed.** Going offline makes the *whole* Series Detail screen say "Couldn't load your library."
+  within seconds of a cold start — before you can tap anything — and the preview screen is only
+  reachable through Discover, which needs the network to answer at all. So the failure has to be
+  manufactured, exactly as plan 63's deleted row and plan 64's invalid secret were.
+
+  **What was wrong.** Two functions caught every failure and returned the same value a *successful*
+  fetch returns for a show MAL simply has no summary for. So three places printed **"No summary
+  available."** — the app's wording for a genuine absence — about a request that had failed, and two
+  more silently left out a summary the show actually has. A 429, a timeout, a wrong API key and a
+  dropped connection all read as a confident fact about the show. Nothing offered a retry.
+
+  1. **Make the fetch fail.** Open `src/repositories/apiCache.ts`, find `getAnimeDetailCached`, and
+     add one line as the first line of its body:
+     ```ts
+     throw new Error('forced failure for CHECK AC');
+     ```
+     Save and let the app reload. **This line must not be committed** — step 5 puts it back.
+  2. **Series Detail, the summary under the hero.** Open any show in your library. **Expected:** in
+     place of the summary paragraph, one muted sentence and a **"Try again"** button.
+     **Failure looks like:** no summary section at all (the old behaviour — silence), or the
+     paragraph area simply empty.
+  3. **A season's title popup.** Tap a season's title on that same screen. **Expected:** no cover
+     box, the same sentence, and a "Try again". **Failure looks like:** the words *"No summary
+     available."* or *"No summary available for this one."* — that is the sentence this whole plan
+     exists to stop a failure from printing — or a spinner that never ends.
+  4. **The preview screen's banner blurb.** Recommendations → **For you** → Recommended → tap a
+     card. **Expected:** where the three-line summary sits on the blue banner, the sentence and a
+     "Try again", both **legible against the gradient** — pale, like the genres line above them,
+     not grey-on-blue. **Failure looks like:** nothing there at all, or text you have to squint at.
+
+     **Not checkable by hand, and recorded so you do not go hunting for it:** that screen also has
+     a full-summary dialog, and the only thing that opens it is tapping the blurb — which the
+     failure line replaces. So the dialog's own version of this sentence cannot be made to appear.
+     `prd/57` counted those two as sites that print the false sentence; they could not, before this
+     plan or after it. The tests are the only evidence for that branch, and the code comment on
+     `synopsisDialogBody` says so.
+  5. **Put the line back and confirm a retry recovers.** Run:
+     ```bash
+     git checkout src/repositories/apiCache.ts
+     ```
+     Let the app reload, then go back to **one** of the places above and press **"Try again"**.
+     **Expected:** the real summary appears in its place. **Failure looks like:** the sentence
+     staying put, or the button doing nothing at all.
+
+  **The sentence you should see** is *"Couldn't load this summary just now."* at all four places —
+  or, if you happen to be genuinely offline, *"Can't reach the server. Check your connection and
+  try again."*, which is the one failure the app can actually name. Two different wordings for the
+  same failure at two different places is itself a failure of this check.
+
+  **Still expected, and not a bug:** a show MAL genuinely has no summary for still says **"No
+  summary available."** That half has to keep working — it is the right answer to a real case, and
+  the whole plan is that the two stopped being the same thing.
 
 - [ ] **AT. Plan 69 — does a season's popup ever show the previous season's cover?** Written
   2026-11-26. **Series Detail, on a series with several seasons.** Two parts, no dashboard, no SQL.

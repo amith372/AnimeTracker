@@ -17,12 +17,14 @@ import { Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActivityIndicator, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
 import { addDiscoveredSeries } from '@/repositories/DiscoverRepository';
-import { getSynopsis } from '@/repositories/SynopsisRepository';
+import { getSynopsis, NO_SUMMARY_MESSAGE } from '@/repositories/SynopsisRepository';
+import { userFacingMessage } from '@/repositories/errorMessage';
 import { ADD_STATUS_CHOICES, type AddChoice } from '@/domain/statusLabel';
 import { defaultWatchedMalIds } from '@/domain/addChoice';
 import { entryKindLabel, groupEntriesByKind } from '@/domain/series';
 import { AppChip } from '@/components/AppChip';
 import { CoverImage } from '@/components/CoverImage';
+import { InlineLoadFailure } from '@/components/InlineLoadFailure';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { SectionLabel } from '@/components/SectionLabel';
 import { AiringBadge } from '@/components/AiringBadge';
@@ -64,6 +66,14 @@ export default function SeriesPreviewScreen() {
   // real outcome that has to read differently from "still fetching" — the blurb below renders
   // nothing at all in that case rather than leaving a permanent skeleton on the banner.
   const [synopsisLoaded, setSynopsisLoaded] = useState(false);
+  // Plan 71. The boolean above was written to tell "loaded, and MAL has no summary" from "still
+  // fetching" — and it could not, because `getSynopsis` caught every failure and resolved with the
+  // same `null`, so the one distinction it exists to make was the one it could not make. The
+  // repository throws now; this is where that arrives.
+  const [synopsisError, setSynopsisError] = useState<string | null>(null);
+  // "Try again" has to move something the effect depends on, and the show has not changed
+  // (prd/57 sign-off finding 6).
+  const [synopsisAttempt, setSynopsisAttempt] = useState(0);
 
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -74,20 +84,51 @@ export default function SeriesPreviewScreen() {
   // reached this screen via a recommendation (CLAUDE.md guardrail #3).
   useEffect(() => {
     let cancelled = false;
-    getSynopsis(series.rootMalId).then((text) => {
-      if (cancelled) return;
-      setSynopsis(text);
-      setSynopsisLoaded(true);
-    });
+    getSynopsis(series.rootMalId)
+      .then((text) => {
+        if (cancelled) return;
+        setSynopsis(text);
+        setSynopsisLoaded(true);
+        // A retry that succeeds has to take the failure line away, not sit beside it.
+        setSynopsisError(null);
+      })
+      .catch((e: unknown) => {
+        // A real handler, not a bare `.catch(() => {})` — which `__tests__/writeFailuresReported`
+        // fails the build over, on the argument this whole plan makes. `userFacingMessage` carries
+        // the offline sentence for the one failure class this path can name, and the fallback for
+        // every other one, which `mal-anime-detail` flattens into a 500 of developer text (prd/57
+        // finding 3). Same string at all four sites, so one failure reads one way.
+        if (!cancelled) setSynopsisError(userFacingMessage(e, "Couldn't load this summary just now."));
+      });
     return () => {
       cancelled = true;
     };
-  }, [series.rootMalId]);
+  }, [series.rootMalId, synopsisAttempt]);
+
+  /** Re-fetches the summary for this show, dropping the failure while the second attempt is in
+   * flight so the blurb and the dialog both go back to their loading state rather than keeping a
+   * stale failure on screen. `synopsisLoaded` is deliberately left alone: it means "a fetch has
+   * resolved at least once", which a retry does not undo. */
+  function retrySynopsis() {
+    setSynopsisError(null);
+    setSynopsisAttempt((current) => current + 1);
+  }
 
   /** The blurb under the genres line — three lines on the banner, tapping opens the full text.
    * Rendered on both the mobile banner and the wide-web hero, so it lives here rather than being
    * written twice. */
   function SummaryBlurb() {
+    // **The failure REPLACES the Pressable below; it is never rendered inside it, and that is a web
+    // DOM constraint rather than a layout choice.** `button` is in react-native-web's role ->
+    // element map (`modules/AccessibilityUtil/propsToAccessibilityComponent.js`), so that Pressable
+    // is a real `<button>` on web, and `InlineLoadFailure` holds a Paper `Button`, which is
+    // another — `<button>` inside `<button>` is the one nesting React forbids (prd/57 finding 3).
+    //
+    // `color` is the hero tint, and the one reason this component takes an override at all: this
+    // blurb draws on the gradient banner and on the wide hero, where everything around it is
+    // `#fff` and both `textMuted` and `primary` are close to invisible. Same shape `CoverImage`
+    // already uses for the same two surfaces — see its `placeholder` prop.
+    if (synopsisError) return <InlineLoadFailure message={synopsisError} onRetry={retrySynopsis} color={colors.heroMutedText} />;
     if (!synopsisLoaded || synopsis === null) return null;
     return (
       <Pressable
@@ -125,6 +166,38 @@ export default function SeriesPreviewScreen() {
   // One heading labels a list it excludes nothing from; see groupEntriesByKind and the Detail
   // screen's identical comparison.
   const showGroupLabels = entryGroups.length > 1;
+
+  /** The full-summary dialog's body, built once and rendered in both registers.
+   *
+   * It was written twice — once in the wide-web return and once in the phone return — and the two
+   * copies were the two sites prd/57 counts as one context. Both printed "No summary available."
+   * from a *failed* fetch, which is the defect; a three-way branch written twice is how the next
+   * one of these diverges, so it is written here instead. The order matters: a failure is neither
+   * "loaded" nor "still loading", so it is asked about first.
+   *
+   * **Two of these three branches cannot be reached by hand today, and that is measured rather than
+   * assumed — it also corrects `prd/57` finding 2.** The PRD's inventory counts the two copies of
+   * this body as sites that "print a false sentence" on a failure. They cannot: the only thing that
+   * opens this dialog is `SummaryBlurb`'s Pressable (`setInfoVisible(true)`), and that Pressable is
+   * not rendered while the summary is null *or* while a failure is held — so a failure and a
+   * resolved-but-empty answer both hide the opener, and neither the `InlineLoadFailure` nor the
+   * `NO_SUMMARY_MESSAGE` branch here can be shown. The screen had a separate ⓘ button that could
+   * reach them, and it was removed as a duplicate control. All three branches are written correctly
+   * anyway, because what gates them is one `onPress` on another component that has been added and
+   * taken away once already; the reachable version of this defect on this screen is the hero blurb
+   * above. Recorded so no reader takes the dead branch for a live one, and so CHECK AC does not
+   * send anyone hunting for a sentence they cannot make appear. */
+  const synopsisDialogBody = synopsisError ? (
+    <InlineLoadFailure message={synopsisError} onRetry={retrySynopsis} />
+  ) : !synopsisLoaded ? (
+    <ActivityIndicator />
+  ) : (
+    // Reached only once a fetch has actually resolved, which is the whole of plan 71: this sentence
+    // is a claim about the show and MAL genuinely has no synopsis for plenty of them, so it stays —
+    // it just stops being what a 429, a timeout or an unreachable network says. One exported string
+    // shared with the entry popup, which used to say "No summary available for this one." (q4).
+    <Text variant="bodyMedium">{synopsis ?? NO_SUMMARY_MESSAGE}</Text>
+  );
 
   // Picking a status here doesn't edit anything — it's the moment this show actually joins the
   // library. Once it does, this preview no longer applies (there's a real, trackable series now),
@@ -214,7 +287,7 @@ export default function SeriesPreviewScreen() {
           </Dialog.Title>
           <Dialog.ScrollArea style={styles.synopsisScrollArea}>
             <ScrollView contentContainerStyle={styles.synopsisContent}>
-              {!synopsisLoaded ? <ActivityIndicator /> : <Text variant="bodyMedium">{synopsis ?? 'No summary available.'}</Text>}
+              {synopsisDialogBody}
             </ScrollView>
           </Dialog.ScrollArea>
         </Dialog>
@@ -322,11 +395,7 @@ export default function SeriesPreviewScreen() {
           </Dialog.Title>
           <Dialog.ScrollArea style={styles.synopsisScrollArea}>
             <ScrollView contentContainerStyle={styles.synopsisContent}>
-              {!synopsisLoaded ? (
-                <ActivityIndicator />
-              ) : (
-                <Text variant="bodyMedium">{synopsis ?? 'No summary available.'}</Text>
-              )}
+              {synopsisDialogBody}
             </ScrollView>
           </Dialog.ScrollArea>
         </Dialog>
