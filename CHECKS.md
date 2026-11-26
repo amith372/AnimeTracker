@@ -110,11 +110,9 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AZ`, `AY`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AZ`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`** · *(`AY` passed 2026-11-26, the day it was written)*
 
 **`AZ` is the newest** (plan 61 steps 4+5, 2026-11-26) — three Edge Function deploys and then ordinary use of Discover and "For you". **It and `AX` are the same plan and can go in one sitting**, in either order.
-
-**`AY` is the newest** (plan 66 step 5, 2026-11-26) — **a read and nothing else**: one section of `SPECS.md`, five claims, no app and no device. It is the cheapest check on this list and can be done from a chair.
 
 **`AX` is the newest** (plan 61 step 1, 2026-11-26) — a migration to push, and **it asks you to decide *when*** rather than only to report what happened. Read it before pushing anything.
 
@@ -520,9 +518,7 @@ These do not block the region move. Clear them whenever — **the two newest bot
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
 here that asks you to add a line of code and then undo it)**, **`AZ` is the newest of all (plan 61 steps 4+5, 2026-11-26: three Edge Function deploys, then
-ordinary use of Discover and For you — one sitting with `AX`, either order)**, then **`AY` (plan 66
-step 5, 2026-11-26: a read of one `SPECS.md` section, five claims, no app and no device — the
-cheapest thing on this list)**, then **`AX` (plan 61 step 1,
+ordinary use of Discover and For you — one sitting with `AX`, either order)**, then **`AX` (plan 61 step 1,
 2026-11-26: a migration to push, and it asks you to decide WHEN — read it first)**, then **`AW` (plan 65, 2026-11-26: five idle
 minutes with a network panel open, and it needs your dev server — ask me to start it or start it
 yourself)**, then **`AV` and `AU` (plan 66, 2026-11-26: the
@@ -723,7 +719,12 @@ reason to read each of these for what it actually needs before assuming it needs
   evidence. `AZ` is also **independent of `AX`** — the function writes as `service_role` whether or
   not the policy migration has landed — so the two can be done in either order.
 
-- [ ] **AY. Plan 66 step 5 — does `SPECS.md` §6 describe the sweep you actually have?** Written
+- [x] **AY. PASSED 2026-11-26, the day it was written — you read §6 and all five claims match.**
+  **One thing this pass does NOT establish, and it is not to be rounded up later:** §6's first
+  bullet still says the sweep *is* scheduled, with no caveat, so the pass says the spec matches the
+  sweep's *behaviour* — not that the scheduled job has ever fired. That is still plan 66 step 1's to
+  settle, and step 4's to write down.
+  Plan 66 step 5 — does `SPECS.md` §6 describe the sweep you actually have? Written
   2026-11-26. **A read, and nothing else.** No app, no deploy, no dashboard, no device, no SQL.
 
   **What changed.** Plan 66 gave the monthly sync two things it did not have — isolation (step 2: one
