@@ -6,6 +6,14 @@
 // real answer and must be non-null**, because the dialog has to tell "MAL has no synopsis for this
 // season" apart from "nothing has been fetched yet". A pair of nullable fields cannot make that
 // distinction, which is why the held data is one nullable object keyed by `malId`.
+//
+// The second describe block is q4's trap, and it is not optional: no test in this repo imports a
+// component, so without it the suite would prove a function nobody calls. It reads the component's
+// source **with comments stripped** — every claim it makes is also stated at length in a comment
+// beside the code, so an unstripped read would pass on the prose alone.
+/// <reference types="node" />
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { previewFor, type HeldEntryPreview } from '@/domain/entryPreview';
 
 const entryA = { malId: 1 };
@@ -74,5 +82,64 @@ describe('previewFor decides whose data may be drawn', () => {
     // makes this a check on *whose* data it is rather than on whether any data exists.
     const sameContentDifferentEntry: HeldEntryPreview = { ...resolvedForA, malId: 2 };
     expect(previewFor(sameContentDifferentEntry, entryA)).toBeNull();
+  });
+});
+
+describe('EntryImageDialog actually uses it', () => {
+  // `[^\r\n]*` rather than `.*$`: this repo has mixed line endings and a per-line `//.*$` strips
+  // nothing on a CRLF file (__tests__/announcedControls.test.ts found that the hard way).
+  const source = readFileSync(join(__dirname, '..', 'src/components/EntryImageDialog.tsx'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/[^\r\n]*/g, '');
+
+  test('it imports previewFor and derives the preview from the held state', () => {
+    expect(source).toContain("from '@/domain/entryPreview'");
+    expect(source).toContain('previewFor(held, entry)');
+  });
+
+  test('one piece of state, not the three that made the wrong paint representable', () => {
+    expect(source).toContain('useState<HeldEntryPreview | null>(null)');
+    // The three that are gone. Any one of them back is the defect's shape returning: a flag or a
+    // field that can describe this entry while holding the last one's data.
+    expect(source).not.toContain('setLoading');
+    expect(source).not.toContain('setImageUrl');
+    expect(source).not.toContain('setSynopsis');
+  });
+
+  test('both render branches read the derived preview, not a loading flag', () => {
+    const jsx = source.slice(source.indexOf('<Portal>'));
+    expect(jsx).toContain('{preview ?');
+    expect(jsx).toContain('{preview &&');
+    expect(jsx).toContain('preview.imageUrl');
+    expect(jsx).toContain('preview.synopsis ??');
+    expect(jsx).not.toContain('loading');
+  });
+
+  test('the stored malId is the REQUESTED one, captured before the fetch', () => {
+    // The line the whole fix rests on. Reading the id back from `entry` when the promise resolves
+    // would check A's data against whatever is open by then and approve it — the original defect
+    // with extra steps — so the resolve callback must not mention `entry` at all.
+    expect(source).toContain('const requestedMalId = entry.malId;');
+    expect(source).toContain('getEntryPreview(requestedMalId)');
+    const resolve = source.slice(source.indexOf('.then('), source.indexOf('return () =>'));
+    expect(resolve).toContain('malId: requestedMalId');
+    expect(resolve).not.toContain('entry.malId');
+  });
+
+  test('the cancelled flag stays, and the effect no longer clears anything', () => {
+    // It stays because it still stops a setState into an unmounted tree; it no longer guards
+    // correctness, since a late write for the wrong entry now fails the identity check. And the
+    // clearing is gone on purpose: clearing was the thing that could not be done early enough.
+    expect(source).toContain('let cancelled = false;');
+    expect(source).toContain('cancelled = true;');
+    expect(source).toContain('if (!cancelled) setHeld(');
+  });
+
+  test('the two Dialog children keep their separate guards', () => {
+    // Not this plan's to tidy. Paper's Dialog clones every child to inject a style, so a single
+    // fragment child receives it and React rejects it — the console error fired on every open.
+    const jsx = source.slice(source.indexOf('<Dialog visible='));
+    expect(jsx.match(/\{entry \? \(/g)).toHaveLength(2);
+    expect(jsx).not.toContain('<>');
   });
 });

@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ **AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,9 +110,13 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
 
-⚠️ **`AS` IS THE NEWEST AND IT HAS AN ORDERING TRAP: its "before" must be read BEFORE you rebuild.**
+**`AT` is the newest** (plan 69, 2026-11-26) — two taps and a reload on Series Detail, and it is
+the one check here where **the test is the stronger evidence**: the defect is near-invisible,
+because Paper animates the dialog in over the stale frame. Watch the moment it opens.
+
+⚠️ **`AS` HAS AN ORDERING TRAP: its "before" must be read BEFORE you rebuild.**
 Plan 45 changed how "For you" ranks, and the change is only in the repo — your installed app is the
 only place the old ranking still exists. Read the before off it first; once you rebuild, that
 comparison is gone for good.
@@ -500,8 +504,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AS` is the newest (plan 45, 2026-11-26)
-and its "before" must be read BEFORE you rebuild**, **`AR` is plan 41 step 2's (2026-11-26,
+These do not block the region move. Clear them whenever — **`AT` is the newest (plan 69,
+2026-11-26: two taps and a reload, and the test is the stronger evidence)**, **`AS` is plan 45's
+(2026-11-26) and its "before" must be read BEFORE you rebuild**, **`AR` is plan 41 step 2's (2026-11-26,
 2026-11-26: the share row's type scale) and it reads the SAME page as `AQ`, so do both in one
 sitting**, **`AQ` is plan 44 step 2's (2026-11-25,
 2026-11-25: the share row's doubled figures, a browser at two widths)**, **`AP` is the one gating
@@ -522,6 +527,34 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AT. Plan 69 — does a season's popup ever show the previous season's cover?** Written
+  2026-11-26. **Series Detail, on a series with several seasons.** Two parts, no dashboard, no SQL.
+
+  **Be warned that this one is hard to see, and that is recorded rather than glossed.** Paper
+  animates the dialog in over the first frame, so the wrong paint was always half-hidden — and
+  re-opening the *same* season showed stale content that happened to be correct. **Watch the moment
+  the popup opens, not how it looks once it has settled.** The unit tests are the stronger evidence
+  here; this check is for the thing a test cannot see.
+
+  **What was wrong.** The popup is built once and kept, so whatever it fetched for the last season
+  was still in it when the next one opened. Tapping season 2 after season 1 drew **season 2's title
+  over season 1's cover and season 1's summary paragraph** for a frame — and a wrong paragraph
+  under a right title does not read as loading, it reads as the app's answer.
+
+  1. **The carry-over.** Tap one season's title to open its popup. Close it. Now tap a **different**
+     season's title. **Expected:** a spinner, then that season's own cover and summary.
+     **Failure looks like:** the first season's cover or any of its summary text appearing, even for
+     an instant, before the right one arrives.
+  2. **The first open after a reload.** Fully reload the screen — close and reopen the app, or
+     refresh the browser tab — then tap any **one** season's title. **Expected:** a spinner in the
+     cover box first. **Failure looks like:** the words *"No summary available for this one."*
+     appearing before the cover does. That sentence is the app's way of saying MAL has no summary
+     for a season, and before this plan it was printed about seasons the app had not yet looked up.
+
+  Worth knowing so you do not report it as a bug: **re-opening the same season twice in a row now
+  shows its cover immediately with no spinner.** That is deliberate — the popup already has that
+  season's data and the answer cannot have changed — and it is the plan's q2.
 
 - [ ] **AS. Plan 45 — did dropping the flat taste axes change what "For you" recommends?** Written
   2026-11-26. **Your own MAL-linked library, the "For you" tab.** No dashboard and no SQL — but it

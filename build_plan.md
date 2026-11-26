@@ -99,9 +99,17 @@ check the user runs, and stop.
 > > app before the user rebuilds**, because the change is local and the old ranking exists nowhere
 > > else. Say so first, not last.
 > >
+> > 🖼️ **PLAN 69 WAS THEN BUILT ENTIRE, STEPS 1–3, 2026-11-26 — check `AT`**, which IS its step 4.
+> > The entry popup's held preview now carries the `malId` it was fetched for, so the previous
+> > season's cover and summary cannot be drawn under this season's title. **`AT` is hard to see and
+> > the check says so** — Paper animates the dialog in over the stale frame, and the unit tests are
+> > the stronger evidence.
+> >
 > > **"CONTINUE" NOW MEANS PLAN 41 STEP 3** (gate line 9, re-run — a check, not code) **or, for
-> > code, the next signed-and-unbuilt plan in the order: 69, then 71 behind it, then 70.** Plans 72
-> > and 73 are still awaiting sign-off.
+> > code, PLAN 71** — ordered after 69 for sharing `EntryImageDialog.tsx` and
+> > `src/domain/entryPreview.ts`, both of which this sitting rewrote, **so re-read `prd/57` against
+> > what landed here before building it** — then plan 70, which also owes the `prd/54` deletion.
+> > Plans 72 and 73 are still awaiting sign-off.
 > >
 > > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
 > > sitting needs the room.)*
@@ -254,7 +262,8 @@ check the user runs, and stop.
 > > takes `AQ`.**~~ **AND A SIXTH, THE SAME DAY: `AQ` went to plan 44 step 2 when that step
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
 > > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
-> > so the next one takes `AT`.** A–Z and
+> > so the next one takes `AT`.**~~ **AND A NINTH, THE SAME DAY: `AT` went to plan 69, so the next
+> > one takes `AU`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3111,7 +3120,7 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AT** — **`AQ` went to plan 44 step 2 on 2026-11-25, and `AR` and `AS` to plan 41 step 2 and plan 45 on 2026-11-26** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
+> next check written takes **AU** — **`AT` went to plan 69 on 2026-11-26** — **`AQ` went to plan 44 step 2 on 2026-11-25, and `AR` and `AS` to plan 41 step 2 and plan 45 on 2026-11-26** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
 > 2026-11-25 and all three passed, and `AP` to plan 42 step 2 the same day** (this line said `AM`,
 > then `AN`, then `AO`, then `AP` — **five corrections in one sitting, which is the argument for
 > reading the top banner's sentence instead of this one**); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
@@ -5489,9 +5498,44 @@ its three paper-derived figures follow this, not the sign-off's "two asymmetric 
 is no longer one shape**: `aria-checked` is *Required* on `checkbox`/`radio`, so a rule may never
 omit it there, where `aria-selected` on a tab is omitted when false. **Nothing re-opens q1 or q4.**
 
-# Plan 69 — The cover from the entry before · **SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
+# Plan 69 — The cover from the entry before · **BUILT ENTIRE 2026-11-26, steps 1–3 in one sitting; check `AT` is open and step 4 IS that check. SIGNED OFF 2026-11-23, the day after it was written. Two of the six went to the user, both as recommended — and reading the two answers together SETTLED q2 outright, so it is no longer a decision, and CHANGED what step 1's function returns. FOUR steps, one new domain module plus one component and a test, no migration, no deploy, nothing blocked on anyone. **It shared no file with any other unbuilt plan when it was signed; plan 71 then landed on `EntryImageDialog.tsx` and `src/domain/entryPreview.ts` behind it, and is ordered AFTER this one for that reason — plan 69 is not re-signed and not re-opened**
 
 > 🧹 **`prd/54` (plan 68's) is deletable once THIS plan AND plan 70 have both landed** — this plan's `prd/55` cites it once and plan 70's `prd/56` cites it four times, so whichever lands second does the deletion. Decided 2026-11-23 — see the banner's table.
+
+> ## Steps 1–3 landed 2026-11-26 — one tagged object, and thirteen mutants across two files
+>
+> **`src/domain/entryPreview.ts` is ~25 lines of code under a long comment**, and `previewFor(held,
+> entry)` returns the preview rather than a boolean exactly as the sign-off settled. The case that
+> carries the design is Edge case four: **a preview that resolved for this entry with both fields
+> empty is non-null**, because the dialog must tell "MAL has no synopsis for this season" from
+> "nothing fetched yet" — the distinction a pair of nullable fields could not make.
+>
+> **The component now holds one object and derives everything else.** The clearing is gone, not
+> moved: there is nothing to clear in time once A's data is not data *for* B. `const requestedMalId
+> = entry.malId` is the line the fix rests on, and the test asserts the resolve callback **does not
+> mention `entry` at all** — reading the id back from props there would check A's data against
+> whatever is open by then and approve it. `cancelled` stays with its comment rewritten to the new
+> reason (an unmounted tree, not correctness), without which the next reader is right to delete it.
+>
+> **Step 3 is not optional and the PRD said so: no test in this repo imports a component**, so
+> without the source-text half, step 1 is a function nobody calls. It reads the component **with
+> comments stripped**, since every claim it makes is also stated at length in a comment beside the
+> code it describes.
+>
+> **Thirteen mutants, all killed.** Six on `previewFor`: identity check dropped (2 failures),
+> compared by object reference (3), inequality inverted (4), an empty resolved preview treated as
+> nothing held (1), a closed dialog still returning the held preview (1), returning a copy rather
+> than the held object (3). Seven on the component: the id read back from props at resolve time,
+> the cover branch reverted to a truthiness test on `held`, the synopsis drawn unconditionally, a
+> `loading` flag reintroduced, `cancelled` deleted, the two Dialog children merged into a fragment,
+> and `previewFor` not called at all (1 failure each).
+>
+> **95 suites / 1372 tests.** `tsc` clean. **Nothing out of scope was absorbed:** `:78`'s sentence
+> is still the wrong one after a *caught* failure, because `getEntryPreview` returns
+> `{ null, null }` for that too — round thirty-eight's candidate, and q5 said leave the wording.
+>
+> 🧹 **The `prd/54` deletion condition is now half met** — this plan has landed, so **plan 70 is the
+> one that does the deletion** when it lands.
 
 `prd/55-the-cover-from-the-entry-before.md`. The second of round thirty-seven's two inherited
 candidates, left by round thirty-six when the user chose the share page's index keys over it.
