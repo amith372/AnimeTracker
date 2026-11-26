@@ -211,9 +211,43 @@ check the user runs, and stop.
 > > all — which also means a working app today is an older bundle. `AX`'s push applies both files and
 > > settles it.
 > >
-> > **"CONTINUE" NOW MEANS PLAN 61 STEP 2** (`_shared/apiCache.ts` generalised from detail-only to
+> > 🧱 **STEPS 2 AND 3 WERE THEN BUILT IN THE SAME SITTING, at the user's request ("continue with
+> > steps 2 and 3"), AND THEY CARRY NO CHECK OF THEIR OWN — by construction, not by omission.** Step
+> > 2 made `_shared/apiCache.ts` key-space-agnostic: the key space is now a value (`DETAIL_KEYS`,
+> > `RECS_KEYS`, one `MalIdKeySpace` type since both are `<name>:<version>:<malId>`), with
+> > `readCachedByMalId`/`writeCachedByMalId` taking one and single-id forms (`readCachedOne`,
+> > `writeCachedOne`) for step 4's two proxies. **`mal-import` is untouched** — its two call sites
+> > still read `readCachedDetails`/`writeCachedDetails`, now one-line wrappers, because a step that
+> > both widens a helper and alters the heaviest MAL caller makes a regression there impossible to
+> > attribute. Step 3 threaded the fresh-read flag through all four signatures plus the generic
+> > fetcher type (finding 3): `cached`'s fetcher now takes `fresh`, `cachedMany`'s `fetchOne` takes
+> > `(key, fresh)`, `cachedManyByMalId`'s takes `(id, { fresh })`, and `getAnimeDetail` /
+> > `getAnimeRecommendations` / `callMalAnimeDetail` / `callMalRecommendations` all accept
+> > `{ fresh?: boolean }`. `fresh` is omitted from the payload when false. **Nothing behaves
+> > differently yet** — the two functions ignore the flag until step 4 — which is exactly what step 3
+> > was signed to be.
+> >
+> > ✅ **A TEST CAUGHT THE ONE MISTAKE IN IT, which is worth recording because it is the first time
+> > one of these cross-file pins has fired:** step 2 inlined the server's `DETAIL_CACHE_VERSION` into
+> > the key builder, and `__tests__/detailFields.test.ts` failed with *"DETAIL_CACHE_VERSION not
+> > found — was it renamed?"*. It matches `const NAME = '...'` **by name**, across files nothing
+> > links. Both versions are named constants again, and the test gained the **second pair step 2
+> > created** — `RECS_CACHE_VERSION`, client against server, since `recs:` had no server-side writer
+> > at all before this. Mutation-checked (server bumped to `v2` → the new case alone fails).
+> > 98 suites / **1,454 tests**.
+> >
+> > ⚠️ **WHAT STEP 4's CHECK MUST THEREFORE CARRY, since steps 2 and 3 have none:** `mal-import`
+> > now reaches the generalised helper, so **step 4's check has to include an import that still
+> > works**, not only a detail read that got faster. Nothing else in the app can see either step.
+> >
+> > **"CONTINUE" NOW MEANS PLAN 61 STEPS 4+5, WHICH ARE ONE UNIT** (the two proxies gain cache-first
+> > read + awaited write-back + the fresh flag, with the `NaN`/`Infinity` `typeof id` fix riding
+> > along; then the client's `detail:`/`recs:` write-backs go and `apiCacheWriteIssued.test.ts` is
+> > narrowed with its mutation check re-run). **They must land together** — leaving the client write
+> > in once RLS refuses those keys ships a write that fails on every call and reports nothing, which
+> > is the 2026-11-13 bug re-created on purpose. ~~**"CONTINUE" NOW MEANS PLAN 61 STEP 2** (`_shared/apiCache.ts` generalised from detail-only to
 > > key-space-agnostic, `mal-import` unchanged) — steps 2 and 3 are both pure code and need nothing
-> > from anyone, and **steps 4+5 are ONE unit**. ~~**"CONTINUE" NOW MEANS PLAN 61** (`prd/47`, signed 2026-11-20, six steps) — or plan 41 step 3, a
+> > from anyone, and **steps 4+5 are ONE unit**.~~ ~~**"CONTINUE" NOW MEANS PLAN 61** (`prd/47`, signed 2026-11-20, six steps) — or plan 41 step 3, a
 > > check.~~ ~~**"CONTINUE" NOW MEANS PLAN 65** (one step, one file plus a test, nothing blocked on anyone), or
 > > plan 41 step 3 — a check.~~ **Plan 66's steps 1, 4 and 5 are all reads**: 1 and 4 need the SQL
 > > editor the user cannot use (that question is open, see `AU`), and 5 is `SPECS.md` §6, which is
@@ -6253,7 +6287,7 @@ already the PK, which is also why only the FK half takes `not valid` — unique 
 support it and do not need it here), and `delete-account`'s sweep is unaffected (auth user first,
 `series_entries` before `series`, both cascade paths kept by q9(a)).
 
-# Plan 61 — The cache anyone can write · **STEP 1 BUILT 2026-11-26 — the migration (`20261126000000_api_cache_write_provenance.sql`), key-scoped write policies, the residual in its header, and all three comment corrections. Check `AX` is open, carries a DECISION about when to apply it (nothing warms `detail:`/`recs:` until step 4), and can only be run in half: the push is runnable, q8’s insert pair needs the SQL editor. Steps 2 and 3 are pure code and next. · SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
+# Plan 61 — The cache anyone can write · **STEPS 1, 2 AND 3 BUILT 2026-11-26. Steps 2 and 3 have NO check of their own and that is by construction — step 2 is a generalisation with `mal-import` deliberately untouched, step 3 only makes freshness expressible. Their evidence is the typechecker, the suite at 1,454, and `detailFields.test.ts` firing on an inlined constant. **Step 4’s check must include an import that still works**, since `mal-import` is what now reaches the generalised helper. Steps 4+5 are next and are ONE unit. Previously: **STEP 1 BUILT 2026-11-26 — the migration (`20261126000000_api_cache_write_provenance.sql`), key-scoped write policies, the residual in its header, and all three comment corrections. Check `AX` is open, carries a DECISION about when to apply it (nothing warms `detail:`/`recs:` until step 4), and can only be run in half: the push is runnable, q8’s insert pair needs the SQL editor. Steps 2 and 3 are pure code and next. · SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
 
 `prd/47-the-cache-anyone-can-write.md`. The carried candidate — the one real entry round thirty-one
 inherited — and **its prescription was wrong in the direction that would have produced a plan that

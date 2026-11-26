@@ -44,10 +44,18 @@ const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
  *
  * `ttlMs` overrides the 30-day default for a key space whose data ages differently — see
  * getTitleResolutionCached, where the mapping being cached is effectively permanent.
+ *
+ * **`fetcher` is handed the bypass, and that is plan 61 step 3** (prd/47's sign-off, finding 3).
+ * `bypass` used to be consumed entirely here, at the cache boundary, and the fetcher was a
+ * zero-argument closure — which was exactly right while this table was the only cache in the
+ * system. Plan 61 moves the `detail:`/`recs:` write into the Edge Functions, so there is now a
+ * *second* cache behind the fetcher, and a caller who asked for fresh data has to be able to say so
+ * through both. A fetcher that ignores the argument (every `browse:`/`resolve:` call site) is
+ * unaffected, and nothing about this step changes behaviour: it only makes freshness expressible.
  */
 async function cached<T>(
   key: string,
-  fetcher: () => Promise<T>,
+  fetcher: (fresh: boolean) => Promise<T>,
   opts?: { bypass?: boolean; ttlMs?: number },
 ): Promise<T> {
   if (!opts?.bypass) {
@@ -57,7 +65,7 @@ async function cached<T>(
     }
   }
 
-  const fresh = await fetcher();
+  const fresh = await fetcher(!!opts?.bypass);
   // `.then()` is not decoration: a postgrest-js builder is a *lazy thenable* and issues its
   // `fetch` inside `then`, so a bare `void supabase.from(...).upsert(...)` never sends the request
   // at all. That is what it said here from plan 19 until 2026-11-13, which is why no client has
@@ -112,7 +120,7 @@ const CACHE_WRITE_CHUNK_SIZE = 200;
  */
 async function cachedMany<T>(
   keys: string[],
-  fetchOne: (key: string) => Promise<T>,
+  fetchOne: (key: string, fresh: boolean) => Promise<T>,
   opts: { concurrency: number; bypass?: boolean; ttlMs?: number; onResolved?: (key: string) => void },
 ): Promise<Map<string, T>> {
   const wanted = Array.from(new Set(keys));
@@ -143,7 +151,7 @@ async function cachedMany<T>(
   const fetched: { key: string; json: object }[] = [];
   await mapWithConcurrency(misses, opts.concurrency, async (key) => {
     try {
-      const fresh = await fetchOne(key);
+      const fresh = await fetchOne(key, !!opts.bypass);
       resolved.set(key, fresh);
       fetched.push({ key, json: fresh as object });
     } catch {
@@ -174,11 +182,11 @@ async function cachedMany<T>(
 async function cachedManyByMalId<T>(
   ids: number[],
   keyOf: (id: number) => string,
-  fetchOne: (id: number) => Promise<T>,
+  fetchOne: (id: number, opts: { fresh: boolean }) => Promise<T>,
   opts: BulkCacheOptions,
 ): Promise<Map<number, T>> {
   const idByKey = new Map(ids.map((id) => [keyOf(id), id]));
-  const resolved = await cachedMany<T>(ids.map(keyOf), (key) => fetchOne(idByKey.get(key)!), {
+  const resolved = await cachedMany<T>(ids.map(keyOf), (key, fresh) => fetchOne(idByKey.get(key)!, { fresh }), {
     concurrency: opts.concurrency,
     bypass: opts.bypass,
     onResolved: opts.onResolved && ((key) => opts.onResolved!(idByKey.get(key)!)),
@@ -216,7 +224,7 @@ const detailKey = (id: number) => `detail:${DETAIL_CACHE_VERSION}:${id}`;
 
 /** Cache-first `GET /anime/{id}` — used by Import, Discover and Recommendations. */
 export function getAnimeDetailCached(id: number, opts?: { bypass?: boolean }): Promise<AnimeDetailDto> {
-  return cached(detailKey(id), () => getAnimeDetail(id), opts);
+  return cached(detailKey(id), (fresh) => getAnimeDetail(id, { fresh }), opts);
 }
 
 /** Cache-first `GET /anime/{id}` for a whole batch of ids in one cache round trip — the bulk form

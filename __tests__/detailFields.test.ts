@@ -13,7 +13,13 @@
 //      one side silently reads the other's rows with fields missing — reading as `undefined`, not
 //      as an error.
 //   2. The client's `DETAIL_CACHE_VERSION` and the Edge Functions' must match, for the same reason
-//      and with the same symptom.
+//      and with the same symptom. **Since plan 61 step 2 there are two such pairs**, not one: the
+//      Edge Function half now owns the `recs:` key space as well, because `detail:` and `recs:` are
+//      the two spaces RLS no longer lets a client write. The second pair is asserted the same way.
+//
+// This file earned its keep on 2026-11-26: plan 61 step 2 inlined the server's
+// `DETAIL_CACHE_VERSION` into a key builder, and the only thing that noticed was the "was it
+// renamed?" failure below.
 //
 // A comment in each file already says all of this. Comments don't fail a build.
 import { readFileSync } from 'fs';
@@ -42,6 +48,13 @@ describe('the constants two files have to agree on', () => {
   test('the client and server detail cache versions match', () => {
     const client = constant(read('src/repositories/apiCache.ts'), 'DETAIL_CACHE_VERSION');
     const server = constant(read('supabase/functions/_shared/apiCache.ts'), 'DETAIL_CACHE_VERSION');
+    expect(server).toBe(client);
+  });
+
+  test('the client and server recommendations cache versions match', () => {
+    // The pair plan 61 step 2 created. `recs:` had no server-side writer at all before it.
+    const client = constant(read('src/repositories/apiCache.ts'), 'RECS_CACHE_VERSION');
+    const server = constant(read('supabase/functions/_shared/apiCache.ts'), 'RECS_CACHE_VERSION');
     expect(server).toBe(client);
   });
 

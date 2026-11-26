@@ -99,8 +99,12 @@ export interface AnimeBrowseResponseDto {
   paging: PagingDto;
 }
 
-export function getAnimeDetail(id: number): Promise<AnimeDetailDto> {
-  return callMalAnimeDetail<AnimeDetailDto>(id);
+/** `fresh` asks the Edge Function to skip its *own* cache (plan 61 step 3). It is deliberately a
+ *  pass-through with no default of its own: the only caller is src/repositories/apiCache.ts, which
+ *  derives it from the `bypass` the screen asked for, and a default here would be a second place
+ *  deciding what freshness means. */
+export function getAnimeDetail(id: number, opts?: { fresh?: boolean }): Promise<AnimeDetailDto> {
+  return callMalAnimeDetail<AnimeDetailDto>(id, opts);
 }
 
 /** How many results one browse page asks for. Exported so callers can tell a full page (there may
@@ -132,6 +136,6 @@ export interface AnimeRecommendationsDto {
 /** MAL-computed "if you liked this, you might like..." list for one anime — the input to the
  * MAL-based half of Phase 6's recommendation tally. A separate, lighter call from getAnimeDetail
  * since `recommendations` is only ever needed for the user's own watched series, not candidates. */
-export function getAnimeRecommendations(id: number): Promise<AnimeRecommendationsDto> {
-  return callMalRecommendations<AnimeRecommendationsDto>(id);
+export function getAnimeRecommendations(id: number, opts?: { fresh?: boolean }): Promise<AnimeRecommendationsDto> {
+  return callMalRecommendations<AnimeRecommendationsDto>(id, opts);
 }

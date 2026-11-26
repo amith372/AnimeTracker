@@ -62,12 +62,24 @@ export function callMalDiscover<T>(request: { type: 'season'; year: number; seas
   return invoke('mal-discover', request);
 }
 
-export function callMalAnimeDetail<T>(id: number): Promise<T> {
-  return invoke('mal-anime-detail', { id });
+// `fresh` is plan 61 step 3's fresh-read flag, and the layer it exists for is two above this one.
+// Both functions cache their MAL response server-side (plan 61 step 4), so a caller that asked for
+// fresh data has to be able to say so *through* the cache boundary: `cached()`'s own `bypass` is
+// consumed in src/repositories/apiCache.ts and its fetcher used to be a zero-argument closure that
+// could not learn what the caller wanted. Skipping this plumbing would leave the Recommendations
+// refresh button re-fetching the candidate lists while serving month-old details out of the server
+// cache — a half-refresh with nothing in the code wrong and no error anywhere, which is the same
+// defect class plan 59 exists to remove. prd/47's sign-off, finding 3.
+//
+// Omitted from the payload when false, rather than sent as `fresh: false`: a function deployed
+// before step 4 ignores unknown keys either way, and the absent-means-normal shape is what every
+// other optional field on these invocations already does.
+export function callMalAnimeDetail<T>(id: number, opts?: { fresh?: boolean }): Promise<T> {
+  return invoke('mal-anime-detail', opts?.fresh ? { id, fresh: true } : { id });
 }
 
-export function callMalRecommendations<T>(id: number): Promise<T> {
-  return invoke('mal-recommendations', { id });
+export function callMalRecommendations<T>(id: number, opts?: { fresh?: boolean }): Promise<T> {
+  return invoke('mal-recommendations', opts?.fresh ? { id, fresh: true } : { id });
 }
 
 export function callMalPush(targets: { malId: number; status: 'plan_to_watch' | 'watching' | 'completed' }[]): Promise<{ updated: number; failed: number }> {
