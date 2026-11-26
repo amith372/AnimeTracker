@@ -124,8 +124,33 @@ check the user runs, and stop.
 > > a SQLSTATE is logged; and an account-level throw on the **button** path is still a 500 rather than a
 > > reported `accountsFailed: 1`, since that caller has a screen to show an error on.
 > >
-> > **"CONTINUE" NOW MEANS PLAN 66 STEP 3** (the budget, two constants at 120 s) — or plan 41 step 3,
-> > a check. ~~**"CONTINUE" NOW MEANS PLAN 41 STEP 3** (gate line 9, re-run — a check, not code) **or, for
+> > ⏱️ **PLAN 66 STEP 3 WAS THEN BUILT, THE SAME DAY — check `AV` — SO PLAN 66'S CODE IS DONE AND
+> > WHAT IS LEFT OF IT IS ALL READS.** Two constants, `BUTTON_BUDGET_MS` and `CRON_BUDGET_MS`, **both
+> > 120 s** (sign-off finding 1: the PRD's own 240 s for the cron only holds on a paid plan, and this
+> > repo has never recorded the tier — on free the platform kills the function at 150 s and the
+> > stopped-early path would be dead code). The deadline is **absolute and per-run, not per-account**:
+> > the cron hands the same one to every account, so a spent budget stops the sweep at the next
+> > account boundary rather than giving each account a fresh 120 s. `startedAt` is taken before the
+> > auth round trip, since time spent before the first series is still spent.
+> >
+> > 🔑 **THE ONE THING A LATER SITTING SHOULD NOT RE-DERIVE: `describeSyncRun` NEEDED A NEW BRANCH, AND
+> > THE PRD DOES NOT SAY SO.** `stoppedEarly` had exactly one producer before this step — the 429 —
+> > which also put `rate-limited` in `failureClasses`, so a stopped-early run always had a failure to
+> > name and the healthy branch was never reached with the flag set. A **spent budget is not a
+> > failure** (criterion 4) and **not a clean finish**, so neither existing sentence could carry it:
+> > with nothing broken the run now says **"The check stopped early. Try again later."**, plus
+> > `N series have new seasons.` when it found some. `No new seasons found` is NOT said, because the
+> > sweep never looked at the rest of the library. Plan 64's two healthy strings and every failure
+> > sentence are byte-identical — criterion 5 holds. Six new tests, **1,446 total across 97 suites**,
+> > three mutations each killed and each asserting its own application (the branch made unreachable,
+> > the retry clause dropped, the stop clause reverted to the clean-finish wording — 4 failures each).
+> >
+> > **"CONTINUE" NOW MEANS PLAN 65** (one step, one file plus a test, nothing blocked on anyone), or
+> > plan 41 step 3 — a check. **Plan 66's steps 1, 4 and 5 are all reads**: 1 and 4 need the SQL
+> > editor the user cannot use (that question is open, see `AU`), and 5 is `SPECS.md` §6, which is
+> > worth doing in the same sitting as whichever read settles steps 1 and 4.
+> > ~~**"CONTINUE" NOW MEANS PLAN 66 STEP 3** (the budget, two constants at 120 s) — or plan 41 step 3,
+> > a check.~~ ~~**"CONTINUE" NOW MEANS PLAN 41 STEP 3** (gate line 9, re-run — a check, not code) **or, for
 > > code, PLAN 71** — ordered after 69 for sharing `EntryImageDialog.tsx` and
 > > `src/domain/entryPreview.ts`, both of which this sitting rewrote, **so re-read `prd/57` against
 > > what landed here before building it** — then plan 70.~~ **Both of those are now BUILT ENTIRE
@@ -285,7 +310,7 @@ check the user runs, and stop.
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
 > > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
 > > so the next one takes `AT`.**~~ **AND A NINTH, THE SAME DAY: `AT` went to plan 69, so the next
-> > one takes `AU`.**~~ **AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.** A–Z and
+> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ **AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -5643,7 +5668,7 @@ pure function in `src/domain/`. Full block at the foot of `prd/55`.
   and still the wrong sentence after a caught failure, because `getEntryPreview` returns
   `{ null, null }` for that too. Round thirty-eight's candidate, not absorbed here.
 
-# Plan 66 — The sweep with no budget and no isolation · **STEP 2 BUILT 2026-11-26 — isolation at both levels, the ordered account read, `accountsFailed`, and the per-run summary log. Check `AU` is open and is NOT the check this step signed off: that one needs the SQL editor, which this project has established the user cannot use, so `AU` is the runnable half (deploy, press, the sentence is unchanged) with the shortfall named. **STEPS 1 AND 4 ARE BOTH SQL-EDITOR READS and go back to the user before this plan can close.** Step 3 (the budget) is next and needs nothing from anyone. · SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
+# Plan 66 — The sweep with no budget and no isolation · **STEPS 2 AND 3 BOTH BUILT 2026-11-26, IN ONE SITTING — so ALL OF THIS PLAN’S CODE IS DONE and steps 1, 4 and 5 are reads. Step 3 is the budget: two constants, both 120 s, an absolute per-run deadline checked between series, and a THIRD outcome sentence the PRD did not anticipate needing — check `AV`, which is runnable (edit a constant, deploy, press, revert). Previously: **STEP 2 BUILT 2026-11-26 — isolation at both levels, the ordered account read, `accountsFailed`, and the per-run summary log. Check `AU` is open and is NOT the check this step signed off: that one needs the SQL editor, which this project has established the user cannot use, so `AU` is the runnable half (deploy, press, the sentence is unchanged) with the shortfall named. **STEPS 1 AND 4 ARE BOTH SQL-EDITOR READS and go back to the user before this plan can close.** Step 3 (the budget) is next and needs nothing from anyone. · SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 
 `prd/52-the-sweep-with-no-budget-and-no-isolation.md`. The **last candidate in the pool**, carried by
 three rounds: found by round thirty-two while writing `prd/49`, left by thirty-three, left again by

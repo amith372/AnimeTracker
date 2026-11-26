@@ -40,7 +40,8 @@
 // after it in scan order went unswept, the counts for the accounts that had already succeeded were
 // discarded with the error, and on the cron path none of it was visible by construction. Now a
 // series' failure costs that series, an account's failure costs that account, and the accounts are
-// read in a fixed order so the ordinal in a log line names something stable.
+// read in a fixed order so the ordinal in a log line names something stable. The same plan's step 3
+// adds the budget below: the sweep stops itself before the platform can stop it, and says so.
 //
 // Eligibility ("series currently derived as Watched or Watched X/Y", SPECS.md §6)
 // reduces to a plain `manual_status = 'NONE'` filter: PLAN/CURRENTLY_WATCHING/DROPPED/WATCHED_FORGOT
@@ -60,6 +61,32 @@ import { describeError } from '../_shared/errors.ts';
 
 const DETAIL_FIELDS = 'related_anime,media_type,num_episodes,status,start_season,title,alternative_titles';
 const CRON_SECRET = Deno.env.get('CRON_SECRET');
+
+// --- The budget (plan 66 step 3, prd/52 q3(b) as corrected by its sign-off finding 1).
+//
+// **Both values are 120 s, and both are CHOSEN rather than derived.** The ceiling they sit under is
+// a recorded vendor self-contradiction: docs/research/supabase-edge-function-limits.md has Supabase
+// stating a 400 s plan-split wall clock, a flat 400 s, *and* "the max execution time is 150s", on
+// its own pages. So no number here is read off a vendor page — this repo states a value and says
+// why, which is the whole of q3.
+//
+// **Why 120 and not 130 or 140.** Nothing can interrupt an awaited fetch except its own
+// AbortController, and _shared/malProxy.ts keeps its own private (REQUEST_TIMEOUT_MS = 20_000). The
+// budget is therefore checked *between* series and never mid-call, so the worst case is that the
+// deadline passes one millisecond into a hanging call and the sweep returns at 120 + 20 = 140 s —
+// inside the button's real 150 s idle-timeout deadline with 10 s to spare. Eight hanging calls
+// exhaust the whole window, which is the arithmetic worth remembering (prd/52 finding 4).
+//
+// **Why the cron's is not larger, which is where this plan's own PRD was wrong.** It recommended
+// 240 s for the scheduled run, on the correct ground that the 150 s idle timeout binds only the
+// button — pg_net discards the response, and the function keeps running after its caller gives up.
+// But the wall clock is **400 s on paid and 150 s on free**, and this repo has never recorded which
+// plan the project is on: on free, a 240 s budget is unreachable, the platform kills the function
+// first, and the stopped-early path would be dead code on the one caller that needs it. The two
+// constants are kept separate anyway, exactly as q3(b) answered, so that a paid plan can later raise
+// the cron's alone.
+const BUTTON_BUDGET_MS = 120_000;
+const CRON_BUDGET_MS = 120_000;
 
 interface AnimeDetail {
   id: number;
@@ -287,8 +314,13 @@ interface UserSyncResult {
 }
 
 /** All of one user's eligible series — see the header comment for why `manual_status = 'NONE'`
- * alone is the correct eligibility check. */
-async function syncUserSeries(userId: string): Promise<UserSyncResult> {
+ * alone is the correct eligibility check.
+ *
+ * `deadline` is an absolute `Date.now()` value, not a duration, and it is the **run's** deadline
+ * rather than this account's: the cron passes the same one to every account, so a sweep that has
+ * already spent its budget stops at the next account boundary instead of each account getting a
+ * fresh 120 s. See the budget constants for why the check sits between series. */
+async function syncUserSeries(userId: string, deadline: number): Promise<UserSyncResult> {
   const { data: eligible, error } = await supabaseAdmin.from('series').select('id').eq('user_id', userId).eq('manual_status', 'NONE');
   if (error || !eligible) return { seriesWithNewSeasons: 0, seriesUnreachable: 0, seriesIncomplete: 0, failureClasses: [], stoppedEarly: false };
 
@@ -300,6 +332,17 @@ async function syncUserSeries(userId: string): Promise<UserSyncResult> {
   let attempted = 0;
 
   for (const row of eligible) {
+    // The budget, checked between series and never mid-call (plan 66 step 3). This is the second
+    // producer of `stoppedEarly`; the 429 below is the first, and the response deliberately does not
+    // say which one it was — both mean the same thing to a reader, that the result is not about the
+    // whole library. The log lines tell them apart for anyone who needs it.
+    if (Date.now() >= deadline) {
+      stoppedEarly = true;
+      console.log(
+        `mal-monthly-sync: budget spent — stopped this account's sweep after ${attempted} of ${eligible.length} eligible series.`,
+      );
+      break;
+    }
     attempted++;
     // Plan 66 criterion 1: one series' failure costs that series. syncOneSeries throws on both of
     // its writes, and before this those throws unwound past every remaining series, past every
@@ -349,6 +392,9 @@ function isCronCall(req: Request): boolean {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleOptions();
+  // Taken before anything else this request does, including the auth round trip: the budget is a
+  // bound on how long the *request* may run, and time spent before the first series is still spent.
+  const startedAt = Date.now();
   try {
     if (isCronCall(req)) {
       // `.order('user_id')` is not for determinism's own sake: the per-account log line below names
@@ -363,17 +409,31 @@ Deno.serve(async (req) => {
       let totalSeriesIncomplete = 0;
       const failureClasses = new Set<FetchFailure>();
       let accountsFailed = 0;
+      let stoppedEarly = false;
+      const deadline = startedAt + CRON_BUDGET_MS;
       const accounts = linkedAccounts ?? [];
       for (const [index, { user_id }] of accounts.entries()) {
+        // Edge case 2: the budget can expire before the first account, and the honest report is
+        // "stopped early, 0 accounts swept" — neither a clean run nor an error. Edge case 3: an
+        // account stopped part-way is *correct and durable*, since the seasons it did write are
+        // written and the next run picks up from the new last-known season.
+        if (Date.now() >= deadline) {
+          stoppedEarly = true;
+          console.log(
+            `mal-monthly-sync: budget spent — stopped the sweep after ${index} of ${accounts.length} accounts.`,
+          );
+          break;
+        }
         // Plan 66 criterion 2: one account's failure costs that account — and criterion 3 follows
         // from it, since the four totals accumulate out here, where a later throw can no longer
         // discard what the accounts before it found.
         try {
-          const result = await syncUserSeries(user_id);
+          const result = await syncUserSeries(user_id, deadline);
           totalSeriesWithNewSeasons += result.seriesWithNewSeasons;
           totalSeriesUnreachable += result.seriesUnreachable;
           totalSeriesIncomplete += result.seriesIncomplete;
           for (const cls of result.failureClasses) failureClasses.add(cls);
+          if (result.stoppedEarly) stoppedEarly = true;
           usersProcessed++;
         } catch (e) {
           accountsFailed++;
@@ -388,7 +448,7 @@ Deno.serve(async (req) => {
       // q6(a) and criterion 8: one summary line per run, because the response below goes nowhere —
       // pg_net discards it, so the function logs are the only record a scheduled run can leave.
       console.log(
-        `mal-monthly-sync: swept ${usersProcessed} of ${accounts.length} accounts — ${totalSeriesWithNewSeasons} with new seasons, ${totalSeriesUnreachable} unreachable, ${totalSeriesIncomplete} not fully checked, ${accountsFailed} accounts failed.`,
+        `mal-monthly-sync: swept ${usersProcessed} of ${accounts.length} accounts in ${Date.now() - startedAt} ms — ${totalSeriesWithNewSeasons} with new seasons, ${totalSeriesUnreachable} unreachable, ${totalSeriesIncomplete} not fully checked, ${accountsFailed} accounts failed${stoppedEarly ? ', stopped early' : ''}.`,
       );
       // Nothing reads this body — pg_net drops the response — so the counts are here for the one
       // reader who ever will, a developer running the function by hand. The logs are the real trace
@@ -402,6 +462,7 @@ Deno.serve(async (req) => {
         totalSeriesUnreachable,
         totalSeriesIncomplete,
         accountsFailed,
+        stoppedEarly,
         failureClasses: [...failureClasses],
       });
     }
@@ -420,7 +481,7 @@ Deno.serve(async (req) => {
     // caller about a concept their screen has no notion of. **An account-level throw on this path is
     // still a 500**, deliberately — unlike the cron, this caller has a screen to show an error on,
     // and reporting it as a swept-but-failed account would word a Postgres failure as a MAL one.
-    return jsonResponse({ ...(await syncUserSeries(userId)), accountsFailed: 0 });
+    return jsonResponse({ ...(await syncUserSeries(userId, startedAt + BUTTON_BUDGET_MS)), accountsFailed: 0 });
   } catch (e) {
     return jsonResponse({ error: `mal-monthly-sync failed: ${describeError(e)}` }, 500);
   }

@@ -142,6 +142,13 @@ const RETRY_SENTENCE: Record<SyncFailureClass, string> = {
  * so the sentence claims neither — what it reports is what was found and what was not checked, and
  * it never rounds a failure to zero.
  *
+ * **A run that stopped early with nothing broken gets its own sentence**, and that branch was
+ * unreachable until plan 66 step 3: before the budget existed, the only thing that set
+ * `stoppedEarly` was a 429, which also put `rate-limited` in `failureClasses` — so a stopped-early
+ * run always had a failure to name. A spent budget is **not a failure** (criterion 4), so it must
+ * not borrow a failure sentence; and it is **not a clean finish**, so it may not say
+ * `No new seasons found`, which would claim something about series the sweep never looked at.
+ *
  * **`accountsFailed` is deliberately not read by this function** — plan 66's sign-off finding 4.
  * Only the button reaches a sentence, the button sweeps one account, and an account is not a thing
  * its screen knows about; the series counts already say more about the same failure.
@@ -149,9 +156,19 @@ const RETRY_SENTENCE: Record<SyncFailureClass, string> = {
 export function describeSyncRun(result: SyncRunResult): string {
   const worst = worstFailureClass(result.failureClasses);
   if (worst === null) {
-    return result.seriesWithNewSeasons > 0
-      ? `${result.seriesWithNewSeasons} series have new seasons`
-      : 'No new seasons found';
+    if (!result.stoppedEarly) {
+      return result.seriesWithNewSeasons > 0
+        ? `${result.seriesWithNewSeasons} series have new seasons`
+        : 'No new seasons found';
+    }
+    // Nothing failed and the sweep is still not finished: the clauses reuse the two strings the
+    // failure branch already uses for the same two facts, so there is one wording for "the result is
+    // not about the whole library" and one for "here is what it did find". With nothing found, the
+    // sentence reports only that it stopped — it does not round the unchecked series to zero.
+    const stopped = ['The check stopped early.'];
+    if (result.seriesWithNewSeasons > 0) stopped.push(`${result.seriesWithNewSeasons} series have new seasons.`);
+    stopped.push('Try again later.');
+    return stopped.join(' ');
   }
 
   const parts = [FAILURE_SENTENCE[worst]];

@@ -216,6 +216,52 @@ describe('readSyncRun', () => {
   });
 });
 
+describe('describeSyncRun, with the budget spent and nothing broken', () => {
+  // Plan 66 step 3's own branch, and it was unreachable before that step: the only producer of
+  // `stoppedEarly` was a 429, which also names `rate-limited`, so there was always a failure to
+  // word. Every string below is assembled on paper from the clause order in the function's doc
+  // comment — the stop, then what was found, then the retry \u2014 joined by single spaces.
+  it('says it stopped, and does not claim nothing was found', () => {
+    // The clause that matters: NOT 'No new seasons found'. The sweep never looked at the rest of
+    // the library, so zero is not something it is entitled to report.
+    expect(describeSyncRun(run({ stoppedEarly: true }))).toBe('The check stopped early. Try again later.');
+  });
+
+  it('still reports what it did find before it stopped', () => {
+    expect(describeSyncRun(run({ stoppedEarly: true, seriesWithNewSeasons: 3 }))).toBe(
+      'The check stopped early. 3 series have new seasons. Try again later.',
+    );
+  });
+
+  it('is not a failure sentence: nothing names MyAnimeList and nothing is blamed', () => {
+    const said = describeSyncRun(run({ stoppedEarly: true, seriesWithNewSeasons: 1 }));
+    expect(said).toBe('The check stopped early. 1 series have new seasons. Try again later.');
+    expect(said).not.toContain('MyAnimeList');
+    expect(said).not.toContain("Couldn't");
+    expect(said).not.toContain('No new seasons found');
+  });
+
+  it('leaves the two healthy sentences exactly as they were when the budget held', () => {
+    // Criterion 5: this step adds a third outcome, it does not reword the first two.
+    expect(describeSyncRun(run())).toBe('No new seasons found');
+    expect(describeSyncRun(run({ seriesWithNewSeasons: 1 }))).toBe('1 series have new seasons');
+  });
+
+  it('keeps the failure wording when a run both failed and stopped early', () => {
+    // The 429 case, unchanged from plan 64: the failure is still named first, and the stop is a
+    // clause inside it rather than a sentence of its own.
+    expect(describeSyncRun(run({ stoppedEarly: true, failureClasses: ['rate-limited'] }))).toBe(
+      'MyAnimeList is limiting requests right now. The check stopped early. Try again later.',
+    );
+  });
+
+  it('says nothing about a failed account here either', () => {
+    expect(describeSyncRun(run({ stoppedEarly: true, accountsFailed: 2 }))).toBe(
+      'The check stopped early. Try again later.',
+    );
+  });
+});
+
 describe('describeSyncRun and accountsFailed', () => {
   // Sign-off finding 4: the count is read and then deliberately not said. Only the button builds a
   // sentence, the button sweeps exactly one account, and an account is not something its screen
