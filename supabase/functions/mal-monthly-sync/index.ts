@@ -34,6 +34,14 @@
 // counts and classes; the *sentence* is built client-side in src/domain/, per CLAUDE.md's
 // Edge-Function convention and because nothing under supabase/functions/ can be tested under Jest.
 //
+// A failure is also isolated to the thing that failed — plan 66,
+// prd/52-the-sweep-with-no-budget-and-no-isolation.md. There was no `try` at any of the three loop
+// levels, so one bad row in one series of one account unwound to the top-level catch: every account
+// after it in scan order went unswept, the counts for the accounts that had already succeeded were
+// discarded with the error, and on the cron path none of it was visible by construction. Now a
+// series' failure costs that series, an account's failure costs that account, and the accounts are
+// read in a fixed order so the ordinal in a log line names something stable.
+//
 // Eligibility ("series currently derived as Watched or Watched X/Y", SPECS.md §6)
 // reduces to a plain `manual_status = 'NONE'` filter: PLAN/CURRENTLY_WATCHING/DROPPED/WATCHED_FORGOT
 // are all manual and excluded, and deriveSeriesStatus's two NONE-branches (Watched vs Watched X/Y)
@@ -120,6 +128,18 @@ function classifyFetchFailure(status: number | null): FetchFailure {
   if (status === 429) return 'rate-limited';
   if (status === 401 || status === 403) return 'not-accepting';
   return 'transient';
+}
+
+/** A thrown Postgres failure's error *code*, and nothing else — never its message, details or hint.
+ *  `describeError` (_shared/errors.ts) is deliberately NOT used in a log line here: plan 63 added a
+ *  composite foreign key on `(series_id, user_id)`, and Postgres names the offending key's *values*
+ *  in a constraint violation's `details`, so the one string a debugger most wants printed is the one
+ *  string that would put a user id in the logs (CLAUDE.md: no secrets, tokens, or PII in logs). A
+ *  SQLSTATE such as `23503` identifies the failure without identifying anybody, and the series id
+ *  beside it is enough to find the row by hand in the SQL editor — prd/52's sign-off finding 5. */
+function safeErrorCode(e: unknown): string {
+  const code = (e as { code?: unknown } | null | undefined)?.code;
+  return typeof code === 'string' && code.length > 0 ? `SQLSTATE ${code}` : 'no SQLSTATE';
 }
 
 /** One MAL detail read, classified instead of swallowed, with exactly one log line per failure
@@ -280,8 +300,27 @@ async function syncUserSeries(userId: string): Promise<UserSyncResult> {
   let attempted = 0;
 
   for (const row of eligible) {
-    const outcome = await syncOneSeries(row.id, userId);
     attempted++;
+    // Plan 66 criterion 1: one series' failure costs that series. syncOneSeries throws on both of
+    // its writes, and before this those throws unwound past every remaining series, past every
+    // remaining account, to the top-level catch — prd/52 finding 1.
+    let outcome: SeriesSyncOutcome;
+    try {
+      outcome = await syncOneSeries(row.id, userId);
+    } catch (e) {
+      // Counted as `incomplete` and classified `transient`, reusing plan 64's vocabulary rather than
+      // inventing a write-specific one (prd/52's Scope says to reuse the classifier, and a write
+      // failure has no HTTP status to classify — the case classifyFetchFailure already sends to
+      // `transient`). "Not fully checked" is what happened: the chain was walked and what it found
+      // was not recorded. Two limits worth knowing rather than discovering: a throw from the
+      // `series` update leaves the entry rows already written while this reports nothing found, and
+      // the sentence this count feeds names MyAnimeList for a failure that was ours — the price of
+      // not rewording plan 64's sentences, which criterion 5 forbids.
+      outcome = { foundNewSeasons: false, unreachable: false, incomplete: true, failure: 'transient' };
+      console.error(
+        `mal-monthly-sync: series ${row.id} failed mid-sweep (${safeErrorCode(e)}) — counted as not fully checked; the sweep continues.`,
+      );
+    }
     if (outcome.foundNewSeasons) seriesWithNewSeasons++;
     if (outcome.unreachable) seriesUnreachable++;
     if (outcome.incomplete) seriesIncomplete++;
@@ -312,32 +351,57 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleOptions();
   try {
     if (isCronCall(req)) {
-      const { data: linkedAccounts, error } = await supabaseAdmin.from('mal_accounts').select('user_id');
+      // `.order('user_id')` is not for determinism's own sake: the per-account log line below names
+      // an ordinal rather than a user id (PII), and "account 7 of 12" names nothing stable without an
+      // order — prd/52's sign-off finding 5. It also ends finding 1's "which accounts get swept is
+      // arbitrary", now that one account's failure no longer ends the sweep.
+      const { data: linkedAccounts, error } = await supabaseAdmin.from('mal_accounts').select('user_id').order('user_id');
       if (error) throw error;
       let usersProcessed = 0;
       let totalSeriesWithNewSeasons = 0;
       let totalSeriesUnreachable = 0;
       let totalSeriesIncomplete = 0;
       const failureClasses = new Set<FetchFailure>();
-      for (const { user_id } of linkedAccounts ?? []) {
-        const result = await syncUserSeries(user_id);
-        totalSeriesWithNewSeasons += result.seriesWithNewSeasons;
-        totalSeriesUnreachable += result.seriesUnreachable;
-        totalSeriesIncomplete += result.seriesIncomplete;
-        for (const cls of result.failureClasses) failureClasses.add(cls);
-        usersProcessed++;
+      let accountsFailed = 0;
+      const accounts = linkedAccounts ?? [];
+      for (const [index, { user_id }] of accounts.entries()) {
+        // Plan 66 criterion 2: one account's failure costs that account — and criterion 3 follows
+        // from it, since the four totals accumulate out here, where a later throw can no longer
+        // discard what the accounts before it found.
+        try {
+          const result = await syncUserSeries(user_id);
+          totalSeriesWithNewSeasons += result.seriesWithNewSeasons;
+          totalSeriesUnreachable += result.seriesUnreachable;
+          totalSeriesIncomplete += result.seriesIncomplete;
+          for (const cls of result.failureClasses) failureClasses.add(cls);
+          usersProcessed++;
+        } catch (e) {
+          accountsFailed++;
+          // `failureClasses` is deliberately left alone: it is plan 64's vocabulary for MAL *read*
+          // outcomes, and an account that failed before MAL was ever consulted has no class in it.
+          // accountsFailed is the signal, and on this path the logs are its only reader.
+          console.error(
+            `mal-monthly-sync: account ${index + 1} of ${accounts.length} could not be swept (${safeErrorCode(e)}) — ${accounts.length - index - 1} still to go.`,
+          );
+        }
       }
+      // q6(a) and criterion 8: one summary line per run, because the response below goes nowhere —
+      // pg_net discards it, so the function logs are the only record a scheduled run can leave.
+      console.log(
+        `mal-monthly-sync: swept ${usersProcessed} of ${accounts.length} accounts — ${totalSeriesWithNewSeasons} with new seasons, ${totalSeriesUnreachable} unreachable, ${totalSeriesIncomplete} not fully checked, ${accountsFailed} accounts failed.`,
+      );
       // Nothing reads this body — pg_net drops the response — so the counts are here for the one
       // reader who ever will, a developer running the function by hand. The logs are the real trace
       // of a scheduled failure (prd/50's Scope, "Out": there is no channel to a user for a cron
       // run, and inventing an in-app "last sync failed" banner is a feature, not this fix).
-      // **Per-account counts are deliberately absent**: an `accountsFailed` integer is plan 66's,
-      // along with the per-account isolation that would make it mean anything.
+      // `accountsFailed` is plan 66's fourth integer (q5(a)), and the per-account isolation above is
+      // what makes it mean anything.
       return jsonResponse({
         usersProcessed,
         totalSeriesWithNewSeasons,
         totalSeriesUnreachable,
         totalSeriesIncomplete,
+        accountsFailed,
         failureClasses: [...failureClasses],
       });
     }
@@ -349,7 +413,14 @@ Deno.serve(async (req) => {
     // src/domain/syncResult.ts — this function reports what happened and does not decide what it
     // means. A client on an older bundle than this one reads the missing fields as zero
     // (readSyncRun), so the window between the two deploys says exactly what it said before.
-    return jsonResponse(await syncUserSeries(userId));
+    //
+    // `accountsFailed: 0` is plan 66 q5(a)'s fourth integer on the caller that can only ever sweep
+    // one account. It is reported for shape, and src/domain/syncResult.ts reads it and then says
+    // nothing with it (sign-off finding 4): "1 account couldn't be checked" tells a single-account
+    // caller about a concept their screen has no notion of. **An account-level throw on this path is
+    // still a 500**, deliberately — unlike the cron, this caller has a screen to show an error on,
+    // and reporting it as a swept-but-failed account would word a Postgres failure as a MAL one.
+    return jsonResponse({ ...(await syncUserSeries(userId)), accountsFailed: 0 });
   } catch (e) {
     return jsonResponse({ error: `mal-monthly-sync failed: ${describeError(e)}` }, 500);
   }

@@ -105,10 +105,31 @@ check the user runs, and stop.
 > > the check says so** — Paper animates the dialog in over the stale frame, and the unit tests are
 > > the stronger evidence.
 > >
-> > **"CONTINUE" NOW MEANS PLAN 41 STEP 3** (gate line 9, re-run — a check, not code) **or, for
+> > ⚙️ **PLAN 66 STEP 2 WAS THEN BUILT, 2026-11-26 — check `AU` — AND ITS SIGNED CHECK COULD NOT BE
+> > HANDED OVER AS WRITTEN.** The isolation landed: a `try` per series and per account, `.order('user_id')`
+> > so the log line's ordinal names something stable, the four totals accumulated outside the account
+> > loop, `accountsFailed` on the wire and read by `syncResult.ts` but deliberately never said aloud
+> > (sign-off finding 4), and one summary `console.log` per scheduled run. 97 suites / **1,440 tests**,
+> > three mutations each killed and each asserting its own application. **The signed check needs the SQL
+> > editor** ("make one series' insert fail") **and this project has established the user cannot run SQL**,
+> > so `AU` hands over the half that is runnable — deploy, press the button, the sentence is byte-identical
+> > — and names what it does not establish: **no write failure has been induced, so the isolation paths
+> > are unexercised in the wild**, the same shortfall shape as `AF`'s measurement 2 and `AH`'s. **Steps 1
+> > and 4 of this plan are BOTH SQL-editor reads, so plan 66 cannot close on this machine without the
+> > user deciding what replaces them — that is a question, not a session's call.** Three departures
+> > recorded in code: a series-level throw is counted as `seriesIncomplete` with class `transient`
+> > (reusing plan 64's vocabulary per the Scope, at the cost of a sentence that names MyAnimeList for a
+> > failure that was ours); `describeError` is NOT used in the new log lines, because plan 63's composite
+> > FK puts the offending key's *values* — a `user_id` among them — in a violation's `details`, so only
+> > a SQLSTATE is logged; and an account-level throw on the **button** path is still a 500 rather than a
+> > reported `accountsFailed: 1`, since that caller has a screen to show an error on.
+> >
+> > **"CONTINUE" NOW MEANS PLAN 66 STEP 3** (the budget, two constants at 120 s) — or plan 41 step 3,
+> > a check. ~~**"CONTINUE" NOW MEANS PLAN 41 STEP 3** (gate line 9, re-run — a check, not code) **or, for
 > > code, PLAN 71** — ordered after 69 for sharing `EntryImageDialog.tsx` and
 > > `src/domain/entryPreview.ts`, both of which this sitting rewrote, **so re-read `prd/57` against
-> > what landed here before building it** — then plan 70. **The `prd/54` deletion that plan owed is
+> > what landed here before building it** — then plan 70.~~ **Both of those are now BUILT ENTIRE
+> > (2026-11-26), which is why the order moved on to plan 66.** **The `prd/54` deletion plan 70 owed is
 > > DONE, 2026-11-26** (pointer: `git show bd24110:prd/54-the-twins-that-carry-no-label.md`).
 > > Plans 72 and 73 are still awaiting sign-off.
 > >
@@ -264,7 +285,7 @@ check the user runs, and stop.
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
 > > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
 > > so the next one takes `AT`.**~~ **AND A NINTH, THE SAME DAY: `AT` went to plan 69, so the next
-> > one takes `AU`.** A–Z and
+> > one takes `AU`.**~~ **AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -5622,7 +5643,7 @@ pure function in `src/domain/`. Full block at the foot of `prd/55`.
   and still the wrong sentence after a caught failure, because `getEntryPreview` returns
   `{ null, null }` for that too. Round thirty-eight's candidate, not absorbed here.
 
-# Plan 66 — The sweep with no budget and no isolation · **SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
+# Plan 66 — The sweep with no budget and no isolation · **STEP 2 BUILT 2026-11-26 — isolation at both levels, the ordered account read, `accountsFailed`, and the per-run summary log. Check `AU` is open and is NOT the check this step signed off: that one needs the SQL editor, which this project has established the user cannot use, so `AU` is the runnable half (deploy, press, the sentence is unchanged) with the shortfall named. **STEPS 1 AND 4 ARE BOTH SQL-EDITOR READS and go back to the user before this plan can close.** Step 3 (the budget) is next and needs nothing from anyone. · SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 
 `prd/52-the-sweep-with-no-budget-and-no-isolation.md`. The **last candidate in the pool**, carried by
 three rounds: found by round thirty-two while writing `prd/49`, left by thirty-three, left again by

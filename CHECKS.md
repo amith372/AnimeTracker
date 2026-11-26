@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ **AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ **AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,7 +110,9 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+
+**`AU` is the newest** (plan 66 step 2, 2026-11-26) — a deploy and one button press, and it is the only check here that **asks you to confirm nothing changed**. Read its last paragraph: the check it replaces needed the SQL editor, so there is a question in it for you.
 
 **`AT` is the newest** (plan 69, 2026-11-26) — two taps and a reload on Series Detail, and it is
 the one check here where **the test is the stronger evidence**: the defect is near-invisible,
@@ -507,7 +509,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 These do not block the region move. Clear them whenever — **the two newest both have low letters,
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
-here that asks you to add a line of code and then undo it)**, **`AT` is next (plan 69,
+here that asks you to add a line of code and then undo it)**, **`AU` is the newest of all (plan 66 step 2,
+2026-11-26: a deploy, one press, and a question in its last paragraph)**, **`AT` is next (plan 69,
 2026-11-26: two taps and a reload, and the test is the stronger evidence)**, **`AS` is plan 45's
 (2026-11-26) and its "before" must be read BEFORE you rebuild**, **`AR` is plan 41 step 2's (2026-11-26,
 2026-11-26: the share row's type scale) and it reads the SAME page as `AQ`, so do both in one
@@ -658,6 +661,40 @@ reason to read each of these for what it actually needs before assuming it needs
   **Still expected, and not a bug:** a show MAL genuinely has no summary for still says **"No
   summary available."** That half has to keep working — it is the right answer to a real case, and
   the whole plan is that the two stopped being the same thing.
+
+- [ ] **AU. Plan 66 step 2 — does the sweep still say exactly what it said, now that one bad row
+  cannot end it?** Written 2026-11-26. **A deploy and one press of "Check for new seasons".** No SQL
+  and no code to touch.
+
+  **What changed.** `mal-monthly-sync` had no `try` at any of its three loop levels, so one failed
+  write on one series of one account unwound to the top: every account after it in scan order went
+  unswept, the counts for the accounts that had already succeeded were thrown away with the error,
+  and on the scheduled path nobody could see any of it (`pg_net` discards the response). Now a
+  series' failure costs that series, an account's failure costs that account, and each scheduled run
+  writes one summary line to the function logs.
+
+  **First, the deploy** — this is a hosted change, so it is yours to run (or say the word and I will):
+
+  ```bash
+  npx supabase functions deploy mal-monthly-sync --use-api --yes
+  ```
+
+  1. **The press.** On the Library screen, use "Check for new seasons". **Expected:** exactly the
+     sentence it has always said — *No new seasons found*, or *N series have new seasons* — with no
+     trailing period and nothing about accounts. **Failure looks like:** any new clause, a sentence
+     about an account, an error, or a spinner that never ends. "Nothing changed" is the pass here.
+  2. **Optional, and only if you want it:** the deploy's version number going up by one
+     (`npx supabase functions list`) confirms the press landed on this bundle rather than the old one.
+
+  **The part I could not hand you, stated rather than rounded up.** The check this step signed off
+  was *"make one series' insert fail in the SQL editor, then press the button and watch the run report
+  the other series"*. You cannot run SQL against this project and there is no dev or staging database,
+  so **no write failure has been induced and the isolation paths have never run in the wild** — the
+  same kind of gap as `AF`'s second measurement. What stands behind them instead is the code and
+  three unit-test mutations. **Two steps of this plan are in the same position** (step 1 is a
+  `cron.job` read, step 4's check re-reads it), so **plan 66 cannot close on this machine unless you
+  decide what replaces those reads.** That is a question for you, not something a session should
+  quietly answer.
 
 - [ ] **AT. Plan 69 — does a season's popup ever show the previous season's cover?** Written
   2026-11-26. **Series Detail, on a series with several seasons.** Two parts, no dashboard, no SQL.

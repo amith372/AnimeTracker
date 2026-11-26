@@ -46,6 +46,14 @@ export interface SyncRunResult {
    *  are counted nowhere — counting them would be a lie about what was attempted (finding 3) — so
    *  this flag is the only honest way to say the result is not about the whole library. */
   stoppedEarly: boolean;
+  /** Accounts whose whole sweep failed — plan 66 q5(a). **Read here and never said aloud**, which
+   *  is its sign-off finding 4 rather than an omission: the button sweeps exactly one account, so
+   *  this is always 0 or 1 on the only path that builds a sentence, and "1 account couldn't be
+   *  checked" would tell a single-account caller about a concept their screen has no notion of. The
+   *  count's real consumer is the scheduled run's log line, where accounts are the unit. It is
+   *  normalized here anyway so that a reader of a SyncRunResult never has to guess whether the
+   *  field survived the wire. */
+  accountsFailed: number;
 }
 
 /** The function's JSON as it actually arrives, which is not the same thing as the shape above:
@@ -60,6 +68,7 @@ export interface RawSyncRun {
   seriesIncomplete?: number;
   failureClasses?: unknown;
   stoppedEarly?: unknown;
+  accountsFailed?: number;
 }
 
 /** A count that cannot poison a sentence: anything missing, negative, fractional or not a number at
@@ -91,6 +100,7 @@ export function readSyncRun(raw: RawSyncRun | null | undefined): SyncRunResult {
     seriesIncomplete: count(raw?.seriesIncomplete),
     failureClasses,
     stoppedEarly: raw?.stoppedEarly === true,
+    accountsFailed: count(raw?.accountsFailed),
   };
 }
 
@@ -131,6 +141,10 @@ const RETRY_SENTENCE: Record<SyncFailureClass, string> = {
  * there is no way to tell "every series failed" from "a few failed and the rest had nothing new",
  * so the sentence claims neither — what it reports is what was found and what was not checked, and
  * it never rounds a failure to zero.
+ *
+ * **`accountsFailed` is deliberately not read by this function** — plan 66's sign-off finding 4.
+ * Only the button reaches a sentence, the button sweeps one account, and an account is not a thing
+ * its screen knows about; the series counts already say more about the same failure.
  */
 export function describeSyncRun(result: SyncRunResult): string {
   const worst = worstFailureClass(result.failureClasses);

@@ -20,6 +20,7 @@ function run(overrides: Partial<SyncRunResult> = {}): SyncRunResult {
     seriesIncomplete: 0,
     failureClasses: [],
     stoppedEarly: false,
+    accountsFailed: 0,
     ...overrides,
   };
 }
@@ -190,5 +191,46 @@ describe('readSyncRun', () => {
     expect(readSyncRun({ stoppedEarly: true }).stoppedEarly).toBe(true);
     expect(readSyncRun({ stoppedEarly: 'yes' }).stoppedEarly).toBe(false);
     expect(readSyncRun({}).stoppedEarly).toBe(false);
+  });
+
+  // Plan 66 q5(a)'s fourth integer. It goes through the same `count` as the other three, so the
+  // same derivations hold: the figures below are read off the normalization rule (missing,
+  // negative, zero and non-numeric are all 0; a fraction floors), not off a run of the code.
+  it.each([
+    [-2, 0],
+    [0, 0],
+    [1, 1],
+    [2.9, 2],
+    [Number.NaN, 0],
+  ])('reads accountsFailed of %p as %p', (given, expected) => {
+    expect(readSyncRun({ accountsFailed: given }).accountsFailed).toBe(expected);
+  });
+
+  it('reads a response from a deployment before plan 66 as 0 accounts failed', () => {
+    // Same constraint as the pre-step-2 case above, one plan later: the deployed bundle sends
+    // three counts and no accountsFailed, and the absent field must read as 0.
+    expect(
+      readSyncRun({ seriesWithNewSeasons: 1, seriesUnreachable: 0, seriesIncomplete: 0 }).accountsFailed,
+    ).toBe(0);
+    expect(readSyncRun({ accountsFailed: '1' as unknown as number }).accountsFailed).toBe(0);
+  });
+});
+
+describe('describeSyncRun and accountsFailed', () => {
+  // Sign-off finding 4: the count is read and then deliberately not said. Only the button builds a
+  // sentence, the button sweeps exactly one account, and an account is not something its screen
+  // knows about — so these two sentences are byte-identical to the same runs with the count at 0.
+  it('says nothing about a failed account on a healthy run', () => {
+    expect(describeSyncRun(run({ accountsFailed: 1 }))).toBe('No new seasons found');
+    expect(describeSyncRun(run({ accountsFailed: 4, seriesWithNewSeasons: 2 }))).toBe('2 series have new seasons');
+  });
+
+  it('says nothing about it on a failed run either', () => {
+    expect(describeSyncRun(run({ accountsFailed: 1, failureClasses: ['transient'] }))).toBe(
+      "Couldn't reach MyAnimeList. Try again later.",
+    );
+    expect(
+      describeSyncRun(run({ accountsFailed: 9, failureClasses: ['transient'], seriesIncomplete: 1 })),
+    ).toBe("Couldn't reach MyAnimeList. 1 series wasn't fully checked. Try again later.");
   });
 });
