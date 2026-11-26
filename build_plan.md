@@ -261,7 +261,44 @@ check the user runs, and stop.
 > > THAT THIS MACHINE CAN BUILD: steps 1 and 4 are both SQL-editor reads, and what replaces them is
 > > a question for the user, not a session's call.**
 > >
-> > **"CONTINUE" NOW MEANS PLAN 61 STEPS 4+5, WHICH ARE ONE UNIT** (the two proxies gain cache-first
+> > 🔁 **STEPS 4 AND 5 WERE THEN BUILT TOGETHER, SAME SITTING — check `AZ` (NOT `AY`: a concurrent session took that for plan 66 step 5 — see the letter line) — SO ONLY STEP 6 (q7's
+> > source scan) IS LEFT OF PLAN 61.** The two proxies are cache-first now: read `DETAIL_KEYS` /
+> > `RECS_KEYS` unless `fresh === true`, call MAL on a miss, **await** the write-back (an Edge
+> > Function can be torn down the moment it returns), all as `service_role` on behalf of an
+> > unauthenticated caller — which is the plan, not an oversight. **The homed `typeof id` fix rode
+> > along and gained a second reason:** `Number.isInteger(id) && id > 0` rather than
+> > `typeof id === 'number'`, because the id is now part of a cache key and `api_cache_key_shape`
+> > requires `[0-9]+` there — a fractional or negative id would build a key the constraint refuses
+> > and the write would fail silently on every call.
+> >
+> > 🧨 **STEP 5 DELETED THE BULK WRITE-BACK OUTRIGHT RATHER THAN FLAGGING IT, and that is a departure
+> > worth reading.** `cachedMany` is reached only through `cachedManyByMalId`, whose only two key
+> > spaces are `detail:` and `recs:` — both now server-authored — so a `serverAuthored` branch there
+> > would have been a branch no caller can reach and no test can hold honest. It is gone, with a
+> > comment telling whoever adds a bulk client-written space to read `cached()`'s `.then()` lesson
+> > first. `CACHE_WRITE_CHUNK_SIZE` went with it. **The single form keeps the flag**, because
+> > `cached()` still writes `browse:`/`resolve:` — so the two mechanisms genuinely differ and the test
+> > asserts both.
+> >
+> > ✅ **`apiCacheWriteIssued.test.ts` IS NARROWED THE WAY FINDING 11 ASKED, AND THE BULK ASSERTION
+> > WAS REPLACED RATHER THAN DROPPED:** the same call sites now assert the **opposite** invariant —
+> > the client issues **no** write for a server-authored key space — which is a stronger claim than
+> > its absence, because the failure it guards is silent. `browse:` keeps the lazy-thenable witness.
+> > **Three mutations, each killed, anchor counts printed:** the 2026-11-13 bare-`void` restored on
+> > the surviving write (1 failure — the property finding 11 required to survive), a client
+> > write-back re-added to the bulk path (2), and `serverAuthored` dropped from the single detail
+> > read (1). 98 suites / **1,456 tests**.
+> >
+> > ⚠️ **THE DEPLOY AND THE APP BUILD GO TOGETHER, and `AZ` says so:** with step 5 in a build but
+> > the functions not deployed, **nothing warms `detail:`/`recs:` at all** — the client no longer
+> > writes and the old function does not either. `AZ` is independent of `AX` (the Edge Function writes
+> > as `service_role` whether or not the policy has landed), so the migration can go in the same
+> > sitting or later.
+> >
+> > **"CONTINUE" NOW MEANS PLAN 61 STEP 6** (q7's source scan: the client no longer writes the
+> > server-authored key spaces — note `apiCacheWriteIssued.test.ts` now asserts that behaviourally,
+> > so step 6 should be read against what landed rather than written as first planned), then plan 62.
+> > ~~**"CONTINUE" NOW MEANS PLAN 61 STEPS 4+5, WHICH ARE ONE UNIT** (the two proxies gain cache-first
 > > read + awaited write-back + the fresh flag, with the `NaN`/`Infinity` `typeof id` fix riding
 > > along; then the client's `detail:`/`recs:` write-backs go and `apiCacheWriteIssued.test.ts` is
 > > narrowed with its mutation check re-run). **They must land together** — leaving the client write
@@ -434,7 +471,7 @@ check the user runs, and stop.
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
 > > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
 > > so the next one takes `AT`.**~~ **AND A NINTH, THE SAME DAY: `AT` went to plan 69, so the next
-> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ ~~**AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.**~~ ~~**AND A FOURTH TIME IN THAT SITTING: `AX` went to plan 61 step 1, so the next one takes `AY`.**~~ **AND A FIFTH, 2026-11-26: `AY` went to plan 66 step 5, so the next one takes `AZ`.** A–Z and
+> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ ~~**AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.**~~ ~~**AND A FOURTH TIME IN THAT SITTING: `AX` went to plan 61 step 1, so the next one takes `AY`.**~~ **AND A FIFTH, 2026-11-26: `AY` went to plan 66 step 5, so the next one takes `AZ`.**~~ **AND A SIXTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — the two-letter run A–AZ is now spent.** ⚠️ **AND THE REASON THERE WERE TWO “FIFTH”s FOR ONE SITTING: TWO SESSIONS WERE COMMITTING TO THIS REPO AT ONCE on 2026-11-26.** Plan 66 step 5 (`ec2f700`) and plan 61 steps 4+5 both claimed `AY` within minutes; the one that committed first kept it. **A letter is only safely free if it is free in the WORKING TREE at the moment of writing — re-read this line immediately before claiming one, and re-read it again if a `git log` shows a commit you did not make.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -6308,7 +6345,7 @@ already the PK, which is also why only the FK half takes `not valid` — unique 
 support it and do not need it here), and `delete-account`'s sweep is unaffected (auth user first,
 `series_entries` before `series`, both cascade paths kept by q9(a)).
 
-# Plan 61 — The cache anyone can write · **STEPS 1, 2 AND 3 BUILT 2026-11-26. Steps 2 and 3 have NO check of their own and that is by construction — step 2 is a generalisation with `mal-import` deliberately untouched, step 3 only makes freshness expressible. Their evidence is the typechecker, the suite at 1,454, and `detailFields.test.ts` firing on an inlined constant. **Step 4’s check must include an import that still works**, since `mal-import` is what now reaches the generalised helper. Steps 4+5 are next and are ONE unit. Previously: **STEP 1 BUILT 2026-11-26 — the migration (`20261126000000_api_cache_write_provenance.sql`), key-scoped write policies, the residual in its header, and all three comment corrections. Check `AX` is open, carries a DECISION about when to apply it (nothing warms `detail:`/`recs:` until step 4), and can only be run in half: the push is runnable, q8’s insert pair needs the SQL editor. Steps 2 and 3 are pure code and next. · SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
+# Plan 61 — The cache anyone can write · **STEPS 1–5 BUILT 2026-11-26, ONLY STEP 6 LEFT (q7’s source scan — read it against `apiCacheWriteIssued.test.ts` as narrowed, which now asserts the same invariant behaviourally). Checks `AX` (the migration) and `AZ` (three deploys plus Discover/Recommendations) are open and are independent of each other. Previously: **STEPS 1, 2 AND 3 BUILT 2026-11-26. Steps 2 and 3 have NO check of their own and that is by construction — step 2 is a generalisation with `mal-import` deliberately untouched, step 3 only makes freshness expressible. Their evidence is the typechecker, the suite at 1,454, and `detailFields.test.ts` firing on an inlined constant. **Step 4’s check must include an import that still works**, since `mal-import` is what now reaches the generalised helper. Steps 4+5 are next and are ONE unit. Previously: **STEP 1 BUILT 2026-11-26 — the migration (`20261126000000_api_cache_write_provenance.sql`), key-scoped write policies, the residual in its header, and all three comment corrections. Check `AX` is open, carries a DECISION about when to apply it (nothing warms `detail:`/`recs:` until step 4), and can only be run in half: the push is runnable, q8’s insert pair needs the SQL editor. Steps 2 and 3 are pure code and next. · SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
 
 `prd/47-the-cache-anyone-can-write.md`. The carried candidate — the one real entry round thirty-one
 inherited — and **its prescription was wrong in the direction that would have produced a plan that

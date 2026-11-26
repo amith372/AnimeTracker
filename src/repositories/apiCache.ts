@@ -45,6 +45,16 @@ const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
  * `ttlMs` overrides the 30-day default for a key space whose data ages differently — see
  * getTitleResolutionCached, where the mapping being cached is effectively permanent.
  *
+ * **`serverAuthored` means "an Edge Function owns the write for this key space"** — plan 61 step 5.
+ * The read is unchanged and still happens here (that is the whole of prd/47 finding 10: the client
+ * keeps the read so a warm lookup stays one select rather than a function invocation); only the
+ * write-back is skipped. It is not an optimisation and not cleanup: RLS refuses `detail:`/`recs:`
+ * writes to `authenticated` as of 20261126000000, and because the write-back below swallows both
+ * outcomes, leaving it in would mean a write that fails on every single call and reports nothing —
+ * the 2026-11-13 bug re-created deliberately. **The flag is a property of the key space, not a
+ * caller's choice**, which is why it is set inside this file's wrappers and absent from
+ * BulkCacheOptions.
+ *
  * **`fetcher` is handed the bypass, and that is plan 61 step 3** (prd/47's sign-off, finding 3).
  * `bypass` used to be consumed entirely here, at the cache boundary, and the fetcher was a
  * zero-argument closure — which was exactly right while this table was the only cache in the
@@ -56,7 +66,7 @@ const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 async function cached<T>(
   key: string,
   fetcher: (fresh: boolean) => Promise<T>,
-  opts?: { bypass?: boolean; ttlMs?: number },
+  opts?: { bypass?: boolean; ttlMs?: number; serverAuthored?: boolean },
 ): Promise<T> {
   if (!opts?.bypass) {
     const { data } = await supabase.from('api_cache').select('json, fetched_at').eq('key', key).maybeSingle();
@@ -66,6 +76,7 @@ async function cached<T>(
   }
 
   const fresh = await fetcher(!!opts?.bypass);
+  if (opts?.serverAuthored) return fresh;
   // `.then()` is not decoration: a postgrest-js builder is a *lazy thenable* and issues its
   // `fetch` inside `then`, so a bare `void supabase.from(...).upsert(...)` never sends the request
   // at all. That is what it said here from plan 19 until 2026-11-13, which is why no client has
@@ -84,13 +95,15 @@ async function cached<T>(
   return fresh;
 }
 
-// How many keys travel in one `.in()` list, and how many rows in one upsert. A `.in()` list is
-// serialized into the request URL, so a few hundred keys would run into a URL-length limit — a
-// failure that arrives as an opaque 4xx rather than as anything pointing back here. 200 keys of
-// `detail:v5:12345` shape is roughly 3-4KB, comfortably inside any limit, and Recommendations' two
-// largest stages (160 candidates, and a closure pass over them) each fit in one or two chunks.
+// How many keys travel in one `.in()` list. A `.in()` list is serialized into the request URL, so a
+// few hundred keys would run into a URL-length limit — a failure that arrives as an opaque 4xx
+// rather than as anything pointing back here. 200 keys of `detail:v5:12345` shape is roughly 3-4KB,
+// comfortably inside any limit, and Recommendations' two largest stages (160 candidates, and a
+// closure pass over them) each fit in one or two chunks.
+//
+// There was a CACHE_WRITE_CHUNK_SIZE beside this, deleted with the bulk write-back by plan 61 step
+// 5. The Edge Function half has its own (SELECT_CHUNK, same 200, same reason).
 const CACHE_READ_CHUNK_SIZE = 200;
-const CACHE_WRITE_CHUNK_SIZE = 200;
 
 /**
  * Bulk cache-first read: one round trip for every key a stage wants, then a MAL call for only the
@@ -102,12 +115,18 @@ const CACHE_WRITE_CHUNK_SIZE = 200;
  * nothing but waiting — all of it on our own Postgres, none of it on MAL. Same rows, same keys,
  * same TTL; only the number of requests changes, which moves guardrail #3 in the right direction.
  *
+ * **This form no longer writes anything, as of plan 61 step 5, and that is not a gap.** Both of its
+ * key spaces — `detail:` and `recs:` — are now authored by the Edge Function that made the MAL call
+ * (supabase/functions/_shared/apiCache.ts), and RLS refuses them to `authenticated`. There is no
+ * bulk client-written key space left, so the array upsert that used to sit at the end of this
+ * function was deleted rather than left behind a flag: a branch no caller can reach is a branch no
+ * test can hold honest. **If a bulk client-written key space ever appears, re-add the write and read
+ * `cached()`'s `.then()` comment first** — a postgrest-js builder is a lazy thenable, and a bare
+ * `void` on one sends nothing at all, which is how every client write in this file silently did
+ * nothing from plan 19 until 2026-11-13.
+ *
  * Semantics deliberately match `cached()` key for key:
- *  - `bypass` skips the read, never the write (the manual "refresh" action).
- *  - the write-back is one array upsert, fire-and-forget with errors swallowed, because a
- *    session-less (`anon`) reader can never write this table and must keep working with an
- *    unwarmed cache — and terminated with `.then()`, without which it sends nothing (see
- *    `cached()` above).
+ *  - `bypass` skips the read; with no write here it does nothing else.
  *  - `fetchOne` failures are best-effort: the key simply doesn't appear in the returned map, which
  *    is what every per-anime caller here already did with its own try/catch.
  *
@@ -148,29 +167,17 @@ async function cachedMany<T>(
     misses = partition.misses;
   }
 
-  const fetched: { key: string; json: object }[] = [];
   await mapWithConcurrency(misses, opts.concurrency, async (key) => {
     try {
-      const fresh = await fetchOne(key, !!opts.bypass);
-      resolved.set(key, fresh);
-      fetched.push({ key, json: fresh as object });
+      resolved.set(key, await fetchOne(key, !!opts.bypass));
     } catch {
       // Best-effort — see the header. The key is absent from the result map and the caller drops it.
     }
     opts.onResolved?.(key);
   });
 
-  for (const part of chunk(fetched, CACHE_WRITE_CHUNK_SIZE)) {
-    // Terminated with `.then()` for the reason given in `cached()` above — without it the builder
-    // is never executed and the bulk write-back is a no-op.
-    void supabase
-      .from('api_cache')
-      .upsert(part, { onConflict: 'key' })
-      .then(
-        () => {},
-        () => {},
-      );
-  }
+  // No write-back: see the header. The rows these fetches produce are written by the Edge Function
+  // that served them, which is the only writer `detail:`/`recs:` have.
   return resolved;
 }
 
@@ -178,6 +185,9 @@ async function cachedMany<T>(
  * Runs `cachedMany` over MAL ids rather than cache keys, so no caller outside this file ever
  * builds a key — the key space and its version segment stay owned here, exactly as they are for
  * the single-id functions. Shared by both key spaces below.
+ *
+ * Neither takes a `serverAuthored` flag, because `cachedMany` writes nothing at all now: both of
+ * these key spaces are server-authored, which is exactly why the flag only exists on `cached()`.
  */
 async function cachedManyByMalId<T>(
   ids: number[],
@@ -222,14 +232,20 @@ const DETAIL_CACHE_VERSION = 'v5';
 // different key spaces for the same data.
 const detailKey = (id: number) => `detail:${DETAIL_CACHE_VERSION}:${id}`;
 
-/** Cache-first `GET /anime/{id}` — used by Import, Discover and Recommendations. */
+/** Cache-first `GET /anime/{id}` — used by Import, Discover and Recommendations. **Reads the cache,
+ *  never writes it** (plan 61 step 5): mal-anime-detail writes this key space as `service_role`,
+ *  and RLS refuses it here. */
 export function getAnimeDetailCached(id: number, opts?: { bypass?: boolean }): Promise<AnimeDetailDto> {
-  return cached(detailKey(id), (fresh) => getAnimeDetail(id, { fresh }), opts);
+  return cached(detailKey(id), (fresh) => getAnimeDetail(id, { fresh }), { ...opts, serverAuthored: true });
 }
 
 /** Cache-first `GET /anime/{id}` for a whole batch of ids in one cache round trip — the bulk form
  * of the call above, and the hot path of both Discover's grouping and Recommendations' candidate
- * stage. An id whose fetch fails is absent from the map rather than throwing. */
+ * stage. An id whose fetch fails is absent from the map rather than throwing.
+ *
+ * **Reads only** (plan 61 step 5). Each miss it fetches is written back by mal-anime-detail itself,
+ * so a run over 160 candidates still warms the cache for everyone — one row per miss, authored by
+ * the thing that held the MAL credential. */
 export function getAnimeDetailCachedMany(
   ids: number[],
   opts: BulkCacheOptions,
@@ -247,7 +263,10 @@ const recsKey = (id: number) => `recs:${RECS_CACHE_VERSION}:${id}`;
  * round trip — the difference between Recommendations taking ~30s and ~5s on a repeat visit.
  *
  * There is no singular form. One existed until 2026-10-23 and had no callers: plan 9 step 2
- * replaced the per-anime loop with this bulk read and left the function it had called behind. */
+ * replaced the per-anime loop with this bulk read and left the function it had called behind.
+ *
+ * **Reads only**, same as the detail bulk form above and for the same reason: mal-recommendations
+ * writes `recs:` itself as of plan 61 step 4. */
 export function getAnimeRecommendationsCachedMany(
   ids: number[],
   opts: BulkCacheOptions,

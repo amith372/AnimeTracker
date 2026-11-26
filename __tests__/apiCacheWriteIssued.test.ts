@@ -11,7 +11,20 @@
 // `__tests__/apiCacheKeyShape.test.ts` could not have caught it: that asserts the *shape of the
 // key string*, and this bug is about whether a request leaves the process at all. So this file
 // asserts the one thing a source read cannot — that `then` is actually reached on the builder the
-// write-back creates, for both the single and the bulk path.
+// write-back creates.
+//
+// **NARROWED BY PLAN 61 STEP 5, and the narrowing is the point rather than a concession**
+// (prd/47 finding 11). `detail:` and `recs:` are now written by the Edge Function that made the MAL
+// call, and RLS refuses them to `authenticated` — so the bulk assertion that used to live here
+// would have been asserting nothing at all. In its place, **the same two call sites now assert the
+// opposite invariant**: that the client issues no write for a server-authored key space. That is a
+// stronger claim than its absence, because the failure it guards is silent — the write-back
+// swallows both outcomes, so a client write left in after the policy change fails on every call and
+// reports nothing, which is the 2026-11-13 bug re-created on purpose.
+//
+// The lazy-thenable property still has a live witness in `browse:`, which is still client-written
+// (its payload is an envelope strip, and `resolve:` beside it is client-*derived* and cannot move
+// server-side at all — see src/repositories/apiCache.ts).
 //
 // The fake client below is deliberately lazy in the same way the real one is: `upsert()` returns
 // an object that does nothing until `then` is called on it, and records when that happens. If the
@@ -57,7 +70,12 @@ jest.mock('@/account/supabaseClient', () => ({
   isSupabaseConfigured: true,
 }));
 
-import { getAnimeDetailCachedMany, getBrowsePageCached } from '@/repositories/apiCache';
+import {
+  getAnimeDetailCached,
+  getAnimeDetailCachedMany,
+  getAnimeRecommendationsCachedMany,
+  getBrowsePageCached,
+} from '@/repositories/apiCache';
 
 beforeEach(() => {
   upserts.length = 0;
@@ -75,17 +93,29 @@ describe('the api_cache write-back actually leaves the process', () => {
     expect(upserts[0].rows).toMatchObject({ key: 'browse:v1:ranking:all:0' });
   });
 
-  it('issues the bulk write after a miss (cachedMany)', async () => {
-    // No fetcher argument: cachedManyByMalId closes over the real getAnimeDetail, which is why
-    // malDataApi is mocked at the bottom of this file.
-    await getAnimeDetailCachedMany([11, 22], { concurrency: 2 });
+});
 
-    expect(upserts).toHaveLength(1);
-    expect(upserts[0].issued).toBe(true);
-    expect(upserts[0].rows).toEqual([
-      { key: 'detail:v5:11', json: { id: 11 } },
-      { key: 'detail:v5:22', json: { id: 22 } },
-    ]);
+describe('the client never writes a key space the Edge Function authors', () => {
+  // No fetcher argument on any of these: the wrappers close over the real getAnimeDetail /
+  // getAnimeRecommendations, which is why malDataApi is mocked at the bottom of this file. Each
+  // call below is a guaranteed cache MISS (the fake client's read always misses), so every one of
+  // them would have built and issued an upsert before plan 61 step 5.
+  it('issues nothing for a bulk detail read', async () => {
+    await getAnimeDetailCachedMany([11, 22], { concurrency: 2 });
+    expect(upserts).toHaveLength(0);
+  });
+
+  it('issues nothing for a bulk recommendations read', async () => {
+    await getAnimeRecommendationsCachedMany([33], { concurrency: 1 });
+    expect(upserts).toHaveLength(0);
+  });
+
+  it('issues nothing for the single detail read either', async () => {
+    // The single form goes through `cached()`, which still writes for browse:/resolve: — so this
+    // one is about the `serverAuthored` flag being set on that call site, not about a deleted
+    // write-back. The two mechanisms differ and both have to hold.
+    await getAnimeDetailCached(44);
+    expect(upserts).toHaveLength(0);
   });
 });
 

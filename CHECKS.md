@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ **AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,7 +110,9 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AY`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AZ`, `AY`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+
+**`AZ` is the newest** (plan 61 steps 4+5, 2026-11-26) — three Edge Function deploys and then ordinary use of Discover and "For you". **It and `AX` are the same plan and can go in one sitting**, in either order.
 
 **`AY` is the newest** (plan 66 step 5, 2026-11-26) — **a read and nothing else**: one section of `SPECS.md`, five claims, no app and no device. It is the cheapest check on this list and can be done from a chair.
 
@@ -517,8 +519,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 These do not block the region move. Clear them whenever — **the two newest both have low letters,
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
-here that asks you to add a line of code and then undo it)**, **`AY` is the newest of all (plan 66 step 5, 2026-11-26: a read of one `SPECS.md` section, five
-claims, no app and no device — the cheapest thing on this list)**, then **`AX` (plan 61 step 1,
+here that asks you to add a line of code and then undo it)**, **`AZ` is the newest of all (plan 61 steps 4+5, 2026-11-26: three Edge Function deploys, then
+ordinary use of Discover and For you — one sitting with `AX`, either order)**, then **`AY` (plan 66
+step 5, 2026-11-26: a read of one `SPECS.md` section, five claims, no app and no device — the
+cheapest thing on this list)**, then **`AX` (plan 61 step 1,
 2026-11-26: a migration to push, and it asks you to decide WHEN — read it first)**, then **`AW` (plan 65, 2026-11-26: five idle
 minutes with a network panel open, and it needs your dev server — ask me to start it or start it
 yourself)**, then **`AV` and `AU` (plan 66, 2026-11-26: the
@@ -674,6 +678,50 @@ reason to read each of these for what it actually needs before assuming it needs
   **Still expected, and not a bug:** a show MAL genuinely has no summary for still says **"No
   summary available."** That half has to keep working — it is the right answer to a real case, and
   the whole plan is that the two stopped being the same thing.
+
+- [ ] **AZ. Plan 61 steps 4+5 — does the cache still warm itself, now that only the server can
+  write it?** Written 2026-11-26. **Three deploys, then ordinary use.** No SQL. It is the check for
+  two steps at once, because they had to land together.
+
+  **What changed.** The two Edge Functions that serve anime details and MyAnimeList's
+  "you might also like" lists had **no cache at all** — only the import did. They have one now, and
+  the app stopped writing those two key spaces itself, because a shared table that any account can
+  write is not somewhere a MAL response should come from. The app still **reads** the cache, which
+  is what keeps a warm lookup fast.
+
+  ⚠️ **The deploy and the app build go together.** With the new app code running against the old
+  deployed functions, **nothing** refills those two key spaces — the app no longer writes them and
+  the old functions do not either. So deploy first, or at the same time:
+
+  ```bash
+  npx supabase functions deploy mal-anime-detail --use-api --yes
+  npx supabase functions deploy mal-recommendations --use-api --yes
+  npx supabase functions deploy mal-import --use-api --yes
+  ```
+
+  The third is there because all three bundle the same shared cache helper, which this plan
+  generalised. **A build failure on any of them is itself a result** — tell me which one and what it
+  said.
+
+  1. **Discover still shows shows.** Open Discover. **Expected:** the sections fill as usual.
+     **Failure looks like:** empty sections, an error, or tiles with no titles — which would mean
+     the new cache-first path is returning something the app cannot read.
+  2. **A second visit is not slower.** Leave Discover, come back. **Expected:** it comes up at least
+     as fast as the first time, and ideally faster. **Failure looks like:** every visit taking the
+     slow first-visit time forever — that is the cache never being written, which is the one real
+     risk in these two steps.
+  3. **"For you" still ranks, and refresh still refreshes.** Open the **For you** tab, then use its
+     refresh. **Expected:** a list, and a refresh that visibly re-fetches rather than returning
+     instantly with the identical list. **Failure looks like:** an empty list, or a refresh that is
+     instant and unchanged — the second would mean the fresh-read flag is not reaching the function
+     and you are being served month-old data.
+
+  **What this check does NOT cover, stated rather than glossed:** **no import was re-run.** The
+  import's two call sites are unchanged and the deploy above is the only thing that proves its bundle
+  still builds; a full re-import would mean signing in afresh and pulling your whole list again, and
+  nothing in these two steps changes what it does. If you ever do re-import, that is the stronger
+  evidence. `AZ` is also **independent of `AX`** — the function writes as `service_role` whether or
+  not the policy migration has landed — so the two can be done in either order.
 
 - [ ] **AY. Plan 66 step 5 — does `SPECS.md` §6 describe the sweep you actually have?** Written
   2026-11-26. **A read, and nothing else.** No app, no deploy, no dashboard, no device, no SQL.
