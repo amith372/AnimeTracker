@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,9 +110,14 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AR`, `AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
 
-**`AR` is the newest** (plan 41 step 2, 2026-11-26) — and it is **the same page and the same two
+⚠️ **`AS` IS THE NEWEST AND IT HAS AN ORDERING TRAP: its "before" must be read BEFORE you rebuild.**
+Plan 45 changed how "For you" ranks, and the change is only in the repo — your installed app is the
+only place the old ranking still exists. Read the before off it first; once you rebuild, that
+comparison is gone for good.
+
+**`AR`** (plan 41 step 2, 2026-11-26) — and it is **the same page and the same two
 browser widths as `AQ`**, so do the two in one sitting: open the share link once and read it for
 both. `AR` asks whether the row is now legible; `AQ` asks whether it says its progress once.
 
@@ -495,7 +500,8 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AR` is the newest (plan 41 step 2,
+These do not block the region move. Clear them whenever — **`AS` is the newest (plan 45, 2026-11-26)
+and its "before" must be read BEFORE you rebuild**, **`AR` is plan 41 step 2's (2026-11-26,
 2026-11-26: the share row's type scale) and it reads the SAME page as `AQ`, so do both in one
 sitting**, **`AQ` is plan 44 step 2's (2026-11-25,
 2026-11-25: the share row's doubled figures, a browser at two widths)**, **`AP` is the one gating
@@ -516,6 +522,42 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AS. Plan 45 — did dropping the flat taste axes change what "For you" recommends?** Written
+  2026-11-26. **Your own MAL-linked library, the "For you" tab.** No dashboard and no SQL — but it
+  **does** need a rebuild partway through, and it has an ordering trap.
+
+  ⚠️ **Read step 1 off the app you already have installed, before you rebuild anything.** The change
+  is in the repo and not on your device, so the app running right now is the only place the old
+  ranking still exists. Once you rebuild, the "before" is unrecoverable.
+
+  **What changed.** The taste half of the ranking has four axes — genre, studio, source, era — and
+  their weights are shared out over whichever ones have data. An axis that scored *every* candidate
+  the same still took its share while changing no ordering, so it quietly muted the axes that were
+  actually saying something. That happens by default: `liked` is only ever set by the heart on a
+  show's detail screen, nothing prompts for it, and the import never sets it — so on a library with
+  no hearts, `studio` and `source` are both flat and only 65% of the taste half varies, which turns
+  the intended 60/40 MAL-to-taste split into about 70/30. Such an axis is now dropped and its
+  weight goes to the axes that discriminate.
+
+  1. **Before rebuilding: press "Refresh picks" and write down the top ten.** Titles in order. This
+     is the only step that cannot be redone.
+  2. **Now rebuild with the change in, and refresh again.** Compare.
+     **Expected:** the list moves *if and only if* one of your axes was flat. If you have never
+     used the heart, `source` almost certainly was, so a shift is expected — and it should be
+     modest, with genre and era deciding more and familiarity less.
+     **Failure looks like:** the top entries becoming obviously worse fits for you, or the list not
+     changing at all *while* you have no hearted series — the second would mean the rule never
+     fired.
+  3. **Heart three or four of your actual favourites, then refresh once more.**
+     **Expected:** the list moves again, and *more* than it did in step 2 — because hearting is
+     what gives studio and source a spread to have, so those axes come back into play on their own.
+     **Failure looks like:** no movement at all, which would mean `liked` is not reaching the
+     profile.
+  4. **Report all three lists.** Step 3's movement is the one worth seeing whatever the rest says:
+     it is the evidence for or against q3's answer — that no new preference signal needs taking
+     from MAL — and it costs you four taps. **MAL's own score is deliberately not stored**, and
+     step 3 is how we find out whether that was the right call.
 
 - [ ] **AR. Plan 41 step 2 — does the shared list page read at a normal size now?** Written
   2026-11-26. **A desktop browser on your published share link, window wide, then narrow.** No

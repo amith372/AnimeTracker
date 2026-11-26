@@ -93,6 +93,16 @@ check the user runs, and stop.
 > >
 > > **`AR` and `AQ` are the same page at the same two widths** — hand the user both together.
 > >
+> > 🧠 **PLAN 45 WAS THEN BUILT ENTIRE, STEPS 2 AND 3, 2026-11-26 — check `AS`.** `rankCandidates`
+> > now drops a taste axis that scores every candidate alike, not only one with no data. **`AS` has
+> > an ordering trap no other check in this file has: its "before" must be read off the INSTALLED
+> > app before the user rebuilds**, because the change is local and the old ranking exists nowhere
+> > else. Say so first, not last.
+> >
+> > **"CONTINUE" NOW MEANS PLAN 41 STEP 3** (gate line 9, re-run — a check, not code) **or, for
+> > code, the next signed-and-unbuilt plan in the order: 69, then 71 behind it, then 70.** Plans 72
+> > and 73 are still awaiting sign-off.
+> >
 > > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
 > > sitting needs the room.)*
 > > **The plan order gave PLAN 40, and STEPS 2 AND 3 BOTH LANDED 2026-11-25.** Step 2 was the
@@ -243,7 +253,8 @@ check the user runs, and stop.
 > > so the next one takes `AP`.**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one
 > > takes `AQ`.**~~ **AND A SIXTH, THE SAME DAY: `AQ` went to plan 44 step 2 when that step
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
-> > step 2, so the next one takes `AS`.** A–Z and
+> > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
+> > so the next one takes `AT`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3100,7 +3111,7 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AS** — **`AQ` went to plan 44 step 2 on 2026-11-25 and `AR` to plan 41 step 2 on 2026-11-26** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
+> next check written takes **AT** — **`AQ` went to plan 44 step 2 on 2026-11-25, and `AR` and `AS` to plan 41 step 2 and plan 45 on 2026-11-26** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
 > 2026-11-25 and all three passed, and `AP` to plan 42 step 2 the same day** (this line said `AM`,
 > then `AN`, then `AO`, then `AP` — **five corrections in one sitting, which is the argument for
 > reading the top banner's sentence instead of this one**); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
@@ -4912,7 +4923,48 @@ that matters.**
   every row in that bucket then publishes "Watched (forgot details)" anyway — q7, recommended left
   alone, because de-duplicating removes a redundant statement where that would remove a true one.
 
-# Plan 45 — The taste profile says "you have met this", not "you like this" · **SIGNED OFF 2026-11-18. q3 was the compliance decision and the answer is (a) now, (c) as a follow-up — MAL's `list_status.score` is NOT stored**
+# Plan 45 — The taste profile says "you have met this", not "you like this" · **BUILT ENTIRE 2026-11-26, steps 2 and 3 in one sitting. Check `AS` is open and HAS AN ORDERING TRAP — its "before" must be read off the installed app BEFORE the user rebuilds. SIGNED OFF 2026-11-18. q3 was the compliance decision and the answer is (a) now, (c) as a follow-up — MAL's `list_status.score` is NOT stored**
+
+> ## Steps 2 and 3 landed 2026-11-26 — and step 2 broke three existing tests, which was the finding
+>
+> **The rule is three lines**: after `normalize`, drop the axis if every score is equal. **After**,
+> because an all-zero raw axis reaches flatness through `normalize`'s own `max === 0` branch, so one
+> predicate catches that *and* ordinary constancy where a predicate placed before would need two.
+> **Exact equality**, because the flat cases come from identical arithmetic on identical inputs —
+> every score is `1/1`, `n/n` or `0` — so there is no float error to absorb and a tolerance would
+> risk dropping a real signal.
+>
+> 🔍 **The thing worth not re-deriving: three fixtures in `recommendations.test.ts` each contained an
+> accidentally flat axis, and the rule broke all three.** That is the PRD's "none of this is visible
+> to the test suite" turning out to be stronger than it read — the suite was not merely silent, it
+> was *depending* on the flattening in three places. Each was fixed by **removing the degeneracy
+> rather than restating the figures**, so each test goes on testing its own subject: the model-pick
+> test gained a decoy candidate carrying an unmet genre (both its asserted scores unchanged); "an
+> absent axis has its weight redistributed" had both candidates sitting *on* the era centre, so era
+> was constant and the test asserted nothing about redistribution (c2 moved to 2005 → era `1 − 7/15`
+> → c2's score `0.202051`); and "a candidate missing one axis is not penalised on it" had identical
+> genres, so genre was constant, studio was the only axis left, and **c2's 0 on it became a total
+> score of exactly 0 and was filtered out of the list** — reading as precisely the penalty that test
+> exists to deny. A third candidate fixed it with **c1's 0.4 and c2's 0.293333 unchanged**, which is
+> the evidence it changed only what it was meant to.
+>
+> **Step 3 is `__tests__/flatAxisDropped.test.ts`, twelve tests**, every figure derived on paper
+> before the run and matched by it. The regression net is the four-axes-all-varying fixture (0.4 and
+> 0.131333), on which the rule is a no-op by construction. Each flat case states its **before and
+> after**, so the test says what the change *was* and not only what it is. Two guards on what the
+> rule must not do: an axis discriminating by 0.02 is kept, and raw scores of −1 and −0.5 that both
+> normalize to zero are still flat — the second distinguishing the two placements (1.0 against the
+> 0.706667 a before-normalize predicate gives).
+>
+> ⚠️ **Six mutants, FIVE killed and the sixth EQUIVALENT — not a gap.** Removing the rule (5
+> failures), a 0.05 tolerance (1), testing before `normalize` (1), `every` → `some` (15), dropping
+> only when the constant is zero (3). The survivor: **keeping a flat axis but setting its weight to
+> 0 is arithmetically identical to dropping it**, since it then contributes `(0/total) × score = 0`
+> and adds 0 to `axisWeightTotal`. Recorded because a surviving mutant usually means a missing
+> assertion, and this one does not.
+>
+> **94 suites / 1359 tests.** `tsc` clean. **q3 is untouched and stays as signed** — no new
+> preference signal, and MAL's `list_status.score` is still not stored.
 
 `prd/31-the-profile-that-says-presence.md`. The carried "What is still owed" entry on
 `buildGenreAffinity`'s positive half, open since plan 1 step 3 built it and **never put up as a
