@@ -32,6 +32,32 @@
 // was not. Both halves of the pair are the component's now, and `tone` is the only way to choose
 // between them.
 //
+// **Its role is a prop, it defaults to `button`, and that decides which ARIA state attribute it
+// may emit — so this one component is a deliberate two-prop site.** Nine of the eleven call sites
+// pass no `accessibilityRole` and therefore render a real `<button>` (`button` IS in
+// react-native-web's `roleComponents` map), and a button's state attribute is `aria-pressed`, which
+// React Native neither types nor reads. The other two pass a role whose attribute RN *does* read.
+// The table, which is the thing to check before changing any of it:
+//
+//   | `accessibilityRole` | web                              | native                  |
+//   |---------------------|----------------------------------|-------------------------|
+//   | `button` (default)  | `aria-pressed`, via `webAria`    | `accessibilityState`    |
+//   | `tab`               | `aria-selected`, only when true  | merged from `aria-*`    |
+//   | `radio`             | `aria-checked`, always           | merged from `aria-*`    |
+//
+// **`accessibilityState` is KEPT here and nowhere else in the repo, and that is deliberate.** It is
+// dropped by react-native-web's forwarded-prop allowlist, so on web it says nothing — but
+// `aria-pressed` is *inert on native* (no declaration and no runtime handling anywhere in
+// `node_modules/react-native/`), so for the nine button-role chips it is the only native channel
+// there is. Both keys stay for the reason its own comment below already gave. **Do not "finish the
+// sweep" by deleting it**; `__tests__/announcedControls.test.ts` asserts it survives.
+//
+// **Three ARIA facts above are cited, not asserted** — `docs/research/aria-state-attributes.md`,
+// read off the W3C ARIA 1.2 Recommendation. The one that most looks like a style choice is not one:
+// `aria-checked` is *Required* on `radio` (§5.2.2, "MUST provide a non-empty value") where
+// `aria-selected` on a `tab` may be omitted when false, because `tab` has an implicit default and
+// `radio`'s attribute is not optional at all.
+//
 // What it deliberately does *not* unify is colour. Two selected fills are in use — `primaryDark`
 // for the filters that narrow a list, `primary` for the chips that set a status — and collapsing
 // them is a design decision, not a touch-target fix.
@@ -39,6 +65,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text } from 'react-native';
 import type { LayoutChangeEvent, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { webAria } from '@/a11y/webAria';
 import { useHover } from '@/hooks/useHover';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { minTouchTarget, radii, spacing } from '@/theme/colors';
@@ -65,7 +92,12 @@ export type AppChipVariant = 'pill' | 'row';
 
 export function AppChip({
   label,
-  selected = false,
+  /** No default, deliberately — `boolean | undefined`, where `undefined` means "this chip has no
+   * selection concept at all". `preview.tsx`'s two "add with this status" chips pass nothing: they
+   * are one-shot actions, not toggles, and a `= false` default would have them announce
+   * `aria-pressed="false"`, claiming a toggle state they do not have. Still falsy for every style
+   * branch that reads it, so nothing visual changes (`prd/56` sign-off §4). */
+  selected,
   onPress,
   onLayout,
   /** A status dot or glyph before the label. When given, it replaces the selected checkmark. */
@@ -129,9 +161,31 @@ export function AppChip({
       disabled={disabled}
       {...(hover ? hoverHandlers : null)}
       accessibilityRole={accessibilityRole}
-      // `checked` as well as `selected`: a radio announces the former and a button the latter, and
-      // sending both costs nothing while letting one component serve all three roles.
-      accessibilityState={{ selected, checked: selected, disabled }}
+      // **The native half, and the one surviving `accessibilityState` in the repo.** `checked` as
+      // well as `selected`: a radio announces the former and a button the latter, and sending both
+      // costs nothing while letting one component serve all three roles. It stays because
+      // `aria-pressed` is inert on native, so this is the nine button-role chips' only channel
+      // there — see the table in the header before deleting it.
+      //
+      // **`disabled` is gone from it, with nothing put back, because it was redundant rather than
+      // dead — on both platforms.** react-native-web's `Pressable` emits `aria-disabled` from its
+      // own `disabled` prop (`dist/exports/Pressable/index.js`), and React Native's merges
+      // `disabled` into `accessibilityState` *with precedence* (`Pressable.js`) — and this
+      // component passes `disabled` to that same `Pressable` above. One of the twelve props this
+      // plan swept needed no translation at all (`prd/56` finding 3).
+      accessibilityState={{ selected, checked: selected }}
+      // **The web half, branched on the role, per the table in the header.** Each branch is the one
+      // attribute ARIA 1.2 allows for that role; `aria-checked` is written directly because RN types
+      // it and because it is *Required* on `radio` and so may never be omitted, while the other two
+      // go through `webAria`, which is where the "omit when false" rule and its citation live.
+      //
+      // `?? false` on the radio branch is that Required rule in code: a `role="radio"` with no
+      // checked state is invalid ARIA, so a caller that passed no `selected` still gets `false`.
+      {...(accessibilityRole === 'radio'
+        ? { 'aria-checked': selected ?? false }
+        : accessibilityRole === 'tab'
+          ? webAria({ selected })
+          : webAria({ pressed: selected }))}
       accessibilityLabel={accessibilityLabel ?? label}
       // Hover and press both follow the standing convention from useHover/usePressFeedback: a wash
       // over an already filled chip reads as the selection being taken away rather than as a press.

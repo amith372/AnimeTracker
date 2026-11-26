@@ -504,9 +504,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AC` is the newest despite its low
-letter (plan 71, 2026-11-26: it reserved `AC` back on 2026-11-23, and it is the one check here that
-asks you to add a line of code and then undo it)**, **`AT` is next (plan 69,
+These do not block the region move. Clear them whenever — **the two newest both have low letters,
+both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
+and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
+here that asks you to add a line of code and then undo it)**, **`AT` is next (plan 69,
 2026-11-26: two taps and a reload, and the test is the stronger evidence)**, **`AS` is plan 45's
 (2026-11-26) and its "before" must be read BEFORE you rebuild**, **`AR` is plan 41 step 2's (2026-11-26,
 2026-11-26: the share row's type scale) and it reads the SAME page as `AQ`, so do both in one
@@ -529,6 +530,73 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AB. Plan 70 — do twelve accessibility props finally reach the browser?** Written
+  2026-11-26. **A browser with DevTools, at a wide window.** No dashboard, no SQL, no deploy, and
+  **no code to edit** — but it is all reading, not looking.
+
+  ⚠️ **The low letter is not a mistake**, same as `AC`'s: `AB` was reserved on 2026-11-23.
+
+  ⚠️ **Nothing should change on screen, in either register, and that is itself a clause.** If any
+  chip, row, tab or sidebar link looks different after this, that is the failure, not the pass.
+
+  **What was wrong.** Twelve props across ten files were writing accessibility state and hints in a
+  form **react-native-web throws away before it reaches the page** — `accessibilityState` and
+  `accessibilityHint` are both absent from its forwarded-prop allowlist. So on the web build every
+  checkbox, radio, tab and filter chip in the app conveyed its checked/selected state by colour
+  alone to a screen reader, and the long-press-to-remove gesture — stated in exactly one place in
+  the whole app — was announced nowhere. All twelve worked on the phone the entire time, which is
+  why nothing ever looked broken.
+
+  **How to read an attribute.** Right-click the control → **Inspect**. DevTools highlights one
+  element in the Elements panel; the attributes are on that line. You are reading the element, not
+  the screen — same as `AA`'s four clauses.
+
+  1. **A checkbox row.** Open a show in your library and inspect one season's row (the part with
+     the tick box, not the title). **Expected:** `role="checkbox"` and `aria-checked="false"`.
+     Tick it, and the same element now reads `aria-checked="true"`. **Failure looks like:** no
+     `aria-checked` attribute at all, or one that does not change when you tick.
+  2. **A filter tab in the sidebar column — wide window.** At a wide window the Library has a
+     column of filter rows (All, Watching, Watched…). Inspect the **active** one. **Expected:** `role="tab"` and
+     `aria-selected="true"`. Now inspect an **inactive** one. **Expected:** `role="tab"` and **no
+     `aria-selected` attribute at all.** That asymmetry is deliberate and is the one thing here
+     most likely to look like a bug: a tab with no attribute already counts as unselected, so
+     saying so again adds nothing. **Failure looks like:** `aria-selected="false"` on the inactive
+     one (harmless but not what was decided), or nothing on the active one.
+  3. **A navigation link.** Inspect the sidebar entry for the page you are on. **Expected:**
+     `role="link"` and `aria-current="page"`. Inspect another entry: **no `aria-current`.**
+     **Failure looks like:** `aria-selected` anywhere on these — it is not a valid attribute on a
+     link, and it is what they used to try to say.
+  4. **A chip — and this one needs the window NARROW.** Drag the browser narrow enough that the
+     Library swaps to its phone layout, with the row of status chips under the header (the same
+     swap `AQ` and `AR` ask for). Inspect an unselected chip. **Expected:** a real `<button>`
+     element with `aria-pressed="false"`; tap it and the same element reads `aria-pressed="true"`.
+     **Failure looks like:** no `aria-pressed`, or `aria-checked`/`aria-selected` on a `<button>`.
+
+     **Why the width matters, so you do not hunt for it wide:** at a wide window the Library draws
+     that filter set as the `role="tab"` column from clause 2 instead, and the Series Detail status
+     chips wide are `role="radio"` (so they carry `aria-checked`, not `aria-pressed`). Three roles,
+     three attributes, one component — that is the whole of this plan's hardest part. If you would
+     rather stay wide: open a show, pick **Dropped**, and the reason chips in the sheet that opens
+     are `aria-pressed` buttons too.
+  5. **The one chip that must say nothing.** Recommendations → **For you** → Recommended → tap a
+     card, then inspect one of the "Plan to watch / Watched / …" chips on that preview screen.
+     **Expected:** a `<button>` with **no `aria-pressed` attribute**. Those chips add a show; they
+     are not toggles, and claiming a pressed state would be a lie about what they are.
+  6. **A label that now carries its action.** Inspect a Library row (the whole card, not the
+     cover). **Expected:** its `aria-label` ends with **"long press to remove"** — and the same
+     four words whether you are looking at the list register or the grid register. **Failure looks
+     like:** two different wordings on the two registers, or the old ten-word sentence "Opens the
+     series. Long press to remove it from your library." anywhere.
+  7. **The props that should be nowhere.** In DevTools press **Ctrl+F** inside the Elements panel
+     and search for `accessibilitystate`, then `accessibilityhint`. **Expected:** no matches on any
+     screen. They never reached the DOM, which was the whole defect, so this clause is really
+     "nothing new leaked" rather than a removal you can watch.
+
+  **Worth knowing so you do not report it:** `accessibilityState` deliberately survives in **one**
+  source file (`AppChip.tsx`) and you cannot see it in the browser. It is there for phones, where
+  `aria-pressed` does nothing at all — the one place in the app where the two platforms genuinely
+  need two props. The test records it as deliberate so nobody deletes it later.
 
 - [ ] **AC. Plan 71 — does a failed summary fetch still claim the show has no summary?** Written
   2026-11-26. **Three places you can see, and a one-line edit you then undo.** No dashboard, no

@@ -6,34 +6,55 @@
 // times and @/components zero, and there is no react-native testing library), and "this control
 // announces itself" is a property of a JSX element rather than of a function.
 //
-// **Why the repo now holds three conventions for assistive-tech state at once, which is a scoped
-// decision and not drift:**
+// **Plan 70 / prd/56 — the props that stop at the allowlist — landed 2026-11-26, and conventions 2
+// and 3 below END THERE.** This header used to describe three coexisting conventions as a scoped
+// decision. Two of the three were the exception; both are closed, so what follows is one rule with
+// one documented exception, and the counts are now asserted rather than withheld:
 //
-//   1. `aria-expanded` — three sites, all asserted below. The only form BOTH platforms read.
-//      react-native-web's forwarded-prop allowlist (`modules/forwardedProps`) has `'aria-expanded'`
-//      and no `accessibilityState` key at all, and `View`'s `pickProps` is a strict allowlist, so
-//      `accessibilityState` is dropped before it reaches the DOM. React Native's own `View` merges
-//      `aria-*` into `accessibilityState` with aria winning, so nothing is lost natively.
-//   2. `accessibilityState={{ checked }}` / `{{ selected }}` — seven sites, untouched and OUT of
-//      plan 68's scope. They announce no state on web, and two of them pair `role="checkbox"` with
-//      no checked state, which is invalid ARIA rather than merely absent. Round thirty-eight's
-//      candidate. **Deliberately not asserted here**: a test that pinned their count would fail on
-//      the day someone fixed them.
-//   3. `accessibilityHint` — five sites, also dropped on web by the same allowlist. That is why the
-//      preview row below carries its action in the LABEL instead; see its own assertion.
+//   1. **One `aria-*` prop per state, for every control in the repo.** `aria-expanded` (three
+//      sites), `aria-checked` (five), `aria-selected` (two, via `webAria`), `aria-current` (one, via
+//      `webAria`). react-native-web's forwarded-prop allowlist (`modules/forwardedProps`) carries
+//      the `aria-*` keys and **no `accessibilityState` key at all**, and `View`'s `pickProps` is a
+//      strict allowlist, so `accessibilityState` is dropped before it reaches the DOM. React
+//      Native's own `View` merges `aria-*` into `accessibilityState` with aria winning, so nothing
+//      is lost natively.
+//   2. **`accessibilityState` survives at exactly ONE site, `AppChip.tsx`, and that is deliberate.**
+//      Nine of its eleven callers render a real `<button>`, whose state attribute is `aria-pressed`
+//      — and `aria-pressed` is *inert on native*: no declaration and no runtime handling anywhere in
+//      `node_modules/react-native/`. So for those nine chips `accessibilityState` is the only native
+//      channel there is. **Asserted below as present**, not merely unasserted: a reader finishing
+//      the sweep would silently mute nine chips on phones.
+//   3. **`accessibilityHint` is gone from the repo entirely**, its five sites' actions folded into
+//      their labels as shortened clauses. The preview row below was the precedent, four days early.
 //
-// Every expected string here is derived from prd/54's sign-off (q1(b), q2(a), q3(a), q4) and from
-// the two in-repo precedents it cites — `preview.tsx`'s own `SummaryBlurb` label and
-// `reconcile.tsx`'s array-joined one — not read off what the edited files happen to contain.
+// **The emission rules are NOT uniform and the differences are normative, not stylistic**, which is
+// why `src/a11y/webAria.ts` exists and why `__tests__/webAria.test.ts` is its own file:
+// `aria-checked` is *Required* on `checkbox`/`radio` and may never be omitted, `aria-selected` is
+// omitted when false (`tab` has an implicit default of false), and `aria-current="false"` is not
+// emitted by choice. All of it is cited to `docs/research/aria-state-attributes.md`, read off the
+// W3C ARIA 1.2 Recommendation — cite that, never a paraphrase, and never ARIA 1.3.
 //
-// **Mutation-checked, five ways, each turned round separately and each failing on its own:** the
+// Every expected string here is derived from prd/54's sign-off (q1(b), q2(a), q3(a), q4) and
+// prd/56's (q1(a), q2(a), q3(a), q4(a), plus step 0's two re-answers) and from the in-repo
+// precedents they cite — `preview.tsx`'s own `SummaryBlurb` label and `reconcile.tsx`'s
+// array-joined one — not read off what the edited files happen to contain.
+//
+// **Plan 70's additions were mutation-checked six ways on 2026-11-26, each turned round separately,
+// each failing on its own, and each mutation asserting that it had applied** — the lesson plan 68
+// paid for, where a mutation that silently did not apply read as a hole in the test. The six:
+// `accessibilityState` restored at a checkbox, `AppChip`'s surviving `accessibilityState` deleted,
+// `aria-selected` written inline instead of through `webAria` (so the omit-when-false rule is
+// bypassed), `aria-selected` put back on the sidebar's `role="link"`, one `accessibilityHint`
+// restored, and the grid card's action clause reworded away from the list row's.
+//
+// **Plan 68's own five, each turned round separately and each failing on its own:** the
 // `aria-expanded` swap reverted to `accessibilityState` (2 fail), the preview row's label deleted
 // (1), its action moved into an `accessibilityHint` (1), the Detail label's wording changed (1), and
 // the Detail role removed (2). A sixth attempt was a no-op and is the reason the line-ending note
 // below exists — a multi-line pattern matched nothing against a CRLF file, the test stayed green, and
 // for a minute that looked like a hole in the test rather than a mistake in the mutation.
 /// <reference types="node" />
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
 const repoRoot = join(__dirname, '..');
@@ -74,8 +95,43 @@ const RECONCILE = 'app/reconcile.tsx';
  * 68 added; the other two were writing a prop web drops, and q1(b) brought them along. */
 const EXPANDED_SITES = [DETAIL, NEW_SHOWS, RECONCILE];
 
-/** Every file that renders a Pressable or a Paper control, for the repo-wide claim in the first
- * test. Listed rather than globbed so a new file cannot quietly escape it. */
+const APP_CHIP = 'src/components/AppChip.tsx';
+const SIDEBAR = 'src/components/web/WebSidebar.tsx';
+const LIBRARY = 'app/(tabs)/index.tsx';
+
+/** The five sites whose role requires `aria-checked`, with the expression each binds it to.
+ * Derived from prd/56 finding 5's table, re-measured against the files on 2026-11-26. */
+const CHECKED_SITES: ReadonlyArray<readonly [string, string]> = [
+  ['src/components/SquareCheckbox.tsx', 'aria-checked={checked}'],
+  ['src/components/EntryRow.tsx', 'aria-checked={checked}'],
+  ['src/components/AddSeriesDialog.tsx', 'aria-checked={selected}'],
+  [DETAIL, 'aria-checked={watched}'],
+];
+
+/** Every .ts/.tsx file under app/ and src/, as [path, comment-stripped source] pairs — the same
+ * hand-rolled walk `__tests__/writeFailuresReported.test.ts` and `deadCode.test.ts` use (readdirSync's
+ * `recursive` option needs a newer Node than this repo pins).
+ *
+ * **A walk rather than the hand-listed `PROP_SITES` below, and the difference is the point.** A list
+ * was right while seven sites were a deliberate exception: it named what was in scope. Now that the
+ * convention admits exactly one exception, the claim is about the whole tree, and a list would let
+ * a new file quietly carry the old prop. `PROP_SITES` stays for plan 68's own narrower claim. */
+function allSources(): Array<[string, string]> {
+  const out: Array<[string, string]> = [];
+  const walk = (dir: string): void => {
+    for (const entry of readdirSync(join(repoRoot, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(rel);
+      else if (/\.tsx?$/.test(entry.name)) out.push([rel, read(rel)]);
+    }
+  };
+  walk('app');
+  walk('src');
+  return out;
+}
+
+/** Every file that renders a Pressable or a Paper control, for plan 68's narrower claim. Listed
+ * rather than globbed so a new file cannot quietly escape it. */
 const PROP_SITES = [
   DETAIL,
   PREVIEW,
@@ -184,6 +240,143 @@ describe('the preview entry row says what it is and what pressing it does', () =
     // It opens a dialog and can never be collapsed, so the whole file stays free of the prop even
     // though its sibling screen's synopsis now carries one.
     expect(preview).not.toContain('aria-expanded');
+  });
+});
+
+describe('plan 70 — one prop per state, everywhere, with one exception that is named', () => {
+  test('accessibilityState survives at exactly one site in the repo, and it is AppChip', () => {
+    // Both directions in one assertion, because each alone is a half-truth. Deleting the last one
+    // would mute nine chips on native (`aria-pressed` has no runtime handling in React Native at
+    // all); adding a twelfth anywhere else would be a state announced nowhere on web.
+    const carrying = allSources()
+      .filter(([, source]) => source.includes('accessibilityState'))
+      .map(([path]) => path);
+    expect(carrying).toEqual([APP_CHIP]);
+    expect(read(APP_CHIP)).toContain('accessibilityState={{ selected, checked: selected }}');
+  });
+
+  test('accessibilityHint is gone from the whole tree', () => {
+    // Dropped by the same allowlist, so every one of the five announced its action on native only.
+    // The clauses moved into the labels; the prop has no remaining legitimate use here.
+    const carrying = allSources()
+      .filter(([, source]) => source.includes('accessibilityHint'))
+      .map(([path]) => path);
+    expect(carrying).toEqual([]);
+  });
+
+  test("AppChip's accessibilityState no longer carries the key that was redundant", () => {
+    // `disabled` was redundant rather than dead, on both platforms: RNW's Pressable emits
+    // `aria-disabled` from its own `disabled` prop and RN's merges `disabled` into
+    // `accessibilityState` with precedence — and AppChip passes `disabled` to that same Pressable.
+    // One of the twelve props needed no translation at all (prd/56 finding 3).
+    expect(read(APP_CHIP)).not.toContain('checked: selected, disabled');
+  });
+});
+
+describe('plan 70 — the five sites whose role REQUIRES the attribute', () => {
+  test.each(CHECKED_SITES)('%s binds it to the thing it draws', (file, expression) => {
+    expect(read(file)).toContain(expression);
+  });
+
+  test('the Detail screen has two of them — the entry row and the arc row', () => {
+    // Counted, because the two are different Pressables twenty lines apart and a sweep that fixed
+    // the first and missed the second is exactly how this defect came to exist in eleven places.
+    expect(read(DETAIL).match(/aria-checked=\{watched\}/g)).toHaveLength(2);
+  });
+
+  test('every role that requires it has it, and nothing writes the state the old way', () => {
+    // The pairing is the claim, not the attribute's presence: ARIA makes `aria-checked` *Required*
+    // on `checkbox` and `radio` (§5.2.2's "MUST provide a non-empty value"), so a `role="checkbox"`
+    // with no checked state is invalid ARIA rather than merely quiet. Measured over the tree so a
+    // new checkbox cannot be written without one.
+    for (const [path, source] of allSources()) {
+      if (path === APP_CHIP) continue;
+      const declaresRole = /accessibilityRole="(checkbox|radio)"/.test(source);
+      expect([path, declaresRole, declaresRole && source.includes('aria-checked=')]).toEqual([
+        path,
+        declaresRole,
+        declaresRole,
+      ]);
+    }
+  });
+
+  test('AppChip emits it too, and with the Required fallback rather than a bare boolean', () => {
+    // Its `selected` has no default any more, so a radio-role caller that passes nothing would
+    // otherwise emit no attribute at all — which the Required rule forbids.
+    expect(read(APP_CHIP)).toContain("{ 'aria-checked': selected ?? false }");
+  });
+});
+
+describe('plan 70 — the two attributes that are omitted when false', () => {
+  test('the Library tab and AppChip go through webAria rather than writing aria-selected inline', () => {
+    // The rule is the reason: `tab` carries an implicit default of false, so an explicit `false`
+    // adds nothing — and `aria-selected={active}` inline would emit it. Routing through the helper
+    // is what keeps that rule, and its citation, in one place instead of at each site.
+    expect(read(LIBRARY)).toContain('{...webAria({ selected: active })}');
+    expect(read(LIBRARY)).not.toContain('aria-selected={');
+    expect(read(APP_CHIP)).toContain('webAria({ selected })');
+    expect(read(APP_CHIP)).not.toContain('aria-selected={');
+  });
+
+  test('AppChip branches three ways on its role, because one attribute cannot serve all three', () => {
+    // A button's state attribute is `aria-pressed`, a tab's is `aria-selected`, a radio's is
+    // `aria-checked`, and §8.6 makes the wrong one both an author violation and a no-op. The nine
+    // default-role chips are toggle buttons, so `pressed` is the branch that matters most.
+    const chip = read(APP_CHIP);
+    expect(chip).toContain("accessibilityRole === 'radio'");
+    expect(chip).toContain("accessibilityRole === 'tab'");
+    expect(chip).toContain('webAria({ pressed: selected })');
+  });
+
+  test("AppChip's selected prop has no default, so a non-toggle announces no toggle state", () => {
+    // `preview.tsx`'s two "add with this status" chips pass no `selected`: they are one-shot
+    // actions. With `= false` they would have announced `aria-pressed="false"` — a toggle state
+    // they do not have — which is why dropping the default was a step rather than an edge case.
+    expect(read(APP_CHIP)).not.toContain('selected = false');
+  });
+
+  test('the sidebar says which page you are on, with the only globally valid attribute', () => {
+    // `aria-selected` is NOT valid on `role="link"` (§8.6), so the one-word substitution would have
+    // been invalid ARIA rather than merely quiet. `aria-current` is the only one of these four that
+    // is global, which is what makes it legal here — and it is emitted only when true.
+    const sidebar = read(SIDEBAR);
+    expect(sidebar).toContain('{...webAria({ currentPage: active })}');
+    expect(sidebar).not.toContain('aria-selected');
+    expect(sidebar).not.toContain('accessibilityState');
+  });
+});
+
+describe('plan 70 — the five actions that moved from a hint into a label', () => {
+  test('the Library list row and grid card carry the identical clause', () => {
+    // prd/56 edge case 7, and the reason it is an assertion rather than a note: the same gesture on
+    // two surfaces, so two wordings would teach a user that the announcement is unreliable. Twice
+    // in one file, counted.
+    expect(read(LIBRARY).match(/'long press to remove'/g)).toHaveLength(2);
+  });
+
+  test('each of the other three carries its own shortened clause', () => {
+    // The strings are q4(a)'s, signed off one at a time. Each says only what `role="button"` on a
+    // row named for the thing does not already imply.
+    expect(read(RECONCILE)).toContain("'shows its seasons and films'");
+    expect(read('src/components/PosterTile.tsx')).toContain("'adds it to your library'");
+    expect(read('src/components/ReconcileBanner.tsx')).toContain("'opens the list'");
+  });
+
+  test('the two template-literal labels became array joins', () => {
+    // `PosterTile`'s was a ternary (to avoid a trailing comma on a row with no subtitle) and
+    // `ReconcileBanner`'s a pluralised template. Both are arrays now, which is the form prd/19
+    // settled on for the same reason the ternary existed.
+    for (const file of ['src/components/PosterTile.tsx', 'src/components/ReconcileBanner.tsx']) {
+      expect([file, read(file).includes(".join(', ')")]).toEqual([file, true]);
+    }
+    expect(read('src/components/PosterTile.tsx')).toContain('.filter(Boolean)');
+  });
+
+  test('no label states an action the role already implies', () => {
+    // The ten-word hint said "Opens the series. Long press to remove it from your library." A
+    // label is the name read on every focus, on a row a user arrows past fifty times, so the
+    // "Opens the series" half was dropped rather than folded in.
+    expect(read(LIBRARY)).not.toContain('Opens the series');
   });
 });
 

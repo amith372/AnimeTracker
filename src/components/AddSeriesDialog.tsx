@@ -339,8 +339,26 @@ function AddStatusRow({
       // The whole row, not just the radio: a 20px target inside a 48px row is the control the user
       // can see and not the one they can hit.
       style={({ pressed }) => [styles.statusRow, pressed && press]}
+      // `aria-checked`, not `accessibilityState={{ checked }}`, which this was until 2026-11-26:
+      // `accessibilityState` is absent from react-native-web's forwarded-prop allowlist
+      // (`modules/forwardedProps`, and `View`'s `pickProps` is a strict allowlist), so on web it is
+      // dropped before it reaches the DOM and the checked state is announced nowhere. React Native
+      // merges the `aria-*` props into `accessibilityState` with aria winning, so this one form is
+      // read on both platforms and nothing is lost natively.
+      //
+      // **It is emitted unconditionally, including when false, and that is a MUST rather than a
+      // preference.** `aria-checked` is *Required* (not merely *Supported*) on `radio` and
+      // `checkbox`, which carries ARIA 1.2 §5.2.2's "MUST provide a non-empty value" — see
+      // `docs/research/aria-state-attributes.md`, which is the authority for every ARIA claim in
+      // this plan. A role="checkbox" with no checked state is invalid ARIA, not merely quiet.
+      //
+      // The inner Paper `RadioButton` below renders its own `role="radio"` and its own dropped
+      // `accessibilityState`, so this row announces two radios for one choice and only the outer
+      // one now carries a state. That duplicate is real, measured and deliberately left alone —
+      // hiding it means a wrapping View around a Paper component whose forwarding is not ours to
+      // trust (`prd/56` finding 8, edge case 4).
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       accessibilityLabel={addChoiceLabel(choice)}
     >
       {/* `status` passed explicitly rather than left to RadioButton.Group's context: the press

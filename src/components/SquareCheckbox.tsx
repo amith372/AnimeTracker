@@ -40,8 +40,20 @@ export function SquareCheckbox({
   return (
     <Pressable
       onPress={onPress}
+      // `aria-checked`, not `accessibilityState={{ checked }}`, which this was until 2026-11-26:
+      // `accessibilityState` is absent from react-native-web's forwarded-prop allowlist
+      // (`modules/forwardedProps`, and `View`'s `pickProps` is a strict allowlist), so on web it is
+      // dropped before it reaches the DOM and the checked state is announced nowhere. React Native
+      // merges the `aria-*` props into `accessibilityState` with aria winning, so this one form is
+      // read on both platforms and nothing is lost natively.
+      //
+      // **It is emitted unconditionally, including when false, and that is a MUST rather than a
+      // preference.** `aria-checked` is *Required* (not merely *Supported*) on `checkbox` and
+      // `radio`, which carries ARIA 1.2 §5.2.2's "MUST provide a non-empty value" — see
+      // `docs/research/aria-state-attributes.md`, which is the authority for every ARIA claim in
+      // this plan. A role="checkbox" with no checked state is invalid ARIA, not merely quiet.
       accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
+      aria-checked={checked}
       accessibilityLabel={accessibilityLabel}
       // The 24px box is a visual spec, not a target size: on its own it's about a quarter of the
       // area Material (48dp) and the HIG (44pt) require, for what is the app's primary verb — and

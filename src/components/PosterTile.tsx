@@ -28,8 +28,12 @@ export function PosterTile({ series, onPress }: { series: ReconcileSeries; onPre
       style={({ pressed }) => [styles.tile, hovered && styles.tileHovered, pressed && press]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={subtitle ? `${series.title}, ${subtitle}` : series.title}
-      accessibilityHint="Add this show to your library"
+      // An array join, not the ternary template this was: the action clause moved out of an
+      // `accessibilityHint` on 2026-11-26 (dropped by react-native-web's forwarded-prop allowlist,
+      // so it announced nothing on web), and with three parts of which one is optional, the
+      // ternary would have had to become a nested one. `.filter(Boolean)` is the form `prd/19`
+      // settled on for exactly the trailing-comma reason the old ternary existed to avoid.
+      accessibilityLabel={[series.title, subtitle, 'adds it to your library'].filter(Boolean).join(', ')}
       {...hoverHandlers}
     >
       <CoverImage url={series.coverUrl} width={110} height={156} style={styles.tileCover} />

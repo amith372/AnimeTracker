@@ -372,10 +372,19 @@ function QueuedShow({
         // nothing to add, and a template would leave a trailing ", " on every such row
         // (prd/19-the-track-nobody-hears.md). The meter is hidden from assistive tech and this
         // label replaces the subtree's announcement, so this is the only channel its counts have.
-        accessibilityLabel={[series.title, statusLabel(series.status), meterAnnouncement(series.status, halves)]
+        // The action clause joins the array rather than sitting in an `accessibilityHint`, which
+        // is what carried it until 2026-11-26: `accessibilityHint` is dropped by
+        // react-native-web's forwarded-prop allowlist just as `accessibilityState` is, so on web
+        // this row never said what pressing it does. Shortened on the way — a label is the name
+        // read on every focus, not a hint announced late (`prd/56` q4(a)).
+        accessibilityLabel={[
+          series.title,
+          statusLabel(series.status),
+          meterAnnouncement(series.status, halves),
+          'shows its seasons and films',
+        ]
           .filter(Boolean)
           .join(', ')}
-        accessibilityHint="Shows the seasons and films you can tick"
       >
         <CoverImage url={series.coverUrl} width={48} height={68} />
         <View style={styles.showHeaderText}>

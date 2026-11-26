@@ -29,6 +29,7 @@ import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, 
 import { CoverImage } from '@/components/CoverImage';
 import { SectionLabel } from '@/components/SectionLabel';
 import { AppChip } from '@/components/AppChip';
+import { webAria } from '@/a11y/webAria';
 import { AppSearchbar } from '@/components/AppSearchbar';
 import { useIsGuest } from '@/account/guestMode';
 import { useAccountSession } from '@/account/accountRepository';
@@ -1032,6 +1033,21 @@ function SeriesRow({
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={500}
+      // **The action is in the LABEL, not in an `accessibilityHint`, which is what this was until
+      // 2026-11-26.** `accessibilityHint` is absent from react-native-web's forwarded-prop
+      // allowlist, exactly as `accessibilityState` is, so on web the hint was dropped and the
+      // long-press affordance — the only place in the app it is ever stated — was announced
+      // nowhere. The precedent is `preview.tsx`'s own row, which put its action clause in the label
+      // for this reason four days earlier, and which `__tests__/announcedControls.test.ts` pins
+      // with a negative assertion.
+      //
+      // **Shortened from "Opens the series. Long press to remove it from your library." to four
+      // words, and the shortening is the point rather than a tidy-up.** A hint is announced late
+      // and often optionally; a label is the control's *name*, read on every focus. This row
+      // already carries title, status, progress and sometimes "New season available", and a user
+      // arrows past fifty of them — so folding ten words of instruction in verbatim would be a real
+      // native regression. "Opens the series" is already implied by `role="button"` on a row named
+      // for the series, so the clause carries only what is not obvious (`prd/56` q4(a)).
       accessibilityRole="button"
       // The meter below is hidden from assistive tech, and this label *replaces* the subtree's
       // announcement — so the counts it draws reach a screen reader only from here.
@@ -1043,10 +1059,13 @@ function SeriesRow({
         statusLabel(series.status),
         meterAnnouncement(series.status, halves),
         isNew ? 'New season available' : null,
+        // Last, after the facts: the action clause belongs at the end of a name, where a screen
+        // reader reaching it has already said what the row is. Character for character the same
+        // string as the grid card's below — one gesture on two surfaces, so one wording.
+        'long press to remove',
       ]
         .filter(Boolean)
         .join(', ')}
-      accessibilityHint="Opens the series. Long press to remove it from your library."
     >
       <CoverImage url={series.coverUrl} width={56} height={80} />
       <View style={styles.cardText}>
@@ -1105,6 +1124,21 @@ function LibraryGridCard({
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={500}
+      // **The action is in the LABEL, not in an `accessibilityHint`, which is what this was until
+      // 2026-11-26.** `accessibilityHint` is absent from react-native-web's forwarded-prop
+      // allowlist, exactly as `accessibilityState` is, so on web the hint was dropped and the
+      // long-press affordance — the only place in the app it is ever stated — was announced
+      // nowhere. The precedent is `preview.tsx`'s own row, which put its action clause in the label
+      // for this reason four days earlier, and which `__tests__/announcedControls.test.ts` pins
+      // with a negative assertion.
+      //
+      // **Shortened from "Opens the series. Long press to remove it from your library." to four
+      // words, and the shortening is the point rather than a tidy-up.** A hint is announced late
+      // and often optionally; a label is the control's *name*, read on every focus. This row
+      // already carries title, status, progress and sometimes "New season available", and a user
+      // arrows past fifty of them — so folding ten words of instruction in verbatim would be a real
+      // native regression. "Opens the series" is already implied by `role="button"` on a row named
+      // for the series, so the clause carries only what is not obvious (`prd/56` q4(a)).
       accessibilityRole="button"
       // The status, the progress track and the new-season badge are all visual; spelling them into
       // the label is what makes the card say the same thing to a screen reader that it says on
@@ -1115,10 +1149,13 @@ function LibraryGridCard({
         statusLabel(series.status),
         meterAnnouncement(series.status, halves),
         isNew ? 'New season available' : null,
+        // Character for character the list row's clause, per `prd/56` edge case 7: the same
+        // gesture does the same thing on both surfaces, and two wordings for one gesture is how a
+        // user learns to distrust the announcement.
+        'long press to remove',
       ]
         .filter(Boolean)
         .join(', ')}
-      accessibilityHint="Opens the series. Long press to remove it from your library."
       {...hoverHandlers}
     >
       <View style={styles.gridCoverWrap}>
@@ -1168,8 +1205,19 @@ function WebFilterRow({
     <Pressable
       onPress={onPress}
       {...hoverHandlers}
+      // `webAria`, not `accessibilityState={{ selected }}`, which this was until 2026-11-26:
+      // `accessibilityState` is dropped by react-native-web's forwarded-prop allowlist before it
+      // reaches the DOM, so this tab's selected state was announced nowhere on web. React Native
+      // merges `aria-*` into `accessibilityState` natively, so one form serves both.
+      //
+      // **Through the helper rather than written inline, although `aria-selected` IS typed by RN —
+      // because the rule is the interesting part.** It is emitted **only when true**: `tab` carries
+      // `Implicit Value for Role: Default for aria-selected is false`, so an inactive tab with no
+      // attribute is already false rather than undefined. That rule lives in one place
+      // (`src/a11y/webAria.ts`) with its citation and its one recorded failure condition, instead of
+      // being re-derived at each site. See `docs/research/aria-state-attributes.md`.
       accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
+      {...webAria({ selected: active })}
       // Without the count folded in, the screen reader announces "Watching 3" as one flat string
       // with no hint that the 3 is a tally rather than part of the name.
       accessibilityLabel={count === undefined ? label : `${label}, ${count} series`}

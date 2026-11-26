@@ -47,8 +47,11 @@ export function ReconcileBanner({
       style={({ pressed }) => [styles.banner, style, pressed && press]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${count} ${count === 1 ? 'show looks' : 'shows look'} unfinished`}
-      accessibilityHint="Opens the list of shows that may be missing watched seasons."
+      // An array join, same move and same date as `PosterTile`'s: the action left an
+      // `accessibilityHint` that react-native-web drops, and the pluralised count stays inside its
+      // own element rather than being spliced into a longer template. Shortened to "opens the
+      // list" — the banner's own text already says what the list is (`prd/56` q4(a)).
+      accessibilityLabel={[`${count} ${count === 1 ? 'show looks' : 'shows look'} unfinished`, 'opens the list'].join(', ')}
     >
       <MaterialCommunityIcons name="progress-question" size={22} color={colors.amber} />
       <View style={styles.text}>

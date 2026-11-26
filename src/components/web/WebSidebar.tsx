@@ -13,6 +13,7 @@ import { minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { fontFamilies } from '@/theme/fonts';
 import { WEB_SIDEBAR_WIDTH } from '@/hooks/useWebLayout';
+import { webAria } from '@/a11y/webAria';
 import { useHover } from '@/hooks/useHover';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { useDisplayName } from '@/account/displayName';
@@ -85,7 +86,23 @@ function NavRow({ label, active, onPress }: { label: string; active: boolean; on
       onPress={onPress}
       {...hoverHandlers}
       accessibilityRole="link"
-      accessibilityState={{ selected: active }}
+      // `aria-current="page"`, not `accessibilityState={{ selected: active }}`, which this was until
+      // 2026-11-26 — and the old prop was wrong twice over. `accessibilityState` is absent from
+      // react-native-web's forwarded-prop allowlist, so it never reached the DOM; and
+      // **`aria-selected` is not a valid attribute on `role="link"` in the first place**, so the
+      // obvious one-word substitution would have been invalid ARIA rather than merely quiet. ARIA
+      // 1.2 §8.6: authors MUST only use non-global states on a role supporting them, and user
+      // agents MUST ignore them otherwise — a conformance violation *and* a no-op.
+      // `aria-current` is the attribute for "this is the page you are on", `page` is its token, and
+      // it is **the only one of these four that is global**, which is what makes it legal here.
+      // See `docs/research/aria-state-attributes.md`.
+      //
+      // **No native half to preserve, which is why `accessibilityState` is deleted here rather than
+      // kept as it is in `AppChip`.** `useWebLayout.ts` gates this whole component on
+      // `Platform.OS === 'web'`, so it never renders on native at all and the prop it used to write
+      // could not have been read even if it were forwarded. A web-only attribute in a web-only
+      // component is free of the tension `AppChip`'s header describes.
+      {...webAria({ currentPage: active })}
       accessibilityLabel={label}
       style={({ pressed }) => [styles.navRow, active && styles.navRowActive, !active && hovered && styles.navRowHovered, !active && pressed && press]}
     >
