@@ -102,10 +102,14 @@ export function useCatchUp(): { items: CatchUpItem[]; isLoading: boolean; error:
 }
 
 /** Runs the full MAL-based + genre-based recommendation pipeline and reports progress as it goes.
- * `bypassCache` backs the Recommendations screen's manual "refresh" action — it skips reading
- * (never skips writing) the shared api_cache table, so a refresh gets genuinely fresh MAL data
- * without wiping what every other user has cached (see apiCache.ts's cached() for why a full-table
- * clear would be wrong on a shared cache). */
+ * `bypassCache` backs the Recommendations screen's manual "refresh" action — it skips reading the
+ * shared api_cache table, so a refresh gets genuinely fresh MAL data without wiping what every
+ * other user has cached (see apiCache.ts's cached() for why a full-table clear would be wrong on a
+ * shared cache). **It never skips a write, but as of plan 61 steps 4-5 that only describes
+ * `resolve:`** — the one key space in this pipeline the client still authors. `detail:` and `recs:`
+ * are written by the Edge Function that made the MAL call, and the bypass reaches *its* cache too:
+ * the flag travels into the request body (plan 61 step 3), which is what keeps this a full refresh
+ * rather than fresh candidates built from month-old details. */
 export async function fetchRecommendations(
   onProgress: (p: RecommendProgress) => void,
   opts?: { bypassCache?: boolean },

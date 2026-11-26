@@ -244,10 +244,13 @@ export default function RecommendScreen() {
     if (storedRecommendations.isStale) load({ keepVisible: true });
   }, [hydrated, storedRecommendations.isLoading, storedRecommendations.stored, storedRecommendations.isStale]);
 
-  // Skips reading the shared api_cache table (never skips writing it) so this genuinely re-asks
-  // MAL rather than rebuilding the same answer from cached data — the escape hatch for when a
-  // cached detail has gone stale. Doesn't clear the cache itself: it's shared across every
-  // account, so wiping it here would cost everyone else's warm cache too (see apiCache.ts).
+  // Skips reading the shared api_cache table so this genuinely re-asks MAL rather than rebuilding
+  // the same answer from cached data — the escape hatch for when a cached detail has gone stale.
+  // Since plan 61 the detail and recommendations rows are written by the Edge Function rather than
+  // by us, so the flag is forwarded into the request body as well: without that it would re-ask
+  // MAL for the browse lists and read month-old details back out of the *server* cache. Doesn't
+  // clear the cache either way: it's shared across every account, so wiping it here would cost
+  // everyone else's warm cache too (see apiCache.ts).
   //
   // Keeps the current list on screen while it re-asks, same as a staleness recompute: the user
   // pressed refresh on a list they can see, and blanking it is the one outcome they didn't ask for.

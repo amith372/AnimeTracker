@@ -295,9 +295,55 @@ check the user runs, and stop.
 > > as `service_role` whether or not the policy has landed), so the migration can go in the same
 > > sitting or later.
 > >
-> > **"CONTINUE" NOW MEANS PLAN 61 STEP 6** (q7's source scan: the client no longer writes the
+> > 🧪 **PLAN 61 STEP 6 WAS THEN BUILT, 2026-11-26 — SO PLAN 61 IS BUILT ENTIRE. IT CARRIES NO NEW
+> > CHECK, on plan 44 step 3's precedent**: a source-scan test plus two comment corrections changes
+> > nothing a user can press, and `AX` and `AZ` are already open on this plan and already cover
+> > everything observable. `__tests__/apiCacheClientWrites.test.ts` scans `src/` and `app/` for a
+> > write to `api_cache` and compares the result against a **one-entry allowlist** —
+> > `apiCache.ts → cached → upsert`, the `browse:`/`resolve:` path — in the two-direction shape
+> > `writeFailuresReported.test.ts` settled on (a set comparison, plus a stale-entry assertion that
+> > says so in words). **The scope is the client and excluding `supabase/functions/` is the point**:
+> > the Edge Function half is the *authorized* writer of `detail:`/`recs:`, so scanning it would
+> > flag the fix as the defect. Comments are blanked offset-for-offset before the scan, because
+> > `apiCache.ts`'s own header quotes the bug it had.
+> >
+> > 🔑 **WHY THIS IS NOT A SECOND COPY OF `apiCacheWriteIssued.test.ts`, which step 5 narrowed to
+> > assert the same invariant behaviourally — and the fifth mutation is the proof, not the
+> > argument.** That file drives the four wrappers that exist through a fake client; a write added
+> > anywhere else is invisible to it because nothing calls the new code. **Mutation 5 added
+> > `.from('api_cache').insert(...)` to `DiscoverRepository.ts`: the new scan failed and
+> > `apiCacheWriteIssued.test.ts` stayed green.** The second describe block is the same gap at the
+> > call site — every use of `detailKey`/`recsKey` must carry `serverAuthored: true` or be a
+> > `cachedManyByMalId` call, so a *fifth* wrapper (a single-id `recs:` read, say, which
+> > `apiCache.ts` records as having existed until 2026-10-23) fails the moment it is written rather
+> > than shipping a write that fails on every call and reports nothing.
+> >
+> > **Five mutations, each killed, each asserting its own application** — the bulk write-back
+> > re-added (1 failure, and it *named* `cachedMany`), `serverAuthored: true` dropped from the
+> > single detail site (1 here **and** 1 in the behavioural test), a read path altered (1 — the
+> > reads are pinned on purpose: prd/47 finding 10 is that the client keeps the read), `recsKey`
+> > renamed (the `toBeGreaterThan(0)` anchor guard fired, which is the standing lesson that an
+> > anchor miss looks exactly like a killed mutant), and mutation 5 above. **99 suites / 1,461
+> > tests**, up from 98 / 1,456.
+> >
+> > ⚠️ **STEP 6's OTHER HALF WAS ALREADY DELETED AND IS NOT OWED:** the PRD's step 6 reads "q7's
+> > source test, **and the residual's cross-reference from `prd/15`**" — and q5 CHANGED at sign-off
+> > precisely to remove that cross-reference (`prd/15` is a §3(c) document that names `api_cache`
+> > once, in order to *exclude* it). The residual lives in the migration header and nowhere else.
+> > Step 6 is the test alone.
+> >
+> > 📝 **AND TWO COMMENTS STEPS 4+5 MADE STALE WERE CORRECTED HERE rather than left to be found** —
+> > the same class as step 1's three, found by this step's own reading. `RecommendationRepository`'s
+> > `fetchRecommendations` header and `recommend.tsx`:247 both read "skips reading (never skips
+> > writing) the shared api_cache table". That parenthetical now describes **only `resolve:`**, and
+> > both sites now say so and say what replaced it: the flag travels into the request body (step 3),
+> > which is what keeps the refresh button a full refresh instead of fresh candidates built from
+> > month-old details.
+> >
+> > **"CONTINUE" NOW MEANS PLAN 62** (`prd/48`, signed 2026-11-20, three steps, one migration the
+> > user applies and one deploy). ~~**"CONTINUE" NOW MEANS PLAN 61 STEP 6** (q7's source scan: the client no longer writes the
 > > server-authored key spaces — note `apiCacheWriteIssued.test.ts` now asserts that behaviourally,
-> > so step 6 should be read against what landed rather than written as first planned), then plan 62.
+> > so step 6 should be read against what landed rather than written as first planned), then plan 62.~~
 > > ~~**"CONTINUE" NOW MEANS PLAN 61 STEPS 4+5, WHICH ARE ONE UNIT** (the two proxies gain cache-first
 > > read + awaited write-back + the fresh flag, with the `NaN`/`Infinity` `typeof id` fix riding
 > > along; then the client's `detail:`/`recs:` write-backs go and `apiCacheWriteIssued.test.ts` is
@@ -6345,7 +6391,7 @@ already the PK, which is also why only the FK half takes `not valid` — unique 
 support it and do not need it here), and `delete-account`'s sweep is unaffected (auth user first,
 `series_entries` before `series`, both cascade paths kept by q9(a)).
 
-# Plan 61 — The cache anyone can write · **STEPS 1–5 BUILT 2026-11-26, ONLY STEP 6 LEFT (q7’s source scan — read it against `apiCacheWriteIssued.test.ts` as narrowed, which now asserts the same invariant behaviourally). Checks `AX` (the migration) and `AZ` (three deploys plus Discover/Recommendations) are open and are independent of each other. Previously: **STEPS 1, 2 AND 3 BUILT 2026-11-26. Steps 2 and 3 have NO check of their own and that is by construction — step 2 is a generalisation with `mal-import` deliberately untouched, step 3 only makes freshness expressible. Their evidence is the typechecker, the suite at 1,454, and `detailFields.test.ts` firing on an inlined constant. **Step 4’s check must include an import that still works**, since `mal-import` is what now reaches the generalised helper. Steps 4+5 are next and are ONE unit. Previously: **STEP 1 BUILT 2026-11-26 — the migration (`20261126000000_api_cache_write_provenance.sql`), key-scoped write policies, the residual in its header, and all three comment corrections. Check `AX` is open, carries a DECISION about when to apply it (nothing warms `detail:`/`recs:` until step 4), and can only be run in half: the push is runnable, q8’s insert pair needs the SQL editor. Steps 2 and 3 are pure code and next. · SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
+# Plan 61 — The cache anyone can write · **BUILT ENTIRE 2026-11-26, ALL SIX STEPS. Step 6 (`__tests__/apiCacheClientWrites.test.ts`, a one-entry allowlist) CARRIES NO NEW CHECK — plan 44 step 3's precedent: nothing a user can press changed, and `AX` (the migration) and `AZ` (three deploys plus Discover/Recommendations) are already open on this plan, independent of each other, and cover everything observable. Step 6's “residual cross-reference from `prd/15`” half is NOT owed — q5 CHANGED at sign-off to delete it. Two comments steps 4+5 made stale were corrected with it. Previously: **STEPS 1–5 BUILT 2026-11-26, ONLY STEP 6 LEFT. Previously: **STEPS 1, 2 AND 3 BUILT 2026-11-26. Steps 2 and 3 have NO check of their own and that is by construction — step 2 is a generalisation with `mal-import` deliberately untouched, step 3 only makes freshness expressible. Their evidence is the typechecker, the suite at 1,454, and `detailFields.test.ts` firing on an inlined constant. **Step 4’s check must include an import that still works**, since `mal-import` is what now reaches the generalised helper. Steps 4+5 are next and are ONE unit. Previously: **STEP 1 BUILT 2026-11-26 — the migration (`20261126000000_api_cache_write_provenance.sql`), key-scoped write policies, the residual in its header, and all three comment corrections. Check `AX` is open, carries a DECISION about when to apply it (nothing warms `detail:`/`recs:` until step 4), and can only be run in half: the push is runnable, q8’s insert pair needs the SQL editor. Steps 2 and 3 are pure code and next. · SIGNED OFF 2026-11-20, the day it was written. Seven of eight as recommended; q5 CHANGED because `prd/15` turned out to be the wrong home. Six steps, steps 4+5 are ONE unit, one migration the user applies, nothing blocked on anyone**
 
 `prd/47-the-cache-anyone-can-write.md`. The carried candidate — the one real entry round thirty-one
 inherited — and **its prescription was wrong in the direction that would have produced a plan that
