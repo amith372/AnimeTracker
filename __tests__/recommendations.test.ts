@@ -405,6 +405,13 @@ describe('rankCandidates', () => {
       const candidates: RecommendationCandidate[] = [
         { id: 1, genres: ['Action'], relatedIds: [] },
         { id: 2, genres: ['Action'], relatedIds: [] },
+        // 3 carries a genre the profile has never met, so it scores 0 on the only axis there is
+        // and is dropped by the zero-score filter. It is here to give the genre axis a *spread*:
+        // with only 1 and 2, both scoring 1, that axis is constant and `addAxis`' variance rule
+        // (plan 45) drops it — which would hand the whole ranking to the MAL tally and make this
+        // test's 0.4 taste half silently zero. The decoy keeps the arithmetic below the one the
+        // test says it is checking. Its own exclusion is covered by the next test but one.
+        { id: 3, genres: ['Mystery'], relatedIds: [] },
       ];
       // 1 is the only candidate MAL's graph links to anything watched; 2 came from the generator,
       // which is the whole situation the bonus exists for.
@@ -416,10 +423,12 @@ describe('rankCandidates', () => {
         new Set([2]),
       );
 
-      // Normalized MAL: 1 -> 10/10 = 1, 2 -> 0. Genre is the only axis with data, so it takes the
-      // whole taste half: scoreTagOverlap = 1 for both, normalized to 1 for both.
+      // Normalized MAL: 1 -> 10/10 = 1, 2 and 3 -> 0. Genre is the only axis with data, so it takes
+      // the whole taste half: scoreTagOverlap = 1 for 1 and 2 and 0 for 3, and the max is 1, so the
+      // normalized scores are 1, 1 and 0.
       //   1 = 0.6(1) + 0.4(1)         = 1.0
       //   2 = 0.6(0) + 0.4(1) + 0.5   = 0.9
+      //   3 = 0.6(0) + 0.4(0)         = 0     -> filtered
       expect(ranked.map((r) => r.id)).toEqual([1, 2]);
       expect(ranked[0].score).toBeCloseTo(1.0, 10);
       expect(ranked[1].score).toBeCloseTo(0.9, 10);
@@ -1232,19 +1241,27 @@ describe('rankCandidates across all four taste axes', () => {
   test('an absent axis has its weight redistributed, not zeroed', () => {
     // Genre and era only — no studio or source profile. Participating weight is 0.55 + 0.10 =
     // 0.65, and each axis's share is its own weight over that total.
-    //   genre normalized 1 / 0.5; era normalized 1 / 1 (both candidates sit on the centre)
-    //   c1 taste = (0.55/0.65) x 1   + (0.10/0.65) x 1 = 1.0      -> score 0.4
-    //   c2 taste = (0.55/0.65) x 0.5 + (0.10/0.65) x 1 = 0.576923 -> score 0.230769
+    //
+    // **c2 is seven years off the era centre, not on it.** Until plan 45 both candidates sat on
+    // 2012, which made the era axis score 1.0 for both — constant, and so dropped by `addAxis`'
+    // variance rule, leaving genre alone and this test asserting nothing about redistribution at
+    // all. An *absent* axis is this test's subject, so the two axes it does have must both vary.
+    //   genre normalized 1 / 0.5
+    //   era:  c1 |2012-2012| = 0  -> 1 - 0/15  = 1
+    //         c2 |2005-2012| = 7  -> 1 - 7/15  = 8/15 = 0.533333   (max is 1, so unchanged)
+    //   c1 taste = (0.55/0.65) x 1   + (0.10/0.65) x 1        = 1.0      -> score 0.4
+    //   c2 taste = (0.55/0.65) x 0.5 + (0.10/0.65) x 0.533333
+    //            = 0.423077          + 0.082051              = 0.505128 -> score 0.202051
     // c1's 0.4 is the assertion that matters: a candidate topping every axis there is data for
     // earns the entire taste half. Zeroing the two absent axes instead would give it
     // 0.4 x (0.55 + 0.10) = 0.26 — a third of the taste signal thrown away for no reason.
     const candidates: RecommendationCandidate[] = [
       { id: 1, genres: ['Action'], relatedIds: [], startYear: 2012 },
-      { id: 2, genres: ['Romance'], relatedIds: [], startYear: 2012 },
+      { id: 2, genres: ['Romance'], relatedIds: [], startYear: 2005 },
     ];
     const ranked = rankCandidates(candidates, noTally, genreAffinity, { eraCentre: 2012 });
     expect(ranked[0].score).toBeCloseTo(0.4);
-    expect(ranked[1].score).toBeCloseTo(0.230769);
+    expect(ranked[1].score).toBeCloseTo(0.202051);
   });
 
   test('an empty profile for an axis is the same as not having that axis at all', () => {
@@ -1277,18 +1294,29 @@ describe('rankCandidates across all four taste axes', () => {
     // c2 has no studio credited; c1 matches the profile. c2 must score 0 on the studio axis, not
     // below it — "we know nothing about this one" is not evidence against it, the same call as
     // genreSimilarity's empty-genre case and the episode filter's unknown counts.
-    //   genre normalized 1 / 1 (identical genres); studio normalized 1 / 0
-    //   c1 taste = (0.55 + 0.20) / 0.75 = 1.0      -> score 0.4
-    //   c2 taste = 0.55 / 0.75          = 0.733333 -> score 0.293333
+    //
+    // **c1 and c2 still carry identical genres — that is the control, and it must not move.** c3 is
+    // added only to give the genre axis a spread: with just c1 and c2 every genre score was 1.0, so
+    // `addAxis`' variance rule (plan 45) dropped the genre axis, left studio alone, and c2's 0 on
+    // studio became a total score of exactly 0 — filtered out, which reads as the penalty this test
+    // exists to deny. A third candidate removes the degeneracy without touching the c1/c2
+    // comparison, and **c1's and c2's figures are unchanged by it**, which is the check that it
+    // changed only what it was meant to.
+    //   genre normalized 1 / 1 / 0.5 (c1 and c2 identical, c3 lower); studio normalized 1 / 0 / 1
+    //   c1 taste = (0.55 + 0.20) / 0.75            = 1.0      -> score 0.4
+    //   c2 taste = 0.55 / 0.75                     = 0.733333 -> score 0.293333
+    //   c3 taste = (0.55 x 0.5 + 0.20) / 0.75      = 0.633333 -> score 0.253333
     const candidates: RecommendationCandidate[] = [
       { id: 1, genres: ['Action'], relatedIds: [], studios: ['Madhouse'] },
       { id: 2, genres: ['Action'], relatedIds: [] },
+      { id: 3, genres: ['Romance'], relatedIds: [], studios: ['Madhouse'] },
     ];
     const ranked = rankCandidates(candidates, noTally, genreAffinity, {
       studios: new Map([['Madhouse', 2]]),
     });
-    expect(ranked.map((r) => r.id)).toEqual([1, 2]);
+    expect(ranked.map((r) => r.id)).toEqual([1, 2, 3]);
     expect(ranked[0].score).toBeCloseTo(0.4);
     expect(ranked[1].score).toBeCloseTo(0.293333);
+    expect(ranked[2].score).toBeCloseTo(0.253333);
   });
 });

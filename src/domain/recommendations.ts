@@ -390,12 +390,29 @@ const DROPPED_GENRE_WEIGHT = 1.0;
  * series say they bail on. `liked` watched series count for more.
  *
  * The positive half is a genre's accumulated weight divided by how many of the user's series carry
- * it, so the value is the mean weight per carrying series. Note what that does and doesn't do: it
- * cancels frequency rather than correcting for it, so in a library with no `liked` series every
- * watched tag lands at exactly 1.0, and all the profile then distinguishes is which tags appear in
- * the library at all (raised where the user liked the series carrying them). That is blunter than
- * it looks and worth revisiting, but changing it alters the positive half's behaviour and is not
- * this function's business today.
+ * it, so the value is the mean weight per carrying series — **a liked-ness measure, and nothing
+ * else.** It is not a TF-IDF-style correction and must not be described as one: a real one needs
+ * the tag's frequency in a *corpus*, and this app has none. The only tag population in memory is
+ * the candidate pool, built from MAL's recommendations *for the user's own shows*, so an IDF
+ * against it would suppress their favourite genres hardest — a sign flip on the right answer, not
+ * a cheap approximation of it.
+ *
+ * **What it degrades to with no `liked` series, which is where every account starts.** `liked` is
+ * written from exactly one place (the heart on Series Detail's hero), nothing prompts for it, and
+ * `mal-import` never sets it. With every series at `DEFAULT_WEIGHT` the division is `n/n` and every
+ * watched tag lands at exactly 1.0, so `scoreTagOverlap` returns the *fraction of a candidate's
+ * tags the library has met*: the axis stops measuring preference and measures familiarity. Per-tag
+ * sensitivity is `1/n`, so a one-element axis like `source` is binary and a two-studio
+ * co-production scores 0.5 against a one-studio match's 1.0. `rankCandidates`'s `addAxis` is what
+ * keeps that from quietly costing the other axes their share; it does not make this half sharper.
+ *
+ * **Do not "fix" the flattening by lowering the positive half.** That `positive >= 1` for any
+ * watched tag is step 1 of `DROPPED_GENRE_WEIGHT`'s proof below, and it is the whole reason a drop
+ * can neutralise a tag but never invert it. Lower it and `Shounen` goes negative on a few drops —
+ * the wipe-out the negative half was designed around, pinned by
+ * `__tests__/recommendations.test.ts`'s "a tag with any watched series stays above
+ * `1 - droppedWeight`". A plan that changes this half owes a re-derivation of that weight and new
+ * figures for every test that pins the bound.
  *
  * The negative half is a drop *rate*, not a drop count: a tag's penalty is the share of the series
  * carrying it that the user dropped, `dropped / (watched + dropped)`. A count would be frequency-
@@ -460,6 +477,14 @@ export interface DroppedTagSource {
  * The affinity maths behind every tag-shaped taste axis — genre, studio and source all run through
  * this. `buildGenreAffinity` above is the genre-specific entry point and carries the full
  * explanation of both halves; this is the same algorithm with the axis's name taken out of it.
+ *
+ * **The one thing to carry over if you read this function on its own:** the positive half is the
+ * mean weight per carrying series, so it is a *liked-ness* measure and not a frequency correction,
+ * and with no `liked` series it is constant at 1.0 for every tag the library has met. That matters
+ * most here, because studio and source are the axes where it actually goes flat — a library's
+ * studios are few and its `source` values fewer, so a profile of all-1.0 tags over a pool that
+ * shares them scores every candidate alike. `rankCandidates`'s `addAxis` drops such an axis rather
+ * than letting it take a share of the taste half for no ordering.
  *
  * Studio and source pass no dropped series, so their profiles are positive-only. That is
  * deliberate and is what the PRD scopes to this step: the negative half was built for genre
@@ -648,14 +673,33 @@ const MODEL_PICK_BONUS = 0.5;
 //
 // Starting values, tuned against nothing yet — PRD open question 4. They are stated here rather
 // than silently inlined precisely so the next person can move them with the reasoning in view.
+//
+// **What these are worth in practice is less than the numbers say, and by how much depends on the
+// user's library.** They are renormalized over the axes `addAxis` keeps, and `addAxis` now drops an
+// axis that scores every candidate the same as well as one with no data — so the *effective* share
+// of the taste half is only what actually varies. On a library with no `liked` series, which is
+// where every account starts, `studio` and `source` are both flat, leaving genre + era: **65% of
+// the taste half varies**, which turns `MAL_TALLY_WEIGHT`'s 60/40 into roughly **70/30**. Before
+// that rule existed those flat axes kept their share and contributed a constant, so the split was
+// 60/40 in name and ~70/30 in effect with nothing saying so. Hearting a few series is what gives
+// studio and source a spread to have, and it is the only thing that does.
 const AXIS_WEIGHTS = { genre: 0.55, studio: 0.2, source: 0.15, era: 0.1 } as const;
 
 /** Scales values to 0..1 against the largest one present, so a max-scoring candidate gets 1. */
 function normalize(values: Map<number, number>): Map<number, number> {
   const max = Math.max(0, ...values.values());
   // Every candidate at or below zero: there is no positive reference to scale against, so this half
-  // contributes nothing and the other one decides. Only reachable on the genre side, and only for a
-  // user whose dropped series condemn every candidate in the pool.
+  // contributes nothing and the other one decides.
+  //
+  // **Reachable on every axis, not only genre** — this comment claimed "only reachable on the genre
+  // side, and only for a user whose dropped series condemn every candidate in the pool", and that
+  // was false. Genre reaches it that way, but studio and source reach it with **no negative number
+  // anywhere**, from nothing but an empty intersection: a library of studios {A, B} against a pool
+  // drawn entirely from {C} gives every candidate a score of 0. Both halves of `addAxis`' old
+  // "has data" test pass there — the profile is non-empty and candidates do carry studios — so the
+  // axis used to be kept and scored "a flat zero", the exact thing the redistribution above exists
+  // to avoid. `addAxis`' variance rule is what now catches it, which is why it tests *after* this
+  // function rather than before.
   if (max === 0) return new Map(Array.from(values.keys(), (id) => [id, 0]));
   // Floored at -1 because a genre score can now be negative (see buildGenreAffinity) while `max` is
   // whatever the best candidate managed, and those two are independent. A pool whose best candidate
@@ -719,7 +763,38 @@ export function rankCandidates(
     score: (c: RecommendationCandidate) => number,
   ) {
     if (!profileHasData || !candidates.some(candidateHasValue)) return;
-    axes.push({ weight, scores: normalize(new Map(candidates.map((c) => [c.id, score(c)]))) });
+    const scores = normalize(new Map(candidates.map((c) => [c.id, score(c)])));
+    // **An axis that scores every candidate the same is dropped too, not just an absent one.**
+    // This extends the doctrine three paragraphs up — an axis "that says nothing about anybody"
+    // must not take "a fifth of the taste half" — from *no data* to *no variance*, which is the
+    // case that doctrine names and the old test did not catch. The old test was "profile non-empty
+    // && some candidate carries a value", and a constant axis passes both halves of it: with no
+    // `liked` series every watched tag is exactly 1.0, so a `source` the whole pool shares scores
+    // 1.0 everywhere, `normalize` maps every equal score to exactly 1.0, and the axis changes no
+    // ordering while still consuming its share of `axisWeightTotal`.
+    //
+    // What that costs, derived rather than estimated. With only genre and source carrying data and
+    // `source` flat, the genre axis gets 0.55/0.70 of the taste half instead of all of it — **78.6%
+    // of the intended spread**. With `studio` and `source` both flat (the no-`liked` case, which is
+    // where every account starts), only genre + era vary: **65%**, which turns
+    // `MAL_TALLY_WEIGHT`'s 60/40 into roughly 70/30 — against that constant's own "This split is
+    // deliberately *unchanged*".
+    //
+    // **After `normalize`, and with exact equality.** After, because an all-zero raw axis reaches
+    // flatness through `normalize`'s own `max === 0` branch, so testing here catches both that and
+    // ordinary constancy with one predicate where testing before would need two. Exact, because
+    // these cases come from identical arithmetic on identical inputs — every score is `1/1`, `n/n`
+    // or `0` — not from accumulated float error, and a tolerance would invite dropping an axis that
+    // genuinely discriminates by a little. That is a worse failure than keeping one that
+    // discriminates by nothing.
+    //
+    // **One consequence, stated rather than left to be discovered:** a single-candidate pool makes
+    // *every* axis flat, so all four drop and `axisWeightTotal` is 0 and the MAL tally decides
+    // alone. Harmless — with one candidate there is no ordering to get wrong — but it is why the
+    // `axisWeightTotal === 0` branch below is reachable from more than an empty profile now.
+    const values = Array.from(scores.values());
+    if (values.every((value) => value === values[0])) return;
+    axes.push({ weight, scores });
   }
 
   addAxis(
