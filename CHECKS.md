@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** **AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,7 +110,9 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AZ`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`** · *(`AY` passed 2026-11-26, the day it was written)*
+# What is left — **`BA`, `AZ`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`** · *(`AY` passed 2026-11-26, the day it was written)*
+
+**`BA` is the newest** (plan 53 step 2a, 2026-11-27) — **a read of two documents and nothing else**, and the only check here where nothing about the app changed at all. It is the cheapest thing on this list.
 
 **`AZ` is the newest** (plan 61 steps 4+5, 2026-11-26) — three Edge Function deploys and then ordinary use of Discover and "For you". **It and `AX` are the same plan and can go in one sitting**, in either order.
 
@@ -674,6 +676,51 @@ reason to read each of these for what it actually needs before assuming it needs
   **Still expected, and not a bug:** a show MAL genuinely has no summary for still says **"No
   summary available."** That half has to keep working — it is the right answer to a real case, and
   the whole plan is that the two stopped being the same thing.
+
+- [ ] **BA. Plan 53 step 2a — does the glossary now tell you which `kind` you are looking at?**
+  Written 2026-11-27. **A read of two documents. Nothing to run, nothing to deploy, no device, no
+  SQL — and no behaviour changed anywhere**, which is this plan's whole point.
+
+  **What it is.** The word *kind* names two unrelated things in this codebase. An **entry's** kind is
+  its season-or-movie (`series_entries.kind`, a stored column constrained to `'TV_SEASON'` or
+  `'MOVIE'`). A **status'** kind is the discriminant of the six-status union in
+  `src/domain/seriesStatus.ts`, which is never stored at all. Nothing said so anywhere — and
+  `GLOSSARY.md` actually *reserved* the word for the entry's meaning while the code used it both
+  ways, which is the contradiction this step removes. It is declared rather than renamed because the
+  side that could cheaply be renamed has no better name available: `type` and `state` are both
+  already taken by database-backed vocabulary.
+
+  1. **`GLOSSARY.md`, the header.** Read the first three paragraphs. **Expected:** after the
+     *Watched*-in-two-namespaces paragraph there is now a second one declaring *kind*, and it says
+     plainly that this is **not** the same phenomenon — *Watched* is one concept in two scopes,
+     *kind* is two concepts sharing a field name. **Failure looks like:** the two reading as if they
+     were the same kind of thing, which would make the glossary wrong in a new way.
+  2. **`GLOSSARY.md`, the **Status** entry** (in "A series' status"). **Expected:** one added
+     sentence saying the union is discriminated on a field named `kind`, and that it is never an
+     entry's season-or-movie. **Failure looks like:** more than that — this file is a vocabulary and
+     is meant to stay free of implementation detail.
+  3. **`GLOSSARY.md`, the **Half** entry.** **Expected:** its `_Avoid_: category, kind` line is
+     still there, untouched. It is deliberately kept: it stops *kind* being used for **Half**, which
+     would be a third meaning and a genuine error.
+  4. **`docs/agents/domain.md`, "Use the glossary's vocabulary".** **Expected:** the list now says
+     **three** pairs rather than two, the third being `kind`, plus a short paragraph on a
+     measurement trap — that `ManualStatus` and the status union share four of their *values*
+     character for character, so a grep for `'DROPPED'` cannot tell a stored override from a derived
+     status. **Failure looks like:** the lead still saying "Two pairs" (the list and its count
+     disagreeing is exactly the drift this plan is about), or the third pair present in one file and
+     missing from the other — the glossary is reached *through* this file, so a declaration in only
+     one of them is invisible to the skills that read them.
+
+  **What this check cannot tell you, and it is not a shortfall to be fixed later.** Nothing about
+  the app changed, so there is nothing to press and nothing to see. The evidence that no behaviour
+  moved is the suite and the typechecker, both green in the commit, with **no expected figure
+  edited** — that last part being the criterion: a changed expectation in this plan would mean
+  something was renamed when nothing was supposed to be.
+
+  **Still open on this plan after you read it:** step 3, a pointer test, **and it only gets written
+  if it can be made to fail for the right reason** — by removing the declaration from each file
+  separately. If it cannot, the signed answer is that it is not written at all, because a test over
+  prose that cannot fail is theatre. Step 4 then closes the carried entry in `build_plan.md`.
 
 - [ ] **AZ. Plan 61 steps 4+5 — does the cache still warm itself, now that only the server can
   write it?** Written 2026-11-26. **Three deploys, then ordinary use.** No SQL. It is the check for

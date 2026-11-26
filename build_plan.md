@@ -340,6 +340,33 @@ check the user runs, and stop.
 > > which is what keeps the refresh button a full refresh instead of fresh candidates built from
 > > month-old details.
 > >
+> > 🔤 **PLAN 53 STEP 2a WAS THEN BUILT, 2026-11-27, at the user's request for a non-code step
+> > ("continue non code") — check `BA`, a read of two documents.** Plan 62 is the plan order's next,
+> > and all three of its steps are code, a migration or a deploy, so the order was walked past it to
+> > the next step with no code in it — **and this says which was taken, per the standing practice.**
+> > *kind* is now **declared** in `GLOSSARY.md`'s header as a third two-meaning word, with the
+> > declaration saying what the *Watched* precedent would otherwise flatten: *Watched* is one concept
+> > in two scopes, *kind* is **two concepts sharing a field name**. The **Status** entry gained one
+> > sentence, the **Half** entry's `_Avoid_` line is deliberately untouched (it stops a *third*
+> > meaning), and `docs/agents/domain.md`'s pair list went from **two pairs to three** with
+> > criterion 6's value-overlap note beside it. **No headword was added, so `domain.md`'s "53 terms"
+> > count still holds.**
+> >
+> > 🔍 **WHERE CRITERION 6's OVERLAP NOTE WENT, AND WHY NOT THE GLOSSARY:** four of
+> > `ManualStatus`'s five strings are character-identical to four of the status union's six, so a
+> > grep for `'DROPPED'` cannot tell a stored override from a derived status. That is a warning to
+> > whoever next counts literals, not vocabulary — and `GLOSSARY.md` is declared free of
+> > implementation detail by `domain.md` itself — so it sits in `domain.md` beside the third pair.
+> > The plan stays two files, as signed.
+> >
+> > ⚠️ **STEP 3 IS CONDITIONAL AND MUST NOT BE WRITTEN BY REFLEX.** q6 signed it as a pointer test
+> > **only if it can be made to fail by removing the declaration from each file separately**; if it
+> > cannot, the signed answer is q6 option 3 — not written at all, because a test over prose that
+> > cannot fail is theatre. Step 4 then deletes the carried `kind`-collision entry (not corrects it),
+> > keeping the third-`EntryKind` entry with one line noting a third value would widen this collision.
+> >
+> > **"CONTINUE" STILL MEANS PLAN 62** — this step took nothing from the code order.
+> >
 > > **"CONTINUE" NOW MEANS PLAN 62** (`prd/48`, signed 2026-11-20, three steps, one migration the
 > > user applies and one deploy). ~~**"CONTINUE" NOW MEANS PLAN 61 STEP 6** (q7's source scan: the client no longer writes the
 > > server-authored key spaces — note `apiCacheWriteIssued.test.ts` now asserts that behaviourally,
@@ -7087,7 +7114,7 @@ entries at import, which produces the number six rounds of asking never had), th
 earns it, and **not a third kind** — which buys truthful labels at the price of a false glossary
 headword, six numbers across nine files and an unverifiable migration.
 
-# Plan 53 — The word that names two unions · **SIGNED OFF 2026-11-18, all seven as recommended. q1 said DECLARE, not rename, so it is two files and no code**
+# Plan 53 — The word that names two unions · **STEP 2a BUILT 2026-11-27 — the declaration itself, which is the whole of the plan's substance: `GLOSSARY.md`'s header (a third two-meaning word, stated as two concepts sharing a field name rather than one concept in two scopes), its **Status** entry, and `docs/agents/domain.md`'s pair list taken from two pairs to three with criterion 6's `ManualStatus` value-overlap note beside it. The **Half** `_Avoid_` line is untouched on purpose and no headword was added. Check `BA`, a read. **STEP 3 IS CONDITIONAL — the pointer test is written ONLY if it fails on each file's declaration being removed separately, else q6 option 3 and no test at all** — and step 4 closes the carried entry. · SIGNED OFF 2026-11-18, all seven as recommended. q1 said DECLARE, not rename, so it is two files and no code**
 
 `prd/39-the-word-that-names-two-unions.md`. **Round twenty-five's pick, and the first inherited
 candidate in seven rounds** — the user chose it over a third `EntryKind`, the only other entry left

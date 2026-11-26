@@ -49,13 +49,31 @@ are. If an ADR-shaped decision comes up, write it where the list above says and 
 ## Use the glossary's vocabulary
 
 When your output names a domain concept — an issue title, a refactor proposal, a hypothesis, a test
-name — use the term as `GLOSSARY.md` defines it, and don't drift to a synonym it avoids. Two pairs
-this repo distinguishes on purpose, and conflating either is a real error:
+name — use the term as `GLOSSARY.md` defines it, and don't drift to a synonym it avoids. Three pairs
+this repo distinguishes on purpose, and conflating any of them is a real error:
 
 - **`WATCHED` is one word in two namespaces**: a `watch_state` on a `series_entries` row, and a
   derived status on a series. Two headwords, not one definition stretched over both.
 - **"Part-way through" vs "Watched X/Y"**: the bucket name (no series attached, so no numbers) vs
   the per-series wording (the real counts). Not two names for one thing.
+- **`kind` names two unrelated things in code**: an entry's season-or-movie
+  (`series_entries.kind`, stored, check-constrained to `'TV_SEASON' | 'MOVIE'`) and the discriminant
+  of the six-status union in `src/domain/seriesStatus.ts`, which is never stored at all. **Unlike
+  the `WATCHED` pair, this is not one concept in two scopes** — the two share a field name and
+  nothing else, which is why `GLOSSARY.md` declares it in the header rather than as a headword. The
+  sharpest form is fifteen lines apart in one file: the status union opens `{ kind: 'PLAN' }` at
+  `seriesStatus.ts`:15, and `EntryStatusInput`:30 in the same module has a `kind` that is an
+  `EntryKind`. In prose, *kind* means
+  the entry's — see the glossary's **Half** entry.
+
+**And one measurement trap that belongs with the third pair, so the next round to count literals
+knows what it is counting.** `ManualStatus` and the status union share their *values*, not only the
+word: four of `ManualStatus`'s five strings — `PLAN`, `CURRENTLY_WATCHING`, `DROPPED`,
+`WATCHED_FORGOT` — are character-identical to four of the status union's six, because a manual
+status *becomes* the series status. (`NONE` is the fifth and is not a status at all; `WATCHED` and
+`WATCHED_PARTIAL` are the two derived ones.) So a grep for `'DROPPED'` cannot tell a stored override
+from a derived status, and a count of such literals measures nothing on its own. The relationship
+itself is deliberate and is owned by `SPECS.md`'s status-derivation table, not by this file.
 
 If a concept you need isn't in the glossary, that is a signal either way: you may be inventing
 language the project doesn't use, or you may have found a real gap. Note it; don't quietly coin a

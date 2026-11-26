@@ -12,6 +12,15 @@ One word is used in two namespaces, deliberately and unavoidably: **Watched** na
 one entry and a status on a whole series. Each is defined once below, in its own section, and the
 qualifier in the heading is how they are told apart in prose.
 
+And one word names two unrelated things in code: **kind**. An *entry's* kind is its
+season-or-movie — `series_entries.kind`, a stored column with a check constraint on
+`'TV_SEASON' | 'MOVIE'`. A *status'* kind is the discriminant of the six-status union in
+`src/domain/seriesStatus.ts`, which is never stored anywhere: no `status` column exists, only
+`manual_status`. **This is not the *Watched* case** — that is one concept living in two scopes,
+defined once each below; these are two concepts that happen to share a field name and nothing
+else. In prose *kind* still means the entry's, which is what the *Avoid* line under **Half** is
+there to hold.
+
 ## Language
 
 ### A show and its parts
@@ -69,7 +78,9 @@ genuinely finished with reach a finished status.
 ### A series' status
 
 **Status**:
-Where the user stands on a whole series. Six of them, and a series is always in exactly one.
+Where the user stands on a whole series. Six of them, and a series is always in exactly one. In
+code the union carrying them is discriminated on a field named `kind` — the second of the two
+meanings the header declares, never an entry's season-or-movie.
 
 **Manual status**:
 A status the user assigned outright. It wins over derivation and sticks until changed.
