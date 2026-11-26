@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,9 +110,13 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AR`, `AQ`, `AP`, `AI` AND `AL`**
 
-**`AQ` is the newest** (plan 44 step 2, 2026-11-25) — a published share page in two browser widths,
+**`AR` is the newest** (plan 41 step 2, 2026-11-26) — and it is **the same page and the same two
+browser widths as `AQ`**, so do the two in one sitting: open the share link once and read it for
+both. `AR` asks whether the row is now legible; `AQ` asks whether it says its progress once.
+
+**`AQ`** (plan 44 step 2, 2026-11-25) — a published share page in two browser widths,
 three things to look at, no deploy and no dashboard. It is the only one of the four that checks a
 change made in this sitting.
 
@@ -491,7 +495,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **`AQ` is the newest (plan 44 step 2,
+These do not block the region move. Clear them whenever — **`AR` is the newest (plan 41 step 2,
+2026-11-26: the share row's type scale) and it reads the SAME page as `AQ`, so do both in one
+sitting**, **`AQ` is plan 44 step 2's (2026-11-25,
 2026-11-25: the share row's doubled figures, a browser at two widths)**, **`AP` is the one gating
 the most real work (plan 42 step 2, 2026-11-25: read four things off the screen, no code)**; plan
 40's three (`AM`, `AN`, `AO`) were all written AND passed on 2026-11-25, so after `AP` the oldest
@@ -510,6 +516,42 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **AR. Plan 41 step 2 — does the shared list page read at a normal size now?** Written
+  2026-11-26. **A desktop browser on your published share link, window wide, then narrow.** No
+  deploy, no dashboard, no device. **Do this in the same sitting as `AQ` below** — it is the same
+  page and the same two widths, and the two checks look at different things on the same row.
+
+  **What changed, and what deliberately did not.** You raised this on 2026-11-10 from a screenshot,
+  having had to zoom in to read the page. The cause turned out to be measurable: the page was set
+  **one step smaller than your own Library row on every line** — title at 14px against the
+  Library's 16px, status and figures at 12px against its 14px — while carrying *two more lines*
+  than that row and a *bigger* cover. So the row's type is now exactly the Library list row's
+  scale, and nothing else. **No width moved, and the 64×90 cover did not grow** — you passed gate
+  line 9 on those two numbers the day after the complaint, so plan 41 was deliberately kept to a
+  type change that leaves them alone. The genre line stays small on purpose: it is the row's one
+  secondary line, and at 14px the row would have no hierarchy left.
+
+  1. **Window wide (900px or more).** The title should read **noticeably larger** than the genre
+     line beneath it, and the status line should read at **the same size as the status in your own
+     Library row** — worth opening the app's Library in another tab and comparing directly, since
+     that is the actual claim. **Failure looks like:** the status line still reading smaller than
+     the Library's, or the title no larger than the genres.
+  2. **Still wide, look at the row's shape.** A row must not have grown **taller than its cover
+     art** — the cover should still be the tallest thing in the row and set its height.
+     **Failure looks like:** rows noticeably taller than before, a gap of empty row below the
+     cover, or a horizontal scrollbar anywhere on the page.
+  3. **A title that was already long.** It gets two lines, as before, in a column whose width did
+     not change — so a long title now fills more of those two lines. **Failure looks like:** a
+     title cut off mid-word at the end of the second line on a show whose title fitted before.
+  4. **Now shrink the window below 900px.** Everything should read at the same new sizes with
+     nothing cut. **Rows here are expected to be taller than they were** — the status block stacks
+     under the title in this layout, so bigger type means a taller row. That is not a failure.
+     **Failure looks like:** text cut off with an "…", or a line overlapping another.
+
+  The sidebar's filter chips are **not** part of this and should look unchanged — they were already
+  at 14px, despite a comment in the style sheet that claimed otherwise for months. That comment is
+  corrected in the same commit.
 
 - [ ] **AQ. Plan 44 step 2 — does a shared row still say its progress twice?** Written
   2026-11-25. **A browser on the published share page, at two widths.** No deploy, no dashboard, no

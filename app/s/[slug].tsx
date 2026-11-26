@@ -641,7 +641,7 @@ function SeriesRow({
     <View style={wide ? styles.statusColumn : styles.statusStacked}>
       <View style={styles.statusLine}>
         <View style={[styles.dot, { backgroundColor: colour }]} />
-        <Text variant="bodySmall" style={styles.statusText} numberOfLines={1}>
+        <Text variant="bodyMedium" style={styles.statusText} numberOfLines={1}>
           {/* The app's own vocabulary — "Part-way through", "Dropped", "Plan to watch" and the
               rest. The figures live one line down, under the meter, and only there. */}
           {label}
@@ -655,7 +655,7 @@ function SeriesRow({
               collapse the dual count exists to prevent, and it was drawn here and nowhere else
               because the owner's own Library had no bar at all. */}
           <ProgressMeter halves={halves} color={colour} />
-          <Text variant="bodySmall" style={styles.countsText} numberOfLines={1}>
+          <Text variant="bodyMedium" style={styles.countsText} numberOfLines={1}>
             {counts}
           </Text>
         </>
@@ -667,7 +667,7 @@ function SeriesRow({
     <View style={styles.row}>
       <CoverImage url={series.coverUrl} width={64} height={90} />
       <View style={styles.rowText}>
-        <SeriesTitleText variant="titleSmall" numberOfLines={2} style={styles.rowTitle}>
+        <SeriesTitleText variant="titleMedium" numberOfLines={2} style={styles.rowTitle}>
           {series.title}
         </SeriesTitleText>
         {series.genres.length > 0 && (
@@ -710,8 +710,11 @@ const useStyles = makeStyles((colors) => ({
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   // `chip`, `genreChip` and `chipActive` are gone: all three filter rows on this page are AppChips
   // now, whose pill shape, hairline, resting surface, selected `primaryDark` fill and 48dp floor
-  // are the component's own. Only the two text colours below are still this page's, because its
-  // labels read at bodySmall rather than the chip's default.
+  // are the component's own. Only the two text colours below are still this page's — the sizes are
+  // AppChip's 14px, which these styles have never overridden. This comment used to claim the labels
+  // "read at bodySmall rather than the chip's default", which was false the whole time: `filterText`
+  // sets `color` and nothing else (prd/27 finding 7). The sidebar was never part of the complaint
+  // plan 41 answers, and a comment saying otherwise is the kind a later session acts on.
   filterText: { color: colors.textPrimary },
   filterTextActive: { color: '#FFFFFF' },
   filterCount: { color: colors.textFaint },
@@ -728,6 +731,19 @@ const useStyles = makeStyles((colors) => ({
     padding: spacing.sm,
   },
   rowText: { flex: 1, minWidth: 0, gap: 3 },
+  // The row's type scale is **the Library list row's**, not a scale of this page's own: the title
+  // is `titleMedium` and the status and figures lines are `bodyMedium`, exactly what
+  // `app/(tabs)/index.tsx` sets beside its 56x80 cover. Until plan 41 this page was a step smaller
+  // on every one of those — `titleSmall` over `bodySmall` — while carrying *two more lines* than
+  // that row does and a *bigger* 64x90 cover, which is why it read as the small print of a screen
+  // whose own owner's version was legible. The user raised it from a browser screenshot they had
+  // had to zoom in to read (prd/27).
+  //
+  // Only the genre line stays `bodySmall` (q2): it is the one secondary line here, and a row whose
+  // every line reads at 14px has no hierarchy left to read. No width moves and the 64x90 thumb does
+  // not grow (q4) — gate line 9 blessed both, *after* the complaint, so plan 41 is a type change
+  // and nothing else. `src/theme/fonts.ts` themes `fontFamily` per variant and never `fontSize`,
+  // so the `variant` prop is the whole mechanism and no size literal belongs in this sheet.
   rowTitle: { color: colors.textPrimary },
   rowGenres: { color: colors.textMuted },
   statusColumn: { width: 216, gap: 5 },

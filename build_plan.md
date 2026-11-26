@@ -83,13 +83,15 @@ check the user runs, and stop.
 > > `__tests__/shareRowFigures.test.ts`, nine tests and seven killed mutants — so PLAN 44 IS BUILT
 > > ENTIRE and `AQ` is all that is left of it.** Two open checks are code-bearing (`AQ`, `AI`) and
 > > two are not (`AP` a measurement, `AL` a read). **"CONTINUE" NOW MEANS THE NEXT PLAN IN THE
-> > ORDER, AND THAT IS PLAN 41** — signed off 2026-11-18 and gated on 44 by its own heading, which
-> > 44 landing has now cleared. **Its q3 was already re-answered at that sign-off**, by plan 44
-> > landing first, so `prd/27` needs no second re-read: it is "purely the type-scale change", three
-> > steps with the sign-off done, so the buildable thing is **plan 41 step 2** — pin the current
-> > numbers in a test, then move them. One caution carried from plan 44's own findings: `prd/27`
-> > finding 3's truncation **is now closed** and step 2 must not re-solve it (the wrap and the
-> > deleted `spacer` were that finding's fix). Plan 45 is signed and unbuilt behind it.
+> > ORDER, AND THAT WAS PLAN 41 — WHOSE STEP 2 LANDED 2026-11-26 AS CHECK `AR`.** The row is now
+> > set at the Library list row's own scale; no width moved and the cover did not grow.
+> > **"CONTINUE" NOW MEANS PLAN 41 STEP 3** — gate line 9 untreated and re-run, which is a check
+> > the user runs and **not a build step**, so a session that wants code should read it as *plan 45*
+> > (`prd/31`, signed 2026-11-18 and unbuilt) instead and say which it took. Two caveats on step 3:
+> > its stated numbers **do not need amending** (that is why q3 was answered the way it was), and
+> > the optional fresh capture needs the user's dev server, so **ask**.
+> >
+> > **`AR` and `AQ` are the same page at the same two widths** — hand the user both together.
 > >
 > > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
 > > sitting needs the room.)*
@@ -240,7 +242,8 @@ check the user runs, and stop.
 > > takes `AO`.**~~ **AND AGAIN, THE FOURTH TIME IN THE SAME SITTING: `AO` went to plan 40 step 4,
 > > so the next one takes `AP`.**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one
 > > takes `AQ`.**~~ **AND A SIXTH, THE SAME DAY: `AQ` went to plan 44 step 2 when that step
-> > landed, so the next one takes `AR`.** A–Z and
+> > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
+> > step 2, so the next one takes `AS`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3097,7 +3100,7 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AR** — **`AQ` went to plan 44 step 2 on 2026-11-25** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
+> next check written takes **AS** — **`AQ` went to plan 44 step 2 on 2026-11-25 and `AR` to plan 41 step 2 on 2026-11-26** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
 > 2026-11-25 and all three passed, and `AP` to plan 42 step 2 the same day** (this line said `AM`,
 > then `AN`, then `AO`, then `AP` — **five corrections in one sitting, which is the argument for
 > reading the top banner's sentence instead of this one**); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
@@ -4593,7 +4596,50 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 41 — The shared list page reads too small · **SIGNED OFF 2026-11-18 — six as recommended, q3 CHANGED and q6 closed, both by plan 44 landing first. It is now purely the type-scale change. Build it AFTER 44**
+# Plan 41 — The shared list page reads too small · **STEP 2 BUILT AND HANDED OVER 2026-11-26 — check `AR`, the same page and the same two browser widths as `AQ`, so the two go in one sitting. STEP 3 (gate line 9, re-run) IS WHAT IS LEFT. SIGNED OFF 2026-11-18 — six as recommended, q3 CHANGED and q6 closed, both by plan 44 landing first. It is now purely the type-scale change**
+
+> ## Step 2 landed 2026-11-26 — three variant props, one comment, and eleven mutants
+>
+> **The change is three `variant` props and nothing else**: the row title `titleSmall` →
+> `titleMedium`, `statusText` and `countsText` `bodySmall` → `bodyMedium`. That is **exactly**
+> `app/(tabs)/index.tsx`'s own list row — `titleMedium` over `bodyMedium`, and that row's cover is
+> **56×80, smaller than this page's 64×90**, which is finding 5's whole point: the page was a step
+> smaller on every line while its cover was bigger. q1 read literally: not a new scale, the one the
+> app already uses for a list row. The genre line stays `bodySmall` (q2), no width moves, and the 64×90
+> cover does not grow (q4). **`statusText`'s clamp stays `1` and the `spacer` stays** — q3 as
+> CHANGED at sign-off, *not* as the PRD's Constraints still argue, and the test now pins both so
+> that a later reading of those Constraints cannot quietly re-take the decision.
+>
+> **`__tests__/sharePageScale.test.ts`, eleven tests, and the pin-then-move was demonstrated in one
+> run rather than two commits.** Written first and run against the unchanged source, it failed
+> **exactly three** — the title variant, the two body variants, and the stale comment — while the
+> other **eight passed**, those eight being the pins on everything that must *not* move
+> (`MAX_WIDTH`, `SIDEBAR_WIDTH`, the 216px column, the 64×90 cover, the clamp, the spacer, the genre
+> line, the absence of a `fontSize`). That is a stronger demonstration than rewriting the file's
+> expectations, because the same run shows both halves at once.
+>
+> **The widths are computed in the test, not restated** — `prd/27`'s derivation is prose, and
+> hard-coding its outputs would pass while its inputs drifted. `spacing` is imported from the real
+> token module and the constants are parsed out of the source, so **278px and 196px are derived**:
+> 920 − 32 − 232 − 24 = 632 listColumn, − 32 − 2 − 16 = 582 row inner, − 64 − 216 − 24 = **278**
+> rowText; and 216 − 8 − 12 = **196** status line. Both match the PRD to the pixel.
+>
+> **Eleven mutants, all killed, one constant at a time as step 2 asked:** `MAX_WIDTH` → 1180 (2
+> failures), `SIDEBAR_WIDTH` → 260 (2), `statusColumn` → 280 — the PRD's own rejected first draft —
+> (3), the cover → 72×100 (1), the clamp → 2 (2), the `spacer` deleted (1), the genre line grown to
+> `bodyMedium` (1), the title reverted to `titleSmall` (1), a `fontSize: 16` added to the sheet (1),
+> `statusLine`'s gap → 8 (1, via the derived 196), `rowText`'s gap → 6 (1, via the derived height).
+>
+> **One thing found while building, and it is the comment-stripping trap running backwards.** The
+> `fontSize` assertion is a *negative* on source text, and it failed the moment the style sheet
+> gained a comment that merely **names** `fontSize` as the thing not to add. A negative source
+> assertion is falsified by prose about the code exactly as a positive one is satisfied by it — so
+> it strips comments too, and the test says so where it does it.
+>
+> **93 suites / 1347 tests**, up from 92 / 1336. `tsc` clean. Finding 7's false comment is corrected
+> in the same commit: it claimed the sidebar's chip labels "read at bodySmall rather than the chip's
+> default", which was never true — `filterText` sets `color` alone.
+
 
 `prd/27-share-page-scale.md`. The carried "What is still owed" entry, raised by the user 2026-11-10
 from a browser screenshot, having had to zoom in to read the page. Promoted 2026-11-14 when the user
