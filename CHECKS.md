@@ -515,6 +515,10 @@ reason to read each of these for what it actually needs before assuming it needs
   2026-11-25. **A browser on the published share page, at two widths.** No deploy, no dashboard, no
   device, and nothing to set up beyond having a share link (Library → three-dot menu → Share list).
 
+  **Plan 44 is now built entire** — step 3 added `__tests__/shareRowFigures.test.ts` on 2026-11-26,
+  which pins the arithmetic and the decision but changes no behaviour, so this check is unaffected
+  by it and is the only thing left in the plan.
+
   **What changed.** A part-way show's row used to print its progress on two lines 15-23px apart,
   and the two lines counted *different things*: the status line counted the consecutive run from
   season 1, the line under the meter counted the plain tally. Seasons 1 and 3 watched of 3 read

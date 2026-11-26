@@ -79,10 +79,13 @@ check the user runs, and stop.
 > > CHECK `AQ`.** `AP` gates plan 42, so the plan order was walked past it to the next buildable
 > > thing, and that is plan 44 (plan 41 is gated behind 44 by its own heading). A part-way row's
 > > status line now reads **"Part-way through"** with no digits in it, and the figures stay under
-> > the meter where they were. **"CONTINUE" NOW MEANS PLAN 44 STEP 3** — the test,
-> > `__tests__/shareRowFigures.test.ts`, which is behaviour-neutral and needs no check of its own.
-> > Two open checks are now code-bearing (`AQ`, `AI`) and two are not (`AP` a measurement, `AL` a
-> > read).
+> > the meter where they were. **PLAN 44 STEP 3 THEN LANDED 2026-11-26 — the test,
+> > `__tests__/shareRowFigures.test.ts`, nine tests and seven killed mutants — so PLAN 44 IS BUILT
+> > ENTIRE and `AQ` is all that is left of it.** Two open checks are code-bearing (`AQ`, `AI`) and
+> > two are not (`AP` a measurement, `AL` a read). **"CONTINUE" NOW MEANS THE NEXT PLAN IN THE
+> > ORDER**: plan 41 is unblocked by 44 landing but its `prd/27` must be **re-read before signing**
+> > (plan 44's own q3 says so, and q3's whole point is that finding 3 is now closed), and plan 45 is
+> > signed and unbuilt. Neither is a plan 44 step.
 > >
 > > *(What follows was written as each of plan 40's steps landed, and is kept only until the next
 > > sitting needs the room.)*
@@ -4740,7 +4743,46 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 44 — The share row prints its figures twice, in two different numbers · **STEP 2 BUILT AND HANDED OVER 2026-11-25 — check `AQ`, a browser at two widths. Step 3 (the test) is what is left. SIGNED OFF 2026-11-18, all seven as recommended, and taken first of the twelve because its q1 also decided plan 41. The part-way row becomes "Part-way through"**
+# Plan 44 — The share row prints its figures twice, in two different numbers · **BUILT ENTIRE — step 2 on 2026-11-25, step 3 on 2026-11-26. Check `AQ` (step 2’s, a browser at two widths) is the ONLY thing left in this plan; step 3 is behaviour-neutral and takes no check. SIGNED OFF 2026-11-18, all seven as recommended, and taken first of the twelve because its q1 also decided plan 41. The part-way row becomes "Part-way through"**
+
+> ## Step 3 landed 2026-11-26 — `__tests__/shareRowFigures.test.ts`, and SEVEN mutants, not one
+>
+> **Nine tests in two groups, and the split is the point.** The first group is the arithmetic,
+> derived on paper: 1–3 of 5 watched is a run of 3 and a tally of 3 (`"Watched 3/5 seasons"` over
+> `"3/5 seasons"` — repetition); 1 and 3 of 3 is a run of **1** and a tally of **2**
+> (`"Watched 1/3 seasons"` over `"2/3 seasons"` — a contradiction). Both derivations held against
+> the real functions, so nothing here was read off an implementation. The group has **two
+> assertions the PRD's step 3 did not ask for**, both cheap and both load-bearing: that
+> `statusKindLabel` carries no digit for **all six** kinds (not just `WATCHED_PARTIAL`), and that a
+> `DROPPED` series with nothing watched still derives `"Dropped"` over `"0/4 seasons"` — criterion 3
+> as arithmetic rather than as a reading of the row, since that is the one way this change could
+> have taken information away.
+>
+> The second group reads the source. It uses `announcedControls.test.ts`' `stripComments` verbatim,
+> **`[^
+]*` and not `.*$`**, because every claim it makes is also stated at length in a comment
+> inches from the code that implements it — the standing trap, and this file would have passed on
+> its own prose without it.
+>
+> **The 196px assertion is a pin on the measurement, not a re-measurement**: it asserts
+> `prd/27` finding 3's 168.8px against 196px and that the longest kind label is still
+> `Watched (forgot details)`, so a sixth and longer kind label cannot be added without someone
+> re-reading that finding.
+>
+> **Seven mutants, all killed, and two of them found a real gap in the first draft.** Reverting the
+> label to an unconditional `statusLabel` (1 failure), making it an unconditional `statusKindLabel`
+> (1), dropping the `WATCHED_FORGOT` suppression (1), lifting the meter out of the `counts.length >
+> 0` branch (1), drawing `{label}` a second time beside the figures (1), moving the figures line
+> *above* the gate (2), and reverting `statusKindLabel`'s part-way word to the `"Watched X/Y"`
+> template it used to be (1). **The two structural mutants only ran on the second attempt**: the
+> first pass anchored on `
+` and silently missed, reporting `ANCHOR MISS` rather than a pass —
+> worth recording, because a mutation harness that cannot find its own anchor looks exactly like a
+> mutant the suite caught. `app/s/[slug].tsx` is LF on disk and Git rewrites it to CRLF on checkout,
+> which is the same mixed-ending fact `stripComments` exists for.
+>
+> **92 suites / 1336 tests**, up from 91 / 1327. `tsc` clean. Nothing but the new file changed, so
+> `AQ` is unaffected and still the plan's only open item.
 
 > ## Step 2 landed 2026-11-25 — the row now says "Part-way through", and the stale comment is re-aimed
 >
