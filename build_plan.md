@@ -240,6 +240,27 @@ check the user runs, and stop.
 > > now reaches the generalised helper, so **step 4's check has to include an import that still
 > > works**, not only a detail read that got faster. Nothing else in the app can see either step.
 > >
+> > 📝 **PLAN 66 STEP 5 WAS THEN BUILT, 2026-11-26, at the user's request for the non-code step
+> > ("continue non code from build plan") — check `AY`, a read.** `SPECS.md` §6 described neither
+> > thing plan 66 built: it said a failed sweep was an error and said nothing about one running out
+> > of time. It now carries **two new bullets** — the isolation plus the 120 s absolute per-run
+> > deadline (with the bracketed caveat that account-level isolation is the *scheduled* run's, since
+> > the button has one account and still 500s), and what the logs say and may not say (`series_id` /
+> > `mal_id`, a status or error code, the account's ordinal, **never** a `user_id`, which is why the
+> > account read is ordered) — plus **three amendments** to the "Check for new seasons" bullet: the
+> > 429 clause widened to "a 429 from MAL, or the spent budget", the stopped-early-with-nothing-broken
+> > sentence and why `No new seasons found` is not said there, and `accountsFailed` on the wire and
+> > deliberately never said aloud. **No code, no test, no deploy** — the implementation landed in
+> > steps 2 and 3, so this step only makes the spec stop contradicting it.
+> >
+> > ⚠️ **ONE SENTENCE WAS DELIBERATELY LEFT WRONG-SOUNDING, and `AY` says so rather than leaving it
+> > to be found:** §6's first bullet still states the sweep *is* scheduled by
+> > `20260808000000_monthly_sync_cron.sql` with no caveat, while `prd/52` q1's open question is
+> > whether that job has ever fired at all. Qualifying it is **step 4**, which waits on **step 1** —
+> > so §6 is silent on that possibility by design, not by oversight. **PLAN 66 NOW HAS NOTHING LEFT
+> > THAT THIS MACHINE CAN BUILD: steps 1 and 4 are both SQL-editor reads, and what replaces them is
+> > a question for the user, not a session's call.**
+> >
 > > **"CONTINUE" NOW MEANS PLAN 61 STEPS 4+5, WHICH ARE ONE UNIT** (the two proxies gain cache-first
 > > read + awaited write-back + the fresh flag, with the `NaN`/`Infinity` `typeof id` fix riding
 > > along; then the client's `detail:`/`recs:` write-backs go and `apiCacheWriteIssued.test.ts` is
@@ -413,7 +434,7 @@ check the user runs, and stop.
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
 > > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
 > > so the next one takes `AT`.**~~ **AND A NINTH, THE SAME DAY: `AT` went to plan 69, so the next
-> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ ~~**AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.**~~ **AND A FOURTH TIME IN THAT SITTING: `AX` went to plan 61 step 1, so the next one takes `AY`.** A–Z and
+> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ ~~**AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.**~~ ~~**AND A FOURTH TIME IN THAT SITTING: `AX` went to plan 61 step 1, so the next one takes `AY`.**~~ **AND A FIFTH, 2026-11-26: `AY` went to plan 66 step 5, so the next one takes `AZ`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -3272,7 +3293,7 @@ more were added since.
 
 > **EVERY LETTERED CHECK IN THIS SECTION HAS NOW PASSED — 2026-11-23, on the user's report, all in
 > one sitting: A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA, alongside the gate's last three.** The
-> next check written takes **AU** — **`AT` went to plan 69 on 2026-11-26** — **`AQ` went to plan 44 step 2 on 2026-11-25, and `AR` and `AS` to plan 41 step 2 and plan 45 on 2026-11-26** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
+> next check written takes **AZ** — **`AY` went to plan 66 step 5 and `AX` to plan 61 step 1 on 2026-11-26** — **`AU`, `AV` and `AW` went to plan 66 steps 2 and 3 and plan 65 the same day** — **`AT` went to plan 69 on 2026-11-26** — **`AQ` went to plan 44 step 2 on 2026-11-25, and `AR` and `AS` to plan 41 step 2 and plan 45 on 2026-11-26** — **`AM`, `AN` and `AO` all went to plan 40's steps 2, 3 and 4 on
 > 2026-11-25 and all three passed, and `AP` to plan 42 step 2 the same day** (this line said `AM`,
 > then `AN`, then `AO`, then `AP` — **five corrections in one sitting, which is the argument for
 > reading the top banner's sentence instead of this one**); `AD`–`AG` went to plan 63's four steps and `AH`/`AI` to plan
@@ -5771,7 +5792,7 @@ pure function in `src/domain/`. Full block at the foot of `prd/55`.
   and still the wrong sentence after a caught failure, because `getEntryPreview` returns
   `{ null, null }` for that too. Round thirty-eight's candidate, not absorbed here.
 
-# Plan 66 — The sweep with no budget and no isolation · **STEPS 2 AND 3 BOTH BUILT 2026-11-26, IN ONE SITTING — so ALL OF THIS PLAN’S CODE IS DONE and steps 1, 4 and 5 are reads. Step 3 is the budget: two constants, both 120 s, an absolute per-run deadline checked between series, and a THIRD outcome sentence the PRD did not anticipate needing — check `AV`, which is runnable (edit a constant, deploy, press, revert). Previously: **STEP 2 BUILT 2026-11-26 — isolation at both levels, the ordered account read, `accountsFailed`, and the per-run summary log. Check `AU` is open and is NOT the check this step signed off: that one needs the SQL editor, which this project has established the user cannot use, so `AU` is the runnable half (deploy, press, the sentence is unchanged) with the shortfall named. **STEPS 1 AND 4 ARE BOTH SQL-EDITOR READS and go back to the user before this plan can close.** Step 3 (the budget) is next and needs nothing from anyone. · SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
+# Plan 66 — The sweep with no budget and no isolation · **STEP 5 BUILT 2026-11-26 — the documents step, and the LAST thing in this plan that could be built from this machine. `SPECS.md` §6 gained two bullets (the isolation + the 120 s budget; the log lines and what they may not name) and three amendments to the "Check for new seasons" bullet (the 429 clause widened to "a 429 or the spent budget", the stopped-early sentence, and `accountsFailed` never said aloud). Check `AY` — a read, the cheapest in the repo. **One thing was deliberately NOT written: §6's first bullet still says the sweep IS scheduled, with no caveat** — correcting what `20260808000000` implies is step 4, which waits on step 1. **SO WHAT IS LEFT OF PLAN 66 IS STEPS 1 AND 4, BOTH SQL-EDITOR READS THE USER CANNOT RUN, AND THAT QUESTION IS STILL OPEN.** Previously: **STEPS 2 AND 3 BOTH BUILT 2026-11-26, IN ONE SITTING — so ALL OF THIS PLAN’S CODE IS DONE and steps 1, 4 and 5 are reads. Step 3 is the budget: two constants, both 120 s, an absolute per-run deadline checked between series, and a THIRD outcome sentence the PRD did not anticipate needing — check `AV`, which is runnable (edit a constant, deploy, press, revert). Previously: **STEP 2 BUILT 2026-11-26 — isolation at both levels, the ordered account read, `accountsFailed`, and the per-run summary log. Check `AU` is open and is NOT the check this step signed off: that one needs the SQL editor, which this project has established the user cannot use, so `AU` is the runnable half (deploy, press, the sentence is unchanged) with the shortfall named. **STEPS 1 AND 4 ARE BOTH SQL-EDITOR READS and go back to the user before this plan can close.** Step 3 (the budget) is next and needs nothing from anyone. · SIGNED OFF 2026-11-21, the day it was written. Two of the eight went to the user, both as recommended — and the re-read corrected one of the PRD's OWN recommended numbers (240 s → 120 s), found the plan has NO migration at all, and turned q1 from a blocker into step 1. FIVE steps, and step 1's only output is a fact the user reads. Build steps 2+ AFTER plans 63 and 64 — same function, both change what step 2 rebases on**
 
 `prd/52-the-sweep-with-no-budget-and-no-isolation.md`. The **last candidate in the pool**, carried by
 three rounds: found by round thirty-two while writing `prd/49`, left by thirty-three, left again by

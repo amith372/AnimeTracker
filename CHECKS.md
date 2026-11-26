@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ **AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ **AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,7 +110,9 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AY`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+
+**`AY` is the newest** (plan 66 step 5, 2026-11-26) — **a read and nothing else**: one section of `SPECS.md`, five claims, no app and no device. It is the cheapest check on this list and can be done from a chair.
 
 **`AX` is the newest** (plan 61 step 1, 2026-11-26) — a migration to push, and **it asks you to decide *when*** rather than only to report what happened. Read it before pushing anything.
 
@@ -515,8 +517,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 These do not block the region move. Clear them whenever — **the two newest both have low letters,
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
-here that asks you to add a line of code and then undo it)**, **`AX` is the newest of all (plan 61 step 1, 2026-11-26: a migration to push, and it asks you to
-decide WHEN — read it first)**, then **`AW` (plan 65, 2026-11-26: five idle
+here that asks you to add a line of code and then undo it)**, **`AY` is the newest of all (plan 66 step 5, 2026-11-26: a read of one `SPECS.md` section, five
+claims, no app and no device — the cheapest thing on this list)**, then **`AX` (plan 61 step 1,
+2026-11-26: a migration to push, and it asks you to decide WHEN — read it first)**, then **`AW` (plan 65, 2026-11-26: five idle
 minutes with a network panel open, and it needs your dev server — ask me to start it or start it
 yourself)**, then **`AV` and `AU` (plan 66, 2026-11-26: the
 same button, one sitting — `AV` edits a constant, deploys, presses, and puts it back; `AU` is its
@@ -671,6 +674,48 @@ reason to read each of these for what it actually needs before assuming it needs
   **Still expected, and not a bug:** a show MAL genuinely has no summary for still says **"No
   summary available."** That half has to keep working — it is the right answer to a real case, and
   the whole plan is that the two stopped being the same thing.
+
+- [ ] **AY. Plan 66 step 5 — does `SPECS.md` §6 describe the sweep you actually have?** Written
+  2026-11-26. **A read, and nothing else.** No app, no deploy, no dashboard, no device, no SQL.
+
+  **What changed.** Plan 66 gave the monthly sync two things it did not have — isolation (step 2: one
+  failure no longer ends the sweep) and a time budget (step 3: it can now stop early with nothing
+  broken) — and **§6 described neither**, so the spec said a failed sweep was an error and said
+  nothing about a sweep running out of time. Two new bullets, plus three amendments to the existing
+  "Check for new seasons" bullet. No code was touched in this step.
+
+  **What to read.** Open `SPECS.md` and find **§6. Monthly sync (server-side)** — it is seven
+  bullets. Read it once end to end, then say whether these five claims match what you believe the
+  app does:
+
+  1. **A partial result is normal, not an error.** One series' failed write costs that series (it is
+     counted as "not fully checked" and the walk goes on); one account's failure costs that account
+     and the rest are still swept — with the caveat stated in brackets, that account-level isolation
+     is the *scheduled* run's, and on the button there is one account so a failure is still an error
+     on your screen.
+  2. **A 120 s deadline, for both callers**, absolute per run — the scheduled run hands the same one
+     deadline to every account rather than giving each a fresh 120 s — checked between series and
+     never mid-request, so the worst overshoot is one in-flight MyAnimeList call. And that the
+     number is **chosen here, not taken from the platform**.
+  3. **What the logs may say.** A `series_id` or `mal_id`, a status or error code, and the account's
+     **ordinal position** — never a `user_id`, which is the no-PII-in-logs rule, and which is why the
+     accounts are read in order at all.
+  4. **A run that stopped early with nothing broken gets its own sentence** — *"The check stopped
+     early."*, plus the new-seasons count if it found any, plus *"Try again later."* — and it does
+     **not** say "No new seasons found", because the sweep never looked at the rest of your library.
+     This is the sentence `AV` has you produce on purpose.
+  5. **`accountsFailed` is never said aloud** on the button path, deliberately — it is only ever 0 or
+     1 there, and a sentence about accounts would be about something your screen has no notion of.
+
+  **Expected:** all five read as true of the app, and nothing plan 66 built is still missing from §6.
+  **Failure looks like:** a sentence that describes behaviour you have not seen (say which), or
+  something you know the sweep now does that §6 still does not mention.
+
+  **One thing deliberately NOT changed, so you do not read it as an oversight.** §6's first bullet
+  still says the sweep *is* scheduled by `20260808000000_monthly_sync_cron.sql`, with no caveat.
+  Correcting what that migration implies is **plan 66 step 4**, and step 4 waits on **step 1** — a
+  read in the SQL editor you cannot run. So §6 is still silent on the open possibility that the
+  scheduled job has never fired, and that silence is step 4's to close, not this step's.
 
 - [ ] **AX. Plan 61 step 1 — can a signed-in stranger still overwrite the shared anime cache?**
   Written 2026-11-26. **One migration pushed from this machine.** No app, no dashboard, no device.
