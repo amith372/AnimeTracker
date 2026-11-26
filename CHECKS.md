@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ **AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ **AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -110,7 +110,9 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+# What is left — **`AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`**
+
+**`AW` is the newest** (plan 65, 2026-11-26) — **five idle minutes with a browser network panel open**, and it is the only check here that needs your dev server. It asks you to watch for requests that should no longer happen.
 
 **`AV` and `AU` are the two newest** (plan 66, 2026-11-26) **and they are one sitting**: both are the same button, and `AV`’s first press *is* `AU`. Do them together, in that order, and read `AV` before you deploy anything.
 
@@ -511,7 +513,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 These do not block the region move. Clear them whenever — **the two newest both have low letters,
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
-here that asks you to add a line of code and then undo it)**, **`AV` and `AU` are the newest of all (plan 66, 2026-11-26: the
+here that asks you to add a line of code and then undo it)**, **`AW` is the newest of all (plan 65, 2026-11-26: five idle
+minutes with a network panel open, and it needs your dev server — ask me to start it or start it
+yourself)**, then **`AV` and `AU` (plan 66, 2026-11-26: the
 same button, one sitting — `AV` edits a constant, deploys, presses, and puts it back; `AU` is its
 first press, and has a question for you in its last paragraph)**, **`AT` is next (plan 69,
 2026-11-26: two taps and a reload, and the test is the stronger evidence)**, **`AS` is plan 45's
@@ -664,6 +668,39 @@ reason to read each of these for what it actually needs before assuming it needs
   **Still expected, and not a bug:** a show MAL genuinely has no summary for still says **"No
   summary available."** That half has to keep working — it is the right answer to a real case, and
   the whole plan is that the two stopped being the same thing.
+
+- [ ] **AW. Plan 65 — does the app still poll the server once a minute for nothing?** Written
+  2026-11-26. **Your dev server and a browser network panel, five idle minutes.** No deploy, no SQL,
+  no code to touch. **I will not start Metro — say the word and I will, or start it yourself.**
+
+  **What changed.** `src/repositories/realtime.ts` invalidated the library every 60 seconds for the
+  life of the process, whether or not anything had happened — and because that invalidation matched
+  the `['library', userId]` **prefix**, each tick marked five queries stale: the library, its
+  counts, the taste profile, the stored "For you" list and your share link. So three to five
+  `rest/v1` requests a minute while the app sat idle, and the share dialog could never be served
+  from cache. The backstop now fires only when a gap is **known** to have happened: once whenever
+  the Realtime channel rejoins, and on a 60 s timer **only while the channel is down**.
+
+  1. **The idle minutes.** Open the app on web, visit **Library**, then the **For you** tab, then
+     come back. Open DevTools → Network, filter to `rest/v1`, and leave it completely alone for five
+     minutes. **Expected: no new requests at all** once the screens have loaded. **Failure looks
+     like:** requests arriving on a regular beat — three, five or six a minute is the old behaviour
+     exactly.
+  2. **The data still arrives.** Now change something from somewhere else — a second device, or the
+     Supabase table editor — and watch the idle tab. **Expected:** it updates within about two
+     seconds. **Failure looks like:** nothing arriving, which would mean the backstop was removed
+     without its replacement working.
+  3. **The launch, which is the regression to watch for.** Reload the tab and watch the same panel.
+     **Expected:** one library fetch. **Failure looks like:** two, back to back — that is the
+     channel's *first* subscribe being mistaken for a rejoin, and it would undo what the persisted
+     cache bought.
+
+  **One thing this check cannot do, stated rather than glossed:** the "before" number is gone. The
+  change is local, not deployed, so the old once-a-minute behaviour now only exists in
+  `git stash` — unlike `AS`, there is nothing installed to read it off. The five-a-minute figure in
+  the plan is derived on paper from how many queries are mounted, not measured, and **step 1 above
+  is the whole check**: zero is the claim. If you want to see the before, I can stash the change for
+  one run — ask, do not assume it is worth it.
 
 - [ ] **AV. Plan 66 step 3 — when the sweep runs out of time, does it admit it?** Written
   2026-11-26. **One constant edited, two deploys, two presses, no SQL.** It is the check that asks

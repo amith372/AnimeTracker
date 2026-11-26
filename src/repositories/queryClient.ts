@@ -6,6 +6,14 @@
 // `staleTime: Infinity` is deliberate, not an oversight: freshness comes from Supabase Realtime
 // (src/repositories/realtime.ts) invalidating queries when the server actually changes, not from
 // polling. A finite staleTime would just mean occasionally refetching data that hasn't changed.
+//
+// **And that sentence is now true of the whole file, which it was not until plan 65.** `realtime.ts`
+// also invalidates on three *known gaps* — a native foreground, a channel rejoin, and a tick while
+// the channel is down — and the last of those is the only time-based refresh left in the app. None
+// of them contradicts `staleTime: Infinity`: each one follows a window in which a change could have
+// arrived unseen, which is a different thing from expiring data that nothing has touched. What used
+// to contradict it was an unconditional 60-second invalidation of this whole key subtree; it is
+// gone, and `prd/51` records why it cost more than its name suggested.
 import { QueryClient } from '@tanstack/react-query';
 
 export const queryClient = new QueryClient({

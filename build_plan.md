@@ -145,8 +145,32 @@ check the user runs, and stop.
 > > three mutations each killed and each asserting its own application (the branch made unreachable,
 > > the retry clause dropped, the stop clause reverted to the clean-finish wording — 4 failures each).
 > >
-> > **"CONTINUE" NOW MEANS PLAN 65** (one step, one file plus a test, nothing blocked on anyone), or
-> > plan 41 step 3 — a check. **Plan 66's steps 1, 4 and 5 are all reads**: 1 and 4 need the SQL
+> > 🔄 **PLAN 65 WAS THEN BUILT — its ONE step, 2026-11-26 — check `AW`.** The unconditional
+> > 60-second invalidation is gone; `PERIODIC_MS` is now `UNHEALTHY_POLL_MS`, and the backstop fires
+> > on **known gaps**: once on every re-entry into `SUBSCRIBED` (guarded so a channel's FIRST
+> > subscribe does not count, which would double every cold start), and a 60 s poll **only while the
+> > channel is not subscribed**, cleared in all three places. `queryClient.ts`'s comment and
+> > `CLAUDE.md`'s Tech-stack bullet both say so now. 98 suites / **1,453 tests**, the new one being
+> > `__tests__/gapTriggeredInvalidation.test.ts` — a source scan, because `realtime.ts` cannot be
+> > imported under Jest; **six mutations, each killed, every anchor count printed** (the standing
+> > lesson: an anchor miss looks exactly like a killed mutant).
+> >
+> > 🆕 **ONE HAZARD THE PRD DOES NOT NAME, and it is why there is a `channelGeneration` counter:**
+> > `removeChannel` fires the OUTGOING channel's status callback with `CLOSED`, and it arrives
+> > *after* `resubscribeRealtime` has installed the next channel — so an ungenerationed handler would
+> > start a down-poll on behalf of a dead channel while the live one was healthy. The signed shape
+> > (finding 6's three clear sites) does not cover this; the counter does, and the test pins it.
+> >
+> > ⚠️ **`AW` HAS AN ORDERING PROBLEM OF ITS OWN, AND IT IS THE OPPOSITE OF `AS`'s:** the PRD's check
+> > reads *"25 requests today, zero after"*, and **the "today" half can no longer be measured** — the
+> > change is local, so the before-count only exists in `git stash`. `AW` therefore asks for the
+> > **after** (zero in five idle minutes), the remote-change arrival, and the no-doubled-fetch-on-launch
+> > regression, with the 25 kept as what finding 1 derives on paper rather than as something to go
+> > and see. It needs the user's dev server, so **ask** — a session does not start Metro.
+> >
+> > **"CONTINUE" NOW MEANS PLAN 61** (`prd/47`, signed 2026-11-20, six steps) — or plan 41 step 3, a
+> > check. ~~**"CONTINUE" NOW MEANS PLAN 65** (one step, one file plus a test, nothing blocked on anyone), or
+> > plan 41 step 3 — a check.~~ **Plan 66's steps 1, 4 and 5 are all reads**: 1 and 4 need the SQL
 > > editor the user cannot use (that question is open, see `AU`), and 5 is `SPECS.md` §6, which is
 > > worth doing in the same sitting as whichever read settles steps 1 and 4.
 > > ~~**"CONTINUE" NOW MEANS PLAN 66 STEP 3** (the budget, two constants at 120 s) — or plan 41 step 3,
@@ -310,7 +334,7 @@ check the user runs, and stop.
 > > landed, so the next one takes `AR`.**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41
 > > step 2, so the next one takes `AS`.**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45,
 > > so the next one takes `AT`.**~~ **AND A NINTH, THE SAME DAY: `AT` went to plan 69, so the next
-> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ **AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.** A–Z and
+> > one takes `AU`.**~~ ~~**AND AGAIN, 2026-11-26: `AU` went to plan 66 step 2, so the next one takes `AV`.**~~ ~~**AND AGAIN, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`.**~~ **AND AGAIN, THE SAME DAY — the third time in one sitting: `AW` went to plan 65, so the next one takes `AX`.** A–Z and
 > > AA are spent, **`AB` is already plan 70's and `AC` already plan 71's**, both claimed in their own
 > > PRDs and neither built — `prd/56`:619-620 records that those two sittings had *both* claimed AB
 > > and that plan 71 was the one moved. **A letter is taken when a PRD claims it, not when the check
@@ -5789,7 +5813,7 @@ budget, for observability only. **Also worth knowing: three first-party sources 
 defaults** (README 1000, Supabase's page 2000 — seventeen days newer than the upstream fix, so a live
 error — and the SQL file 5000, which wins because it is the statement `create extension` runs).
 
-# Plan 65 — The poll the design comment denies · **SIGNED OFF 2026-11-20, the day it was written. Only TWO of the eight went to the user — q1 included was settled by verification — and both came back as recommended. But reading the two answers together collapsed the plan from two steps to ONE and deleted the `exact: true` step 1 was going to add. One step, one file plus a test, no migration, no deploy, nothing blocked on anyone**
+# Plan 65 — The poll the design comment denies · **BUILT 2026-11-26, its one step. Check `AW` is open and needs the user’s dev server (so ASK). The build added one thing the sign-off does not name — a `channelGeneration` counter, because `removeChannel` fires the outgoing channel’s `CLOSED` callback after the next channel is already installed, which would otherwise start a down-poll for a dead channel. `AW` also cannot measure its own "before": the change is local, so the 25-requests figure stays a paper derivation. · SIGNED OFF 2026-11-20, the day it was written. Only TWO of the eight went to the user — q1 included was settled by verification — and both came back as recommended. But reading the two answers together collapsed the plan from two steps to ONE and deleted the `exact: true` step 1 was going to add. One step, one file plus a test, no migration, no deploy, nothing blocked on anyone**
 
 `prd/51-the-poll-the-design-comment-denies.md`. The inherited candidate round thirty-three found
 while writing `prd/50` and carried forward. **Narrow, client-side, two files plus a test, no

@@ -6,18 +6,72 @@
 // src/sync/pull.ts's resubscribeRealtime — that shape is live-verified from Phase 10, and it's now
 // the mechanism the whole reactive layer depends on, so it's deliberately not "improved".
 import { AppState, type NativeEventSubscription } from 'react-native';
-import type { RealtimeChannel } from '@supabase/supabase-js';
+import { REALTIME_SUBSCRIBE_STATES, type RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '@/account/supabaseClient';
 import { libraryKeys, queryClient } from './queryClient';
 import { clearPersistedQueries } from './queryPersister';
 
 const DEBOUNCE_MS = 2000;
-// Realtime is best-effort (it can drop events on reconnect/channel error/quota) — this periodic
-// invalidation is the backstop, same role src/sync/pull.ts's 60s poll played. Don't rely on
-// Realtime alone; Phase 10 never did either.
-const PERIODIC_MS = 60_000;
+// How often the library is re-read **while the Realtime channel is not subscribed** — plan 65,
+// prd/51-the-poll-the-design-comment-denies.md. It used to be `PERIODIC_MS`, and it used to run
+// unconditionally for the life of the process, which is why the rename is part of the fix: a
+// constant called `PERIODIC_MS` is what let a conditional backstop read as an unconditional one.
+//
+// **What the old timer actually cost, since "it refetched the library once a minute" was not it.**
+// `invalidateQueries` on the `['library', userId]` *prefix* is a partial key match (query-core
+// 5.107.1 falls through to `partialMatchKey` whenever `exact` is unset), and queryClient.ts nests
+// `meta`, `taste`, `recommendations` and `share` under that prefix on purpose. So one tick marked
+// five queries stale and refetched the active ones: three selects a minute with the Library open,
+// five once "For you" had been visited. Worse, the *mark* outlived the mount — the share link and
+// the taste profile could never be served from cache again, which made `staleTime: Infinity` dead
+// for the whole subtree. The nesting is right (one `removeQueries` on sign-out drops every
+// per-account key — see queryClient.ts); the unconditional match was wrong.
+//
+// **What replaces it, and the distinction that decided the shape:** the question was never
+// "periodic or not" but **"is a gap known to have occurred?"** Every invalidation left in this file
+// follows a real change or a known gap — a `postgres_changes` event, a foreground, a rejoin, or a
+// channel that is currently down — so each one is deliberately broad, and there is nothing left for
+// an `exact: true` to qualify.
+//
+// **The one gap nothing here covers, named rather than implied:** a message the server drops while
+// the channel still reports `SUBSCRIBED` — the quota case. `subscribe`'s status callback fires on
+// channel-level events only (SUBSCRIBED / TIMED_OUT / CLOSED / CHANNEL_ERROR, read from the
+// installed realtime-js), so no client-side signal can see it. That is accepted: the old 60-second
+// timer did not detect it either, it only hid it behind an hour of waste every hour.
+const UNHEALTHY_POLL_MS = 60_000;
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let unhealthyPoll: ReturnType<typeof setInterval> | null = null;
+/** Whether *this* channel has reached `SUBSCRIBED` at least once. Reset in `resubscribeRealtime`
+ *  beside the channel it describes, never module-global across sign-ins. It exists because the
+ *  status callback fires on the **initial** join too, and invalidating there would refetch the
+ *  library immediately after its first fetch — a doubled cold start on every launch, the opposite
+ *  of what plan 19 step 3's persisted cache bought. */
+let hasBeenSubscribed = false;
+/** Which channel the surviving status callbacks belong to. `removeChannel` fires `CLOSED` on the
+ *  channel it is tearing down, and it does so *after* `resubscribeRealtime` has already installed
+ *  the next one — so without this, signing in as a second account (or any resubscribe) would start
+ *  a down-poll on behalf of a dead channel while the live one was perfectly healthy. A callback
+ *  whose generation is no longer current returns and does nothing. */
+let channelGeneration = 0;
+
+/** Stops the down-poll if one is running. Called from three places, and all three are needed: on
+ *  resubscribe, on reaching `SUBSCRIBED`, and in `startLibraryRealtime`'s disposer. Dropping the
+ *  first would leave a sign-out during a network outage re-creating queries for the account that
+ *  just left. */
+function stopUnhealthyPoll(): void {
+  if (!unhealthyPoll) return;
+  clearInterval(unhealthyPoll);
+  unhealthyPoll = null;
+}
+
+/** Starts the down-poll, if it is not already running — the backstop for a channel that is down
+ *  while HTTP still works. It goes through `requestInvalidate`, not `invalidateQueries`, so a tick
+ *  that lands beside a foreground or a rejoin collapses into one refetch rather than three. */
+function startUnhealthyPoll(userId: string): void {
+  if (unhealthyPoll) return;
+  unhealthyPoll = setInterval(() => requestInvalidate(userId), UNHEALTHY_POLL_MS);
+}
 
 /** Debounced invalidate — a run of `add_series` calls fires many Realtime events in quick
  * succession (one per row, and addImportedSeries makes one call per series), so this collapses a
@@ -38,6 +92,12 @@ let realtimeChannel: RealtimeChannel | null = null;
  * never briefly renders the previous account's data — and, since plan 19 step 3, the copy of it
  * written to disk. */
 function resubscribeRealtime(userId: string | null): void {
+  // Both belong to the channel being replaced, so both are reset here rather than anywhere else:
+  // the generation bump is what makes the outgoing channel's `CLOSED` callback a no-op, and the
+  // flag is what keeps the *next* channel's first `SUBSCRIBED` from counting as a rejoin.
+  channelGeneration += 1;
+  hasBeenSubscribed = false;
+  stopUnhealthyPoll();
   if (realtimeChannel) {
     void supabase.removeChannel(realtimeChannel);
     realtimeChannel = null;
@@ -66,7 +126,28 @@ function resubscribeRealtime(userId: string | null): void {
       { event: '*', schema: 'public', table: 'series_entries', filter: `user_id=eq.${userId}` },
       () => requestInvalidate(userId),
     )
-    .subscribe();
+    .subscribe(makeStatusHandler(userId, channelGeneration));
+}
+
+/** The channel's own health, turned into the two things this file does about it: invalidate once
+ *  when a gap ends, and poll while a gap is in progress.
+ *
+ *  `SUBSCRIBED` after a previous `SUBSCRIBED` means the channel rejoined, and events may have been
+ *  missed in between — which is exactly the reconnect half of what the removed timer was there
+ *  for, now fired when it is known to be needed instead of once a minute forever. Anything else
+ *  (`TIMED_OUT`, `CHANNEL_ERROR`, `CLOSED`) means the channel is not delivering, so the poll takes
+ *  over until it is. */
+function makeStatusHandler(userId: string, generation: number) {
+  return (status: REALTIME_SUBSCRIBE_STATES): void => {
+    if (generation !== channelGeneration) return;
+    if (status === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED) {
+      stopUnhealthyPoll();
+      if (hasBeenSubscribed) requestInvalidate(userId);
+      hasBeenSubscribed = true;
+      return;
+    }
+    startUnhealthyPoll(userId);
+  };
 }
 
 /** Called once from app/_layout.tsx. Returns an unsubscribe function for the effect cleanup. */
@@ -86,17 +167,16 @@ export function startLibraryRealtime(): () => void {
     });
   });
 
-  const interval = setInterval(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) void queryClient.invalidateQueries({ queryKey: libraryKeys.library(session.user.id) });
-    });
-  }, PERIODIC_MS);
-
+  // **There is deliberately no unconditional timer here any more** (plan 65). What used to sit at
+  // this spot invalidated the five-key subtree every 60 seconds whether or not anything had
+  // happened; the gap it covered is now covered by `makeStatusHandler` above, which can tell a
+  // healthy channel from a broken one. Do not re-add one: see the comment at `UNHEALTHY_POLL_MS`
+  // for what it costs and for the single case that is accepted as uncovered.
   return () => {
     if (realtimeChannel) void supabase.removeChannel(realtimeChannel);
     authSubscription.subscription.unsubscribe();
     appStateSubscription.remove();
-    clearInterval(interval);
+    stopUnhealthyPoll();
     if (debounceTimer) clearTimeout(debounceTimer);
   };
 }
