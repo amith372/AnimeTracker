@@ -32,6 +32,16 @@ Use the `AskUserQuestion` tool when a decision comes down to a few clear options
 - **`prd/N-name.md` holds what a step *is* and why** — decisions, reasoning, constraints, edge
   cases. Read on demand, never auto-loaded. On any conflict with `build_plan.md`, the PRD wins and
   the plan is corrected. The file is deleted once its last step lands.
+- **A `prd/N` citation whose file is gone resolves through `build_plan.md`'s "Deleted PRDs, and
+  where to read them"** — a citation key of `git show <sha>:prd/N-name.md` pointers, added
+  2026-11-27, and this line is the only thing that makes it reachable. **Do not "fix" such a
+  citation by editing the comment**: the number is a stable reference, the key says where the
+  document went, and rewriting them by substitution is what broke thirteen pointers on 2026-11-25.
+  A citation is only wrong if the *fact* it names changed, which is a different repair.
+- **A check whose subject is a document is not written** (decided 2026-11-27 — see
+  `build_plan.md`'s Standing lessons for the measurement behind it). Checks are things to do with
+  the app. Where a documentation fact is worth holding, a test holds it; where no test can, the
+  fact is written once and not re-verified.
 - **Any feature or setup change these two don't already describe starts with a PRD**, signed off
   before code: problem, success criteria, scope in *and explicitly out*, constraints, edge cases,
   open questions, plus a step-by-step implementation plan. A fix, or a step the plan already names,

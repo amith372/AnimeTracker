@@ -110,7 +110,7 @@ three of them change what the work is.
    and question 6 for why removing it is its own plan.
 
    **That plan now exists, and it inverts this paragraph's ordering — added 2026-11-14's seventh
-   sitting.** `prd/30-doubled-figures.md` (plan 44) resolves the duplicate by dropping the row's
+   sitting.** `prd/30` (plan 44, built and the file deleted — `git show 0d91049:prd/30-doubled-figures.md`) resolves the duplicate by dropping the row's
    `WATCHED_PARTIAL` label to the status *kind*, not by deleting the counts line. "The duplicate
    cannot be deleted ahead of fixing the label" is true of the deletion branch and **moot** under
    that one: the label stops carrying figures, so there is nothing left to mask. It also **closes

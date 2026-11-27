@@ -1058,7 +1058,7 @@ check the user runs, and stop.
 >
 > **ROUND THIRTY-SEVEN RAN 2026-11-22 AND WROTE *BOTH* OF ITS INHERITED CANDIDATES IN ONE SITTING** —
 > `prd/54-the-twins-that-carry-no-label.md` (**plan 68**) and
-> `prd/55-the-cover-from-the-entry-before.md` (**plan 69**), on the user's instruction ("do the 2 prds
+> `prd/55` (deleted — see the citation key) (**plan 69**), on the user's instruction ("do the 2 prds
 > that are left"), the way round thirty-one wrote plans 61 and 62. **So nothing was put up for a
 > choice and nothing new was brought in** — the second time that has happened, and both times because
 > the user asked for it rather than because a round ran out of options.
@@ -1161,7 +1161,7 @@ check the user runs, and stop.
 > suspended the one-per-sitting rule a second time, in those words ("Both, in one sitting"), after
 > being shown the count of what was left. They are
 > `prd/47-the-cache-anyone-can-write.md` (**plan 61**, the inherited candidate) and
-> `prd/48-the-rows-the-sweep-does-not-name.md` (**plan 62**, brought by the round). **BOTH WERE
+> `prd/48` (deleted — see the citation key) (**plan 62**, brought by the round). **BOTH WERE
 > SIGNED OFF THE SAME DAY**, each with its q1 asked alone — plan 61 seven of eight as recommended
 > with **q5 CHANGED**, plan 62 all eight as recommended. **Both are buildable and nothing in either
 > is blocked on anyone.** **The rule has reverted: one PRD per sitting, the user
@@ -1538,7 +1538,7 @@ check the user runs, and stop.
 > have added the one component `discover.tsx` had already reasoned its way out of.
 >
 > ### Round twenty-eight RAN 2026-11-19 and brought its own candidate — **the ninth time in ten
-> rounds.** It is `prd/44-the-remove-that-says-nothing.md` and **plan 58**, signed off and complete
+> rounds.** It is `prd/44` (deleted — see the citation key) and **plan 58**, signed off and complete
 > in code the same day; what the round found is in that file, plan 58's section having been
 > compressed 2026-11-23. **The round
 > also left one new candidate behind it** — `app/(tabs)/recommend.tsx` having no `Snackbar` at
@@ -1966,7 +1966,7 @@ check the user runs, and stop.
 >   **promoted 2026-11-14**, both written and awaiting sign-off. What each round found is in its PRD
 >   rather than here, which is what keeps this banner from growing a paragraph per round.
 > - ~~**The share row prints its figures twice for `WATCHED_PARTIAL`**~~ — **promoted 2026-11-14,
->   round sixteen's pick. It is `prd/30-doubled-figures.md` and plan 44**, written and awaiting
+>   round sixteen's pick. It is `prd/30` (deleted — see the citation key) and plan 44**, written and awaiting
 >   sign-off. **Both halves of the entry were wrong, which is why this round is the one to copy.**
 >   It is not a repetition but a **contradiction** — `statusLabel` prints the consecutive run from
 >   season 1, the line beneath prints the plain tally, so seasons 1 and 3 watched reads
@@ -2372,7 +2372,7 @@ probe lines are now read together in a single refresh. One of the eleven wants a
 deploy` before it can be run.
 
 **Round twelve, 2026-11-10, produced plan 37** — recommendation supply, taken over arc tracking
-for three more shows and the §4(f) minimum-age gap. `prd/21-recommendation-supply.md` is written and
+for three more shows and the §4(f) minimum-age gap. `prd/21` (deleted — see the citation key) is written and
 **unsigned**, so its step 1 is the sign-off and nothing is buildable until that lands.
 **What round twelve found that the candidates had not said**, one per candidate, and the taken one's
 is in the entry below: the **arc** entry's "one array plus a map lookup" omits that arc progress is
@@ -2496,7 +2496,74 @@ for a backlog that no longer exists. Ask before committing anything further, and
 **If another session may be writing this file**, guard every write on an md5 of the file as the two
 sessions of 2026-10-23 did, and claim a plan number by message rather than assuming the highest.
 
+## Deleted PRDs, and where to read them — **the citation key, added 2026-11-27**
+
+`CLAUDE.md` says a `prd/N-name.md` is deleted once its last step lands, and a few hundred source
+comments cite those files by number — `prd/48 q2(a)`, `prd/44 criterion 2`, `prd/21`’s criterion 5.
+**This table is what keeps those citations resolvable, and it exists so that deleting a PRD costs
+one row here instead of a rewrite of every comment that names it.** That rewrite is not a
+hypothetical cost: doing it by blanket substitution is what broke thirteen pointers on 2026-11-25,
+which then needed a check, which failed its own first run, which needed a mutation check. A
+citation key has no substitution step to get wrong.
+
+**So do not "fix" a `prd/N` citation in source by editing it.** The number is a stable reference;
+this table says where the document went. A citation only becomes wrong if the *fact* it names
+changed, which is a different repair.
+
+| Cited as | Plan | Read it with | What it was |
+|---|---|---|---|
+| `prd/21` | plan 37 | `git show 0d91049:prd/21-recommendation-supply.md` | Recommendation supply. Step 3 closed as abandoned 2026-11-23; the rest built. |
+| `prd/30` | plan 44 | `git show 0d91049:prd/30-doubled-figures.md` | The share row printing its figures twice. Built entire 2026-11-26. |
+| `prd/44` | plan 58 | `git show 0d91049:prd/44-the-remove-that-says-nothing.md` | A failed Remove that said nothing. Built; its net is `__tests__/writeFailuresReported.test.ts`. |
+| `prd/48` | plan 62 | `git show 0d91049:prd/48-the-rows-the-sweep-does-not-name.md` | The two tables `delete-account` never swept. Built entire 2026-11-27. |
+| `prd/55` | plan 69 | `git show 0d91049:prd/55-the-cover-from-the-entry-before.md` | The entry popup drawing the previous season's cover. Built entire 2026-11-26. |
+| `prd/57` | plan 71 | `git show 0d91049:prd/57-the-failure-that-reads-as-an-absence.md` | A load failure rendering as an empty space. Built entire 2026-11-26. |
+
+**The commit is the one before the deletion, so every pointer resolves at any later HEAD.** A
+future deletion adds its own rows with its own sha rather than re-pointing these.
+
+### Three were held back, each for a reason already written down
+
+- **`prd/31`** (plan 45, built) — `prd/42` cites it **six times** and *reasons about it*, including
+  an open question on build order against plan 45. Not a background reference.
+- **`prd/56`** (plan 70, built) — `prd/59` tells its builder in as many words to **"read `prd/56`
+  finding 5’s role/attribute table before designing"**, and plan 73 is awaiting sign-off. This is
+  exactly the `prd/26` shape: a PRD about to be built from is the worst document to churn.
+- **`prd/38`** (plan 52, built) — **sixteen citations across six source files**, naming specific
+  numbered items (`success criterion 5`, `constraint 6`, `q2`’s "both" half), plus two in
+  `prd/15`, the §3(c) document. 451 lines is not worth touching the OAuth callback and that file
+  in one sitting. Deferred, not declined.
+
+**And `prd/26` stays, unchanged from the 2026-11-23 answer**: `prd/28` cites it and plan 42 is
+unbuilt.
+
 ## Standing lessons, kept because each was learned the expensive way
+
+> ### A check whose subject is a document is not written — **decided 2026-11-27, by the user, as a class**
+>
+> **The rule:** a check hands the user something to *do with the app* — a screen to open, a button
+> to press, a command to run, a number to read off a device. **A check that asks them to read a
+> document and confirm it says what it says is not written at all.** That includes provenance-pointer
+> sweeps, citation audits, "confirm this compression was lossless" reads, and any check whose pass
+> condition is agreement about prose.
+>
+> **Why, and it is measured rather than felt.** Of the four checks cleared on 2026-11-25, **three
+> were checks on documents, not on the app** — and the loop was visible in them: deleting a PRD
+> re-pointed citations by blanket substitution → that broke thirteen pointers → which needed a check
+> → which failed its own first run → which needed a mutation check. Each round produced more document
+> than it corrected. On 2026-11-27 the paperwork measured **41,998 lines of Markdown against 45,582
+> of source (92%)**, up from 69% two days earlier; by bytes the documents had overtaken the code.
+> The user was offered this and the shrink together and took both.
+>
+> **What replaces it.** Where a documentation fact is worth holding, it is held by a **test** —
+> `specsPointers.test.ts`, `agentPointers.test.ts`, `vendorFacts.test.ts` and `deadCode.test.ts` all
+> already do this, cost nothing per run, and fail in CI rather than in a sitting. Where no test can
+> express it, **the fact is written once and not verified again.** An unverifiable claim in a
+> document is cheaper than a standing obligation to re-read it.
+>
+> **What this does NOT touch:** a check on app behaviour that happens to involve reading something
+> on screen (`AI`’s sentence, `AH`’s message, `AV`’s wording) is a check on the app. The subject is
+> what matters, not the medium.
 
 - **The emulator is the user's to start, and so is Metro. Established 2026-11-12, after an agent
   booted the AVD unasked.** The user had chosen "run check 28 in full", and the agent read that as
@@ -4283,7 +4350,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   wrong (gate line 9 is **ticked**, since 2026-11-11) and the seven open questions are all there
   rather than here.
 - **The share row prints its figures twice for one status — PROMOTED, 2026-11-14.** It is
-  `prd/30-doubled-figures.md` and **plan 44** now, written and awaiting sign-off. Everything this
+  `prd/30` (deleted — see the citation key) and **plan 44** now, written and awaiting sign-off. Everything this
   entry used to say is in that file, corrected: it is a **contradiction** rather than a repetition
   (the two lines use two different counting rules and disagree on any show watched out of order),
   the fix direction is the **opposite** of what this entry prescribed (the wide Detail hero settled
@@ -4601,7 +4668,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   `anime/{rootMalId}?fields=recommendations` call per watched series, so a small library cannot
   fill 60 no matter what the budget is. Growing supply (second-degree recommendations, or every
   entry rather than each series' root) is a real option and its own piece of work.
-  **Now plan 37 / `prd/21-recommendation-supply.md`, written 2026-11-10 by round twelve of the
+  **Now plan 37 / `prd/21` (deleted — see the citation key), written 2026-11-10 by round twelve of the
   asking, unsigned** — and the reading corrected the sentence above in the way that matters. "Every
   entry rather than each series' root" is **not** a parameter change: `selectCandidatePool` gives
   each source series **one turn per round** and `tallyMalRecommendations` **one vote**, both
@@ -4867,7 +4934,7 @@ decided and cost is in `git log`, in its PRD while that PRD lives, and in the co
   not the rule — so a new bare swallow names itself and its call. **The write-reporting census it
   ran must not be re-run:** every write call site in `app/` was read against how it reports and all
   the others do; the one other swallow (`clearNewSeasonAvailable`) carries a stated reason; and
-  there is no cross-screen message channel anywhere. `prd/44-the-remove-that-says-nothing.md` is
+  there is no cross-screen message channel anywhere. `prd/44` (deleted — see the citation key) is
   kept until plan 59 lands (`prd/45` cites it).
 - **Plan 67 — The keys that deny the filters** · written, signed and done 2026-11-22, one
   step; **check Z passed the same day**. Round thirty-six's candidate. The public share page keyed
@@ -4909,7 +4976,7 @@ in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
 # Plan 37 — the list that cannot fill itself · **STEP 3 CLOSED AS ABANDONED 2026-11-23. Check K — the probe reading that decided whether step 3 ships — was ticked without its numbers, so the measurement that would have justified building it does not exist. `prd/21` is KEPT rather than deleted: it is the only written form of what step 3 would be, and re-opening this means re-running the probe first.** Signed off and probed 2026-11-14**
 
-`prd/21-recommendation-supply.md`. The carried "What is still owed" entry on `MAX_RECOMMENDATIONS`
+`prd/21` (deleted — see the citation key). The carried "What is still owed" entry on `MAX_RECOMMENDATIONS`
 being a ceiling the pool cannot reach, taken by round twelve of the asking over arc tracking and the
 minimum-age gap.
 
@@ -5016,7 +5083,7 @@ shared component, no compliance surface — four `variant` props, a line clamp a
 written rather than re-worded.
 
 > **Take plan 44 first, and re-read this PRD before signing it** — added 2026-11-14's seventh
-> sitting, and the one thing this section has learned since it was written. `prd/30-doubled-figures.md`
+> sitting, and the one thing this section has learned since it was written. `prd/30` (deleted — see the citation key)
 > drops the share row's `WATCHED_PARTIAL` label to the status *kind*, and that **closes this file's
 > finding 3 outright**: every label that exceeded the measured 196px was a `WATCHED_PARTIAL` one
 > (204.6–247.3px), and the longest remaining **kind** label is `Watched (forgot details)` at 149.1px
@@ -5222,7 +5289,7 @@ neighbouring saga** rather than give it rows, and why choosing otherwise is a ma
 > that pins the arithmetic, and it is deliberately *not* folded in here: `AQ` is a check on the
 > visible change; the test is a check on the decision.
 
-`prd/30-doubled-figures.md`. The carried "What is still owed" entry, found 2026-11-14 while writing
+`prd/30` (deleted — see the citation key). The carried "What is still owed" entry, found 2026-11-14 while writing
 `prd/27` and deliberately left out of it. Promoted the same day, round sixteen's pick, over §4(f)'s
 minimum-age gap, §4(f)'s policy-change version and the taste profile's flattened positive half.
 
@@ -5484,7 +5551,7 @@ on SQL or on a dev/staging database**, neither of which this repo has.
 
 # Plan 71 — The failure that reads as an absence · **BUILT ENTIRE 2026-11-26, steps 1–6 in one sitting at the user's request ("continue w plan 71 the coding part"); `CHECK AC` is open and step 6 IS that check. `npx tsc --noEmit` clean, `npx jest` green at 1,403 across 96 suites, and the new test was mutation-checked three ways (the bare-truthiness branch, the swallow restored, a retry counter nothing depends on) with each mutation asserting its own application. TWO corrections the build produced, both recorded in code: `app/series/[id].tsx` is **LF**, not the CRLF finding 10 measured — the helper is right either way, which is why it was copied; and **`prd/57` finding 2 is wrong about `preview.tsx`:217/:328** — a failure could never reach those two sentences, before this plan or after it, because the only thing that opens that dialog is the blurb Pressable the failure replaces, so one of the four contexts is defensive rather than live (see `synopsisDialogBody`'s comment). Two smaller departures: `NO_SUMMARY_MESSAGE` stays in `SynopsisRepository.ts` as signed but is pinned by **source scan rather than import** — that file reaches `AsyncStorage` through `apiCache`, so a test cannot import it, which is half of finding 7's stated rationale; and `[id].tsx` keeps `synopsisBlock` under its own name with a new `synopsisSection` beside it, so plan 68's `announcedControls.test.ts` anchor needed no edit. SIGNED OFF 2026-11-23, the day it was written. All four asked came back as recommended — and the re-read then turned q3 from (a) into (c), FALSIFIED q6's settled check outright, added two files to the plan's own Scope, and found a web DOM hazard that decides where the retry control may sit. SIX steps, no migration, no deploy. Build it AFTER plan 69 — same file, and 69 changes the state shape this plan adds an outcome to. It shares `app/series/[id].tsx` with plan 70, in a different region of the file**
 
-`prd/57-the-failure-that-reads-as-an-absence.md`. Round thirty-eight's **other** candidate, written
+`prd/57` (deleted — see the citation key). Round thirty-eight's **other** candidate, written
 in a parallel sitting to plan 70's on the user's instruction — the two round thirty-seven left.
 **Drafted as `prd/56`/plan 70 and renumbered on landing**, the other sitting having committed those
 numbers first.
@@ -5882,7 +5949,7 @@ omit it there, where `aria-selected` on a tab is omitted when false. **Nothing r
 > landed and met the other half of the condition.** It resolves with
 > `git show bd24110:prd/54-the-twins-that-carry-no-label.md`.
 
-`prd/55-the-cover-from-the-entry-before.md`. The second of round thirty-seven's two inherited
+`prd/55` (deleted — see the citation key). The second of round thirty-seven's two inherited
 candidates, left by round thirty-six when the user chose the share page's index keys over it.
 
 **The entry was right about the mechanism and understated the defect twice**, which is the whole
@@ -6594,7 +6661,7 @@ bypasses RLS entirely, and is the precedent this plan generalises rather than a 
 
 # Plan 62 — The rows the sweep does not name · **BUILT ENTIRE 2026-11-27, ALL THREE STEPS. Step 3's deploy IS DONE at the user's instruction — `delete-account` ACTIVE at version 5, 2026-11-27, read back with `functions list`. Check `BB` is therefore the migration push ALONE, and the user folded it into `AX`: one push, three migrations, three plans' checks in one report. `AX`'s decide-when warning is spent (plan 61 step 4 has deployed). `BB` CANNOT BE RUN IN FULL — q7's before/after row counts need the SQL editor this project cannot use, so NO ROW HAS BEEN OBSERVED TO GO and the prune is unexercised in the wild, the same shortfall as `AX`'s second half, `AU` and `AF`'s measurement 2. The derivation test checks EVERY table, not every `user_id`-bearing one (q3's single `api_cache` exclusion is what forces that reading), and finding 1 landed as an ASSERTION rather than a convention. Previously: **SIGNED OFF 2026-11-20, the day it was written, all eight as recommended — but re-reading the answers together found that this plan's own green test must not be read as proving deletion is complete. Three steps, one migration the user applies, one deploy**
 
-`prd/48-the-rows-the-sweep-does-not-name.md`. **Brought by the round, not inherited** — which makes
+`prd/48` (deleted — see the citation key). **Brought by the round, not inherited** — which makes
 ten of the last twelve rounds carried by their own candidate. Found by checking whether
 `delete-account`'s `OWNED_TABLES` covers the schema, which is a thing no test does.
 
