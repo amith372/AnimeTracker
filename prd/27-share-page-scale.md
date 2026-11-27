@@ -153,7 +153,9 @@ Three of the four faces in a row are 12px, and the smallest things on the page �
 the abuse-reporting line — are 11px. Underneath the complaint, and unreported because the duplicate
 line hides it, the status label is being cut off.
 
-Corroboration, flagged for what it is: `.design-review/capture/shared-page__1440__light.html`, the
+Corroboration, flagged for what it is — and **the file is gone**, deleted with the rest of
+`.design-review/` on 2026-11-27, so this is a claim recorded rather than one re-checkable:
+`.design-review/capture/shared-page__1440__light.html`, the
 only captured frame of this page, counts **58 elements at 12px, 11 at 14px, 4 at 11px and 1 at
 24px**. It was captured **2026-10-20**, before the 2026-10-22 narrowing from 1180 to 920 and before
 plan 28 routed the filter chips through `AppChip`, so its *widths* are stale and its 12px census is

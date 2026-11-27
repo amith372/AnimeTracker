@@ -6,6 +6,11 @@
 // nothing else, which is why a short browser window clipping the tab bar went unseen until a user
 // shrank their window by hand (build_plan.md, "What is still owed", 2026-11-12).
 //
+// **That capture set no longer exists either** — `.design-review/` was deleted 2026-11-27 (plan 27
+// step 6) and the tree was untracked, so it is not recoverable. This script is now the only way to
+// get a frame, and there is no stored baseline to compare a new one against. build_plan.md records
+// what the set held.
+//
 // It prints BOUNDS lines as well as writing a PNG, because a screenshot is evidence a human reads
 // and bounds are evidence a test can read. The standing lesson in this repo is that a layout bug
 // is confirmed with measured bounds, never with eyeballed pixels.

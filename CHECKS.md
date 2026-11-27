@@ -104,7 +104,10 @@ not the login screen, so `--guest` clicks through both gates; and the bottom tab
 **below 900px wide** (`WEB_WIDE_BREAKPOINT`) — at or above it the sidebar replaces it.
 
 **How to report:** say the number and "pass", or describe what you saw. Screenshots welcome —
-Claude reads them, and compares against `.design-review/capture/` where a frame exists. **If a check
+Claude reads them. **There is no stored baseline to compare against any more**: the October
+`.design-review/capture/` set was deleted 2026-11-27 at the user's instruction, and it was only ever
+390x844 and 1440x900, which is the gap `scripts/capture/shot.mjs` exists to close. Take a fresh
+frame with that script when a comparison is wanted. **If a check
 has several parts, say which parts you ran.** Three lines have been recorded as part-done rather
 than ticked, and that is the system working.
 

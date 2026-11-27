@@ -54,11 +54,10 @@ supabase/.temp/
 .claude/skills/impeccable/
 
 # Plan 27's vendored design-review lenses — third-party skill text fetched at pinned shas, read as
-# files by the review sub-agents and by nothing else. design_review.md itself was deleted
-# 2026-11-27; this directory deliberately OUTLIVED it — capture/ holds 75 irreplaceable DOM
-# dumps from a guest account that is deleted and verified gone, and the whole tree is
-# untracked, so removing it would be unrecoverable. Deleting it is the user's call
-# (plan 27 step 6).
+# files by the review sub-agents and by nothing else. BOTH design_review.md AND this whole
+# directory were deleted 2026-11-27 (plan 27 step 6, the user's call) — the tree was untracked, so
+# that deletion is not recoverable; build_plan.md records what was in it. The rule stays so that a
+# re-vendored lens set is never committed by accident.
 .design-review/
 
 # Screenshots written by scripts/capture/* -- a pattern rather than one line per file, which is

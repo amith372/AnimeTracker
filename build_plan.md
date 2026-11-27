@@ -4253,9 +4253,32 @@ declined with a reason — **"nothing is deleted while an item exists only in th
 
 **Read the file with `git show cd147a8:design_review.md`.** It was 4,434 lines.
 
-⚠️ **`.design-review/` IS NOT DELETED, and that is a deliberate departure from step 6's wording.**
-It is **gitignored and therefore untracked**, so removing it would be unrecoverable rather than a
-`git revert` away — and `capture/` holds **75 irreplaceable DOM dumps** taken from a guest account
-that has since been deleted and verified gone, so re-taking them would build a different library
-against a moved-on Discover. 15 MB of captures, 5.6 MB of vendored lens text, 296 KB of takes, all
-local only. **Deleting it is the user's call, not a session's**, and nothing in the repo reads it.
+## `.design-review/` — **DELETED 2026-11-27 TOO, at the user's explicit instruction, and it is NOT RECOVERABLE**
+
+Step 6 called for it, and this entry first recorded it as *kept* — because the tree was gitignored
+and therefore untracked, so `git revert` could never bring it back. **The user was told that in
+those terms and asked for the deletion anyway, so it is their decision and it is done.** There is no
+copy. What follows is the only remaining record of what was in it.
+
+| Was | Files | Size |
+|---|---|---|
+| `capture/` — the October 2026 DOM dumps (plan 27 step 1) | 75 (37 PNG, 37 HTML, 1 README) | 15 MB |
+| `skills/` — five vendored third-party lenses, text only, fetched at pinned shas | 148 | 5.6 MB |
+| `takes/` — one take per lens | 5 | 296 KB |
+
+The five lenses were `design-taste-frontend`, `frontend-design`, `high-end-visual-design`,
+`ui-ux-pro-max` and `vercel-react-best-practices`. **Nothing executable was ever vendored** — that
+was the point of §"Text only" in the deleted `design_review.md`.
+
+**What was checked before deleting, because unbuilt work could have depended on it:** `prd/33`:168
+(plan 47, steps 4–5 owed) says in terms that **no capture covered its case**; `prd/27`:339 says the
+frame its remaining step needs **was never in the set** and needs the dev server instead;
+`prd/27`:156 cited one capture as corroboration for a claim that has since landed, and now says so;
+`CHECKS.md`:107 offered the set as a comparison baseline and no longer does. `scripts/capture/shot.mjs`
+only ever **wrote** frames — it is the committed replacement, and its own header records that the
+October set was limited to 390x844 and 1440x900, which is the gap it exists to close.
+
+**What is genuinely lost:** the 37 captured frames were taken from a guest account that has since
+been deleted and verified gone, so an equivalent set cannot be re-taken — a fresh run builds a
+different library against a moved-on Discover. Any future design review starts from new captures,
+and `shot.mjs` is how.
