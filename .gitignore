@@ -54,7 +54,11 @@ supabase/.temp/
 .claude/skills/impeccable/
 
 # Plan 27's vendored design-review lenses — third-party skill text fetched at pinned shas, read as
-# files by the review sub-agents and by nothing else. Dies with design_review.md (plan 27 step 6).
+# files by the review sub-agents and by nothing else. design_review.md itself was deleted
+# 2026-11-27; this directory deliberately OUTLIVED it — capture/ holds 75 irreplaceable DOM
+# dumps from a guest account that is deleted and verified gone, and the whole tree is
+# untracked, so removing it would be unrecoverable. Deleting it is the user's call
+# (plan 27 step 6).
 .design-review/
 
 # Screenshots written by scripts/capture/* -- a pattern rather than one line per file, which is

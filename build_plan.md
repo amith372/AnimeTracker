@@ -1783,7 +1783,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   it will reach `CLAUDE.md`'s Conventions on its own, and no pointer was added for it. Noted because
   plan 25 recorded this as a reason to defer that skill, and the searching is why it is not a
   blocker. Revisit only if a run of it visibly misses the Conventions.
-- **`design_review.md` holds four citations to sections that moved** — three to `CLAUDE.md` §9 and
+- ~~**`design_review.md` holds four citations to sections that moved**~~ — **RESOLVED 2026-11-27 BY DELETION.** Was: three to `CLAUDE.md` §9 and
   one to its §2, both now `SPECS.md`'s. Deliberately **not** re-pointed on 2026-11-08: plan 27
   step 6 deletes that file once the gate clears, and re-pointing a file scheduled for deletion is
   work with a negative lifespan. If step 6's condition ever stops being met, these four become real.
@@ -4234,22 +4234,28 @@ found it in. It blocks nothing: the region move's gate is 13, 14 and 35, and 26g
 
 ---
 
-# Plan 27 step 6 — the condition that deletes `design_review.md`
+# Plan 27 step 6 — **DONE 2026-11-27. `design_review.md` is deleted.**
 
-Kept in full because it is the safety rule for a file whose job is to be emptied, and because the
-one thing it must **not** do is easy to get wrong: `.design-review/capture/` stays. Those 37 DOM
-dumps were taken from a guest account that has since been deleted and verified gone, so re-taking
-them builds a different library against a moved-on Discover.
+**The condition was met, and it was checked rather than assumed.** Step 6 allowed deletion only
+when every numbered item in that file was built and checked, carried elsewhere with a reason, or
+declined with a reason — **"nothing is deleted while an item exists only in that file."**
 
-### Step 6 — Delete `design_review.md` and `.design-review/` · **a condition, not a step to do early. As of step 5 the condition reduces to one thing: plan 28 built and its gate lines clear**
-Deleted only when every numbered item in it is one of: built and checked; carried into "What is
-still owed" with a reason; or declined with a reason. **Nothing is deleted while an item exists
-only in that file** — this plan and the PRD must carry it first. That is the whole safety rule for
-a file whose job is to be emptied.
+- **The "built and checked" half:** plan 28 is built (steps 1–10 on 2026-10-22, step 11 on
+  2026-10-23), its twelve checks were folded into existing gate lines, and **the gate cleared 34 of
+  34 on 2026-11-23.**
+- **The "carried" half** was discharged by step 5, which moved all 54 findings and ~76 declines into
+  plan 28's family, "What is still owed", or `prd/10`. **Spot-checked on deletion day** rather than
+  taken on trust: `frontend-design` F6 (the sort renamed "Best match"), F4 (the taste notice) and
+  `design-taste-frontend` f6 (the "0 episodes" guard) are each in the shipped code with the
+  reasoning in the comment beside them — `app/series/[id].tsx`:920-922 is the clearest.
+- **Only two text files cited a finding id** — `src/components/AppSearchbar.tsx` (f3) and `prd/10`
+  (f2/f4/f8/F8/f5). Both now carry the pointer, as do `prd/18` and `prd/36`.
 
-**Step 5 discharged the carrying half**: every one of the 54 findings and ~76 declines now lives in
-plan 28 (a step, 28a, or its declines sub-section), in "What is still owed", in PRD 10, or in an
-existing plan's family — so nothing exists *only* in `design_review.md` any more. What is left is
-the "built and checked" half, which is plan 28 and its gate lines. **Do not delete the file
-early**: the captures in `.design-review/capture/` are irreplaceable (the guest account they were
-taken from is deleted and verified gone, so a re-run builds a different library against a moved-on
+**Read the file with `git show cd147a8:design_review.md`.** It was 4,434 lines.
+
+⚠️ **`.design-review/` IS NOT DELETED, and that is a deliberate departure from step 6's wording.**
+It is **gitignored and therefore untracked**, so removing it would be unrecoverable rather than a
+`git revert` away — and `capture/` holds **75 irreplaceable DOM dumps** taken from a guest account
+that has since been deleted and verified gone, so re-taking them would build a different library
+against a moved-on Discover. 15 MB of captures, 5.6 MB of vendored lens text, 296 KB of takes, all
+local only. **Deleting it is the user's call, not a session's**, and nothing in the repo reads it.

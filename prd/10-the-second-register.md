@@ -1,6 +1,7 @@
 # PRD 10 — The second register, shipped on purpose
 
-**Status:** drafted 2026-10-22 from `design_review.md` §2 and §6 (plan 27 step 4),
+**Status:** drafted 2026-10-22 from `design_review.md` §2 and §6 (plan 27 step 4) — that file was deleted
+2026-11-27, read it with `git show cd147a8:design_review.md`,
 **signed off the same day** — all nine decisions D1–D9 answered, each as recommended.
 This file is the sign-off record; **no app code was written before it.**
 

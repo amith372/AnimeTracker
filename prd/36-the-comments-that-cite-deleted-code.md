@@ -276,7 +276,10 @@ Criterion 3's floor is deliberate and is the one that keeps this from becoming a
 **Explicitly out:**
 - **The eight correct SQLite/Drizzle mentions.** Not touched. Criterion 3 pins them.
 - **`__tests__/apiCacheWriteIssued.test.ts`:6.** Correct as written; q4 is about not breaking it.
-- **`design_review.md`'s four citations to moved sections.** A separate carried entry in
+- ~~**`design_review.md`'s four citations to moved sections.**~~ **RESOLVED 2026-11-27 BY
+  DELETION, not by repair** — the file's plan 27 step 6 condition was met (plan 28 built, the
+  gate empty) and it is now `git show cd147a8:design_review.md`. **This item is out of plan 50's scope now**;
+  the rest of the plan is untouched. A separate carried entry in
   `build_plan.md`, in a vendored review document rather than source, and plan 27 step 6 may delete
   the file outright. Taking it here would couple this plan to that condition.
 - **Any renaming, any behaviour change, any function signature.** In particular **not** the `kind`

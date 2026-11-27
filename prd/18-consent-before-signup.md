@@ -141,7 +141,8 @@ happened. And it is the version with no grey area in it: full text, displayed, w
 act after it.
 
 **What it costs, plainly:** the first thing a new user ever sees is a privacy notice rather than the
-app. That is a real arrival cost on a screen `design_review.md` already calls the app's
+app. That is a real arrival cost on a screen `design_review.md` (deleted 2026-11-27 — `git show cd147a8:design_review.md`)
+already calls the app's
 least-designed surface. **The mitigation in scope:** the pre-session rendering leads with the
 `AtLogoMark` and the app's name, so the screen does arrival *and* notice rather than replacing one
 with the other.

@@ -27,7 +27,8 @@ export function AppSearchbar({
   onSurface = false,
   /** For the one bar that sits on a brand gradient rather than on a neutral — the Discover hero.
    * `surface` is wrong there in dark: against the damped band it computes 1.67:1 and reads as a
-   * murky hole, which is the whole of design_review.md f3. `onGradient` is the neutral furthest
+   * murky hole, which is the whole of design_review.md f3 (that file was deleted 2026-11-27 once
+   * its condition was met — `git show cd147a8:design_review.md`). `onGradient` is the neutral furthest
    * from the band in each appearance (white in light, the page's near-black in dark), so the one
    * control the hero exists for stops being the only element on it that ignores the theme. */
   onGradient = false,
