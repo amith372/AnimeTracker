@@ -179,34 +179,95 @@ describe('the screen carries the rejection path and the flag (plan 59 steps 2 an
   // Same shape as __tests__/discoverEmptyCause.test.ts's screen section, and for its reason: these
   // are claims about the file rather than about one render, and a unit test of the pure function
   // cannot see a screen that never asks it. What is pinned here is the part of the plan that is
-  // *structural* — which callers count as a request — because that is the half a future edit would
-  // undo without noticing, and it is unobservable from the module's own tests.
+  // *structural* — which callers count as a request, and where the failure sentence is held —
+  // because that is the half a future edit would undo without noticing, and it is unobservable
+  // from the module's own tests.
+  //
+  // **Mutation-checked too, against `recommend.tsx` itself, and measured rather than assumed. Six
+  // mutations of the screen, each run alone, each caught** (the last two of the six are caught by
+  // `__tests__/firstViewport.test.ts`, which holds plan 14 §1a's first-viewport budget and is run
+  // together with this file):
+  //
+  //  | mutation of the screen | failing cases |
+  //  |---|---|
+  //  | delete the failure clear at the start of `load` | "renders above … and clears", "at most two can render at once" |
+  //  | write the notice into `recomputeMessage` (FINDING 1's regression, exactly) | "at most two can render at once" |
+  //  | clear the progress message *after* writing the failure | "at most two can render at once" |
+  //  | make the hydration call a request | "exactly one of the two keepVisible callers is a request" |
+  //  | derive `NONE` from the count instead of `keepVisible` | "NONE can only come from keepVisible" |
+  //  | never render the failure line | "renders above … and clears", "at most two can render at once" |
+  //
+  // Worth naming: finding 1's own regression — the failure sentence living in `recomputeMessage`,
+  // which keeps a spinner where the refresh button belongs — is caught by the *ordering* assertion
+  // in `firstViewport.test.ts`, not by the spinner-condition assertion below. That one checks that
+  // the header does not read `failureNotice`; it cannot see a screen that never writes it.
   /// <reference types="node" />
   const screen: string = require('fs').readFileSync(
     require('path').join(__dirname, '..', 'app/(tabs)/recommend.tsx'),
     'utf8',
   );
 
-  it('the pipeline call has a catch, and it clears the progress message', () => {
+  it('the pipeline call has a catch, and both failure paths report through one function', () => {
     // Step 2. Without the catch, a rejection reaches nothing at all — no FAILED event, no handler,
     // and no global rejection handler anywhere in the app — and the header spins forever because
     // the spinner renders for as long as recomputeMessage is non-null.
     expect(screen).toContain('.catch((e: unknown) => {');
-    expect(screen).toContain('userFacingMessage(e, LOAD_FAILED_FALLBACK)');
-    // Two occurrences of the clear: the FAILED branch's and the catch's. Both are load-bearing,
-    // and the catch's is what actually gives the refresh button back.
-    expect(screen.match(/setRecomputeMessage\(null\)/g)?.length).toBe(3);
+    expect(screen).toContain('userFacingMessage(e, keepVisible ? REFRESH_FAILED_FALLBACK : LOAD_FAILED_FALLBACK)');
+    // Step 4. Two call sites, one for each failure path, and the function they call is the only
+    // thing that writes either surface — the two tabs on this screen having drifted apart is the
+    // shape of the defect prd/45 is about, so one funnel rather than two branches.
+    expect(screen).toContain('const reportFailure = (cause: string) => {');
+    expect(screen.match(/reportFailure\(/g)?.length).toBe(2);
+    expect(screen).toContain('recomputeNotice({ requested, list, cause })');
   });
 
   it('load takes a requested flag, defaulting to silence', () => {
     expect(screen).toContain('requested?: boolean');
+    expect(screen).toContain('const requested = opts?.requested ?? false;');
   });
 
   it('exactly one of the two keepVisible callers is a request', () => {
-    // The whole of q3(a) in one assertion. These two calls are what `requested` exists to tell
-    // apart: a refresh the user pressed, and a staleness recompute the screen decided on by itself.
-    expect(screen).toContain('load({ keepVisible: true, requested: false })');
-    expect(screen).toContain("load({ bypassCache: true, keepVisible: state.kind === 'READY', requested: true })");
+    // The whole of q3(a). These two calls are what `requested` exists to tell apart: a refresh the
+    // user pressed, and a staleness recompute the screen decided on by itself. Counted rather than
+    // matched whole, so reformatting the call sites cannot fail this while the classification holds
+    // — one `false` (hydration) and two `true` (the refresh button, and Retry).
+    expect(screen.match(/requested: false/g)?.length).toBe(1);
+    expect(screen.match(/requested: true/g)?.length).toBe(2);
+    expect(screen).toContain('load({ keepVisible: true, requested: false, visibleCount: stored.series.length })');
+  });
+
+  it('NONE can only come from keepVisible, so a visible list cannot be mistaken for no list', () => {
+    // Step 4's one derivation. Two independent flags could disagree, and the disagreement that
+    // matters is "a list is on screen" + "the list is NONE", which would hand the user an error
+    // view in place of a list they were reading (prd/45's edge case 4). The count only separates
+    // ROWS from EMPTY; it can never produce NONE.
+    expect(screen).toContain(
+      "const list: VisibleList = !keepVisible ? 'NONE' : (opts?.visibleCount ?? 0) > 0 ? 'ROWS' : 'EMPTY';",
+    );
+  });
+
+  it('the failure line is its own state, and the header spinner does not read it', () => {
+    // prd/45's FINDING 1, and the single most important assertion in this file. q2(a) read
+    // literally says to write the failure sentence into `recomputeMessage` — and the header renders
+    // a spinner for as long as that variable is non-null, so a persistent sentence there would keep
+    // a spinner where the refresh button belongs until the next load, re-creating the permanent
+    // spinner this whole plan exists to remove. The slot is shared; the state is not.
+    expect(screen).toContain('const [failureNotice, setFailureNotice] = useState<string | null>(null);');
+    const spinnerCondition = screen.match(/\{state\.kind === 'LOADING' \|\| ([^?]*)\?/)?.[1] ?? '';
+    expect(spinnerCondition).toContain('recomputeMessage !== null');
+    expect(spinnerCondition).not.toContain('failureNotice');
+  });
+
+  it('the failure line renders above the generator notice, and clears at the start of a load', () => {
+    // q6(a) both lines, failure first — they say different things, one about the attempt and one
+    // about what the list is made of. And q5(a): cleared at the start of every load and on nothing
+    // else, which has to be in `load` rather than in `report`, or a run that fails before its first
+    // progress event leaves the previous sentence standing over a new attempt.
+    expect(screen).toContain('setFailureNotice(null);');
+    expect(screen.indexOf('{failureNotice !== null && (')).toBeGreaterThan(-1);
+    expect(screen.indexOf('{failureNotice !== null && (')).toBeLessThan(
+      screen.indexOf('{recomputeMessage !== null && ('),
+    );
   });
 
   it('Retry is not handed a synthetic event in place of its options', () => {

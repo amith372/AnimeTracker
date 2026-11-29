@@ -78,9 +78,14 @@ import {
   type MinEpisodeThreshold,
 } from '@/domain/recommendations';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
-// plan 59 step 1's module. Only its first-load sentence is read yet; `recomputeNotice` itself
-// comes into use in step 4, when the notice above the list is what renders.
-import { LOAD_FAILED_FALLBACK } from '@/domain/recomputeNotice';
+// plan 59 step 1's module: what this screen says when a run fails, decided outside the screen so
+// it can be tested (q9(a)). Step 4 is what calls it.
+import {
+  LOAD_FAILED_FALLBACK,
+  REFRESH_FAILED_FALLBACK,
+  recomputeNotice,
+  type VisibleList,
+} from '@/domain/recomputeNotice';
 import { LinearGradient } from 'expo-linear-gradient';
 import { depth, minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
@@ -157,6 +162,16 @@ export default function RecommendScreen() {
   // nothing is recomputing. Deliberately not part of ScreenState: that machine's LOADING branch
   // replaces the whole screen with a spinner, which is precisely what must not happen here.
   const [recomputeMessage, setRecomputeMessage] = useState<string | null>(null);
+  // What a *failed* requested refresh says, in the same slot `recomputeMessage` renders in — and
+  // its own piece of state, which is plan 59 step 4's whole mechanic (`prd/45`'s finding 1).
+  //
+  // "Reuse the existing notice slot" (q2(a)) read literally means writing this sentence into
+  // `recomputeMessage`, and that would have re-created the symptom the plan exists to remove: the
+  // header renders a spinner for as long as `recomputeMessage` is non-null (:474-478), so a
+  // *persistent* failure line there keeps a spinner where the refresh button belongs until the
+  // next load — and under q5(a) a failure notice is persistent by design. **The slot is shared;
+  // the state is not.** Nothing but this separation makes criterion 2 reachable.
+  const [failureNotice, setFailureNotice] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('CATCH_UP');
   // Which Catch up kind is showing — Seasons / Movies / Future releases. Held by title rather than
   // an enum because the tab list is built from the sections themselves, so there's one source of
@@ -222,12 +237,57 @@ export default function RecommendScreen() {
    * rather than inventing a complaint. The one place that is not enough is a first load, which has
    * nothing on screen and therefore reports regardless — see `recomputeNotice`'s `NONE`.
    */
-  function load(opts?: { bypassCache?: boolean; keepVisible?: boolean; requested?: boolean }) {
+  function load(opts?: {
+    bypassCache?: boolean;
+    keepVisible?: boolean;
+    requested?: boolean;
+    /** How many series are on screen as this run starts, which is what separates `recomputeNotice`'s
+     *  `ROWS` from its `EMPTY` — the READY state's own count, before any filter. Only read when
+     *  `keepVisible` is true, and **passed in rather than read off `state` inside this function**:
+     *  the hydration call below runs in the same effect pass that sets the stored list READY, so
+     *  the `state` this closure captured is still the *pre-hydration* one. Reading it here would
+     *  classify a freshly hydrated list as "nothing on screen" and replace it with an error view —
+     *  `prd/45`'s edge case 4, reached by the one caller the edge case is about. */
+    visibleCount?: number;
+  }) {
     const keepVisible = opts?.keepVisible ?? false;
+    // `keepVisible` is the only thing that decides whether a list is on screen at all, so NONE can
+    // only ever come from it; the count merely tells the other two apart. One derivation rather
+    // than two flags that could disagree — and a disagreement here is exactly the failure that
+    // would throw away a visible list.
+    const list: VisibleList = !keepVisible ? 'NONE' : (opts?.visibleCount ?? 0) > 0 ? 'ROWS' : 'EMPTY';
+    const requested = opts?.requested ?? false;
     const report = (message: string) => {
       if (keepVisible) setRecomputeMessage(message);
       else setState({ kind: 'LOADING', message });
     };
+
+    /**
+     * The one place a failure of this run becomes something the user sees — both failure paths go
+     * through it, so they cannot drift apart (the two tabs on this screen disagreeing is the shape
+     * of the defect `prd/45` is about, inside one file).
+     *
+     * `cause` arrives **already user-facing**, because the two paths carry different things: a
+     * caught rejection is an error object and goes through `userFacingMessage`, while a `FAILED`
+     * event carries a string `DiscoverRepository.ts` built out of `e.message` — developer text,
+     * which q4a(c) rejected for the notice. So each caller maps its own, and the decision itself
+     * stays pure in `src/domain/recomputeNotice.ts`.
+     */
+    const reportFailure = (cause: string) => {
+      const notice = recomputeNotice({ requested, list, cause });
+      // Unconditional, and before anything else: this is the line that stops the spinner and hands
+      // the refresh button back, and every failure needs it whatever else it does.
+      setRecomputeMessage(null);
+      if (notice.kind === 'TERMINAL') setState({ kind: 'ERROR', message: notice.message });
+      else if (notice.kind === 'NOTICE') setFailureNotice(notice.line);
+      // SILENT does nothing on purpose — an unrequested recompute's failure over a list the user
+      // can already use is not theirs to be told about (q3(a)).
+    };
+
+    // q5(a): the notice clears at the start of every load and on nothing else — no timer, no ×. It
+    // has to happen here rather than in `report`, because a load that fails before its first
+    // progress event would otherwise leave the previous run's sentence standing over a new attempt.
+    setFailureNotice(null);
     report('Loading...');
     fetchRecommendations((progress: RecommendProgress) => {
       switch (progress.kind) {
@@ -245,31 +305,29 @@ export default function RecommendScreen() {
           setState({ kind: 'READY', series: progress.series, generatorNotice: progress.generatorNotice });
           break;
         case 'FAILED':
-          setRecomputeMessage(null);
           // A recompute that fails underneath a list already on screen leaves that list alone. It
           // was computed from a library that has since moved, so it is imperfect — but it is a
           // real list, and swapping it for an error message would make a background refresh worse
           // than never having tried. A *first* load has nothing to fall back on, so it reports.
-          if (!keepVisible) setState({ kind: 'ERROR', message: progress.message });
+          //
+          // Which sentence, and why the two differ: with nothing on screen the pipeline's own
+          // string goes to the full-screen ERROR view, which has the room for it and has shown it
+          // since plan 9 — unchanged here. Under a visible list the notice gets one fixed sentence
+          // instead, because that string is built by interpolating `e.message`
+          // (`DiscoverRepository.ts`:265-267), which is exactly what `errorMessage.ts` exists to
+          // keep off screen. q4a(b) asked for it verbatim and was rejected.
+          reportFailure(keepVisible ? REFRESH_FAILED_FALLBACK : progress.message);
           break;
       }
     }, { bypassCache: opts?.bypassCache }).catch((e: unknown) => {
-      // Clearing `recomputeMessage` first and unconditionally is the fix for the permanent
-      // spinner: it is what hands the refresh button back, and it has to happen on both branches
-      // because a rejection can arrive with a progress message on screen either way.
-      setRecomputeMessage(null);
-      // Same shape as the `FAILED` branch above, for the same reason — a list already on screen
-      // survives a failed recompute, a first load has nothing to fall back on and reports. What is
-      // deliberately missing until step 4 is the one-line notice for the `keepVisible` half: this
-      // step makes the screen usable again after a failure, and says nothing about it yet.
+      // The path that reached nothing at all before plan 59 step 2 — see this function's header.
       //
       // `userFacingMessage` rather than `e.message`: a PostgrestError's wording is written for a
-      // developer ("JWT expired"), and this message goes into the full-screen ERROR view the user
-      // reads. The caught-rejection path is the one that *can* map, which is why `prd/45` q4a
-      // leaves the pipeline's own `FAILED` string where it is instead of routing it through here.
-      if (!keepVisible) {
-        setState({ kind: 'ERROR', message: userFacingMessage(e, LOAD_FAILED_FALLBACK) });
-      }
+      // developer ("JWT expired"), and offline and an expired session each have their own sentence
+      // there. This is the path that *can* map, which is why the `FAILED` branch above keeps the
+      // pipeline's string rather than routing it through here. Two fallbacks because the two states
+      // are different events — with nothing on screen there was no refresh to fail.
+      reportFailure(userFacingMessage(e, keepVisible ? REFRESH_FAILED_FALLBACK : LOAD_FAILED_FALLBACK));
     });
   }
 
@@ -290,10 +348,15 @@ export default function RecommendScreen() {
       return;
     }
     setState({ kind: 'READY', series: stored.series, generatorNotice: stored.generatorNotice });
-    // `requested: false`, spelled out rather than left to the default: this is the call `prd/45`
+    // The flag is passed as false here, spelled out rather than left to the default (and spelled
+    // only in the call itself, so the test below can count the classification): this is the call `prd/45`
     // q3(a) is about. The user navigated to a tab and got a list; the recompute underneath it is
     // this screen's own idea, so its failure is not theirs to be told about.
-    if (storedRecommendations.isStale) load({ keepVisible: true, requested: false });
+    // `visibleCount` from the stored list rather than from `state`, which this closure captured
+    // before the line above set it — see `load`'s own note on the field.
+    if (storedRecommendations.isStale) {
+      load({ keepVisible: true, requested: false, visibleCount: stored.series.length });
+    }
   }, [hydrated, storedRecommendations.isLoading, storedRecommendations.stored, storedRecommendations.isStale]);
 
   // Skips reading the shared api_cache table so this genuinely re-asks MAL rather than rebuilding
@@ -309,7 +372,16 @@ export default function RecommendScreen() {
   function refreshFromMal() {
     // The one unambiguous request on this screen: a button the user pressed, on a list they can
     // see. This is the call whose failure step 4 reports.
-    load({ bypassCache: true, keepVisible: state.kind === 'READY', requested: true });
+    // The count is the READY state's own, **before the genre/type/length filters**: a list filtered
+    // to nothing still *has* a previous list, and filter emptiness has its own empty state with a
+    // "Clear filters" action. Only a genuinely empty READY list drops the standing clause
+    // (`prd/45`'s finding 2).
+    load({
+      bypassCache: true,
+      keepVisible: state.kind === 'READY',
+      requested: true,
+      visibleCount: state.kind === 'READY' ? state.series.length : 0,
+    });
   }
 
   // "For you" cards open the not-yet-tracked preview screen (full profile + summary + status
@@ -747,6 +819,16 @@ export default function RecommendScreen() {
               3). It sits directly above the rows it is about to replace, so the list visibly stays
               put while the work happens — the alternative, a spinner where the list was, is the
               exact failure this step is written against. */}
+          {/* The failure line, first of the three — q6(a): both lines, failure before the one
+              about what the list is made of. They say different things (one about the attempt, one
+              about the list), and two `bodySmall` siblings is the stacking this slot already used.
+              It reuses `styles.generatorNotice` deliberately: `prd/45` scopes a new visual
+              treatment out, so this is the same one-line register, not a new kind of thing. */}
+          {failureNotice !== null && (
+            <Text variant="bodySmall" style={styles.generatorNotice}>
+              {failureNotice}
+            </Text>
+          )}
           {recomputeMessage !== null && (
             <Text variant="bodySmall" style={styles.generatorNotice}>
               {recomputeMessage}

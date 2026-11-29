@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ ~~**AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.**~~ **AND AN EIGHTEENTH, 2026-11-29: `BC`, `BD` AND `BE` ALL WENT TO PLAN 60 IN ONE SITTING — step 1's test run, step 2's deploy, step 3's curl — so the next one takes `BF`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** ~~**AND A NINETEENTH, THE SAME DAY: `BF` went to plan 59 step 1, so the next one takes `BG`.**~~ ~~**AND A TWENTIETH, THE SAME DAY: `BG` went to plan 59 step 2, so the next one takes `BH`.**~~ ~~**AND A TWENTY-FIRST, THE SAME DAY: `BH` went to plan 74 (`prd/60`), claimed by a CONCURRENT SESSION — the fourth time in three days — so the next one takes `BI`.**~~ **AND A TWENTY-SECOND, THE SAME DAY: `BI` went to plan 59 step 3, so the next one takes `BJ`. ⚠️ That session had read "the next one takes `BH`" an hour earlier and re-read the line before claiming, which is the only reason it did not collide. Re-read it immediately before claiming AND again before writing the claim into a file.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ ~~**AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.**~~ **AND AN EIGHTEENTH, 2026-11-29: `BC`, `BD` AND `BE` ALL WENT TO PLAN 60 IN ONE SITTING — step 1's test run, step 2's deploy, step 3's curl — so the next one takes `BF`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** ~~**AND A NINETEENTH, THE SAME DAY: `BF` went to plan 59 step 1, so the next one takes `BG`.**~~ ~~**AND A TWENTIETH, THE SAME DAY: `BG` went to plan 59 step 2, so the next one takes `BH`.**~~ ~~**AND A TWENTY-FIRST, THE SAME DAY: `BH` went to plan 74 (`prd/60`), claimed by a CONCURRENT SESSION — the fourth time in three days — so the next one takes `BI`.**~~ ~~**AND A TWENTY-SECOND, THE SAME DAY: `BI` went to plan 59 step 3, so the next one takes `BJ`.**~~ **AND A TWENTY-THIRD, THE SAME DAY: `BJ` went to plan 59 step 4, so the next one takes `BK`. ⚠️ That session had read "the next one takes `BH`" an hour earlier and re-read the line before claiming, which is the only reason it did not collide. Re-read it immediately before claiming AND again before writing the claim into a file.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -521,11 +521,11 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the two newest are plan 59's `BG` and
-`BI` (2026-11-29), and they are ONE sitting in that order: the same build, the same device, your
-network off. `BG`'s "before" is the bug itself — a screen that spins forever — and `BI` is the
-opposite, a screen that must stay quiet. `BF`, step 1's one command, PASSED the same day it was
-written.**
+These do not block the region move. Clear them whenever — **the three newest are plan 59's `BG`,
+`BI` and `BJ` (2026-11-29), and they are ONE sitting in that order: the same build, the same
+device, your network off. `BG`'s "before" is the bug itself — a screen that spins forever — `BI` is
+the opposite, a screen that must stay quiet, and `BJ` is the one where a sentence finally appears.
+`BF`, step 1's one command, PASSED the same day it was written.**
 Then **plan 60's `BC`,
 `BD` and `BE` (2026-11-29). `BC` PASSED the same day, so the two left are `BD` (one Edge
 Function deploy, then four looks at Discover) and `BE` (two curls, which mean nothing until
@@ -561,6 +561,28 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **BJ. Plan 59 step 4 — does a failed refresh say so, without taking the button or the
+  list?** Written 2026-11-29. **The same build and the same network-off state as `BG` and `BI`,
+  third and last in that sitting.** This is the one where something new appears on screen, and it
+  is the plan's whole point: before it, a refresh that failed and a refresh that found nothing new
+  looked identical, because the list is *designed* not to change.
+
+  **With the network off and a list on screen** (network on, let it load, network off again), press
+  the header's **refresh** icon. **Pass:** all three of these, and the third is the one the plan's
+  first carried note is about —
+  1. the **list stays** exactly where it was;
+  2. **one new line** appears above it, reading something like *"Can't reach the server. Check your
+     connection and try again. This is the list from last time."* — in the app's own words, never a
+     backend message like "JWT expired" or anything with a code in it;
+  3. the header's refresh icon is **still a pressable button**, not a spinner.
+
+  **Then turn the network back on and press refresh again. Pass:** the line **goes**, and the list
+  updates. **Failure looks like:** no line at all (step 4 is not wired), a spinner in place of the
+  button while the line is up (the sentence went into the wrong piece of state — the exact thing
+  this step was built to avoid), a line that survives the successful refresh, or two lines saying
+  the same thing. **And if your list happens to be empty** when it fails, the line should say only
+  that it couldn't refresh — the "list from last time" half must not appear over an empty list.
 
 - [ ] **BI. Plan 59 step 3 — does the screen stay quiet about a refresh nobody asked for?**
   Written 2026-11-29. **The same build and the same network-off state as `BG`, immediately after
@@ -608,8 +630,10 @@ reason to read each of these for what it actually needs before assuming it needs
   thing this check was for. **Step 2, built in the same sitting afterwards, changed one expectation
   in that same file** (the blank-cause/NONE row, which now expects the first-load sentence rather
   than the refresh one) **and added a seventh mutation; the total was still 17 and still green.**
-  **Step 3, later in the same sitting, took that file to 21** — four file-level assertions over
-  `recommend.tsx` (the catch, the flag, which caller is a request, and the `onRetry` lambda).
+  **Steps 3 and 4, later in the same sitting, took that file to 24** — seven file-level assertions
+  over `recommend.tsx` (the catch and its one reporting funnel, the flag, which caller is a request,
+  where `NONE` comes from, the failure line's own state, its order in the slot, and the `onRetry`
+  lambda).
   Recorded rather than smoothed over: the pass belongs to the file as it was when it was run, and
   nothing re-runs it.
 

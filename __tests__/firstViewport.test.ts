@@ -64,22 +64,58 @@ describe('the blocks above the first recommendation', () => {
     return code.slice(start, list);
   })();
 
-  test('there are three of them, in this order', () => {
+  test('there are four tags, in this order', () => {
     // Derived from plan 14 §1a minus the two blocks that are outside this fragment (the header band
     // and the toggle) and minus the filter row, which step 1 shrank but did not move: the taste
-    // profile card, then the recompute message, then the generator notice. Three.
+    // profile card, then three notice lines.
     //
-    // A fourth tag here is a fourth block above the list, which is the regression.
-    expect(tagsIn(branch)).toEqual(['TasteProfileCard', 'Text', 'Text']);
+    // **This was three until 2026-11-29, and the figure changed because the FACT changed, not to
+    // make a failing assertion pass** (plan 59 step 4 added `failureNotice` — what a failed
+    // *requested* refresh says, which this screen previously could not say at all). What plan
+    // 14 §1a actually budgeted for is "up to two notice lines", and that is still true: see the
+    // test below, which is the one carrying the property. A fifth tag here, or a third line that
+    // can render at the same time as the other two, is the regression.
+    expect(tagsIn(branch)).toEqual(['TasteProfileCard', 'Text', 'Text', 'Text']);
   });
 
-  test('both of the three that are text are conditional, so the usual case is one block', () => {
+  test('all three notices are conditional, and at most two can render at once', () => {
     // The notices are the reason the inventory said "up to two": a working, settled screen renders
-    // neither, so the real steady state above the list is the profile card alone. If either ever
+    // none of them, so the real steady state above the list is the profile card alone. If any ever
     // became unconditional it would be a permanent line of chrome, which its own comment at the
     // site argues against ("a working run says nothing at all").
+    expect(branch).toContain('{failureNotice !== null && (');
     expect(branch).toContain('{recomputeMessage !== null && (');
     expect(branch).toContain('{state.kind === \'READY\' && state.generatorNotice && (');
+
+    // **Three conditions, but never three lines, and this is what keeps plan 14 §1a's budget
+    // intact.** `failureNotice` and `recomputeMessage` are mutually exclusive by construction, so
+    // the worst case above the list is a failure line plus the generator notice — two, exactly as
+    // before. The two writes that establish it:
+    //
+    //  - every load clears the failure line before it writes any progress message, so a run in
+    //    progress has a progress line and no failure line;
+    //  - the one function that writes the failure line clears the progress message first, so a
+    //    finished failure has a failure line and no progress line.
+    //
+    // Asserted as source facts because the alternative is rendering a 390×844 phone, which is the
+    // same reason this whole file is a source test. If a third simultaneous line is ever genuinely
+    // wanted, it is plan 14 §1a's inventory that has to be re-decided, not this assertion.
+    // Each index is checked present before it is compared, because `indexOf` returns -1 for a
+    // line that is gone and -1 is less than everything — the first draft of this assertion passed
+    // with the clear deleted, which is the exact regression it is written against.
+    const load = code.slice(code.indexOf('function load(opts?:'), code.indexOf('useEffect(() => {'));
+    const clearsFailureFirst = load.indexOf('setFailureNotice(null);');
+    const firstProgress = load.indexOf("report('Loading...');");
+    expect(clearsFailureFirst).toBeGreaterThan(-1);
+    expect(firstProgress).toBeGreaterThan(-1);
+    expect(clearsFailureFirst).toBeLessThan(firstProgress);
+
+    const reportFailure = load.slice(load.indexOf('const reportFailure ='), firstProgress);
+    const clearsProgress = reportFailure.indexOf('setRecomputeMessage(null);');
+    const writesFailure = reportFailure.indexOf('setFailureNotice(notice.line)');
+    expect(clearsProgress).toBeGreaterThan(-1);
+    expect(writesFailure).toBeGreaterThan(-1);
+    expect(clearsProgress).toBeLessThan(writesFailure);
   });
 });
 
