@@ -85,7 +85,14 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BH`** — ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BI`** — ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+>
+> **`BH` went to plan 74 (`prd/60`) on 2026-11-29**, round forty-one's PRD, written in a sitting
+> that ran alongside the one building plan 59. It is the first claim here that needed the line
+> read **twice**: `BG` was drafted into that PRD and corrected to `BH` when the line was re-read
+> before the claim was written down, the parallel sitting having taken `BF` and `BG` in between.
+> **So the rule below is right but incomplete — re-read immediately before claiming, and again
+> immediately before writing the claim into a file.**
 >
 > `BC`, `BD` and `BE` all went to plan 60 on 2026-11-29, in one sitting. **`BF` and `BG` went to
 > plan 59 steps 1 and 2 later the same day** — `BF` PASSED (17 tests, the count its commit named),
@@ -216,7 +223,12 @@ check the user runs, and stop.
 > ~~**Twelve sign-offs are now waiting.**~~ ~~**ONE is, as of 2026-11-20: plan 48.**~~ ~~**NONE are,
 > as of 2026-11-21**~~ ~~**TWO are, as of 2026-11-22 — plans 68 and 69**~~ ~~**NONE are, as of
 > 2026-11-23: both were signed the day after they were written.**~~ ~~**ONE IS, AS OF 2026-11-25:
-> PLAN 72.**~~ **TWO ARE, AS OF 2026-11-25 — PLANS 72 AND 73**, rounds thirty-nine and forty, both
+> PLAN 72.**~~ ~~**TWO ARE, AS OF 2026-11-25 — PLANS 72 AND 73**~~ **THREE ARE, AS OF
+> 2026-11-29 — PLANS 72, 73 AND 74**, the third being round forty-one's (`prd/60`, check `BH`),
+> whose q1 is asked alone and whose findings 2, 4 and 6 each change the plan: the cause is one
+> screen's style and not the shared component, a `ScrollView` alone **relocates** the defect
+> rather than fixing it, and `DESIGN.md`:261 describes a mechanism `login.tsx` does not use.
+> **Plans 72 and 73**, rounds thirty-nine and forty, both
 > written in one sitting because the user asked for a second ("continue to another once youre done").
 > **Plan 72** (`prd/58`) — seven questions, **q1 asked alone**, check `AJ`; read its findings 2, 3 and
 > 5 before answering anything, two of which correct the pool entry it came from and one of which
@@ -474,6 +486,45 @@ check the user runs, and stop.
 > **The two sittings collided on numbering** — both drafted as `prd/56`/plan 70, and the second
 > renumbered to `57`/`71` on landing because the first had committed those numbers. **Two sittings in
 > one day take the next two numbers, not the same one twice**; nothing else about either changed.
+>
+> ### Round forty-one RAN 2026-11-29 — **it took the oldest live entry in "What is still
+> owed", the only confirmed defect in that list, and the entry was wrong about which file holds
+> the cause.** It is `prd/60-the-screen-that-cannot-scroll.md` and **plan 74**, **awaiting
+> sign-off: seven questions, q1 asked alone and gating every file touched, check `BH` claimed.**
+> Six findings, three of which change the plan; read findings 2, 4 and 6 before any code. **The
+> sitting was asked for the non-code work while a parallel sitting built plan 59 steps 1 and 2**,
+> so the pool was read, all four candidates were verified live, and the user chose from four
+> rather than from a sweep.
+>
+> **The round's own lesson, and it is the pool rule's third form: a pool entry's named FILE is a
+> hypothesis too.** Round thirty-eight learned the named *hazard* is one, round thirty-nine the
+> named *trigger*; this entry named `MalAttribution` as the absolutely-positioned thing, and
+> `MalAttribution.tsx` holds no positioning at all — the `position: 'absolute'` is
+> `login.tsx`:143's own wrapper, the **only** `attribution:` style key in the repo, with nine
+> other call sites rendering the line in flow. **The correction shrank the blast radius from a
+> shared component to one screen**, and the grep that found it (`grep -rn "attribution:" app/
+> src/`) cost one command.
+>
+> **Second lesson, and it is why the entry's wording must not be built: the entry offered two
+> fixes with an "or" and both are required.** An absolutely-positioned child of a `ScrollView`'s
+> `contentContainerStyle` is positioned against the **content** box, so adding scroll alone
+> leaves the 504px overlap untouched when the content fits and **moves it under the last button**
+> when it does not. **A fix direction stated as a choice in a pool entry is still a hypothesis
+> about the mechanism**, and building this one would have shipped a step whose check passes at
+> one height and fails at the next.
+>
+> **Third, and it is a correction to a different entry that stays:** the 2026-11-12 sweep's note
+> that the same floating attribution covered `privacy.tsx`'s "I understand — continue" button at
+> a 200px viewport **cannot have that cause** — that screen renders the line in flow inside a
+> `ScrollView` and `git log -S"position: 'absolute'"` on it returns no commits, so it has never
+> had one. The note stays as a note; what is corrected is the mechanism it names.
+>
+> **What the round left behind: the pool is non-empty and all three remaining entries were
+> verified live rather than carried on trust**, with two line-number corrections — the NEW badge
+> `Chip` is `app/(tabs)/index.tsx`:**1085** (the entry says 1058) and the monthly sweep's work
+> list is `mal-monthly-sync`:**404** (the entry says 162). `PERSISTED_CACHE_VERSION` is still
+> `v1` and its test still asserts only a non-empty string; both subtree-hiding props are still
+> present at `ProgressMeter.tsx`:75-76 and that badge. **So round forty-two need not sweep.**
 >
 > - ~~**The props react-native-web drops.**~~ **TAKEN by round thirty-eight 2026-11-23 — `prd/56`,
 >   plan 70, SIGNED OFF the same day.** Twelve props, ten files. Three of this entry's own claims
@@ -1570,6 +1621,14 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   open the app and act", not "you are gone for good". **If it is ever picked up, it wants a PRD** —
   what is stored, who reads it and when, is exactly the sort of decision `CLAUDE.md` says starts
   with one.
+- **The login screen is unusable below a 504px viewport — PROMOTED, 2026-11-29.** It is
+  `prd/60-the-screen-that-cannot-scroll.md` and **plan 74** now, round forty-one's pick, awaiting
+  sign-off. The entry is kept below in full, because the plan's Scope depends on the boundary it
+  drew — and **two of its claims were corrected in the writing**: the absolute positioning is
+  `login.tsx`:143's own wrapper rather than `MalAttribution` (nine other call sites render the
+  line in flow, and that component holds no positioning at all), so this is one screen and not a
+  shared component; and its "or" is wrong, because a `ScrollView` alone **relocates** the overlap
+  instead of removing it. The entry, as plan 48 step 2 left it:
 - **The login screen is unusable below a 504px viewport, and the cause is the attribution rather
   than the column. MEASURED 2026-11-21, during plan 48 step 2** — so unlike the entry below this
   one, it is a **confirmed defect**, not a user-seen symptom awaiting reproduction.
@@ -2580,6 +2639,55 @@ and an arc row has **no won't-watch control**, so any arc a real viewer legitima
 that season permanently un-`WATCHED` — which is why the recommendation is to **fold filler into the
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
+
+# Plan 74 — The screen that cannot scroll · **AWAITING SIGN-OFF, written 2026-11-29. Seven questions, q1 asked alone and gating every file touched (step 0), check `BH` claimed. One screen, one script, and exactly one line of either `DESIGN.md` or the container style — never both. No migration, no Edge Function change, no new dependency, no native behaviour change. It is the first plan in this file whose subject is a CONFIRMED defect carried in "What is still owed" rather than a candidate brought by a round**
+
+`prd/60-the-screen-that-cannot-scroll.md`. **Round forty-one's pick, and the oldest live entry in
+that list** — raised and measured 2026-11-21 during plan 48 step 2, at six viewport heights, and
+kept at the top of the list ever since so it would not be read as one of the unreproduced symptoms
+beneath it. The user chose it over three others, all three verified live in the working tree first
+and all three still in the pool.
+
+**The defect, and its arithmetic re-derived on paper rather than read back.** The login screen is
+the app's gate and carries all three ways into the app. `login.tsx`:66 is a plain `View` with
+`flex: 1` and `justifyContent: 'center'` and **no `ScrollView`**, while :143's `attribution`
+wrapper floats at `bottom: 24` and intercepts pointer events. The attribution line is ~28px tall
+(`labelSmall` + `paddingVertical: 6`), so its top edge is at `H - 52`; a 400px column centred in
+`H` has its bottom at `H/2 + 200`. Equal at **H = 504**, both at **y=452** — so below 504 the
+"Create an account or log in" button is covered and **no click reaches it**, and the overlap grows
+1px per 2px of lost height. Below 400 the mark leaves the top. **Neither state is recoverable,
+because the screen does not scroll**, and a half-height window on a 1080p display is about 540px
+of viewport.
+
+**Three findings change the plan, and all three are in the PRD rather than here:** the cause is one
+screen's style and not `MalAttribution` (finding 2 — nine other call sites, one `attribution:` key
+in the repo); **a `ScrollView` alone relocates the overlap rather than fixing it** (finding 4 — an
+absolutely-positioned child of a `contentContainerStyle` is positioned against the content box, so
+it lands in the same place when content fits and under the last button when it does not, which is
+why the entry's "or" must not be built); and `DESIGN.md`:261 names login among the four screens
+that "cap their content at 480px and centre it" when this one caps its three *text blocks*
+individually and shrink-wraps its controls instead (finding 6). **That last one is a trap as much
+as a finding:** q1(b) would make the sentence literally true as a side effect, and **plan 51's
+criterion 7 is the standing rule against choosing an edit in order to vindicate a sentence.**
+
+**The sibling screens already hold the idiom**, which is why this is small: `account.tsx` (three
+branches), `privacy.tsx` and `reset-password.tsx` all use
+`ScrollView style={styles.screen} contentContainerStyle={styles.container}` with `flexGrow: 1`.
+**`login.tsx` is the only onboarding screen that centres a column without one.** `import.tsx` and
+`new-shows.tsx` have no `ScrollView` either and are **explicitly out of scope** — neither centres
+a column and neither has been measured.
+
+**Two constraints a builder must carry.** The check needs the user's dev server, **cleared**: this
+machine's Metro does not rebuild on a file change, and that was found in the *same sitting* as the
+measurement this plan inherits — three runs returned byte-identical bounds while the source said
+otherwise. And **nothing here can be asserted by Jest**: `__tests__/` imports `@/components` zero
+times and no component-rendering infrastructure exists or is proposed, so the verification is a
+browser measurement (`playwright` is still a devDependency and `scripts/capture/` still holds its
+eleven `check-*.mjs` scripts, both having survived the 2026-11-27 deletion of `.design-review/`).
+
+**Criterion 4 is the one that bounds the whole plan: at every height at or above 504px the screen
+is pixel-identical to today.** This is a bug fix, not a redesign, and a change visible at a height
+that already works is a regression whatever else it improves.
 
 # Plan 73 — Four roles with no container · **AWAITING SIGN-OFF, written 2026-11-25. Seven questions, q1 asked alone, plus a STEP 0 GATE — two ARIA facts the existing reading explicitly does not settle, and q2 is unanswerable before it lands. Check `AK` is claimed. No migration, no deploy, no new dependency. REBASES ON PLAN 70: four shared files, and its `AddSeriesDialog` step must land after plan 70's or the two disagree about what that row announces**
 
