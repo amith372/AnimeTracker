@@ -114,7 +114,13 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BK`** — ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BL`** — ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+>
+> **`BK` went to plan 75 (`prd/61`) on 2026-11-29**, round forty-two's PRD, the second of that
+> sitting at the user's instruction. The line was re-read **twice** — once before claiming and
+> once immediately before writing the claim into the file — which is the practice `prd/60`
+> arrived at an hour earlier after losing `BG` between those two moments. **That is the rule now:
+> two reads, not one.**
 >
 > **`BJ` went to plan 59 step 4 on 2026-11-29**, the fourth letter that plan has taken in one
 > sitting. Plan 74's `prd/60` is committed as of that sitting, so `BH` is spent rather than
@@ -260,8 +266,12 @@ check the user runs, and stop.
 > ~~**Twelve sign-offs are now waiting.**~~ ~~**ONE is, as of 2026-11-20: plan 48.**~~ ~~**NONE are,
 > as of 2026-11-21**~~ ~~**TWO are, as of 2026-11-22 — plans 68 and 69**~~ ~~**NONE are, as of
 > 2026-11-23: both were signed the day after they were written.**~~ ~~**ONE IS, AS OF 2026-11-25:
-> PLAN 72.**~~ ~~**TWO ARE, AS OF 2026-11-25 — PLANS 72 AND 73**~~ **THREE ARE, AS OF
-> 2026-11-29 — PLANS 72, 73 AND 74**, the third being round forty-one's (`prd/60`, check `BH`),
+> PLAN 72.**~~ ~~**TWO ARE, AS OF 2026-11-25 — PLANS 72 AND 73**~~ ~~**THREE ARE, AS OF
+> 2026-11-29 — PLANS 72, 73 AND 74**~~ **FOUR ARE — PLAN 75 TOO (`prd/61`, check `BK`),
+> written the same day as 74 because the user asked for a second ("continue to another prd"), the
+> one-per-sitting rule relaxed for that sitting only and NOT amended.** Plan 75's q1 is asked
+> alone and is a cost question nobody else can answer: whether the two probe readings are
+> captured once before the code holding them is deleted. **Plans 72, 73 and 74**, the third being round forty-one's (`prd/60`, check `BH`),
 > whose q1 is asked alone and whose findings 2, 4 and 6 each change the plan: the cause is one
 > screen's style and not the shared component, a `ScrollView` alone **relocates** the defect
 > rather than fixing it, and `DESIGN.md`:261 describes a mechanism `login.tsx` does not use.
@@ -562,6 +572,61 @@ check the user runs, and stop.
 > list is `mal-monthly-sync`:**404** (the entry says 162). `PERSISTED_CACHE_VERSION` is still
 > `v1` and its test still asserts only a non-empty string; both subtree-hiding props are still
 > present at `ProgressMeter.tsx`:75-76 and that badge. **So round forty-two need not sweep.**
+>
+> ### Round forty-two RAN 2026-11-29 — **the SECOND round of one sitting, at the user's
+> instruction ("continue to another prd"), and it brought its own candidate: one this file had
+> already ruled out.** It is `prd/61-the-probes-whose-gates-closed.md` and **plan 75**, **awaiting
+> sign-off: seven questions, q1 asked alone as a step-0 gate, check `BK` claimed.** Eight findings,
+> three of which change the plan, and one of which supplies the enforcement. The one-per-sitting
+> rule is relaxed for this sitting only and is **NOT amended**, exactly as round forty did it.
+>
+> ⚠️ **THE CORRECTION IS TO THIS FILE, AND IT IS WHY THE CANDIDATE WAS INVISIBLE.** Line 804
+> records the four `console.log`s in `GeneratedCandidateRepository.ts` and
+> `RecommendationRepository.ts` as **"deliberate, documented at their declarations, and gated on
+> checks the user still owes (check K and plan 36 step 3's)"** — and adds that the
+> `TODO`/`FIXME`/`XXX`/`HACK` sweep missed them because none of those words appears in them.
+> **That was true when written and both gates closed on 2026-11-23:** check `K` was ticked without
+> its numbers and **plan 37 step 3 is closed as ABANDONED**, so the step that was to delete two of
+> them will never run; plan 36 step 3 landed 2026-11-10 and its check `I` was ticked the same day
+> as `K`. **The sentence is corrected by plan 75 step 4, not here** — it is that plan's own step,
+> and until it lands line 804 is known to be stale. **The lesson: a line in this file that says a
+> thing has already been assessed is the one place a sweep cannot reach, so an assessment with a
+> CONDITION in it has to be re-read when the condition could have resolved.** Three rounds swept
+> past these four sites on the strength of that sentence.
+>
+> **Second finding, and it is why this is not a tidy-up: the cost is not a log line.**
+> `RecommendationRepository.ts`:289 **awaits a batched MAL fetch that exists only for the probe**,
+> one `recs:` key per watched non-root entry across an **uncapped** `sourceSeries` — and the
+> comment prices it itself: *"the extra `recs:` calls are exactly the cost option A would pay in
+> step 3"*. :275 says the union it computes is **deliberately discarded**. So every full
+> `fetchRecommendations` run pays the price of a feature that was never built. **Stated as ours and
+> not as a breach:** the calls go through the shared 30-day `api_cache` at concurrency 12, so no
+> guardrail is violated — but guardrail #3's second list is *our* answer to §6 and this is in
+> tension with its spirit.
+>
+> **Third, and it is the plan's actual decision rather than a finding: deleting the probe is not
+> free.** Neither check ever recorded a number, and plan 37's heading says re-opening step 3 means
+> **"re-running the probe first"** — an instruction that assumes the probe exists. Hence q1,
+> asked alone: capture the two readings once on the user's own library, or accept that reviving
+> plan 37 starts a step further back. **The recommendation is (b), delete outright, and the PRD
+> says in as many words that it is wrong if the user has any intention of returning to plan 37.**
+>
+> **What the round found that makes the guard better than the one anybody would write:** there are
+> **exactly five** `console.*` calls in `src/` + `app/`, four of them these probes, and the fifth
+> is `ErrorBoundary.tsx`:69's `console.error` which `errorBoundary.test.ts`:35 **requires**. So
+> after the deletion a blanket **"no `console.log` in `src/` or `app/`"** assertion collides with
+> nothing the repo wants to keep — where matching `[plan36 probe]` would catch these four and
+> miss the next probe under a new label, which is the realistic failure, since this one was
+> documented, deliberate and still missed three times. **A guard derived from counting the
+> survivors beats a guard written from the symptom.**
+>
+> **The pool is unchanged and still non-empty** — all three entries were re-verified before the
+> asking, and the sweep one's mechanism was traced end to end this sitting so nobody re-derives
+> it: `20260807000002_mal_accounts.sql`:177 deletes the `mal_accounts` row on a 400/401 from MAL's
+> token endpoint, and `mal-monthly-sync`:404 draws its work list from that table. **Round
+> forty-three need not sweep either.** One new note, logged by plan 75's q6 rather than here if
+> that question comes back (a): **`sourceSeries` is uncapped** where every other stage of that
+> pipeline has a cap (`MAX_RECOMMENDATIONS` 60, `MAX_CANDIDATE_DETAILS` 160).
 >
 > - ~~**The props react-native-web drops.**~~ **TAKEN by round thirty-eight 2026-11-23 — `prd/56`,
 >   plan 70, SIGNED OFF the same day.** Twelve props, ten files. Three of this entry's own claims
@@ -2676,6 +2741,58 @@ and an arc row has **no won't-watch control**, so any arc a real viewer legitima
 that season permanently un-`WATCHED` — which is why the recommendation is to **fold filler into the
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
+
+# Plan 75 — The probes whose gates closed · **AWAITING SIGN-OFF, written 2026-11-29, the second PRD of that sitting. Seven questions, q1 asked alone as a step-0 gate (it decides whether a user-run capture goes in front of the deletion), check `BK` claimed. Two repository files, one test assertion, two document lines. No migration, no Edge Function change, no new dependency, and nothing the recommendation pipeline USES is touched. **IT CORRECTS THIS FILE: line 804's assessment of these four sites is stale, and plan 75 step 4 is what fixes it**
+
+`prd/61-the-probes-whose-gates-closed.md`. **Round forty-two's own candidate, and it exists because
+this file said it did not.**
+
+**Four diagnostic probes ship in the client, each declaring itself temporary and naming the step that
+would remove it** — `GeneratedCandidateRepository.ts`:187 ("Removed with the counter", plan 36 step 3)
+with its module-level counter at :80 and mutation sites at :134/:178, and
+`RecommendationRepository.ts`:309, :384 and :487 ("Delete with step 3", plan 37). **Both of those
+steps resolved on 2026-11-23** — plan 36 step 3 landed 2026-11-10 with check `I` ticked, and **plan
+37 step 3 is closed as ABANDONED** with check `K` ticked without its numbers — so neither gate can
+close again and nothing will remove them on its own schedule.
+
+**The cost is not a log line, which is the finding that makes this a plan.**
+`RecommendationRepository.ts`:289 awaits `getAnimeRecommendationsCachedMany` over **one `recs:` key
+per watched non-root entry** across an **uncapped** `sourceSeries`, purely to compute a union that
+:275 says is **deliberately discarded**. The comment prices it itself: *"the extra `recs:` calls are
+exactly the cost option A would pay in step 3."* **So every full `fetchRecommendations` run pays for a
+feature that was never built.** No guardrail is breached — shared 30-day `api_cache`, concurrency 12,
+no tight loop — and the PRD says so rather than overstating it; the tension is with guardrail #3's
+self-imposed half, which is **ours**.
+
+**The decision, and it is q1 asked alone: deleting the probe is not free.** Neither check ever recorded
+a number, and plan 37's heading says re-opening step 3 means "re-running the probe first", which
+assumes the probe exists. So: capture the two readings once on the user's own library (their dev
+server, a real library, a linked MAL account), or delete outright and accept that a revived plan 37
+starts a step further back. **The recommendation is delete outright, and the PRD states the condition
+under which that recommendation is wrong** — any intention of returning to plan 37.
+
+**The guard is derived rather than invented, and it is worth not weakening at sign-off.** There are
+**exactly five** `console.*` calls in `src/` + `app/`; four are these probes and the fifth is
+`ErrorBoundary.tsx`:69's `console.error`, which `errorBoundary.test.ts`:35 **requires**. So a blanket
+**"no `console.log` in `src/` or `app/`"** assertion in `deadCode.test.ts` — whose own header already
+argues this plan's case ("dead code does not come back as dead code") — collides with nothing. A
+narrower match on `[plan36 probe]` would catch these four and miss **the next probe under a new
+label**, which is the realistic failure: this one was documented, deliberate, and still walked past
+three times. **Comments must be stripped before asserting**, per the standing lesson; the helper is at
+`credentialFields.test.ts`:31.
+
+**Two things a builder must carry.** `probeEntryRecs` is consumed **only** at :304-307, so read what
+the deleted block feeds before deleting it — nothing in `__tests__/` covers the pipeline's output end
+to end, so a deletion that took a shared line would be invisible. And **step 2's check has an ordering
+trap, the same class as `AS`:** the "before" list must be read off the app as it stands, because this
+plan removes the only code that could produce the old run. Say it FIRST, not last.
+
+**Explicitly not in it:** plan 37 step 3 (closed as abandoned; this plan does not re-open or re-argue
+it, and `git show 0d91049:prd/21-recommendation-supply.md` is where its design is — a citation that
+resolves through the citation key and **must not be "fixed"**), plan 36, the algorithm and every cap,
+`ErrorBoundary.tsx`'s sanctioned `console.error`, the uncapped `sourceSeries` itself (a note, logged
+by q6), and **a lint rule** — this repo's loop is `npx jest` + `npx tsc --noEmit`, and adding a lint
+step to enforce one rule starts a convention rather than ending one.
 
 # Plan 74 — The screen that cannot scroll · **AWAITING SIGN-OFF, written 2026-11-29. Seven questions, q1 asked alone and gating every file touched (step 0), check `BH` claimed. One screen, one script, and exactly one line of either `DESIGN.md` or the container style — never both. No migration, no Edge Function change, no new dependency, no native behaviour change. It is the first plan in this file whose subject is a CONFIRMED defect carried in "What is still owed" rather than a candidate brought by a round**
 
