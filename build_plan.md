@@ -87,8 +87,8 @@ check the user runs, and stop.
 > **Plan 59 is complete** (steps 1–4 built 2026-11-29, step 5 closed as above); what is left of it
 > is three checks, `BG`, `BI` and `BJ`, one sitting in that order. Nothing else here is buildable
 > as it stands: plan 41 step 3 is a check, **plan 42 is gated on `AP`**, plan 66's two remaining
-> steps are both SQL-editor reads this machine cannot do, and **plans 72, 73, 74, 75 and 76 are all
-> awaiting sign-off** (`prd/58`, `prd/59`, `prd/60`, `prd/61`, `prd/62` — 74 and 75 were both written
+> steps are both SQL-editor reads this machine cannot do, and **plans 72, 73, 74, 75, 76 and 77 are all
+> awaiting sign-off** (`prd/58`, `prd/59`, `prd/60`, `prd/61`, `prd/62`, `prd/63` — 74 and 75 were both written
 > 2026-11-29 by the sitting running alongside the one that built plan 59, and 75 was committed
 > after that sitting had already written this block, which is why it is appended here rather than
 > listed above). **Plan 3's region move is unblocked and is
@@ -145,7 +145,12 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BN`** — ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BO`** — ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+>
+> **`BN` went to plan 77 (`prd/63`) on 2026-11-29**, round forty-four's PRD and the second of
+> that sitting at the user's instruction. Two reads, the second against the working tree; the
+> line had not moved, though a concurrent session committed plan 56 step 3 and plan 55 step 3
+> between them.
 >
 > **`BM` went to plan 76 (`prd/62`) on 2026-11-29**, round forty-three's PRD. **The two-read rule
 > paid for the fifth time, and this is the clearest case of it yet:** the first read said `BL`, and
@@ -309,7 +314,7 @@ check the user runs, and stop.
 > as of 2026-11-21**~~ ~~**TWO are, as of 2026-11-22 — plans 68 and 69**~~ ~~**NONE are, as of
 > 2026-11-23: both were signed the day after they were written.**~~ ~~**ONE IS, AS OF 2026-11-25:
 > PLAN 72.**~~ ~~**TWO ARE, AS OF 2026-11-25 — PLANS 72 AND 73**~~ ~~**THREE ARE, AS OF
-> 2026-11-29 — PLANS 72, 73 AND 74**~~ ~~**FOUR ARE — PLAN 75 TOO**~~ **FIVE ARE, AS OF 2026-11-29 — PLAN 76 TOO (`prd/62`, check `BM`), round forty-three's, the only one of the five whose q1 offers DECLINING as a live option: the entry it comes from says in as many words that the gap is "the sweep misses you until you next open the app and act", not "you are gone for good". Read its findings 2, 3 and 7 before answering anything — 2 says a message alone is not the fix (the sweep's work list cannot tell a dead link from an account that never linked), 3 says the distinguishing fact already exists and needs no new column, and 7 says the state this plan responds to CANNOT BE PRODUCED on this machine, which is why its check is two negative clauses. Its q2 is the one with no recommendation attached. (`prd/61`, check `BK`),
+> 2026-11-29 — PLANS 72, 73 AND 74**~~ ~~**FOUR ARE — PLAN 75 TOO**~~ ~~**FIVE ARE — PLAN 76 TOO**~~ **SIX ARE, AS OF 2026-11-29 — PLAN 77 TOO (`prd/63`, check `BN`), round forty-four's, and **IT CORRECTS THIS FILE**: the pool entry it came from said the persisted shape had not drifted since `v1`, and it had — `dropReason: DropReason | null` became `dropReasons: DropReason[]` eighteen days later and nothing bumped the version. Its q1 is asked alone and is a question about what a guard is FOR (force a decision vs. detect an incompatibility), which finding 5 bears on directly: the 24-hour `maxAge` bound already caps every missed bump at one day, so the exposure this plan is about expired on its own. **FIVE ARE, AS OF 2026-11-29 — PLAN 76 TOO (`prd/62`, check `BM`), round forty-three's, the only one of the five whose q1 offers DECLINING as a live option: the entry it comes from says in as many words that the gap is "the sweep misses you until you next open the app and act", not "you are gone for good". Read its findings 2, 3 and 7 before answering anything — 2 says a message alone is not the fix (the sweep's work list cannot tell a dead link from an account that never linked), 3 says the distinguishing fact already exists and needs no new column, and 7 says the state this plan responds to CANNOT BE PRODUCED on this machine, which is why its check is two negative clauses. Its q2 is the one with no recommendation attached. (`prd/61`, check `BK`),
 > written the same day as 74 because the user asked for a second ("continue to another prd"), the
 > one-per-sitting rule relaxed for that sitting only and NOT amended.** Plan 75's q1 is asked
 > alone and is a cost question nobody else can answer: whether the two probe readings are
@@ -534,6 +539,25 @@ check the user runs, and stop.
 > it.** One grep of `__tests__/` for the constant's name was the whole of it, and it turned a
 > four-constant PRD into a one-constant pool line.
 >
+> - **`PERSISTED_CACHE_VERSION` is held by a comment, where the identical coupling is held by a
+>   test — PROMOTED, 2026-11-29.** It is `prd/63-the-version-a-comment-protects.md` and
+>   **plan 77** now, round forty-four's pick, awaiting sign-off. 🚨 **AND THE ENTRY'S CENTRAL
+>   CLAIM WAS WRONG, which is why the plan is stronger than this entry makes it sound.** The
+>   text below says the stored shape "has NOT drifted since `v1` was set", verified by a diff
+>   across `fc4237f..HEAD` showing "only comment text". **That diff returns two commits, not
+>   one.** The second is `7db10ea` (plan 40 step 3, 2026-11-25): `dropReason: DropReason | null`
+>   became `dropReasons: DropReason[]` — a rename **and** a retype, **eighteen days after `v1`
+>   was set on 2026-11-07** — and the version was never bumped. So the guard this entry calls
+>   weak **would have caught a real miss within three weeks of the constant existing.**
+>   **`prd/61` re-verified this entry on 2026-11-29 and reported the version and the test
+>   unchanged — both true, and neither was the claim that was wrong.** The lesson, and it is
+>   the round's durable deliverable: **re-verifying an entry means re-testing its CLAIM, not
+>   re-reading its subject.** Two things the plan adds that soften it in the other direction:
+>   the harm is a **crash**, not silent wrongness (`toggleDropReason` and
+>   `canonicalDropReasons` both call `.includes` on it, and only `seriesMapping.ts`:193
+>   guards), but the **24-hour `maxAge` bound capped the exposure at about one day and it has
+>   closed by itself** — so it was live for a day, is not live now, and the bound is the real
+>   limit on every missed bump. The entry, as it stood:
 > - **`PERSISTED_CACHE_VERSION` is held by a comment, where the identical coupling is held by a
 >   test.** `src/domain/persistedQueries.ts`:40's own header makes it a standing rule — "bump this
 >   whenever that shape changes", the stored shape being `Series[]` as `seriesMapping.ts` builds it —
@@ -1532,6 +1556,38 @@ future deletion adds its own rows with its own sha rather than re-pointing these
 unbuilt.
 
 ## Standing lessons, kept because each was learned the expensive way
+
+> ### Re-verifying a pool entry means re-testing its CLAIM, not re-reading its subject — **learned 2026-11-29, round forty-four**
+>
+> **The rule:** when a round re-verifies a carried entry before offering it, the thing to re-test is
+> **the sentence the entry is asserting**, not the file the entry is about. Confirming the subject
+> still looks the way the entry describes is not verification; it is re-reading.
+>
+> **The case.** The `PERSISTED_CACHE_VERSION` entry asserted that the persisted `Series` shape **had
+> not drifted** since `v1` was set, and recorded how it knew: a diff of three files across
+> `fc4237f..HEAD` showing "only comment text". On that basis it concluded "a missing guard, not a
+> live bug", and it was carried that way through at least two rounds. **The diff returns two
+> commits.** The second, `7db10ea` (plan 40 step 3, 2026-11-25), renamed *and* retyped a field —
+> `dropReason: DropReason | null` → `dropReasons: DropReason[]` — **eighteen days after `v1` was set**,
+> with no bump. The entry had been wrong since the day that landed.
+>
+> **And the re-verification that should have caught it did not, which is the whole lesson.**
+> `prd/61`'s sitting re-verified this entry on 2026-11-29 and reported: the version is still `v1`,
+> and its test still asserts only a non-empty string. **Both statements were true.** Neither was the
+> entry's claim. The constant and the test were the entry's *subject*; "the shape has not drifted"
+> was its *claim*, and nothing re-ran the diff that produced it.
+>
+> **What this costs when it goes unnoticed:** the entry was ranked and offered as the weakest of its
+> group, on the strength of the claim that there was no live defect behind it — so the ordering of
+> the candidate pool was itself derived from the error. A guard that would have caught a real miss
+> within three weeks of the constant existing was being described as a nice-to-have.
+>
+> **How to apply it.** If an entry says "X has not happened", re-run whatever established that, and
+> say in the round's findings *which command you ran*. If an entry cites a diff, re-run the diff —
+> the range is in the entry, so it costs one command. If it cites a grep, re-run the grep. An entry
+> whose claim cannot be cheaply re-tested should say so, so the next round knows it is carrying
+> trust rather than a measurement. **This is the sharper form of the lesson already here that a
+> pool entry's named hazard and trigger are both hypotheses:** so is its named *all-clear*.
 
 > ### A check whose subject is a document is not written — **decided 2026-11-27, by the user, as a class**
 >
@@ -2832,6 +2888,55 @@ and an arc row has **no won't-watch control**, so any arc a real viewer legitima
 that season permanently un-`WATCHED` — which is why the recommendation is to **fold filler into the
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
+
+# Plan 77 — The version a comment protects · **AWAITING SIGN-OFF, written 2026-11-29, the second PRD of that sitting. Seven questions, q1 asked alone, check `BN` claimed. One test file, two comments, and one constant. No migration, no Edge Function change, no new dependency, no screen touched. **IT CORRECTS THIS FILE: the pool entry it came from asserts the persisted shape has not drifted, and it drifted eighteen days after the version was set**
+
+`prd/63-the-version-a-comment-protects.md`. **An inherited candidate**, put up against Phase 13's
+unmemoized list rows, the three untested `mal-monthly-sync` ports, and one the round brought (the
+session-expired message a guest cannot act on), and chosen by the user.
+
+🚨 **The entry was wrong about the one thing that decides the plan's shape.** It says the stored
+shape "has NOT drifted since `v1` was set", verified by diffing `series.ts`, `types.ts` and
+`seriesMapping.ts` across `fc4237f..HEAD` and finding "only comment text". **That range holds two
+commits.** The one it missed is `7db10ea` — plan 40 step 3, 2026-11-25 — where
+`dropReason: DropReason | null` became `dropReasons: DropReason[]`, **a rename and a retype in one
+commit, eighteen days after `v1` was set on 2026-11-07**, with no bump. **So the guard the entry
+calls weak would have caught a real miss within three weeks of the constant existing**, which is a
+much stronger case for building it than the entry makes.
+
+**And `prd/61` re-verified this entry on 2026-11-29**, reporting `PERSISTED_CACHE_VERSION` still `v1`
+and its test still asserting only a non-empty string. **Both true; neither was the claim that was
+wrong.** The round's durable lesson, and it belongs in Standing lessons rather than only here:
+**re-verifying a pool entry means re-testing its CLAIM, not re-reading its subject.**
+
+**Two findings cut the other way and the plan says so rather than overselling itself.** The harm is
+a **crash**, not silent wrongness — a renamed field means an old blob holds no `dropReasons` key at
+all, so it reads `undefined`, and `canonicalDropReasons`/`toggleDropReason` both call `.includes` on
+it (`seriesMapping.ts`:193's `?? []` is the only one of four readers that guards, which makes that
+line load-bearing in a way nobody wrote down). **But `PERSISTED_MAX_AGE_MS` discards any blob over
+24 hours old**, so a pre-2026-11-25 blob could not reach today's code: the window was about a day
+wide and **closed by itself**. It was live for a day; it is not live now. **That reframes the
+guard — the bound already caps every missed bump at one day, so the version segment's job is
+narrower than `CLAUDE.md`'s Conventions imply, and the case is for a CHEAP guard rather than a
+thorough one.**
+
+**Finding 8 is the design constraint and it is why this is a PRD and not a one-line test.** Two
+classes must **not** fire, or the bump becomes a reflex and stops meaning anything: **`status` is
+derived, not stored** (changing `deriveSeriesStatus` changes values, not shape, and revalidation
+fixes a stale value on the same launch), and **an added *optional* field** is still satisfied by an
+old blob. What must fire is a field **removed, renamed, or retyped so the old value misreads** —
+exactly the one change that happened.
+
+**Finding 6: two queries are persisted, not one**, and the constant's comment names only `Series[]`.
+The allowlist also admits `['library', userId, 'meta']`, whose two nullable timestamps can drift
+independently — so the comment is already wrong by omission, and whatever is pinned pins both
+shapes.
+
+**Four options, and the recommendation is deliberately not the most thorough one:** a golden-fixture
+hash would catch the most and is **not** recommended, because it fires on both harmless classes with
+the least informative failure. The recommendation is a compile-time `Record<keyof Series, true>` key
+pin (free, runs on every `tsc`, names the field) plus one named assertion for the retype class that
+has precedent.
 
 # Plan 76 — The sweep that forgets you · **AWAITING SIGN-OFF, written 2026-11-29. Seven questions, q1 asked alone AND IT IS THE ONLY q1 IN THE FIVE WAITING PLANS THAT OFFERS DECLINING AS A LIVE OPTION — the entry it comes from argues for the decline itself. Check `BM` claimed. One domain function, one notice, two document lines at most. No migration, no new dependency, and no sentence a user already sees is touched. **ITS CHECK CANNOT REACH ITS OWN SUCCESS CRITERION 1**, and that is stated in the plan rather than discovered at the check**
 
