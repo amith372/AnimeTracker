@@ -13,9 +13,11 @@
 // that code did and passes the day someone corrects the bug.
 //
 // **Mutation-checked, one mutation at a time, and this table is what was measured rather than
-// what was hoped for.** Six mutations of `recomputeNotice`, each run on its own: every one fails,
+// what was hoped for.** Seven mutations of `recomputeNotice`, each run on its own: every one fails,
 // and no two produce the same set of failures, which is the property that matters — a mutation
-// with the same signature as another is a case the suite cannot tell apart.
+// with the same signature as another is a case the suite cannot tell apart. (The seventh arrived
+// with step 2, which is also when the sixth row's expectation changed; both were re-measured
+// rather than carried over.)
 //
 //  | mutation of the function                       | failing cases |
 //  |---|---|
@@ -25,14 +27,16 @@
 //  | make the standing clause unconditional         | the requested EMPTY row, "never claims a list from last time", blank-cause/EMPTY, the clause implication |
 //  | drop the standing clause                       | the requested ROWS row, "exactly once", the three blank-cause/ROWS rows |
 //  | drop the blank-cause guard                     | the five blank-cause rows |
+//  | use one shared substitute for a blank cause    | blank-cause/NONE alone |
 //
 // **"Each mutation fails its own case and no other" is not achievable here, and the PRD's phrase
-// should be read as the property above.** Four of the seventeen cases are *property sweeps* over
+// should be read as the property above.** Four of the cases are *property sweeps* over
 // the whole input grid; a sweep that did not fire alongside the row it generalizes would be
 // asserting nothing. The first draft was worse than that for a different reason, recorded at the
 // blank-cause block below.
 import {
   LIST_FROM_LAST_TIME,
+  LOAD_FAILED_FALLBACK,
   REFRESH_FAILED_FALLBACK,
   recomputeNotice,
   type RecomputeNotice,
@@ -112,7 +116,10 @@ describe('the wording', () => {
     ['   ', 'ROWS', { kind: 'NOTICE', line: `${REFRESH_FAILED_FALLBACK} ${LIST_FROM_LAST_TIME}` }],
     ['\n', 'ROWS', { kind: 'NOTICE', line: `${REFRESH_FAILED_FALLBACK} ${LIST_FROM_LAST_TIME}` }],
     ['', 'EMPTY', { kind: 'NOTICE', line: REFRESH_FAILED_FALLBACK }],
-    ['', 'NONE', { kind: 'TERMINAL', message: REFRESH_FAILED_FALLBACK }],
+    // The substitute is state-dependent, which is step 2's correction rather than step 1's design:
+    // with nothing on screen there was no refresh to fail, so the error view says it could not
+    // load. Both constants are only ever reached when `userFacingMessage` recognized nothing.
+    ['', 'NONE', { kind: 'TERMINAL', message: LOAD_FAILED_FALLBACK }],
   ];
 
   test.each(blankCauseCases)('a blank cause (%j) over %s falls back to the sentence that is always true', (cause, list, expected) => {

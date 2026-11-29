@@ -46,8 +46,8 @@ export type RecomputeNotice =
   | { kind: 'TERMINAL'; message: string };
 
 /**
- * What the screen falls back to when nothing recognizable threw — the `fallback` argument the
- * boundary hands `userFacingMessage`.
+ * What a **refresh** falls back to when nothing recognizable threw — the `fallback` argument the
+ * boundary hands `userFacingMessage` for a run that had a list underneath it.
  *
  * `prd/45` q4a proposed one sentence, "Couldn't refresh — this is the list from last time.", and it
  * is **split in two here** because its second half is conditional and its first half is not. Left
@@ -57,6 +57,17 @@ export type RecomputeNotice =
  * true and this function adds the half that sometimes is.
  */
 export const REFRESH_FAILED_FALLBACK = "Couldn't refresh.";
+
+/**
+ * What a **first load** falls back to instead — the full-screen error view's sentence, above its
+ * "Try again".
+ *
+ * A second constant rather than one shared sentence, because "Couldn't refresh." is simply false
+ * on the path that has nothing on screen to refresh: `prd/45`'s criterion 1 is about a cold tab
+ * that has never shown a list. Both are only ever read when `userFacingMessage` recognized nothing
+ * — offline and an expired session have their own sentences and are the two common failures.
+ */
+export const LOAD_FAILED_FALLBACK = "Couldn't load your recommendations.";
 
 /**
  * The standing clause about the screen (q4a(a)'s second half): what the user is looking at, given
@@ -106,8 +117,11 @@ export function recomputeNotice(input: {
 }): RecomputeNotice {
   // Blank is not a sentence. Guarded rather than trusted because the two callers derive `cause`
   // differently — one from `userFacingMessage`, one from a fixed string — and a notice slot
-  // holding an empty line is a failure that reports itself as a success.
-  const cause = input.cause.trim() === '' ? REFRESH_FAILED_FALLBACK : input.cause.trim();
+  // holding an empty line is a failure that reports itself as a success. Which substitute depends
+  // on the state for the same reason the two constants exist: with nothing on screen, "Couldn't
+  // refresh." describes something the user did not do.
+  const substitute = input.list === 'NONE' ? LOAD_FAILED_FALLBACK : REFRESH_FAILED_FALLBACK;
+  const cause = input.cause.trim() === '' ? substitute : input.cause.trim();
   if (input.list === 'NONE') return { kind: 'TERMINAL', message: cause };
   if (!input.requested) return { kind: 'SILENT' };
   return { kind: 'NOTICE', line: input.list === 'ROWS' ? `${cause} ${LIST_FROM_LAST_TIME}` : cause };

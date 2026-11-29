@@ -78,6 +78,9 @@ import {
   type MinEpisodeThreshold,
 } from '@/domain/recommendations';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
+// plan 59 step 1's module. Only its first-load sentence is read yet; `recomputeNotice` itself
+// comes into use in step 4, when the notice above the list is what renders.
+import { LOAD_FAILED_FALLBACK } from '@/domain/recomputeNotice';
 import { LinearGradient } from 'expo-linear-gradient';
 import { depth, minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
@@ -189,6 +192,23 @@ export default function RecommendScreen() {
    * while a list is already on screen reports its progress *beside* that list instead of replacing
    * it with a spinner, because the list that is there is still the best answer we have until a
    * better one arrives.
+   *
+   * **The `.catch` is plan 59 step 2, and it is the half of the reporting that was missing
+   * outright** (`prd/45`'s finding 3 / q1(a)). `fetchRecommendations` has no `try`/`catch` of its
+   * own and reports through the callback below, so a *rejection* — offline, an expired session, any
+   * Postgres error, and the library read at its first statement is where that happens — reached
+   * nothing at all: no `FAILED` event, no handler here, and no global rejection handler anywhere in
+   * the app. A first load therefore sat on "Loading..." forever with no retry, and a refresh left
+   * the header's `ActivityIndicator` permanently where the refresh button belongs, because the
+   * spinner is rendered for as long as `recomputeMessage` is non-null (:411-414) and only the
+   * `READY`/`FAILED` branches ever cleared it. The screen could not be retried without navigating
+   * away from it.
+   *
+   * **The catch stays here rather than inside the pipeline**, which is `prd/45`'s constraint and
+   * not an accident of where it was easiest: giving `fetchRecommendations` an internal `try`/`catch`
+   * that emitted `FAILED` would make every caller's error handling implicit and would change a
+   * shared repository for one screen's benefit. The screen that called it is the screen that says
+   * so.
    */
   function load(opts?: { bypassCache?: boolean; keepVisible?: boolean }) {
     const keepVisible = opts?.keepVisible ?? false;
@@ -221,7 +241,24 @@ export default function RecommendScreen() {
           if (!keepVisible) setState({ kind: 'ERROR', message: progress.message });
           break;
       }
-    }, { bypassCache: opts?.bypassCache });
+    }, { bypassCache: opts?.bypassCache }).catch((e: unknown) => {
+      // Clearing `recomputeMessage` first and unconditionally is the fix for the permanent
+      // spinner: it is what hands the refresh button back, and it has to happen on both branches
+      // because a rejection can arrive with a progress message on screen either way.
+      setRecomputeMessage(null);
+      // Same shape as the `FAILED` branch above, for the same reason — a list already on screen
+      // survives a failed recompute, a first load has nothing to fall back on and reports. What is
+      // deliberately missing until step 4 is the one-line notice for the `keepVisible` half: this
+      // step makes the screen usable again after a failure, and says nothing about it yet.
+      //
+      // `userFacingMessage` rather than `e.message`: a PostgrestError's wording is written for a
+      // developer ("JWT expired"), and this message goes into the full-screen ERROR view the user
+      // reads. The caught-rejection path is the one that *can* map, which is why `prd/45` q4a
+      // leaves the pipeline's own `FAILED` string where it is instead of routing it through here.
+      if (!keepVisible) {
+        setState({ kind: 'ERROR', message: userFacingMessage(e, LOAD_FAILED_FALLBACK) });
+      }
+    });
   }
 
   // Hydrate from the stored list, once, as soon as both it and the library it has to be compared

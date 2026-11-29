@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ ~~**AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.**~~ **AND AN EIGHTEENTH, 2026-11-29: `BC`, `BD` AND `BE` ALL WENT TO PLAN 60 IN ONE SITTING — step 1's test run, step 2's deploy, step 3's curl — so the next one takes `BF`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** ~~**AND A NINETEENTH, THE SAME DAY: `BF` went to plan 59 step 1, so the next one takes `BG`.**~~ — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ ~~**AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.**~~ **AND AN EIGHTEENTH, 2026-11-29: `BC`, `BD` AND `BE` ALL WENT TO PLAN 60 IN ONE SITTING — step 1's test run, step 2's deploy, step 3's curl — so the next one takes `BF`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** ~~**AND A NINETEENTH, THE SAME DAY: `BF` went to plan 59 step 1, so the next one takes `BG`.**~~ ~~**AND A TWENTIETH, THE SAME DAY: `BG` went to plan 59 step 2, so the next one takes `BH`.**~~ — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -521,8 +521,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the newest is plan 59 step 1's `BF`
-(2026-11-29), which is one command in this repo and needs no device, no network and no deploy.**
+These do not block the region move. Clear them whenever — **the newest is plan 59 step 2's `BG`
+(2026-11-29): a build with the network off, and the one check here whose "before" is the bug
+itself — a screen that spins forever. `BF`, step 1's one command, PASSED the same day it was
+written.**
 Then **plan 60's `BC`,
 `BD` and `BE` (2026-11-29). `BC` PASSED the same day, so the two left are `BD` (one Edge
 Function deploy, then four looks at Discover) and `BE` (two curls, which mean nothing until
@@ -559,17 +561,35 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **BF. Plan 59 step 1 — does the new decision module's test pass, and is it the file that
-  was mutation-checked?** Written 2026-11-29. **One command, in this repo. No device, no network,
-  no deploy, nothing to install.**
-  ```
-  npx jest __tests__/recomputeNotice.test.ts
-  ```
-  **Pass:** `Tests: 17 passed, 17 total`, and the suite reported as passed. **Failure looks like:**
-  any failing case, or a different total — a different total means the file on disk is not the one
-  the six mutations were run against, which is the only thing this check is for. The module decides
-  what "For you" says when a refresh fails; nothing on screen uses it yet, so there is nothing to
-  look at in the app and this check deliberately does not ask you to.
+- [ ] **BG. Plan 59 step 2 — can "For you" be retried after it fails?** Written 2026-11-29.
+  **A build of the app, and your network turned off** (the same method as check `T`). No deploy,
+  no SQL, no MAL account. The app has to be rebuilt or reloaded first so that it is running this
+  change — on web the dev server does **not** rebuild on a file change, so it has to be
+  `npx expo start --clear`; on the emulator, pin the Metro URL after the relaunch. **Ask me to
+  start either and I will, or start it yourself — I will not start a device or Metro without your
+  say-so.**
+
+  **Two observations, with the network off:**
+  1. **A cold "For you" tab, Recommended, with nothing stored for this account.** It must reach the
+     error view with its **"Try again"** button within a few seconds.
+  2. **Then with a list on screen** (turn the network back on, let the list load, turn it off
+     again), press the **refresh** icon in the header. The list must stay where it is, and the
+     spinner that replaces that icon must **turn back into a pressable refresh button**.
+
+  **Failure looks like:** still spinning after ten seconds in either observation, or a header that
+  never gives the button back — that is the exact bug this step exists to remove, and before this
+  change the only way out of it was to navigate away from the screen. **What this step deliberately
+  does NOT do:** say anything about the failure in observation 2. The list stays, the button comes
+  back, and no new line appears. That line is step 4, and if you see one now something is wrong.
+
+- [x] **BF. PASSED 2026-11-29, the day it was written — 17 passed.** ~~Does the new decision
+  module's test pass, and is it the file that was mutation-checked?~~ The user ran
+  `npx jest __tests__/recomputeNotice.test.ts` and reported **17 passed**, the count the commit
+  named — so the mutation result belongs to the file that is actually on disk, which is the only
+  thing this check was for. **Step 2, built in the same sitting afterwards, changed one expectation
+  in that same file** (the blank-cause/NONE row, which now expects the first-load sentence rather
+  than the refresh one) **and added a seventh mutation; the total is still 17 and still green.**
+  Recorded rather than smoothed over: the pass belongs to the file as it was when it was run.
 
 - [x] **BC. PASSED 2026-11-29, the day it was written — 61 passed.** ~~Does the new gate's test
   pass, and is it the file that was mutation-checked?~~ The user ran

@@ -25,11 +25,14 @@ check the user runs, and stop.
 > `BE`, written into `CHECKS.md` and meant to be run in that order. `prd/46` stays until they
 > report.
 >
-> **Plan 59 step 1 landed 2026-11-29** — `src/domain/recomputeNotice.ts` and its test, with check
-> `BF` owed. **So "continue" now means plan 59 step 2**, the `catch` at `load()`'s boundary. ⚠️
-> **Read the plan's three carried notes first**, the first of which says the failure line must
-> *not* be written into `recomputeMessage`; step 1's module header carries the fourth thing a
-> builder needs, which is why its input is a tri-state and not the boolean the sign-off named.
+> **Plan 59 steps 1 and 2 landed 2026-11-29**, in one sitting — the pure module with its test
+> (check `BF`, **PASSED**) and the `catch` at `load()`'s boundary (check `BG`, **open, and it needs
+> a build with the network off**). **So "continue" now means plan 59 step 3**, threading
+> `requested` through `load` — and `onRetry={() => load({ requested: true })}` lands in that same
+> step, not after it. ⚠️ **Read the plan's three carried notes first**, the first of which says the
+> failure line must *not* be written into `recomputeMessage`; step 1's module header carries the
+> fourth thing a builder needs, which is why its input is a tri-state and not the boolean the
+> sign-off named.
 > `prd/44`'s deletion is still owed in the sitting plan 59's **last** step lands. Re-read this line
 > in the working tree before starting: this file has been worked by two sessions at once three
 > times.
@@ -82,11 +85,12 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BG`** — ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BH`** — ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
-> `BC`, `BD` and `BE` all went to plan 60 on 2026-11-29, in one sitting. **`BF` went to plan 59
-> step 1 later the same day** — the letter line in the working tree was re-read immediately before
-> claiming it, and `git log` showed no commit this session did not make.
+> `BC`, `BD` and `BE` all went to plan 60 on 2026-11-29, in one sitting. **`BF` and `BG` went to
+> plan 59 steps 1 and 2 later the same day** — `BF` PASSED (17 tests, the count its commit named),
+> `BG` is open. The letter line in the working tree was re-read immediately before each claim, and
+> `git log` showed no commit this session did not make.
 >
 > A–Z, AA–AZ and `BA`/`BB` are spent. **A letter is taken when a PRD claims it, not when the check
 > is run.** ⚠️ **Re-read this line in the working tree immediately before claiming one, and again
@@ -2970,7 +2974,7 @@ sibling proxies' `typeof id`, **has since been fixed by plan 61 step 4**; both f
 standing. `mal-push`, `malPutAuthed` and `malProxy.ts` are untouched (plan 55 owns all three),
 `offset % BROWSE_PAGE_SIZE` was not added, and `BROWSE_PAGE_SIZE` stayed in `index.ts`.
 
-# Plan 59 — The refresh that never comes back · **STEP 1 BUILT 2026-11-29 — `src/domain/recomputeNotice.ts` plus `__tests__/recomputeNotice.test.ts`, 17 cases, and six mutations of the function each caught with a signature no other mutation produces. CHECK `BF` IS OWED (the user runs the one test file). ONE DEPARTURE FROM THE SIGN-OFF, DECIDED WITH THE USER THE SAME DAY: the module's second input is a tri-state `list: 'NONE' | 'EMPTY' | 'ROWS'`, not the `hasVisibleList` boolean the sign-off named — finding 2 needs "has rows" and edge case 4 needs "is there a list at all", an empty READY list answers those two differently, and one boolean cannot say both. The module header states this; STEP 4 CONSUMES IT. STEPS 2–5 UNBUILT, and the test's own header records that "each mutation fails its own case and no other" is not achievable where four cases are property sweeps. · SIGNED OFF 2026-11-19, the day it was written, all nine as recommended. The re-read of the answers together found that q2's answer, taken literally, re-creates the permanent spinner this plan exists to remove — so the failure line gets its OWN state in the shared slot. Five steps, the first buildable thing on this file after plan 52**
+# Plan 59 — The refresh that never comes back · **STEPS 1 AND 2 BUILT 2026-11-29, IN ONE SITTING. STEP 1: `src/domain/recomputeNotice.ts` plus `__tests__/recomputeNotice.test.ts`, 17 cases, and SEVEN mutations of the function each caught with a signature no other mutation produces. CHECK `BF` PASSED THE SAME DAY — 17 tests, the count its commit named, so step 1 is closed. STEP 2: the `.catch` at `load()`'s boundary in `recommend.tsx`, which clears `recomputeMessage` unconditionally (that is what hands the refresh button back) and sends a first-load failure to the existing ERROR view through `userFacingMessage`; it says nothing yet about a failure under a visible list, which is step 4. CHECK `BG` IS OWED — the user's, and it needs a build with the network off. STEP 2 ALSO CORRECTED STEP 1's wording: the one fallback sentence became two (`REFRESH_FAILED_FALLBACK`, `LOAD_FAILED_FALLBACK`), because "Couldn't refresh." is false on the path that has nothing on screen to refresh, and the blank-cause substitute now picks by state — the seventh mutation, and the one blank-cause row whose expectation changed. ONE DEPARTURE FROM THE SIGN-OFF, DECIDED WITH THE USER THE SAME DAY: the module's second input is a tri-state `list: 'NONE' | 'EMPTY' | 'ROWS'`, not the `hasVisibleList` boolean the sign-off named — finding 2 needs "has rows" and edge case 4 needs "is there a list at all", an empty READY list answers those two differently, and one boolean cannot say both. The module header states this; STEP 4 CONSUMES IT. STEPS 2–5 UNBUILT, and the test's own header records that "each mutation fails its own case and no other" is not achievable where four cases are property sweeps. · SIGNED OFF 2026-11-19, the day it was written, all nine as recommended. The re-read of the answers together found that q2's answer, taken literally, re-creates the permanent spinner this plan exists to remove — so the failure line gets its OWN state in the shared slot. Five steps, the first buildable thing on this file after plan 52**
 
 > 🧹 **When this plan lands, delete `prd/44` in the same sitting** (plan 58's PRD, kept only because this plan's `prd/45` cites it once). Decided 2026-11-23 — see the banner's table.
 
