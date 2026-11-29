@@ -71,8 +71,8 @@ check the user runs, and stop.
 > **Plan 59 is complete** (steps 1–4 built 2026-11-29, step 5 closed as above); what is left of it
 > is three checks, `BG`, `BI` and `BJ`, one sitting in that order. Nothing else here is buildable
 > as it stands: plan 41 step 3 is a check, **plan 42 is gated on `AP`**, plan 66's two remaining
-> steps are both SQL-editor reads this machine cannot do, and **plans 72, 73, 74 and 75 are all
-> awaiting sign-off** (`prd/58`, `prd/59`, `prd/60`, `prd/61` — 74 and 75 were both written
+> steps are both SQL-editor reads this machine cannot do, and **plans 72, 73, 74, 75 and 76 are all
+> awaiting sign-off** (`prd/58`, `prd/59`, `prd/60`, `prd/61`, `prd/62` — 74 and 75 were both written
 > 2026-11-29 by the sitting running alongside the one that built plan 59, and 75 was committed
 > after that sitting had already written this block, which is why it is appended here rather than
 > listed above). **Plan 3's region move is unblocked and is
@@ -129,7 +129,14 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BM`** — ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BN`** — ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+>
+> **`BM` went to plan 76 (`prd/62`) on 2026-11-29**, round forty-three's PRD. **The two-read rule
+> paid for the fifth time, and this is the clearest case of it yet:** the first read said `BL`, and
+> by the second — taken immediately before writing this claim — a concurrent session had taken `BL`
+> for plan 56 step 2 and advanced the line to `BM`. That session's work was still **uncommitted** at
+> that moment, so `git log` would not have caught it either. **So the second read has to be of the
+> working tree, not of the log.**
 >
 > **`BL` went to plan 56 step 2 on 2026-11-29**, the depth weight. The line was re-read twice,
 > as the rule below requires — once before claiming and once immediately before writing the
@@ -286,7 +293,7 @@ check the user runs, and stop.
 > as of 2026-11-21**~~ ~~**TWO are, as of 2026-11-22 — plans 68 and 69**~~ ~~**NONE are, as of
 > 2026-11-23: both were signed the day after they were written.**~~ ~~**ONE IS, AS OF 2026-11-25:
 > PLAN 72.**~~ ~~**TWO ARE, AS OF 2026-11-25 — PLANS 72 AND 73**~~ ~~**THREE ARE, AS OF
-> 2026-11-29 — PLANS 72, 73 AND 74**~~ **FOUR ARE — PLAN 75 TOO (`prd/61`, check `BK`),
+> 2026-11-29 — PLANS 72, 73 AND 74**~~ ~~**FOUR ARE — PLAN 75 TOO**~~ **FIVE ARE, AS OF 2026-11-29 — PLAN 76 TOO (`prd/62`, check `BM`), round forty-three's, the only one of the five whose q1 offers DECLINING as a live option: the entry it comes from says in as many words that the gap is "the sweep misses you until you next open the app and act", not "you are gone for good". Read its findings 2, 3 and 7 before answering anything — 2 says a message alone is not the fix (the sweep's work list cannot tell a dead link from an account that never linked), 3 says the distinguishing fact already exists and needs no new column, and 7 says the state this plan responds to CANNOT BE PRODUCED on this machine, which is why its check is two negative clauses. Its q2 is the one with no recommendation attached. (`prd/61`, check `BK`),
 > written the same day as 74 because the user asked for a second ("continue to another prd"), the
 > one-per-sitting rule relaxed for that sitting only and NOT amended.** Plan 75's q1 is asked
 > alone and is a cost question nobody else can answer: whether the two probe readings are
@@ -1727,6 +1734,20 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 
 Carried forward from finished work. Most are not scheduled and most are not confirmed defects — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such. ~~**Nothing here is a confirmed defect as of 2026-11-15**~~ — **that stopped being true on 2026-11-21: the 504px login entry at the top of this list IS a confirmed defect**, measured at six viewport heights during plan 48 step 2, and it is first precisely so the distinction between it and the unreproduced entry below it is unmissable. The earlier confirmed one — the selected Catch-up kind tab with no label, reported with a screenshot and confirmed in code and arithmetic the same hour — was fixed the same day and is gone from this list rather than sitting in it, which is what an *un*reproduced entry is meant to be read against.
 
+- **A dead MyAnimeList link drops the account out of the monthly sweep's work list, silently —
+  PROMOTED, 2026-11-29.** It is `prd/62-the-sweep-that-forgets-you.md` and **plan 76** now,
+  round forty-three's pick, awaiting sign-off. The entry is kept below in full, because the
+  plan's Scope rests on what it does and does not claim — and **three of its claims moved in the
+  writing**: the work-list line is **:404**, not :162 (and the delete is
+  `20260807000002_mal_accounts.sql`:**177**); a notice is **not** the fix on its own, because the
+  work list cannot tell a dead link from a guest or an account that never linked, both of which
+  are correctly absent from it; and the entry's "a stored 'we dropped you' fact" is **already
+  there** — `user_library_meta.initial_import_completed_at` is stamped only from the MAL import
+  screen, which only a MAL-linked account is ever sent to, and it survives the delete (the
+  cascade is on `auth.users`). **No new column is needed for the recommended option.** One thing
+  the entry could not have known: **the state cannot be produced on this machine**, since there
+  is no unlink action anywhere in the app, so the plan's check is two negative clauses and says
+  so. The entry, as 2026-11-22 left it:
 - **A dead MyAnimeList link drops the account out of the monthly sweep's work list, silently — the
   one side effect `prd/38` names that plan 52 did NOT fix, recorded here 2026-11-22 rather than
   invented into step 5.** `mal-monthly-sync`:162 draws its list as
@@ -2240,6 +2261,41 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   it says "a guest's cache write always fails", which reads as pre-Phase-12 — a Supabase anonymous
   user holds the `authenticated` role, not `anon`. **Check that before designing from it**; if the
   comment is wrong it is also a `prd/36`-class stale comment.
+- **`user_library_meta.last_sync_at` is written in two places and read in none — found by round
+  forty-three, 2026-11-29, deliberately NOT folded into plan 76.** `AnimeRepository.ts`:530
+  (`markInitialImportComplete`) and :631 (the additive sync's bookkeeping) both write it; a
+  full-repo grep returns six hits and **not one of them is a read** — the other four are the
+  column definition, two of its own comments and `SPECS.md`:72. **This is the same shape as the
+  error guardrail #6 records in as many words** about `user_metadata.mal_user_id` ("written in
+  four places and read in none"), which is the precedent for what to do about it. It is also
+  **misnamed for the one job anyone would want it for**: it means "when the user last pressed
+  Check for new seasons", never "when the sweep last ran" — the cron path writes no timestamp
+  anywhere, which is *why* `prd/52` q1 (has the monthly-sync cron ever fired at all?) cannot be
+  answered from this machine. **Kept out of plan 76 on purpose:** it reaches a client
+  repository, a migration and `SPECS.md` §6, and folding it would make a one-screen plan a
+  three-layer one — the standing lesson. Plan 76's q5 can pull it in; the default is no.
+- **Phase 13's finding 2 is ALREADY FIXED, and the entry above should not be read as live —
+  measured 2026-11-29 by round forty-three.** `PLAN.md`:154-163 calls `useCatchUp` "unmemoized
+  and the root cause of a bug already documented in-repo", and names it as the one finding to
+  fix first because it has "an actual observed bug behind it". `RecommendationRepository.ts`:100
+  now reads `useMemo(() => getCatchUpEntries(series), [series])`, with a comment that describes
+  the **fix** rather than the bug and cites the same structural-sharing rule the backlog
+  prescribes. **So Phase 13's own suggested order is spent**, and a round picking that candidate
+  starts from finding 1, which IS live and was re-measured the same day: **zero `React.memo`
+  anywhere in `app/` or `src/`**, against **12 inline `renderItem` closures**. Finding 3
+  (`SquareCheckbox` building its style inline) is live too; finding 5's `elevation` bullet is
+  mostly paid, plan 28 step 2 having moved it into `Palette`/`depth()` with only
+  `app/(tabs)/_layout.tsx`:46 and `AppSearchbar.tsx`:71 left as raw literals.
+- ~~**An account that linked MAL before 2026-10-14 and never signs in through MAL again has no
+  `mal_username`**~~ — **OBSOLETE, retired 2026-11-29 by round forty-three.** The entry said such
+  an account's sidebar "reads 'Welcome back' rather than a name" and was "worth a backfill
+  function only if such an account turns out to exist". **Plan 31 step 4 removed the field
+  outright** on 2026-11-08 — MAL's `name` is no longer requested, and `mal_username` is written
+  `null` on every sign-in and link — so *every* account now reads "Welcome back", the case the
+  entry singles out is no longer a case, and **the backfill it contemplates cannot be written
+  without re-adding the §3(c) exposure guardrail #6 records removing.** Not a defect and not a
+  candidate. Struck rather than deleted, because "the sidebar greeting falls back to 'Welcome
+  back'" is cited from guardrail #6 and a reader arriving from there needs to find this.
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -2760,6 +2816,67 @@ and an arc row has **no won't-watch control**, so any arc a real viewer legitima
 that season permanently un-`WATCHED` — which is why the recommendation is to **fold filler into the
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
+
+# Plan 76 — The sweep that forgets you · **AWAITING SIGN-OFF, written 2026-11-29. Seven questions, q1 asked alone AND IT IS THE ONLY q1 IN THE FIVE WAITING PLANS THAT OFFERS DECLINING AS A LIVE OPTION — the entry it comes from argues for the decline itself. Check `BM` claimed. One domain function, one notice, two document lines at most. No migration, no new dependency, and no sentence a user already sees is touched. **ITS CHECK CANNOT REACH ITS OWN SUCCESS CRITERION 1**, and that is stated in the plan rather than discovered at the check**
+
+`prd/62-the-sweep-that-forgets-you.md`. **An inherited candidate — the third time in fifteen rounds
+that the pick was already in the pool**, put up against Phase 13's unmemoized list rows and the three
+untested domain-logic ports in `mal-monthly-sync`, and chosen by the user.
+
+**The defect, which is not quite the one the entry describes.** `mal_refresh_token_if_needed`
+(`20260807000002_mal_accounts.sql`:177) deletes the whole `mal_accounts` row when MAL refuses a
+refresh token, and `mal-monthly-sync`:404 draws its cron work list from that table — so the account
+stops being swept for new seasons with nothing said anywhere. MAL's refresh tokens last **one
+month**, so this is routine rather than exotic.
+
+**Finding 2 is what makes it a plan rather than a sentence.** A guest, and an email account that
+never linked MAL, are *also* absent from `mal_accounts` and *also* not swept — **correctly**
+(`app/(tabs)/index.tsx`:397 says so in as many words). The work list is a *link* list doing duty as
+an *eligibility* list, and from inside it the two populations are identical. So anything that says
+"we stopped checking" has to be shown to one and withheld from the other, and **supplying that
+distinction is the plan's actual content.**
+
+**Finding 3 is why it is cheap: the distinguishing fact already exists.**
+`user_library_meta.initial_import_completed_at` is written from exactly one screen
+(`app/onboarding/import.tsx`:88 and :126, the only two callers of `markInitialImportComplete`), only
+a MAL-linked account is ever sent to that screen, and the row cascades from `auth.users` rather than
+from `mal_accounts` — so it survives the delete. **"No `mal_accounts` row plus a non-null stamp"
+already means "this account once had a working MAL link and no longer does", today, with no new
+column and no write at the moment of the delete.** The inference holds because **there is no unlink
+action anywhere in the app** (one comment, no code), and account deletion takes both rows together
+(`delete-account`:52-53). ⚠️ **Adding an unlink feature later would falsify it**, which is why
+criterion 6 requires a comment saying so at the predicate.
+
+**Finding 7 is the constraint to read before writing any check for this.** Producing a dead link
+needs the SQL editor or a month's wait, and **the user cannot run SQL** — the same wall that has
+checks `T`, `U` and `Y` unticked. So `BM` is **two negative clauses** (a guest sees no notice; a
+live-linked account sees no notice), both producible, with the positive case pinned by the step-1
+unit test and **named in the check as not established**. That is the `AU`/`AX`/`BB` shape: hand over
+the runnable half and say what it does not prove.
+
+**It closes an open question if q6 takes it.** The cron writes **no timestamp anywhere**, which is
+*why* `prd/52` q1 — has the monthly-sync cron ever fired at all — is unanswerable here. The plan
+asks whether to answer it rather than letting it arrive by accident, because the recommended option
+does **not**.
+
+**What it does not re-argue:** `prd/50` already scoped this out by name, and `mal-monthly-sync`:452-455
+carries its words — "inventing an in-app 'last sync failed' banner is a feature, not this fix."
+**That was right, and this plan is that feature.** It is not a correction of `prd/50` and must not be
+written as one.
+
+**Two things the sitting cleared and this plan does not touch:** the 400/401 delete is **correct**
+(`:181-184` already distinguishes a transient failure and raises instead of deleting), and the
+user-pressed path is **already honest** — plan 52 step 5's `MAL_LINK_LOST_MESSAGE` plus a "Link
+again" action. The gap is the cron alone.
+
+**`last_sync_at` is deliberately OUT**, as its own new entry in "What is still owed" — written twice,
+read nowhere, and misnamed for this purpose. q5 can pull it in; the default is no.
+
+**Guardrail #6: no new category.** "Your link stopped working" is content generated here, not
+obtained through the API — the same §4(f) qualifier that already covers a `watch_state` or a
+`drop_reason`. **The one thing the plan must not do is address the user by their MAL name**: there is
+no `mal_username` to read any more, and re-requesting it to personalise a notice would be exactly the
+new category the guardrail reserves to the user.
 
 # Plan 75 — The probes whose gates closed · **AWAITING SIGN-OFF, written 2026-11-29, the second PRD of that sitting. Seven questions, q1 asked alone as a step-0 gate (it decides whether a user-run capture goes in front of the deletion), check `BK` claimed. Two repository files, one test assertion, two document lines. No migration, no Edge Function change, no new dependency, and nothing the recommendation pipeline USES is touched. **IT CORRECTS THIS FILE: line 804's assessment of these four sites is stale, and plan 75 step 4 is what fixes it**
 
