@@ -102,13 +102,19 @@ describe('the dead-link path, over source text', () => {
   // Mutation that must fail this and only this: remove `refreshMalLinked()` from the handler. The
   // sentence appears and the menu keeps offering all three actions — the half of this defect that
   // outlives the message, since the Library is already focused and its focus effect will not fire.
+  //
+  // Plan 55 step 4 gave the handler a parameter, so the slice is anchored on the name alone and the
+  // *default* is what pins the sentence. That default is the point: an interrupted push passes its
+  // own wording (the count in front of the same sentence), and every other caller must keep getting
+  // MAL_LINK_LOST_MESSAGE without asking for it.
   it('the dead-link handler takes the actions away as well as saying so', () => {
     const library = source('app', '(tabs)', 'index.tsx');
     const handler = library.slice(
-      library.indexOf('function reportMalLinkLost()'),
+      library.indexOf('function reportMalLinkLost('),
       library.indexOf('async function handleSync()'),
     );
-    expect(handler).toContain('setSyncMessage(MAL_LINK_LOST_MESSAGE)');
+    expect(handler).toContain('message: string = MAL_LINK_LOST_MESSAGE');
+    expect(handler).toContain('setSyncMessage(message)');
     expect(handler).toContain('refreshMalLinked()');
   });
 

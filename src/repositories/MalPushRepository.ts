@@ -27,6 +27,39 @@ export type PushProgress =
   | { kind: 'DONE'; updated: number; failed: number };
 
 /**
+ * A push that began and then stopped — plan 55 step 4 (`prd/41` q2).
+ *
+ * It exists so the count survives the throw. Before the chunk loop there was nothing to carry:
+ * `updated`/`failed` only ever reached the client on the success path, so a push that died partway
+ * left no record anywhere of how far it got — not in Postgres, not in the response, not on screen,
+ * which is why the screen had nothing truer to say than "your list wasn't changed".
+ *
+ * **`updated` is entries MAL confirmed, not chunks sent.** Targets in the chunk that threw are
+ * unknown to the client and are counted nowhere: the function is **not** torn down when the client
+ * disconnects (`docs/research/supabase-edge-function-limits.md`), so some of them may well have
+ * landed. Counting them either way would be a claim this side cannot make — the same rule
+ * `syncResult.ts`'s `stoppedEarly` follows for series the sweep never reached.
+ *
+ * `reason` is the original error, untouched, so the screen can still ask `isMalNotLinkedError` /
+ * `userFacingMessage` about it. This class carries numbers and nothing else; the wording is
+ * `src/domain/pushResult.ts`'s. Named `reason` rather than `cause` to stay clear of `Error`'s own
+ * ES2022 `cause` property.
+ */
+export class PushInterruptedError extends Error {
+  readonly updated: number;
+  readonly total: number;
+  readonly reason: unknown;
+
+  constructor(updated: number, total: number, reason: unknown) {
+    super(`Push interrupted after ${updated} of ${total} entries.`);
+    this.name = 'PushInterruptedError';
+    this.updated = updated;
+    this.total = total;
+    this.reason = reason;
+  }
+}
+
+/**
  * How many targets one mal-push invocation is allowed to carry — plan 55 step 3.
  *
  * **Derived on paper from docs/research/supabase-edge-function-limits.md, not measured and not
@@ -72,8 +105,10 @@ const PUSH_CHUNK_SIZE = 5;
  * **Per-*batch* ticks are back and per-*entry* ticks are still gone**, which partially reverses a
  * Phase 8 decision and is accepted deliberately (`prd/41`'s Scope).
  *
- * A failing chunk still throws, exactly as the single call did — the honest "N of M" sentence that
- * uses `updated`/`failed` is step 4's work, not this one's.
+ * **A failing chunk throws `PushInterruptedError`, carrying the running total** (step 4). From the
+ * first `callMalPush` onward every failure is wrapped, which is what lets the screen's *unwrapped*
+ * catch still say "nothing was sent": reaching it means the target list itself could not be built.
+ * Keep that boundary where it is — `PUSH_NOT_STARTED_MESSAGE`'s truth depends on it.
  */
 export async function pushStatusesToMal(onProgress: (p: PushProgress) => void): Promise<void> {
   const allSeries = await getAllSeriesOnce();
@@ -91,7 +126,14 @@ export async function pushStatusesToMal(onProgress: (p: PushProgress) => void): 
   onProgress({ kind: 'PUSHING', completed: 0, total: wireTargets.length });
   for (let start = 0; start < wireTargets.length; start += PUSH_CHUNK_SIZE) {
     const chunk = wireTargets.slice(start, start + PUSH_CHUNK_SIZE);
-    const result = await callMalPush(chunk);
+    let result;
+    try {
+      result = await callMalPush(chunk);
+    } catch (e) {
+      // The count as of the last chunk the server answered for. Nothing is assumed about this
+      // chunk in either direction — see PushInterruptedError's comment.
+      throw new PushInterruptedError(updated, wireTargets.length, e);
+    }
     updated += result.updated;
     failed += result.failed;
     // `completed` counts targets the server has answered for, not targets sent — so it never runs

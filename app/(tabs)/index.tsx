@@ -40,7 +40,7 @@ import { consentDestination } from '@/domain/consentGate';
 import { MAL_LINK_LOST_MESSAGE, isMalNotLinkedError, isSessionError, userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { runMonthlySync } from '@/repositories/SyncRepository';
-import { pushStatusesToMal } from '@/repositories/MalPushRepository';
+import { PushInterruptedError, pushStatusesToMal } from '@/repositories/MalPushRepository';
 import { MalAttribution } from '@/components/MalAttribution';
 import { AtLogoMark } from '@/components/AtLogoMark';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
@@ -50,6 +50,7 @@ import { STATUS_FILTER_KINDS, progressPhrase, statusKindLabel, statusLabel } fro
 import { entryProgress, hasVisibleNewSeasonAlert, libraryTotals, type Series } from '@/domain/series';
 import { reconcileQueue } from '@/domain/reconcileQueue';
 import { describeSyncRun } from '@/domain/syncResult';
+import { PUSH_INTERRUPTED_FALLBACK, PUSH_NOT_STARTED_MESSAGE, describePush } from '@/domain/pushResult';
 import { buildPushTargets } from '@/domain/malPush';
 import { statusDotColor } from '@/theme/statusColors';
 import { depth, layout, minTouchTarget, radii, spacing } from '@/theme/colors';
@@ -255,9 +256,13 @@ export default function LibraryScreen() {
   // The sentence is the app's own (MAL_LINK_LOST_MESSAGE) rather than the function's accurate but
   // misleading "not linked to this account", and it is paired with a "Link again" action on the
   // Snackbar: a notice the user can do nothing with is the thing `prd/38` objects to.
-  function reportMalLinkLost() {
+  // `message` overrides the default sentence for the one caller that has more to say than "the link
+  // stopped working" — an interrupted push, which knows how far it got (plan 55 step 4). The
+  // Snackbar's "Link again" action and the linkLost flag are the same either way; only the wording
+  // changes, so a caller cannot accidentally drop the affordance by passing its own text.
+  function reportMalLinkLost(message: string = MAL_LINK_LOST_MESSAGE) {
     setLinkLost(true);
-    setSyncMessage(MAL_LINK_LOST_MESSAGE);
+    setSyncMessage(message);
     refreshMalLinked();
   }
 
@@ -286,6 +291,12 @@ export default function LibraryScreen() {
 
   // The confirmation dialog is what makes this safe to expose as a single tap — see SPECS.md §8.
   // This is the only place in the app that writes to the user's real MAL account.
+  //
+  // Plan 55 step 4 (`prd/41` q2): every sentence this handler can produce is built by
+  // src/domain/pushResult.ts, for the reason handleSync's comment above gives about its own
+  // wording — four outcomes with a precedence between them is not a thing a ternary in a screen can
+  // be tested on. What this function still owns is *classification*, because that is
+  // errorMessage.ts's job and the push path's own modules do not import it.
   async function handlePushToMal() {
     setPushConfirmVisible(false);
     setLinkLost(false);
@@ -293,18 +304,43 @@ export default function LibraryScreen() {
     try {
       await pushStatusesToMal((progress) => {
         if (progress.kind !== 'DONE') return;
-        setSyncMessage(
-          progress.failed > 0
-            ? `Exported ${progress.updated} to MyAnimeList, ${progress.failed} failed`
-            : `Exported ${progress.updated} to MyAnimeList`,
-        );
+        setSyncMessage(describePush({ kind: 'COMPLETE', updated: progress.updated, failed: progress.failed }));
       });
     } catch (e) {
-      // The path prd/38 names: the user pressed the one write action in the app and the link had
-      // stopped existing underneath it. mal-push answers 403 with its own sentence, which arrives
-      // here as a UserFacingError; what it does not do is say the link *changed* or offer a way back.
+      // A push that began and stopped: the count is the first thing said, in all three failure
+      // kinds, and the old "Your list wasn't changed." is gone from this path entirely — mal-push
+      // writes as it loops, so it was false of every state it could be reached in.
+      //
+      // The cause sentence still comes from userFacingMessage, which reaches the network and
+      // session branches before the fallback. Both of those end in an instruction of their own
+      // ("Check your connection and try again.", "Sign in again to continue."), which is why the
+      // fallback is the plain "Export again to finish the rest." rather than a line appended to
+      // all three — telling someone whose session expired to export again is the wrong advice.
+      if (e instanceof PushInterruptedError) {
+        // The path prd/38 names gets the count in front of its own sentence: the user pressed the
+        // one write action in the app and the link had stopped existing underneath it. It keeps the
+        // Snackbar's "Link again" action — a notice with nothing attached is prd/38's complaint —
+        // and now also says how far the export got, which MAL_LINK_LOST_MESSAGE alone could not.
+        //
+        // `e.reason` and not `e` on both branches: PushInterruptedError's own message is developer
+        // text, so userFacingMessage would correctly refuse to show it and fall back, silently
+        // dropping a real network or session diagnosis.
+        const linkLost = isMalNotLinkedError(e.reason);
+        const sentence = describePush({
+          kind: 'INTERRUPTED',
+          updated: e.updated,
+          total: e.total,
+          causeSentence: linkLost ? MAL_LINK_LOST_MESSAGE : userFacingMessage(e.reason, PUSH_INTERRUPTED_FALLBACK),
+        });
+        if (linkLost) reportMalLinkLost(sentence);
+        else setSyncMessage(sentence);
+        return;
+      }
+      // Unwrapped, so no chunk was ever sent — pushStatusesToMal wraps everything from its first
+      // callMalPush onward. That is the one state in which the app can still say nothing happened,
+      // and PUSH_NOT_STARTED_MESSAGE's comment records that it depends on that boundary.
       if (isMalNotLinkedError(e)) reportMalLinkLost();
-      else setSyncMessage(userFacingMessage(e, "Couldn't export to MyAnimeList. Your list wasn't changed."));
+      else setSyncMessage(userFacingMessage(e, PUSH_NOT_STARTED_MESSAGE));
     } finally {
       setPushing(false);
     }
