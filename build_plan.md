@@ -54,7 +54,9 @@ check the user runs, and stop.
 > sweep (`fbd945d`), and its pointer is in the citation key below, so `prd/45`'s one citation of it
 > resolves. Nothing is owed on that count; the 🧹 line on plan 59 itself is stale and says so now.
 >
-> ### CORRECTED 2026-11-29: "continue" means **plan 56**, and that block was wrong
+> ### CORRECTED 2026-11-29 — and twice: **"continue" is now PLAN 55 STEP 3**, two headings down
+>
+> **Read this block and the next one together; the heading above them is retracted.** Both corrections have the same cause, so the operative instruction sits at the end rather than here.
 >
 > **The claim above that nothing here is buildable did not survive being tested.** **Plan 56 is
 > signed off (2026-11-19), its code is pure `src/domain/` plus four call sites, and it needs no
