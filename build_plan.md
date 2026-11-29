@@ -59,8 +59,11 @@ check the user runs, and stop.
 > **Plan 59 is complete** (steps 1–4 built 2026-11-29, step 5 closed as above); what is left of it
 > is three checks, `BG`, `BI` and `BJ`, one sitting in that order. Nothing else here is buildable
 > as it stands: plan 41 step 3 is a check, **plan 42 is gated on `AP`**, plan 66's two remaining
-> steps are both SQL-editor reads this machine cannot do, and **plans 72, 73 and 74 are all
-> awaiting sign-off** (`prd/58`, `prd/59`, `prd/60`). **Plan 3's region move is unblocked and is
+> steps are both SQL-editor reads this machine cannot do, and **plans 72, 73, 74 and 75 are all
+> awaiting sign-off** (`prd/58`, `prd/59`, `prd/60`, `prd/61` — 74 and 75 were both written
+> 2026-11-29 by the sitting running alongside the one that built plan 59, and 75 was committed
+> after that sitting had already written this block, which is why it is appended here rather than
+> listed above). **Plan 3's region move is unblocked and is
 > still scheduled last.** So the options are: run the three checks, sign off one of the three
 > waiting plans, or bring plan 3 forward — **and that is a decision for the user, not for a
 > session.** Re-read this line in the working tree before starting: this file has been worked by
