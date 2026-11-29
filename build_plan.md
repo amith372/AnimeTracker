@@ -43,9 +43,10 @@ check the user runs, and stop.
 > ### Fourteen checks are open, and `CHECKS.md` is where they are written
 >
 > `AI`, `AL`, `AP`, `AQ`, `AR`, `AS`, `AT`, `AU`, `AV`, `AW`, `AX`, `AZ`, `BA`, `BB` — **and
-> `BC`, `BD` and `BE` as of 2026-11-29, plan 60's, so seventeen.** Those three go in one sitting in
-> that order: `BC` is a terminal and nothing else, `BD` is one Edge Function deploy plus four looks
-> at Discover, and `BE` is two curls that mean nothing until `BD`'s deploy has happened. **Nothing in
+> `BD` and `BE` as of 2026-11-29, plan 60's, so sixteen. `BC` was written and PASSED the same
+> day** (61 tests, the count its commit named). `BD` is one Edge Function deploy plus four looks at
+> Discover, `BE` is two curls that mean nothing until `BD`'s deploy has happened, and they go in
+> that order in one sitting. **Nothing in
 > *this* file is an open check** — every `- [x]` here is a pass already reported, and an open one
 > exists only in `CHECKS.md`. Told "continue the checks", read that file and give the user the
 > first unticked one.
@@ -2800,7 +2801,7 @@ budget, for observability only. **Also worth knowing: three first-party sources 
 defaults** (README 1000, Supabase's page 2000 — seventeen days newer than the upstream fix, so a live
 error — and the SQL file 5000, which wins because it is the statement `create extension` runs).
 
-# Plan 60 — The path the caller writes · **STEPS 1, 2, 4 AND 5 BUILT 2026-11-29, IN ONE SITTING — all of this plan's code, its `SPECS.md` §4 sentence and this bookkeeping. WHAT IS LEFT IS THREE CHECKS, ALL THE USER'S: `BC` (the test run, a terminal and nothing else), `BD` (step 2 — deploy `mal-discover`, then Discover's three rows, one search and one "View all" second page) and `BE` (step 3 — two curls against the deployed function, a 400 on the traversal and a 200 on a real request). They go in that order and `BE` means nothing before `BD`'s deploy. Neither step 4 nor step 5 was given a check: both of their subjects are documents, and document-checks were dropped as a class on 2026-11-27. · SIGNED OFF 2026-11-20, the day after it was written. Eight of nine as recommended; q5 is the exception and the user took the LOOSER bound after being shown the PRD's reason for rejecting the tighter one was false — so do not re-add the multiple-of check. Five steps, nothing in it blocked on anyone**
+# Plan 60 — The path the caller writes · **STEPS 1, 2, 4 AND 5 BUILT 2026-11-29, IN ONE SITTING — all of this plan's code, its `SPECS.md` §4 sentence and this bookkeeping. CHECK `BC` PASSED THE SAME DAY — 61 tests, the count the commit named, so the fourteen-mutation result belongs to the file on disk and step 1 is closed. WHAT IS LEFT IS TWO CHECKS, BOTH THE USER'S: `BD` (step 2 — deploy `mal-discover`, then Discover's three rows, one search and one "View all" second page) and `BE` (step 3 — two curls against the deployed function, a 400 on the traversal and a 200 on a real request). They go in that order and `BE` means nothing before `BD`'s deploy. Neither step 4 nor step 5 was given a check: both of their subjects are documents, and document-checks were dropped as a class on 2026-11-27. · SIGNED OFF 2026-11-20, the day after it was written. Eight of nine as recommended; q5 is the exception and the user took the LOOSER bound after being shown the PRD's reason for rejecting the tighter one was false — so do not re-add the multiple-of check. Five steps, nothing in it blocked on anyone**
 
 `prd/46-the-path-the-caller-writes.md`. One handler, three branches, one new import-free module
 under `supabase/functions/_shared/`, its `__tests__/` mirror, and one sentence in `SPECS.md` §4. No

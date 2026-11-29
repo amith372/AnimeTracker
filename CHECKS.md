@@ -522,9 +522,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 # Not part of the gate, but still owed
 
 These do not block the region move. Clear them whenever — **the three newest are plan 60's `BC`,
-`BD` and `BE` (2026-11-29), and they go in one sitting in that order: `BC` is a terminal and nothing
-else, `BD` is the deploy plus four looks at Discover, and `BE` is two curls that only mean anything
-after `BD`'s deploy** — then **the two with low letters,
+`BD` and `BE` (2026-11-29). `BC` PASSED the same day, so the two left are `BD` (one Edge
+Function deploy, then four looks at Discover) and `BE` (two curls, which mean nothing until
+`BD`'s deploy has happened) — in that order, one sitting** — then **the two with low letters,
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
 here that asks you to add a line of code and then undo it)**, **`AZ` is the newest of all (plan 61 steps 4+5, 2026-11-26: three Edge Function deploys, then
@@ -557,17 +557,12 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **BC. Plan 60 step 1 — does the new gate's test pass, and is it the file that was
-  mutation-checked?** Written 2026-11-29. **A terminal, nothing else** — no device, no browser, no
-  deploy, no secret, no MAL account. Run:
-  ```
-  npx jest __tests__/discoverRequest.test.ts
-  ```
-  **Pass:** `1 passed` suite and **61 passed** tests. **Failure looks like:** any red — or **a
-  total that is not 61**, which matters as much as a failure does. 61 is the count that was
-  mutation-checked (fourteen mutations of the validator, each one caught, each failing only its own
-  cases); a different total means the file on disk is not the file that result belongs to, and the
-  mutation check has to be re-run rather than assumed.
+- [x] **BC. PASSED 2026-11-29, the day it was written — 61 passed.** ~~Does the new gate's test
+  pass, and is it the file that was mutation-checked?~~ The user ran
+  `npx jest __tests__/discoverRequest.test.ts` and reported **61 passed**, which is the count the
+  commit named — so the fourteen-mutation result (each mutation caught, each failing only its own
+  cases) belongs to the file that is actually on disk, which is the only thing this check was for.
+  Plan 60 step 1 is closed; `BD` and `BE` are what is left of that plan.
 
 - [ ] **BD. Plan 60 step 2 — after the deploy, does Discover still load everything it loaded
   before?** Written 2026-11-29. **A deploy, then the web app.** This is the check that would catch
