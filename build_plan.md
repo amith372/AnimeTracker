@@ -64,9 +64,21 @@ check the user runs, and stop.
 > says why.** Plan 56's heading said "SIGNED OFF" and nothing else.
 >
 > **Steps 2 and 3 both landed 2026-11-29**, in one sitting (see the plan's heading for what is in
-> each), check **`BL`** owed and it is the only thing left of plan 56. **So "continue" has no code
-> step left here again** — and this time that was established by reading every heading in "The
-> plans with work left", not by listing the ones a previous block had happened to look at.
+> each), check **`BL`** owed and it is the only thing left of plan 56.
+>
+> ### Then "continue" moved to **plan 55**, and its step 2 landed the same day
+>
+> Reading every heading in "The plans with work left" — which is what the retracted block above
+> should have done — found that **plan 55 is signed off with six of its seven steps unbuilt**, and
+> it is the next plan in this file's own order after 56. **Step 2 landed 2026-11-29**: the wire
+> gate, in `supabase/functions/_shared/pushTargets.ts`. **"Continue" is now plan 55 step 3** — the
+> client-side chunk loop, whose chunk size is derived on paper from the reading's `N >= 150 / L` and
+> whose derivation goes in the commit.
+>
+> **Nothing of plan 55 can be checked before its step 7 deploys the function**, so steps 2-6 take
+> no letter and hand over nothing; the first runnable check on this plan is step 7's, and it writes
+> to the user's real MAL list. **A step whose code cannot run yet is not a reason to write a check
+> that cannot run either** — the same judgement `BE` records about plan 60 step 3's curls.
 >
 > **Plan 59 is complete** (steps 1–4 built 2026-11-29, step 5 closed as above); what is left of it
 > is three checks, `BG`, `BI` and `BJ`, one sitting in that order. Nothing else here is buildable
@@ -3610,7 +3622,7 @@ can be answered together. **Criterion 3 is what makes the step reviewable:** eve
 `__tests__/recommendations.test.ts` stays put, because `entries: []` weighs exactly
 `DEFAULT_WEIGHT` — so a moved figure is a defect in the change, not a cost of it.
 
-# Plan 55 — The export that says nothing happened · **SIGNED OFF 2026-11-18, the day it was written. q1's read found a THIRD ceiling nobody had modelled — a 150s request idle timeout, the same on free and paid — and it is reachable at this user's own N, so batching is required and criterion 7 is unconditional**
+# Plan 55 — The export that says nothing happened · **STEP 2 BUILT 2026-11-29 — the wire gate, in `supabase/functions/_shared/pushTargets.ts`: `PUSH_STATUSES` (the three literals), `parsePushTargets` (array; per target a positive-integer `malId` and a `status` in that list; **the whole body refused and never filtered**, and each target **rebuilt** rather than passed through so nothing attached beside those two fields reaches the loop), `malListStatusPath` (the endpoint shape written once, **with the id re-checked at the point of interpolation** — unreachable through the real path, and what makes criterion 3 structural rather than sequential), and `INVALID_TARGETS_MESSAGE`, q4's sentence, which is shown to the user verbatim because `isUserFacingEdgeStatus` is true for any 4xx. `mal-push` imports it with the `.ts` extension and its two local declarations are gone — they were the erased type annotation that made this the only one of the thirteen functions to read a client body and check nothing. `malPutAuthed` keeps its generic signature (q3, on layering grounds). **The module is import-free and `Deno.`-free**, the `_shared/oauthOrigin.ts` shape, so step 5's test can EXECUTE it — the correction that PRD made to its own q5 premise. **NO CHECK AND NO LETTER: this step is inert until step 7 deploys**, and a step 2 check ("a normal export still reports the same N") cannot run before that. Verified as far as this machine allows instead — the module typechecks standalone under `--strict`, and a throwaway Jest run exercised all eight shapes before being deleted, because the real derived test with the mutation bar is step 5's work and not step 2's. · SIGNED OFF 2026-11-18, the day it was written. q1's read found a THIRD ceiling nobody had modelled — a 150s request idle timeout, the same on free and paid — and it is reachable at this user's own N, so batching is required and criterion 7 is unconditional**
 
 > 🧹 **When this plan lands, `prd/38` becomes deletable — but not automatically.** This plan's `prd/41` cites it once, and `prd/15` (the standing §3(c) record `CLAUDE.md` cites, and no plan's working document) cites it twice, so those two citations have to be re-pointed deliberately. Decided 2026-11-23 — see the banner's table.
 
