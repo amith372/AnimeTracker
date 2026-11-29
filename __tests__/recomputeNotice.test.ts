@@ -174,3 +174,47 @@ describe('the four implications a wrong branch would violate', () => {
     }
   });
 });
+
+describe('the screen carries the rejection path and the flag (plan 59 steps 2 and 3)', () => {
+  // Same shape as __tests__/discoverEmptyCause.test.ts's screen section, and for its reason: these
+  // are claims about the file rather than about one render, and a unit test of the pure function
+  // cannot see a screen that never asks it. What is pinned here is the part of the plan that is
+  // *structural* — which callers count as a request — because that is the half a future edit would
+  // undo without noticing, and it is unobservable from the module's own tests.
+  /// <reference types="node" />
+  const screen: string = require('fs').readFileSync(
+    require('path').join(__dirname, '..', 'app/(tabs)/recommend.tsx'),
+    'utf8',
+  );
+
+  it('the pipeline call has a catch, and it clears the progress message', () => {
+    // Step 2. Without the catch, a rejection reaches nothing at all — no FAILED event, no handler,
+    // and no global rejection handler anywhere in the app — and the header spins forever because
+    // the spinner renders for as long as recomputeMessage is non-null.
+    expect(screen).toContain('.catch((e: unknown) => {');
+    expect(screen).toContain('userFacingMessage(e, LOAD_FAILED_FALLBACK)');
+    // Two occurrences of the clear: the FAILED branch's and the catch's. Both are load-bearing,
+    // and the catch's is what actually gives the refresh button back.
+    expect(screen.match(/setRecomputeMessage\(null\)/g)?.length).toBe(3);
+  });
+
+  it('load takes a requested flag, defaulting to silence', () => {
+    expect(screen).toContain('requested?: boolean');
+  });
+
+  it('exactly one of the two keepVisible callers is a request', () => {
+    // The whole of q3(a) in one assertion. These two calls are what `requested` exists to tell
+    // apart: a refresh the user pressed, and a staleness recompute the screen decided on by itself.
+    expect(screen).toContain('load({ keepVisible: true, requested: false })');
+    expect(screen).toContain("load({ bypassCache: true, keepVisible: state.kind === 'READY', requested: true })");
+  });
+
+  it('Retry is not handed a synthetic event in place of its options', () => {
+    // prd/45's finding 7. `onRetry={load}` goes straight to a Button's onPress, so `load` was
+    // called with a GestureResponderEvent as its `opts` and every option read as undefined — an
+    // explicit Retry press classified as unrequested. The `() => void` prop type is what hid it,
+    // so nothing but this assertion stops it coming back.
+    expect(screen).toContain('onRetry={() => load({ requested: true })}');
+    expect(screen).not.toContain('onRetry={load}');
+  });
+});

@@ -209,8 +209,20 @@ export default function RecommendScreen() {
    * that emitted `FAILED` would make every caller's error handling implicit and would change a
    * shared repository for one screen's benefit. The screen that called it is the screen that says
    * so.
+   *
+   * **`requested` is plan 59 step 3, and it is a *semantic* flag rather than a second
+   * `keepVisible`** (`prd/45` q3(a)). The silent failure path has two callers and only one of them
+   * is a request: pressing refresh, and the staleness recompute that runs on arrival when the
+   * stored list no longer matches the library. `keepVisible` is true in both, so a failure message
+   * keyed off it alone would greet a user who has just opened the screen with an error about work
+   * nobody asked for — chrome they cannot act on, over a stored list that is rendered and usable.
+   * Only a requested failure speaks, and step 4 is where it does.
+   *
+   * It defaults to **false**, which is the safe direction: a caller that forgets it stays silent
+   * rather than inventing a complaint. The one place that is not enough is a first load, which has
+   * nothing on screen and therefore reports regardless — see `recomputeNotice`'s `NONE`.
    */
-  function load(opts?: { bypassCache?: boolean; keepVisible?: boolean }) {
+  function load(opts?: { bypassCache?: boolean; keepVisible?: boolean; requested?: boolean }) {
     const keepVisible = opts?.keepVisible ?? false;
     const report = (message: string) => {
       if (keepVisible) setRecomputeMessage(message);
@@ -278,7 +290,10 @@ export default function RecommendScreen() {
       return;
     }
     setState({ kind: 'READY', series: stored.series, generatorNotice: stored.generatorNotice });
-    if (storedRecommendations.isStale) load({ keepVisible: true });
+    // `requested: false`, spelled out rather than left to the default: this is the call `prd/45`
+    // q3(a) is about. The user navigated to a tab and got a list; the recompute underneath it is
+    // this screen's own idea, so its failure is not theirs to be told about.
+    if (storedRecommendations.isStale) load({ keepVisible: true, requested: false });
   }, [hydrated, storedRecommendations.isLoading, storedRecommendations.stored, storedRecommendations.isStale]);
 
   // Skips reading the shared api_cache table so this genuinely re-asks MAL rather than rebuilding
@@ -292,7 +307,9 @@ export default function RecommendScreen() {
   // Keeps the current list on screen while it re-asks, same as a staleness recompute: the user
   // pressed refresh on a list they can see, and blanking it is the one outcome they didn't ask for.
   function refreshFromMal() {
-    load({ bypassCache: true, keepVisible: state.kind === 'READY' });
+    // The one unambiguous request on this screen: a button the user pressed, on a list they can
+    // see. This is the call whose failure step 4 reports.
+    load({ bypassCache: true, keepVisible: state.kind === 'READY', requested: true });
   }
 
   // "For you" cards open the not-yet-tracked preview screen (full profile + summary + status
@@ -745,7 +762,18 @@ export default function RecommendScreen() {
             series={sortedRecommended}
             empty={forYouEmpty}
             onClearFilters={clearFilters}
-            onRetry={load}
+            // A lambda, not `load` itself — which is what this prop used to be handed (`prd/45`'s
+            // finding 7, promoted to in-scope by the signature change above rather than left as a
+            // follow-up, and `__tests__/recomputeNotice.test.ts` is what stops it coming back; the
+            // bare form is spelled nowhere in this file, including here, so that assertion can be
+            // a plain substring search). The prop is
+            // typed `() => void` and handed straight to a `Button`'s `onPress`, so `load` was
+            // being called with a `GestureResponderEvent` as its `opts` — every option read off a
+            // synthetic event, `requested` included, which would classify an explicit Retry press
+            // as something nobody asked for. It does not bite today (a Retry is only reachable
+            // from the ERROR state, which reports either way), and a semantic flag read off a DOM
+            // event is not a thing to leave standing.
+            onRetry={() => load({ requested: true })}
             onPressCard={openPreview}
             isWideWeb={isWideWeb}
           />
