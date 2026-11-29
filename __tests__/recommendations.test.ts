@@ -15,6 +15,7 @@ import {
   splitCatchUpByKind,
   splitRecommendationsByType,
   tallyMalRecommendations,
+  watchedDepthWeight,
   type RecommendationCandidate,
 } from '@/domain/recommendations';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
@@ -1318,5 +1319,181 @@ describe('rankCandidates across all four taste axes', () => {
     expect(ranked[0].score).toBeCloseTo(0.4);
     expect(ranked[1].score).toBeCloseTo(0.293333);
     expect(ranked[2].score).toBeCloseTo(0.253333);
+  });
+});
+
+describe('watchedDepthWeight and the positive half it weights', () => {
+  // Every figure below is derived from the two rules, with the depth term now in the first:
+  //   weight(series) = (liked ? LIKED_WEIGHT : DEFAULT_WEIGHT) + DEPTH_BONUS x depth
+  //                    = (liked ? 3 : 1) + 1 x (entries marked WATCHED / entries)
+  //   positive(tag)  = sum of carrying series' weights / number of carrying watched series
+  //   penalty(tag)   = droppedWeight x (sum of dropped series' weights) / (watched + dropped)
+  // Nothing here reads a figure off a run: each expectation is the arithmetic written beside it.
+
+  /** A watched series of `total` entries, `watched` of them WATCHED and the rest UNWATCHED. */
+  const deep = (watched: number, total: number, ...genres: string[]) => ({
+    liked: false,
+    genres,
+    entries: Array.from({ length: total }, (_, i) =>
+      makeEntry({ watchState: i < watched ? 'WATCHED' : 'UNWATCHED' }),
+    ),
+  });
+
+  /** A watched series of `total` entries, every one of them refused rather than watched. */
+  const refused = (total: number, ...genres: string[]) => ({
+    liked: false,
+    genres,
+    entries: Array.from({ length: total }, () => makeEntry({ watchState: 'WONT_WATCH' })),
+  });
+
+  test('the fraction itself, including the two cases that are not a division', () => {
+    expect(watchedDepthWeight([])).toBe(0);
+    expect(watchedDepthWeight(deep(2, 2).entries)).toBe(1);
+    expect(watchedDepthWeight(deep(0, 4).entries)).toBe(0);
+    expect(watchedDepthWeight(deep(3, 6).entries)).toBe(0.5);
+    expect(watchedDepthWeight(deep(1, 3).entries)).toBeCloseTo(1 / 3);
+  });
+
+  test('a finished series out-votes an untouched one, and a shared tag lands between them', () => {
+    // The defect this plan exists for, in one assertion. A: 2 of 2 WATCHED -> weight 1 + 1 = 2.
+    // B: 0 of 4 -> weight 1 + 0 = 1. Before this change both weighed exactly 1 and all three
+    // figures below were 1.0.
+    //   X (A only)        -> 2/1 = 2
+    //   Y (B only)        -> 1/1 = 1
+    //   Shared (A and B)  -> (2 + 1)/2 = 1.5
+    const affinity = buildGenreAffinity([deep(2, 2, 'X', 'Shared'), deep(0, 4, 'Y', 'Shared')]);
+    expect(affinity.get('X')).toBeCloseTo(2);
+    expect(affinity.get('Y')).toBeCloseTo(1);
+    expect(affinity.get('Shared')).toBeCloseTo(1.5);
+  });
+
+  test('a zero-progress series is not demoted - everything else is promoted', () => {
+    // Criterion 5, and what keeps criterion 3 true: `entries: []` and an all-UNWATCHED series both
+    // weigh exactly DEFAULT_WEIGHT, which is what every figure in this file was derived under.
+    expect(buildGenreAffinity([deep(0, 5, 'Z')]).get('Z')).toBeCloseTo(1);
+    expect(buildGenreAffinity([{ liked: false, entries: [], genres: ['Z'] }]).get('Z')).toBeCloseTo(1);
+  });
+
+  test('the numerator is strictly WATCHED, not isResolved - a refused season is not progress', () => {
+    // q1, pinned against the reading it rejected. droppedPenaltyWeight reads `isResolved`, which
+    // counts WONT_WATCH as progress; this half deliberately does not.
+    //   3 WATCHED + 3 WONT_WATCH of 6 -> 1 + 3/6 = 1.5.   Under isResolved it would be 1 + 6/6 = 2.
+    const mixed = buildGenreAffinity([
+      { ...deep(3, 6, 'Mixed'), entries: [...deep(3, 6).entries.slice(0, 3), ...refused(3).entries] },
+    ]);
+    expect(mixed.get('Mixed')).toBeCloseTo(1.5);
+    expect(mixed.get('Mixed')).not.toBeCloseTo(2);
+  });
+
+  test('a series the user refused entirely weighs exactly what it weighed before', () => {
+    // The configuration that decides q1. Every entry WONT_WATCH derives as WATCHED, so the series
+    // IS a source here - and under isResolved it would take the full bonus (2) for a show the user
+    // has said they will never watch, level with one they finished. Strict leaves it at 1.
+    expect(buildGenreAffinity([refused(6, 'Refused')]).get('Refused')).toBeCloseTo(1);
+    // And the third reading, `watched / (watched + unwatched)`, is refused by this same fixture
+    // shape: 1 watched of 6 with the other 5 refused is an unrecorded bail, and it must read 1/6
+    // rather than the 1.0 that rule would give it.
+    const bail = buildGenreAffinity([
+      { ...deep(1, 6, 'Bail'), entries: [...deep(1, 1).entries, ...refused(5).entries] },
+    ]);
+    expect(bail.get('Bail')).toBeCloseTo(1 + 1 / 6);
+  });
+
+  test('a liked series at zero progress still outranks an unliked finished one', () => {
+    // The Constraints' precedence, at the boundary: DEPTH_BONUS < LIKED_WEIGHT - DEFAULT_WEIGHT,
+    // strictly, so 2.0 is the value that could not be chosen.
+    //   liked, 0 of 5    -> 3 + 0 = 3
+    //   unliked, 2 of 2  -> 1 + 1 = 2
+    const affinity = buildGenreAffinity([
+      { ...deep(0, 5, 'Liked'), liked: true },
+      deep(2, 2, 'Finished'),
+    ]);
+    expect(affinity.get('Liked')).toBeCloseTo(3);
+    expect(affinity.get('Finished')).toBeCloseTo(2);
+    expect(affinity.get('Liked')!).toBeGreaterThan(affinity.get('Finished')!);
+    // The ceiling, stated once: liked AND finished is LIKED_WEIGHT + DEPTH_BONUS = 4.
+    expect(buildGenreAffinity([{ ...deep(2, 2, 'Both'), liked: true }]).get('Both')).toBeCloseTo(4);
+  });
+
+  test('step 1 of the proof still holds, and the floor it guarantees did not move', () => {
+    // The assertion the whole design is arranged around (`positive >= 1`), re-derived with the
+    // bonus in it. One watched series carrying the tag against 99 drops, each weighing 1:
+    //   rate = 99/(1 + 99) = 0.99
+    //   finished watcher:  positive 2 -> 2 - 0.99 = 1.01
+    //   untouched watcher: positive 1 -> 1 - 0.99 = 0.01   (unchanged - this is the floor)
+    // Both are asserted, because it is the *unchanged* one that proves the bonus raised the
+    // ceiling without lifting the floor off the value `__tests__` has pinned since plan 16.
+    const ninetyNine = Array.from({ length: 99 }, () => bailed('Shounen'));
+    const finished = buildGenreAffinity([deep(2, 2, 'Shounen')], ninetyNine, 1.0);
+    const untouched = buildGenreAffinity([deep(0, 2, 'Shounen')], ninetyNine, 1.0);
+    expect(finished.get('Shounen')).toBeCloseTo(1.01);
+    expect(untouched.get('Shounen')).toBeCloseTo(0.01);
+    expect(untouched.get('Shounen')!).toBeGreaterThan(0);
+  });
+
+  test('a uniformly finished library is flat again - but the drop penalty bites half as hard', () => {
+    // Criterion 4 as a number, and the one side effect of this plan that is not an improvement.
+    // Nine finished series carry T and U; one dropped series (no progress, weight 1) carries T.
+    //   with depth:    positive 2, rate 1/10 = 0.1 -> T = 1.9 against U's 2   (penalty 0.05 of U)
+    //   without depth: positive 1, rate 0.1        -> T = 0.9 against U's 1   (penalty 0.10 of U)
+    // The relative bite halves, exactly 1/(1 + DEPTH_BONUS). The remedy if that ever shows up on a
+    // real library is DEPTH_BONUS = 0.5, never a larger DROPPED_GENRE_WEIGHT.
+    const nineFinished = Array.from({ length: 9 }, () => deep(1, 1, 'T', 'U'));
+    const nineUntouched = Array.from({ length: 9 }, () => deep(0, 1, 'T', 'U'));
+    const withDepth = buildGenreAffinity(nineFinished, [bailed('T')], 1.0);
+    const withoutDepth = buildGenreAffinity(nineUntouched, [bailed('T')], 1.0);
+
+    expect(withDepth.get('T')).toBeCloseTo(1.9);
+    expect(withDepth.get('U')).toBeCloseTo(2);
+    expect(withoutDepth.get('T')).toBeCloseTo(0.9);
+    expect(withoutDepth.get('U')).toBeCloseTo(1);
+
+    // The same two figures stated as the thing criterion 4 actually claims, so a future change to
+    // either number is caught here rather than inferred from the four above.
+    const biteWith = (withDepth.get('U')! - withDepth.get('T')!) / withDepth.get('U')!;
+    const biteWithout = (withoutDepth.get('U')! - withoutDepth.get('T')!) / withoutDepth.get('U')!;
+    expect(biteWith).toBeCloseTo(0.05);
+    expect(biteWithout).toBeCloseTo(0.1);
+    expect(biteWith).toBeCloseTo(biteWithout / 2);
+  });
+
+  test('the studio and source axes take the same weight, not just genre', () => {
+    // q4: one weight expression, every taste axis. buildTagAffinity is what the studio and source
+    // axes call directly, so this is the assertion that the depth term is in the shared function
+    // rather than in buildGenreAffinity's mapper.
+    const affinity = buildTagAffinity([
+      { liked: false, entries: deep(2, 2).entries, tags: ['Madhouse'] },
+      { liked: false, entries: deep(0, 3).entries, tags: ['Bones'] },
+    ]);
+    expect(affinity.get('Madhouse')).toBeCloseTo(2);
+    expect(affinity.get('Bones')).toBeCloseTo(1);
+  });
+
+  test('the era centre moves toward the years of the shows actually finished', () => {
+    // 2010 finished (weight 2) and 2020 untouched (weight 1): (2 x 2010 + 1 x 2020)/3 = 2013.33,
+    // where the same two series with no progress recorded give the plain mean, 2015.
+    const centre = buildEraCentre([
+      { liked: false, startYear: 2010, entries: deep(2, 2).entries },
+      { liked: false, startYear: 2020, entries: deep(0, 2).entries },
+    ]);
+    expect(centre).toBeCloseTo(2013.333333);
+
+    const flat = buildEraCentre([
+      { liked: false, startYear: 2010, entries: [] },
+      { liked: false, startYear: 2020, entries: [] },
+    ]);
+    expect(flat).toBe(2015);
+  });
+
+  test('a year-less series is still skipped, not weighed at zero', () => {
+    // The null path is reached by absent years only - never by a zero depth, since every source
+    // with a year weighs at least DEFAULT_WEIGHT.
+    expect(buildEraCentre([{ liked: false, startYear: null, entries: deep(0, 4).entries }])).toBeNull();
+    expect(
+      buildEraCentre([
+        { liked: false, startYear: 2000, entries: deep(0, 4).entries },
+        { liked: false, startYear: null, entries: deep(2, 2).entries },
+      ]),
+    ).toBe(2000);
   });
 });

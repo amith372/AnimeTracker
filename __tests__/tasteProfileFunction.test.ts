@@ -73,6 +73,13 @@ describe('taste-profile Edge Function', () => {
     // why the reason feeds the profile and the scoring reads progress only.
     expect(ranker).not.toContain('dropReason');
     expect(ranker).not.toContain('DROP_REASON');
+    // The type name too, added by plan 56 (`prd/42` criterion 8), which found this assertion
+    // already here and extended it rather than writing a second source read over the same file.
+    // It matters there specifically: that plan gave the ranker a *second* input from the user's
+    // own marks (how far they got), and the obvious next one a reader reaches for is why they
+    // stopped — which is the import this line forbids. `DropReason` is how it would arrive, since
+    // the codes are a union type and a caller would have to name it.
+    expect(ranker).not.toContain('DropReason');
   });
 
   test('the payload stays three lists of plain strings', () => {
