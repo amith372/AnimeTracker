@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ **AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ ~~**AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.**~~ **AND AN EIGHTEENTH, 2026-11-29: `BC`, `BD` AND `BE` ALL WENT TO PLAN 60 IN ONE SITTING — step 1's test run, step 2's deploy, step 3's curl — so the next one takes `BF`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -521,7 +521,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the two newest both have low letters,
+These do not block the region move. Clear them whenever — **the three newest are plan 60's `BC`,
+`BD` and `BE` (2026-11-29), and they go in one sitting in that order: `BC` is a terminal and nothing
+else, `BD` is the deploy plus four looks at Discover, and `BE` is two curls that only mean anything
+after `BD`'s deploy** — then **the two with low letters,
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
 here that asks you to add a line of code and then undo it)**, **`AZ` is the newest of all (plan 61 steps 4+5, 2026-11-26: three Edge Function deploys, then
@@ -553,6 +556,50 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 `api_cache` at all (fixed the same day), and D found two real contradictions between the docs.
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
+
+- [ ] **BC. Plan 60 step 1 — does the new gate's test pass, and is it the file that was
+  mutation-checked?** Written 2026-11-29. **A terminal, nothing else** — no device, no browser, no
+  deploy, no secret, no MAL account. Run:
+  ```
+  npx jest __tests__/discoverRequest.test.ts
+  ```
+  **Pass:** `1 passed` suite and **61 passed** tests. **Failure looks like:** any red — or **a
+  total that is not 61**, which matters as much as a failure does. 61 is the count that was
+  mutation-checked (fourteen mutations of the validator, each one caught, each failing only its own
+  cases); a different total means the file on disk is not the file that result belongs to, and the
+  mutation check has to be re-run rather than assumed.
+
+- [ ] **BD. Plan 60 step 2 — after the deploy, does Discover still load everything it loaded
+  before?** Written 2026-11-29. **A deploy, then the web app.** This is the check that would catch
+  the gate refusing a request the app legitimately makes, which is the one way this plan can break
+  something that worked. Deploy first — it is a live-project write, so it is yours to run:
+  ```
+  npx supabase functions deploy mal-discover --use-api --yes
+  ```
+  Then open Discover and look at four things: **Airing this season**, **Coming next season** and
+  **All-time greats** each showing rows, and **one search** for a title you know exists returning
+  results. Then press **View all** on any one row and scroll until it loads a second page.
+  **Failure looks like:** any of the three rows empty, a search that finds nothing, an error line,
+  or a second page that never arrives. Each of those means a legitimate value is being refused —
+  and the error line, if you get one, will read *"Discover request is outside the accepted value
+  space"*, which tells you it is the new gate and not the network.
+
+- [ ] **BE. Plan 60 step 3 — is the refusal real, against the deployed function?** Written
+  2026-11-29. **Two curl commands, after `BD`'s deploy** (this one proves nothing until that deploy
+  has happened). Both values below are in `.env`: `EXPO_PUBLIC_SUPABASE_URL` and
+  `EXPO_PUBLIC_SUPABASE_ANON_KEY`. The second command is there so a 400 cannot be mistaken for a
+  broken deploy — run both, in this order:
+  ```
+  curl.exe -s -w "\nHTTP %{http_code}\n" -X POST "<PROJECT-URL>/functions/v1/mal-discover" -H "Authorization: Bearer <ANON-KEY>" -H "Content-Type: application/json" --data "{\"type\":\"season\",\"year\":\"../../users/@me\",\"season\":\"x\"}"
+
+  curl.exe -s -w "\nHTTP %{http_code}\n" -X POST "<PROJECT-URL>/functions/v1/mal-discover" -H "Authorization: Bearer <ANON-KEY>" -H "Content-Type: application/json" --data "{\"type\":\"ranking\",\"rankingType\":\"all\"}"
+  ```
+  **Pass:** the first returns **HTTP 400** with the body
+  `{"error":"Discover request is outside the accepted value space"}` and **no MyAnimeList JSON of
+  any kind**; the second returns **HTTP 200** with a `data` array of anime. **Failure looks like:**
+  a 200 or any MAL JSON on the first (the gate is not there, or not deployed), a 500 on the first
+  (it is being refused by something else, somewhere later), or a 400 on the second (the gate is
+  refusing a request the app really makes, which is `BD`'s failure seen from the other side).
 
 - [ ] **AB. Plan 70 — do twelve accessibility props finally reach the browser?** Written
   2026-11-26. **A browser with DevTools, at a wide window.** No dashboard, no SQL, no deploy, and

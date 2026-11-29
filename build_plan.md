@@ -18,11 +18,18 @@ check the user runs, and stop.
 > rather than stacking a new banner on top of the old one.** Stacking is how the last one reached
 > 1,325 lines.
 >
-> ### "Continue" means **plan 60**
+> ### "Continue" means **plan 59** — ~~plan 60~~
 >
-> `prd/46`, signed 2026-11-20, five steps, nothing in it blocked on anyone. ⚠️ **Read its q5 note
-> first:** the user took the **looser** bound after being shown that the PRD's stated reason for
-> rejecting the tighter one was false, so **do not re-add the `offset % BROWSE_PAGE_SIZE` check.**
+> **Plan 60 landed 2026-11-29**: steps 1, 2, 4 and 5, which is all of its code, its `SPECS.md`
+> sentence and its bookkeeping. What is left of it is three checks, all the user's — `BC`, `BD`,
+> `BE`, written into `CHECKS.md` and meant to be run in that order. `prd/46` stays until they
+> report.
+>
+> **So the next buildable thing in file order is plan 59** (`prd/45`, signed 2026-11-19, five
+> steps, nothing in it blocked on anyone — and it owes `prd/44`'s deletion in the same sitting it
+> lands). ⚠️ **Read its three carried notes first**, the first of which says the failure line must
+> *not* be written into `recomputeMessage`. Re-read this line in the working tree before starting:
+> this file has been worked by two sessions at once three times.
 >
 > **The rest of the order, and why each is not next:** plan 41 step 3 is a **check**, not a build
 > step (its numbers do not need amending, and its optional fresh capture needs the user's dev
@@ -35,7 +42,10 @@ check the user runs, and stop.
 >
 > ### Fourteen checks are open, and `CHECKS.md` is where they are written
 >
-> `AI`, `AL`, `AP`, `AQ`, `AR`, `AS`, `AT`, `AU`, `AV`, `AW`, `AX`, `AZ`, `BA`, `BB`. **Nothing in
+> `AI`, `AL`, `AP`, `AQ`, `AR`, `AS`, `AT`, `AU`, `AV`, `AW`, `AX`, `AZ`, `BA`, `BB` — **and
+> `BC`, `BD` and `BE` as of 2026-11-29, plan 60's, so seventeen.** Those three go in one sitting in
+> that order: `BC` is a terminal and nothing else, `BD` is one Edge Function deploy plus four looks
+> at Discover, and `BE` is two curls that mean nothing until `BD`'s deploy has happened. **Nothing in
 > *this* file is an open check** — every `- [x]` here is a pass already reported, and an open one
 > exists only in `CHECKS.md`. Told "continue the checks", read that file and give the user the
 > first unticked one.
@@ -68,7 +78,9 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BC`**
+> ### Letter for the next check written: **`BF`** — ~~`BC`~~
+>
+> `BC`, `BD` and `BE` all went to plan 60 on 2026-11-29, in one sitting.
 >
 > A–Z, AA–AZ and `BA`/`BB` are spent. **A letter is taken when a PRD claims it, not when the check
 > is run.** ⚠️ **Re-read this line in the working tree immediately before claiming one, and again
@@ -1992,9 +2004,10 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   the header spinner permanently where the refresh button was. **Also read in the same sitting and
   not to be re-audited:** all 23 `catch` sites in `src/` carry a written reason **except**
   `EntryImageRepository.ts`:28-30, which is that PRD's q7 fold.
-- ~~**`mal-discover` is the only public MAL proxy that validates nothing**~~ — **TAKEN 2026-11-19 as
-  `prd/46-the-path-the-caller-writes.md`, plan 60**, round thirty's pick, written and awaiting
-  sign-off. **Four of the entry's claims were re-measured and three of them changed something**: the
+- ~~**`mal-discover` is the only public MAL proxy that validates nothing**~~ — **BUILT 2026-11-29.
+  Plan 60's steps 1, 2, 4 and 5 landed in one sitting and the entry is retired; three user checks
+  (`BC`, `BD`, `BE`) are what is left of it.** Taken 2026-11-19 as
+  `prd/46-the-path-the-caller-writes.md`, round thirty's pick. **Four of the entry's claims were re-measured and three of them changed something**: the
   traversal **escapes `/v2` entirely**; **`%2e%2e` normalises too, so rejecting a literal `..` is not
   a fix**; **the host cannot be changed**, so this is *not* SSRF to an arbitrary origin and the blast
   radius is MAL's public surface alone; and **the precedent the entry cites is the weaker of the
@@ -2007,8 +2020,13 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   chosen over the folded one. **Still a note, and now a twice-declined one**: it becomes a candidate
   only beside a plan that is already in that file, and a round should say "declined twice" when
   offering it again.
-- **The two sibling proxies' `typeof id` check is looser than it reads — brought by round thirty,
-  deliberately left out of plan 60.** `mal-anime-detail`:16 and `mal-recommendations`:31 both reject
+- ~~**The two sibling proxies' `typeof id` check is looser than it reads**~~ — **FIXED, and this
+  entry is resolved. Measured 2026-11-29 while building plan 60:** `mal-anime-detail`:50 and
+  `mal-recommendations`:56 both now read `!Number.isInteger(id) || id <= 0`, with a comment giving
+  the cache-key reason as well as the `NaN`/`Infinity` one. **Plan 61 step 4 is what did it** — it
+  was the next plan to touch those two files, which is exactly where this entry said the fix
+  belonged. Left in place, struck through, because the entry below it cites the same reading.
+  Original wording: brought by round thirty, deliberately left out of plan 60. `mal-anime-detail`:16 and `mal-recommendations`:31 both reject
   on `typeof id !== 'number'`, which **admits `NaN` and `Infinity`**: both reach MAL as the literal
   paths `anime/NaN` and `anime/Infinity`. `mal-import`:135 already does it properly
   (`typeof id === 'number' && Number.isFinite(id)`, capped at 100). A one-line fix in each file, and
@@ -2782,7 +2800,7 @@ budget, for observability only. **Also worth knowing: three first-party sources 
 defaults** (README 1000, Supabase's page 2000 — seventeen days newer than the upstream fix, so a live
 error — and the SQL file 5000, which wins because it is the statement `create extension` runs).
 
-# Plan 60 — The path the caller writes · **SIGNED OFF 2026-11-20, the day after it was written. Eight of nine as recommended; q5 is the exception and the user took the LOOSER bound after being shown the PRD's reason for rejecting the tighter one was false — so do not re-add the multiple-of check. Five steps, nothing in it blocked on anyone**
+# Plan 60 — The path the caller writes · **STEPS 1, 2, 4 AND 5 BUILT 2026-11-29, IN ONE SITTING — all of this plan's code, its `SPECS.md` §4 sentence and this bookkeeping. WHAT IS LEFT IS THREE CHECKS, ALL THE USER'S: `BC` (the test run, a terminal and nothing else), `BD` (step 2 — deploy `mal-discover`, then Discover's three rows, one search and one "View all" second page) and `BE` (step 3 — two curls against the deployed function, a 400 on the traversal and a 200 on a real request). They go in that order and `BE` means nothing before `BD`'s deploy. Neither step 4 nor step 5 was given a check: both of their subjects are documents, and document-checks were dropped as a class on 2026-11-27. · SIGNED OFF 2026-11-20, the day after it was written. Eight of nine as recommended; q5 is the exception and the user took the LOOSER bound after being shown the PRD's reason for rejecting the tighter one was false — so do not re-add the multiple-of check. Five steps, nothing in it blocked on anyone**
 
 `prd/46-the-path-the-caller-writes.md`. One handler, three branches, one new import-free module
 under `supabase/functions/_shared/`, its `__tests__/` mirror, and one sentence in `SPECS.md` §4. No
@@ -2892,6 +2910,59 @@ second time**, in this round's asking, so that wildcard origin stays a note and 
 **Two entries this sitting leaves behind**, both in "What is still owed" with their reading paid for:
 the `typeof id` loosening in `mal-anime-detail`:16 and `mal-recommendations`:31, and the
 `api_cache` value-level poisoning finding.
+
+## What the build found, 2026-11-29 — **and the one behaviour change nobody's question contained**
+
+`supabase/functions/_shared/discoverRequest.ts` (122 lines, no imports, no `Deno.` globals),
+`__tests__/discoverRequest.test.ts` (**61 cases**), the gate wired into `mal-discover/index.ts`, and
+`SPECS.md` §4's sentence. `npx tsc --noEmit` clean, `npx jest` 101 suites and **1,527 tests
+green** — the whole suite, because `generatedPicksGroupable.test.ts` reads this function's source as
+text and had to keep passing. Nothing in `src/`, `app/`, `supabase/migrations/` or the three
+constants criterion 7 names was touched.
+
+**The mutation check, which is criterion 4 and the reason to believe any of the above.** Fourteen
+mutations, applied one at a time by script and reverted each time
+(`.../scratchpad/mutate.js` for the shape of it): the null-body guard, the non-object guard, the
+offset default, the offset integer check, both offset bounds, the year integer check, both year
+bounds, the season allowlist, the `rankingType` allowlist, and the query's `typeof`, trim and
+length checks. **Every one was caught, and every one failed only the cases that belong to it** — no
+mutation failed a case belonging to another. Three results worth carrying:
+
+- **Dropping the season allowlist fails eight cases**, four of them the finding-2 payloads *in the
+  season position*. The PRD's own four rows put those payloads in `year`, where a non-integer is
+  what refuses them — so the test carries **both** families, and it is the season-position four that
+  a character filter would walk past. That is the case set the constraint in Constraints was written
+  for.
+- **Loosening `Number.isInteger` to `typeof x === 'number'` fails two cases, not three, on both
+  `year` and `offset`**: `Infinity` survives that mutation because the upper bound refuses it
+  independently. Both are kept — `Infinity` fails only when both checks go — but a session reading
+  the mutation table should not expect three.
+- **Changing the offset default from 0 to 1 fails thirteen cases.** The default is load-bearing
+  across every branch, which is what makes `offset` non-optional on the way out safe.
+
+**The one behaviour change neither q6 nor q7 asked about: the unknown-`type` 400 now says something
+different.** `index.ts`:31 used to answer an unknown or absent `type` with
+`'Unknown discover request type'`. The validator refuses it before the branch chain is reached, so
+that fourth branch is unreachable and was removed — which is precisely what makes the remaining
+three exhaustive over the returned union. The **status is unchanged** (400, as the PRD's edge case
+required), and the **message is now the single one** every refusal shares, because q7(a) read
+together with q1(a) permits exactly one. **It is not a regression and it is not in the PRD**: the
+old message named a field, which is the thing the no-echo obligation and the one-validator shape
+both rule out. Recorded here rather than left for someone to discover as a diff.
+
+**Two things the signed answers imply that a reader will want stated.** `{ offset: null }` still
+means 0 — `??` treated null and undefined alike and the gate had to keep doing so, which is a
+test case rather than a judgment. And the non-object body guard turns out to be **observably
+load-bearing** for exactly one input, `undefined`: every other primitive body (a string, a number,
+an array) is already refused by the branch chain, because reading `.type` off a primitive yields
+`undefined`. The null half is what stops a `TypeError`.
+
+**What was NOT done, deliberately.** The two entries this plan left behind were already written into
+"What is still owed" when the PRD was written, so step 5 added nothing — and the first of them, the
+sibling proxies' `typeof id`, **has since been fixed by plan 61 step 4**; both files now read
+`!Number.isInteger(id) || id <= 0`, so that entry is marked resolved below rather than left
+standing. `mal-push`, `malPutAuthed` and `malProxy.ts` are untouched (plan 55 owns all three),
+`offset % BROWSE_PAGE_SIZE` was not added, and `BROWSE_PAGE_SIZE` stayed in `index.ts`.
 
 # Plan 59 — The refresh that never comes back · **SIGNED OFF 2026-11-19, the day it was written, all nine as recommended. The re-read of the answers together found that q2's answer, taken literally, re-creates the permanent spinner this plan exists to remove — so the failure line gets its OWN state in the shared slot. Five steps, the first buildable thing on this file after plan 52**
 
