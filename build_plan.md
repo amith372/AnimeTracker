@@ -54,7 +54,19 @@ check the user runs, and stop.
 > sweep (`fbd945d`), and its pointer is in the citation key below, so `prd/45`'s one citation of it
 > resolves. Nothing is owed on that count; the 🧹 line on plan 59 itself is stale and says so now.
 >
-> ### So "continue" has **no code step left in this file**, and the next move is the user's
+> ### CORRECTED 2026-11-29: "continue" means **plan 56**, and that block was wrong
+>
+> **The claim above that nothing here is buildable did not survive being tested.** **Plan 56 is
+> signed off (2026-11-19), its code is pure `src/domain/` plus four call sites, and it needs no
+> device, no SQL, no deploy and no sign-off.** The block below listed the plans it had *looked* at
+> — 41, 42, 66, 72-75 — and read "no code step left" off that list rather than off the file. **The
+> lesson is the one already in Standing lessons: a plan is only unbuildable when its own heading
+> says why.** Plan 56's heading said "SIGNED OFF" and nothing else.
+>
+> **Step 2 landed 2026-11-29** (see its heading for everything in it), check **`BL`** owed.
+> **"Continue" is now plan 56 step 3 — the new derived test cases, listed in that heading**, and
+> it is pure test work needing nobody at a keyboard. After it, the next move is the user's as
+> below.
 >
 > **Plan 59 is complete** (steps 1–4 built 2026-11-29, step 5 closed as above); what is left of it
 > is three checks, `BG`, `BI` and `BJ`, one sitting in that order. Nothing else here is buildable
@@ -117,7 +129,11 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BL`** — ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BM`** — ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+>
+> **`BL` went to plan 56 step 2 on 2026-11-29**, the depth weight. The line was re-read twice,
+> as the rule below requires — once before claiming and once immediately before writing the
+> claim into this file — and `git log` showed no commit this session did not make.
 >
 > **`BK` went to plan 75 (`prd/61`) on 2026-11-29**, round forty-two's PRD, the second of that
 > sitting at the user's instruction. The line was re-read **twice** — once before claiming and
@@ -3382,7 +3398,7 @@ logic, no migration.
   **Plan 47 step 4's test is a dependency**: this plan extends it rather than writing a second test
   over the same assets.
 
-# Plan 56 — The half-watched show that votes like a finished one · **SIGNED OFF 2026-11-19, the day it was written, every question as recommended. The re-read of the answers together found a THIRD `WONT_WATCH` reading that looks better than both of q1's and must not be built, and a second surface where the negative half weakens**
+# Plan 56 — The half-watched show that votes like a finished one · **STEP 2 BUILT 2026-11-29 — the whole of this plan's substance: `watchedDepthWeight` and `DEPTH_BONUS = 1` in `src/domain/recommendations.ts`, the weight expression at all three taste call sites (`buildTagAffinity`'s positive loop, `buildGenreAffinity`'s mapper, `buildEraCentre`), `entries` made **required** on `GenreProfileSource`, `TagProfileSource` and `buildEraCentre`'s inline shape, the four call sites in `RecommendationRepository.ts`, the re-derived step 1 of `DROPPED_GENRE_WEIGHT`'s proof with steps 2-4 marked untouched, criterion 4's `1/(1 + DEPTH_BONUS)` factor written beside that ceiling, and `SPECS.md` §7's genre bullet replaced outright. **CHECK `BL` IS OWED — the user's, and it has `AS`'s ordering trap: the "before" list must be captured from the INSTALLED app before any rebuild, because the old ranking exists nowhere else.** **CRITERION 3 HELD, measured rather than hoped:** `entries: []` went onto every existing fixture site in `__tests__/recommendations.test.ts` **and** `__tests__/flatAxisDropped.test.ts` (a file the PRD's step 3 does not name — plan 45's, found by the typecheck), and **not one expected figure moved** — 1551 tests pass, 104 of them in those two files, and `npx tsc --noEmit` is clean. **That fixture pass was pulled forward out of step 3**, not skipped: making `entries` required breaks the typecheck until it is done, and the PRD names `npx tsc --noEmit` as *this* step's gate. **SO STEP 3 IS NOW ONLY THE NEW DERIVED CASES** — the core 2.0-against-1.0 pair, strict `WATCHED` pinned against `isResolved`, the all-`WONT_WATCH` series at exactly 1, the proof's step 1 with the bonus in (1.01 with a finished watcher, unchanged at 0.01 with an untouched one, **both** asserted), `liked` still outranking depth, uniform depth not being inert, `buildEraCentre` at 2013.33 against today's 2015, and criterion 8's source-reading assertion that this file names no `DropReason`. · SIGNED OFF 2026-11-19, the day it was written, every question as recommended. The re-read of the answers together found a THIRD `WONT_WATCH` reading that looks better than both of q1's and must not be built, and a second surface where the negative half weakens**
 
 **The answers are in `prd/42`'s own `## SIGNED OFF 2026-11-19` block** — q1 strict `WATCHED`, q2
 `DEPTH_BONUS = 1`, q3 additive (max weight 4), q4 all four taste axes, q5 required `entries`, q7 plan

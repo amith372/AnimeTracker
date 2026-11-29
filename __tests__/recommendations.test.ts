@@ -303,8 +303,8 @@ describe('tallyMalRecommendations', () => {
 describe('buildGenreAffinity / scoreTagOverlap', () => {
   test('liked series weight genres higher', () => {
     const affinity = buildGenreAffinity([
-      { liked: true, genres: ['Action'] },
-      { liked: false, genres: ['Comedy'] },
+      { liked: true, entries: [], genres: ['Action'] },
+      { liked: false, entries: [], genres: ['Comedy'] },
     ]);
     expect(affinity.get('Action')!).toBeGreaterThan(affinity.get('Comedy')!);
   });
@@ -313,9 +313,9 @@ describe('buildGenreAffinity / scoreTagOverlap', () => {
     // "Action" is on all three; "Historical" on one. Without the frequency correction Action
     // would win purely by being ubiquitous, which says nothing about taste.
     const affinity = buildGenreAffinity([
-      { liked: false, genres: ['Action'] },
-      { liked: false, genres: ['Action'] },
-      { liked: true, genres: ['Action', 'Historical'] },
+      { liked: false, entries: [], genres: ['Action'] },
+      { liked: false, entries: [], genres: ['Action'] },
+      { liked: true, entries: [], genres: ['Action', 'Historical'] },
     ]);
     expect(affinity.get('Historical')!).toBeGreaterThan(affinity.get('Action')!);
   });
@@ -671,7 +671,7 @@ describe('buildGenreAffinity with dropped series', () => {
   // before the weights existed. The describe below varies the weight on purpose.
   // All of these pass droppedWeight explicitly as 1.0 so the expectations stay pinned to a stated
   // value rather than to whatever the production default becomes.
-  const watched = (...genres: string[]) => ({ liked: false, genres });
+  const watched = (...genres: string[]) => ({ liked: false, entries: [], genres });
 
   test('a tag only ever dropped is penalised; one only ever watched is untouched', () => {
     // Action: positive 1/1 = 1, never dropped          -> 1
@@ -720,8 +720,8 @@ describe('buildGenreAffinity with dropped series', () => {
   test('no dropped series leaves the profile exactly as it was', () => {
     // A: liked(3) + unliked(1) over 2 carrying series -> 4/2 = 2.  B: 1/1 = 1.
     const sources = [
-      { liked: true, genres: ['A'] },
-      { liked: false, genres: ['A', 'B'] },
+      { liked: true, entries: [], genres: ['A'] },
+      { liked: false, entries: [], genres: ['A', 'B'] },
     ];
     for (const affinity of [buildGenreAffinity(sources), buildGenreAffinity(sources, [], 1.0)]) {
       expect(affinity.get('A')).toBeCloseTo(2);
@@ -800,7 +800,7 @@ describe('buildGenreAffinity scales each drop by how far it got', () => {
   // Same two rules as the describe above, with the weight no longer pinned at 1:
   //   penalty(tag) = droppedWeight x (sum of dropped weights) / (watched + dropped series)
   // where each weight is 1 - resolved/(total + 1). Every figure is derived from those two.
-  const watched = (...genres: string[]) => ({ liked: false, genres });
+  const watched = (...genres: string[]) => ({ liked: false, entries: [], genres });
 
   test('a deep drop costs its tags a fraction of what an early one costs', () => {
     // No watched series at all, so positive = 0 and the affinity is just minus the rate.
@@ -897,7 +897,7 @@ describe('rankCandidates with a negative genre profile', () => {
     // The PRD's test for this step. Candidate 1 has the stronger MAL tally AND shares the user's
     // one watched tag, so it ranks first on the old profile; it also carries a tag that only ever
     // appears in a dropped series, which is the thing the old profile could not see.
-    const watchedSources = [{ liked: false, genres: ['Psychological'] }];
+    const watchedSources = [{ liked: false, entries: [], genres: ['Psychological'] }];
     const dropped = [bailed('Gag Comedy')];
     const candidates: RecommendationCandidate[] = [
       { id: 1, genres: ['Psychological', 'Gag Comedy'], relatedIds: [] },
@@ -939,7 +939,7 @@ describe('rankCandidates with a negative genre profile', () => {
     // can only ever reach 0.6 - the exact scale mismatch normalize exists to prevent.
     const nineteen = Array.from({ length: 19 }, () => bailed('Mixed'));
     const affinity = buildGenreAffinity(
-      [{ liked: false, genres: ['Mixed'] }],
+      [{ liked: false, entries: [], genres: ['Mixed'] }],
       [...nineteen, bailed('Pure')],
       1.0,
     );
@@ -1081,9 +1081,9 @@ describe('buildTagAffinity on the studio and source axes', () => {
     // Madhouse carries two series, one liked (weight 3) and one not (weight 1): 4 / 2 = 2.0.
     // Bones carries one unliked series: 1 / 1 = 1.0.
     const affinity = buildTagAffinity([
-      { liked: true, tags: ['Madhouse'] },
-      { liked: false, tags: ['Madhouse'] },
-      { liked: false, tags: ['Bones'] },
+      { liked: true, entries: [], tags: ['Madhouse'] },
+      { liked: false, entries: [], tags: ['Madhouse'] },
+      { liked: false, entries: [], tags: ['Bones'] },
     ]);
     expect(affinity.get('Madhouse')).toBe(2);
     expect(affinity.get('Bones')).toBe(1);
@@ -1092,8 +1092,8 @@ describe('buildTagAffinity on the studio and source axes', () => {
 
   test('a series MAL credits no studio to contributes nothing rather than skewing the mean', () => {
     const affinity = buildTagAffinity([
-      { liked: true, tags: ['Madhouse'] },
-      { liked: false, tags: [] },
+      { liked: true, entries: [], tags: ['Madhouse'] },
+      { liked: false, entries: [], tags: [] },
     ]);
     // Still 3 / 1, not 3 / 2 — the studio-less series carries no tag, so it is in no denominator.
     expect(affinity.get('Madhouse')).toBe(3);
@@ -1103,29 +1103,29 @@ describe('buildTagAffinity on the studio and source axes', () => {
   test('source material works the same way, as a one-tag list', () => {
     // manga: (3 + 1) / 2 = 2.0. light_novel: 1 / 1 = 1.0.
     const affinity = buildTagAffinity([
-      { liked: true, tags: ['manga'] },
-      { liked: false, tags: ['manga'] },
-      { liked: false, tags: ['light_novel'] },
+      { liked: true, entries: [], tags: ['manga'] },
+      { liked: false, entries: [], tags: ['manga'] },
+      { liked: false, entries: [], tags: ['light_novel'] },
     ]);
     expect(affinity.get('manga')).toBe(2);
     expect(affinity.get('light_novel')).toBe(1);
   });
 
   test('these axes are positive-only — no dropped series are passed, so nothing can go negative', () => {
-    const affinity = buildTagAffinity([{ liked: false, tags: ['Madhouse'] }]);
+    const affinity = buildTagAffinity([{ liked: false, entries: [], tags: ['Madhouse'] }]);
     for (const value of affinity.values()) expect(value).toBeGreaterThan(0);
   });
 
   test('buildGenreAffinity still agrees with the generic builder it now delegates to', () => {
     const sources = [
-      { liked: true, genres: ['Action', 'Comedy'] },
-      { liked: false, genres: ['Action'] },
+      { liked: true, entries: [], genres: ['Action', 'Comedy'] },
+      { liked: false, entries: [], genres: ['Action'] },
     ];
     const dropped = [bailed('Comedy')];
     expect(Array.from(buildGenreAffinity(sources, dropped))).toEqual(
       Array.from(
         buildTagAffinity(
-          sources.map((s) => ({ liked: s.liked, tags: s.genres })),
+          sources.map((s) => ({ liked: s.liked, tags: s.genres, entries: s.entries })),
           dropped.map((s) => ({ tags: s.genres, entries: s.entries })),
         ),
       ),
@@ -1138,15 +1138,15 @@ describe('buildEraCentre / scoreEraCloseness', () => {
     // 3 x 2010 + 1 x 2020 = 8050, over a total weight of 4 = 2012.5. The year-less series is
     // skipped entirely rather than counted as a zero, which would drag the centre to antiquity.
     const centre = buildEraCentre([
-      { liked: true, startYear: 2010 },
-      { liked: false, startYear: 2020 },
-      { liked: false, startYear: null },
+      { liked: true, entries: [], startYear: 2010 },
+      { liked: false, entries: [], startYear: 2020 },
+      { liked: false, entries: [], startYear: null },
     ]);
     expect(centre).toBe(2012.5);
   });
 
   test('a library with no years at all has no centre', () => {
-    expect(buildEraCentre([{ liked: false, startYear: null }])).toBeNull();
+    expect(buildEraCentre([{ liked: false, entries: [], startYear: null }])).toBeNull();
     expect(buildEraCentre([])).toBeNull();
   });
 

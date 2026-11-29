@@ -225,8 +225,12 @@ export async function fetchRecommendations(
   // relatives, which left the app unable to learn anything from a drop - the single strongest
   // signal the user gives it about what they don't want.
   const droppedSeries = allSeries.filter((s) => s.manualStatus === 'DROPPED');
+  // `entries` on the *watched* side as well as the dropped one, since the positive half is now
+  // scaled by how much of each series the user has actually marked watched (watchedDepthWeight) -
+  // a show finished over six seasons says more about taste than an import sitting at 0/5, and
+  // before this they voted identically.
   const genreAffinity = buildGenreAffinity(
-    sourceSeries.map((s) => ({ liked: s.liked, genres: s.genres })),
+    sourceSeries.map((s) => ({ liked: s.liked, genres: s.genres, entries: s.entries })),
     // Entries and not just genres, since the penalty is now scaled by how far the user got before
     // bailing (droppedPenaltyWeight) — a show abandoned in episode 1 says far more about its
     // genres than one abandoned five seasons in.
@@ -236,15 +240,31 @@ export async function fetchRecommendations(
   // see buildTagAffinity for why the drop signal stays genre-only. A series whose detail call
   // failed simply contributes nothing to these, the same way it already contributes nothing to the
   // tally.
-  const tasteSources = sourceSeries.map((s) => ({ liked: s.liked, detail: detailBySeries.get(s.id) }));
+  const tasteSources = sourceSeries.map((s) => ({
+    liked: s.liked,
+    entries: s.entries,
+    detail: detailBySeries.get(s.id),
+  }));
   const studioAffinity = buildTagAffinity(
-    tasteSources.map((s) => ({ liked: s.liked, tags: (s.detail?.studios ?? []).map((st) => st.name) })),
+    tasteSources.map((s) => ({
+      liked: s.liked,
+      entries: s.entries,
+      tags: (s.detail?.studios ?? []).map((st) => st.name),
+    })),
   );
   const sourceAffinity = buildTagAffinity(
-    tasteSources.map((s) => ({ liked: s.liked, tags: s.detail?.source ? [s.detail.source] : [] })),
+    tasteSources.map((s) => ({
+      liked: s.liked,
+      entries: s.entries,
+      tags: s.detail?.source ? [s.detail.source] : [],
+    })),
   );
   const eraCentre = buildEraCentre(
-    tasteSources.map((s) => ({ liked: s.liked, startYear: s.detail?.start_season?.year ?? null })),
+    tasteSources.map((s) => ({
+      liked: s.liked,
+      entries: s.entries,
+      startYear: s.detail?.start_season?.year ?? null,
+    })),
   );
 
   const trackedMalIds = new Set(allSeries.flatMap((s) => s.entries.map((e) => e.malId)));

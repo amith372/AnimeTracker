@@ -251,9 +251,9 @@ describe('what the positive half of a tag profile measures', () => {
     //   Comedy  1     = 1 over 1                 -> 1
     //   Romance 1     = 1 over 1                 -> 1
     const affinity = buildGenreAffinity([
-      { liked: false, genres: ['Action', 'Comedy'] },
-      { liked: false, genres: ['Action'] },
-      { liked: false, genres: ['Action', 'Romance'] },
+      { liked: false, entries: [], genres: ['Action', 'Comedy'] },
+      { liked: false, entries: [], genres: ['Action'] },
+      { liked: false, entries: [], genres: ['Action', 'Romance'] },
     ]);
     expect(affinity.get('Action')).toBeCloseTo(1, 10);
     expect(affinity.get('Comedy')).toBeCloseTo(1, 10);
@@ -295,15 +295,15 @@ describe('what the positive half of a tag profile measures', () => {
     // so the two are read together: whatever shape the library is, the positive half is at least 1,
     // and a plan that lowers it owes a re-derivation of that weight.
     const shapes = [
-      [{ liked: false, genres: ['A'] }],
-      [{ liked: true, genres: ['A'] }],
+      [{ liked: false, entries: [], genres: ['A'] }],
+      [{ liked: true, entries: [], genres: ['A'] }],
       [
-        { liked: false, genres: ['A'] },
-        { liked: false, genres: ['A'] },
+        { liked: false, entries: [], genres: ['A'] },
+        { liked: false, entries: [], genres: ['A'] },
       ],
       [
-        { liked: true, genres: ['A'] },
-        { liked: false, genres: ['A'] },
+        { liked: true, entries: [], genres: ['A'] },
+        { liked: false, entries: [], genres: ['A'] },
       ],
     ];
     for (const sources of shapes) {

@@ -305,6 +305,14 @@ export function selectCandidatePool(pools: SourceCandidatePool[], budget: number
 export interface GenreProfileSource {
   liked: boolean;
   genres: string[];
+  /**
+   * Every entry of the series, so watchedDepthWeight can read how much of it the user has actually
+   * marked watched. Required rather than optional, for the same reason DroppedTagSource's is: a
+   * caller cannot then silently forget it and get the old flat weight back with no error anywhere.
+   * `[]` is a real answer meaning "no progress recorded", and weighs exactly DEFAULT_WEIGHT - which
+   * is what makes adding it to an existing fixture move no expected figure.
+   */
+  entries: DropProgressInput[];
 }
 
 /** A series the user dropped. No `liked` field - SPECS.md only lets a *watched* series be liked. */
@@ -356,6 +364,71 @@ export function droppedPenaltyWeight(entries: DropProgressInput[]): number {
   return 1 - resolved / (entries.length + 1);
 }
 
+/**
+ * How far the user actually got in one *watched* series: the fraction of its entries marked
+ * `WATCHED`, in [0, 1]. A fully-ticked six-season show is 1; a 3-of-6 is 0.5; a series with
+ * nothing marked on it — an import sitting at 0/5, or a `NONE` "Track marks" series — is 0.
+ *
+ * *Why the positive half needs this at all.* Before it, `buildTagAffinity`'s positive loop read
+ * one field (`liked`), so a show the user finished over six seasons and a `WATCHED_PARTIAL`
+ * imported at 0/5 both contributed exactly DEFAULT_WEIGHT. The repo had already decided that is
+ * wrong, in writing and for the other consumer of the same question: `tasteBucketOf`
+ * (src/domain/tasteProfile.ts) excludes `WATCHED_PARTIAL` from the model's neutral bucket because
+ * "it covers everything from 4/5 seasons down to 0/5, and a plan-to-watch import sitting at 0/5
+ * is not a watch signal". The model draws that line categorically because its fingerprint cannot
+ * afford to move; the ranker can afford the continuous version, which is this.
+ *
+ * *Why strict `WATCHED` and not `isResolved`,* which is the reading droppedPenaltyWeight above
+ * takes. A series whose every entry is `WONT_WATCH` derives as `WATCHED` (deriveSeriesStatus's
+ * `everythingResolved`), so it *is* a source here — and under an `isResolved` numerator it would
+ * take the full depth bonus for a show the user has told us they are never going to watch, level
+ * with one they finished. Strict leaves that series at exactly its old weight instead, which is
+ * the conservative direction, and it is the reading `seedMalIds` already took for this same pool.
+ * **The cost is real and is named rather than hidden:** a user who marks recap seasons
+ * `WONT_WATCH` diligently gets slightly less credit for a show they have in fact finished — 5 of 6
+ * reads 0.833, not 1.
+ *
+ * *Why a third reading must not be built.* `watched / (watched + unwatched)` — refused entries out
+ * of the denominator as well — looks like it dominates both of the above: the all-`WONT_WATCH`
+ * series divides 0/0 and stays put, and the diligent recap-skipper reads a full 1.0. It fails on
+ * the configuration that decides it: **1 watched and 5 refused also reads 1.0**, handing the full
+ * finished-bonus to what is in substance an unrecorded bail. Strict reads that same series at
+ * 0.167, and low depth is the correct taste reading there, not a cost.
+ *
+ * The empty case returns 0 explicitly rather than dividing — the same division-by-zero that
+ * droppedPenaltyWeight's `total + 1` avoids by construction, here avoided by the branch because
+ * `[]` has to weigh exactly DEFAULT_WEIGHT (see DEPTH_BONUS) rather than merely something finite.
+ */
+export function watchedDepthWeight(entries: DropProgressInput[]): number {
+  if (entries.length === 0) return 0;
+  return entries.filter((e) => e.watchState === 'WATCHED').length / entries.length;
+}
+
+// How much a fully-watched series out-votes one the user has marked nothing on, in the taste half.
+//
+// At 1, "finished" is worth exactly one extra plain vote: a finished show counts as two watched
+// shows and a liked one as three, which is an ordering a person can say out loud. The tag ratio is
+// **2 : 1** (a tag carried only by finished series scores 2.0 where one carried only by untouched
+// series scores 1.0), and after `normalize` the gap is B/(1 + B) = 0.5, moving a combined score by
+// ~0.11 at AXIS_WEIGHTS.genre x TASTE_WEIGHT — over half the typical rank-1-to-rank-20 gap
+// DIVERSITY_LAMBDA's comment measures at "often less than 0.2", so the list visibly moves rather
+// than jittering.
+//
+// **2.0 is refused**: it equals the liked gap (LIKED_WEIGHT - DEFAULT_WEIGHT), and a heart is the
+// only thing the user said on purpose, so a derivation must not reach it. 0.5 is the value to drop
+// to if drops start feeling under-weighted — see DROPPED_GENRE_WEIGHT's final paragraph, which
+// owns that trade and forbids the other direction.
+//
+// The bonus is **added** to the liked weight rather than multiplied into it, so the maximum weight
+// is one number: LIKED_WEIGHT + DEPTH_BONUS = 4. Multiplying would make depth matter three times
+// as much on a liked show, inflating exactly the libraries that already have a working signal.
+//
+// It is additive for a second, load-bearing reason: a non-negative addend keeps step 1 of
+// DROPPED_GENRE_WEIGHT's proof (`positive >= 1`) true *by construction*. A depth signal expressed
+// as a discount below DEFAULT_WEIGHT — "a half-watched show counts 0.5" — breaks that step, and
+// with it the bound that stops a few drops inverting a broad tag like `Shounen`.
+const DEPTH_BONUS = 1;
+
 // How hard a tag the user reliably bails on counts against a candidate.
 //
 // 1.0 is symmetric - a tag dropped every time it appeared, none of it watched, is exactly as
@@ -369,7 +442,13 @@ export function droppedPenaltyWeight(entries: DropProgressInput[]): number {
 // series' weights. Then:
 //
 //   1. `positive >= 1` whenever `w >= 1`, since every watched series contributes at least
-//      DEFAULT_WEIGHT = 1 to a numerator divided by `w`.
+//      DEFAULT_WEIGHT = 1 to a numerator divided by `w`. **Re-derived with the depth bonus in
+//      it:** each series now contributes `(liked ? 3 : 1) + DEPTH_BONUS * depth` with
+//      `depth >= 0`, so the per-series contribution is still at least DEFAULT_WEIGHT and the step
+//      holds *by construction* rather than by tuning - which is the whole reason the bonus is a
+//      non-negative addend and never a discount below 1 (see DEPTH_BONUS).
+//      Steps 2, 3 and 4 below are **untouched** by that change: they are statements about the
+//      *dropped* map, whose weights and whose series-counting denominator the bonus never enters.
 //   2. `p <= d`, because droppedPenaltyWeight returns at most 1 per series.
 //   3. so `dropRate = p / (w + d) <= d / (w + d) < 1` whenever `w >= 1` - the denominator still
 //      counts *series*, which is what makes the bound hold however small the weights get.
@@ -383,6 +462,15 @@ export function droppedPenaltyWeight(entries: DropProgressInput[]): number {
 // negative, which is precisely the `Shounen` wipe-out the PRD's step-0 finding warns about. So
 // treat this as a ceiling, not just a starting value: if drops feel over-weighted against the real
 // library, tune it down, never up.
+//
+// **DEPTH_BONUS already spent some of that budget, implicitly, and this is where it is written
+// down.** Raising the positive half raises the pool maximum `normalize` divides by, so the drop
+// penalty's force *relative to* a fully-watched tag falls by `1 / (1 + DEPTH_BONUS)` - x0.5 at the
+// shipped bonus of 1. Two surfaces, not one: the ordering of the top ten, and `rankCandidates`'
+// `.filter((r) => r.score > 0)`, where a net-negative candidate now lands closer to zero and is
+// slightly more likely to clear a filter whose whole point is learning from dropped series. The
+// remedy if that shows up is **DEPTH_BONUS = 0.5**, never a larger ceiling here: compensating by
+// raising this number is exactly the direction the paragraph above forbids.
 const DROPPED_GENRE_WEIGHT = 1.0;
 
 /**
@@ -399,8 +487,15 @@ const DROPPED_GENRE_WEIGHT = 1.0;
  *
  * **What it degrades to with no `liked` series, which is where every account starts.** `liked` is
  * written from exactly one place (the heart on Series Detail's hero), nothing prompts for it, and
- * `mal-import` never sets it. With every series at `DEFAULT_WEIGHT` the division is `n/n` and every
- * watched tag lands at exactly 1.0, so `scoreTagOverlap` returns the *fraction of a candidate's
+ * `mal-import` never sets it. **Depth is the second input, and it is what keeps that case from
+ * being flat:** each series weighs
+ * `(liked ? LIKED_WEIGHT : DEFAULT_WEIGHT) + DEPTH_BONUS x watchedDepthWeight(entries)`, so a
+ * library holding both finished and untouched shows still orders its tags with no heart ever
+ * pressed. **The flattening is not eliminated, then, it is made contingent on the library** - and
+ * the libraries it helps are exactly the imported ones, which is nearly all of them. Where every
+ * source series has the *same* depth (all finished, or all untouched) the positive half is a
+ * constant again, now at `1 + DEPTH_BONUS` rather than 1.0: the division is `n/n`, every watched
+ * tag lands at exactly that constant, and `scoreTagOverlap` returns the *fraction of a candidate's
  * tags the library has met*: the axis stops measuring preference and measures familiarity. Per-tag
  * sensitivity is `1/n`, so a one-element axis like `source` is binary and a two-studio
  * co-production scores 0.5 against a one-studio match's 1.0. `rankCandidates`'s `addAxis` is what
@@ -434,8 +529,8 @@ const DROPPED_GENRE_WEIGHT = 1.0;
  * *only* ever dropped takes the full penalty.
  *
  * Per-tag values run from `-droppedWeight`, for a tag the user has *only* ever dropped and made
- * no progress in at all, up to +LIKED_WEIGHT, for one where every carrying series was liked and
- * none dropped. In between, any tag with at least one watched series stays strictly above
+ * no progress in at all, up to `LIKED_WEIGHT + DEPTH_BONUS`, for one where every carrying series
+ * was liked, fully watched and never dropped. In between, any tag with at least one watched series stays strictly above
  * `1 - droppedWeight` - at the default weight, strictly positive - so a drop can neutralise such
  * a tag but never invert it. See DROPPED_GENRE_WEIGHT for why that bound is the reason the default
  * is what it is. A tag the user has never met at all is absent from the map, which
@@ -450,7 +545,7 @@ export function buildGenreAffinity(
   droppedWeight: number = DROPPED_GENRE_WEIGHT,
 ): Map<string, number> {
   return buildTagAffinity(
-    sources.map((s) => ({ liked: s.liked, tags: s.genres })),
+    sources.map((s) => ({ liked: s.liked, tags: s.genres, entries: s.entries })),
     dropped.map((s) => ({ tags: s.genres, entries: s.entries })),
     droppedWeight,
   );
@@ -460,6 +555,8 @@ export function buildGenreAffinity(
 export interface TagProfileSource {
   liked: boolean;
   tags: string[];
+  /** Every entry of the series - see GenreProfileSource.entries for why it is required. */
+  entries: DropProgressInput[];
 }
 
 /** One dropped series' tags. No `liked` — SPECS.md only lets a *watched* series be liked. */
@@ -502,7 +599,10 @@ export function buildTagAffinity(
   const weighted = new Map<string, number>();
   const watchedCount = new Map<string, number>();
   for (const source of sources) {
-    const weight = source.liked ? LIKED_WEIGHT : DEFAULT_WEIGHT;
+    // Two independent statements about one series, added rather than multiplied: "I love this"
+    // (`liked`) and "I have seen all of this" (depth). See DEPTH_BONUS for both halves of why.
+    const weight =
+      (source.liked ? LIKED_WEIGHT : DEFAULT_WEIGHT) + DEPTH_BONUS * watchedDepthWeight(source.entries);
     for (const tag of source.tags) {
       weighted.set(tag, (weighted.get(tag) ?? 0) + weight);
       watchedCount.set(tag, (watchedCount.get(tag) ?? 0) + 1);
@@ -560,12 +660,19 @@ const ERA_SPAN_YEARS = 15;
  * drops a show for being from 2013. A drop carries information about its genre and maybe its
  * studio; its year is incidental.
  */
-export function buildEraCentre(sources: { liked: boolean; startYear: number | null }[]): number | null {
+export function buildEraCentre(
+  sources: { liked: boolean; startYear: number | null; entries: DropProgressInput[] }[],
+): number | null {
   let weightedSum = 0;
   let totalWeight = 0;
   for (const source of sources) {
     if (source.startYear === null) continue;
-    const weight = source.liked ? LIKED_WEIGHT : DEFAULT_WEIGHT;
+    // The same weight expression the tag axes use, for the same reason - the centre should sit
+    // nearer the years of the shows the user has actually finished than of their untouched
+    // imports. `totalWeight === 0 -> null` is still reached only by *absent years*, never by zero
+    // weights: every source with a year weighs at least DEFAULT_WEIGHT.
+    const weight =
+      (source.liked ? LIKED_WEIGHT : DEFAULT_WEIGHT) + DEPTH_BONUS * watchedDepthWeight(source.entries);
     weightedSum += weight * source.startYear;
     totalWeight += weight;
   }
