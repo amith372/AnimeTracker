@@ -521,7 +521,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the three newest are plan 59's `BG`,
+These do not block the region move. Clear them whenever — **plan 59's code is COMPLETE as of
+2026-11-29 (its step 5 turned out to be already built by plans 71 and 57, so it was closed rather
+than rebuilt — no check, nothing changed), which means these three are all that plan is waiting
+on.** **The three newest are plan 59's `BG`,
 `BI` and `BJ` (2026-11-29), and they are ONE sitting in that order: the same build, the same
 device, your network off. `BG`'s "before" is the bug itself — a screen that spins forever — `BI` is
 the opposite, a screen that must stay quiet, and `BJ` is the one where a sentence finally appears.
