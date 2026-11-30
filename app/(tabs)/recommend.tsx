@@ -63,6 +63,7 @@ import {
   type GenreMatchMode,
 } from '@/domain/genreFilter';
 import { filterGenres, genreSearchEmptyMessage, showsGenreSearch } from '@/domain/genreSearch';
+import { entryHalf } from '@/domain/types';
 import { useHover } from '@/hooks/useHover';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { fetchRecommendations, useCatchUp, type RecommendProgress } from '@/repositories/RecommendationRepository';
@@ -977,7 +978,7 @@ function CatchUpCard({ item, onPress }: { item: CatchUpItem; onPress: () => void
  * (the web card used to omit this line entirely, and showed strictly less than the phone did).
  */
 function recommendationSubtitle(series: ReconcileSeries): string {
-  const seasonCount = series.entries.filter((e) => e.kind === 'TV_SEASON').length;
+  const seasonCount = series.entries.filter((e) => entryHalf(e.kind) === 'seasons').length;
   return [
     series.type === 'STANDALONE_MOVIE' ? 'Movie' : 'TV',
     series.seasonLabel,

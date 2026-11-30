@@ -30,6 +30,7 @@ import { needsDropReason } from '@/domain/addChoice';
 import { toggleDropReason } from '@/domain/dropReason';
 import { entryKindLabel, entryProgress, groupEntriesByKind, hasVisibleNewSeasonAlert, type Series, type SeriesEntry } from '@/domain/series';
 import { isPartWayThrough } from '@/domain/progressMeter';
+import { entryHalf } from '@/domain/types';
 import { arcsForMalId, type Arc } from '@/domain/arcs';
 import { getSynopsis } from '@/repositories/SynopsisRepository';
 import { AppChip } from '@/components/AppChip';
@@ -923,7 +924,7 @@ function EntryRow({
   // Currently airing — two claims about the same row that cannot both hold. Nothing is the honest
   // rendering of an unknown, and the kind label alone is what the movie case already falls back to.
   const detail =
-    entry.kind === 'MOVIE' || entry.episodeCount <= 0
+    entryHalf(entry.kind) === 'movies' || entry.episodeCount <= 0
       ? null
       : `${entry.episodeCount} episode${entry.episodeCount === 1 ? '' : 's'}`;
   const trailing = wontWatch ? "Won't watch" : detail;

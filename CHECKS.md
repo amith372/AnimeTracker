@@ -21,6 +21,8 @@ version 9. All six are under
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
 
+**CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. So the next one takes `BQ`.** The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
 This file is now only what is left and how to run it.)*
@@ -621,6 +623,34 @@ reason to read each of these for what it actually needs before assuming it needs
   this step was built to avoid), a line that survives the successful refresh, or two lines saying
   the same thing. **And if your list happens to be empty** when it fails, the line should say only
   that it couldn't refresh — the "list from last time" half must not appear over an empty list.
+
+- [ ] **BP. Plan 54 step 2 — does the exhaustiveness guard hold, and did anything move?**
+  Written 2026-11-30. **Two commands, no device and no deploy** — this step changed how fifteen
+  places answer "is this entry a season or a film" and fixed a status derivation, and its own PRD
+  says it ends with a test run rather than a look, because there is nothing new on screen to see.
+  Run both from the repo root:
+  ```
+  npx tsc --noEmit
+  npx jest
+  ```
+  **Expected: `tsc` prints nothing at all, and Jest reports 1,626 passed in 105 suites** — 1,620
+  in 104 before this step, plus the six in the new `__tests__/entryHalf.test.ts`. **Failure looks
+  like:** any failing test, or any line out of `tsc`. A changed *count* is not a failure by
+  itself (a concurrent session may have added tests), but a changed count with a failure in it is.
+  **The thing this check is really for:** no existing expectation was edited, so 1,620 of those
+  1,626 are the same figures that passed before the refactor — which is this step's criterion 6,
+  *zero change for a library of seasons and films*. If a test that used to pass now fails, the
+  routing changed behaviour somewhere the mutation bar did not reach.
+
+  **Optional second part, and it is the guard itself.** The point of the step is that adding a kind
+  can no longer compile silently. To see that: open `src/domain/types.ts`, change line 7 to
+  `export type EntryKind = 'TV_SEASON' | 'MOVIE' | 'ONA';`, and run `npx tsc --noEmit` again.
+  **Expected: exactly one error**, reading
+  `src/domain/types.ts(45,35): error TS2345: Argument of type '"ONA"' is not assignable to
+  parameter of type 'never'.` Then undo it with `git checkout src/domain/types.ts`. Before this
+  step the same edit compiled clean and produced a show reading "Watched" with an unticked
+  "Season 3" in it. **Failure looks like:** `tsc` saying nothing, which would mean the guard is
+  not there.
 
 - [ ] **BI. Plan 59 step 3 — does the screen stay quiet about a refresh nobody asked for?**
   Written 2026-11-29. **The same build and the same network-off state as `BG`, immediately after

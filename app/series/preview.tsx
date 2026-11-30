@@ -22,6 +22,7 @@ import { userFacingMessage } from '@/repositories/errorMessage';
 import { ADD_STATUS_CHOICES, type AddChoice } from '@/domain/statusLabel';
 import { defaultWatchedMalIds } from '@/domain/addChoice';
 import { entryKindLabel, groupEntriesByKind } from '@/domain/series';
+import { entryHalf } from '@/domain/types';
 import { AppChip } from '@/components/AppChip';
 import { CoverImage } from '@/components/CoverImage';
 import { InlineLoadFailure } from '@/components/InlineLoadFailure';
@@ -421,7 +422,7 @@ function PreviewEntryRow({ entry, kindNumber, onOpenInfo }: { entry: ReconcileEn
   // missing num_episodes seen through seriesGrouping.ts's `?? 0`, not a season with no episodes,
   // and it matters more here: this screen is where an unaired season is most likely to be looked at.
   const detail =
-    entry.kind === 'MOVIE' || entry.episodeCount <= 0
+    entryHalf(entry.kind) === 'movies' || entry.episodeCount <= 0
       ? null
       : `${entry.episodeCount} episode${entry.episodeCount === 1 ? '' : 's'}`;
   const subtitle = detail === null ? kindLabel : `${kindLabel} · ${detail}`;

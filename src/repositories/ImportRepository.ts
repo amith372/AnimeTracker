@@ -35,6 +35,7 @@ import {
   type GroupedSeries,
 } from '@/domain/seriesGrouping';
 import { displayTitle } from '@/domain/title';
+import { entryHalf } from '@/domain/types';
 import { getAllSeriesOnce } from './AnimeRepository';
 
 interface AnimeNodeDto {
@@ -263,7 +264,7 @@ function toReconcileSeries(
   // Only TV seasons participate in the series-level status merge — movies never affect derived
   // status, same as the rest of the status-derivation model.
   const tvSeasonStatuses = grouped.entries
-    .filter((e) => e.kind === 'TV_SEASON')
+    .filter((e) => entryHalf(e.kind) === 'seasons')
     .map((e) => statusByMalId.get(e.malId))
     .filter((s): s is string => s !== undefined)
     .map(mapMalListStatus);

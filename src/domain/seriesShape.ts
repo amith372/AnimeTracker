@@ -1,4 +1,5 @@
 import type { ReconcileSeries } from './reconcileSeries';
+import { entryHalf } from './types';
 
 /**
  * How much show a not-yet-tracked result actually is — "3 seasons · 2 films".
@@ -22,8 +23,8 @@ import type { ReconcileSeries } from './reconcileSeries';
  */
 export function seriesShapeLabel(series: ReconcileSeries): string {
   if (series.type === 'STANDALONE_MOVIE') return 'Movie';
-  const seasons = series.entries.filter((e) => e.kind === 'TV_SEASON').length;
-  const films = series.entries.filter((e) => e.kind === 'MOVIE').length;
+  const seasons = series.entries.filter((e) => entryHalf(e.kind) === 'seasons').length;
+  const films = series.entries.filter((e) => entryHalf(e.kind) === 'movies').length;
   const parts: string[] = [];
   if (seasons > 0) parts.push(`${seasons} season${seasons === 1 ? '' : 's'}`);
   if (films > 0) parts.push(`${films} film${films === 1 ? '' : 's'}`);

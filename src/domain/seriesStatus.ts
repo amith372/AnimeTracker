@@ -1,4 +1,4 @@
-import { isResolved, type EntryKind, type ManualStatus, type WatchState } from './types';
+import { entryHalf, isResolved, type EntryHalf, type EntryKind, type ManualStatus, type WatchState } from './types';
 
 /**
  * The six statuses a series can show. `Watched` and `WatchedPartial` are *derived* — they only
@@ -67,12 +67,23 @@ export function deriveSeriesStatus(
   }
 
   const seasons = entries
-    .filter((e) => e.kind === 'TV_SEASON')
+    .filter((e) => entryHalf(e.kind) === 'seasons')
     .sort((a, b) => a.orderIndex - b.orderIndex);
-  const movies = entries.filter((e) => e.kind === 'MOVIE');
+  const movies = entries.filter((e) => entryHalf(e.kind) === 'movies');
 
-  const everythingResolved =
-    seasons.every((s) => isResolved(s.watchState)) && movies.every((m) => isResolved(m.watchState));
+  // **Over every entry, not over the two halves** — plan 54 step 2, `prd/40` criterion 2. This was
+  // `seasons.every(resolved) && movies.every(resolved)`, and an entry of a kind neither filter
+  // caught was in *neither* test: a series with two watched seasons and one unresolved third-kind
+  // entry returned `{ kind: 'WATCHED' }` while the screen drew that same entry with an empty tick
+  // box, labelled "Season 3".
+  //
+  // **What actually closed that gap is the two filters above now routing through `entryHalf`**,
+  // which is total — every kind lands in a half, so `seasons ∪ movies` is the whole list again and
+  // the old conjunction would be correct too. Step 2's mutation bar says so outright: reverting
+  // this line to that conjunction fails no test, and no test could be written that it would fail.
+  // It stays because it states criterion 2 directly instead of resting on a property of a function
+  // in another file — but it is not the guard, and a reader should not take it for one.
+  const everythingResolved = entries.every((e) => isResolved(e.watchState));
   if (everythingResolved) {
     // Also the (unreachable in practice) no-entries case: grouping always emits at least the
     // entry it grouped, so an empty series can't be created, but "nothing outstanding" is the
@@ -113,10 +124,10 @@ export function deriveScopedSeriesStatus(
   scope: CountScope,
 ): SeriesStatus {
   if (scope === 'ALL') return deriveSeriesStatus(manualStatus, entries);
-  const wanted: EntryKind = scope === 'SEASONS' ? 'TV_SEASON' : 'MOVIE';
+  const wanted: EntryHalf = scope === 'SEASONS' ? 'seasons' : 'movies';
   return deriveSeriesStatus(
     manualStatus,
-    entries.filter((e) => e.kind === wanted),
+    entries.filter((e) => entryHalf(e.kind) === wanted),
   );
 }
 

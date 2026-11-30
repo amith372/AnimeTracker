@@ -1,6 +1,6 @@
 import type { ReconcileSeries } from './reconcileSeries';
 import type { Series, SeriesEntry } from './series';
-import { isResolved, type WatchState } from './types';
+import { entryHalf, isResolved, type EntryHalf, type WatchState } from './types';
 
 /** Series eligible to seed recommendations from — SPECS.md's "non-dropped watched series". */
 export function isRecommendationSource(series: Series): boolean {
@@ -75,18 +75,24 @@ export function getCatchUpEntries(allSeries: Series[]): CatchUpItem[] {
   const items: CatchUpItem[] = [];
   for (const series of allSeries) {
     if (!isRecommendationSource(series)) continue;
-    const nextSeason = nextUnwatched(series, 'TV_SEASON');
+    const nextSeason = nextUnwatched(series, 'seasons');
     if (nextSeason) items.push({ series, entry: nextSeason });
-    const nextMovie = nextUnwatched(series, 'MOVIE');
+    const nextMovie = nextUnwatched(series, 'movies');
     if (nextMovie) items.push({ series, entry: nextMovie });
   }
   return items;
 }
 
-/** The earliest-ordered entry of one kind the user hasn't resolved yet, or undefined if none. */
-function nextUnwatched(series: Series, kind: SeriesEntry['kind']): SeriesEntry | undefined {
+/**
+ * The earliest-ordered entry of one half the user hasn't resolved yet, or undefined if none.
+ *
+ * Keyed on the half rather than the kind (plan 54 step 2) so a kind added later yields a catch-up
+ * row under whichever heading `entryHalf` files it in, instead of none at all — this was one of
+ * `prd/40`'s nine sites that fell through to nothing.
+ */
+function nextUnwatched(series: Series, half: EntryHalf): SeriesEntry | undefined {
   return series.entries
-    .filter((e) => e.kind === kind && e.watchState === 'UNWATCHED')
+    .filter((e) => entryHalf(e.kind) === half && e.watchState === 'UNWATCHED')
     .sort((a, b) => a.orderIndex - b.orderIndex)[0];
 }
 
@@ -108,8 +114,8 @@ export function splitCatchUpByKind(items: CatchUpItem[]): {
 } {
   const released = items.filter((i) => !isUnreleased(i.entry));
   return {
-    seasons: released.filter((i) => i.entry.kind === 'TV_SEASON'),
-    movies: released.filter((i) => i.entry.kind === 'MOVIE'),
+    seasons: released.filter((i) => entryHalf(i.entry.kind) === 'seasons'),
+    movies: released.filter((i) => entryHalf(i.entry.kind) === 'movies'),
     futureReleases: items.filter((i) => isUnreleased(i.entry)),
   };
 }
@@ -184,7 +190,9 @@ export type MinEpisodeThreshold = (typeof MIN_EPISODE_THRESHOLDS)[number];
  */
 export function meetsMinimumEpisodes(series: ReconcileSeries, minEpisodes: number): boolean {
   if (minEpisodes <= 0) return true;
-  const tvSeasons = series.entries.filter((e) => e.kind === 'TV_SEASON');
+  // The seasons half is the episodic one (`entryHalf`'s role reading), which is what makes this
+  // an episode-count question rather than a media-type one.
+  const tvSeasons = series.entries.filter((e) => entryHalf(e.kind) === 'seasons');
   if (tvSeasons.length === 0) return true;
   const known = tvSeasons.filter((e) => e.episodeCount > 0);
   const knownTotal = known.reduce((sum, e) => sum + e.episodeCount, 0);

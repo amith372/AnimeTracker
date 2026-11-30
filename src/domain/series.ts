@@ -1,6 +1,15 @@
 import type { Arc } from './arcs';
 import type { DropReason } from './dropReason';
-import { isResolved, type AiringStatus, type EntryKind, type ManualStatus, type SeriesType, type WatchState } from './types';
+import {
+  entryHalf,
+  isResolved,
+  type AiringStatus,
+  type EntryHalf,
+  type EntryKind,
+  type ManualStatus,
+  type SeriesType,
+  type WatchState,
+} from './types';
 import type { SeriesStatus } from './seriesStatus';
 import type { ProgressHalf, ProgressHalves } from './statusLabel';
 
@@ -85,8 +94,11 @@ export function hasVisibleNewSeasonAlert(series: Series, nowEpochMillis: number 
  * read a half-watched show differently, which is the one thing that file exists to prevent.
  */
 export function entryProgress(entries: { kind: EntryKind; watchState: WatchState }[]): ProgressHalves {
-  const half = (kind: EntryKind): ProgressHalf => {
-    const of = entries.filter((e) => e.kind === kind);
+  // Partitioned by `entryHalf`, not by a `kind ===` test: an entry of a kind this build does not
+  // know would otherwise be counted in neither half and so be invisible in both X/Y counts, which
+  // is the same defect as the derivation bug plan 54 step 2 fixed in seriesStatus.ts.
+  const half = (which: EntryHalf): ProgressHalf => {
+    const of = entries.filter((e) => entryHalf(e.kind) === which);
     return {
       watched: of.filter((e) => isResolved(e.watchState)).length,
       total: of.length,
@@ -95,7 +107,7 @@ export function entryProgress(entries: { kind: EntryKind; watchState: WatchState
       skipped: of.filter((e) => e.watchState === 'WONT_WATCH').length,
     };
   };
-  return { seasons: half('TV_SEASON'), movies: half('MOVIE') };
+  return { seasons: half('seasons'), movies: half('movies') };
 }
 
 /**
@@ -177,7 +189,7 @@ export function numberEntriesByKind<T extends { kind: EntryKind }>(entries: T[])
   let seasonCount = 0;
   let movieCount = 0;
   return entries.map((entry) => {
-    const kindNumber = entry.kind === 'MOVIE' ? ++movieCount : ++seasonCount;
+    const kindNumber = entryHalf(entry.kind) === 'movies' ? ++movieCount : ++seasonCount;
     return { entry, kindNumber };
   });
 }
@@ -191,7 +203,7 @@ export function numberEntriesByKind<T extends { kind: EntryKind }>(entries: T[])
  * halves the meter draws tracks for, so a reader can line the two up without translating.
  */
 export interface EntryKindGroup<T> {
-  half: 'seasons' | 'movies';
+  half: EntryHalf;
   /** "Seasons" / "Movies" — sentence case, matching src/components/EntryPicker.tsx's group labels. */
   label: string;
   items: { entry: T; kindNumber: number }[];
@@ -221,8 +233,8 @@ export interface EntryKindGroup<T> {
 export function groupEntriesByKind<T extends { kind: EntryKind }>(entries: T[]): EntryKindGroup<T>[] {
   const groups: EntryKindGroup<T>[] = [];
   const halves = [
-    { half: 'seasons' as const, label: 'Seasons', entries: entries.filter((e) => e.kind !== 'MOVIE') },
-    { half: 'movies' as const, label: 'Movies', entries: entries.filter((e) => e.kind === 'MOVIE') },
+    { half: 'seasons' as const, label: 'Seasons', entries: entries.filter((e) => entryHalf(e.kind) === 'seasons') },
+    { half: 'movies' as const, label: 'Movies', entries: entries.filter((e) => entryHalf(e.kind) === 'movies') },
   ];
   for (const { half, label, entries: inHalf } of halves) {
     if (inHalf.length === 0) continue;
@@ -241,7 +253,10 @@ export function groupEntriesByKind<T extends { kind: EntryKind }>(entries: T[]):
  * computing it, since only the caller knows the entry's position in its kind.
  */
 export function entryKindLabel(kind: EntryKind, kindNumber: number): string {
-  return kind === 'MOVIE' ? `Movie ${kindNumber}` : `Season ${kindNumber}`;
+  // Worded off the half rather than off the kind, so a kind added later reads as the half it was
+  // assigned in `entryHalf` instead of silently reading "Season n" — `prd/40` measured this very
+  // line rendering a third kind as "Season 3" beside an empty tick box.
+  return entryHalf(kind) === 'movies' ? `Movie ${kindNumber}` : `Season ${kindNumber}`;
 }
 
 /**

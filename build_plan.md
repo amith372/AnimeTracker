@@ -80,9 +80,22 @@ check the user runs, and stop.
 > q2's sentence, in a new `src/domain/pushResult.ts` with `__tests__/pushResult.test.ts` behind it
 > (four mutations run, no survivors). **Step 5 landed 2026-11-30** — `__tests__/pushTargets.test.ts`,
 > which imports and EXECUTES `_shared/pushTargets.ts`, and the mutation bar run per guard with its
-> two provable survivors written into the test's own header. **"Continue" is now plan 55 step 6** —
-> one `SPECS.md` §8 sentence saying where the scope is now enforced, and `MalPushRepository.ts`:3's
-> SQLite claim **unless `prd/36`'s census already owns it**. No `CLAUDE.md` change.
+> two provable survivors written into the test's own header. **Plan 55's code is finished**; its step 6 is
+> documentation (one `SPECS.md` §8 sentence on where the scope is now enforced, and
+> `MalPushRepository.ts`:3's SQLite claim **unless `prd/36`'s census already owns it** — no
+> `CLAUDE.md` change) and its step 7 is a deploy that is the user's to run.
+>
+> ### Then "continue" moved to **plan 54**, and its step 2 landed 2026-11-30
+>
+> **Asked for "another coding one" after plan 55 step 5, the next plan in this file's own order
+> with code left is 54** — signed off 2026-11-18, no gate on its heading, and its step 2 is the
+> one `prd/40` says "lands under every answer to q1, including decline". **Step 2 landed
+> 2026-11-30**: `entryHalf` in `src/domain/types.ts`, the fifteen binary kind sites routed
+> through it, `everythingResolved` read over every entry, and `__tests__/entryHalf.test.ts`.
+> **Check `BP`**, two commands. **"Continue" is now plan 54 step 3** — the import stops being
+> silent (q5: the reconcile screen names the entries it could not track), which is also the
+> measurement q1 said every later step is chosen against, and its check is the user's own
+> re-import.
 >
 > **Nothing of plan 55 can be checked before its step 7 deploys the function**, so steps 2-6 take
 > no letter and hand over nothing; the first runnable check on this plan is step 7's, and it writes
@@ -150,7 +163,13 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BP`** — ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BQ`** — ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+>
+> **`BP` went to plan 54 step 2 on 2026-11-30**, when that step landed. Two reads, and both said
+> `BP` — but the line had moved from `BO` between the previous sitting and this one, a
+> concurrent session having committed plan 78 while plan 54 step 2 was being built. **The
+> correction that cost nothing this time: `CHECKS.md`'s own trail was FIVE letters behind
+> (`BM`), and it is a view — it was corrected from here, not consulted.**
 >
 > **`BO` went to plan 78 (`prd/64`) on 2026-11-30**, round forty-five's PRD. **The two-read rule
 > paid for the sixth time, and in a new way:** both reads said `BO` and both were right, but between
@@ -3972,7 +3991,7 @@ value and the URL path are the unguarded parts.**
 proxy, no token, no write, so it is **q6**, recommended out of scope with its own owed entry.
 Recorded here so it survives whichever way q6 goes.
 
-# Plan 54 — A third entry kind · **SIGNED OFF 2026-11-18. q1 took the recommendation over the entry's own proposal: report the skipped entries at import first, map by role later if the count earns it. The exhaustiveness fix lands regardless**
+# Plan 54 — A third entry kind · **STEP 2 BUILT 2026-11-30 — the exhaustiveness fix and the derivation bug, `prd/40`'s step that "lands under every answer to q1, including decline". **One new function carries the whole of criterion 3**: `entryHalf` in `src/domain/types.ts`, which answers *which half is this kind counted in* and is the only place in the app that does. All fifteen binary kind sites now ask it — `series.ts`'s `entryProgress`/`numberEntriesByKind`/`groupEntriesByKind`/`entryKindLabel`, `seriesStatus.ts`'s two filters and `deriveScopedSeriesStatus`, `seriesShape.ts`, `recommendations.ts`'s `nextUnwatched`/`splitCatchUpByKind`/`meetsMinimumEpisodes`, `ImportRepository.ts`:266, `recommend.tsx`:980, and `preview.tsx`/`[id].tsx`'s episode-count tests — so `grep "kind === 'MOVIE'"` over `src/` and `app/` now returns nothing but a comment. **The split is the role reading `prd/40` set out** (seasons = chain-forming/episodic, movies = attaching), which is what lets one function serve the counting sites and the episode-count sites both. **Criterion 3, demonstrated rather than asserted: adding `| 'ONA'` to `EntryKind` now fails `tsc` with exactly one error, at the `default` arm** (`types.ts(45,35)`, argument not assignable to `never`) — before this step that edit compiled clean and produced a series reading "Watched" with an unticked entry labelled "Season 3" in it. **The `default` arm fails SOFT at runtime and that is deliberate**: `shared-library/index.ts`:55 sends `kind` as a bare `string`, so an unknown kind can reach a stranger's browser, and `prd/40`'s edge case says it must not crash their page — it is counted with the seasons, which is exactly what all six fall-through sites did before. **`everythingResolved` now reads over every entry rather than over the two halves** (criterion 2) — **and the mutation bar proved that line is NOT what fixed the bug**: reverting it fails no test and none could be written, because `entryHalf` is total and the two filters exhaust the list again. The filters are the fix; that line states the criterion. Both the code comment and the test header say so rather than taking credit. **Eight mutations, each alone**: swapping `entryHalf`'s cases → 80 failures; filing an unknown kind with the movies, or throwing → 4 each, the new file's own; reverting `entryProgress`' partition → 1; reverting `numberEntriesByKind` and `entryKindLabel` → **0 each, and that is criterion 6 rather than a hole** (both already treated an unknown kind as a season, so routing them is the same answer today and `tsc` is their guard). **No existing expectation was edited**, so 1,620 of the 1,626 passing tests are the same figures as before the refactor — criterion 6 held, not claimed. Check `BP`, two commands. **Step 3 is next and it is the one that produces q1's missing number** — the import naming the entries it could not track. · SIGNED OFF 2026-11-18. q1 took the recommendation over the entry's own proposal: report the skipped entries at import first, map by role later if the count earns it. The exhaustiveness fix lands regardless**
 
 `prd/40-a-third-entry-kind.md`. **Round twenty-six's pick, and the last entry on the carried
 list** — offered and passed over five times before this. **With it promoted the list is empty**, so a
