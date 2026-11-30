@@ -150,7 +150,13 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`BO`** — ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BP`** — ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+>
+> **`BO` went to plan 78 (`prd/64`) on 2026-11-30**, round forty-five's PRD. **The two-read rule
+> paid for the sixth time, and in a new way:** both reads said `BO` and both were right, but between
+> them a concurrent session committed plan 55 step 5 and this heading moved from line 150 to line
+> **153**. **So a line number is not a way to find this line** — the first read's `sed -n '150p'`
+> came back holding a sentence about `prd/52`. Grep for the heading, never seek to its line.
 >
 > **`BN` went to plan 77 (`prd/63`) on 2026-11-29**, round forty-four's PRD and the second of
 > that sitting at the user's instruction. Two reads, the second against the working tree; the
@@ -319,7 +325,7 @@ check the user runs, and stop.
 > as of 2026-11-21**~~ ~~**TWO are, as of 2026-11-22 — plans 68 and 69**~~ ~~**NONE are, as of
 > 2026-11-23: both were signed the day after they were written.**~~ ~~**ONE IS, AS OF 2026-11-25:
 > PLAN 72.**~~ ~~**TWO ARE, AS OF 2026-11-25 — PLANS 72 AND 73**~~ ~~**THREE ARE, AS OF
-> 2026-11-29 — PLANS 72, 73 AND 74**~~ ~~**FOUR ARE — PLAN 75 TOO**~~ ~~**FIVE ARE — PLAN 76 TOO**~~ **SIX ARE, AS OF 2026-11-29 — PLAN 77 TOO (`prd/63`, check `BN`), round forty-four's, and **IT CORRECTS THIS FILE**: the pool entry it came from said the persisted shape had not drifted since `v1`, and it had — `dropReason: DropReason | null` became `dropReasons: DropReason[]` eighteen days later and nothing bumped the version. Its q1 is asked alone and is a question about what a guard is FOR (force a decision vs. detect an incompatibility), which finding 5 bears on directly: the 24-hour `maxAge` bound already caps every missed bump at one day, so the exposure this plan is about expired on its own. **FIVE ARE, AS OF 2026-11-29 — PLAN 76 TOO (`prd/62`, check `BM`), round forty-three's, the only one of the five whose q1 offers DECLINING as a live option: the entry it comes from says in as many words that the gap is "the sweep misses you until you next open the app and act", not "you are gone for good". Read its findings 2, 3 and 7 before answering anything — 2 says a message alone is not the fix (the sweep's work list cannot tell a dead link from an account that never linked), 3 says the distinguishing fact already exists and needs no new column, and 7 says the state this plan responds to CANNOT BE PRODUCED on this machine, which is why its check is two negative clauses. Its q2 is the one with no recommendation attached. (`prd/61`, check `BK`),
+> 2026-11-29 — PLANS 72, 73 AND 74**~~ ~~**FOUR ARE — PLAN 75 TOO**~~ ~~**FIVE ARE — PLAN 76 TOO**~~ ~~**SIX ARE — PLAN 77 TOO**~~ **SEVEN ARE, AS OF 2026-11-30 — PLAN 78 TOO (`prd/64`, check `BO`), round forty-five's pick and the last entry the pool held: its q1 is the only one of the seven that asks whether to READ rather than what to build, and finding 2 means the code is the same two lines under every answer to it — so declining q1 costs the justification, not the plan. Read its finding 6 before answering q4, which is the one question that WIDENS the candidate: a third site exists and carries neither prop, so (a) is a native behaviour change and not a spelling one. PLAN 77 (`prd/63`, check `BN`), round forty-four's, and **IT CORRECTS THIS FILE**: the pool entry it came from said the persisted shape had not drifted since `v1`, and it had — `dropReason: DropReason | null` became `dropReasons: DropReason[]` eighteen days later and nothing bumped the version. Its q1 is asked alone and is a question about what a guard is FOR (force a decision vs. detect an incompatibility), which finding 5 bears on directly: the 24-hour `maxAge` bound already caps every missed bump at one day, so the exposure this plan is about expired on its own. **FIVE ARE, AS OF 2026-11-29 — PLAN 76 TOO (`prd/62`, check `BM`), round forty-three's, the only one of the five whose q1 offers DECLINING as a live option: the entry it comes from says in as many words that the gap is "the sweep misses you until you next open the app and act", not "you are gone for good". Read its findings 2, 3 and 7 before answering anything — 2 says a message alone is not the fix (the sweep's work list cannot tell a dead link from an account that never linked), 3 says the distinguishing fact already exists and needs no new column, and 7 says the state this plan responds to CANNOT BE PRODUCED on this machine, which is why its check is two negative clauses. Its q2 is the one with no recommendation attached. (`prd/61`, check `BK`),
 > written the same day as 74 because the user asked for a second ("continue to another prd"), the
 > one-per-sitting rule relaxed for that sitting only and NOT amended.** Plan 75's q1 is asked
 > alone and is a cost question nobody else can answer: whether the two probe readings are
@@ -699,6 +705,52 @@ check the user runs, and stop.
 > that question comes back (a): **`sourceSeries` is uncapped** where every other stage of that
 > pipeline has a cap (`MAX_RECOMMENDATIONS` 60, `MAX_CANDIDATE_DETAILS` 160).
 >
+> ### Round forty-five RAN 2026-11-30 — **it emptied the pool, and the entry it took was wrong in
+> the one direction that had kept it unbuilt for seven rounds: its COST.** It is
+> `prd/64-the-subtree-nobody-hides-on-web.md` and **plan 78**, **awaiting sign-off: seven questions,
+> q1 asked alone, check `BO` claimed.** Ten findings, four of which change the plan. **The sitting
+> was asked for planning and no code**, and a concurrent session built plan 55 step 5 alongside it.
+>
+> **The round's lesson, and it is the fourth form of the pool rule: a pool entry's named COST is a
+> hypothesis too.** Round thirty-eight learned the named *hazard* is one, thirty-nine the named
+> *trigger*, forty-one the named *file*, forty-four the named *all-clear*. This entry named the
+> **price**, and that is what kept it at the bottom of every ranking: it says fixing it "would be a
+> fourth convention rather than the end of one, which is exactly why plan 70 refused it". **One
+> attribute does both halves.** `aria-hidden` is forwarded by react-native-web
+> (`forwardedProps/index.js`:41) **and** mapped by React Native itself onto the exact two props the
+> repo writes by hand (`View.js`:71-76 — and the pair is a *platform* pair, `accessibilityElementsHidden`
+> being `@platform ios` and `importantForAccessibility` `@platform android`). So it is plan 70's own
+> convention one pair short of finished, and the fix **shrinks** `announcedControls.test.ts`'s
+> exception list rather than adding a fourth entry to it. **The entry had been carried on an
+> unchecked cost, and what settled it was one `cat` of a file in `node_modules/`** — the fourth round
+> running in which that is what did it.
+>
+> **Second, and it is why this plan's q1 asks whether to READ rather than what to build: the harm was
+> never established either.** The entry priced it as "worst case a stray 'NEW' reachable in a screen
+> reader's browse mode" — a claim about the accessibility *tree*. `docs/research/aria-state-attributes.md`:193
+> names `button`'s **Children Presentational** row **without recording its value**, and that file's own
+> header says **Core-AAM 1.2, "where 'is this state *exposed* to the platform accessibility API' is
+> actually specified", was deliberately not read** and is "a real limit". **Our own research file names
+> this exact gap**, which is the cheapest possible place to have found it. (The stray node, if there is
+> one, also reads "New season!" rather than "NEW".)
+>
+> **Third, measured, and it widens the candidate — so it is the plan's q4 and not a step.** There is a
+> **third** site and it is the one with *no* hiding at all: the grid card's NEW badge
+> (`app/(tabs)/index.tsx`:**1198**, a bare `View` + `Text`) carries **neither** prop, while its twin at
+> :**1121** carries both with a comment giving the warrant, and the grid card's own row label makes the
+> same "New season available" claim (:1187). **So the two Library surfaces disagree on native as well as
+> on web** — outside the entry's framing entirely, the entry being about the web allowlist.
+>
+> **Fourth, and it is the drift that will not stop: that badge has moved three times.** The entry says
+> 1058, round forty-one corrected it to 1085, and it is **1121** as of `6c7461f`. **Cite `styles.newBadge`,
+> the only use of that style key in the repo, rather than a line.**
+>
+> **THE POOL IS EMPTY as of this round** — the second time since it started being kept. The three
+> candidates this round brought and the user did not pick are in "What is still owed" **with their
+> reading already paid for**, so **round forty-six need not sweep** — but it must re-test each entry's
+> **claim** rather than its subject, which is this round's inherited lesson and the reason it found
+> anything at all.
+>
 > - ~~**The props react-native-web drops.**~~ **TAKEN by round thirty-eight 2026-11-23 — `prd/56`,
 >   plan 70, SIGNED OFF the same day.** Twelve props, ten files. Three of this entry's own claims
 >   were falsified in the writing and the corrections are in plan 70's commits, not here (section compressed 2026-11-27 — `git show fbd945d:build_plan.md`); the one
@@ -763,6 +815,19 @@ check the user runs, and stop.
 >   (`roleComponents`), so each one changes what element is emitted — the hazard class that
 >   `EntryRow.tsx`:13-19 records. **Read `prd/56` finding 5's role/attribute table before designing
 >   it**; the valid pairings are already derived there.
+> - ~~**The props that hide a subtree are dropped on web too, and the repo relies on them twice.**~~
+>   **TAKEN by round forty-five 2026-11-30 — `prd/64`, plan 78, AWAITING SIGN-OFF: seven questions,
+>   q1 asked alone, check `BO` claimed.** The entry is kept below in full, because the plan's Scope
+>   rests on the boundary it drew — and **both halves of its verdict were falsified in the writing.**
+>   **(1) Its COST is wrong**: `aria-hidden` is forwarded by the allowlist (:41) *and* mapped by RN
+>   onto both of these props (`View.js`:71-76), so this is plan 70's convention finished rather than a
+>   fourth one started, and the exception list shrinks. **(2) Its HARM was never established**:
+>   `docs/research/aria-state-attributes.md`:193 names `button`'s Children Presentational row without
+>   its value and says Core-AAM 1.2 was deliberately not read. **(3) It undercounts: three sites, not
+>   two** — the grid card's badge (:1198) carries neither prop. **What held up on re-verification: the
+>   allowlist claim itself** (grep returns nothing, deprecated aliases included) **and the measured
+>   harm at the meter** (that subtree holds no `Text` at all, at all six call sites). The entry, as
+>   round thirty-eight left it:
 > - **The props that hide a subtree are dropped on web too, and the repo relies on them twice.**
 >   `accessibilityElementsHidden` and `importantForAccessibility` are absent from the same
 >   forwarded-prop allowlist, so `ProgressMeter.tsx`:75-76 and the NEW badge `Chip` at
@@ -1808,6 +1873,57 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 
 
 ## What is still owed
+
+> ### The three candidates round forty-five brought and the user did not pick — **added 2026-11-30,
+> reading already paid for, so round forty-six need not sweep. Each one's CLAIM is what a later round
+> must re-test, not its subject.**
+>
+> - **The repo holds two incompatible beliefs about what a labelled `Pressable` announces, and acts
+>   on both.** Every `Pressable` is `accessible={true}` by default
+>   (`node_modules/react-native/Libraries/Components/Pressable/Pressable.js`:252 —
+>   `accessible: accessible !== false`), and both Library row renderers set a full
+>   `accessibilityLabel`. **Three sites act as if descendants are still announced**: `ProgressMeter.tsx`:74-77
+>   hides its subtree behind a 13-line warrant, `src/domain/progressMeter.ts`:116 restates that warrant
+>   in prose, and the list row's NEW badge `Chip` (`app/(tabs)/index.tsx`:1121) hides itself with a
+>   comment saying the row already said it. **Two act as if they are not**: the status `Text` at :1112
+>   duplicates `statusLabel` verbatim and is **not** hidden, and the grid card's badge carries nothing.
+>   **The fact that decides which belief is right is a vendor read nobody has done** — does an
+>   `accessible` parent carrying a contentDescription expose its descendants, on Android and on iOS? —
+>   and it is **not** in `docs/research/`, whose one a11y file is a *web* ARIA read. ⚠️ **If the answer
+>   is "redundant", the fix is to DELETE these attributes, not to spell them differently**, which is the
+>   opposite direction from plan 78 — and plan 78 is the cheaper move either way, because one attribute
+>   is less to delete than two. **Scoped OUT of plan 78 explicitly**, so it does not collide with it.
+> - **Every Edge Function answers `Access-Control-Allow-Origin: *`, where the repo argues the exact-match
+>   rule in writing for the OAuth handoff.** `supabase/functions/_shared/cors.ts`:4, on all thirteen
+>   functions, against `_shared/oauthOrigin.ts` and `CLAUDE.md`'s "never a wildcard host" for the
+>   reset-link list. **State the limit before anyone prices this as a breach: CORS is not access
+>   control** — curl ignores it — so the header is not itself the exposure. **What sits under it is**:
+>   `mal-import`'s `details` phase requires only *a* Supabase session (`getRequestUserId`, so the anon
+>   key alone gives 401, but an anonymous sign-in gives a real `auth.uid()`), anonymous sign-ins are
+>   enabled, and the anon key ships in the public web bundle — so a stranger can mint a session and
+>   drive **100 MAL `anime/{id}` fetches per call at concurrency 10** through our Client ID. That is
+>   guardrail #3's §6 duty, which carries no number, **and it is ours to discharge rather than a clause
+>   with a threshold in it.** **NOT established from this machine, and it is the thing that decides
+>   whether this matters: Supabase's own per-IP cap on anonymous sign-ups is a dashboard read.** Ask
+>   for it before designing anything.
+> - **`mal-import`'s own bound sits above the ceiling plan 55 measured.** `MAX_IDS_PER_REQUEST = 100`
+>   with `DETAIL_CONCURRENCY = 10` is ten sequential waves, each capped at `_shared/malProxy.ts`'s
+>   `REQUEST_TIMEOUT_MS` of 20 s — **200 s worst case against the 150 s request idle timeout**
+>   `docs/research/supabase-edge-function-limits.md` records and plan 55 step 3 derived its chunk size
+>   from. **NOT live**: the only caller batches 25 (`src/repositories/ImportRepository.ts`:58 →
+>   three waves, ~60 s), and the comment beside the constant says so ("the client batches to well under
+>   this anyway"). So it is **a bound derived from nothing sitting above a measured platform ceiling**,
+>   in the heaviest MAL caller in the app — the same defect plan 55 fixed on the push path, left
+>   standing on the import path. Same family, same file: **`fetchWholeList`'s `while (page.paging.next)`
+>   loop has no budget at all**, and `_shared/malAuth.ts`:20's refresh `fetch` still carries no
+>   `AbortSignal` (plan 55 recorded that one as its own defect and did not fix it).
+>
+> **And one candidate this round KILLED by measuring it, so nobody pays for it twice:** the persisted
+> query blob and the Supabase session share one AsyncStorage store, whose Android backing has a default
+> size cap — but the library query selects **no synopsis** (`seriesMapping.ts`'s `SERIES_COLUMNS` /
+> `ENTRY_COLUMNS` are explicit lists), so a 300-series library is on the order of 300 KB. **Not a
+> candidate.** `queryPersister.ts` also swallows every storage failure by design, so the fallback is a
+> cache miss rather than a broken launch.
 
 Carried forward from finished work. Most are not scheduled and most are not confirmed defects — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such. ~~**Nothing here is a confirmed defect as of 2026-11-15**~~ — **that stopped being true on 2026-11-21: the 504px login entry at the top of this list IS a confirmed defect**, measured at six viewport heights during plan 48 step 2, and it is first precisely so the distinction between it and the unreproduced entry below it is unmissable. The earlier confirmed one — the selected Catch-up kind tab with no label, reported with a screenshot and confirmed in code and arithmetic the same hour — was fixed the same day and is gone from this list rather than sitting in it, which is what an *un*reproduced entry is meant to be read against.
 
@@ -2893,6 +3009,37 @@ and an arc row has **no won't-watch control**, so any arc a real viewer legitima
 that season permanently un-`WATCHED` — which is why the recommendation is to **fold filler into the
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
+
+# Plan 78 — The subtree nobody hides on web · **AWAITING SIGN-OFF, written 2026-11-30, round forty-five's pick and the LAST entry the pool held. Seven questions, q1 asked alone — and it is the only q1 in the seven waiting plans that asks whether to READ rather than what to build, because finding 2 makes the code identical under every answer to it. Check `BO` claimed. Two files, or three under q4. No migration, no Edge Function change, no new dependency, no new file, and nothing any screen draws differently. **IT CORRECTS THE POOL ENTRY IT CAME FROM TWICE — on the cost and on the harm — and both corrections make it smaller**
+
+The entry said fixing this "would be a fourth convention rather than the end of one, which is exactly
+why plan 70 refused it". **`aria-hidden` is one attribute that does both halves** — forwarded by
+react-native-web's allowlist (`forwardedProps/index.js`:41) and mapped by React Native onto
+`accessibilityElementsHidden` **and** `importantForAccessibility` (`View.js`:71-76), which is byte-for-byte
+what the two sites write today. So this **ends** plan 70's convention instead of starting a fourth, and
+`__tests__/announcedControls.test.ts`'s exception list shrinks by one.
+
+**What the plan is**: replace the two props with `aria-hidden` at `src/components/ProgressMeter.tsx`:74-77
+and the NEW badge `Chip` at `app/(tabs)/index.tsx`:1121 (plus the grid card's badge at :1198 under q4),
+assert the attribute by name in `announcedControls.test.ts` with a **misspelling** mutation as well as a
+deletion one, and fix the one prose sentence that names the old prop (`src/domain/progressMeter.ts`:116).
+
+**Three things to read before answering anything.** **Finding 5** — the web harm is *unestablished*, not
+small: `docs/research/aria-state-attributes.md`:193 names `button`'s Children Presentational row without
+its value, and that file says Core-AAM 1.2, where exposure is specified, was deliberately not read. That
+is q1. **Finding 6** — a **third** site carries neither prop, so q4 widens the candidate and under (a) it
+is a *native behaviour change*, the one clause of this plan a screen reader would hear. **Finding 9** —
+TypeScript does not type-check a hyphenated JSX attribute name at all, so `aria-hiden` would compile,
+drop on web, **and remove the native hiding that works today**; the test is what pays for the trade, and
+steps 1 and 2 land together or not at all.
+
+**Check `BO`** is web-only and reads the DOM rather than listening to it — there is no screen reader here
+on either platform. It needs `npx expo start --clear` (the dev server on this machine does not rebuild on
+a file change) and therefore **the user's go-ahead**, and its badge clause may be unreachable: `isNew`
+comes from `new_season_available`, which `build_plan.md` records as never having been written by real
+data. **The clauses are ordered meter-first for that reason.**
+
+---
 
 # Plan 77 — The version a comment protects · **AWAITING SIGN-OFF, written 2026-11-29, the second PRD of that sitting. Seven questions, q1 asked alone, check `BN` claimed. One test file, two comments, and one constant. No migration, no Edge Function change, no new dependency, no screen touched. **IT CORRECTS THIS FILE: the pool entry it came from asserts the persisted shape has not drifted, and it drifted eighteen days after the version was set**
 
