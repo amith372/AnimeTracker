@@ -21,7 +21,7 @@ version 9. All six are under
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
 
-**CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. So the next one takes `BQ`.** The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day, so **the next one takes `BR`**.** The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -523,7 +523,11 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **plan 59's code is COMPLETE as of
+These do not block the region move. Clear them whenever — **the newest is plan 54's pair,
+`BP` then `BQ` (both 2026-11-30, and in that order: `BP` is two commands at the repo root, `BQ` is
+one menu item on your own library). `BQ` is the one worth doing out of turn — it is not really a
+check, it is the measurement `prd/40` has been waiting six rounds of asking for, and what it prints
+decides whether the rest of plan 54 is worth building at all.** — **plan 59's code is COMPLETE as of
 2026-11-29 (its step 5 turned out to be already built by plans 71 and 57, so it was closed rather
 than rebuilt — no check, nothing changed), which means these three are all that plan is waiting
 on.** **The three newest are plan 59's `BG`,
@@ -623,6 +627,47 @@ reason to read each of these for what it actually needs before assuming it needs
   this step was built to avoid), a line that survives the successful refresh, or two lines saying
   the same thing. **And if your list happens to be empty** when it fails, the line should say only
   that it couldn't refresh — the "list from last time" half must not appear over an empty list.
+
+- [ ] **BQ. Plan 54 step 3 — how many shows on your MyAnimeList has this app been quietly
+  dropping?** Written 2026-11-30. **This check IS the measurement.** `prd/40`'s whole sign-off
+  turned on the fact that nobody knows the number: the app builds rows from MyAnimeList's `tv` and
+  `movie` types only, so every ONA, OVA and special on your list has produced no row, no reconcile
+  entry and — until this step — no mention at all. Whatever this check prints is the number the
+  next decision gets made against, so **tell me the count and the titles even if the check passes**.
+
+  **Reload the app** (a JS-only change, so a Metro reload is enough — no rebuild, and nothing to
+  deploy). Then, on the Library: **⋯ menu → "Check for new shows"**.
+
+  **What you should see.** It fetches, then draws one of two things:
+  - If it found nothing new to add: **"You're up to date"**, and underneath it the second line
+    reads **"Nothing new that this app can track."** rather than the old "No new shows on your
+    MyAnimeList." — because a run that found three ONAs and could group none of them has not found
+    nothing.
+  - If it did find new shows: the usual checklist, with the notice **above** it, capped at five
+    rows.
+
+  Either way the notice is a bordered block reading **"N shows on your MyAnimeList couldn't be
+  tracked"**, then one line per show — its title, an em dash, and what it is: `ONA`, `OVA`,
+  `Special`, `Music video`, or `MyAnimeList didn't return its details` — and one sentence under
+  them: *"This app tracks TV series and movies, so the rest are left out."*
+
+  **If you see no notice at all, that is a result and not a failure.** It means every row on your
+  list is a season or a film, and the answer to six rounds of asking is zero. Say so.
+
+  **Failure looks like:** a show you know is a TV series or a film appearing in that list (the
+  reason split is wrong — a tracked type must never be blamed on its type); a count that disagrees
+  with the number of lines under it; "No new shows on your MyAnimeList." printed above a notice
+  listing three of them; the notice saying **"Check for new shows"** will try them again for rows
+  whose reason is a *type* (that sentence is only true for the "didn't return its details" rows);
+  or the checklist being pushed off the screen by a notice longer than five rows.
+
+  **One thing this check cannot reach, and it is not a defect.** The same notice is also on the
+  **first-run** import screen, which stops on it after saving with a single "Go to my library"
+  button. That screen only ever runs once per account and there is no way to re-trigger it from
+  here without a fresh account, so what holds it instead is
+  `__tests__/untrackedListEntries.test.ts`'s four screen assertions — that the notice is on both
+  paths, that the import is stamped *before* the screen stops to show it, that the branch it stops
+  on writes nothing, and that only the checklist screen caps the list.
 
 - [ ] **BP. Plan 54 step 2 — does the exhaustiveness guard hold, and did anything move?**
   Written 2026-11-30. **Two commands, no device and no deploy** — this step changed how fifteen

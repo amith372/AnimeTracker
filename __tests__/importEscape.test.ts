@@ -35,6 +35,22 @@ const code = screen
 /** Occurrences of a literal, for the counts below. */
 const occurrences = (body: string, literal: string): number => body.split(literal).length - 1;
 
+/**
+ * Just the error branch's render — from its guard to the end of its `return`.
+ *
+ * **Re-anchored 2026-11-30, when plan 54 step 3 added a second `mode="contained"` to the file.**
+ * The assertion below used to count that string across the whole screen, which was exact only
+ * while the file had exactly one filled button anywhere; the thing it is *about* has always been
+ * which of the error branch's own two actions is the filled one, and the new button is the sole
+ * action of a different, terminal branch (UNTRACKED) that stamps nothing and commits nothing.
+ * Narrowing the slice is the fix; relaxing the count to 2 would have made the assertion pass for a
+ * screen whose escape had been promoted to primary, which is the one thing it exists to stop.
+ */
+const errorBranch = code.slice(
+  code.indexOf("if (state.kind === 'FETCH_ERROR'"),
+  code.indexOf("if (state.kind === 'UNTRACKED')"),
+);
+
 describe('the import screen has a way out of a save that will not succeed', () => {
   test('the stamp is reachable from somewhere other than the clean-save path', () => {
     // Two calls, counted off the two places that may legitimately make it: `save`'s own
@@ -53,11 +69,14 @@ describe('the import screen has a way out of a save that will not succeed', () =
   });
 
   test('Retry is still the primary action', () => {
-    // One `mode="contained"` in the file, and it is Retry's. The escape stamps an import that did
-    // not finish, so it must not be the button a user presses by reflex on a blip — that is the
-    // cost side of PRD 13 §6 q1 A, and the only thing holding it is which button is filled in.
-    expect(occurrences(code, 'mode="contained"')).toBe(1);
-    expect(code).toContain('mode="text"');
+    // One `mode="contained"` in the error branch, and it is Retry's. The escape stamps an import
+    // that did not finish, so it must not be the button a user presses by reflex on a blip — that
+    // is the cost side of PRD 13 §6 q1 A, and the only thing holding it is which button is filled
+    // in. The slice is what keeps that true of the two buttons that sit side by side; see its own
+    // comment for why it is not the whole file any more.
+    expect(errorBranch).not.toBe('');
+    expect(occurrences(errorBranch, 'mode="contained"')).toBe(1);
+    expect(errorBranch).toContain('mode="text"');
   });
 
   test('the escape names the remedy, not just the cost', () => {

@@ -27,23 +27,35 @@
 //    safe and lands only what is missing.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ActivityIndicator, Button, Text } from 'react-native-paper';
 import { addImportedSeries, markInitialImportComplete } from '@/repositories/AnimeRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { runImport } from '@/repositories/ImportRepository';
 import { GradientProgressBar } from '@/components/GradientProgressBar';
+import { UntrackedListNotice } from '@/components/UntrackedListNotice';
+import { layout } from '@/theme/colors';
 import { makeStyles } from '@/theme/useTheme';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
+import type { UntrackedListEntry } from '@/domain/untrackedListEntries';
 
 type ScreenState =
   | { kind: 'FETCHING_LIST' }
   | { kind: 'FETCHING_DETAILS'; completed: number; total: number }
-  | { kind: 'SAVING'; series: ReconcileSeries[] }
+  | { kind: 'SAVING'; series: ReconcileSeries[]; untracked: UntrackedListEntry[] }
+  // The one state this screen stops in, and only when there is something to say: the rows on the
+  // user's MAL list that produced nothing at all (plan 54 step 3). Reached *after* the save and
+  // after the gate is stamped, so the one button on it is a navigation and not a commit.
+  //
+  // **Not a checklist and not a gate**, which is what keeps it inside prd/5's option B: there is
+  // nothing to tick, nothing to confirm and nothing that can be got wrong by pressing the button.
+  // What option B took away was 250 expand-tick-collapse cycles standing between the user and a
+  // working library, not the import's ability to tell them what it did.
+  | { kind: 'UNTRACKED'; untracked: UntrackedListEntry[] }
   // Two error states rather than one, because their retries cost very different things: a fetch
   // error has to start the MAL walk again, while a save error already holds everything it needs.
   | { kind: 'FETCH_ERROR'; message: string }
-  | { kind: 'SAVE_ERROR'; message: string; series: ReconcileSeries[] };
+  | { kind: 'SAVE_ERROR'; message: string; series: ReconcileSeries[]; untracked: UntrackedListEntry[] };
 
 export default function ImportScreen() {
   const styles = useStyles();
@@ -73,8 +85,8 @@ export default function ImportScreen() {
    * out at all. What was missing was the way out, not the rule.
    */
   const save = useCallback(
-    async (series: ReconcileSeries[]) => {
-      setState({ kind: 'SAVING', series });
+    async (series: ReconcileSeries[], untracked: UntrackedListEntry[]) => {
+      setState({ kind: 'SAVING', series, untracked });
       try {
         const { failed } = await addImportedSeries(series);
         if (failed > 0) {
@@ -82,16 +94,26 @@ export default function ImportScreen() {
             kind: 'SAVE_ERROR',
             message: `${failed} of ${series.length} shows could not be saved. Try again — the ones that worked are already in your library.`,
             series,
+            untracked,
           });
           return;
         }
         await markInitialImportComplete();
+        // The stamp first, then the notice: UNTRACKED is terminal, so anything that has to happen
+        // before the user leaves has to have happened before they are shown it. An import that
+        // skipped nothing — the common case — still goes straight through, which is the whole of
+        // prd/5's option B and is not what this step changes.
+        if (untracked.length > 0) {
+          setState({ kind: 'UNTRACKED', untracked });
+          return;
+        }
         router.replace('/');
       } catch (e) {
         setState({
           kind: 'SAVE_ERROR',
           message: userFacingMessage(e, 'Could not save your library. Nothing was lost — try again.'),
           series,
+          untracked,
         });
       }
     },
@@ -147,7 +169,7 @@ export default function ImportScreen() {
           // Straight through to the write — this is the whole of option B. An empty MAL list is
           // saved as nothing and still stamps the gate, so an account with no list reaches the
           // Library's empty state instead of importing again on every launch.
-          void save(progress.series);
+          void save(progress.series, progress.untracked);
           break;
         case 'FAILED':
           setState({ kind: 'FETCH_ERROR', message: progress.message });
@@ -176,7 +198,7 @@ export default function ImportScreen() {
         </Text>
         <Button
           mode="contained"
-          onPress={state.kind === 'SAVE_ERROR' ? () => void save(state.series) : startImport}
+          onPress={state.kind === 'SAVE_ERROR' ? () => void save(state.series, state.untracked) : startImport}
           disabled={leaveBusy}
         >
           Retry
@@ -204,6 +226,29 @@ export default function ImportScreen() {
           </>
         )}
       </View>
+    );
+  }
+
+  if (state.kind === 'UNTRACKED') {
+    return (
+      // A ScrollView, not the `center` View the other states use: this is the one branch whose
+      // height is the user's data rather than a fixed line of text, and a list of thirty ONAs on a
+      // phone has to be reachable. `maxShown` is therefore left off — the notice caps itself only
+      // where it sits above something else.
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        // So the button is reachable with a keyboard on web after the list, and so a short list
+        // still centres rather than hugging the top.
+        showsVerticalScrollIndicator
+      >
+        <UntrackedListNotice entries={state.untracked} />
+        {/* The only action, and it commits nothing: the save has already landed and the gate is
+            already stamped by the time this branch renders (see save). */}
+        <Button mode="contained" onPress={() => router.replace('/')}>
+          Go to my library
+        </Button>
+      </ScrollView>
     );
   }
 
@@ -268,4 +313,18 @@ const useStyles = makeStyles((colors) => ({
   // app/onboarding/login.tsx and privacy.tsx use.
   leaveError: { color: colors.red, textAlign: 'center', maxWidth: 320 },
   progressBarWrap: { width: 200 },
+  // The UNTRACKED branch's own two styles. `justifyContent: 'center'` on the *content* container,
+  // not the ScrollView, so a short list sits centred and a long one scrolls from the top instead
+  // of being clipped at both ends — the one layout mistake this shape invites.
+  scroll: { flex: 1, backgroundColor: colors.background },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    gap: 16,
+    maxWidth: layout.onboardingColumn,
+    width: '100%',
+    alignSelf: 'center',
+  },
 }));

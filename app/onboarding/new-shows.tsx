@@ -34,11 +34,16 @@ import { GradientProgressBar } from '@/components/GradientProgressBar';
 import { layout, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
+import { UntrackedListNotice } from '@/components/UntrackedListNotice';
+import type { UntrackedListEntry } from '@/domain/untrackedListEntries';
 
 type ScreenState =
   | { kind: 'FETCHING_LIST' }
   | { kind: 'FETCHING_DETAILS'; completed: number; total: number }
-  | { kind: 'READY'; series: ReconcileSeries[] }
+  // `untracked`: the newly-added MAL rows this screen could not turn into anything (plan 54
+  // step 3). Carried on READY beside the checklist rather than replacing it — the two are
+  // independent, and a run can easily have both.
+  | { kind: 'READY'; series: ReconcileSeries[]; untracked: UntrackedListEntry[] }
   | { kind: 'ERROR'; message: string }
   | { kind: 'SAVING' };
 
@@ -81,7 +86,7 @@ export default function NewShowsScreen() {
           setState({ kind: 'FETCHING_DETAILS', completed: progress.completed, total: progress.total });
           break;
         case 'READY':
-          setState({ kind: 'READY', series: progress.series });
+          setState({ kind: 'READY', series: progress.series, untracked: progress.untracked });
           break;
         case 'FAILED':
           setState({ kind: 'ERROR', message: progress.message });
@@ -107,6 +112,7 @@ export default function NewShowsScreen() {
     setState((current) => {
       if (current.kind !== 'READY') return current;
       return {
+        ...current,
         kind: 'READY',
         series: current.series.map((s) =>
           s.rootMalId !== seriesRootMalId
@@ -154,6 +160,7 @@ export default function NewShowsScreen() {
     setState((current) => {
       if (current.kind !== 'READY') return current;
       return {
+        ...current,
         kind: 'READY',
         series: current.series.map((s) => {
           if (s.rootMalId !== seriesRootMalId) return s;
@@ -183,12 +190,15 @@ export default function NewShowsScreen() {
   async function confirm() {
     if (state.kind !== 'READY') return;
     const imported = state.series;
+    // Kept across SAVING so a failure can put the screen back exactly as it was — the notice is
+    // part of "exactly as it was", and it cannot be recomputed without re-running the whole sync.
+    const untracked = state.untracked;
     setState({ kind: 'SAVING' });
     try {
       const { failed } = await addImportedSeries(imported);
       await markLastSync();
       if (failed > 0) {
-        setState({ kind: 'READY', series: imported });
+        setState({ kind: 'READY', series: imported, untracked });
         setSaveError(`${failed} of ${imported.length} shows could not be added. Try again.`);
         return;
       }
@@ -197,7 +207,7 @@ export default function NewShowsScreen() {
       // Without this the screen sat on "Saving..." forever with no way out, and the only copy of
       // the fetched list was this component's state. Going back to READY with the same list keeps
       // the user's ticks and makes Confirm retryable.
-      setState({ kind: 'READY', series: imported });
+      setState({ kind: 'READY', series: imported, untracked });
       setSaveError(userFacingMessage(e, 'Could not add the new shows. Your ticks are still here — try again.'));
     }
   }
@@ -252,9 +262,15 @@ export default function NewShowsScreen() {
     return (
       <View style={styles.center}>
         <Text variant="bodyLarge">You&apos;re up to date</Text>
+        {/* The second line is conditional, and that is the same rule the notice itself follows: a
+            run that found three ONAs and grouped none of them has NOT found "no new shows", and
+            saying so over a notice listing three of them would contradict it on the same screen. */}
         <Text variant="bodyMedium" style={styles.mutedText}>
-          No new shows on your MyAnimeList.
+          {state.untracked.length > 0
+            ? 'Nothing new that this app can track.'
+            : 'No new shows on your MyAnimeList.'}
         </Text>
+        <UntrackedListNotice entries={state.untracked} />
         <Button mode="contained" onPress={back.onPress} buttonColor={colors.primary}>
           Done
         </Button>
@@ -276,6 +292,11 @@ export default function NewShowsScreen() {
             Tap a show to tick the seasons you&apos;ve watched
           </Text>
         </View>
+        {/* Above the list, inside the capped column, and capped at five rows: this screen's job is
+            the checklist the user came for, so the notice has to fit in the space over it rather
+            than push it off the page. The import screen, where the notice IS the screen, passes no
+            cap. */}
+        <UntrackedListNotice entries={state.untracked} maxShown={5} style={styles.notice} />
         <FlatList
           data={state.series}
           keyExtractor={(s) => String(s.rootMalId)}
@@ -433,6 +454,9 @@ const useStyles = makeStyles((colors) => ({
   confirmButton: { margin: 16, borderRadius: radii.pill },
   mutedText: { color: colors.textMuted },
   countRow: { paddingHorizontal: 16, paddingVertical: 8, gap: 2 },
+  // Passed INTO the notice rather than wrapped around it, so that on the common run where there is
+  // nothing to report the margins go with it — see that component's `style` prop.
+  notice: { marginHorizontal: 16, marginBottom: spacing.sm },
   // The divider moved from the header onto the card when "Mark all" landed (build_plan.md 22d),
   // the same shape app/reconcile.tsx already has: with the border on the header, the button sat
   // *below* the line and read as belonging to the next show rather than to this one.

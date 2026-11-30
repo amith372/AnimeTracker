@@ -35,12 +35,17 @@ import {
   type GroupedSeries,
 } from '@/domain/seriesGrouping';
 import { displayTitle } from '@/domain/title';
+import { untrackedListEntries, type ListedAnime, type UntrackedListEntry } from '@/domain/untrackedListEntries';
 import { entryHalf } from '@/domain/types';
 import { getAllSeriesOnce } from './AnimeRepository';
 
 interface AnimeNodeDto {
   id: number;
   title: string;
+  // Asked for by mal-import's list call ('list_status,num_episodes,media_type') and returned
+  // untrimmed, so it rides along free — it is what lets this file say *why* a row produced nothing
+  // without a second request. Optional because a field MAL declines to send is simply absent.
+  media_type?: string;
 }
 interface AnimeListEntryDto {
   node: AnimeNodeDto;
@@ -50,7 +55,10 @@ interface AnimeListEntryDto {
 export type ImportProgress =
   | { kind: 'FETCHING_LIST' }
   | { kind: 'FETCHING_DETAILS'; completed: number; total: number }
-  | { kind: 'READY'; series: ReconcileSeries[] }
+  // `untracked` is the rows on the user's MAL list that produced no series at all — plan 54 step 3,
+  // and the thing this import could not previously say. Always present, empty when there is nothing
+  // to report, so no caller has to tell "none" from "not computed".
+  | { kind: 'READY'; series: ReconcileSeries[]; untracked: UntrackedListEntry[] }
   | { kind: 'FAILED'; message: string };
 
 // How many ids each mal-import 'details' call asks for. Small enough that the progress bar moves
@@ -169,7 +177,13 @@ export async function runImport(onProgress: (progress: ImportProgress) => void):
   const grouped = retainSeriesOnUserList(groupIntoSeries(animeById), new Set(statusByMalId.keys()));
   const reconcileSeries = grouped.map((g) => toReconcileSeries(g, detailById, statusByMalId));
 
-  onProgress({ kind: 'READY', series: reconcileSeries });
+  onProgress({
+    kind: 'READY',
+    series: reconcileSeries,
+    // The whole list against what came out of grouping — see toListedAnime for why this is the
+    // honest comparison and not a media-type filter over the input.
+    untracked: untrackedListEntries(entries.map(toListedAnime), malIdsInSeries(reconcileSeries)),
+  });
 }
 
 /**
@@ -205,7 +219,7 @@ export async function runAdditiveSync(onProgress: (progress: ImportProgress) => 
   // Nothing new on MAL — the common case on a repeat run. Returning here costs exactly one MAL
   // call (the list itself) instead of walking a closure that would be discarded anyway.
   if (seedIds.length === 0) {
-    onProgress({ kind: 'READY', series: [] });
+    onProgress({ kind: 'READY', series: [], untracked: [] });
     return;
   }
 
@@ -232,11 +246,55 @@ export async function runAdditiveSync(onProgress: (progress: ImportProgress) => 
   const grouped = rejectSeriesOverlapping(onUserList, trackedMalIds);
   const reconcileSeries = grouped.map((g) => toReconcileSeries(g, detailById, statusByMalId));
 
-  onProgress({ kind: 'READY', series: reconcileSeries });
+  // Two deliberate narrowings, and both are what keep this list from crying wolf on a repeat run:
+  //
+  //  - **Only the seed ids are candidates.** Every other row on the MAL list is already in the
+  //    library, so it is tracked, not untracked.
+  //  - **Measured against `onUserList`, before `rejectSeriesOverlapping`.** A newly-added row that
+  //    turns out to be season 4 of something already tracked *is* grouped here and is then dropped
+  //    on purpose (see this function's header — modifying existing rows is monthly sync's job).
+  //    That is a deferral, not an inability, and reporting it as untracked would name a cause that
+  //    is not the one in play.
+  const seeded = new Set(seedIds);
+  onProgress({
+    kind: 'READY',
+    series: reconcileSeries,
+    untracked: untrackedListEntries(
+      entries.filter((e) => seeded.has(e.node.id)).map(toListedAnime),
+      malIdsInSeries(onUserList),
+    ),
+  });
 }
 
 function describeError(e: unknown, action: string): string {
   return e instanceof Error ? `Error while ${action}: ${e.message}` : `Unknown error while ${action}.`;
+}
+
+/**
+ * Every MAL id that reached a row, across every entry of every series — what
+ * `untrackedListEntries` subtracts the user's list from. Named for the ids rather than for
+ * "tracked" because `runAdditiveSync` already holds a `trackedMalIds` of its own, meaning a
+ * different set (the existing library), and one of the two had to stop answering to that name.
+ *
+ * Takes the grouped output rather than re-deciding which media types group, so the report can
+ * never disagree with what the import actually produced. Typed on the two shapes' shared part
+ * because both callers pass a different one (`ReconcileSeries` in one, `GroupedSeries` in the
+ * other) and only `entries[].malId` is read.
+ */
+function malIdsInSeries(seriesList: readonly { entries: readonly { malId: number }[] }[]): Set<number> {
+  return new Set(seriesList.flatMap((s) => s.entries.map((e) => e.malId)));
+}
+
+/**
+ * One row of the user's MAL list, reduced to what the untracked report reads.
+ *
+ * Deliberately MAL's own `node.title` and not `displayTitle` — the English title lives on the
+ * *detail* DTO, and the rows this report is about are exactly the ones whose detail is either
+ * absent or never consulted. A title the user can match against their own MAL list is worth more
+ * here than a title that would sometimes be nicer.
+ */
+function toListedAnime(entry: AnimeListEntryDto): ListedAnime {
+  return { malId: entry.node.id, title: entry.node.title, mediaType: entry.node.media_type ?? null };
 }
 
 function toAnimeRelationInput(dto: AnimeDetailDto): AnimeRelationInput {
