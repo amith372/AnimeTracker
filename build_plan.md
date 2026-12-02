@@ -126,6 +126,41 @@ check the user runs, and stop.
 > 53's own heading for the mutations and for the one thing it deliberately does not assert. **Nothing of
 > plan 53 is left but check `BA`**, and `BS` is still the next free letter.
 >
+> ### Asked for a non-code step, 2026-12-02 — **PLAN 51 STEP 2 LANDED, and three plans ahead of it in file order had never been read**
+>
+> **The block above says plan 53 was "the one candidate that looks like ordinary buildable work". It
+> was the one *coding* candidate.** Reading every heading after 53 found **plans 51, 50 and 49 all
+> signed off with unbuilt steps and no gate on any of them**, and the 2026-12-02 survey listed none
+> of the three — the fourth time a session has walked past a signed-off plan in this file. **Plan 51
+> step 2 is a documentation step** (guardrail #2's wording, `SPECS.md`:145), **plan 50 step 2 is
+> another** (the Class A/B citations), and plan 49's are the two §4(f) rows. So a request for a
+> non-code step has at least three answers, in that order.
+>
+> **Step 2 landed 2026-12-02** — guardrail #2 now names four mechanisms, each by what it prevents,
+> and `SPECS.md`:145 is the citation alone (q3 option 2). **No letter: the PRD's check for this step
+> is a document read, which is not written** (the rule two sections down, same as plan 54 step 4 and
+> plan 55 step 6). **`BS` stays free.** What is left of plan 51 is **step 3, the test over the
+> migrations**, which is where q7's SQL-editor check comes from.
+>
+> **It corrected the PRD twice, from the code rather than from re-reading the PRD.** q2 option 3 and
+> `prd/37`'s own edge case say to name "the `security definer` exception", on the ground that
+> `mal_refresh_token_if_needed` bypasses RLS and the column grants. **It does not** — it is security
+> *invoker* (`20260807000002`:132, and again in `20260812010000`:17), and what protects it is
+> `revoke execute … from public, anon, authenticated` with `execute` to `service_role` alone
+> (:201-202), which is the stronger property. **And `20260807000002`:32-33's claim that
+> `service_role` "bypasses RLS and column grants entirely" is disproved by `20260807000003`'s own
+> header** — that migration exists *because* a table-level grant is required before any role can
+> touch a table — and the research file flags the claim as unchecked. Both migration **comments**
+> were corrected in place, DDL untouched, which is the rule `20260812000000`:19-27 sets for itself;
+> criterion 7 holds — no grant, policy or view is edited.
+>
+> **Four sites still repeat the old sentence and are NOT fixed here**, deliberately, because scope
+> says this plan is two files: `PRODUCT.md`:31, `delete-account/index.ts`:3,
+> `shared-library/index.ts`:20 and `prd/62`:297 all say `mal_accounts` is "deny-all". **Each is
+> *true of writes* and wrong about reads**, and the right home for them is plan 50's census rather
+> than a second fix here (`prd/41`'s don't-double-fix rule). Worth a pool entry if plan 50 does not
+> take them.
+>
 > **The old block, for how plan 78 was reached:**
 > **"Continue" was plan 78 step 1, and for the first time in a while file order and the live state
 > agreed on it.** The order under "The plans with work left" runs 37, 41, 42, **78**, 77, 76, 75, 74,
@@ -1779,6 +1814,15 @@ unbuilt.
 > **What this does NOT touch:** a check on app behaviour that happens to involve reading something
 > on screen (`AI`’s sentence, `AH`’s message, `AV`’s wording) is a check on the app. The subject is
 > what matters, not the medium.
+
+- **A concurrent session's commit can swallow your staged files. 2026-12-02, and it did.** This
+  sitting's three files were `git add`ed, and in the seconds before its own `git commit` the session
+  running alongside committed with everything staged — so plan 51 step 2's wording landed inside
+  **`bd5e609`, "Plan 53 steps 3 and 4"**, and the message explaining it was lost. **The content is
+  in the tree and no history was rewritten**, which is the right repair; the reasoning went into
+  this file instead. **So: stage and commit in ONE command**, never leave files staged across a
+  tool call, and when two sessions are live, expect `git log -1` to name work you did not do.
+  Related to the two-read rule on the letter line, and the same cause.
 
 - **The emulator is the user's to start, and so is Metro. Established 2026-11-12, after an agent
   booted the AVD unasked.** The user had chosen "run check 28 in full", and the agent read that as
@@ -4161,7 +4205,7 @@ name cannot be renamed.** That is the argument for declaring it, and it is not i
 **Nothing a user can see**, which is why it survived seven rounds — and also why it is cheap to
 finish: two files and no code if q1 answers "declare".
 
-# Plan 51 — The grant guardrail #2 does not mention · **SIGNED OFF 2026-11-18. q1's read CONFIRMED privileges union (so three steps, cumulative test) and found a second defect: `REVOKE ALL` also destroys the column grant**
+# Plan 51 — The grant guardrail #2 does not mention · **STEP 2 BUILT 2026-12-02 — the wording, asked for as a non-code step. Guardrail #2 names four mechanisms now, each by what it prevents (`shared_libraries`' house style, q2 option 3): the **column grant** at `20260807000002`:31 and the union property that makes a table-level `grant select` catastrophic; the **row policy**, which exists and governs rows only; `mal_link_status`'s **`security_invoker`**; and the **revoke trap** — plus the new-column and guest edge cases the PRD asks for. `SPECS.md`:145 is reduced to the citation alone (q3 option 2), so there is one statement of this mechanism and one place to fix it next time. **IT CORRECTED THE PRD TWICE, FROM THE CODE:** there is no `security definer` back door (`mal_refresh_token_if_needed` is security *invoker*, protected by its `execute` grant at :201-202), and `service_role` does not "bypass column grants" (`20260807000003`'s own header is why that migration exists). Both **migration comments** corrected in place, DDL untouched — criterion 7 holds, no grant, policy or view is edited. **NO LETTER**: the PRD's step-2 check is a document read, which this file's own rule says is not written; `BS` stays free. **WHAT IS LEFT IS STEP 3, the test over the migrations** — walk every migration, fail closed, exempt itself, state what it cannot see — and that step carries q7's check, the only one that can reach the deployed grants. 107 suites green at the time of the edit. · SIGNED OFF 2026-11-18. q1's read CONFIRMED privileges union (so three steps, cumulative test) and found a second defect: `REVOKE ALL` also destroys the column grant**
 
 `prd/37-the-grant-guardrail-2-does-not-mention.md`. **Round twenty-three's pick, the second PRD of
 that sitting at the user's request, and a candidate the round brought — the sixth time running.** The
