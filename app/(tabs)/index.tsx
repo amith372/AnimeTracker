@@ -1118,7 +1118,18 @@ function SeriesRow({
         {isNew && (
           // The badge is decoration for a screen reader — the row's own accessibilityLabel already
           // says "New season available", so letting this announce again just repeats it.
-          <Chip compact style={styles.newBadge} textStyle={styles.newBadgeText} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          //
+          // **`aria-hidden` replaces the two props that said this before** (plan 78, `prd/64` q2):
+          // React Native maps it onto both of them (`View.js`:71-76), and react-native-web forwards
+          // it where neither of them survives its allowlist — so this is the one spelling both
+          // platforms read. **It lands on `Surface`, not on `Chip`**: Paper spreads `...rest` from
+          // Chip onto Surface (`Chip.js`:166) and Surface spreads its own onto the *inner* of two
+          // nested `Animated.View`s (`Surface.js`:115-119), which is the view holding the label
+          // text. The outer wrapper stays unhidden and holds no text of its own; if a Paper upgrade
+          // ever moved the label out there, the hiding would stop covering it silently and only a
+          // devtools read would see it. The two props took this identical path, so the exposure is
+          // not new.
+          <Chip compact style={styles.newBadge} textStyle={styles.newBadgeText} aria-hidden={true}>
             New season!
           </Chip>
         )}
@@ -1197,7 +1208,16 @@ function LibraryGridCard({
       <View style={styles.gridCoverWrap}>
         <CoverImage url={series.coverUrl} width="100%" height="100%" radius={0} />
         {isNew && (
-          <View style={styles.gridNewBadge}>
+          // Hidden for the same reason as the list row's badge twenty lines up, and from the same
+          // flag: this card's own accessibilityLabel already ends "New season available", so the
+          // badge would announce the string twice. **This site carried NO hiding at all** — not
+          // the pair the Chip wrote, not anything — so unlike its twin this is a behaviour change
+          // on native as well as on web (plan 78, `prd/64` finding 6 and q4). Two Library surfaces
+          // drew the same flag with the same warrant and only one of them acted on it.
+          // `View.js`:71-76 is the native mapping; react-native-web's allowlist is the web half.
+          <View style={styles.gridNewBadge} aria-hidden={true}>
+            {/* maxFontSizeMultiplier is a visual guard on a badge that cannot grow, and has
+                nothing to do with the hiding above it. */}
             <Text style={styles.gridNewBadgeText} maxFontSizeMultiplier={1.3}>
               New season!
             </Text>

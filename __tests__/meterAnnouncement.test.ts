@@ -21,6 +21,22 @@ import { progressPhrase, spokenProgressPhrase, statusLabel, type ProgressHalves 
 const repoRoot = join(__dirname, '..');
 const read = (rel: string): string => readFileSync(join(repoRoot, rel), 'utf8');
 
+/** `read` with comments removed — for the one assertion below that is about what the component
+ * RENDERS rather than about what any file says.
+ *
+ * It exists because plan 78 caught this file green for the wrong reason. "The meter itself stays
+ * hidden" asserted `toContain('accessibilityElementsHidden')` over raw source; when that prop was
+ * replaced by `aria-hidden`, the assertion went on passing because the new comment at the site
+ * NAMES the old prop while explaining the mapping. A `toContain` over raw source is a claim that
+ * somebody has written the word down, which is not the claim this test means to make — the same
+ * finding `__tests__/announcedControls.test.ts`'s own `stripComments` header records, arrived at
+ * from the other direction. The regex pair is that file's too, and for its reason: this repo has
+ * mixed line endings, so `[^\r\n]*` rather than `.*$`. */
+const readCode = (rel: string): string =>
+  read(rel)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/[^\r\n]*/g, '');
+
 /** A halves value with the empty halves spelled out, so each test states only what it counts. */
 function halves(partial: Partial<ProgressHalves>): ProgressHalves {
   const empty = { watched: 0, total: 0, skipped: 0 };
@@ -288,9 +304,15 @@ describe('where the announcement is wired, and where it must not be', () => {
     // Criterion 4, and DESIGN.md's "No per-track labels": the function returns text for someone
     // else's label and never reaches the component. A second announcing node per row, in a
     // FlatList over a whole library, is what that rule exists to prevent.
-    const meter = read('src/components/ProgressMeter.tsx');
-    expect(meter).toContain('accessibilityElementsHidden');
-    expect(meter).toContain('importantForAccessibility="no-hide-descendants"');
+    // The spelling is `aria-hidden` as of plan 78 (`prd/64` q2) — one attribute where there were
+    // two, mapped onto both of the old ones by RN's own `View` and, unlike them, forwarded to the
+    // DOM on web. The claim here is unchanged: this subtree is hidden and has no name of its own.
+    // Read off COMMENT-STRIPPED source, which is what makes it a claim about the rendered element;
+    // see `readCode` above for the false pass that forced the distinction.
+    const meter = readCode('src/components/ProgressMeter.tsx');
+    expect(meter).toContain('aria-hidden={true}');
+    expect(meter).not.toContain('accessibilityElementsHidden');
+    expect(meter).not.toContain('importantForAccessibility');
     // Matched as a prop or a prop type, not as a word: the file's own comment explains that the
     // three rows' `accessibilityLabel` replaces this subtree, which is why it must not have one.
     expect(meter).not.toMatch(/accessibilityLabel\s*[=:?]/);

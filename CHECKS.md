@@ -525,7 +525,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the newest is `BR`
+These do not block the region move. Clear them whenever — **the newest is `BO`
+(2026-12-02, plan 78): a browser, DevTools, and a dev server started with `--clear`. Its first
+clause is what gates that plan's code; its second may be unrunnable on your own library, which
+the line says up front.** Then **`BR`
 (2026-12-02), which is ONE check standing in for plan 47 step 5 AND plan 57 step 5: an
 uninstall, one `npx expo run:android`, and three looks at this app's icon. It is the only
 thing either of those plans is still waiting on, and clause 2 looks at a surface nobody has
@@ -633,6 +636,66 @@ reason to read each of these for what it actually needs before assuming it needs
   this step was built to avoid), a line that survives the successful refresh, or two lines saying
   the same thing. **And if your list happens to be empty** when it fails, the line should say only
   that it couldn't refresh — the "list from last time" half must not appear over an empty list.
+
+- [ ] **BO. Plan 78 — is the progress track actually hidden from a browser's accessibility tree,
+  now that it is spelled the way the browser reads?** Written 2026-12-02. **Web only, and it needs
+  your dev server** — tell me to start it or start it yourself, and it has to be
+  `npx expo start --clear`, not a warm one. **The `--clear` is not optional here:** the web dev
+  server on this machine does not rebuild on a file change, so a warm server will show you the old
+  DOM and this check will pass or fail for the wrong reason. (That has already invalidated one
+  measurement on this repo.)
+
+  **What changed.** Two props were hiding these subtrees — `accessibilityElementsHidden` and
+  `importantForAccessibility="no-hide-descendants"` — and **neither one exists on web**: both are
+  absent from react-native-web's forwarded-prop allowlist, with no alias and no fallback, so they
+  were dropped before the DOM at every site. They are now one `aria-hidden={true}`, which React
+  Native maps back onto exactly that pair on phones and which the allowlist does carry. **Nothing
+  should look different anywhere, on any platform** — if anything moved or changed size, that is a
+  failure on its own.
+
+  **1. The attribute, in the Elements pane. This is the clause that gates the code.** On the
+  Library, find a show that is part-way through (one with a two-bar progress track under its
+  status). Right-click the track → Inspect.
+  **Pass:** the `div` wrapping the two track bars carries **`aria-hidden="true"`**. Then narrow the
+  window below ~900px and widen it past that, so you see the **list row** and the **wide grid
+  card** — the same track is drawn on both, and both should carry it.
+  **Failure:** no hiding attribute at all (what it looked like before this change), or an
+  `accessibilityElementsHidden` / `importantForAccessibility` attribute in the DOM, which would mean
+  the old spelling is somehow still being emitted and nothing has moved.
+
+  **2. The tree, at the "New season!" badge only — and it may be unrunnable.** This is the one place
+  in the whole plan where an *effect* is observable rather than just an attribute, and it needs a row
+  that shows the badge.
+  **If no row on your Library shows "New season!", say so and skip this clause.** That is a result,
+  not a failure: `new_season_available` has never been written by real data (plan 63 is the fix for
+  that, and it is unbuilt), and setting it by hand needs SQL you cannot run. The plan then ships with
+  the attribute verified and the effect not — said here rather than discovered mid-check.
+  If a row does show it: inspect the badge (same expectation as clause 1 — note the attribute lands
+  on an inner `div`, since Paper passes it through Chip to Surface's inner view, which is the one
+  holding the text), then open DevTools' **Accessibility** pane and look at the computed tree for
+  that row.
+  **Pass:** the badge's **"New season!" text node is gone** from the computed tree, while the row
+  itself still announces "… New season available, long press to remove" from its own label.
+  **Failure:** the text still sitting in the tree as its own node.
+
+  **Why that clause is worth running even though the meter cannot satisfy it.** The meter's hidden
+  subtree holds **no text at all** — four empty `View`s — so hiding it changes nothing a tree can
+  show; its case is that one spelling now serves both platforms. The badge is different: the row is a
+  real `<button>`, whose ARIA role already carries "Children Presentational: True", **but that rule
+  expressly keeps the text** ("However, the text content of any excluded descendants is included",
+  ARIA 1.2 §7.1 and Core-AAM 1.1 §5.1.1), so the badge's words are in the tree today.
+  `aria-hidden` is a bullet of the *same* sentence at the *same* strength, with one difference in our
+  favour: it says "including their descendants" and says nothing about preserving text.
+  **Whether a browser actually prunes the text node is the open end** — Core-AAM 1.1 §5.1.2 MUSTs an
+  accessible object for text nodes, and the vendor read deliberately did not resolve the tension. So
+  clause 2 measures what your browser does, not what the spec settles.
+
+  **What this check cannot reach, stated rather than left implied.** No screen reader is involved:
+  nothing here can install TalkBack and no browser screen reader is pinned, so this reads the tree in
+  devtools instead of listening to it. The native half — that phones behave exactly as they did
+  before — is held by React Native's own source (`View.js`:71-76 writes both old props from
+  `aria-hidden`) and by a test, not by this check. And the grid card's badge is a **behaviour change
+  on native too**: it carried no hiding at all before, which no check here can see.
 
 - [ ] **BR. Plans 47 and 57, both step 5 — three looks at this app’s icon, in three
   places it is drawn.** Written 2026-12-02, and it is **one check for two plans on purpose**

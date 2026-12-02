@@ -241,7 +241,7 @@ describe('AppChip is the one thing that draws a chip', () => {
 
   test('nothing outside AppChip renders a Paper Chip as a control', () => {
     // There were five, in four files, each with its own height arithmetic. The one survivor is the
-    // Library's "NEW" badge, which is `accessibilityElementsHidden` and has no `onPress` at all —
+    // Library's "NEW" badge, which is `aria-hidden` and has no `onPress` at all —
     // a label wearing a chip's shape, not a target.
     const callers = sources
       .filter(([path]) => path !== 'src/components/AppChip.tsx')

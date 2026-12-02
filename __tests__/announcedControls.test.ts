@@ -19,7 +19,8 @@
 //
 //   1. **One `aria-*` prop per state, for every control in the repo.** `aria-expanded` (three
 //      sites), `aria-checked` (five), `aria-selected` (two, via `webAria`), `aria-current` (one, via
-//      `webAria`). react-native-web's forwarded-prop allowlist (`modules/forwardedProps`) carries
+//      `webAria`), and **`aria-hidden` (three, plan 78 — the rule covers HIDING too, which it did
+//      not before).** react-native-web's forwarded-prop allowlist (`modules/forwardedProps`) carries
 //      the `aria-*` keys and **no `accessibilityState` key at all**, and `View`'s `pickProps` is a
 //      strict allowlist, so `accessibilityState` is dropped before it reaches the DOM. React
 //      Native's own `View` merges `aria-*` into `accessibilityState` with aria winning, so nothing
@@ -32,6 +33,29 @@
 //      the sweep would silently mute nine chips on phones.
 //   3. **`accessibilityHint` is gone from the repo entirely**, its five sites' actions folded into
 //      their labels as shortened clauses. The preview row below was the precedent, four days early.
+//
+// **Plan 78 / prd/64 landed 2026-12-02 and the pair that HID a subtree is the last one to go** —
+// `accessibilityElementsHidden` + `importantForAccessibility="no-hide-descendants"`, replaced by one
+// `aria-hidden={true}` at three sites. Plan 70 refused this pair on the grounds that it had no
+// single cross-platform spelling; it has one, and React Native itself is what makes that true
+// (`Libraries/Components/View/View.js`:71-76 writes exactly those two props from `aria-hidden`,
+// iOS's from any value and Android's only from a strict `true`). So this is **convention 1
+// finished, not a fourth convention** — the exception list shrinks. Two things about it are worth
+// keeping in front of a reader:
+//
+//   - **`aria-hidden={false}` is asymmetric.** It sets the iOS prop and leaves Android's unset. No
+//     site in scope is conditional and the literal is written out at each, but a future conditional
+//     one must not assume the two halves move together.
+//   - **The hiding stops at decoration, deliberately.** The Library row's status `Text` duplicates
+//     its own label as surely as the badge does, and it stays exposed; the test below says why in
+//     full. The short form: the whole subtree is redundant with the label, ARIA 1.2 §7.1 keeps the
+//     text content of excluded descendants on purpose, and hiding one of five such nodes would be
+//     arbitrary. `aria-hidden` is the one instrument that reaches what `button`'s own Children
+//     Presentational characteristic leaves behind — §7.1's same SHOULD NOT sentence, minus the
+//     text-content carve-out — which is why this plan is a real change and not a spelling one.
+//     Cited to `docs/research/aria-state-attributes.md`'s second reading (findings 10-15), read off
+//     ARIA 1.2 and Core-AAM **1.1** §5.1.1; Core-AAM 1.2 does not mention children-presentational
+//     at all and is a Candidate Recommendation Draft besides.
 //
 // **The emission rules are NOT uniform and the differences are normative, not stylistic**, which is
 // why `src/a11y/webAria.ts` exists and why `__tests__/webAria.test.ts` is its own file:
@@ -383,6 +407,74 @@ describe('plan 70 — the five actions that moved from a hint into a label', () 
     // label is the name read on every focus, on a row a user arrows past fifty times, so the
     // "Opens the series" half was dropped rather than folded in.
     expect(read(LIBRARY)).not.toContain('Opens the series');
+  });
+});
+
+/** The three subtrees that are hidden from assistive tech, with the element each attribute has to
+ * sit on. Anchored to a style key rather than to a line number: `styles.newBadge` and
+ * `styles.gridNewBadge` are each used at exactly one site, and the badge's line number has already
+ * drifted three times across the rounds that looked at it (1058 → 1085 → 1121). */
+const HIDDEN_SITES: ReadonlyArray<readonly [string, string]> = [
+  ['src/components/ProgressMeter.tsx', '<View style={[styles.stack, style]}'],
+  [LIBRARY, '<Chip compact style={styles.newBadge}'],
+  [LIBRARY, '<View style={styles.gridNewBadge}'],
+];
+
+describe('plan 78 — the subtree hidden with one attribute both platforms read', () => {
+  test.each(HIDDEN_SITES)('%s hides the right element, by name (%s)', (file, anchor) => {
+    // **By name, because the typecheck cannot do it.** TypeScript does not type-check a JSX
+    // attribute whose name contains a hyphen (`zzz-nonsense={x}` compiles where `zzzNonsense={x}`
+    // is a TS2322), and react-native-web drops an unknown `aria-*` silently. So `aria-hiden={true}`
+    // would compile, drop on web, AND lose the native hiding that `accessibilityElementsHidden`
+    // provided here before plan 78 — strictly worse than the status quo, with nothing in the
+    // toolchain saying a word. This assertion is the only guard there is.
+    //
+    // Asserted on the ELEMENT, not on the file: two of the three sites are in `index.tsx` twenty
+    // lines apart, so "the file contains the attribute" would pass with one of them bare — which is
+    // how the grid card came to be the one surface of the two that hid nothing at all.
+    expect(block(read(file), anchor, '>')).toContain('aria-hidden={true}');
+  });
+
+  test('both props it replaced are gone from the whole tree', () => {
+    // The pair is `@platform ios` + `@platform android` and RN's own `View` writes exactly it from
+    // `aria-hidden` (`Libraries/Components/View/View.js`:71-76), so nothing native is lost — while
+    // neither prop appears anywhere in react-native-web's forwarded-prop allowlist, deprecated
+    // aliases included, so nothing web ever worked. This is convention 1 reaching its last pair:
+    // the exception list SHRINKS rather than gaining a fourth entry.
+    for (const prop of ['accessibilityElementsHidden', 'importantForAccessibility']) {
+      const carrying = allSources()
+        .filter(([, source]) => source.includes(prop))
+        .map(([path]) => path);
+      expect([prop, carrying]).toEqual([prop, []]);
+    }
+  });
+
+  test('exactly these two files hide anything, and the Library hides exactly twice', () => {
+    // Counted for the reason plan 70's counts are: a fourth site appearing unnoticed is a subtree
+    // muted on both platforms by whoever read this convention as "hide the decorations". Growing
+    // the list is a decision, which is what `prd/64` q4 was.
+    const carrying = allSources()
+      .filter(([, source]) => source.includes('aria-hidden'))
+      .map(([path]) => path)
+      .sort();
+    expect(carrying).toEqual([LIBRARY, 'src/components/ProgressMeter.tsx'].sort());
+    expect(read(LIBRARY).match(/aria-hidden=\{true\}/g)).toHaveLength(2);
+  });
+
+  test('the status text beside the meter is NOT hidden, and that asymmetry is deliberate', () => {
+    // `prd/64` q5. The row's status `Text` duplicates `statusLabel` inside a labelled Pressable
+    // exactly as the badge duplicates the label's "New season available" clause — so the obvious
+    // next step is to hide it too, and the answer is no. By that argument the row's ENTIRE subtree
+    // is redundant with its label (title, status, cover, chevron), which is what the `button`
+    // role's own Children Presentational characteristic is for; and ARIA 1.2 §7.1 keeps the text
+    // content of excluded descendants precisely so a user agent that ignores the characteristic
+    // still conveys something. Hiding one of those five and not the other four would be arbitrary.
+    // **The badge is separable because it is decoration layered ON the content rather than part of
+    // it.** Hiding visible text a sighted user reads is a different decision, and it is not this
+    // one's.
+    expect(block(read(LIBRARY), '<Text variant="bodyMedium" style={styles.statusText}', '>')).not.toContain(
+      'aria-hidden',
+    );
   });
 });
 

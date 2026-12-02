@@ -113,8 +113,8 @@ export function isPartWayThrough(halves: ProgressHalves): boolean {
  * What a row that draws this meter must add to its own `accessibilityLabel` — the counts, worded
  * for speech — or `''` when there is nothing to add.
  *
- * **Why this exists at all.** The component is `accessibilityElementsHidden` on the warrant that
- * the text beside it already spells the same counts. That is true on the three surfaces which draw
+ * **Why this exists at all.** The component is `aria-hidden` on the warrant that the text beside
+ * it already spells the same counts. That is true on the three surfaces which draw
  * them in a `<Text>` of their own (the share page, both Series Detail registers) and false on the
  * three which wrap the meter in a `Pressable` carrying an explicit `accessibilityLabel` (the
  * Library list row, the Library grid card, a reconcile row) — because such a label **replaces** the

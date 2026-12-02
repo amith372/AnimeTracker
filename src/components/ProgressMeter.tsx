@@ -70,11 +70,21 @@ export function ProgressMeter({ halves, color, trackColor, style }: Props) {
     // `meterAnnouncement` (src/domain/progressMeter.ts) decides on, and
     // __tests__/meterAnnouncement.test.ts holds all six to their side of the split. Either way
     // nothing is added to the track itself — DESIGN.md's "No per-track labels".
-    <View
-      style={[styles.stack, style]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    //
+    // **One attribute, where this used to write two** (plan 78, `prd/64` q2). React Native's own
+    // `View` maps `aria-hidden` onto exactly the pair that was here —
+    // `Libraries/Components/View/View.js`:71-76 sets `accessibilityElementsHidden` (@platform ios)
+    // from it and `importantForAccessibility="no-hide-descendants"` (@platform android) when it is
+    // strictly `true` — so native behaviour is byte-for-byte unchanged, and that mapping is the
+    // warrant rather than a hope. What the pair could not do is reach the DOM: neither prop is in
+    // react-native-web's forwarded-prop allowlist (`modules/forwardedProps/index.js`, no alias and
+    // no fallback), while `aria-hidden` is, so on web this subtree was never hidden at all.
+    // `{true}` is written out rather than left bare because `aria-hidden={false}` would set only
+    // the iOS half — the two do not move together, and a future conditional site must not assume
+    // they do. `__tests__/announcedControls.test.ts` is the guard, and it is not a nicety:
+    // TypeScript does not type-check a JSX attribute whose name contains a hyphen, so `aria-hiden`
+    // would compile, drop on web, *and* silently lose the native hiding this has today.
+    <View style={[styles.stack, style]} aria-hidden={true}>
       {tracks.map((track) => (
         <View key={track.half} style={[styles.track, trackColor != null && { backgroundColor: trackColor }]}>
           {track.seen > 0 && <View style={[styles.fill, { width: widthPercent(track.seen), backgroundColor: color }]} />}
