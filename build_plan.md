@@ -118,6 +118,14 @@ check the user runs, and stop.
 > entry. **It was not verified in depth here, so read its own heading first**, which is the standing
 > lesson: a plan is only unbuildable when its heading says why.
 >
+> ### Plan 53's steps 3 and 4 BOTH LANDED 2026-12-02, and q6's condition held
+>
+> **Asked for code only, the candidate above was the one buildable thing and it was buildable.** Step 3's
+> test is written rather than declined — it fails on each file's declaration being removed separately,
+> which is the only condition `prd/39` q6 attached to it — and step 4 closed the carried entry. See plan
+> 53's own heading for the mutations and for the one thing it deliberately does not assert. **Nothing of
+> plan 53 is left but check `BA`**, and `BS` is still the next free letter.
+>
 > **The old block, for how plan 78 was reached:**
 > **"Continue" was plan 78 step 1, and for the first time in a while file order and the live state
 > agreed on it.** The order under "The plans with work left" runs 37, 41, 42, **78**, 77, 76, 75, 74,
@@ -2184,17 +2192,6 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   never-right / 4 present-tense / 5 correctly-marked / 1 legitimate vendor path), **and the SQLite
   sweep too** (12 mentions, 8 correct history, 4 false). Re-running either before plan 50 lands is
   paying twice for the same grep.
-- **`kind` names two different unions — PROMOTED, 2026-11-16.** It is
-  `prd/39-the-word-that-names-two-unions.md` and **plan 53**, round twenty-five's pick and the first
-  inherited candidate in seven rounds. One line, because the PRD and plan 53's section hold the rest
-  — **what a future round needs is only what this entry had wrong or missing**: its "148 occurrences"
-  measures nothing, because **four of `ManualStatus`'s five values are character-identical to four of
-  `SeriesStatus['kind']`'s six**, so a literal grep cannot tell a manual override from a derived
-  status (the real figures are `status.kind` 28× in 10 non-test files, 12 non-test constructions, 78
-  in tests, plus a 38-occurrence identifier tail). And **the cheaper answer than either rename was
-  already in the glossary** — :71 owns the word *Status*, and the header declares *Watched* as one
-  word in two namespaces, which is the precedent. **The status discriminant is never persisted**, so
-  it is the only renameable side, and `type`/`state` are both taken.
 
 - **`CoverImage` sets no `cachePolicy`, and the fix is native-only. Offered 2026-11-10 and declined
   the same day**, on the ground that web is what wants to be faster. Recorded so the next session
@@ -2257,6 +2254,12 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   entry in it. **Two sweeps are paid for: the fifteen-site kind census and the two-halves vocabulary
   radius (9 non-test, 14 test files).** The reading nobody had written down: the two kinds are
   **roles** (chain-forming vs attaching), so ONA/OVA/special may need no third kind at all.
+  **And a third value would widen the `kind` collision, which is the dependency plan 53 named from
+  its own side (`prd/39` step 4).** Both declarations spell the entry kind's two values out —
+  `GLOSSARY.md`'s header and `docs/agents/domain.md`'s pair list each name `'TV_SEASON' | 'MOVIE'`
+  — and `__tests__/kindDeclaration.test.ts` asserts the check constraint's text, so a third kind
+  is a documentation edit and a test edit as well as the nine-file count `prd/40` q1 declined it
+  on.
 
 - ~~**Step 7's degrade path has never been exercised.**~~ **Observed in the wild 2026-10-15**, and
   it held: Groq decommissioned `llama-3.3-70b-versatile`, the card reported the provider's 404 on
@@ -4117,7 +4120,7 @@ entries at import, which produces the number six rounds of asking never had), th
 earns it, and **not a third kind** — which buys truthful labels at the price of a false glossary
 headword, six numbers across nine files and an unverifiable migration.
 
-# Plan 53 — The word that names two unions · **STEP 2a BUILT 2026-11-27 — the declaration itself, which is the whole of the plan's substance: `GLOSSARY.md`'s header (a third two-meaning word, stated as two concepts sharing a field name rather than one concept in two scopes), its **Status** entry, and `docs/agents/domain.md`'s pair list taken from two pairs to three with criterion 6's `ManualStatus` value-overlap note beside it. The **Half** `_Avoid_` line is untouched on purpose and no headword was added. Check `BA`, a read. **STEP 3 IS CONDITIONAL — the pointer test is written ONLY if it fails on each file's declaration being removed separately, else q6 option 3 and no test at all** — and step 4 closes the carried entry. · SIGNED OFF 2026-11-18, all seven as recommended. q1 said DECLARE, not rename, so it is two files and no code**
+# Plan 53 — The word that names two unions · **STEPS 3 AND 4 BUILT 2026-12-02 — and q6's condition was MET, so the test exists rather than being declined. `__tests__/kindDeclaration.test.ts`: six assertions over `GLOSSARY.md`'s header, `docs/agents/domain.md`'s pair list and the two code sites they name. **The condition q6 set was that it fail on each file's declaration being removed separately, and it does**: stripping the glossary's `kind` paragraph fails 2 of the 6, stripping domain.md's `kind` bullet fails 3 (its own assertion, the cross-file one, and the prose-count one — the file states "Three pairs" above a list that would then hold two). **Two code mutations were run as well, because a declaration describing a collision that had ended would be worth deleting rather than keeping**: renaming the status discriminant (`{ kind: 'PLAN' }` → `{ tag: 'PLAN' }`) and adding a bare `status text` column to `20260807000000_series_schema.sql` each fail the second describe. Four mutations, four caught. **One thing is deliberately NOT asserted and the test's header says why**: domain.md cites `EntryStatusInput`:30 and it is at :29, so pinning line numbers would buy a test that fails on unrelated edits above the interface and says nothing about the declaration — the anchors are matched by content, and the off-by-one is left for a documentation pass rather than fixed here. **Step 4 deleted the carried pool entry rather than correcting it** (`prd/39`'s instruction), and added the one line it asks for to plan 54's entry: a third `EntryKind` value widens this collision, and now costs a documentation edit and a test edit on top of `prd/40` q1's nine-file count. 1,666 tests in 107 suites pass, `tsc --noEmit` clean. **No letter claimed — both steps' gates are mechanical and were run in the sitting; `BS` stays free. What is left of plan 53 is check `BA`, a read.** · **STEP 2a BUILT 2026-11-27 — the declaration itself, which is the whole of the plan's substance: `GLOSSARY.md`'s header (a third two-meaning word, stated as two concepts sharing a field name rather than one concept in two scopes), its **Status** entry, and `docs/agents/domain.md`'s pair list taken from two pairs to three with criterion 6's `ManualStatus` value-overlap note beside it. The **Half** `_Avoid_` line is untouched on purpose and no headword was added. Check `BA`, a read. **STEP 3 IS CONDITIONAL — the pointer test is written ONLY if it fails on each file's declaration being removed separately, else q6 option 3 and no test at all** — and step 4 closes the carried entry. · SIGNED OFF 2026-11-18, all seven as recommended. q1 said DECLARE, not rename, so it is two files and no code**
 
 `prd/39-the-word-that-names-two-unions.md`. **Round twenty-five's pick, and the first inherited
 candidate in seven rounds** — the user chose it over a third `EntryKind`, the only other entry left

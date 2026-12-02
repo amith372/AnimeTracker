@@ -27,10 +27,17 @@ create policy "mal_accounts_owner_select" on public.mal_accounts
   for select
   using (auth.uid() = user_id);
 
+-- And never undo the grant below with a bare revoke: `revoke all on <table>` revokes the
+-- column-level grants on every column too (REVOKE's own Description — see
+-- docs/research/postgres-table-vs-column-grants.md finding 2), so a later migration that revokes
+-- anything here has to re-issue that grant in the same migration, or mal_link_status stops
+-- returning rows for every user.
 revoke all on public.mal_accounts from authenticated, anon;
 grant select (user_id, mal_user_id, created_at) on public.mal_accounts to authenticated;
--- No insert/update/delete grants for authenticated/anon at all — only service_role (which bypasses
--- RLS and column grants entirely) writes this table, from inside Edge Functions.
+-- No insert/update/delete grants for authenticated/anon at all — only service_role writes this
+-- table, from inside Edge Functions. It bypasses RLS and carries its own table-level grant
+-- (20260807000003_service_role_grants.sql:7); it does not "bypass column grants", which is what
+-- this comment said until 2026-12-02 and what that migration's own header disproves.
 
 -- security_invoker so this view enforces the *querying* role's RLS + column grants above, not the
 -- view owner's — otherwise a view owned by a privileged role could leak the excluded columns.
