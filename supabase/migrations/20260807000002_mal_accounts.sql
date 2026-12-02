@@ -48,8 +48,8 @@ create or replace view public.mal_link_status
 
 grant select on public.mal_link_status to authenticated;
 
--- Rows bridging mal-oauth-start -> mal-oauth-callback (see src/account's linking flow and the plan
--- doc's two-variant OAuth design). user_id is null for the "sign in with MAL" variant (no Supabase
+-- Rows bridging mal-oauth-start -> mal-oauth-callback (see src/account's linking flow and
+-- SPECS.md §1's two-variant OAuth design). user_id is null for the "sign in with MAL" variant (no Supabase
 -- session yet when the flow starts) and set for the "link MAL to my account" variant.
 --
 -- This said "Short-lived rows" until plan 62, and that was true of the **validity window** —

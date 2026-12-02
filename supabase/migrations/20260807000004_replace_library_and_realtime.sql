@@ -72,6 +72,7 @@ grant execute on function public.replace_library(jsonb) to authenticated;
 
 -- 2. Realtime: postgres_changes only fires for tables added to the supabase_realtime publication
 -- (every Supabase project has this publication by default, just with no tables in it yet).
--- src/sync/pull.ts subscribes to both, filtered server-side to the caller's own rows by RLS.
+-- src/repositories/realtime.ts subscribes to both, filtered server-side to the caller's own rows
+-- by RLS. This named src/sync/pull.ts until the Phase 12 direct-Postgres cutover deleted that file.
 alter publication supabase_realtime add table public.series;
 alter publication supabase_realtime add table public.series_entries;

@@ -1,5 +1,6 @@
--- Phase 7 (accounts, no sync yet): server-side mirror of src/db/schema.ts's `series` and
--- `series_entries` tables. Nothing writes here yet — this schema exists so RLS/ownership is in
+-- Phase 7 (accounts, no sync yet): server-side mirror of the `series` and `series_entries` tables
+-- that the client-side Drizzle schema (src/db/schema.ts) then held -- that file and the local
+-- SQLite database it described were deleted by the Phase 12 direct-Postgres cutover. Nothing writes here yet — this schema exists so RLS/ownership is in
 -- place before Phase 9/10 wire up the outbox/pull sync engine. `sync_meta` and `api_cache` stay
 -- local-only (see SPECS.md's Data model section) and have no Postgres equivalent.
 --
