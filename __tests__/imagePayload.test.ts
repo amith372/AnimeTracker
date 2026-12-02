@@ -269,7 +269,25 @@ describe('the mark and the app icon cannot drift apart', () => {
  * all and no `tRNS` chunk needs no decode: it is opaque by construction, which is a real answer and
  * the one this guard is looking for.
  */
-function hasTransparentPixel(path: string): boolean {
+type PngHeader = {
+  path: string;
+  width: number;
+  height: number;
+  bitDepth: number;
+  colourType: number;
+  interlace: number;
+  hasTrns: boolean;
+  idat: Buffer[];
+};
+
+/**
+ * A PNG's IHDR fields and its IDAT payloads, without decoding anything.
+ *
+ * Split out from the alpha decode below because two different questions are asked of these files:
+ * "does this have a transparent pixel at all" (which a colour type with no alpha channel answers
+ * without any decode) and "what is every alpha value" (which needs the whole inflate-and-unfilter).
+ */
+function readPngHeader(path: string): PngHeader {
   // Repo-relative for a real asset, absolute for a fixture this file writes - and the two
   // cannot be joined blindly, because the temp directory on this machine sits on a different
   // drive from the repository, so `join(repoRoot, absolute)` names a path that exists nowhere.
@@ -281,29 +299,52 @@ function hasTransparentPixel(path: string): boolean {
   }
 
   // IHDR is required by the spec to be the first chunk, so its fields sit at fixed offsets.
-  const width = bytes.readUInt32BE(16);
-  const height = bytes.readUInt32BE(20);
-  const bitDepth = bytes[24];
-  const colourType = bytes[25];
-  const interlace = bytes[28];
+  const header: PngHeader = {
+    path: relativePath,
+    width: bytes.readUInt32BE(16),
+    height: bytes.readUInt32BE(20),
+    bitDepth: bytes[24],
+    colourType: bytes[25],
+    interlace: bytes[28],
+    hasTrns: false,
+    idat: [],
+  };
 
   // Walk the chunk list once: every IDAT payload, and whether a tRNS was declared.
-  const idat: Buffer[] = [];
-  let hasTrns = false;
   for (let offset = 8; offset + 8 <= bytes.length; ) {
     const length = bytes.readUInt32BE(offset);
     const type = bytes.subarray(offset + 4, offset + 8).toString('ascii');
-    if (type === 'IDAT') idat.push(bytes.subarray(offset + 8, offset + 8 + length));
-    if (type === 'tRNS') hasTrns = true;
+    if (type === 'IDAT') header.idat.push(bytes.subarray(offset + 8, offset + 8 + length));
+    if (type === 'tRNS') header.hasTrns = true;
     if (type === 'IEND') break;
     offset += 12 + length; // 4 length + 4 type + payload + 4 CRC
   }
+  return header;
+}
 
-  const hasAlphaChannel = colourType === 4 || colourType === 6;
-  if (!hasAlphaChannel && !hasTrns) return false;
-  if (!hasAlphaChannel || bitDepth !== 8 || interlace !== 0) {
+/**
+ * Every alpha value in an 8-bit, non-interlaced, alpha-bearing PNG, row-major.
+ *
+ * **Hand-rolled on `zlib` because nothing here can decode a PNG.** prd/33 q5 said this test needs
+ * no new dependency and the repo has none that fits: `sharp` is not installed (`Sharp
+ * .isAvailableAsync()` is `false` here - prd/33 q4's read), and the only decoders under
+ * `node_modules` arrived as transitive dependencies of Expo's own tooling, which is not a contract
+ * a test may lean on. `zlib` is a Node builtin, so the whole decode is the IDAT stream and the five
+ * PNG filter types.
+ *
+ * It reads **only the alpha channel**, but it still has to unfilter every byte: PNG filters are
+ * defined over the whole raw scanline, so an alpha byte cannot be recovered without the colour
+ * bytes beside and above it.
+ *
+ * **It throws rather than guesses on any shape it does not fully understand.** Supported: 8-bit
+ * greyscale+alpha (colour type 4) and 8-bit RGBA (colour type 6), non-interlaced, which is what
+ * Expo's icon pipeline accepts and what both scripts in `scripts/assets/` write.
+ */
+function decodeAlpha(header: PngHeader): Uint8Array {
+  const { path, width, height, bitDepth, colourType, interlace, hasTrns } = header;
+  if ((colourType !== 4 && colourType !== 6) || bitDepth !== 8 || interlace !== 0) {
     throw new Error(
-      relativePath +
+      path +
         ' is colour type ' +
         colourType +
         ', ' +
@@ -312,18 +353,18 @@ function hasTransparentPixel(path: string): boolean {
         interlace +
         (hasTrns ? ', with a tRNS chunk' : '') +
         '. This guard only decodes 8-bit greyscale+alpha or RGBA, non-interlaced. It is failing ' +
-        'rather than guessing, because an adaptive-icon foreground nobody can read is exactly ' +
-        'what plan 47 exists to stop shipping.',
+        'rather than guessing, because an icon layer nobody can read is exactly what plans 47 and ' +
+        '57 exist to stop shipping.',
     );
   }
 
   const bytesPerPixel = colourType === 6 ? 4 : 2;
   const stride = width * bytesPerPixel;
-  const raw = inflateSync(Buffer.concat(idat));
+  const raw = inflateSync(Buffer.concat(header.idat));
   const expected = height * (stride + 1); // one filter byte per scanline
   if (raw.length !== expected) {
     throw new Error(
-      relativePath +
+      path +
         ' inflated to ' +
         raw.length +
         ' bytes where ' +
@@ -338,6 +379,7 @@ function hasTransparentPixel(path: string): boolean {
     );
   }
 
+  const alpha = new Uint8Array(width * height);
   let previous = Buffer.alloc(stride);
   let read = 0;
   for (let y = 0; y < height; y++) {
@@ -360,17 +402,28 @@ function hasTransparentPixel(path: string): boolean {
         const pc = Math.abs(left + up - 2 * upperLeft);
         line[i] = (line[i] + (pa <= pb && pa <= pc ? left : pb <= pc ? up : upperLeft)) & 0xff;
       } else if (filter !== 0) {
-        throw new Error(
-          relativePath + ' row ' + y + ' uses filter type ' + filter + ', which is not 0-4.',
-        );
+        throw new Error(path + ' row ' + y + ' uses filter type ' + filter + ', which is not 0-4.');
       }
     }
     for (let x = 0; x < width; x++) {
-      if (line[x * bytesPerPixel + bytesPerPixel - 1] < 0xff) return true;
+      alpha[y * width + x] = line[x * bytesPerPixel + bytesPerPixel - 1];
     }
     previous = line;
   }
-  return false;
+  return alpha;
+}
+
+/**
+ * Does this PNG have at least one pixel that is not fully opaque?
+ *
+ * **A colour type with no alpha channel at all and no `tRNS` chunk needs no decode**: it is opaque
+ * by construction, which is a real answer and the one plan 47's guard is looking for.
+ */
+function hasTransparentPixel(path: string): boolean {
+  const header = readPngHeader(path);
+  const hasAlphaChannel = header.colourType === 4 || header.colourType === 6;
+  if (!hasAlphaChannel && !header.hasTrns) return false;
+  return decodeAlpha(header).some((value) => value < 0xff);
 }
 
 /**
@@ -489,5 +542,226 @@ describe('an opaque foreground can never be paired with a background image again
     const notAPng = join(tmpdir(), 'at-not-a-png.png');
     writeFileSync(notAPng, Buffer.from('this is not a PNG', 'utf8'));
     expect(() => hasTransparentPixel(notAPng)).toThrow(/not a PNG/);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Plan 57 step 4 - prd/43-two-icon-slots-pointing-at-the-wrong-file.md, q5's three assertions,
+// written here as an extension of plan 47 step 4's test rather than as a second file over the same
+// assets (q5 and q6; build_plan.md plan 18 is this repo's standing bug report for two tests over
+// one directory drifting apart).
+//
+// **The three:** `assets/favicon.png` is gone, every path in `app.json`'s icon slots resolves, and
+// the monochrome layer's ink coverage and position are what the cut produced - asserted as an
+// invariant with a band, never as a hash.
+//
+// **Why a band and not a hash, and this is the sign-off's own finding 3.** The extraction reduces a
+// 2048px source to 432px, and the pixel count that falls out of that is resampler-dependent: the
+// writing sitting measured the letterform at 11,685px and an independent LANCZOS reduction gave
+// 11,692. The two figures that did NOT move are the bbox (185 x 240) and the fitted ink coverage,
+// so those are what this asserts, with a tolerance on each. A hash, or an exact pixel count, would
+// pin this file to one Pillow build.
+//
+// **Every figure below is derived on paper from the geometry, not read off the asset.** The chain:
+// the canvas is 432 (108dp at the xxxhdpi scale of 4) and the safe zone 264 (66dp); the letterform's
+// bbox in the source reduction is 185 x 240 (prd/43 finding 4); fitting the longer side to the safe
+// zone is a scale of 264/240 = 1.1 exactly, so the fitted size is round(185 x 1.1) = 204 by 264;
+// centring that on 432 puts it at ((432-204)/2, (432-264)/2) = (114, 84). Everything asserted here
+// follows from those five numbers.
+// ---------------------------------------------------------------------------------------------
+
+/** The adaptive-icon geometry, in px at the xxxhdpi scale of 4, as both asset scripts state it. */
+const CANVAS_PX = 108 * 4; // 432
+const SAFE_ZONE_PX = 66 * 4; // 264
+
+/** The letterform's bounding box in the 432px reduction of `assets/icon.png` - prd/43 finding 4. */
+const SOURCE_BOX_W = 185;
+const SOURCE_BOX_H = 240;
+
+/** The fit: longer side to the safe zone, preserving aspect, centred. Pure arithmetic. */
+const FITTED_H = SAFE_ZONE_PX; // 264, the longer side
+const FITTED_W = Math.round((SOURCE_BOX_W * SAFE_ZONE_PX) / SOURCE_BOX_H); // round(203.5) = 204
+const INK_BOX = {
+  left: (CANVAS_PX - FITTED_W) / 2, // 114
+  top: (CANVAS_PX - FITTED_H) / 2, // 84
+  right: (CANVAS_PX + FITTED_W) / 2, // 318
+  bottom: (CANVAS_PX + FITTED_H) / 2, // 348
+};
+
+/**
+ * How much of the canvas the themed mark inks, and the band it has to stay inside.
+ *
+ * **Counted at alpha > 127, and the threshold is load-bearing.** On an antialiased mask the
+ * fully-opaque count is a property of the resampling filter - 6.61% under LANCZOS against 7.21%
+ * under BICUBIC from identical geometry - while the half-coverage figure moves by 0.004pp across
+ * all four Pillow filters. prd/43's criterion 3 states 7.60%, and that is this threshold's number;
+ * its companion figure for the placeholder, 7.1%, is a count of fully opaque pixels instead, so the
+ * two numbers in the sign-off were not measured the same way. See the header of
+ * `scripts/assets/generate-monochrome.py`.
+ *
+ * **The band is +/- 0.20pp**, which holds two independent derivations of the same quantity: the
+ * component scaled geometrically (11,692 x 1.1^2 / 432^2 = 7.58%) and criterion 3's stated 7.60%.
+ * It is also narrow enough to exclude the chevron this plan replaced, which inks 7.35% at this
+ * threshold - so criterion 1 ("the chevron is not still shipping") has a number behind it and not
+ * just a file swap.
+ */
+const INK_COVERAGE = 0.076;
+const INK_TOLERANCE = 0.002;
+
+/** Where the themed mark comes from, named in the failure messages because that is their point. */
+const REGENERATE_MONOCHROME = 'python scripts/assets/generate-monochrome.py';
+
+describe('the icon slots point at files that exist, and at the right ones', () => {
+  const appConfig = JSON.parse(readFileSync(join(repoRoot, 'app.json'), 'utf8')) as {
+    expo?: {
+      icon?: string;
+      ios?: { icon?: string };
+      android?: { adaptiveIcon?: Record<string, string | undefined> };
+      web?: { favicon?: string };
+    };
+  };
+  const expo = appConfig.expo ?? {};
+
+  /** Every `app.json` key that names an image file, with the key for the failure message. */
+  const slots: Array<[string, string | undefined]> = [
+    ['icon', expo.icon],
+    ['ios.icon', expo.ios?.icon],
+    ['android.adaptiveIcon.foregroundImage', expo.android?.adaptiveIcon?.foregroundImage],
+    ['android.adaptiveIcon.backgroundImage', expo.android?.adaptiveIcon?.backgroundImage],
+    ['android.adaptiveIcon.monochromeImage', expo.android?.adaptiveIcon?.monochromeImage],
+    ['web.favicon', expo.web?.favicon],
+  ];
+
+  it('every icon slot that is declared resolves to a file in the repo', () => {
+    // `expo export` treats a missing `web.favicon` source as a WARNING, not a build failure
+    // (prd/43 finding 11 / docs/research/android-adaptive-icon.md), so a wrong path here ships a
+    // site with no favicon and tells nobody. This is the thing that tells somebody.
+    const missing = slots
+      .filter(([, value]) => value !== undefined)
+      .map(([key, value]) => [key, (value as string).replace(/^\.\//, '')] as const)
+      .filter(([, file]) => !existsSync(join(repoRoot, file)))
+      .map(([key, file]) => `${key} -> ${file}`);
+    expect(missing).toEqual([]);
+  });
+
+  it('the slot list is reading a real config and not an empty one', () => {
+    // Without this the assertion above passes for free if `expo` or the keys ever move.
+    expect(slots.filter(([, value]) => value !== undefined).length).toBeGreaterThanOrEqual(3);
+    expect(expo.icon).toBe('./assets/icon.png');
+  });
+
+  it('assets/favicon.png is gone and nothing names it', () => {
+    // prd/43 q4(a): it was a byte-identical 4,489,518-byte copy of `assets/icon.png`, and the
+    // exporter resizes whatever it is given to 48x48 before writing the .ico, so the copy bought
+    // nothing. Both halves are asserted - the file, and any slot pointing back at it - because
+    // restoring one without the other is the regression that would ship a broken favicon silently.
+    expect(existsSync(join(repoRoot, 'assets/favicon.png'))).toBe(false);
+    expect(slots.filter(([, value]) => value?.includes('favicon.png'))).toEqual([]);
+  });
+});
+
+describe('the themed icon is this app\'s mark at the weight the plan sized it', () => {
+  const monochrome = 'assets/android-icon-monochrome.png';
+  const header = readPngHeader(monochrome);
+  const alpha = decodeAlpha(header);
+
+  /** The ink's bounding box, counted at any alpha above zero. */
+  const inkBox = (): { left: number; top: number; right: number; bottom: number } => {
+    let left = header.width;
+    let top = header.height;
+    let right = 0;
+    let bottom = 0;
+    for (let y = 0; y < header.height; y++) {
+      for (let x = 0; x < header.width; x++) {
+        if (alpha[y * header.width + x] === 0) continue;
+        if (x < left) left = x;
+        if (y < top) top = y;
+        if (x + 1 > right) right = x + 1;
+        if (y + 1 > bottom) bottom = y + 1;
+      }
+    }
+    return { left, top, right, bottom };
+  };
+
+  it('the layer is the canvas both asset scripts cut to', () => {
+    // 432 = 108dp at the xxxhdpi scale of 4, which is what prebuild asks for at the largest
+    // density and the one size that makes 66dp a whole number of pixels. A layer at any other
+    // size is being upscaled by somebody.
+    expect([header.width, header.height]).toEqual([CANVAS_PX, CANVAS_PX]);
+  });
+
+  it('the alpha carries the shape', () => {
+    // The slot ships one flat colour over an alpha mask and the platform tints it. Extrema of
+    // (0, 255) is the whole of that contract: no transparent pixel is a solid tinted blob, and no
+    // opaque pixel is an invisible icon.
+    let min = 255;
+    let max = 0;
+    for (const value of alpha) {
+      if (value < min) min = value;
+      if (value > max) max = value;
+    }
+    expect([min, max]).toEqual([0, 255]);
+  });
+
+  it('the ink sits inside the 66dp safe zone, centred', () => {
+    // Derived, not measured: the fitted mark is 204 x 264 and centring it on 432 puts it at
+    // (114, 84). +/- 2px because whether the outermost antialiased row clears alpha 0 is a
+    // property of the resampling filter, which finding 3 says not to pin.
+    const box = inkBox();
+    expect(box.left).toBeGreaterThanOrEqual(INK_BOX.left - 2);
+    expect(box.top).toBeGreaterThanOrEqual(INK_BOX.top - 2);
+    expect(box.right).toBeLessThanOrEqual(INK_BOX.right + 2);
+    expect(box.bottom).toBeLessThanOrEqual(INK_BOX.bottom + 2);
+    // The launcher crops to the safe zone, so "inside it" is the clause that matters most.
+    const inset = (CANVAS_PX - SAFE_ZONE_PX) / 2; // 84
+    expect(box.left).toBeGreaterThanOrEqual(inset);
+    expect(box.top).toBeGreaterThanOrEqual(inset);
+    expect(box.right).toBeLessThanOrEqual(CANVAS_PX - inset);
+    expect(box.bottom).toBeLessThanOrEqual(CANVAS_PX - inset);
+    // Centred on both axes - q5's "centroid", read as the ink's bounding-box centre. A mass
+    // centroid of a brush letterform cannot be derived on paper from this file, and a figure read
+    // off the implementation is the one thing this repo's test rule forbids.
+    expect(Math.abs((box.left + box.right) / 2 - CANVAS_PX / 2)).toBeLessThanOrEqual(2);
+    expect(Math.abs((box.top + box.bottom) / 2 - CANVAS_PX / 2)).toBeLessThanOrEqual(2);
+  });
+
+  it('it inks the weight criterion 3 sized it to', () => {
+    const inked = alpha.reduce((count, value) => (value > 127 ? count + 1 : count), 0);
+    const coverage = inked / (CANVAS_PX * CANVAS_PX);
+    if (Math.abs(coverage - INK_COVERAGE) > INK_TOLERANCE) {
+      throw new Error(
+        [
+          `${monochrome} inks ${(100 * coverage).toFixed(4)}% of the canvas, outside the`,
+          `${(100 * (INK_COVERAGE - INK_TOLERANCE)).toFixed(2)}-` +
+            `${(100 * (INK_COVERAGE + INK_TOLERANCE)).toFixed(2)}% band.`,
+          '',
+          'That band is criterion 3: the themed mark should read at about the same weight as the',
+          'icons beside it in the launcher. Two things land outside it - a redrawn mark, which',
+          'needs this number re-derived rather than widened, and the chevron placeholder this',
+          'replaced, which inks 7.35% at this threshold and is what criterion 1 is about.',
+          '',
+          `Re-cut it:  ${REGENERATE_MONOCHROME}`,
+          'Do NOT widen the band to make this pass without saying what changed and why.',
+        ].join('\n'),
+      );
+    }
+    expect(Math.abs(coverage - INK_COVERAGE)).toBeLessThanOrEqual(INK_TOLERANCE);
+  });
+
+  it('the derivation behind those numbers still holds', () => {
+    // The arithmetic, executable. If the fit ever stops being "longer side to the safe zone,
+    // centred", these constants are describing something nobody is cutting any more.
+    expect(FITTED_W).toBe(204);
+    expect(FITTED_H).toBe(264);
+    expect([INK_BOX.left, INK_BOX.top, INK_BOX.right, INK_BOX.bottom]).toEqual([114, 84, 318, 348]);
+    expect(SAFE_ZONE_PX).toBeLessThan(CANVAS_PX);
+  });
+
+  it('the script the failure message names exists and still writes these two files', () => {
+    const script = REGENERATE_MONOCHROME.replace(/^python\s+/, '');
+    expect(existsSync(join(repoRoot, script))).toBe(true);
+    const source = readFileSync(join(repoRoot, script), 'utf8');
+    expect(source).toContain("'icon.png'");
+    expect(source).toContain("'android-icon-monochrome.png'");
   });
 });
