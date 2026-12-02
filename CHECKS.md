@@ -21,7 +21,9 @@ version 9. All six are under
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
 
-**CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day, so **the next one takes `BR`**.** The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
+
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -523,7 +525,11 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the newest is plan 54's pair,
+These do not block the region move. Clear them whenever — **the newest is `BR`
+(2026-12-02), which is ONE check standing in for plan 47 step 5 AND plan 57 step 5: an
+uninstall, one `npx expo run:android`, and three looks at this app's icon. It is the only
+thing either of those plans is still waiting on, and clause 2 looks at a surface nobody has
+seen since the RN rewrite.** Then **plan 54's pair,
 `BP` then `BQ` (both 2026-11-30, and in that order: `BP` is two commands at the repo root, `BQ` is
 one menu item on your own library). `BQ` is the one worth doing out of turn — it is not really a
 check, it is the measurement `prd/40` has been waiting six rounds of asking for, and what it prints
@@ -627,6 +633,65 @@ reason to read each of these for what it actually needs before assuming it needs
   this step was built to avoid), a line that survives the successful refresh, or two lines saying
   the same thing. **And if your list happens to be empty** when it fails, the line should say only
   that it couldn't refresh — the "list from last time" half must not appear over an empty list.
+
+- [ ] **BR. Plans 47 and 57, both step 5 — three looks at this app’s icon, in three
+  places it is drawn.** Written 2026-12-02, and it is **one check for two plans on purpose**
+  (`prd/43` q6): both end in an uninstall and a rebuild, and running them apart costs you two
+  rebuilds for one rebuild’s worth of looking. **It is safe to fold specifically because the
+  surfaces are disjoint** — clause 1 is plan 47’s work (the colour layers) and clause 2 is
+  plan 57’s (the monochrome layer), and nothing in plan 57 touched the colour layers. So a
+  failure still attributes cleanly to one plan.
+
+  **Uninstall the app first, then rebuild. The uninstall is not optional:** Android caches a
+  launcher icon per package, and an in-place reinstall will happily keep showing you the old one —
+  which would make a passing icon look broken, or worse, a broken one look fine.
+
+  ```
+  adb uninstall com.amith.animetracker
+  npx expo run:android
+  ```
+
+  **1. The ordinary launcher icon** (plan 47 step 5). Go to the home screen and the app drawer and
+  look at the icon with themed icons **off**, which is the default. **Pass:** the mark sits centred
+  on a flat pale-blue field (`#E6F4FE`), nothing is cropped, and **the character’s head is
+  intact**. **Failure:** anything cut off at the mask edge — that is the defect plan 47 exists
+  for, an opaque full-bleed foreground being cropped to the launcher’s guaranteed region.
+
+  **2. The themed icon** (plan 57 step 5), **and this is the surface nobody has looked at since the
+  RN rewrite.** Turn themed icons on — on a Pixel that is **Settings → Wallpaper & style
+  → Themed icons**; other launchers put it elsewhere and some do not have it at all. Then look
+  at the home screen and the drawer again.
+  **Pass:** a single tinted **A** — a brush letterform, nothing else — in the system’s
+  theme colour, at about the same visual weight as the themed icons beside it.
+  **Three different failures, and each one means something different:**
+  - **a chevron (∧)** — the old placeholder is still there, so the new asset did not reach
+    the build. The fix is the build, not the artwork.
+  - **a solid tinted blob** — the alpha did not survive the pipeline, and the shape is gone.
+  - **an A noticeably heavier or lighter than its neighbours** — that is the ink-coverage
+    number being wrong, and the fix is the fit in `prd/43` q3, not a redraw.
+
+  **Expect it to say A where the app says AT, and that is not a failure** — it is the accepted
+  cost of `prd/43` q1(d), recorded before the cut was made. The T is a warm mid-band brush stroke
+  that no luminance threshold reaches, and there is no vector master to cut from, so a monochrome
+  AT is a drawing commission rather than an extraction. **If your launcher has no themed-icon
+  setting at all, say so and skip this clause** — that is a result, not a failure.
+
+  **3. The browser tab** (plan 57 step 2). Open the deployed site, or `npx expo start --web --clear`
+  locally, and look at the tab’s favicon. **Pass:** exactly what is there today. **Failure:** a
+  blank or default favicon, which would mean the slot path is wrong.
+  **Use `--clear`** — the web dev server here does not rebuild on a file change, so without it
+  you may be looking at an older bundle. And note that `expo export` treats a **missing** favicon
+  source as a *warning*, not a build failure, so a broken path here will not have told you anything
+  at build time. (The export itself was already diffed byte for byte when the slot changed —
+  14,510 bytes both sides — so what clause 3 is really checking is that the thing you are
+  looking at picked that up.)
+
+  **Report all three.** Clause 2 is the one worth a photograph.
+
+  **What this check cannot reach, stated rather than left implied:** iOS has no themed-icon slot in
+  this config and no favicon, and there is no Mac here, so nothing about this is verified on that
+  platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
+  monochrome layer for apps that ship none, which is not what is being looked at here.
 
 - [ ] **BQ. Plan 54 step 3 — how many shows on your MyAnimeList has this app been quietly
   dropping?** Written 2026-11-30. **This check IS the measurement.** `prd/40`'s whole sign-off
