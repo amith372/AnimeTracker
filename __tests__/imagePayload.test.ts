@@ -24,8 +24,10 @@
 // implementation produced, per this repo's standing rule.
 /// <reference types="node" />
 import { createHash } from 'crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
-import { dirname, join, relative, resolve } from 'path';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { dirname, isAbsolute, join, relative, resolve } from 'path';
+import { deflateSync, inflateSync } from 'zlib';
 
 const repoRoot = join(__dirname, '..');
 
@@ -215,5 +217,277 @@ describe('the mark and the app icon cannot drift apart', () => {
     const source = readFileSync(join(repoRoot, script), 'utf8');
     expect(source).toContain("'icon.png'");
     expect(source).toContain("'mark.webp'");
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Plan 47 step 4 — prd/33-the-icon-that-covers-its-own-background.md, q5 answered (a).
+//
+// **The invariant, in one sentence:** if `app.json` declares an Android adaptive-icon
+// `backgroundImage`, the `foregroundImage` must have at least one transparent pixel.
+//
+// **Why that is the property and not a hash.** `assets/android-icon-foreground.png` used to be a
+// byte-identical copy of `assets/icon.png` — 2048x2048, opaque at every pixel — sitting in the one
+// adaptive-icon slot that must have transparency, so the launcher drew the foreground over a
+// background that could never show through, and the 66dp mask cut the character's head off. A hash
+// test (q5's option (b)) would have pinned whatever file was there, the broken one included, which
+// is the failure mode prd/43 recorded: *an assumed input shape passes a test derived on paper.*
+//
+// **This test is vacuously true today, and that is deliberate.** Plan 47 q3 went to (b): the
+// background is a flat `backgroundColor`, so there is no `backgroundImage` left for an opaque
+// foreground to hide. The guard exists for the reintroduction — the day someone adds a
+// `backgroundImage` back without looking at what the foreground is. So **it must not assert that
+// the shipped foreground is transparent**: restoring the opaque foreground *alone* is a mutation
+// that has to keep passing, because on its own it pairs with nothing. The mutation that proves this
+// test is restoring the opaque foreground **and** the `backgroundImage` together, and that is the
+// two-part mutation step 4 was amended to require (2026-11-17).
+//
+// **So non-vacuity cannot come from the real asset**, and it comes from the decoder instead: the
+// third test below runs it over three PNGs this file builds itself, from the PNG spec rather than
+// from any file on disk, with the answers derived on paper.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Does this PNG have at least one pixel that is not fully opaque?
+ *
+ * **Hand-rolled on `zlib` because nothing here can decode a PNG.** q5 said this test needs no new
+ * dependency and the repo has none that fits: `sharp` is not installed (`Sharp.isAvailableAsync()`
+ * is `false` here — prd/33 q4's read), and the only decoders under `node_modules` arrived as
+ * transitive dependencies of Expo's own tooling, which is not a contract a test may lean on.
+ * `zlib` is a Node builtin, so the whole decode is 8 bytes of signature, one IHDR, the IDAT stream
+ * and the five PNG filter types.
+ *
+ * It reads **only the alpha channel**, but it still has to unfilter every byte: PNG filters are
+ * defined over the whole raw scanline, so an alpha byte cannot be recovered without the colour
+ * bytes beside and above it.
+ *
+ * **It throws rather than guesses on any shape it does not fully understand**, because the point of
+ * the guard is to notice a foreground nobody looked at — and a decoder that answered "opaque,
+ * probably" would turn the guard into a coin toss. Supported: 8-bit greyscale+alpha (colour type 4)
+ * and 8-bit RGBA (colour type 6), non-interlaced, which is what Expo's icon pipeline accepts and
+ * what `scripts/assets/generate-adaptive-icon.py` writes. A colour type with no alpha channel at
+ * all and no `tRNS` chunk needs no decode: it is opaque by construction, which is a real answer and
+ * the one this guard is looking for.
+ */
+function hasTransparentPixel(path: string): boolean {
+  // Repo-relative for a real asset, absolute for a fixture this file writes - and the two
+  // cannot be joined blindly, because the temp directory on this machine sits on a different
+  // drive from the repository, so `join(repoRoot, absolute)` names a path that exists nowhere.
+  const relativePath = isAbsolute(path) ? path : join(repoRoot, path);
+  const bytes = readFileSync(relativePath);
+  const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (!bytes.subarray(0, 8).equals(SIGNATURE)) {
+    throw new Error(relativePath + ' is not a PNG, so this guard cannot read its alpha channel.');
+  }
+
+  // IHDR is required by the spec to be the first chunk, so its fields sit at fixed offsets.
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  const bitDepth = bytes[24];
+  const colourType = bytes[25];
+  const interlace = bytes[28];
+
+  // Walk the chunk list once: every IDAT payload, and whether a tRNS was declared.
+  const idat: Buffer[] = [];
+  let hasTrns = false;
+  for (let offset = 8; offset + 8 <= bytes.length; ) {
+    const length = bytes.readUInt32BE(offset);
+    const type = bytes.subarray(offset + 4, offset + 8).toString('ascii');
+    if (type === 'IDAT') idat.push(bytes.subarray(offset + 8, offset + 8 + length));
+    if (type === 'tRNS') hasTrns = true;
+    if (type === 'IEND') break;
+    offset += 12 + length; // 4 length + 4 type + payload + 4 CRC
+  }
+
+  const hasAlphaChannel = colourType === 4 || colourType === 6;
+  if (!hasAlphaChannel && !hasTrns) return false;
+  if (!hasAlphaChannel || bitDepth !== 8 || interlace !== 0) {
+    throw new Error(
+      relativePath +
+        ' is colour type ' +
+        colourType +
+        ', ' +
+        bitDepth +
+        '-bit, interlace ' +
+        interlace +
+        (hasTrns ? ', with a tRNS chunk' : '') +
+        '. This guard only decodes 8-bit greyscale+alpha or RGBA, non-interlaced. It is failing ' +
+        'rather than guessing, because an adaptive-icon foreground nobody can read is exactly ' +
+        'what plan 47 exists to stop shipping.',
+    );
+  }
+
+  const bytesPerPixel = colourType === 6 ? 4 : 2;
+  const stride = width * bytesPerPixel;
+  const raw = inflateSync(Buffer.concat(idat));
+  const expected = height * (stride + 1); // one filter byte per scanline
+  if (raw.length !== expected) {
+    throw new Error(
+      relativePath +
+        ' inflated to ' +
+        raw.length +
+        ' bytes where ' +
+        width +
+        'x' +
+        height +
+        ' at ' +
+        bytesPerPixel +
+        ' bytes per pixel needs ' +
+        expected +
+        '. The decode is wrong, not the asset.',
+    );
+  }
+
+  let previous = Buffer.alloc(stride);
+  let read = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[read];
+    read += 1;
+    const line = Buffer.from(raw.subarray(read, read + stride));
+    read += stride;
+    // The five filter types from the PNG spec, section 9.2. `left` and `upperLeft` are zero on the
+    // first pixel of a row, which is what makes the first column decode at all.
+    for (let i = 0; i < stride; i++) {
+      const left = i >= bytesPerPixel ? line[i - bytesPerPixel] : 0;
+      const up = previous[i];
+      const upperLeft = i >= bytesPerPixel ? previous[i - bytesPerPixel] : 0;
+      if (filter === 1) line[i] = (line[i] + left) & 0xff;
+      else if (filter === 2) line[i] = (line[i] + up) & 0xff;
+      else if (filter === 3) line[i] = (line[i] + ((left + up) >> 1)) & 0xff;
+      else if (filter === 4) {
+        const pa = Math.abs(up - upperLeft);
+        const pb = Math.abs(left - upperLeft);
+        const pc = Math.abs(left + up - 2 * upperLeft);
+        line[i] = (line[i] + (pa <= pb && pa <= pc ? left : pb <= pc ? up : upperLeft)) & 0xff;
+      } else if (filter !== 0) {
+        throw new Error(
+          relativePath + ' row ' + y + ' uses filter type ' + filter + ', which is not 0-4.',
+        );
+      }
+    }
+    for (let x = 0; x < width; x++) {
+      if (line[x * bytesPerPixel + bytesPerPixel - 1] < 0xff) return true;
+    }
+    previous = line;
+  }
+  return false;
+}
+
+/**
+ * An 8-bit RGBA PNG built from a list of alpha values, one pixel per entry, written to a temp file.
+ *
+ * **The decoder's own fixture, and every byte of it comes from the PNG spec** rather than from a
+ * file anyone has looked at: signature, an IHDR naming colour type 6 at bit depth 8, one IDAT of
+ * zlib-deflated scanlines each prefixed with filter type 0, and IEND. The CRCs are computed for
+ * real, because a fixture only this decoder could read would prove nothing about a PNG coming out
+ * of the asset pipeline. It returns the fixture’s absolute path.
+ */
+function writeRgbaPng(name: string, alphas: readonly number[]): string {
+  const crcTable = Array.from({ length: 256 }, (_unused, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = (buffer: Buffer): number => {
+    let c = 0xffffffff;
+    for (const byte of buffer) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, payload: Buffer): Buffer => {
+    const head = Buffer.alloc(4);
+    head.writeUInt32BE(payload.length, 0);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), payload]);
+    const tail = Buffer.alloc(4);
+    tail.writeUInt32BE(crc32(body), 0);
+    return Buffer.concat([head, body, tail]);
+  };
+
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(alphas.length, 0); // width: one pixel per alpha
+  ihdr.writeUInt32BE(1, 4); // height: a single row
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // colour type 6 = RGBA
+  // [10] compression 0, [11] filter 0, [12] interlace 0 — all already zero.
+
+  const scanline = Buffer.alloc(1 + alphas.length * 4); // leading filter byte stays 0 = None
+  alphas.forEach((alpha, index) => {
+    scanline[1 + index * 4 + 3] = alpha; // R, G, B stay 0; only alpha is under test
+  });
+
+  const file = join(tmpdir(), name);
+  writeFileSync(
+    file,
+    Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk('IHDR', ihdr),
+      chunk('IDAT', deflateSync(scanline)),
+      chunk('IEND', Buffer.alloc(0)),
+    ]),
+  );
+  return file;
+}
+
+describe('an opaque foreground can never be paired with a background image again', () => {
+  // `app.json` is the only place the three adaptive-icon slots are named, and plan 47 is entirely
+  // about which file is in which slot, so the config is read rather than restated here.
+  const appConfig = JSON.parse(readFileSync(join(repoRoot, 'app.json'), 'utf8')) as {
+    expo?: { android?: { adaptiveIcon?: Record<string, string | undefined> } };
+  };
+  const adaptiveIcon = appConfig.expo?.android?.adaptiveIcon;
+
+  it('the guard is reading the real adaptiveIcon block', () => {
+    // Without this, every assertion below passes for free on a config shape that has moved. It
+    // asserts the slot exists and names a file that exists — never what is *in* that file, which is
+    // what keeps the one-part mutation passing.
+    expect(adaptiveIcon).toBeDefined();
+    const foreground = adaptiveIcon?.foregroundImage;
+    expect(typeof foreground).toBe('string');
+    expect(existsSync(join(repoRoot, (foreground as string).replace(/^\.\//, '')))).toBe(true);
+  });
+
+  it('if a background image is declared, the foreground can show it through', () => {
+    // The invariant. Vacuous while a flat `backgroundColor` is the background (plan 47 q3(b)), and
+    // the whole of this test's job the moment that stops being true.
+    const background = adaptiveIcon?.backgroundImage;
+    if (background === undefined) return;
+    const foreground = (adaptiveIcon?.foregroundImage as string).replace(/^\.\//, '');
+    if (!hasTransparentPixel(foreground)) {
+      throw new Error(
+        [
+          'app.json declares an adaptive-icon backgroundImage (' + background + '), but',
+          foreground + ' is opaque at every pixel.',
+          '',
+          'The launcher composites the foreground over the background, so an opaque foreground',
+          'means the background can never be seen - and the 66dp mask then crops artwork drawn to',
+          'fill the full 108dp canvas. That is the exact defect plan 47 fixed',
+          '(prd/33-the-icon-that-covers-its-own-background.md).',
+          '',
+          'Either give the foreground transparency outside its safe zone:',
+          '  python scripts/assets/generate-adaptive-icon.py',
+          'or drop the backgroundImage and go back to a flat backgroundColor.',
+        ].join('\n'),
+      );
+    }
+  });
+
+  it('the transparency test can tell the two cases apart', () => {
+    // Non-vacuity, and it cannot come from the shipped foreground: asserting *that* file has
+    // transparency would fail the one-part mutation step 4 requires to pass. So the decoder is
+    // exercised on PNGs built here from the spec, with the answers derived on paper - two opaque
+    // pixels is `false`, and the same image with one alpha at 0 is `true`.
+    expect(hasTransparentPixel(writeRgbaPng('at-opaque.png', [255, 255]))).toBe(false);
+    expect(hasTransparentPixel(writeRgbaPng('at-transparent.png', [255, 0]))).toBe(true);
+    // 254, not 0: "transparent" here means "not fully opaque", because a foreground whose alpha
+    // tops out below 255 still lets the background through. A comparison written `=== 0` instead of
+    // `< 0xff` survives the pair above and dies on this line.
+    expect(hasTransparentPixel(writeRgbaPng('at-near-opaque.png', [255, 254]))).toBe(true);
+  });
+
+  it('it refuses a foreground it cannot read rather than calling it opaque', () => {
+    // The throw is load-bearing: a silent `false` on an unreadable file would fire the guard above
+    // on a perfectly good asset, and a silent `true` would switch the guard off for good.
+    const notAPng = join(tmpdir(), 'at-not-a-png.png');
+    writeFileSync(notAPng, Buffer.from('this is not a PNG', 'utf8'));
+    expect(() => hasTransparentPixel(notAPng)).toThrow(/not a PNG/);
   });
 });
