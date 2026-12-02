@@ -9,6 +9,78 @@ header against the repo's own never-a-wildcard rule, and `mal-import`'s `MAX_IDS
 sitting above the 150 s idle ceiling plan 55 measured. **The user chose this one**, and asked for
 planning and no code in the sitting.
 
+---
+
+## SIGNED OFF 2026-12-02 — all seven as recommended, and the q1 read falsified this PRD's finding 5
+
+**q1 = (a), read it.** Done in the sign-off sitting, as plan 78 **step 0**:
+`docs/research/aria-state-attributes.md` gained a second dated reading (findings 10-15, +515 lines,
+the existing nine **byte-identical**, `__tests__/vendorFacts.test.ts` 41/41 green), and
+`docs/research/README.md`'s row was corrected because both halves of what it said had become false.
+**Three things it settled, and the first two are corrections to this file:**
+
+1. **Finding 5 named the wrong source.** **Core-AAM 1.2 does not mention "children presentational"
+   at all** — zero occurrences, and it has no "Excluding Elements from the Accessibility Tree"
+   section. The rule is **[ARIA12] §7.1**, which this repo's file already had open, and the mapping
+   spec that carries it is **Core-AAM 1.1 §5.1.1** — the actual Recommendation on that track, where
+   1.2 is a Candidate Recommendation Draft whose own Status section says "It is inappropriate to cite
+   this document as other than a work in progress". **So the header's "a real limit" pointed at the
+   wrong page**, and the gap it named closes from a direction nobody expected.
+2. **`button`'s value is `True`, but it is a `SHOULD NOT` and it expressly keeps the text.**
+   §5.2.9: "User agents SHOULD NOT expose descendants of this element through the platform
+   accessibility API." And §7.1's bullet ends: **"However, the text content of any excluded
+   descendants is included."** So the harm is **not** zero — the badge's "New season!" text is in the
+   tree today. **q1's conditional premise fails on two independent grounds, either sufficient:** the
+   strength is SHOULD NOT rather than MUST NOT, and the scope is descendant *elements* while their
+   *text* is kept.
+3. **And that is what justifies the plan, rather than consistency.** `aria-hidden` is a bullet of the
+   **same** §7.1 SHOULD NOT sentence, with one asymmetry **in this plan's favour**: it says "including
+   their descendants" and carries **no text-content carve-out**. So it is the one instrument that
+   reaches what `button`'s own characteristic leaves behind. **Criterion 3 is therefore the point of
+   this plan and not a side effect** — the opposite of what a zero-harm answer would have made it.
+
+**q2 = replace both props with `aria-hidden`.** One attribute per site; the pair leaves the repo.
+**q3 = inline, with a comment at each site.** `webAria.ts` untouched, on its own stated criterion.
+**q4 = (a), all three sites**, the grid card's badge included — **and on native that clause is a
+behaviour change, not a spelling one.**
+**q5 = leave the status `Text`, and record the REAL reason.** ⚠️ **The reason q5's own text gave is
+void**: it said "under q1 = zero-harm nothing inside the button is exposed anyway", and the read
+falsified exactly that. **The reason that survives, and the one step 4 must write down:** by this
+argument the row's *entire* subtree is redundant with its label — title, status, cover, chevron —
+which is what children-presentational exists for, and §7.1 keeps the text precisely so a user agent
+that ignores the characteristic still conveys something. Hiding one `Text` and not the other four
+would be arbitrary. **The badge is separable because it is the only node that is decoration layered
+*on* the content rather than part of it.**
+**q6 = extend `__tests__/announcedControls.test.ts`.**
+**q7 = the attribute AND the accessibility tree**, read in the browser devtools.
+
+### Reading the answers together — two interactions no question contained
+
+**1. q2's answer creates a spec tension, and q7's answer is the only thing that can observe it.**
+`aria-hidden` is a **global** ARIA attribute, and Presentational Roles Conflict Resolution says an
+element carrying global WAI-ARIA states **MUST** be exposed with its implicit role — while §7.2's
+parallel MUST carves out "and do not have `aria-hidden` set to true" and Conflict Resolution carries
+**no** equivalent qualifier. The read recorded the tension and **declined to resolve it**, which is
+correct for that file. **It does not change q2's answer, and the derivation is what matters:** the
+worst case on web is the badge element being exposed with its implicit role, which is **exactly the
+status quo**, and on native `aria-hidden` is byte-for-byte what the two props do today — so this
+cannot be worse than what ships now. **But it is why check `BO`'s tree clause earns its place.**
+
+**2. The meter can never satisfy `BO`'s tree clause, so the check's ordering is wrong as drafted.**
+Finding 4 measured that the meter's hidden subtree holds **no `Text` at all** — and what §7.1 keeps
+in the tree is precisely the **text content** of excluded descendants. **So the meter's empty `View`s
+were already SHOULD-NOT-exposed, and hiding them changes nothing observable.** The badge is the only
+site where the tree can change, and the badge is the clause **edge case 6 says may be unreachable**:
+`new_season_available` has never been written by real data, and setting it by hand needs SQL the user
+cannot run. **So `BO` is restated at the end of this file:** clause 1 (the attribute) covers all
+three sites and is what gates the code; clause 2 (the tree) applies to the badge alone, is the only
+clause that observes an *effect*, and **may be unrunnable** — in which case the plan ships with the
+attribute verified and the effect not, **stated now rather than discovered at the check**. **Plan 63
+is what would make it reachable.**
+
+**Nothing else moved.** Step 0 is done; steps 1-5 stand as written, with step 4 carrying q5's
+corrected reason and step 1 carrying three sites rather than two.
+
 > ## ⚠️ The entry's own verdict is wrong twice, and both corrections make the plan SMALLER
 >
 > The entry closes: "**So this is the weakest of the three and is listed to be *decided* rather than
@@ -403,7 +475,7 @@ Written for q1 = (a), q2 = one attribute, q3 = inline, q4 = (a) all three sites,
 step 1 additive and leaves step 3's sentence alone; q4 = (b) drops the third site from step 1 and
 adds a pool entry to step 5.**
 
-**Step 0 — the read, if q1 says so.** `button`'s Children Presentational value from ARIA 1.2, and
+**Step 0 — the read. DONE 2026-12-02** (see the sign-off block above — findings 10-15, and it corrected finding 5 of this file). `button`'s Children Presentational value from ARIA 1.2, and
 whether Core-AAM 1.2 turns it into an exposure guarantee. **Appended to
 `docs/research/aria-state-attributes.md`** as a new finding with its own read date and the source's
 own last-modified date — never a rewrite of plan 70's nine findings. **Gate: `npx jest`** (that file
@@ -437,21 +509,31 @@ this file — it was not a fourth convention, and its harm claim was never estab
 third line-number drift. Under q4 = (b), add the grid badge as a new entry with finding 6's reading
 attached so it is not paid for twice.
 
-**Check `BO`** — written at step 1, run by the user, **web only**:
+**Check `BO`** — written at step 1, run by the user, **web only. Restated at sign-off per
+interaction 2: the attribute clause gates the code, the tree clause is the only one that observes an
+effect, and the tree clause can only ever be satisfied at the badge.**
 
-1. With the web dev server started fresh (`npx expo start --clear` — **required**, see Constraints),
-   open the **Library** and inspect one series row's progress track in the browser's element
-   inspector. **Expected:** the element wrapping the two track bars carries **`aria-hidden="true"`**,
-   where before this change it carried no hiding attribute at all. **Failure is** the attribute
-   absent, or present as `accessibilityElementsHidden`/`importantForAccessibility` (which would mean
-   the old spelling is still being emitted and nothing changed).
-2. If a row on your Library shows the **"New season!"** badge, inspect it too — same expectation.
-   **If no row shows one, say so and skip this clause**: edge case 6 explains why it may be
-   unreachable on your data, and clause 1 is the one that must pass.
-3. **Nothing on either screen may look different.** A shifted badge, a changed track height or a
+1. **The attribute, at all three sites.** With the web dev server started fresh
+   (`npx expo start --clear` — **required**, see Constraints), open the **Library** and inspect, in
+   the browser's **Elements** pane: one list row's progress track, and — switching to the wide-web
+   grid — one grid card's track. **Expected:** the element wrapping the two track bars carries
+   **`aria-hidden="true"`**, where before this change it carried no hiding attribute at all.
+   **Failure is** the attribute absent, or present as
+   `accessibilityElementsHidden`/`importantForAccessibility` (which would mean the old spelling is
+   still being emitted and nothing changed). **This clause is what gates the code.**
+2. **The tree, at the badge only — and it may be unrunnable.** If a row shows the **"New season!"**
+   badge, inspect it in the Elements pane (same expectation as clause 1), then open the
+   **Accessibility** pane and confirm the badge's **"New season!" text node is GONE** from the
+   computed tree. **That is the one place an effect is observable**: §7.1 keeps the *text content* of
+   excluded descendants, so the badge's text is in the tree today and the meter's — which holds no
+   text at all — never was. **If no row on your Library shows the badge, say so and skip this
+   clause.** `new_season_available` has never been written by real data (plan 63 is the fix), and
+   setting it by hand needs SQL. The plan then ships with the attribute verified and the effect not.
+3. **Nothing on any screen may look different.** A shifted badge, a changed track height or a
    missing chip is a failure of this step even if clause 1 passes.
 
-*What this check does NOT establish, stated up front: it reads the DOM, not a screen reader, and it
-says nothing about native. Native parity rests on finding 2's citation of `View.js`:71-76 and on
-step 2's assertion that the attribute is present — there is no device here that can hear the
-difference.*
+*What this check does NOT establish, stated up front: it reads the DOM and the computed tree, not a
+screen reader, and **no specification constrains whether a screen reader announces a button's
+residual text at all** (the q1 read's own bottom line). It says nothing about native, where parity
+rests on finding 2's citation of `View.js`:71-76 and on step 2's assertion. There is no device here
+that can hear the difference.*

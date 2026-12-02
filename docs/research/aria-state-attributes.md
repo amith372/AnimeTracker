@@ -670,3 +670,518 @@ So the next session does not over-read it:
    errata at present." **So there are no published corrections to ARIA 1.2 or Core-AAM 1.2**, and the
    masthead's wording is misleading rather than informative. Note the errata page predates the
    Recommendation it corrects by 13 days, so it has not been revisited since publication.
+
+---
+
+# Second reading, **2026-11-30** — does `role="button"` keep its descendant content out of the accessibility tree?
+
+Read for **plan 78 / `prd/64`**, which needs to know whether the decorative content inside a Library
+row's `<button>` — a "New season!" text badge and a progress-bar subtree of empty `<div>`s — is
+exposed to a screen reader at all, given an `aria-label` on the button that already states
+everything the row says. If `button` is children-presentational **and** that is an exposure
+guarantee, `aria-hidden` on the badge changes nothing a user can perceive and the step's
+justification is consistency rather than a fix.
+
+**This read closes exactly the gap the header above names.** That header lists, under "Not read,
+deliberately — and one of these is a real limit", this item: "**Core Accessibility API Mappings
+1.2** (`core-aam-1.2`), which is where "is this state *exposed* to the platform accessibility API"
+is actually specified". Core-AAM 1.2 has now been read in full, **and the parenthetical in that
+sentence turns out to be false for this question**: Core-AAM 1.2 contains the string
+"presentational" **zero times** and has no "Excluding Elements from the Accessibility Tree" section
+at all. The rule moved into **[ARIA12] §7.1** — the file above had the authority in its hands the
+whole time and looked past it. For `aria-current="false"`, by contrast, the header's expectation was
+right, and finding 13 below settles what finding 6 left open.
+
+## Answers first
+
+1. **`button`'s `Children Presentational` value is `True`** ([ARIA12] §5.4), and the spec's own
+   definition of that characteristic (§5.2.9) is a **SHOULD NOT**, not a MUST NOT. → finding 10.
+2. **Core-AAM 1.2 does not map "children presentational" at all.** The exclusion rule is
+   [ARIA12] §7.1, and in the *Recommendation*-track mapping spec it is [CORE-AAM11] §5.1.1 — both
+   **SHOULD NOT**, and **both end "However, the text content of any excluded descendants is
+   included."** So the answer is neither "MUST exclude from the platform API" nor "merely prune the
+   name": it is *SHOULD NOT* expose the descendant **elements**, while their **text is kept**.
+   → findings 11, 12.
+3. **`aria-label` changes the name, not the exposure.** [ACCNAME11] owns the answer and [ARIA12]
+   defers to it outright; its algorithm is MUST-level and reaches `aria-label` (step 2C) before name
+   from content (step 2F), so the badge text does not contribute to the *name*. **Nothing in either
+   accname document mentions children-presentational**, so an `aria-label` does nothing to descendant
+   exposure. → finding 12.
+4. **Yes — three explicit exceptions, and the first two turn on interactivity.** [ARIA12]'s
+   *Presentational Roles Conflict Resolution*, which §7.1 incorporates by reference, carries three
+   MUST-level exceptions; the third is **"If an element has global WAI-ARIA states or properties"**,
+   which `aria-hidden` is. → finding 14.
+
+**So the bottom line is: not a guarantee.** "Children Presentational: True" is a SHOULD NOT about
+descendant *elements* that expressly preserves their *text content*, so the specifications do **not**
+say the badge's text is unreachable. → finding 15.
+
+- **Sources, all fetched and read in full:**
+  1. https://www.w3.org/TR/wai-aria-1.2/ — **Accessible Rich Internet Applications (WAI-ARIA) 1.2**,
+     the current W3C Recommendation. **Normative.** Cited as **[ARIA12]**, with the spec's own
+     section numbers, exactly as the first reading does. **Re-fetched for this reading**: 1,410,696 B,
+     identical in size to the 2026-11-23 fetch, same `last-modified`.
+  2. https://www.w3.org/TR/core-aam-1.2/ — **Core Accessibility API Mappings 1.2**. New here, cited
+     as **[CORE-AAM12]**. **Its own normative sections are normative, but the document is a Candidate
+     Recommendation Draft and says so (quoted below), so it is not a Recommendation and every claim
+     drawn from it is labelled inline.**
+  3. https://www.w3.org/TR/core-aam-1.1/ — **Core Accessibility API Mappings 1.1**, the current
+     **W3C Recommendation** on the Core-AAM track (1.2's own masthead points at it as "Latest
+     Recommendation"). Cited as **[CORE-AAM11]**. **Read because 1.2 is not a Recommendation and this
+     is**, and because it turned out to carry the rule 1.2 dropped.
+  4. https://www.w3.org/TR/accname/ — resolves to **Accessible Name and Description Computation 1.1**,
+     a **W3C Recommendation**. Cited as **[ACCNAME11]**. **Normative**, and it is what [ARIA12]
+     §5.2.8.1 defers to.
+  5. https://www.w3.org/TR/accname-1.2/ — **Accessible Name and Description Computation 1.2**, W3C
+     **Working Draft**. **Non-normative; no standing.** Cited as **[ACCNAME12-WD]** and **every claim
+     from it is labelled inline**, on the same footing the first reading gives **[ARIA13-WD]**. Read
+     because [ARIA12] §5.2.8 cites `[ACCNAME-1.2]` by name — see finding 12's note on that.
+- **Not read, deliberately:** the **ARIA Authoring Practices Guide** (non-normative author guidance;
+  no claim here rests on it), **[HTML-AAM]** (what makes a native `<button>` have `role=button` is
+  still HTML's subject, as the first reading's silence 5 says), and the **errata page** — the first
+  reading established it records "No substantive errata at present." for all four of its sections,
+  including Core-AAM, and that is cited rather than re-fetched, which is this directory's own rule.
+- **Read:** 2026-11-30
+- **Each source's own stated version, status and date, verbatim:**
+  - **[ARIA12]** masthead: `W3C Recommendation 06 June 2023`, `This version:
+    https://www.w3.org/TR/2023/REC-wai-aria-1.2-20230606/`. HTTP `last-modified: Thu, 01 Jun 2023
+    16:15:37 GMT`. Unchanged from the first reading's record.
+  - **[CORE-AAM12]** masthead: `W3C Candidate Recommendation Draft 05 November 2026`, `This version:
+    https://www.w3.org/TR/2026/CRD-core-aam-1.2-20261105/`, `Latest published version:
+    https://www.w3.org/TR/core-aam-1.2/`, `Latest Recommendation: https://www.w3.org/TR/core-aam-1.1/`,
+    `Copyright © 2014-2026`. HTTP `last-modified: Thu, 05 Nov 2026 20:21:37 GMT` — **the same day the
+    masthead states**, unlike [ARIA12]. **Status of This Document**, verbatim, the three sentences that
+    decide how far it can be cited: "Living specification — This document is maintained as a living
+    specification. For the latest normative version, visit Core Accessibility API Mappings." /
+    "Publication as a Candidate Recommendation does not imply endorsement by W3C and its Members." /
+    "This is a draft document and may be updated, replaced, or obsoleted by other documents at any
+    time. **It is inappropriate to cite this document as other than a work in progress.**" (Emphasis
+    added.) It is governed by the `18 August 2025 W3C Process Document`.
+  - **[CORE-AAM11]** masthead: `W3C Recommendation 14 December 2017`, `This version:
+    https://www.w3.org/TR/2017/REC-core-aam-1.1-20171214/`. HTTP `last-modified: Mon, 24 Jul 2023
+    06:17:52 GMT`, i.e. **five and a half years after** the publication date the page states;
+    reported as read, not reconciled (the same discrepancy shape the first reading recorded for
+    [ARIA12], in the other direction and far larger).
+  - **[ACCNAME11]** masthead: `W3C Recommendation`, `18 December 2018`, `This version:
+    https://www.w3.org/TR/2018/REC-accname-1.1-20181218/`. HTTP `last-modified: Mon, 24 Jul 2023
+    06:18:24 GMT`. **Note the URL/title mismatch worth not tripping over**: `https://www.w3.org/TR/accname/`
+    is the "latest Recommendation" alias and serves **1.1**, not 1.2.
+  - **[ACCNAME12-WD]** masthead: `W3C Working Draft 04 November 2026`, `This version:
+    https://www.w3.org/TR/2026/WD-accname-1.2-20261104/`, `Latest Recommendation:
+    https://www.w3.org/TR/accname/`. HTTP `last-modified: Wed, 04 Nov 2026 18:20:58 GMT`.
+
+**How it was read, and its limitations.** Same method as the first reading, deliberately, so the two
+halves of this file are comparable.
+
+1. **Five `curl` fetches, five distinct documents, no redirects followed.** Byte sizes as served:
+   **[ARIA12]** 1,410,696 B, **[CORE-AAM12]** 815,705 B, **[CORE-AAM11]** 495,455 B,
+   **[ACCNAME11]** 101,144 B, **[ACCNAME12-WD]** 128,725 B. **No `WebFetch` summarisation was used
+   and no model-written paraphrase was carried forward** — every page was de-tagged locally and read
+   as text (**[CORE-AAM12]** 187,267 B of text, **[CORE-AAM11]** 180,999 B, **[ACCNAME11]** 37,719 B,
+   **[ACCNAME12-WD]** 34,065 B).
+2. **Quotation is byte-exact**, from those de-tagged bytes. Emphasis inside a quote is added here and
+   said to be added.
+3. **Every RFC-2119 strength below was verified in the raw HTML, not inferred from capitalisation.**
+   [ARIA12] §3 states the convention verbatim: "RFC-2119 keywords are formatted in uppercase and
+   contained in an element with `class="rfc2119"`. When the keywords shown above are used, but do not
+   share this format, they do not convey formal information in the RFC 2119 sense, and are merely
+   explanatory, i.e., informative." So each keyword quoted below was checked to actually carry
+   `<em class="rfc2119">`. **This is the one methodological addition to the first reading, and it is
+   what question 2 turns on** — a SHOULD NOT that was merely prose would not bind at all.
+4. **Every "the spec is silent" claim came from a search over the whole downloaded file**, and the
+   searched term and its hit count are named at the point they matter.
+5. **Nothing was run in a browser, and no screen reader was used — and for this question that
+   limitation is the answer's shape, not a footnote.** The whole of finding 15 is that the specs leave
+   the outcome to implementations; **which means this file cannot tell you what NVDA, VoiceOver or
+   TalkBack announces**, and no amount of further spec reading would. **react-native-web was not read
+   either**, so what markup the Library row actually emits is still an unverified premise here.
+
+## 10. Finding — `button`'s `Children Presentational` value is `True`, and the characteristic's own definition is a **SHOULD NOT**. **CONFIRMED on the value; the strength is weaker than the question assumes.**
+
+**[ARIA12]** §5.4, `button role`, Characteristics table — the last row, verbatim as the table prints
+it:
+
+> | Children Presentational: |
+> | True |
+
+For completeness, since the same table answers the adjacent question: its `Name From:` row is
+
+> | Name From: |
+> | contents |
+> | author |
+
+and `Accessible Name Required: True`. So `button` takes its name **either** from content **or** from
+the author, with the author winning (finding 12) — which is exactly why the badge text and the
+`aria-label` are in competition at all.
+
+**The spec's own definition of the characteristic** is **[ARIA12]** §5.2.9 "Presentational Children",
+quoted here **complete** — it is three lines long:
+
+> Values
+>
+> Boolean (true | false)
+>
+> The DOM descendants are presentational. User agents SHOULD NOT expose descendants of this element
+> through the platform accessibility API. If user agents do not hide the descendant nodes, some
+> information may be read twice.
+
+**Three things to take from those three lines, each load-bearing for plan 78:**
+
+- **`SHOULD NOT`, verified as RFC-2119.** The raw markup is `<em class="rfc2119">SHOULD NOT</em>`, so
+  it is a genuine BCP-14 SHOULD NOT and not explanatory prose. **A SHOULD NOT is not a guarantee**:
+  BCP 14 permits a conforming implementation to do the thing anyway in particular circumstances with
+  the full implications understood. **So "button is children-presentational" licenses an expectation,
+  not a promise.**
+- **"descendants of this element", not "the content of this element".** The object of the SHOULD NOT
+  is the descendant **element** nodes. §5.2.9 says nothing at all about text, and §7.1 (finding 11)
+  is where that gap is filled — in the opposite direction from the one the plan hopes for.
+- **The spec states the *purpose* as avoiding duplication**: "some information may be read twice."
+  That is the rationale for the characteristic existing, and it is non-normative framing ("may"), but
+  it is worth noting that the harm the spec is managing here **is exactly the harm plan 78 is
+  managing** — a badge announced once as part of the label and again as content.
+
+## 11. Finding — Core-AAM 1.2 does **not** map "children presentational". The rule is [ARIA12] §7.1, at **SHOULD NOT**, and it **expressly keeps the text content**. **This is the answer to question 2, and it contradicts the question's premise that Core-AAM is where to look.**
+
+**(a) Core-AAM 1.2's silence, measured.** Searched over the whole de-tagged **[CORE-AAM12]**
+(187,267 B):
+
+| Search term | Occurrences in [CORE-AAM12] |
+|---|---|
+| `presentational` (any case) | **0** |
+| `children presentational` | **0** |
+| `Excluding` | **0** |
+| `Including Elements` | 8 — **all of them the cross-reference quoted below** |
+
+**[CORE-AAM12] has no "Excluding Elements from the Accessibility Tree" section.** Its only treatment
+of presentational roles at all is a referral, §3.5.1 "General rules", verbatim:
+
+> When an explicit or inherited role of none or presentation is applied to an element, the user agent
+> MUST implement the rules for the none or the presentation role defined in Accessible Rich Internet
+> Applications (WAI-ARIA) 1.2 [WAI-ARIA-1.2]].
+
+(The doubled `]]` is the page's own typo, kept.) **That MUST is about the `none`/`presentation`
+*role*, not about the children-presentational *characteristic*** — a role nothing in a Library row
+carries. And its eight `Including Elements` hits are all the per-platform cell note on the
+`aria-hidden` mappings, verbatim: "See also: Including Elements in the Accessibility Tree in the
+WAI-ARIA specification".
+
+**For the question as asked, the honest answer is therefore: [CORE-AAM12] does not map this at all —
+neither as an exclusion from the platform API nor as a pruning of the name.** It is a role- and
+state-mapping document; **[CORE-AAM12]** §3.4.3.7 "button with default values for aria-pressed and
+aria-haspopup" is the whole of what it says about a plain button, and it is four platform rows
+(`Role: ROLE_SYSTEM_PUSHBUTTON` / `Control Type: Button` / `Role: ROLE_PUSH_BUTTON` /
+`AXRole: AXButton`, plus `android.widget.Button`) with **not one word about descendants**.
+
+**(b) Where the rule actually is: [ARIA12] §7.1 "Excluding Elements from the Accessibility Tree".**
+The section has **two lists with different strengths**, and the distinction is the finding. The first,
+verbatim (RFC-2119 markup verified):
+
+> The following elements are not exposed via the accessibility API and user agents MUST NOT include
+> them in the accessibility tree:
+>
+> Elements, including their descendent elements, that have host language semantics specifying that the
+> element is not displayed, such as CSS display:none, visibility:hidden, or the HTML hidden attribute.
+>
+> Elements with none or presentation as the first role in the role attribute. However, their exclusion
+> is conditional. In addition, the element's descendants and text content are generally included.
+> These exceptions and conditions are documented in the presentation (role) section.
+
+The second, verbatim — **and this is where children-presentational lives**:
+
+> If not already excluded from the accessibility tree per the above rules, user agents SHOULD NOT
+> include the following elements in the accessibility tree:
+>
+> Elements, including their descendants, that have aria-hidden set to true. In other words,
+> aria-hidden="true" on a parent overrides aria-hidden="false" on descendants.
+>
+> Any descendants of elements that have the characteristic "Children Presentational: True" unless the
+> descendant is not allowed to be presentational because it meets one of the conditions for exception
+> described in Presentational Roles Conflict Resolution. **However, the text content of any excluded
+> descendants is included.**
+
+(Emphasis added on the last sentence. `SHOULD NOT` verified as `<em class="rfc2119">SHOULD NOT</em>`;
+the first list's `MUST NOT` likewise.) The section then lists the roles that carry the characteristic
+— **14 of them in [ARIA12]**: `button`, `checkbox`, `img`, `menuitemcheckbox`, `menuitemradio`,
+`meter`, `option`, `progressbar`, `radio`, `scrollbar`, `separator`, `slider`, `switch`, `tab`.
+
+**Note what else that SHOULD-NOT list contains: `aria-hidden="true"`.** In [ARIA12] §7.1,
+**`aria-hidden="true"` and children-presentational carry the *identical* RFC-2119 strength** — both
+are bullets of the same SHOULD NOT sentence. So on the specifications alone, `aria-hidden` on the
+badge is **not a stronger instrument** than the characteristic the button already has. The one
+asymmetry is in the other direction: the `aria-hidden` bullet says "including their descendants" and
+says nothing about preserving text, where the children-presentational bullet expressly preserves it.
+
+**(c) And the Recommendation-track mapping spec *does* carry the rule — identically.**
+**[CORE-AAM11]** §5.1.1 "Excluding Elements from the Accessibility Tree" has the same two-list
+structure and the same bullet, verbatim:
+
+> If not already excluded from the accessibility tree per the above rules, user agents SHOULD NOT
+> include the following elements in the accessibility tree:
+>
+> Elements, including their descendants, that have a WAI-ARIA global attribute of aria-hidden="true".
+> In other words, aria-hidden="true" on a parent overrides aria-hidden="false" on descendants.
+>
+> Any descendants of elements that have the characteristic "Children Presentational: True" unless the
+> descendant is not allowed to be presentational because it meets one of the conditions for exception
+> described in Presentational Roles Conflict Resolution in Accessible Rich Internet Applications
+> (WAI-ARIA) 1.1 [wai-aria-1.1]. However, the text content of any excluded descendants is included.
+
+**So the SHOULD NOT and the text-content carve-out are stable across a Recommendation
+([CORE-AAM11], 2017), a Recommendation ([ARIA12], 2023) and a CR Draft ([CORE-AAM12], 2026) — the
+answer does not depend on which document's standing you accept.** Its 1.1 role list is also 14,
+differing only in membership (`math` present, `meter` absent).
+
+**(d) The one place [CORE-AAM11] goes further than [ARIA12], and it goes the wrong way for the plan.**
+[CORE-AAM11] §5.1.2 "Including Elements in the Accessibility Tree" opens with a MUST and its **first**
+bullet is one [ARIA12] §7.2 dropped entirely, verbatim:
+
+> If not already excluded from the accessibility tree per the rules above in Excluding Elements in the
+> Accessibility Tree, user agents MUST provide an accessible object in the accessibility tree for DOM
+> elements that meet any of the following criteria:
+>
+> Text nodes
+
+**A text node is not an "element", so the children-presentational bullet — which excludes
+"descendants of elements" — does not reach it**, and §5.1.2's MUST then requires an accessible object
+for it. **Read together with "the text content of any excluded descendants is included", the
+Recommendation's position is that the badge's text node is in the tree.** What is pruned is the
+`<div>`/`<span>` wrapper around it, not the words.
+
+## 12. Finding — `aria-label` changes the **name**, not the **exposure**, and [ACCNAME11] owns that answer. **CONFIRMED, at MUST strength, and the two specs do not disagree — [ARIA12] defers outright.**
+
+**Which spec owns it, stated by [ARIA12] itself.** §5.2.8.1 "Name Computation" is one sentence,
+verbatim: "Name Computation is defined in the Accessible Name and Description specification." §5.2.8.3
+likewise. And §5.2.8's definition of the `Name From` characteristic says where precedence is decided,
+verbatim:
+
+> author: name comes from values provided by the author in explicit markup features such as the
+> aria-label attribute, the aria-labelledby attribute, or the host language labeling mechanism, such
+> as the alt or title attributes in HTML, with HTML title attribute having the lowest precedence for
+> specifying a text alternative.
+>
+> contents: name comes from the text value of the element node. Although this may be allowed in
+> addition to "author" in some roles, **this is used in content only if higher priority "author"
+> features are not provided. Priority is defined by the accessible name and description computation
+> algorithm [ACCNAME-1.2].**
+
+(Emphasis added.) **So: accname owns it, and [ARIA12] already tells you the answer's direction.**
+
+**[ACCNAME11]** makes the algorithm normative in one sentence, §4.2 "Name Computation", verbatim:
+"User agents MUST compute an accessible name using the rules outlined below in the section titled
+Accessible Name and Description Computation." Its algorithm then reaches `aria-label` at **step 2C**,
+verbatim:
+
+> Otherwise, if computing a name, and if the current node has an aria-label attribute whose value is
+> not the empty string, nor, when trimmed of white space, is not the empty string:
+>
+> If traversal of the current node is due to recursion and the current node is an embedded control as
+> defined in step 2E, ignore aria-label and skip to rule 2E.
+>
+> Otherwise, return the value of aria-label.
+
+and name-from-content only at **step 2F**, which begins "**Otherwise**, if the current node's role
+allows name from content, …". **Steps 2A–2I are a single `Otherwise` chain** (the step ids
+`step2A`…`step2I` are in the document's own markup), so **2C returning means 2F is never reached for
+the root node.** For a non-recursive, non-embedded-control root — which a Library row's button is —
+**a non-empty `aria-label` is the accessible name and the content is not traversed to build it.**
+
+**The limit of that, and it is the whole of question 3.** **Searched over the whole of
+[ACCNAME11]: the word "presentational" occurs once**, and it is about `role="presentation"` on the
+*current* node in step 2D, not about descendants:
+
+> Otherwise, if the current node's native markup provides an attribute (e.g. title) or element (e.g.
+> HTML label) that defines a text alternative, return that alternative in the form of a flat string as
+> defined by the host language, unless the element is marked as presentational (role="presentation" or
+> role="none").
+
+**"Children presentational" appears zero times in [ACCNAME11].** So **`aria-label` is not a mechanism
+that removes anything from the accessibility tree** — it decides what string the button's Name
+property holds, and nothing else. **Exposure stays [ARIA12] §7.1's subject, at SHOULD NOT (finding
+11), with or without the label.**
+
+**[ACCNAME12-WD], labelled and non-normative:** same MUST ("User agents MUST compute an accessible
+name using the rules outlined below in the section titled Text Equivalent Computation", §4.1), same
+precedence (its `aria-label` step tightens the wording to "whose value is not undefined, not the empty
+string, nor, when trimmed of whitespace, is not the empty string"), and **also zero occurrences of
+"children presentational"**. So the Working Draft does not change the answer.
+
+**One citation hazard worth writing down, since it will recur.** **[ARIA12] — a Recommendation —
+normatively references `[ACCNAME-1.2]`, which is a Working Draft**, and `https://www.w3.org/TR/accname/`
+serves **1.1**, a Recommendation. **A source comment citing "the accname spec" is ambiguous between a
+Recommendation and a Working Draft.** Cite **[ACCNAME11]** for anything both state, exactly as the
+first reading's rule for **[ARIA13-WD]**.
+
+## 13. Finding — **bonus, and it closes finding 6.** [CORE-AAM12] and [CORE-AAM11] both map `aria-current` "false **or** undefined" to "Not mapped\*", and define that asterisk as *equivalent to absence*. **Finding 6's open half is now SETTLED, at Recommendation strength.**
+
+Finding 6 above ends: "**'Legal' — yes, cite this finding. 'Equivalent to the attribute being absent'
+— do not cite this file for that.** If a step needs it settled, the place to read is `core-aam-1.2`,
+not ARIA." **It was read, and it settles it.**
+
+**[CORE-AAM12]** §3.5.3.23 is titled, in the spec's own words, **"aria-current is false or
+undefined"** — the two cases in one entry — and its mapping row is, verbatim, for all four specified
+platforms (MSAA + IAccessible2, UIA, ATK/AT-SPI, AX API):
+
+> Not mapped*
+
+with `Android` given as `TBD`. **[CORE-AAM11]** §5.5.2's table carries the **identical** row, same
+four `Not mapped*` cells, under the identical heading text — **so this is the W3C Recommendation's
+position, not only the CR Draft's.**
+
+**What the asterisk means, [CORE-AAM12] §3.5.3.1 "Not Mapped", verbatim and complete on the point:**
+
+> There are a number of occurrences in the table where a given state or property is declared "Not
+> mapped". In some cases, this occurs for the default value of the state/property, and is equivalent
+> to its absence. User agents might find it quicker to map the value than check to see if it is the
+> default. For computational efficiency, user agents MAY expose the state or property value if doing
+> so is equivalent to not mapping it. These cases are marked with an asterisk.
+>
+> In other cases, it is mandatory that the state/property not be mapped, since exposing it implies a
+> related affordance. An example is aria-grabbed. Its absence not only indicates that the accessible
+> object is not grabbed, but further defines it as not grab-able. These cases are marked as "Not
+> mapped" without an asterisk.
+
+**[CORE-AAM11]** §5.5.2.1 carries that paragraph **word for word**.
+
+**So, precisely:** an explicitly authored `aria-current="false"` is grouped **by the mapping table's
+own heading** with `undefined`, is mapped to nothing on every platform the specs cover, and the
+asterisk's own definition calls that case "the default value of the state/property, and is equivalent
+to its absence". **The one residue is that the asterisk is a MAY**: a user agent may expose the value
+anyway "if doing so is equivalent to not mapping it" — a permission conditioned on the result being
+indistinguishable, which is not a hole. **Finding 6 may now be cited for "equivalent to absence",
+pointing here.** [ARIA12]'s own sentence (which names only absent / `""` / `undefined`) is not
+contradicted; it simply was not the whole authority.
+
+## 14. Finding — **three MUST-level exceptions, and interactivity is the first of them.** **CONFIRMED, and the third exception is one AnimeTracker can trip.**
+
+§7.1's children-presentational bullet (finding 11) excludes a descendant "unless the descendant is not
+allowed to be presentational because it meets one of the conditions for exception described in
+**Presentational Roles Conflict Resolution**" — a named subsection of **[ARIA12]** §5.4's
+`presentation role`. Quoted complete, verbatim, RFC-2119 markup verified on all four keywords:
+
+> There are a number of ways presentational role conflicts are resolved.
+>
+> User agents MUST NOT expose elements having explicit or inherited presentational role in the
+> accessibility tree, with these exceptions:
+>
+> If an element is focusable, or otherwise interactive, user agents MUST ignore the presentation role
+> and expose the element with its implicit role, in order to ensure that the element is operable.
+>
+> If a required owned element has an explicit non-presentational role, user agents MUST ignore an
+> inherited presentational role and expose the element with its explicit role. If the action of
+> exposing the explicit role causes the accessibility tree to be malformed, the expected results are
+> undefined.
+>
+> If an element has global WAI-ARIA states or properties, user agents MUST ignore the presentation
+> role and expose the element with its implicit role. However, if an element has only non-global,
+> role-specific WAI-ARIA states or properties, the element MUST NOT be exposed unless the
+> presentational role is inherited and an explicit non-presentational role is applied.
+
+**For AnimeTracker's case, three consequences:**
+
+- **Exception 1 does not fire, which is the good news the plan wanted.** The rows contain only
+  non-interactive decoration — a text badge and empty `<div>`s. Nothing inside is focusable or
+  interactive, so the exception that would pull descendants back in at MUST strength is not met.
+  **(That is a statement about the markup, which this reading did not inspect; it is the plan's
+  premise, not a finding here.)**
+- **Exception 3 is the one to be careful of, and `aria-hidden` is a global state.** The first
+  reading's finding 9 lists `aria-hidden (state)` among [ARIA12] §6.5's 21 **global** states and
+  properties. Read literally, exception 3 says a descendant carrying a global ARIA attribute MUST be
+  exposed with its implicit role — **so adding `aria-hidden="true"` to the badge adds a global
+  attribute to a descendant the characteristic was otherwise excluding.** [ARIA12] §7.2 says the same
+  thing from the other side, verbatim: "user agents MUST provide an accessible object in the
+  accessibility tree for DOM elements that meet any of the following criteria: … Elements that have an
+  explicit role or a global WAI-ARIA attribute **and do not have aria-hidden set to true**." (Emphasis
+  added.) **That trailing qualifier is what resolves it for `aria-hidden` specifically** — §7.2
+  carves `aria-hidden="true"` out of its own MUST, and §7.2 is in any case gated on §7.1 ("If not
+  excluded from or marked as hidden in the accessibility tree per the rules above"). **Conflict
+  Resolution carries no equivalent qualifier.** This reading does not resolve the tension; see "What
+  this did not settle".
+- **The interaction is not symmetric, so `aria-hidden` is not a no-op in the exposure graph even if
+  it is one in what a user hears.** It strengthens the case for excluding the wrapper element (the
+  §7.1 `aria-hidden` bullet says "including their descendants", with no text-content carve-out) while
+  arguably satisfying exception 3's trigger. **Both of those are statements about elements; neither
+  is a statement about what gets announced.**
+
+**One author-side MUST that bears directly on the step, and it is satisfied here.** **[ARIA12]**
+§6.7, `aria-hidden state`, verbatim:
+
+> Authors MAY, with caution, use aria-hidden to hide visibly rendered content from assistive
+> technologies only if the act of hiding this content is intended to improve the experience for users
+> of assistive technologies by removing redundant or extraneous content. Authors using aria-hidden to
+> hide visible content from screen readers MUST ensure that identical or equivalent meaning and
+> functionality is exposed to assistive technologies.
+
+**Both conditions are met by the plan's own premise**: the badge is redundant content, and the
+`aria-label` already states it. So `aria-hidden` on the badge is a conformant authoring choice
+regardless of how finding 15 comes out — **it is the "does it change anything" question that is open,
+not the "is it allowed" question.**
+
+## 15. Finding — **the bottom line: "children presentational" is not an exposure guarantee, and the specifications do not say the badge's text is unreachable.** **The plan's conditional premise FAILS.**
+
+Assembled from findings 10–12, with nothing added:
+
+| Claim the plan needs | What the specs say | Strength |
+|---|---|---|
+| `button` is children-presentational | `Children Presentational: True`, [ARIA12] §5.4 | stated, not an RFC-2119 keyword |
+| descendant **elements** are kept out of the platform accessibility API | "User agents SHOULD NOT expose descendants of this element through the platform accessibility API" ([ARIA12] §5.2.9); "user agents SHOULD NOT include … Any descendants of elements that have the characteristic" ([ARIA12] §7.1, [CORE-AAM11] §5.1.1) | **SHOULD NOT** |
+| descendant **text** is kept out | **the opposite is stated** — "However, the text content of any excluded descendants is included" ([ARIA12] §7.1, [CORE-AAM11] §5.1.1); and [CORE-AAM11] §5.1.2 MUSTs an accessible object for `Text nodes` | **text is included** |
+| `aria-label` suppresses the content | it wins the **name** (step 2C before 2F, MUST, [ACCNAME11] §4.2/§4.3) and **does nothing to exposure** — "children presentational" occurs zero times in [ACCNAME11] and in [ACCNAME12-WD] | MUST, but about the name only |
+
+**So the plan's "if children-presentational is an exposure guarantee" antecedent is false on two
+independent grounds, either of which is enough: the rule is a SHOULD NOT rather than a MUST NOT, and
+it is scoped to descendant elements while expressly preserving their text.**
+
+**What that does and does not license.** It does **not** license the conclusion "the badge is
+announced". A screen reader's announcement of a button is generally its name and role, and the name
+is the `aria-label`; whether any given screen reader ever surfaces a button's residual text content
+is **implementation behaviour that no specification in this reading constrains**. **The honest answer
+for `prd/64` is: not settled by the specifications — the text is in the tree per [ARIA12] §7.1, and
+whether a user hears it is an observation nobody has made.** See below for what would settle it.
+
+---
+
+## What this second reading did **not** settle
+
+So the next session does not over-read it, in the same spirit as the first reading's list:
+
+1. **Whether a screen reader announces the badge.** This is the question `prd/64` actually has, and
+   **no specification answers it.** [ARIA12] §7.1 puts the text content in the tree; what an AT does
+   with a button's content text, when the button has an `aria-label`, is a product decision of NVDA,
+   JAWS, VoiceOver and TalkBack. **The only thing that would settle it is a measurement**: the same
+   row, with and without `aria-hidden` on the badge, read by a real screen reader on a real build, or
+   at minimum the rendered accessibility tree from a browser's own inspector. **No device here can
+   install TalkBack**, so this cannot become a check the user runs on Android — which is itself a
+   reason the step's justification may have to be consistency, stated as such.
+2. **What react-native-web actually emits.** The premise that the badge is a plain text node inside a
+   real `<button>`, with no `role` and no global ARIA attribute on it or on the progress-bar `<div>`s,
+   **was not verified** — and finding 14's exception 3 turns on exactly that. **If any of those
+   wrappers carries a global ARIA attribute, Conflict Resolution's third exception is a MUST that
+   pulls it back in.** Reading RNW's output is a repo question, not a spec question, and belongs to
+   the plan.
+3. **The §7.2 / Conflict Resolution tension in finding 14 is left open, deliberately.** §7.2's MUST
+   carves out `aria-hidden="true"`; Conflict Resolution's third exception does not. Which governs a
+   children-presentational descendant that carries `aria-hidden="true"` is **not** stated by either
+   document, and **this reading declines to reason to an answer.** In practice §7.2's gating clause
+   ("If not excluded from or marked as hidden … per the rules above") suggests the hidden rule wins,
+   but "suggests" is not what this file is for.
+4. **Core-AAM 1.2's standing is weaker than its version number implies, and that is a standing fact
+   for this repo, not a detail of this reading.** It is a **Candidate Recommendation Draft** whose own
+   Status section says "It is inappropriate to cite this document as other than a work in progress",
+   and it declares itself a **living specification** pointing at a different URL for "the latest
+   normative version". **The current Recommendation on that track is 1.1** (2017), which is eight
+   years older than ARIA 1.2 and refers throughout to WAI-ARIA **1.1**. So "cite Core-AAM for
+   exposure" is not the clean instruction the first reading's header assumed: **for anything both
+   state, cite [CORE-AAM11]; for anything only 1.2 states, label it as a CR Draft.**
+5. **Only the roles relevant here were checked against §7.1's list.** The 14-role list is quoted as
+   the spec prints it, but **no role other than `button` had its §5.4 characteristics table opened**
+   to confirm its `Children Presentational` row matches — the same limitation the first reading
+   records as its silence 4.
+6. **No Android mapping exists to read.** **[CORE-AAM12]**'s `Android` cell is `TBD` on both
+   `aria-hidden` entries (§3.5.3.46, §3.5.3.47) and on the `aria-current` entries of finding 13.
+   **So for the one platform this app actually ships natively to, Core-AAM specifies nothing**, and
+   no part of findings 13 or 14 can be cited as an Android requirement.
+7. **The errata were not re-fetched.** The first reading established that the errata page records
+   "No substantive errata at present." for all four of its sections, Core-AAM included, as of its own
+   `Last modified: $Date: 2023/05/24 15:07:30 $`. **That predates [CORE-AAM12]'s 05 November 2026
+   publication by over three years and so says nothing about it** — a living specification does not
+   accumulate errata, it is edited in place, which is a different and less auditable thing.
