@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -525,7 +525,10 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the newest is `BO`
+These do not block the region move. Clear them whenever — **the newest is `BS`
+(2026-12-02, plan 50 step 3): two commands at the repo root and one piece of reading, no device and
+no browser. Its second clause asks you to break a file on purpose and put it back, because that is
+the only way to know the new test bites.** Then **`BO`
 (2026-12-02, plan 78): a browser, DevTools, and a dev server started with `--clear`. Its first
 clause is what gates that plan's code; its second may be unrunnable on your own library, which
 the line says up front.** Then **`BR`
@@ -755,6 +758,57 @@ reason to read each of these for what it actually needs before assuming it needs
   this config and no favicon, and there is no Mac here, so nothing about this is verified on that
   platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
   monochrome layer for apps that ship none, which is not what is being looked at here.
+
+- [ ] **BS. Plan 50 step 3 — read the test that is supposed to stop a comment citing a file
+  that is not there, and then try to get past it.** Written 2026-12-02. **Two commands and one
+  piece of reading, all at the repo root, no device and no browser.** This is the one check in
+  `prd/36` that is about whether a test *bites*, so the second command deliberately breaks the
+  repo and puts it back.
+
+  **1. The suite.**
+
+  ```
+  npx jest specsPointers
+  ```
+
+  **Pass:** 9 tests, all passing, and the last three are named
+  `finds the census, not a fraction of it`,
+  `every cited path exists, unless its sentence marks it gone or names a vendor version`, and
+  `no comment sends a reader to "the plan doc"`. **Failure:** fewer than 9, or any red.
+
+  **2. Break one citation and watch it fail.** This is the clause that matters — `prd/36`'s own
+  words for a failed check here are *"an assertion that would still pass with the defect present"*,
+  and the only way to know is to put the defect back.
+
+  ```
+  npx jest specsPointers
+  git checkout -- src/domain/seriesGrouping.ts
+  ```
+
+  Between those two lines, open [src/domain/seriesGrouping.ts](src/domain/seriesGrouping.ts), find
+  `src/api/malDataApi.ts` in the comment at the top (line 5), and change it to `src/api/dto.ts` —
+  which is what it said until 2026-12-02 and is a file that has never existed. **Pass:** exactly
+  **one** of the nine tests goes red, the path-existence one, and its message names
+  `src/domain/seriesGrouping.ts -> src/api/dto.ts`. **Failure:** nothing goes red (the arm is
+  theatre), or more than one does (it is entangled with something else). The `git checkout` line
+  puts the file back; run `git status` after and expect a clean tree.
+
+  **3. Read the derivation, which is the half a command cannot check.** Open
+  [__tests__/specsPointers.test.ts](__tests__/specsPointers.test.ts) and read the header block,
+  points 1 to 3 and the two paragraphs under them. **Pass:** every number in it says where it came
+  from — 544 citations, 518 in `.ts`/`.tsx`, 26 in `.sql`, 11 dangling and all eleven exempt on
+  purpose — and the one figure inside the test, the `toBeGreaterThan(400)` floor, has its reason
+  beside it. **Failure:** a figure anywhere with no derivation next to it. That is the thing this
+  repo has been bitten by twice already, which is why both of the old counts (34 and 47) were
+  deleted in step 2 rather than updated.
+
+  **What this check cannot reach, stated rather than left implied.** The arm runs over `.ts` and
+  `.tsx` and **skips `supabase/migrations/`**, so a comment in a future migration can still cite a
+  dead path with nothing to catch it. That hole is deliberate and the header says so: a migration is
+  an append-only dated record, and its comments describe the schema at the moment it ran. The two
+  dangling citations that live in migrations today were read by hand instead. And nothing here
+  reaches **Class C** — a comment whose path is fine but whose *claim* is false, like the four that
+  still say this app writes to SQLite. No test can; that is why step 4 ends in a read by you.
 
 - [ ] **BQ. Plan 54 step 3 — how many shows on your MyAnimeList has this app been quietly
   dropping?** Written 2026-11-30. **This check IS the measurement.** `prd/40`'s whole sign-off
