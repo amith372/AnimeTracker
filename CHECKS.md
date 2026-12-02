@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -525,10 +525,12 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the newest is `BS`
-(2026-12-02, plan 50 step 3): two commands at the repo root and one piece of reading, no device and
-no browser. Its second clause asks you to break a file on purpose and put it back, because that is
-the only way to know the new test bites.** Then **`BO`
+These do not block the region move. Clear them whenever — **the newest is `BT`
+(2026-12-02, plan 50 step 4, which finished that plan): five short comments to read and one command,
+no device and no browser. It is the only check in `prd/36` that no test could stand in for.** Then
+**`BS` (2026-12-02, plan 50 step 3): two commands at the repo root and one piece of reading. Its
+second clause asks you to break a file on purpose and put it back, because that is the only way to
+know the new test bites.** Then **`BO`
 (2026-12-02, plan 78): a browser, DevTools, and a dev server started with `--clear`. Its first
 clause is what gates that plan's code; its second may be unrunnable on your own library, which
 the line says up front.** Then **`BR`
@@ -758,6 +760,66 @@ reason to read each of these for what it actually needs before assuming it needs
   this config and no favicon, and there is no Mac here, so nothing about this is verified on that
   platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
   monochrome layer for apps that ship none, which is not what is being looked at here.
+
+- [ ] **BT. Plan 50 step 4 — read five comments and say whether each one is true of the app you
+  use.** Written 2026-12-02. **No device, no browser. Five short pieces of reading and one
+  command.** This is the only check in `prd/36` that a test could never stand in for: every one of
+  these sentences was syntactically perfect and factually false for three and a half months, and the
+  only thing that catches that is a person who knows how the app actually behaves.
+
+  **1. The five sites.** Open each, read the comment at the line given, and ask one question of it:
+  *is this true of the app on my phone today?*
+
+  - [app/series/[id].tsx:3-8](app/series/[id].tsx#L3-L8) — the Detail screen's header. It should say
+    a write updates the cache first, commits to Postgres, and **rolls back on failure**. It used to
+    say writes go straight to SQLite. **Pass:** it describes what happens when you tap a checkbox
+    and the network is down.
+  - [src/repositories/MalPushRepository.ts:3](src/repositories/MalPushRepository.ts#L3) — "everything
+    else reads from MAL and writes only to its own Postgres rows". **Pass:** the contrast is still
+    the right one — push is the single write path *out* of this app.
+  - [src/domain/reconcileSeries.ts:17](src/domain/reconcileSeries.ts#L17) — one line, "before it's
+    written to Postgres".
+  - [src/domain/types.ts:3-5](src/domain/types.ts#L3-L5) — why the enums are string-literal unions.
+    **Pass:** it now says *a text column*, names SQLite TEXT as the past and Postgres text as the
+    present, and the fact it keeps — that the unions never had to change — reads as a better reason
+    than the old one.
+  - [src/account/accountRepository.ts:2-4](src/account/accountRepository.ts#L2-L4) — the file header.
+    It used to promise "an app account gets sync once Phase 9/10 land", a future that was cancelled
+    in August. **Pass:** it says an app account reads and writes Postgres directly.
+
+  **Failure, for any of them:** a sentence still naming a mechanism that is gone, or a sentence that
+  is now vague where it used to be specific. Being wrong is the defect; being empty is not the fix.
+
+  **Two more that rode along, worth a glance but not the point.**
+  [src/account/accountRepository.ts:167](src/account/accountRepository.ts#L167) and
+  [src/account/guestMode.ts:32](src/account/guestMode.ts#L32) are supposed to agree with each other
+  about `useIsGuest` now — one of them used to call it reactive and the other called it not, with the
+  "not" resting on a storage API this app stopped using. And
+  [supabase/migrations/20260807000000_series_schema.sql:3-11](supabase/migrations/20260807000000_series_schema.sql#L3-L11)
+  is corrected in place, which is allowed for a comment and never for DDL.
+
+  **2. The count that stops a fix from eating the history.** This is the clause with a **floor**, and
+  the floor is the trap in this class: eight files mention SQLite or Drizzle *correctly*, as history,
+  and each one tells a reader what changed and why the current shape is what it is. Deleting those
+  would be a regression dressed as a cleanup.
+
+  ```
+  grep -rli "sqlite\|drizzle" src app supabase/functions --include=*.ts --include=*.tsx | wc -l
+  grep -rni "to sqlite" src app supabase __tests__ --include=*.ts --include=*.tsx --include=*.sql
+  ```
+
+  **Pass:** the first prints **9** — the eight historical files plus `types.ts`, which kept its
+  mention as history — and the second prints nothing at all. **Failure:** the first at **8 or
+  below**, which would mean a correct historical comment went out with a false one, or the second
+  printing any line.
+
+  **What this check cannot reach, stated rather than left implied.** It is a read, so it is only as
+  good as your memory of how the app behaves — and the one site where that matters most is the Detail
+  screen's rollback, which you can only really confirm by having seen a failed tap undo itself. There
+  is no test behind any of this and there cannot be: `prd/36`'s whole finding is that a false claim
+  about a mechanism is invisible to a test. What *is* written down instead is the rule, in
+  `CLAUDE.md`'s Conventions — cite a file that exists, or say the thing is gone — and the half of it
+  that is mechanical is check `BS`'s test.
 
 - [ ] **BS. Plan 50 step 3 — read the test that is supposed to stop a comment citing a file
   that is not there, and then try to get past it.** Written 2026-12-02. **Two commands and one
