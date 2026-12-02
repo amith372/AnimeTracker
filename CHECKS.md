@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -525,7 +525,9 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the newest is `BT`
+These do not block the region move. Clear them whenever — **the newest is `BU`
+(2026-12-02, plan 51 step 3): two commands, two reads, and a fourth clause that needs the Supabase
+SQL editor and may not be runnable — say so if it is not.** Then **`BT`
 (2026-12-02, plan 50 step 4, which finished that plan): five short comments to read and one command,
 no device and no browser. It is the only check in `prd/36` that no test could stand in for.** Then
 **`BS` (2026-12-02, plan 50 step 3): two commands at the repo root and one piece of reading. Its
@@ -760,6 +762,59 @@ reason to read each of these for what it actually needs before assuming it needs
   this config and no favicon, and there is no Mac here, so nothing about this is verified on that
   platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
   monochrome layer for apps that ship none, which is not what is being looked at here.
+
+- [ ] **BU. Plan 51 step 3 — the test is written; the one thing it cannot prove needs your
+  dashboard.** Written 2026-12-02. **Two commands and one read at the repo root, plus one optional
+  query you may not be able to run.** The subject is the column grant that keeps your MyAnimeList
+  access token out of a browser.
+
+  **1. The suite and the typecheck.**
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** 1,683 tests in 108 suites, all green, and `__tests__/clientGrants.test.ts` is one of
+  them with **14** assertions under four headings. **Failure:** any red, or that file missing.
+
+  **2. Read the new test's rules and its ceiling.** Open
+  [__tests__/clientGrants.test.ts](__tests__/clientGrants.test.ts). You are looking for two things.
+  First, that the rules **fail closed** — they say "every client-role grant on `mal_accounts` must
+  carry a column list, and that list must be a subset of three named columns", not "these particular
+  bad statements are banned". The difference is whether a grant form nobody thought of goes red or
+  slips past. Second, the boxed ⚠️ block, which says in the test itself that this reads files on
+  disk and proves what the migrations *intend* — not what your deployed database does. **Failure:**
+  a rule phrased as a list of known-bad forms, or a ceiling you have to infer from a pass.
+
+  **3. Read guardrail #2 against the file it describes.** `CLAUDE.md`'s guardrail #2 names four
+  mechanisms; open [20260807000002_mal_accounts.sql](supabase/migrations/20260807000002_mal_accounts.sql)
+  and check that the four line numbers it cites — `:26`, `:36`, `:44-45`, `:208-209` — each land on
+  the statement the guardrail says they do. **All four were wrong before today** (they still pointed
+  where those statements sat before plan 51 step 2 added comment lines above them), so this clause is
+  worth actually doing rather than assuming. **Failure:** a number landing on a comment or on the
+  wrong statement.
+
+  **4. The one that matters, and the one you may not be able to run.** Everything above confirms this
+  repo is self-consistent. **None of it is evidence that a token is unreadable from a browser** — the
+  remote is behind this repo's migration history, and nothing on this machine can read the live
+  grants back (`supabase db dump` needs Docker, which is not installed here). If you can open the
+  Supabase SQL editor, run this **as your own signed-in user, not as `service_role`**:
+
+  ```sql
+  select has_column_privilege('authenticated','public.mal_accounts','access_token','SELECT');
+  ```
+
+  **`false` is the pass.** **Failure is `true`** — which would mean the migrations in this repo are
+  right and the deployed grants are not, and that is a different and much more urgent plan than this
+  one. `prd/37`'s sign-off explains why this form beats reading `information_schema` directly: it
+  tests the privilege-union property itself rather than the statement implementing it, and both
+  `information_schema` privilege views filter to rows where your role is grantor, grantee or a
+  member — so a connection that is none of those sees no rows and an "expect zero rows" passes for
+  the wrong reason.
+
+  **Report clauses 1 to 3 either way. Say plainly if clause 4 is not something you can run**, and it
+  will be carried as owed rather than written off — this is the fifth check in this repo to hit the
+  no-SQL limit, after `AU`, `AX`, `BB` and plan 66's two.
 
 - [ ] **BT. Plan 50 step 4 — read five comments and say whether each one is true of the app you
   use.** Written 2026-12-02. **No device, no browser. Five short pieces of reading and one
