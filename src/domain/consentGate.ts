@@ -52,9 +52,14 @@ export interface ConsentGateInput {
  *
  * **The row that matters most is the last one**: a session, a device record *and* an account stamp
  * answers `app`, not `flush`. `markPrivacyConsent()` upserts `now`, so flushing on every sign-in
- * would overwrite the original consent date — and it would do it invisibly, on the very screen
- * that reports that date back to the user (prd/18 criterion 2). Making the flush conditional on
- * the *account* having no stamp, rather than on the device having a record, is the difference.
+ * would overwrite the original consent date, and it would do it **with no symptom at all**: nothing
+ * in app/ or src/ renders that date — app/onboarding/privacy.tsx's "You accepted this notice on
+ * this account" carries no date and there is no date formatter in the client — so what the earliest
+ * stamp protects is the §4(b) records duty (prd/18 criterion 2), not a line on a screen. That is
+ * also why losing it would go unnoticed. This comment said "the very screen that reports that date
+ * back to the user" until plan 49 measured it; app/(tabs)/index.tsx:375, the call site, had it
+ * right. Making the flush conditional on the *account* having no stamp, rather than on the device
+ * having a record, is the difference.
  *
  * With no session the account's state is not merely irrelevant but unknowable — there is no
  * `user_id` to read a row by — so both no-session rows ignore `accountConsented` entirely.

@@ -105,9 +105,13 @@ own header comment explains. React state on the login screen does not survive it
 1. **No account of any of the three kinds is created until the notice has been displayed and
    affirmatively accepted on that device.** Not linked, not implied by a tap on something else.
 2. **The account's `privacy_consented_at` keeps the *earliest* acceptance.** The flush must never
-   overwrite a stamp that is already there — the notice's own "You accepted this notice on this
-   account" line, and any §4(b) answer about when, both depend on it being the first date and not
-   the latest.
+   overwrite a stamp that is already there: a §4(b) answer about *when* consent was given depends on
+   it being the first date and not the latest. **The clause that used to stand beside that one was
+   false and is removed** (plan 49, 2026-12-02): it said the notice's own "You accepted this notice
+   on this account" line depends on the date as well, and that line carries **no date** — there is
+   no date formatter anywhere in `app/` or `src/`. The criterion itself is unchanged; only its
+   reasoning was wrong, and the error mattered because an invisible value is one whose loss produces
+   no symptom.
 3. **The existing post-session gate survives as the backstop.** An account that predates this plan,
    or one signed into from a second device whose local flag is missing, still gets the notice. This
    plan adds a gate in front; it removes nothing.
