@@ -100,6 +100,17 @@ check the user runs, and stop.
 > **"Continue" is now plan 54 step 4**: the `SPECS.md`:166 rewrite, which q2 settled and which is
 > wrong today whatever q1 answered. **Next free check letter is `BR`.**
 >
+> ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
+
+> Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
+> code skips it. **Reading every heading again found plan 57 — signed off 2026-11-19, no gate, and
+> never started** — which the 2026-11-29 blocks above walked straight past on their way from 59 to
+> 56, the third time that mistake has been made here. **Its step 2 is built** (see the plan's
+> heading); its steps 3–5 are behind plan 47 step 4. **So the next coding-only step is PLAN 47
+> STEP 4**, the `__tests__/imagePayload.test.ts` extension, which is also what unblocks the rest of
+> plan 57. **No letter was claimed** — plan 57 step 2's gate is mechanical and was run in the
+> sitting.
+
 > **Nothing of plan 55 can be checked before its step 7 deploys the function**, so steps 2-6 take
 > no letter and hand over nothing; the first runnable check on this plan is step 7's, and it writes
 > to the user's real MAL list. **A step whose code cannot run yet is not a reason to write a check
@@ -3769,7 +3780,7 @@ recommendation. And q1 is the one asked alone: if it comes back (b), criteria 1 
 unreachable and the plan collapses to one branch and one line of JSX — the permanent spinner, the
 only symptom here that costs the user the screen, would stay.
 
-# Plan 57 — Two icon slots pointing at the wrong file · **SIGNED OFF 2026-11-19, the day after it was written, all seven as recommended: (d) cut the A by script, (a) delete the favicon copy. The sign-off's re-measurement changed nothing material — the first time in nine rounds — but it found that the pixel count is resampler-dependent, so step 4's assertions take a tolerance**
+# Plan 57 — Two icon slots pointing at the wrong file · **STEP 2 BUILT 2026-12-02 — the favicon, which the sign-off’s build order says lands first and alone: `app.json`:24 → `./assets/icon.png` and `assets/favicon.png` deleted (it was md5-identical to `icon.png` at 4,489,518 bytes and named from that one line only). **ITS MECHANICAL GATE WAS RUN IN THE SITTING AND PASSED** — two `npx expo export --platform web` runs into separate scratch directories, before and after the change: `favicon.ico` is **14,510 bytes** in both and **byte-identical** (md5 `d3379e45da2af446bab705c9562cbd9b`), which is finding 11’s pipeline confirmed rather than assumed — the source is resized to 48×·48 before the `.ico` is written, so swapping a 2048px source for a byte-identical 2048px source cannot move the output. `index.html` is identical too. **NO CHECK LETTER AND NOTHING HANDED OVER**: the PRD makes this step’s gate mechanical and its own, and it is spent. The repo is 4.5 MB lighter. **WHAT IS LEFT OF PLAN 57 IS STEPS 3, 4 AND 5, ALL THREE BEHIND PLAN 47 STEP 4** — q5 and q6 make that test a hard dependency, and it does not exist yet; so the order from here is plan 47 step 4 → this plan’s step 3 (the monochrome script) → step 4 (the assertions, with the tolerance finding 3 forces) → one folded device check. Previously: SIGNED OFF 2026-11-19, the day after it was written, all seven as recommended: (d) cut the A by script, (a) delete the favicon copy. The sign-off's re-measurement changed nothing material — the first time in nine rounds — but it found that the pixel count is resampler-dependent, so step 4's assertions take a tolerance**
 
 `prd/43-two-icon-slots-pointing-at-the-wrong-file.md`. Both halves are `prd/33` follow-ups:
 `monochromeImage` points at a chevron that is not this app's mark, and `web.favicon` points at a
