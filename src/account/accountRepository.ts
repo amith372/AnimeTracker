@@ -165,10 +165,12 @@ export async function deleteAccountAndData(): Promise<AccountAuthResult> {
 }
 
 /**
- * Reactive account session state, unlike src/auth's useIsLoggedIn/useIsGuest (which only check
- * once on mount, since SecureStore has no change-notification API): supabase-js's
+ * Reactive account session state, and the app's only session source: supabase-js's
  * onAuthStateChange fires on every sign-in/sign-out/token-refresh, so this hook stays live with no
- * manual refresh() call needed after signUpWithEmail/logInWithEmail/logOutAccount.
+ * manual refresh() call needed after signUpWithEmail/logInWithEmail/logOutAccount. Every other
+ * session-derived hook is built on this one rather than on storage — guestMode.ts's useIsGuest
+ * reads the session this returns, which is why it is reactive too, and that file's comment says the
+ * same thing. Keep the two in step.
  */
 export function useAccountSession(): { session: Session | null; loading: boolean } {
   const [session, setSession] = useState<Session | null>(null);
