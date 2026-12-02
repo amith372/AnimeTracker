@@ -1,5 +1,5 @@
 // Native (iOS/Android) implementation — orchestrates both variants of the server-terminated MAL
-// OAuth flow (see the plan doc's §1 and supabase/functions/mal-oauth-start|callback|session-exchange):
+// OAuth flow (see SPECS.md §1 and supabase/functions/mal-oauth-start|callback|session-exchange):
 // "Continue with MyAnimeList" (sign-in — creates/finds the Supabase account) and "Link MyAnimeList"
 // (attaches MAL to an already-signed-in account). Both share the same browser-round-trip shape as
 // the old, now-deleted src/auth/authRepository.ts's login(): open the authorize URL, await the

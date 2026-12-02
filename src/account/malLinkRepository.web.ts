@@ -30,9 +30,13 @@ function isMalAuthMessage(data: unknown): data is MalAuthMessage {
 }
 
 /**
- * Opens the MAL authorize URL in a popup and resolves once mal-oauth-callback's web HTML posts its
- * result back (or the popup is closed/blocked). A same-tab redirect was the other option per the
- * plan doc's open question; popup was chosen so the app tab itself never navigates away.
+ * Opens the MAL authorize URL in a popup and resolves once app/oauth-complete.tsx posts the result
+ * back from inside that popup (or the popup is closed/blocked). mal-oauth-callback does NOT serve
+ * HTML that could post it itself — it 302s to /oauth-complete, because the Edge Function gateway
+ * downgrades an HTML-ish response's Content-Type and injects a sandbox CSP, so a <script> served
+ * from *.supabase.co can never run (SPECS.md §1 records that, and the function's own header says
+ * "Deliberately not HTML"). A same-tab redirect was the other option; the popup was chosen so the
+ * app tab itself never navigates away.
  */
 function openMalAuthorizeFlow(): Promise<MalLinkResult> {
   return new Promise((resolve) => {

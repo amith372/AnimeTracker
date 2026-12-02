@@ -7,7 +7,7 @@
 // MAL token, and the Client ID, neither of which the client holds) — see supabase/functions/
 // mal-import. groupIntoSeries and the DTO-to-ReconcileSeries mapping stay here, deliberately:
 // that's real domain logic (src/domain/seriesGrouping.ts), not something to duplicate into Deno
-// (see the plan doc's §4).
+// (see SPECS.md §2, which states that split and cites CLAUDE.md's Conventions for it).
 //
 // That briefly made the whole import one opaque server call, which meant no "fetching details,
 // N of M" progress — the reconcile screen just sat on "Fetching your MyAnimeList..." for the entire

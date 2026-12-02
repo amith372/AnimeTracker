@@ -13,9 +13,12 @@
 //      nothing. This is the same hazard build_plan.md's standing lesson records about the 19 source
 //      comments citing prd/5 and prd/6 by path.
 //   2. A new comment cites `CLAUDE.md §N`. Those section numbers do not exist in CLAUDE.md any
-//      more -- they are SPECS.md's -- so the citation names a place its target has never been. All
-//      47 existing citations were re-pointed in the commit that moved the text; this is what keeps
-//      the 48th from drifting back.
+//      more -- they are SPECS.md's -- so the citation names a place its target has never been. The
+//      existing citations were all re-pointed in the commit that moved the text; this is what keeps
+//      the next one from drifting back. **No count is stated here on purpose** (prd/36 step 2): this
+//      header claimed 47 and CLAUDE.md claimed 34, at most one was ever right, and neither was the
+//      count -- citations come and go with ordinary work, so the test is the census, not a number
+//      written beside it.
 /// <reference types="node" />
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';

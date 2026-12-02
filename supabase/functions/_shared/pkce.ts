@@ -1,6 +1,7 @@
-// Deno port of src/domain/pkce.ts's generation logic — same charset/lengths, so the two stay
-// behaviorally identical even though this side runs server-side now (see SPECS.md §1's MAL PKCE
-// quirk: `plain` method only, code_challenge must equal code_verifier).
+// PKCE generation, server-side. Ported from the client-side src/domain/pkce.ts that Phase 8
+// deleted when MAL custody moved off the device — so there is no second implementation left to
+// stay in step with, and the charset and lengths below are now the app's only ones (see SPECS.md
+// §1's MAL PKCE quirk: `plain` method only, code_challenge must equal code_verifier).
 const CODE_CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
 
 function randomCodeString(length: number): string {

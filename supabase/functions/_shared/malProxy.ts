@@ -1,10 +1,11 @@
-// Deno port of src/api/authFetch.ts's request plumbing, split into a public half (client-id
-// header — search/ranking/season/anime-detail/recommendations never needed user context even on
-// the client, see the old malGet's fallback) and an authed half (bearer token — the user's own
-// list and the push write, which genuinely need it). No refresh-and-retry-on-401 loop here: unlike
-// the client, callers already got a *freshly validated* token from getValidMalAccessToken
-// (malAuth.ts) moments before, via the DB-locked refresh RPC, so a 401 here means something
-// actually failed rather than "the stored expiry was stale."
+// MAL request plumbing, server-side. Ported from the client-side src/api/authFetch.ts that
+// Phase 8 deleted, and split into a public half (client-id header — search/ranking/season/
+// anime-detail/recommendations never needed user context even back when the client made these
+// calls itself) and an authed half (bearer token — the user's own list and the push write, which
+// genuinely need it). No refresh-and-retry-on-401 loop here: unlike the client once did, callers
+// already got a *freshly validated* token from getValidMalAccessToken (malAuth.ts) moments
+// before, via the DB-locked refresh RPC, so a 401 here means something actually failed rather
+// than "the stored expiry was stale."
 const MAL_API_BASE = 'https://api.myanimelist.net/v2';
 const MAL_CLIENT_ID = Deno.env.get('MAL_CLIENT_ID')!;
 const REQUEST_TIMEOUT_MS = 20_000;

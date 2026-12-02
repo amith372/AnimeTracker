@@ -2,7 +2,7 @@ import type { EntryKind, SeriesType } from './types';
 
 /**
  * Minimal shape of what `GET /anime/{id}?fields=related_anime,media_type,...` returns — just
- * enough for the grouping algorithm below. The real MAL DTO (src/api/dto.ts) gets mapped down
+ * enough for the grouping algorithm below. The real MAL DTO (src/api/malDataApi.ts) gets mapped down
  * to this before grouping runs.
  */
 export interface AnimeRelationInput {

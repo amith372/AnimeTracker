@@ -187,9 +187,12 @@ the section rather than near it.
 rule came to be lives in the commit that changed it, not as a second paragraph kept beside it —
 that accretion is what took this file to 65KB, and `SPECS.md` is not allowed to repeat it.
 
-**Source comments cite `SPECS.md`, not `CLAUDE.md`, for anything in that file.** All 34 citations
-were re-pointed in the same commit that moved the text, so no comment names a section where it no
-longer is. Cite the new file when you add one.
+**Source comments cite `SPECS.md`, not `CLAUDE.md`, for anything in that file.** Every citation was
+re-pointed in the same commit that moved the text, so no comment names a section where it no longer
+is, and `__tests__/specsPointers.test.ts` is what keeps it that way — **no number is written here on
+purpose** (`prd/36`): this file claimed 34 and that test's header claimed 47, at most one of which
+was ever right and neither of which was the count, because citations are added and removed with
+ordinary work. Cite the new file when you add one.
 
 ---
 

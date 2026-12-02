@@ -1,5 +1,5 @@
 // A show's plot summary — needed by the not-yet-tracked show preview screen
-// (src/app/series/preview.tsx), both for the blurb under the genres line and the full-text popup.
+// (app/series/preview.tsx), both for the blurb under the genres line and the full-text popup.
 // Reuses the same cached per-anime detail fetch as everything else (apiCache.ts), so this never
 // costs an extra MAL request beyond what's already cached.
 import { getAnimeDetailCached } from './apiCache';

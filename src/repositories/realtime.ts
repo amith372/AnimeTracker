@@ -3,8 +3,9 @@
 // a remote change just needs to invalidate the library query and let the next fetch pick it up.
 //
 // The Realtime subscription shape (channel name, filter, event) is copied verbatim from
-// src/sync/pull.ts's resubscribeRealtime — that shape is live-verified from Phase 10, and it's now
-// the mechanism the whole reactive layer depends on, so it's deliberately not "improved".
+// the now-deleted src/sync/pull.ts's resubscribeRealtime — that shape is live-verified from
+// Phase 10, and it's now the mechanism the whole reactive layer depends on, so it's deliberately
+// not "improved".
 import { AppState, type NativeEventSubscription } from 'react-native';
 import { REALTIME_SUBSCRIBE_STATES, type RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '@/account/supabaseClient';

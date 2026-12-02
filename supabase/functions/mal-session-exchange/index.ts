@@ -1,6 +1,6 @@
 // Trades a one-time "sign in with MAL" handoff code (see mal-oauth-callback) for a real Supabase
 // session. Public but code-gated: the code is single-use, short-TTL, and only ever transmitted
-// over the redirect (never the session tokens themselves — see the plan doc's §1 for why).
+// over the redirect (never the session tokens themselves — see SPECS.md §1 for why).
 //
 // Mechanics: mint a magic-link token server-side via the Admin API (this does NOT send an email —
 // generateLink just creates the token, we consume it ourselves), then redeem it with a plain

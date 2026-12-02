@@ -1,6 +1,7 @@
 // MAL token exchange + the server-side "get me a valid access token for this user" choke point —
-// the Deno equivalent of src/api/malAuthApi.ts + src/auth/authRepository.ts's getValidAccessToken,
-// now centralized here since every MAL-proxying function needs it. Concurrency safety against
+// the Deno equivalent of two things Phase 8 deleted from the client, src/api/malAuthApi.ts and
+// src/auth/authRepository.ts's getValidAccessToken, now centralized here since every MAL-proxying
+// function needs it. Concurrency safety against
 // MAL's refresh-token rotation lives in Postgres (mal_refresh_token_if_needed, see the Phase 8
 // migration), not in this process — this file just calls that RPC.
 import { supabaseAdmin } from './supabaseAdmin.ts';

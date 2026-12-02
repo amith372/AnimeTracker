@@ -6,7 +6,7 @@
 //  - Linking (user_id known): attach MAL to that existing account, done.
 //  - Sign-in (user_id null): resolve or create the Supabase account from the MAL identity, then
 //    hand the client a one-time handoff code (never real session tokens) to trade at
-//    mal-session-exchange — see the plan doc's §1 for why tokens never travel in a redirect URL.
+//    mal-session-exchange — see SPECS.md §1 for why tokens never travel in a redirect URL.
 import { supabaseAdmin } from '../_shared/supabaseAdmin.ts';
 import { exchangeAuthorizationCode } from '../_shared/malAuth.ts';
 import { malGetAuthed } from '../_shared/malProxy.ts';
