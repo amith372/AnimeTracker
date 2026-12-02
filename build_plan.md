@@ -100,6 +100,15 @@ check the user runs, and stop.
 > **"Continue" is now plan 54 step 4**: the `SPECS.md`:166 rewrite, which q2 settled and which is
 > wrong today whatever q1 answered. **Next free check letter is `BR`.**
 >
+> ⚠️ **AND READ THIS BEFORE TAKING "the first step not marked done" LITERALLY: plan 78 was SIGNED OFF
+> 2026-12-02 and sits EARLIER in this file's own order than plan 54** (the order under "The plans with
+> work left" runs 37, 41, 42, **78**, 77, 76, 75, 74, 73, 72, 66, 60, 59, 57, 56, 55, **54**). So file
+> order points at plan 78 step 1 while the line above points at plan 54 step 4, and **both are
+> defensible.** The line above wins — it is the live state — **but a session asked for a coding-only
+> step should know plan 78 step 1 is also available, is three one-attribute edits plus a test, needs
+> no device, no SQL and no deploy, and is the only signed plan whose step 0 is already done.** Its
+> check `BO` is already claimed, so building it hands over a check rather than taking a new letter.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
