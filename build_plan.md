@@ -126,6 +126,18 @@ check the user runs, and stop.
 > 53's own heading for the mutations and for the one thing it deliberately does not assert. **Nothing of
 > plan 53 is left but check `BA`**, and `BS` is still the next free letter.
 >
+> ### Then PLAN 50 STEP 2 landed, same day — **and plan 50 is the answer to "what else is buildable"**
+>
+> **Asked for the next code step after 53, reading every heading in file order found plan 50: signed off
+> 2026-11-18, four steps, and NOT ONE of them built.** The 2026-12-02 block above listed plans 37 through
+> 54 as each down to a check or a gate and did not reach it — the fourth time a block here has read
+> "nothing is buildable" off a partial sweep. **Plan 50 step 2 is now built** (see its heading), and
+> **steps 3 and 4 are both ordinary buildable work with no device, no SQL and no deploy**: step 3 is the
+> `specsPointers.test.ts` arm with q4's vendor exemption, mutation-checked three ways; step 4 is Class C
+> plus q2's rule into `CLAUDE.md`'s Conventions, two commits, and it ends in check `BS`-or-later (q7
+> option 4, the user's read of five sites plus the re-run sweep). **Plan 49 is in the same position** —
+> signed off 2026-11-18 with no BUILT marker on its heading — and was not opened this sitting.
+>
 > ### Asked for a non-code step, 2026-12-02 — **PLAN 51 STEP 2 LANDED, and three plans ahead of it in file order had never been read**
 >
 > **The block above says plan 53 was "the one candidate that looks like ordinary buildable work". It
@@ -4278,7 +4290,7 @@ sitting, after plan 50, and the user was told so before choosing. **Plan 50's si
 with no behaviour behind them; this is a live security boundary**, and its deliverable is a test over
 SQL rather than a convention.
 
-# Plan 50 — The comments that cite deleted code · **SIGNED OFF 2026-11-18, all seven; q5 answered by reading `SPECS.md` §1 in the sitting. Class C grew from 6 sites to 7 — the sign-off found one the census missed**
+# Plan 50 — The comments that cite deleted code · **STEP 2 BUILT 2026-12-02 — Classes A and B, one commit, and the PRD's own table was wrong about one target. **Class A: five citations re-pointed, two deleted.** `malLinkRepository.ts`, `mal-oauth-callback`, `mal-oauth-start` and `mal-session-exchange` now cite `SPECS.md` §1; `mal-oauth-start` had cited `SPECS.md` §1 **and** "the plan doc's §1" in consecutive lines, so that one collapsed to a single citation. **`ImportRepository.ts` went to §2, NOT the §4 `prd/36`'s table names** — §4 is Discover and says nothing about domain logic in Deno, while `SPECS.md`:151 inside §2 *is* that sentence and cites `CLAUDE.md`'s Conventions for it. **The PRD was corrected rather than followed**, which is in scope because it is a factual claim about where text sits, not one of the PRD's decisions. **q5's two markerless citations are gone** and both sentences stand: §1 documents the popup as settled rather than open, and no line of `SPECS.md` mentions MAL's app-registration limit by any spelling. **The `web.ts` edit carried the Class C site the sign-off folded into this pass** — the "mal-oauth-callback's web HTML posts its result back" claim, false since the gateway's Content-Type downgrade and injected sandbox CSP forced the 302-to-`/oauth-complete` design. **Class B: B1's two never-right paths fixed** (`src/app/series/preview.tsx` → `app/...`, `src/api/dto.ts` → `src/api/malDataApi.ts`), **B2's four now name their deletions as gone** per q2 rule 1 — `pkce.ts` loses "the two stay behaviorally identical", a claim about a pair whose other half does not exist — and **B3's `realtime.ts`:6 got the marker its :2 already had.** The five correct historical mentions and `apiCacheWriteIssued.test.ts`:6's postgrest-js path are untouched. **Both written-down counts are deleted**: `CLAUDE.md`'s "All 34 citations" and `specsPointers.test.ts`'s "47" each now say why no number is written there and point at the test. **One census gap found and NOT edited**: `20260807000004_replace_library_and_realtime.sql`:75 says "src/sync/pull.ts subscribes to both" in the present tense, which is the same defect as B2 — it is outside the census by construction (that sweep was over the `.ts`/`.tsx` tree) and migrations are append-only dated records, so it is reported rather than fixed. **Step 2's own check was run here** — `grep -rn "plan doc" src app supabase` returns nothing, `tsc --noEmit` clean, 1,666 tests in 107 suites unchanged — so **no letter was claimed and `BS` stays free. Step 3 (the test) is next; step 4 is Class C and the `CLAUDE.md` rule.** · SIGNED OFF 2026-11-18, all seven; q5 answered by reading `SPECS.md` §1 in the sitting. Class C grew from 6 sites to 7 — the sign-off found one the census missed**
 
 `prd/36-the-comments-that-cite-deleted-code.md`. **Round twenty-two's pick, and a candidate the round
 brought rather than inherited — the fifth time running.** The user chose it over the two left on the
