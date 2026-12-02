@@ -1,8 +1,14 @@
 -- Phase 7 (accounts, no sync yet): server-side mirror of the `series` and `series_entries` tables
 -- that the client-side Drizzle schema (src/db/schema.ts) then held -- that file and the local
--- SQLite database it described were deleted by the Phase 12 direct-Postgres cutover. Nothing writes here yet — this schema exists so RLS/ownership is in
--- place before Phase 9/10 wire up the outbox/pull sync engine. `sync_meta` and `api_cache` stay
--- local-only (see SPECS.md's Data model section) and have no Postgres equivalent.
+-- SQLite database it described were deleted by the Phase 12 direct-Postgres cutover. When this
+-- migration was written nothing wrote to these tables yet: the schema existed so RLS/ownership
+-- would be in place before Phase 9/10 wired up the outbox/pull sync engine. Phase 12 superseded
+-- both phases, and these are now the tables every screen reads and writes directly. `sync_meta`
+-- was local-only and went with the cutover (user_library_meta replaced it); `api_cache` has been a
+-- Postgres table since the same cutover — see SPECS.md's Data model section for both. Corrected in
+-- place rather than in a new migration, under the rule
+-- supabase/migrations/20260812000000_direct_postgres.sql states for its own wrong comment: this
+-- file is already applied everywhere, so only the comment changes.
 --
 -- Identity: natural keys (user_id, root_mal_id) / (series_id, mal_id), not client-generated UUIDs
 -- — the same identity src/domain/seriesGrouping.ts already treats as canonical, which makes

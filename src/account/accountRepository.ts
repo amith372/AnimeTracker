@@ -1,6 +1,7 @@
 // Supabase account (email/password) sign-up/login/logout — Phase 7's new, separate identity layer
-// alongside MAL login (then src/auth/authRepository.ts, deleted by Phase 8) and guest mode. An app account gets sync once
-// Phase 9/10 land; it has no MAL data of its own until the user optionally links MAL later
+// alongside MAL login (then src/auth/authRepository.ts, deleted by Phase 8) and guest mode. An app
+// account reads and writes Postgres directly, as every account has since the Phase 12 cutover
+// superseded Phases 9/10; it has no MAL data of its own until the user optionally links MAL later
 // (Phase 8), at which point Import/Discover-add/Push become available. See SPECS.md §1's account
 // model: guest / "Continue with MyAnimeList" (Phase 8, creates an app account automatically) /
 // "Create account" (this file, MAL-less until linked).

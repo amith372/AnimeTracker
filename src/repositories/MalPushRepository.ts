@@ -1,6 +1,7 @@
 // Pushes local Plan to watch / Watched / Currently watching statuses to the signed-in user's own
 // MAL list — SPECS.md §8, the app's one and only write path. Everything else in this app reads
-// from MAL and writes only to SQLite; this is a separate, explicit, user-confirmed action, never
+// from MAL and writes only to its own Postgres rows; this is a separate, explicit,
+// user-confirmed action, never
 // run automatically (no background task, no auto-trigger on status change).
 //
 // Phase 8: the actual per-entry PUTs happen inside the mal-push Edge Function, rather than this

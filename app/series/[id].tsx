@@ -1,8 +1,12 @@
 // Series Detail screen — cover art, status, genres, and every season/movie in the series.
 // Tapping an entry's checkbox toggles its watched flag; tapping its title opens a popup with the
-// full name and that entry's own cover art. Tapping a status chip applies it immediately. All
-// writes go straight to SQLite, which useSeries() picks back up reactively — no local component
-// state holds the "source of truth," same principle as the old Compose screen watching Room's Flow.
+// full name and that entry's own cover art. Tapping a status chip applies it immediately. Every
+// write here is optimistic: the TanStack Query cache is updated first, the write then commits to
+// Postgres, and a failure rolls the cache back and surfaces the error
+// (src/repositories/AnimeRepository.ts owns all three parts). useSeries() picks the cache change
+// back up reactively, so no local component state holds the "source of truth" — the same principle
+// as the old Compose screen watching Room's Flow, with a network round trip in the middle that the
+// Room version never had.
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

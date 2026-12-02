@@ -14,7 +14,7 @@ export interface ReconcileEntry {
   watchState: WatchState;
 }
 
-/** One grouped show on the reconcile checklist, before it's written to SQLite. */
+/** One grouped show on the reconcile checklist, before it's written to Postgres. */
 export interface ReconcileSeries {
   title: string;
   coverUrl: string | null;

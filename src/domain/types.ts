@@ -1,7 +1,8 @@
 // Shared vocabulary used across the domain layer, the DB schema, and the MAL API mapping.
 // These mirror the enums from the original Kotlin app (EntryKind, AiringStatus, SeriesType,
-// ManualStatus) as TypeScript string-literal unions, since that's what maps cleanly onto
-// SQLite TEXT columns without a separate serialization step.
+// ManualStatus) as TypeScript string-literal unions, since that's what maps cleanly onto a text
+// column without a separate serialization step — SQLite TEXT while this app had a local database,
+// Postgres text since the Phase 12 cutover, and the unions themselves never had to change.
 
 /** A season/movie entry belongs to exactly one of these. Each kind gets its own X/Y count. */
 export type EntryKind = 'TV_SEASON' | 'MOVIE';
