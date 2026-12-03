@@ -243,12 +243,14 @@ check the user runs, and stop.
 > FILE.** All six files landed inside **`3d45b2c`**, the other session's plan 49 step 4 commit: its
 > `git add -A` staged this sitting's working tree along with its own migration, and the commit this
 > sitting had written was refused as empty a second later. **`git show 3d45b2c` is therefore two
-> unrelated changes under one plan-49 message that does not mention the other five files**, so this
-> paragraph is the only thing that makes the deny-all correction findable in the log. **Nothing was
-> rewritten to repair it** — the other session was still working, and rewriting shared history under
-> a live session is worse than a wrong message. **The lesson is narrower than "re-read before
-> claiming a letter": `git add -A` is not safe in this repo**, and a sitting that stages everything
-> will commit work it never read.
+> unrelated changes under one plan-49 message that does not mention the other five files.** **Both
+> sessions then recorded that independently, and the log is where it counts**: `a0f0f8e`'s message
+> names the five files and says its own `git add` took the whole index, and it is the commit that
+> carries this paragraph — so the correction is findable without this file, which is the right way
+> round. **Nothing was rewritten to repair it** — the other session was still working, and rewriting
+> shared history under a live session is worse than a wrong message. **The lesson is narrower than
+> "re-read before claiming a letter": `git add -A` is not safe in this repo**, and a sitting that
+> stages everything will commit work it never read.
 >
 > **Five sentences, five files, no code.** `PRODUCT.md`:31, `delete-account/index.ts`:3,
 > `shared-library/index.ts`:20 and `prd/62`:297 each now says what actually withholds the tokens —
