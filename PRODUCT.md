@@ -28,7 +28,7 @@ Automatic grouping of a show's seasons and movies into a single Series with a de
 
 ## Capabilities and Constraints
 
-- Bound by the MyAnimeList API License & Developer Agreement: the MAL Client ID never reaches the client (Edge Function secret only); MAL access/refresh tokens are server-side only (Postgres, deny-all RLS, service-role-only access); all MAL data comes through the official API, never scraped HTML; the app must display "Data from MyAnimeList" attribution and must not imitate MAL's branding or UI as its own identity; the API is unsupported and can be revoked, so failures must be handled gracefully, never crash.
+- Bound by the MyAnimeList API License & Developer Agreement: the MAL Client ID never reaches the client (Edge Function secret only); MAL access/refresh tokens are server-side only (Postgres: a column-level grant withholds the two token columns from every client role — RLS governs rows, not columns — so only service_role ever reads them); all MAL data comes through the official API, never scraped HTML; the app must display "Data from MyAnimeList" attribution and must not imitate MAL's branding or UI as its own identity; the API is unsupported and can be revoked, so failures must be handled gracefully, never crash.
 - Strictly non-commercial: no ads, fees, subscriptions, or donations of any kind. Adding any would require MAL's written permission and is explicitly out of scope.
 - MAL is read-only except one explicit, user-confirmed push (Plan to watch / Watching / Watched-per-entry only) — nothing else in the app round-trips to MAL for its own logic.
 - No local database and no offline support (a deliberate architecture decision) — every screen reads and writes Postgres directly.

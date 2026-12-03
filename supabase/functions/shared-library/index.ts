@@ -17,11 +17,12 @@
 //    added to `series` later cannot start appearing on a public page because nobody remembered
 //    this function reads it. In particular nothing here emits an account id, a row id or a MAL id.
 //  - **It names no other table.** The taste profile describes the reader and is the most personal
-//    thing the app stores; the MAL token table is deny-all by design (guardrail #2); the library
-//    meta row holds consent timestamps. None of the three has any business in this code path, and
-//    — as with the shared response cache in delete-account — **their table names appear nowhere in
-//    this file on purpose**, so __tests__/sharedLibraryFunction.test.ts can assert their absence
-//    rather than trusting this paragraph. The same goes for the name a sharer signed in to
+//    thing the app stores; the MAL token table withholds its two token columns from every client
+//    role by a column-level grant (guardrail #2); the library meta row holds consent timestamps.
+//    None of the three has any business in this code path, and — as with the shared response cache
+//    in delete-account — **their table names appear nowhere in this file on purpose**, so
+//    __tests__/sharedLibraryFunction.test.ts can assert their absence rather than trusting this
+//    paragraph. The same goes for the name a sharer signed in to
 //    MyAnimeList with, which lives on their auth record: this function never reads that record.
 //  - **It never calls MyAnimeList.** Sharing adds a reader over our own Postgres; it is not a new
 //    MAL data flow (the PRD's compliance position, §3(a)(ii)/§2(b)). The MAL helpers are not

@@ -164,6 +164,12 @@ check the user runs, and stop.
 > on by `supabase/functions/shared-library/index.ts`. It is left because it is
 > not Class C and not in the PRD's census; it is on plan 50's heading so it is not lost.
 
+> ### Asked for a coding step, 2026-12-03 — **PLAN 49 STEP 4 LANDED, and it was the only unblocked code in the file**
+>
+> **The sweep was run over every heading in file order, and for once it agrees with the 2026-12-02 blocks above**: plans 37, 41, 42, 78, 77, 76, 75, 74, 73, 72, 66, 60, 59, 57, 56, 55, 54, 53, 51, 50 and 47 are each down to a check, a deploy, a SQL-editor read, a gate or a sign-off — and **plan 49 was the one plan with ordinary code left**, resting on step 4, the migration, offered and declined on 2026-12-02 because it would be the fourth pending on a remote three behind. **The user was asked rather than second-guessed, and the answer was to write the file and push nothing**: the decline was about the remote, not about authoring the migration. The file exists, applied nowhere, and plan 49 resumes at step 5. See that plan's heading for what the migration says, and for the one name `prd/35` left to the implementation.
+>
+> **Step 5 was examined first as the smaller alternative and it is NOT buildable out of order**: q4(a)/q5(a) turn `consentDestination`'s `accountConsented: boolean` into a version comparison, and both call sites (`app/(tabs)/index.tsx`:365 and `AnimeRepository.ts`:598) would have had to pass a version no column yet held — either a red typecheck or a fabricated value. **With step 4 in, that objection is gone**, which is the ordering `prd/35` states and the reason step 4 was worth taking rather than working around.
+>
 > ### Then PLAN 51 STEP 3, also 2026-12-02 — **and plan 51 is now down to check `BU` as well**
 >
 > **Asked for the next code step after plan 50 closed, and in file order plan 51 is what came
@@ -215,12 +221,40 @@ check the user runs, and stop.
 > were corrected in place, DDL untouched, which is the rule `20260812000000`:19-27 sets for itself;
 > criterion 7 holds — no grant, policy or view is edited.
 >
-> **Four sites still repeat the old sentence and are NOT fixed here**, deliberately, because scope
-> says this plan is two files: `PRODUCT.md`:31, `delete-account/index.ts`:3,
-> `shared-library/index.ts`:20 and `prd/62`:297 all say `mal_accounts` is "deny-all". **Each is
-> *true of writes* and wrong about reads**, and the right home for them is plan 50's census rather
-> than a second fix here (`prd/41`'s don't-double-fix rule). Worth a pool entry if plan 50 does not
-> take them.
+> ~~**Four sites still repeat the old sentence and are NOT fixed here**~~ — **ALL FOUR FIXED
+> 2026-12-03, and a fifth with them**: see the block below. They were held back here deliberately,
+> because scope said this plan is two files and the right home was plan 50's census (`prd/41`'s
+> don't-double-fix rule) — **plan 50 then finished without taking them**, which is what left them
+> orphaned. **Each was *true of writes* and wrong about reads.**
+>
+> ### Asked for a non-code step, 2026-12-03 — **there was no unbuilt one, so the orphaned "deny-all" sites were fixed instead**
+>
+> **Every `# Plan` heading was read in file order and none holds an unbuilt non-code step.** Plans
+> 37, 41, 42, 78, 66, 60, 59, 57, 56, 55, 54, 53, 51 and 50 are each down to a check, a deploy, a
+> SQL-editor read or a gate; plans 31 to 36 are built out with only their checks and two acts of the
+> user's left; plan 26 needs a device and plan 3 is still last. **Plan 49 resumes at step 4, the
+> migration declined 2026-12-02**, and its one non-code half — step 8's research-file appendix — is
+> blocked until rows 1 and 4 close. Plans 72 to 77 are sign-offs, which are the user's. **So this
+> was a pick rather than a "continue"**, and the user took the four sites above over writing round
+> forty-six's PRD and over signing one off.
+>
+> **Five sentences, five files, no code.** `PRODUCT.md`:31, `delete-account/index.ts`:3,
+> `shared-library/index.ts`:20 and `prd/62`:297 each now says what actually withholds the tokens —
+> the column-level grant — and, where it matters, that there IS an owner-select policy.
+> `delete-account`'s says the thing that is true *of that function*: no client role can **delete**
+> from the table at all, which is why it runs as `service_role`. **The fifth was found by grepping
+> for the phrase rather than by working the list**: `20261011020000_model_call_quota.sql`:27 called
+> its own policy-less shape "the same shape mal_accounts uses", which is the false belief in its
+> purest form and sits where another session would read it before copying the pattern. It now names
+> `mal_oauth_sessions` and `mal_session_handoffs` as the tables that really are that shape.
+> **Comment only, DDL untouched** — the rule `20260812000000` sets for an already-applied file.
+>
+> **No letter, because the subject is five documents and a document-check is not written** — `BV`
+> stays free. The gate was `npx jest`: **1683 tests, 108 suites, green**, including the four files
+> that read these three sources as text (`clientGrants`, `sharedLibraryFunction`, `specsPointers`,
+> `tasteProfileFunction`). **What the closing grep leaves is all correct**: `prd/37`'s six mentions
+> are quotations of the error that PRD exists to fix, and `clientGrants.test.ts`:79's names the two
+> tables that are genuinely deny-all.
 >
 > **The old block, for how plan 78 was reached:**
 > **"Continue" was plan 78 step 1, and for the first time in a while file order and the live state
@@ -4423,7 +4457,7 @@ says *"All 34 citations were re-pointed"*; `specsPointers.test.ts`'s header says
 citations"*. The tree holds **28** today. At most one of 34 and 47 was ever right and neither is the
 count now — **so neither number should be cited again**, and step 2 deletes both.
 
-# Plan 49 — An age and a version · **STEP 8's TWO STALE COMMENTS DONE 2026-12-02, OUT OF THE PRD'S ORDER and asked for as a non-code step — the other half of step 8, the research-file appendix, waits, because rows 1 and 4 are not closed yet.** `consentGate.ts`:56 claimed a flush would overwrite the consent date *"on the very screen that reports that date back to the user"*, and **nothing renders that date**: `privacy.tsx`:225's line carries none and there is no date formatter anywhere in `app/` or `src/`. The comment now says what the earliest stamp actually protects — the §4(b) records duty — and names `app/(tabs)/index.tsx`:375, the call site, as having had it right all along. **`prd/18` criterion 2's first clause said the same false thing and is removed; the criterion itself is unchanged**, which is the line this repo already walks for a PRD (a factual claim is corrected, a decision is not). **Both were re-measured before being carried and both were still stale.** **WHERE THE PLAN RESUMES IS STEP 4, THE MIGRATION** — `privacy_notice_version` (integer, nullable, no default) plus q5(a)'s second acceptance timestamp on `user_library_meta`. **It was offered on 2026-12-02 and NOT taken, for a reason worth keeping**: it is a data-model change, and it would be the **fourth** migration pending on a remote already three behind — the same backlog that contradicts ticked check `AM`. **No letter claimed; `BS` stays free.** · SIGNED OFF 2026-11-18. q1's re-read REVERSED q2: §11's numbers are verifiable-consent lines, not floor ages, so the answer is (d) — no age gate, recorded as a decision**
+# Plan 49 — An age and a version · **STEP 4 — THE MIGRATION — BUILT 2026-12-03, the step this plan had been resting on. `20261203000000_privacy_notice_version.sql`: `privacy_notice_version integer` and `privacy_notice_accepted_at timestamptz`, both nullable with no default and no backfill, added to `user_library_meta` in one `alter table`. **The second column had no name in `prd/35`** — q5(a) says only "a second column" — so one was chosen and its semantics written into the file: `privacy_consented_at` stays the EARLIEST acceptance and is never overwritten (§4(b)'s records duty, §14's "rules in force when it was collected"), and the new column is the MOST RECENT, written together with the version on each re-gate. Writing the new date into the old column is q5(b), which `prd/35` names as the trap. **The migration states the three things a later session would otherwise get wrong**: that null means "accepted a version we cannot name", i.e. behind, and *not* "never accepted" (that is `privacy_consented_at` being null — the plan's first edge case); that the absence of an age column is q2(d) rather than an omission, so adding one is re-opening a signed-off question; and that **no grant is needed here for a reason specific to this table** — `user_library_meta`'s client grants are TABLE-level, so a column added here is readable by its owner the moment it exists, which is the exact opposite of `mal_accounts`, where the grant is column-level by design (guardrail #2, `__tests__/clientGrants.test.ts`). **IT IS APPLIED NOWHERE: it is the fourth file pending on a remote three behind**, which is the ground the user declined this step on 2026-12-02 — and writing the file was agreed this sitting as a separate act from pushing it. **NO CHECK LETTER**: nothing in it can be run from this machine (the user cannot run SQL, and there is no dev or staging database), and a step whose code cannot run yet does not get a check that cannot run either. `npx jest` green at 1683 tests in 108 suites and `npx tsc --noEmit` green is the whole of its mechanical gate. **THE PLAN NOW RESUMES AT STEP 5** — `consentDestination`'s signature and its test, a pure `src/domain/` change plus its two call sites. Previously: STEP 8's TWO STALE COMMENTS DONE 2026-12-02, OUT OF THE PRD'S ORDER and asked for as a non-code step — the other half of step 8, the research-file appendix, waits, because rows 1 and 4 are not closed yet.** `consentGate.ts`:56 claimed a flush would overwrite the consent date *"on the very screen that reports that date back to the user"*, and **nothing renders that date**: `privacy.tsx`:225's line carries none and there is no date formatter anywhere in `app/` or `src/`. The comment now says what the earliest stamp actually protects — the §4(b) records duty — and names `app/(tabs)/index.tsx`:375, the call site, as having had it right all along. **`prd/18` criterion 2's first clause said the same false thing and is removed; the criterion itself is unchanged**, which is the line this repo already walks for a PRD (a factual claim is corrected, a decision is not). **Both were re-measured before being carried and both were still stale.** **WHERE THE PLAN RESUMES IS STEP 4, THE MIGRATION** — `privacy_notice_version` (integer, nullable, no default) plus q5(a)'s second acceptance timestamp on `user_library_meta`. **It was offered on 2026-12-02 and NOT taken, for a reason worth keeping**: it is a data-model change, and it would be the **fourth** migration pending on a remote already three behind — the same backlog that contradicts ticked check `AM`. **No letter claimed; `BS` stays free.** · SIGNED OFF 2026-11-18. q1's re-read REVERSED q2: §11's numbers are verifiable-consent lines, not floor ages, so the answer is (d) — no age gate, recorded as a decision**
 
 `prd/35-an-age-and-a-version.md`. **Round twenty-one's pick**, and the user chose the **two §4(f)
 rows together** — over a third `EntryKind` and over a `kind`-collision rename the round brought.

@@ -1,0 +1,54 @@
+-- Plan 49 step 4: the notice version, and a second acceptance timestamp beside it.
+--
+-- prd/35-an-age-and-a-version.md, signed off 2026-11-18 — q4 (a) (an integer version, decided by a
+-- human, not a content hash and not a date) and q5 (a) (an account whose version is behind is
+-- re-gated, and the earliest acceptance survives). Two columns on the row that already holds
+-- `privacy_consented_at`, for the reason 20261011000000_privacy_consent.sql gives for that column:
+-- `user_library_meta` is the per-account singleton read on every cold start by the Library's
+-- onboarding gate, so riding it costs the gate no extra round trip — which matters because there is
+-- no local database and every read is a real network hop (CLAUDE.md's "What this is").
+--
+-- **What the two timestamps mean together, because one of them is a trap.**
+-- `privacy_consented_at` is the EARLIEST acceptance and is never overwritten: it answers §4(b)'s
+-- records duty and MAL's §14 "information collected prior to the time any change is posted will be
+-- used according to the rules ... that applied at the time the information was collected", so the
+-- original date has to stay recoverable (prd/35 criterion 3, prd/18 criterion 2's surviving half).
+-- `privacy_notice_accepted_at` is the MOST RECENT acceptance, written together with
+-- `privacy_notice_version` each time a re-gated notice is accepted. Writing the new date into the
+-- old column instead is q5 (b) — the answer the PRD names as the trap, because `markPrivacyConsent()`
+-- upserts `now`, so re-gating carelessly *is* (b), and it loses the earliest date with no symptom
+-- (nothing in app/ or src/ renders a consent date at all).
+--
+-- **Nullable, and deliberately not `not null default 1`** — the same rule the existing column states
+-- and the same rule prd/35's first edge case restates: an existing account must read as BEHIND, never
+-- as having consented to a version it never saw. A default would invent exactly that, and a backfill
+-- would invent it per row. Null here means "accepted some version we cannot name", which the gate
+-- treats as behind; it does not mean "never accepted" — that is `privacy_consented_at` being null.
+--
+-- **There is no age column, and that is a decision rather than an omission.** prd/35's q2 was
+-- answered (d) at sign-off — no age gate — after q1's re-read found §11's three numbers are the ages
+-- at which parental consent must be *verifiable*, not floor ages, so a 16+ affirmation would be
+-- stricter than MAL's own policy rather than a mirror of it. A later session must not add one here as
+-- a tidy-up; re-opening that is re-opening q2.
+--
+-- **No new policy and no new grant, and the reason is specific to this table.** The
+-- `user_library_meta_owner_all` policy is `for all` on `auth.uid() = user_id`, and the grants
+-- (20260812000000_direct_postgres.sql:126-127) are TABLE-level — `grant select, insert, update ... to
+-- authenticated` — so a column added here is readable and writable by its owner the moment it exists.
+-- That is the OPPOSITE of `public.mal_accounts`, where the client grant is column-level by design and
+-- a new column is unreachable until a grant names it (guardrail #2, and `__tests__/clientGrants.test.ts`
+-- holds it). The absence of a delete grant for `authenticated` still holds too: a client may supersede
+-- this row, never remove it.
+--
+-- **Guardrail #6 does not reach either value** (prd/35 criterion 7): a notice version and the date it
+-- was accepted are content generated in this app, not MAL Content obtained through the API — the same
+-- §4(f) qualifier that puts a `watch_state` or a `drop_reason` out of §3(c)'s scope. No new category
+-- of MAL-obtained user data reaches Postgres here.
+--
+-- **Nothing reads these columns yet.** plan 49's steps 5-7 are what populate and compare them
+-- (`consentDestination`'s signature first and alone, then the four other presence checks, then the
+-- notice text and `deviceConsent.ts`'s format change). They are unused on purpose for exactly as long
+-- as that takes, and are not dead columns to be swept.
+alter table public.user_library_meta
+  add column if not exists privacy_notice_version integer,
+  add column if not exists privacy_notice_accepted_at timestamptz;

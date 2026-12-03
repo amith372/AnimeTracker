@@ -294,8 +294,12 @@ the user.
 - **No TalkBack** (standing).
 - **The emulator, a device and Metro all need the user's consent** before anything starts.
 - **The cron has nobody on screen.** Whatever is built is read later, by a user who opens the app.
-- **`mal_accounts` is deny-all to every client role.** The app learns "is there a row" only through
-  `mal_link_status`, the column-restricted view — never by selecting the table.
+- **`mal_accounts` withholds its two token columns from every client role, and takes no client
+  write at all.** It is **not** deny-all, which is what this entry said until 2026-12-03: there is
+  an owner-select policy, and a column-level `grant select (user_id, mal_user_id, created_at)` is
+  what actually hides the tokens (`CLAUDE.md` guardrail #2,
+  `supabase/migrations/20260807000002_mal_accounts.sql`). The app learns "is there a row" through
+  `mal_link_status`, the column-restricted view, rather than by selecting the table.
 - **Edge Functions are not a second home for domain logic** (`CLAUDE.md`). The predicate is
   `src/domain/`; option C's count is mechanical bookkeeping in the function, which is the same
   narrow class as `mal-import`'s closure expansion.

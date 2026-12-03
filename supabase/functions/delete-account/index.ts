@@ -1,7 +1,8 @@
 // "Delete everything" — plan 1 step 5½. Removes every row this app holds for the calling account,
 // then the account itself. Runs as service_role because deleting an auth.users record is an admin
-// operation no client JWT can perform, and because the token table (mal_accounts) is deny-all to
-// every client role by design (guardrail #2).
+// operation no client JWT can perform, and because no client role can delete from the token table
+// (mal_accounts) at all — it carries no delete policy and no delete grant, and a column-level grant
+// withholds its two token columns from reads besides (guardrail #2).
 //
 // Deliberately NOT a MAL proxy, unlike every other function here: it never calls MAL at all. The
 // user's list on MyAnimeList is theirs and is left exactly as it is — forgetting our copy of

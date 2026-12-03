@@ -24,8 +24,12 @@ create table if not exists public.model_call_quota (
 
 alter table public.model_call_quota enable row level security;
 
--- Deliberately no policy, which under RLS means deny-all to every client role — the same shape
--- mal_accounts uses (20260807000002_mal_accounts.sql). A client that could update this row could
+-- Deliberately no policy, which under RLS means deny-all to every client role — the shape
+-- mal_oauth_sessions and mal_session_handoffs use. **NOT the shape mal_accounts uses, which this
+-- comment claimed until 2026-12-03**: that table has an owner-select policy and a three-column
+-- grant, so what withholds its tokens is the column grant rather than the absence of a policy
+-- (20260807000002_mal_accounts.sql, CLAUDE.md guardrail #2). This file is already applied
+-- everywhere, so only the comment is corrected here. A client that could update this row could
 -- lift its own ceiling, which is the one thing the table exists to prevent. Only service_role,
 -- i.e. the Edge Function, touches it.
 grant select, insert, update, delete on public.model_call_quota to service_role;
