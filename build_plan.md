@@ -270,6 +270,55 @@ check the user runs, and stop.
 > are quotations of the error that PRD exists to fix, and `clientGrants.test.ts`:79's names the two
 > tables that are genuinely deny-all.
 >
+> ### Asked for a non-code step AGAIN, 2026-12-03 — **there was still no unbuilt one, so the owed a11y VENDOR READ was taken, and it answered half its question and reframed the other half**
+>
+> **Every `# Plan` heading was read in file order for the second time today and the finding is
+> unchanged: no plan here holds an unbuilt non-code step.** Plans 37, 41, 42, 78, 66, 60, 59, 57,
+> 56, 55, 54, 53, 51 and 50 are each down to a check, a deploy, a SQL-editor read or a gate; 72-77
+> are sign-offs, which are the user's; plan 49 had moved to step 5, which is code. **So this was a
+> pick again**, and the user took the vendor read over writing round forty-six's PRD and over
+> signing one off — the reasoning being that six PRDs already wait on a sign-off, so a seventh
+> stacks paperwork rather than clearing it.
+>
+> **`docs/research/react-native-accessible-descendants.md`** — 13 findings, 4 corrections, 11
+> silences, written with the `research` skill against RN **0.86.2 in this repo's own
+> `node_modules`**, reactnative.dev in **both** its unversioned and 0.86 copies, `android.view.View`,
+> Android's Views-system *and* Compose guidance, and six Apple pages. Its index line went in the same
+> commit. **Six of its claims were spot-checked against `node_modules` before any of it was acted
+> on, including the two the conclusions turn on, and all six held** — a subagent's report is not a
+> source.
+>
+> **The answer is a platform split, and the entry's own dichotomy was wrong for one platform.** On
+> **iOS** the three `aria-hidden`s are **inert** (`RCTView.m`:243-245 returns an explicit label
+> before reaching the only code that reads `accessibilityElementsHidden`). On **Android** they are
+> **load-bearing on a documented framework guarantee**, because `accessible` is `View.isFocusable`
+> and nothing else. **So "if the answer is redundant, DELETE these attributes" is answered "do not",
+> and plan 78 went the right way.** What no primary source states — and what a TalkBack run alone
+> could settle — is whether a `contentDescription` **replaces** or merely **precedes** its children's
+> text. See the corrected pool entry under "What is still owed" for the whole of it.
+>
+> ⚠️ **The reason this sitting mattered more than its deliverable: the collapse belief is the
+> UNSOURCED premise of a shipped plan.** `prd/19`:69 asserts it flat, with no citation and no
+> measurement, `progressMeter.ts`:120-121 repeats it as fact, and `meterAnnouncement` exists only
+> because it holds — three call sites. If descendants are announced on Android, those three
+> double-announce, which is what `prd/19`'s own criterion 2 forbids. **A plan here is "re-examine
+> plan 61's premise", and its step 0 is a TalkBack run, which goes to the user.** No letter was
+> claimed: the subject is a document.
+>
+> ⚠️ **SIXTH CONCURRENT COLLISION — and the other session's own account of it is three sections
+> down ("`git add -A` was not the cause this time"), which is the one to read.** It is right and
+> this sitting was wrong about the mechanism, so the correction belongs here rather than beside it:
+> **the two `docs/research/` files reached that commit because THIS sitting ran `git add` on its own
+> two paths**, which staged them into the **shared** index, and the other session's `git commit`
+> read the index whole a moment later. It staged seven paths by name and did nothing careless.
+> **So "commit only your own paths" was already being followed on both sides and still failed** —
+> `git add <my paths>` is the unsafe step, not `git add -A`, and the safe form is a pathspec commit
+> (`git commit --only -- <paths>` / `-F - -- <paths>`), which ignores the rest of the index.
+> This sitting's own `--only` commit then found nothing left to commit, which is how it noticed.
+> **Nothing was rewritten** — the `a0f0f8e` precedent. The pool-entry correction rode the same
+> commit; the research file's own commit message was never written, so **this block and the message
+> of the commit carrying it are the only record of what that reading found**.
+>
 > **The old block, for how plan 78 was reached:**
 > **"Continue" was plan 78 step 1, and for the first time in a while file order and the live state
 > agreed on it.** The order under "The plans with work left" runs 37, 41, 42, **78**, 77, 76, 75, 74,
