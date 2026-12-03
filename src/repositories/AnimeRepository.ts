@@ -17,7 +17,7 @@ import { currentUserId, requireUserId } from '@/account/session';
 import type { ManualStatus, WatchState } from '@/domain/types';
 import { dropReasonsColumn, type DropReason } from '@/domain/dropReason';
 import { entriesToMarkWatched, type Series } from '@/domain/series';
-import { consentDestination } from '@/domain/consentGate';
+import { consentDestination, CURRENT_PRIVACY_NOTICE_VERSION } from '@/domain/consentGate';
 import { readDeviceConsentAt } from './deviceConsent';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { libraryKeys, queryClient } from './queryClient';
@@ -583,9 +583,20 @@ export async function markPrivacyConsent(): Promise<void> {
  * **It routes through `consentDestination()` rather than testing the two conditions itself**, so
  * there is exactly one module that decides what the pair of records means. The row that matters is
  * the one where both are present: `markPrivacyConsent()` upserts `now`, so a flush that fired on
- * every sign-in would quietly replace the original consent date with today's — on the very screen
- * that reports that date back (prd/18 criterion 2). `hasSession: true` is passed as a literal
- * because the caller only reaches this with a session in hand.
+ * every sign-in would quietly replace the original consent date with today's, invisibly — nothing
+ * in the client renders a consent date at all, so what it protects is §4(b)'s records duty
+ * (prd/18 criterion 2, prd/35 criterion 3). `hasSession: true` is passed as a literal because the
+ * caller only reaches this with a session in hand.
+ *
+ * **The argument is a notice version rather than a boolean as of plan 49 step 5 / prd/35**, which
+ * is the signature change that whole step is: what the gate asks is no longer "has this account
+ * consented" but "to which notice", because §14 keeps data under the rules in force when it was
+ * collected. `null` means the account carries no version — behind, never "never accepted" — and is
+ * what every caller passes today, there being no column read and nothing writing one yet. **The
+ * write this still performs is q5 (b), the trap**, and it is reachable only because no caller can
+ * yet pass a version that would flush an account that already has a stamp; **step 6 is where
+ * `markPrivacyConsent()` becomes earliest-preserving** and writes `privacy_notice_version` plus
+ * `privacy_notice_accepted_at` instead of overwriting `privacy_consented_at`.
  *
  * Returns whether it wrote, for the caller's own bookkeeping; a caller that does not care can
  * ignore it. Errors are **not** caught here: a failed write leaves the account without a stamp, and
@@ -593,9 +604,19 @@ export async function markPrivacyConsent(): Promise<void> {
  * and reports its own failure. That degradation path is the behaviour the app already has, which is
  * why this needs no error UI of its own.
  */
-export async function flushPendingPrivacyConsent(accountConsented: boolean): Promise<boolean> {
+export async function flushPendingPrivacyConsent(accountAcceptedVersion: number | null): Promise<boolean> {
   const deviceAcceptedAt = await readDeviceConsentAt();
-  if (consentDestination({ hasSession: true, deviceAcceptedAt, accountConsented }) !== 'flush') {
+  const destination = consentDestination({
+    hasSession: true,
+    deviceAcceptedAt,
+    // The device record still holds one bare ISO string, so its version is the current one wherever
+    // the record exists at all — the same placeholder app/(tabs)/index.tsx's gate passes, replaced
+    // by step 7's structured record. Mapping it any other way here would make a present record read
+    // as behind, and nothing can clear that until step 6 writes a version.
+    deviceAcceptedVersion: deviceAcceptedAt ? CURRENT_PRIVACY_NOTICE_VERSION : null,
+    accountAcceptedVersion,
+  });
+  if (destination !== 'flush') {
     return false;
   }
   await markPrivacyConsent();

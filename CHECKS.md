@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -762,6 +762,42 @@ reason to read each of these for what it actually needs before assuming it needs
   this config and no favicon, and there is no Mac here, so nothing about this is verified on that
   platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
   monochrome layer for apps that ship none, which is not what is being looked at here.
+
+- [ ] **BV. Plan 49 step 5 — the privacy gate changed shape; check it still lets you in.**
+  Written 2026-12-03. **Two commands and one cold start. No SQL, no deploy, no migration push.**
+  The subject is the one function that decides whether anyone sees the privacy notice, so the thing
+  worth looking at is that nothing about *your* launch changed.
+
+  **1. The suite and the typecheck**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** 1,737 tests in 108 suites, all green, with `__tests__/consentGate.test.ts` holding
+  **71** of them. **Failure:** any red in that file or a typecheck error. **One red is expected and
+  is not this step:** `the docs/research index stays complete` fails while
+  `docs/research/react-native-accessible-descendants.md` sits unindexed — that is a concurrent
+  session's file, untracked and not part of this commit.
+
+  **2. Start the app as you normally do and go nowhere in particular.** An already-consented
+  account (yours) should land straight in the Library, with **no privacy notice** and no spinner
+  that never resolves. **Failure:** the notice appearing for an account that accepted it long ago,
+  or appearing again after you accept it — a loop. That is the one way this change could bite, and
+  it is invisible to every test above, because the tests read the decision and you are the only one
+  who can see which screen it produced.
+
+  **3. Optional, and cheapest on web:** open the app in a fresh private window, where the device has
+  no record. **Pass:** the notice, then Accept, then the login screen — and if you sign in, the
+  Library rather than the notice a second time. **Failure:** the login screen before the notice,
+  which is the defect plan 34 existed to fix.
+
+  **What this check cannot reach, stated rather than left implied.** Nothing yet writes or reads a
+  notice version: the two columns exist only in a migration that is pending on your remote, and the
+  device record is still one bare timestamp. So the comparison this step added is **not exercised by
+  anything you can press** — plan 49 steps 6 and 7 are what make it observable, and this check is a
+  regression check on the gate, not a test of the version. Behaviour is meant to be bit-for-bit what
+  it was.
 
 - [ ] **BU. Plan 51 step 3 — the test is written; the one thing it cannot prove needs your
   dashboard.** Written 2026-12-02. **Two commands and one read at the repo root, plus one optional

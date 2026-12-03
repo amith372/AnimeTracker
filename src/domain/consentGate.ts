@@ -1,5 +1,7 @@
 // Where a cold start goes, given what the device and the account each know about the privacy
-// notice — plan 34 step 2 / prd/18-consent-before-signup.md, signed off 2026-11-09.
+// notice — plan 34 step 2 / prd/18-consent-before-signup.md, signed off 2026-11-09, with the
+// version comparison added by plan 49 step 5 / prd/35-an-age-and-a-version.md, signed off
+// 2026-11-18.
 //
 // **This function is the compliance property**, which is the whole reason it is a pure module in
 // `src/domain/` rather than a fourth `if` in `app/(tabs)/index.tsx` (prd/18 criterion 6). MAL's
@@ -12,18 +14,65 @@
 // **The device record is why there are two sources at all.** `privacy_consented_at` is a
 // `user_library_meta` column keyed to a `user_id` that does not exist yet, so an acceptance given
 // before sign-up is held on the device (`src/repositories/deviceConsent.ts`) and attached to the
-// account afterwards. Hence three inputs, not two.
+// account afterwards. Hence two sources, not one.
+//
+// **What plan 49 changed, and why it is a version rather than a boolean.** MAL's privacy policy
+// §14 lets them amend at any time and says data already collected stays under "the rules ... that
+// applied at the time the information was collected" — a floor that cannot be met at all without
+// knowing *which* notice someone accepted. So "has consented" is not a question this gate can
+// answer any more; "has consented to the notice as it reads now" is. Both sides of the decision
+// therefore carry a version, and both compare it against `CURRENT_PRIVACY_NOTICE_VERSION` below.
+// An integer rather than a hash of the notice text or a date (prd/35 q4 (a)): §14's duty attaches
+// to *material* changes, and an integer is the only one of the three a human bumps deliberately —
+// a hash re-gates on a typo and a date re-gates on an edit that changed nothing.
+//
+// **A version we cannot name is BEHIND, not absent.** `null` on either side means "accepted some
+// version that was never recorded" — every account that predates
+// `20261203000000_privacy_notice_version.sql`, and every device record written before step 7's
+// format change — and the answer for it is to show the notice. It deliberately does *not* mean
+// "never accepted": that is `privacy_consented_at` being null, which is a different column and not
+// an input here. Nothing is backfilled, because a backfill would invent per row exactly the
+// consent §4(f) exists to require (the migration's own rule, and prd/35's first edge case).
+
+/**
+ * The version of the notice text that `app/onboarding/privacy.tsx` currently shows.
+ *
+ * **Bump this by hand, and only for a change that is material** — that judgement is the reason
+ * prd/35 q4 chose an integer over a content hash, and it is a judgement an artefact cannot make.
+ * Bumping it re-gates every account and every device at the older version, which is q5 (a): the
+ * notice is shown again, the new version and a new "most recent acceptance" timestamp are written,
+ * and `privacy_consented_at` — the EARLIEST acceptance, which answers §4(b)'s records duty — is
+ * never overwritten.
+ *
+ * **1 is the text as it has stood since plan 32 step 2**, and it is not a claim that anyone
+ * accepted *this* number: nothing has ever written a version to an account or a device, so every
+ * record in existence today compares as behind. The version that first gets written anywhere is
+ * plan 49 step 6's, and the text that makes this number earn its name changes in step 7.
+ *
+ * **The cost an integer carries and the other two answers do not is that it can be forgotten** —
+ * the notice edited with the number left alone. prd/35 q7 (a) answers that with a test pairing the
+ * two, which **this step deliberately does not write**: it has to pin the notice's copy, and step 7
+ * is what rewrites that copy and bumps this number, so a pin written now would be rewritten by the
+ * same step that first exercises it. Recorded here rather than left to be noticed.
+ */
+export const CURRENT_PRIVACY_NOTICE_VERSION = 1;
 
 /**
  * The four things a cold start can do about the notice.
  *
- * - `notice` — show it. The pre-sign-up case, and also the backstop for an account that predates
- *   this plan or is being signed into from a second device (prd/18 criterion 3: this plan adds a
- *   gate in front and removes nothing).
- * - `login`  — the notice has been displayed and accepted on this device, but there is no account
- *   yet. Carry on to `/onboarding/login`, which is otherwise untouched.
- * - `flush`  — the acceptance was given before the account existed, and the account has no stamp.
- *   Write it through `markPrivacyConsent()` once, then carry on.
+ * - `notice` — show it. The pre-sign-up case; the backstop for an account that predates plan 34 or
+ *   is being signed into from a second device (prd/18 criterion 3: this plan adds a gate in front
+ *   and removes nothing); and, since plan 49, the re-gate for anyone at an older version.
+ * - `login`  — the notice as it reads now has been displayed and accepted on this device, but there
+ *   is no account yet. Carry on to `/onboarding/login`, which is otherwise untouched.
+ * - `flush`  — the acceptance was given before the account existed, or before this version of the
+ *   notice, and the account is not at the current version. **What the write must do is q5 (a), and
+ *   it is not symmetrical:** record the version and the most recent acceptance
+ *   (`privacy_notice_version`, `privacy_notice_accepted_at`) and leave `privacy_consented_at`
+ *   exactly as it is. Writing `now` into that column is q5 (b), the answer prd/35 names as the
+ *   trap, and `markPrivacyConsent()` does it today by upserting — so step 6 is where that write
+ *   becomes earliest-preserving, and until it does, no caller passes a version that can reach this
+ *   answer with a stamp already on the row.
  * - `app`    — nothing to show and nothing to write.
  */
 export type ConsentDestination = 'notice' | 'login' | 'flush' | 'app';
@@ -37,43 +86,83 @@ export interface ConsentGateInput {
    * is none — **including when storage threw or came back empty**. prd/18 criterion 4: a private
    * window, cleared site data or a throwing accessor must mean "ask again", never "assume
    * consent", so the absent case and the unreadable case are deliberately the same input here.
+   * An empty string is checked again below rather than trusted to the boundary, because failing
+   * the wrong way costs an account created without the notice and failing this way costs a tap.
    */
   deviceAcceptedAt: string | null;
   /**
-   * Whether *this account* already carries a `privacy_consented_at` stamp. The caller resolves the
-   * hook's tri-state (`usePrivacyConsent()` returns `null` for "not known yet") before calling —
-   * a spinner is not one of this function's answers, because "unknown" is not a destination.
+   * Which version of the notice that device record was an acceptance of, or `null` for a record
+   * that does not say — which is every record written before step 7's format change, and reads as
+   * behind rather than as absent (prd/35's second edge case: re-asking someone who did accept is
+   * the cost, and inventing a version they never saw is the thing that must not happen).
+   *
+   * **It is the device, not the person.** `deviceConsent.ts` is deliberately not keyed per user —
+   * "a fact about this device having displayed the notice" — which is the right scope for *having
+   * been shown a document* and the wrong scope for anything about a person. prd/35's shared-device
+   * edge case is why that asymmetry is written down: the account-side value is the one that
+   * matters, and this one is a pre-sign-up convenience.
    */
-  accountConsented: boolean;
+  deviceAcceptedVersion: number | null;
+  /**
+   * Which version of the notice *this account* has accepted (`user_library_meta`'s
+   * `privacy_notice_version`), or `null` for an account that carries no version — see the header:
+   * behind, not absent, and never backfilled.
+   *
+   * The caller resolves the hook's tri-state (`usePrivacyConsent()` returns `null` for "not known
+   * yet") before calling — a spinner is not one of this function's answers, because "unknown" is
+   * not a destination.
+   */
+  accountAcceptedVersion: number | null;
+}
+
+/**
+ * Whether a recorded version counts as having accepted the notice as it reads now.
+ *
+ * **`>=`, not `===`**, and the difference is reachable: an older bundle of the app can be running
+ * against a record written by a newer one (the web build is a static deploy and a native build is
+ * whatever is installed), and someone who accepted a *later* notice than the one this code shows
+ * has not been under-informed. Equality there would re-gate them and then write the older version
+ * back over the newer one.
+ */
+function acceptedCurrentVersion(version: number | null): boolean {
+  return version !== null && version >= CURRENT_PRIVACY_NOTICE_VERSION;
 }
 
 /**
  * The whole decision, in one place.
  *
- * **The row that matters most is the last one**: a session, a device record *and* an account stamp
- * answers `app`, not `flush`. `markPrivacyConsent()` upserts `now`, so flushing on every sign-in
- * would overwrite the original consent date, and it would do it **with no symptom at all**: nothing
- * in app/ or src/ renders that date — app/onboarding/privacy.tsx's "You accepted this notice on
- * this account" carries no date and there is no date formatter in the client — so what the earliest
- * stamp protects is the §4(b) records duty (prd/18 criterion 2), not a line on a screen. That is
- * also why losing it would go unnoticed. This comment said "the very screen that reports that date
- * back to the user" until plan 49 measured it; app/(tabs)/index.tsx:375, the call site, had it
- * right. Making the flush conditional on the *account* having no stamp, rather than on the device
- * having a record, is the difference.
+ * **The row that matters most is the last one**: a session and an account already at the current
+ * version answers `app`, not `flush`. `markPrivacyConsent()` upserts `now`, so flushing on every
+ * sign-in would overwrite the original consent date, and it would do it **with no symptom at all**:
+ * nothing in app/ or src/ renders that date — app/onboarding/privacy.tsx's "You accepted this
+ * notice on this account" carries no date and there is no date formatter in the client — so what
+ * the earliest stamp protects is the §4(b) records duty (prd/18 criterion 2, prd/35 criterion 3),
+ * not a line on a screen. That is also why losing it would go unnoticed. This comment said "the
+ * very screen that reports that date back to the user" until plan 49 measured it;
+ * app/(tabs)/index.tsx:375, the call site, had it right. Making the flush conditional on the
+ * *account* not being at the current version, rather than on the device having a record, is the
+ * difference.
  *
  * With no session the account's state is not merely irrelevant but unknowable — there is no
- * `user_id` to read a row by — so both no-session rows ignore `accountConsented` entirely.
+ * `user_id` to read a row by — so both no-session branches ignore `accountAcceptedVersion`
+ * entirely. The `login` branch compares the device's version for the reason prd/35's third edge
+ * case gives: it is the one path this plan exists to protect, so a bare presence test there would
+ * make it the one path that skips a changed notice.
  */
 export function consentDestination({
   hasSession,
   deviceAcceptedAt,
-  accountConsented,
+  deviceAcceptedVersion,
+  accountAcceptedVersion,
 }: ConsentGateInput): ConsentDestination {
   // An empty string is not an acceptance. It is what a half-written or cleared record looks like,
-  // and criterion 4 says every such case fails toward showing the notice.
-  const deviceAccepted = deviceAcceptedAt !== null && deviceAcceptedAt !== '';
+  // and criterion 4 says every such case fails toward showing the notice — including a record that
+  // somehow carries a version with no date beside it, which is half of a structured value and not
+  // an acceptance of anything.
+  const deviceAccepted =
+    deviceAcceptedAt !== null && deviceAcceptedAt !== '' && acceptedCurrentVersion(deviceAcceptedVersion);
 
   if (!hasSession) return deviceAccepted ? 'login' : 'notice';
-  if (accountConsented) return 'app';
+  if (acceptedCurrentVersion(accountAcceptedVersion)) return 'app';
   return deviceAccepted ? 'flush' : 'notice';
 }

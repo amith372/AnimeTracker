@@ -36,7 +36,7 @@ import { useAccountSession } from '@/account/accountRepository';
 import { useMalLinkStatus } from '@/account/malLinkRepository';
 import { deleteSeries, flushPendingPrivacyConsent, refetchLibrary, useHasCompletedInitialImport, useLibrary, usePrivacyConsent } from '@/repositories/AnimeRepository';
 import { useDeviceConsent } from '@/repositories/deviceConsent';
-import { consentDestination } from '@/domain/consentGate';
+import { consentDestination, CURRENT_PRIVACY_NOTICE_VERSION } from '@/domain/consentGate';
 import { MAL_LINK_LOST_MESSAGE, isMalNotLinkedError, isSessionError, userFacingMessage } from '@/repositories/errorMessage';
 import { LoadFailure } from '@/components/LoadFailure';
 import { runMonthlySync } from '@/repositories/SyncRepository';
@@ -355,30 +355,46 @@ export default function LibraryScreen() {
   // path both tokens were already in `mal_accounts`, before the user saw a word of the notice.
   //
   // `null` while any input is still unknown, which renders as the same spinner as the gates below
-  // rather than guessing. `accountConsented` collapses the hook's tri-state only once `session` is
-  // present *and* that tri-state has resolved, which is what the second clause is for — without
+  // rather than guessing. The account's answer collapses the hook's tri-state only once `session`
+  // is present *and* that tri-state has resolved, which is what the second clause is for — without
   // it, a signed-in user with a device record would read as `flush` for the frames before their
   // row arrives.
+  //
+  // **Both versions passed here are the current one wherever a record exists at all, and that is a
+  // placeholder with a date on it — plan 49 step 5 / prd/35.** `consentDestination` now asks which
+  // version of the notice each side accepted (§14: data stays under the rules in force when it was
+  // collected), and neither side can answer yet: `user_library_meta.privacy_notice_version` exists
+  // only in `20261203000000_privacy_notice_version.sql`, which is pending on the remote and which
+  // nothing writes, and the device record is still one bare ISO string. So this maps today's two
+  // booleans onto the new inputs and the destinations are bit-for-bit what they were.
+  // **Step 6 replaces the account line with the column**, step 7 replaces the device line with the
+  // version the structured record carries, and until both land a *real* `null` version must not
+  // reach here — it would read as behind, which is correct and which nothing can yet clear, so
+  // every launch would show the notice again.
   const consentInputsKnown =
     !sessionLoading && deviceAcceptedAt !== undefined && (!session || privacyConsented !== null);
   const destination = consentInputsKnown
     ? consentDestination({
         hasSession: !!session,
         deviceAcceptedAt: deviceAcceptedAt ?? null,
-        accountConsented: privacyConsented === true,
+        deviceAcceptedVersion: deviceAcceptedAt ? CURRENT_PRIVACY_NOTICE_VERSION : null,
+        accountAcceptedVersion: privacyConsented === true ? CURRENT_PRIVACY_NOTICE_VERSION : null,
       })
     : null;
 
   // The pending acceptance becoming the account's own, once. Deliberately conditional on the
-  // *account* having no stamp (which is what `destination === 'flush'` means) and not on the device
-  // having a record: markPrivacyConsent() upserts `now`, so a flush on every sign-in would replace
-  // the original consent date with today's — invisibly, since nothing on screen shows that date.
-  // On success the meta cache updates and `destination` becomes 'app', so this runs at most once;
-  // on failure nothing retries it here and the user is sent to the notice instead.
+  // *account* not being at the current notice version (which is what `destination === 'flush'`
+  // means) and not on the device having a record: markPrivacyConsent() upserts `now`, so a flush on
+  // every sign-in would replace the original consent date with today's — invisibly, since nothing
+  // on screen shows that date. On success the meta cache updates and `destination` becomes 'app',
+  // so this runs at most once; on failure nothing retries it here and the user is sent to the
+  // notice instead.
   useEffect(() => {
     if (destination !== 'flush') return;
     let cancelled = false;
-    flushPendingPrivacyConsent(false).catch(() => {
+    // `null` is "this account carries no version", which is the only value that reaches a flush
+    // today — see the mapping above for why no other one can yet.
+    flushPendingPrivacyConsent(null).catch(() => {
       if (!cancelled) setFlushFailed(true);
     });
     return () => {

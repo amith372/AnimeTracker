@@ -117,7 +117,10 @@ describe('the gate', () => {
     // The ordering *is* the compliance property (prd/18 criterion 6), so it lives in one tested
     // module. A copy of the rule inlined here is how the two drift, and this is the copy that would
     // drift silently.
-    expect(gate).toContain("import { consentDestination } from '@/domain/consentGate';");
+    // Matched as a pattern rather than as a line, because plan 49 step 5 added a second named
+    // import from the same module (the notice version the comparison is against) and a third is
+    // plausible. What is being pinned is where the decision comes from, not the import's shape.
+    expect(gate).toMatch(/import \{[^}]*consentDestination[^}]*\} from '@\/domain\/consentGate';/);
     expect(gate).toContain('const destination = consentInputsKnown');
   });
 
@@ -143,7 +146,9 @@ describe('the gate', () => {
     // sent to the notice where Accept writes directly and reports its own error. No retry loop and
     // no error UI of its own — that degradation path is what the screen already did.
     expect(gate).toContain("if (destination !== 'flush') return;");
-    expect(gate).toContain('flushPendingPrivacyConsent(false)');
+    // `null`, not `false`, since plan 49 step 5: the argument is the account's notice version and
+    // the only value that can reach a flush today is "this account carries none".
+    expect(gate).toContain('flushPendingPrivacyConsent(null)');
     expect(gate).toContain('setFlushFailed(true)');
     expect(gate.match(/flushPendingPrivacyConsent\(/g)).toHaveLength(1);
   });
