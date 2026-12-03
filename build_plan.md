@@ -380,6 +380,23 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
+> ### ⚠️ The sixth concurrent collision, 2026-12-03 — and `git add -A` was not the cause this time
+>
+> **Plan 49 step 5's commit (`5137bdf`) carries two files this sitting never wrote**:
+> `docs/research/react-native-accessible-descendants.md` and the `docs/research/README.md` line that
+> indexes it, both the concurrent session's. **This sitting staged seven paths by name**, exactly as
+> the standing lesson says, and `git status` showed those two unstaged and untracked at that moment —
+> the other session staged them into the **shared index** in the gap between that `git add` and the
+> `git commit`. **So the lesson needs widening: naming your own paths to `git add` is not enough**,
+> because the index is shared and the commit reads it whole a moment later. **What is actually safe is
+> `git commit -F - -- <paths>`**, which commits the named paths and ignores everything else in the
+> index; this note's own commit uses it, and that is the form to prefer from here.
+>
+> **Nothing was rewritten**, for the reason the fifth collision records: the other session was live,
+> and rewriting shared history under it is worse than a commit that carries a file it does not
+> mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
+> before its index line, and it was green again before the commit.
+>
 > ### Letter for the next check written: **`BW`** — ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BV` went to plan 49 step 5 on 2026-12-03.** **Both reads agreed** — this line and `CHECKS.md`'s
