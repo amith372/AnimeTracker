@@ -319,6 +319,47 @@ check the user runs, and stop.
 > commit; the research file's own commit message was never written, so **this block and the message
 > of the commit carrying it are the only record of what that reading found**.
 >
+> ### A THIRD non-code sitting, 2026-12-03 — **the second owed vendor read, and it RETIRES the question it was asked rather than answering it**
+>
+> **Swept again: still no unbuilt non-code step anywhere in this file.** Only plan 49 had moved
+> (step 5 landed, it resumes at **step 6**, which is code; step 8's research appendix is still
+> blocked on rows 1 and 4). One owed item was opened that earlier sweeps had not:
+> `docs/research/mal-4b-notice.md`'s four placeholders — **they are the user's own details plus the
+> owed Render URL, so they are not a session's to fill.** So a pick again, and the pick was the
+> **second** read-and-paid candidate's owed fact.
+>
+> **`docs/research/supabase-anonymous-signin-limits.md`.** The cap exists and is documented four
+> times over — **30 per hour per IP**, default on, `429 over_request_rate_limit` — agreed by three
+> doc pages *and* `supabase/auth` v2.199.0's own `default:"30"`. ⚠️ **AND IT DECIDES NOTHING, WHICH
+> IS THE FINDING.** The cap bounds **sessions**; the §6 burden would come from **invocations**, and
+> **no first-party page documents any inbound rate limit on an Edge Function at all**. One session,
+> minted far inside a limit of 30, drives the `details` phase without bound. **A candidate's named
+> DECIDING FACT is a hypothesis too — that is the fifth form of this lesson**, after its subject, its
+> claim, its hazard and its cost. The entry said "ask for it before designing anything"; the honest
+> answer is that there was nothing to wait for.
+>
+> **What actually bounds MAL is ours, and neither candidate said so**: `fetchDetails` is
+> **cache-first**, so an id costs MAL at most once per 30-day TTL however many sessions ask. And the
+> fallback worry — fill `api_cache` instead — **is already a landed plan** (61 made `detail:`
+> `service_role`-only). **So this candidate is now a §6 judgment with a 30-day cache in front of it,
+> not a missing measurement.** Both corrected entries are under "What is still owed".
+>
+> **Candidate 3 was re-measured in the same sitting and is the only one of the three whose claims all
+> held** — two line numbers had drifted, so it now cites constant names.
+>
+> **One comment fixed, and it is the class `CLAUDE.md` says no test can see.**
+> `src/account/guestMode.ts` claimed `continueAsGuest` "resumes, if one is already active". **It never
+> resumes**: `signInAnonymously` is an unconditional `POST /signup` with no `getSession`, no early
+> return and no lock (auth-js **2.112.2**, verified in `node_modules`), so two concurrent calls make
+> two users. Behaviour is unchanged and correct — session restore out of AsyncStorage is what makes a
+> guest survive a relaunch — but the stated mechanism was false. **Comment only.**
+>
+> **No letter: both subjects are documents, and the comment fix is one too. `BW` stays free.** Gate
+> was `npx tsc --noEmit` and `npx jest`. **Five of the reading's claims were spot-checked against
+> `node_modules` and `config.toml` before any of it was acted on** — a subagent's report is not a
+> source — and all five held. The GoTrue and docs claims are not locally checkable and are carried as
+> the file's own citations.
+>
 > **The old block, for how plan 78 was reached:**
 > **"Continue" was plan 78 step 1, and for the first time in a while file order and the live state
 > agreed on it.** The order under "The plans with work left" runs 37, 41, 42, **78**, 77, 76, 75, 74,
@@ -2279,20 +2320,48 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 >   enabled, and the anon key ships in the public web bundle — so a stranger can mint a session and
 >   drive **100 MAL `anime/{id}` fetches per call at concurrency 10** through our Client ID. That is
 >   guardrail #3's §6 duty, which carries no number, **and it is ours to discharge rather than a clause
->   with a threshold in it.** **NOT established from this machine, and it is the thing that decides
->   whether this matters: Supabase's own per-IP cap on anonymous sign-ups is a dashboard read.** Ask
->   for it before designing anything.
+>   with a threshold in it.** ~~**NOT established from this machine, and it is the thing that decides
+>   whether this matters: Supabase's own per-IP cap on anonymous sign-ups is a dashboard read.**~~
+>   **THE READ IS DONE, 2026-12-03 — `docs/research/supabase-anonymous-signin-limits.md` — AND THE
+>   FACT THIS ENTRY WAS WAITING ON DECIDES NOTHING.** The cap is real and documented four times over
+>   (**30 per hour per IP**, default on, 429 on breach, and `supabase/auth` v2.199.0's own
+>   `default:"30"` agrees), **but it bounds SESSIONS where the burden would come from INVOCATIONS** —
+>   and **no first-party page documents any inbound rate limit on an Edge Function at all**, Supabase's
+>   own answer being a bring-your-own-Redis tutorial. A session's JWT lasts an hour, so **one**
+>   anonymous sign-in, far inside a limit of 30, drives this phase without bound; an abuser never
+>   mints a 31st. **So do not design against the cap.** The dashboard read is still worth one glance
+>   (Authentication → Rate Limits, expect 30) but it is no longer a gate on anything.
+>   **TWO THINGS MEASURED IN THE REPO THE SAME DAY THAT NARROW THIS ENTRY, AND IT STATES NEITHER.**
+>   First, **`fetchDetails` IS CACHE-FIRST** (`mal-import/index.ts`:104-120 fetches only the cache
+>   *misses*), so replaying the same 100 ids costs MAL **nothing** after the first call, and the real
+>   ceiling is **one request per id per 30-day TTL however many sessions ask** — the catalogue per TTL
+>   window, not the call count. **What bounds MAL here is ours, not Supabase's.** Second, the obvious
+>   fallback worry — fill `api_cache` instead — **is already a landed plan**: plan 61 made the
+>   `detail:` key space **`service_role`-only** (`20261126000000`), so no client can write it.
+>   **The code half of the entry holds exactly**: `:126-138` gates `details` on any `auth.uid()` with
+>   a comment saying so deliberately, caps at 100 ids, and `verify_jwt` is on (only
+>   `mal-oauth-callback` is exempt in `config.toml`). **What is left is a judgment about §6 with a
+>   30-day cache in front of it, not a missing fact** — and CAPTCHA, not a lower cap, is Supabase's
+>   own documented mitigation. ⚠️ **A further trap for whoever takes this: Supabase NEVER deletes
+>   anonymous users, and its remedy is `delete from auth.users` — SQL this project cannot run.**
 > - **`mal-import`'s own bound sits above the ceiling plan 55 measured.** `MAX_IDS_PER_REQUEST = 100`
 >   with `DETAIL_CONCURRENCY = 10` is ten sequential waves, each capped at `_shared/malProxy.ts`'s
 >   `REQUEST_TIMEOUT_MS` of 20 s — **200 s worst case against the 150 s request idle timeout**
 >   `docs/research/supabase-edge-function-limits.md` records and plan 55 step 3 derived its chunk size
->   from. **NOT live**: the only caller batches 25 (`src/repositories/ImportRepository.ts`:58 →
+>   from. **NOT live**: the only caller batches 25 (`DETAIL_BATCH_SIZE`, `ImportRepository.ts`:**67** →
 >   three waves, ~60 s), and the comment beside the constant says so ("the client batches to well under
 >   this anyway"). So it is **a bound derived from nothing sitting above a measured platform ceiling**,
 >   in the heaviest MAL caller in the app — the same defect plan 55 fixed on the push path, left
 >   standing on the import path. Same family, same file: **`fetchWholeList`'s `while (page.paging.next)`
 >   loop has no budget at all**, and `_shared/malAuth.ts`:20's refresh `fetch` still carries no
 >   `AbortSignal` (plan 55 recorded that one as its own defect and did not fix it).
+>   **RE-MEASURED 2026-12-03 and ALL FIVE CLAIMS HOLD** — `DETAIL_CONCURRENCY = 10` (:26),
+>   `MAX_IDS_PER_REQUEST = 100` (:28) under the comment this entry quotes (:27),
+>   `REQUEST_TIMEOUT_MS = 20_000` (`malProxy.ts`:11), the unbudgeted `while (page.paging.next)`
+>   (`mal-import/index.ts`:66), and the refresh `fetch` with no signal — **but TWO LINE NUMBERS HAD
+>   DRIFTED**: the batch size is `:67` not `:58`, and the refresh `fetch` is `malAuth.ts`:**21** not
+>   :20. **Cite the constant names, not the lines.** This is the only one of the three candidates
+>   whose claims all survived contact unchanged.
 >
 > **And one candidate this round KILLED by measuring it, so nobody pays for it twice:** the persisted
 > query blob and the Supabase session share one AsyncStorage store, whose Android backing has a default

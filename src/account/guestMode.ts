@@ -19,7 +19,13 @@
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 import { useAccountSession, type AccountAuthResult } from './accountRepository';
 
-/** Starts (or resumes, if one is already active) an anonymous session. */
+/** Starts a NEW anonymous session — it never resumes one, and the "or resumes" this used to claim
+ * was false. `signInAnonymously` is an unconditional `POST /signup` with no `getSession` read, no
+ * early return and no lock (auth-js 2.112.2, `GoTrueClient.ts`:804), so two concurrent calls make
+ * two users. What makes a guest survive a relaunch is session restore out of AsyncStorage, not
+ * anything here. The behaviour is still right, because the only call site is reached when there is
+ * no session — see `docs/research/supabase-anonymous-signin-limits.md` finding 7, and note the
+ * 30-per-hour-per-IP cap recorded there applies to this call. */
 export async function continueAsGuest(): Promise<AccountAuthResult> {
   if (!isSupabaseConfigured) {
     return { success: false, message: 'Accounts aren’t set up yet — Supabase isn’t configured.' };
