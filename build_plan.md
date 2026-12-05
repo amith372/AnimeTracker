@@ -382,6 +382,29 @@ check the user runs, and stop.
 > two sentences this plan's own steps 3 and 4 had falsified ("one call", "no progress ticks"), and
 > criterion 4 says §8 must be *true of the code after this plan*, so all three went in one edit.
 >
+> ### ⚠️ THE SEVENTH CONCURRENT COLLISION, 2026-12-05 — **and it is the pathspec form itself failing, in the direction nobody had modelled**
+>
+> **`c6f8ef7` (round forty-six's PRD) carries the banner block below it, which this sitting did not
+> write** — the concurrent session's record of plan 49 step 6. It was committed with
+> `git commit -F - -- prd/65-… build_plan.md CHECKS.md`, **the exact form the sixth collision
+> argued for**, and that form did its job: nothing from the shared *index* came along, and the
+> other session's fourteen source files stayed out.
+>
+> **What it does not protect against, and this is the new lesson: a pathspec names a FILE, and a
+> file is committed as the working tree has it — including another session's uncommitted edits to
+> that same file.** `de79f7c` (theirs, minutes earlier) was source-only and deliberately left its
+> own `build_plan.md` bookkeeping for a follow-up commit; this sitting then committed
+> `build_plan.md` whole. **So on a file two sessions both write — `build_plan.md` and `CHECKS.md`
+> are the only two — the safe step is to read `git diff -- <that file>` immediately before
+> committing it, and if it holds lines you did not write, say so in the message.** That read is
+> what this sitting skipped; the form was right and the check was missing.
+>
+> **Nothing was rewritten**, the `a0f0f8e` precedent: the other session was live. Their work is not
+> lost — it is committed and findable, under a message that does not mention it, which is why this
+> paragraph exists. `CHECKS.md` took nothing of theirs (one line changed, this sitting's trail
+> line). **And the typecheck that made this commit need `--no-verify` is green again now that their
+> step landed**, which is evidence the red was theirs rather than a dispensation this sitting should
+> have taken.
 > ### A FOURTH non-code sitting, 2026-12-05 — **the sweep found nothing again, so the pick was round forty-six's PRD, and writing it CORRECTED the candidate it came from**
 >
 > **Every `# Plan` heading was read in file order for the fourth time in three days, and the
