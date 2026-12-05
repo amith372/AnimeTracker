@@ -504,19 +504,40 @@ export async function addImportedSeries(items: ReconcileSeries[]): Promise<{ add
 async function fetchLibraryMeta(userId: string): Promise<LibraryMeta> {
   const { data, error } = await supabase
     .from('user_library_meta')
-    .select('initial_import_completed_at, privacy_consented_at')
+    .select('initial_import_completed_at, privacy_consented_at, privacy_notice_version')
     .eq('user_id', userId)
     .maybeSingle();
   if (error) throw error;
   return {
     initialImportCompletedAt: data?.initial_import_completed_at ?? null,
     privacyConsentedAt: data?.privacy_consented_at ?? null,
+    privacyNoticeVersion: data?.privacy_notice_version ?? null,
   };
 }
 
 interface LibraryMeta {
   initialImportCompletedAt: string | null;
+  /**
+   * The EARLIEST acceptance, and the one value on this row that is never overwritten — §4(b)'s
+   * records duty and MAL's privacy policy §14 ("the rules that applied at the time the information
+   * was collected"). `null` means no notice has ever been accepted on this account, which is a
+   * different thing from `privacyNoticeVersion` being null.
+   */
   privacyConsentedAt: string | null;
+  /**
+   * Which notice that acceptance was of — the column added by
+   * `20261203000000_privacy_notice_version.sql` and read here from plan 49 step 6 onwards.
+   *
+   * `null` is BEHIND, never absent: every account that predates that migration carries one, and
+   * nothing is backfilled, because a backfill would invent per row exactly the consent §4(f)
+   * exists to require. The gates compare it with `acceptedCurrentVersion`, never for presence.
+   *
+   * `privacy_notice_accepted_at` — the MOST RECENT acceptance, written beside it — is deliberately
+   * not read: nothing in the app shows a consent date (there is no date formatter in `app/` or
+   * `src/`), so it is a records value with no reader, and selecting a column no gate consults would
+   * only invite one.
+   */
+  privacyNoticeVersion: number | null;
 }
 
 /** Marks onboarding import as done — see supabase/migrations/20260812000000_direct_postgres.sql's
@@ -544,14 +565,41 @@ export async function markInitialImportComplete(): Promise<void> {
   // the user who just finished importing straight back to the notice they already accepted.
   queryClient.setQueryData<LibraryMeta>(libraryKeys.meta(userId), (previous) => ({
     privacyConsentedAt: previous?.privacyConsentedAt ?? null,
+    privacyNoticeVersion: previous?.privacyNoticeVersion ?? null,
     initialImportCompletedAt: now,
   }));
 }
 
 /**
- * Records that the user accepted the privacy notice (plan 1 step 5½). Upsert, not update: a brand
- * new account has no user_library_meta row yet, and consent is the first thing written to it —
- * before the import that normally creates it.
+ * Records that the user accepted the privacy notice (plan 1 step 5½), **and does it without ever
+ * overwriting the earliest acceptance — plan 49 step 6 / prd/35-an-age-and-a-version.md.**
+ *
+ * This function used to be one unconditional `upsert({ privacy_consented_at: now })`, which is
+ * exactly prd/35 q5 (b): the answer that PRD names as *the trap*, because re-gating an account
+ * carelessly replaces the original consent date with today's and does it with **no symptom at
+ * all** — nothing in `app/` or `src/` renders a consent date, so what is lost is the §4(b) records
+ * answer and §14's "the rules that applied at the time the information was collected", not a line
+ * on a screen. Until this step there was no version anyone could be behind on, so the trap was
+ * unreachable rather than avoided; q5 (a) makes it reachable, which is why the shape below is the
+ * step's own deliverable.
+ *
+ * **Two statements, not one upsert with a conditional value**, and the difference is the point: the
+ * branch that runs for an account that already has a stamp is an `update` whose column list does
+ * not mention `privacy_consented_at` at all, so it *cannot* overwrite it. A single upsert passing
+ * `existing ?? now` would be correct only for as long as the value it read was, and would express
+ * the trap in code that looked right. `__tests__/consentGate.test.ts` asserts that asymmetry over
+ * this function's source, because no behavioural test can see a date quietly replaced by another
+ * valid date.
+ *
+ * **The read is fresh rather than cached**, which costs one round trip on a press that happens
+ * once per account per notice version. What branches on it is whether this write may touch the
+ * earliest stamp, and a stale `null` there is the one mistake that nothing afterwards can undo. It
+ * also throws before anything is written if the read fails, which is the right direction: the
+ * account keeps whatever it had and the existing gate sends the user back to the notice.
+ *
+ * Still an upsert on the first branch, for the original reason: a brand-new account has no
+ * `user_library_meta` row yet, and consent is the first thing written to it — before the import
+ * that normally creates it.
  *
  * Same setQueryData-not-invalidate reasoning as markInitialImportComplete above, and for the same
  * concrete reason: the caller navigates away immediately, so an invalidation of this now-inactive
@@ -561,13 +609,31 @@ export async function markInitialImportComplete(): Promise<void> {
 export async function markPrivacyConsent(): Promise<void> {
   const userId = await requireLibraryUserId();
   const now = new Date().toISOString();
-  const { error } = await supabase
-    .from('user_library_meta')
-    .upsert({ user_id: userId, privacy_consented_at: now });
+  const existing = await queryClient.fetchQuery({
+    queryKey: libraryKeys.meta(userId),
+    queryFn: () => fetchLibraryMeta(userId),
+  });
+  // The version and the most recent acceptance, written on both branches. `privacy_notice_version`
+  // is what every gate in the app now compares, and `privacy_notice_accepted_at` is the records
+  // value beside it that no screen reads (see LibraryMeta's note on why it is not selected back).
+  const noticeAccepted = {
+    privacy_notice_version: CURRENT_PRIVACY_NOTICE_VERSION,
+    privacy_notice_accepted_at: now,
+  };
+  const { error } =
+    existing.privacyConsentedAt === null
+      ? // Nothing recorded, so this acceptance *is* the earliest one: all three values, and an
+        // upsert because the row may not exist yet.
+        await supabase.from('user_library_meta').upsert({ user_id: userId, privacy_consented_at: now, ...noticeAccepted })
+      : // There is an earliest acceptance. This statement does not name the column that holds it.
+        await supabase.from('user_library_meta').update(noticeAccepted).eq('user_id', userId);
   if (error) throw error;
   queryClient.setQueryData<LibraryMeta>(libraryKeys.meta(userId), (previous) => ({
     initialImportCompletedAt: previous?.initialImportCompletedAt ?? null,
-    privacyConsentedAt: now,
+    // The cache mirrors the write: `now` only where there was nothing, so a re-gate leaves the
+    // original date in the cache exactly as it left it in Postgres.
+    privacyConsentedAt: previous?.privacyConsentedAt ?? now,
+    privacyNoticeVersion: CURRENT_PRIVACY_NOTICE_VERSION,
   }));
 }
 
@@ -591,12 +657,11 @@ export async function markPrivacyConsent(): Promise<void> {
  * **The argument is a notice version rather than a boolean as of plan 49 step 5 / prd/35**, which
  * is the signature change that whole step is: what the gate asks is no longer "has this account
  * consented" but "to which notice", because §14 keeps data under the rules in force when it was
- * collected. `null` means the account carries no version — behind, never "never accepted" — and is
- * what every caller passes today, there being no column read and nothing writing one yet. **The
- * write this still performs is q5 (b), the trap**, and it is reachable only because no caller can
- * yet pass a version that would flush an account that already has a stamp; **step 6 is where
- * `markPrivacyConsent()` becomes earliest-preserving** and writes `privacy_notice_version` plus
- * `privacy_notice_accepted_at` instead of overwriting `privacy_consented_at`.
+ * collected. `null` means the account carries no version — behind, never "never accepted". **Since
+ * plan 49 step 6 that value is the column itself** rather than a placeholder derived from whether a
+ * stamp exists, and the write it leads to is earliest-preserving: `markPrivacyConsent()` records
+ * the version and the most recent acceptance and leaves `privacy_consented_at` alone, which is
+ * q5 (a) rather than q5 (b).
  *
  * Returns whether it wrote, for the caller's own bookkeeping; a caller that does not care can
  * ignore it. Errors are **not** caught here: a failed write leaves the account without a stamp, and
@@ -624,20 +689,27 @@ export async function flushPendingPrivacyConsent(accountAcceptedVersion: number 
 }
 
 /**
- * The consent timestamp itself, read once — not the boolean usePrivacyConsent() gives a gate.
- * buildTastePayload (plan 1 step 6) wants the value rather than a yes/no because it refuses to
- * build a payload without one, and "the gate said yes" is a weaker thing to hold than the stamp
- * that says when. Reads through the TanStack cache the two cold-start gates already populated, so
- * on the normal path this costs no round trip.
+ * Which notice this account has accepted, read once — the input the two payload gates take.
+ *
+ * **It was the consent timestamp until plan 49 step 6 / prd/35.** `buildTastePayload` and
+ * `buildGeneratorPayload` both used to test that stamp for presence, and §14 does not let them:
+ * data stays under the rules in force when it was collected, so what the last gate in front of the
+ * only data that leaves this app has to know is *which* notice was accepted, not that one was.
+ * Both compare this with `acceptedCurrentVersion`, so `null` — an account carrying no version —
+ * refuses, as does a signed-out caller.
+ *
+ * Reads through the TanStack cache the two cold-start gates already populated, so on the normal
+ * path this costs no round trip. (markPrivacyConsent's read is deliberately *not* this one: it
+ * fetches fresh, because what branches on its answer cannot be undone.)
  */
-export async function getPrivacyConsentedAtOnce(): Promise<string | null> {
+export async function getAcceptedNoticeVersionOnce(): Promise<number | null> {
   const userId = await currentUserId();
   if (!userId) return null;
   const meta = await queryClient.ensureQueryData({
     queryKey: libraryKeys.meta(userId),
     queryFn: () => fetchLibraryMeta(userId),
   });
-  return meta.privacyConsentedAt;
+  return meta.privacyNoticeVersion;
 }
 
 /**
@@ -655,21 +727,37 @@ export async function markLastSync(): Promise<void> {
 /** Reactive check for whether onboarding import has completed — gates Library vs. Reconcile.
  * Tri-state preserved from the old hook: null means "still loading/unknown", not "no". */
 export function useHasCompletedInitialImport(): boolean | null {
-  return useLibraryMetaFlag((meta) => meta.initialImportCompletedAt != null);
+  return useLibraryMetaValue((meta) => meta.initialImportCompletedAt != null) ?? null;
 }
 
-/** Reactive check for whether this account has accepted the privacy notice — gates the whole app
- * (app/(tabs)/index.tsx), since §4(f) ties consent to the policy generally and not to one feature.
- * Tri-state like the import gate: null is "unknown yet", which must not be read as "no" or a
- * consented user flashes the notice on every cold start. */
-export function usePrivacyConsent(): boolean | null {
-  return useLibraryMetaFlag((meta) => meta.privacyConsentedAt != null);
+/**
+ * Which notice this account has accepted — the reactive half of the gate on
+ * app/(tabs)/index.tsx, and what the notice screen reads to decide whether to offer Accept.
+ *
+ * **It replaced `usePrivacyConsent(): boolean | null` in plan 49 step 6 / prd/35.** That hook
+ * answered "is there a stamp", which §14 does not let a gate ask any more (data stays under the
+ * rules in force when it was collected), and it was deliberately removed rather than left beside
+ * this one: a presence check still in reach is how the next gate gets written against the wrong
+ * question.
+ *
+ * **Three values, and the third is why this one is not `number | null`.** `undefined` is "not
+ * known yet" — no session resolved, or the row still in flight — and it must not be read as "no
+ * version", or a consented user flashes the notice on every cold start. `null` is an account that
+ * carries no version, which *is* an answer: behind. A number is the version itself, compared by
+ * `acceptedCurrentVersion` rather than by the caller.
+ */
+export function useAcceptedNoticeVersion(): number | null | undefined {
+  return useLibraryMetaValue((meta) => meta.privacyNoticeVersion);
 }
 
 /** The shared half of the two gates above: one query over the singleton meta row, read through a
  * selector. Both hooks mount the same query key, so the two gates on the Library screen cost one
- * request between them, not one each. */
-function useLibraryMetaFlag(select: (meta: LibraryMeta) => boolean): boolean | null {
+ * request between them, not one each.
+ *
+ * Returns `undefined` for "not known yet" and the selector's own value otherwise — generic since
+ * plan 49 step 6, because one of the two gates now reads a version rather than a flag, and
+ * `number | null` cannot borrow `null` for "unknown" the way a boolean gate could. */
+function useLibraryMetaValue<T>(select: (meta: LibraryMeta) => T): T | undefined {
   const { session, loading: sessionLoading } = useAccountSession();
   const userId = session?.user.id ?? null;
   const query = useQuery({
@@ -677,10 +765,10 @@ function useLibraryMetaFlag(select: (meta: LibraryMeta) => boolean): boolean | n
     queryFn: () => fetchLibraryMeta(userId!),
     enabled: !!userId,
   });
-  if (sessionLoading || !userId) return null;
-  // A failed read answers "unknown", not "no" — the caller renders a spinner for null, which beats
+  if (sessionLoading || !userId) return undefined;
+  // A failed read answers "unknown", not "no" — the caller renders a spinner for it, which beats
   // either gate firing on a dropped connection (sending a user who has already imported back
   // through reconcile, or re-showing a notice they accepted).
-  if (query.isPending || !query.data) return null;
+  if (query.isPending || !query.data) return undefined;
   return select(query.data);
 }

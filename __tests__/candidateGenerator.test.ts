@@ -14,6 +14,7 @@ import {
   TITLE_MATCH_THRESHOLD,
   titleSimilarity,
 } from '@/domain/candidateGenerator';
+import { CURRENT_PRIVACY_NOTICE_VERSION } from '@/domain/consentGate';
 import type { Series } from '@/domain/series';
 import type { TasteProfile } from '@/domain/tasteProfile';
 
@@ -174,14 +175,29 @@ describe('isWithinObscurityCeiling', () => {
 
 describe('buildGeneratorPayload', () => {
   test('refuses before the privacy notice has been accepted', () => {
+    // `null` is an account carrying no notice version — every account that predates
+    // `20261203000000_privacy_notice_version.sql`.
     expect(() => buildGeneratorPayload(PROFILE, [series('Monster')], null)).toThrow(/privacy notice/i);
+  });
+
+  test('refuses an account that accepted an OLDER notice, and allows one that accepted a later', () => {
+    // Plan 49 step 6 / prd/35: §14 keeps data under the rules in force when it was collected, so
+    // the question is which notice was accepted and not whether one ever was. `>=` rather than
+    // `===` because a deployed bundle can be older than the row it reads — see the twin of this
+    // test in __tests__/tasteProfile.test.ts, which the two gates must keep agreeing with.
+    expect(() => buildGeneratorPayload(PROFILE, [series('Monster')], CURRENT_PRIVACY_NOTICE_VERSION - 1)).toThrow(
+      /privacy notice/i,
+    );
+    expect(() =>
+      buildGeneratorPayload(PROFILE, [series('Monster')], CURRENT_PRIVACY_NOTICE_VERSION + 1),
+    ).not.toThrow();
   });
 
   test('sends the profile and every tracked title, sorted', () => {
     const payload = buildGeneratorPayload(
       PROFILE,
       [series('Mushishi'), series('Aria the Animation'), series('Monster')],
-      '2026-10-11T00:00:00.000Z',
+      CURRENT_PRIVACY_NOTICE_VERSION,
     );
     expect(payload.profile).toBe(PROFILE);
     expect(payload.exclude).toEqual(['Aria the Animation', 'Monster', 'Mushishi']);
@@ -190,7 +206,7 @@ describe('buildGeneratorPayload', () => {
   test('carries nothing but the profile and the titles', () => {
     // The compliance position in one assertion: no id, no MAL id, no status, no email. Asserted on
     // the serialized body, as step 6's payload test is, because that is what actually leaves.
-    const payload = buildGeneratorPayload(PROFILE, [series('Monster')], '2026-10-11T00:00:00.000Z');
+    const payload = buildGeneratorPayload(PROFILE, [series('Monster')], CURRENT_PRIVACY_NOTICE_VERSION);
     expect(Object.keys(payload).sort()).toEqual(['exclude', 'profile']);
     const body = JSON.stringify(payload);
     expect(body).not.toContain('id-Monster');

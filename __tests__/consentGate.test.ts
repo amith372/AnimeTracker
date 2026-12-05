@@ -345,6 +345,54 @@ describe('the flush, as written', () => {
   });
 });
 
+describe('the account write, as written', () => {
+  // Plan 49 step 6. Not a unit test for the same reason the flush above is not one — AnimeRepository
+  // reaches the Supabase client — and the property is one **no behavioural test can see at all**: a
+  // consent date quietly replaced by another perfectly valid date looks exactly like a correct one,
+  // and nothing in the app renders it, so the first symptom would be a §4(b) records question
+  // nobody could answer.
+  const source = read('src/repositories/AnimeRepository.ts');
+  const fn = source.slice(source.indexOf('export async function markPrivacyConsent'));
+  const body = fn.slice(0, fn.indexOf('\n}\n') + 2);
+  // Comment lines stripped, because this function's own comments quote the column name repeatedly
+  // and a count that included them would be counting prose.
+  const code = body.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
+
+  test('names the earliest-acceptance column exactly once, and only where there is none to lose', () => {
+    // prd/35 q5 (a) against q5 (b), the answer the PRD names as the trap: re-gating is allowed to
+    // write a version and a new "most recent" date, and is not allowed to touch
+    // `privacy_consented_at`. The asymmetry is structural rather than conditional — the branch for
+    // an account that already has a stamp is an `update` whose column list does not mention it — so
+    // what is asserted is that the column appears once in this function's code, after the test for
+    // its absence.
+    expect(code.match(/privacy_consented_at/g)).toHaveLength(1);
+    const guardAt = code.indexOf('existing.privacyConsentedAt === null');
+    expect(guardAt).toBeGreaterThan(-1);
+    expect(code.indexOf('privacy_consented_at')).toBeGreaterThan(guardAt);
+    expect(code).toContain('.update(noticeAccepted)');
+  });
+
+  test('records the version on both branches', () => {
+    // The other half of q5 (a), and the half a reader is likelier to drop: an account re-gated and
+    // then left at its old version would be shown the notice again on every launch.
+    expect(code).toContain('privacy_notice_version: CURRENT_PRIVACY_NOTICE_VERSION');
+    expect(code).toContain('privacy_notice_accepted_at: now');
+    // Named in both branches: spread into the insert that also stamps the earliest acceptance, and
+    // the whole of the update for an account that already has one.
+    expect(code).toContain('...noticeAccepted');
+    expect(code).toContain('.update(noticeAccepted)');
+  });
+
+  test('reads the row fresh rather than through the cache', () => {
+    // What branches on that read is whether this write may touch the earliest stamp, and a stale
+    // `null` there is the one mistake nothing afterwards can undo. `ensureQueryData` — which the
+    // read gates use, and which hands back whatever is cached — would be the wrong call here, and
+    // it is the call a reader economising on a round trip would reach for.
+    expect(code).toContain('queryClient.fetchQuery(');
+    expect(code).not.toContain('ensureQueryData');
+  });
+});
+
 describe('the device record, as written', () => {
   // Same reason: deviceConsent.ts imports AsyncStorage.
   const source = read('src/repositories/deviceConsent.ts');

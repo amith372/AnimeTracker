@@ -26,7 +26,7 @@ import {
   tasteFingerprint,
   type TasteProfile,
 } from '@/domain/tasteProfile';
-import { getAllSeriesOnce, getPrivacyConsentedAtOnce, useLibrary } from './AnimeRepository';
+import { getAcceptedNoticeVersionOnce, getAllSeriesOnce, useLibrary } from './AnimeRepository';
 import { libraryKeys, queryClient } from './queryClient';
 
 /** The stored row, as the screen needs it: the profile plus whether the library has moved since. */
@@ -159,11 +159,13 @@ export async function generateTasteProfile(): Promise<TasteProfile> {
     throw new Error('Not enough watched or dropped series yet to describe your taste.');
   }
 
-  // Throws if consent is null — the client-side half of the gate. The Edge Function re-checks it
-  // against Postgres, so this failing open could still not leak a library; see
-  // supabase/functions/taste-profile's header.
-  const consentedAt = await getPrivacyConsentedAtOnce();
-  const payload = buildTastePayload(series, consentedAt);
+  // Throws unless this account has accepted the notice as it reads now — the client-side half of
+  // the gate. The Edge Function re-checks the same thing against Postgres, so this failing open
+  // could still not leak a library; see supabase/functions/taste-profile's header. The input is a
+  // notice version rather than the consent timestamp since plan 49 step 6 / prd/35: §14 keeps data
+  // under the rules in force when it was collected, so "ever consented" is not the question.
+  const acceptedNoticeVersion = await getAcceptedNoticeVersionOnce();
+  const payload = buildTastePayload(series, acceptedNoticeVersion);
   const fingerprint = tasteFingerprint(series);
 
   const { profile: raw } = await callTasteProfile(payload);

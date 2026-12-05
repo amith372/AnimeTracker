@@ -34,7 +34,7 @@ import {
 } from '@/domain/candidateGenerator';
 import type { Series } from '@/domain/series';
 import { isGroupableMediaType } from '@/domain/seriesGrouping';
-import { getPrivacyConsentedAtOnce } from './AnimeRepository';
+import { getAcceptedNoticeVersionOnce } from './AnimeRepository';
 import { getTasteProfileOnce } from './TasteProfileRepository';
 import { getTitleResolutionCached } from './apiCache';
 
@@ -165,9 +165,12 @@ export async function fetchGeneratedCandidates(
     // which is the distinction this branch does not belong on the wrong side of.
     if (!profile) return { malIds: [], notice: null };
 
-    const consentedAt = await getPrivacyConsentedAtOnce();
-    // Throws without consent (the client-side half of the gate); the Edge Function re-checks it.
-    const payload = buildGeneratorPayload(profile, library, consentedAt);
+    const acceptedNoticeVersion = await getAcceptedNoticeVersionOnce();
+    // Throws unless this account has accepted the notice as it reads now (the client-side half of
+    // the gate); the Edge Function re-checks the same thing. A version rather than the old consent
+    // timestamp since plan 49 step 6 — see buildGeneratorPayload for why §14 makes that the
+    // question.
+    const payload = buildGeneratorPayload(profile, library, acceptedNoticeVersion);
 
     const { titles } = await callTasteCandidates(payload);
     const worthResolving = acceptableSuggestions(titles, payload.exclude);

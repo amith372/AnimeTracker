@@ -33,11 +33,19 @@ export const PERSISTED_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 86,400,000
  *
  * The same hazard `CLAUDE.md`'s Conventions make a standing rule for `api_cache` keys: an old
  * entry is still valid JSON, so nothing refetches it and a renamed or removed field silently
- * reads `undefined`. Here the stored shape is `Series[]` as `seriesMapping.ts` builds it — **bump
- * this whenever that shape changes**, or one launch after the change paints last night's rows
- * through this version's code.
+ * reads `undefined`. Here the stored shape is `Series[]` as `seriesMapping.ts` builds it **and
+ * `LibraryMeta` as `AnimeRepository.ts` builds it**, both keys below being persisted — **bump this
+ * whenever either shape changes**, or one launch after the change paints last night's rows through
+ * this version's code.
+ *
+ * **v2, plan 49 step 6:** `LibraryMeta` gained `privacyNoticeVersion`, and a blob written under v1
+ * has no such field. Restored, it would read as `undefined` — which that gate's hook defines as
+ * "not known yet" — so a cold start would hold the spinner until the network answered, and hold it
+ * indefinitely offline, where v1 would have painted. Discarding the blob instead puts that launch
+ * on the no-cache path it would have taken before any of this was persisted. The cost is one slow
+ * cold start per device, once.
  */
-export const PERSISTED_CACHE_VERSION = 'v1';
+export const PERSISTED_CACHE_VERSION = 'v2';
 
 /** The placeholder userId a signed-out hook keys by (`libraryKeys.library(userId ?? 'anonymous')`). */
 const NO_ACCOUNT = 'anonymous';

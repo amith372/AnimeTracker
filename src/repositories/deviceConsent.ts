@@ -54,7 +54,9 @@ export async function readDeviceConsentAt(): Promise<string | null> {
  * `undefined` while the storage read is in flight, which the gate renders as a spinner. It must
  * **not** be collapsed into `null`: `null` is "no acceptance, show the notice", and showing the
  * notice for the frame before AsyncStorage answers would flash it at everyone on every cold start.
- * Same tri-state discipline, and the same reason, as `usePrivacyConsent()` in `AnimeRepository.ts`.
+ * Same tri-state discipline, and the same reason, as `useAcceptedNoticeVersion()` in
+ * `AnimeRepository.ts` — which spells `undefined` the same way and for the same reason, having
+ * replaced the `usePrivacyConsent()` this line used to name (plan 49 step 6).
  *
  * A TanStack query rather than a `useState`/`useEffect` pair so that `recordDeviceConsent()` can
  * publish the new value to every mounted reader — on web the gate screen is still mounted behind

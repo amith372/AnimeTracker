@@ -10,6 +10,7 @@
 //
 // Every expected value below is worked out from the inputs on paper (the fingerprint strings are
 // spelled out in full for exactly that reason), never copied from what the implementation printed.
+import { CURRENT_PRIVACY_NOTICE_VERSION } from '../src/domain/consentGate';
 import {
   buildTastePayload,
   dropPointBucket,
@@ -132,7 +133,12 @@ const LIBRARY: Series[] = [
 const LIBRARY_FINGERPRINT =
   'v3:1001:liked|1002:dropped:-:-|1003:watchedNeutral|1006:watchedNeutral|1007:liked';
 
-const CONSENTED_AT = '2026-10-11T00:00:00.000Z';
+// The notice version a consenting account carries, since plan 49 step 6 turned this gate's input
+// from "when did they consent" into "which notice did they consent to" (prd/35). Derived from the
+// constant rather than written as `1`, because the gate is `>=` and the point of the test below is
+// that the CURRENT version passes — a literal would start testing something else the day it is
+// bumped.
+const ACCEPTED_VERSION = CURRENT_PRIVACY_NOTICE_VERSION;
 
 describe('tasteBucketOf', () => {
   test.each([
@@ -184,7 +190,7 @@ describe('hasEnoughTasteSignal', () => {
 
 describe('buildTastePayload', () => {
   test('sends three sorted lists of titles and nothing else', () => {
-    const payload = buildTastePayload(LIBRARY, CONSENTED_AT);
+    const payload = buildTastePayload(LIBRARY, ACCEPTED_VERSION);
     expect(payload).toEqual({
       liked: ['Alpha', 'Golf'],
       watchedNeutral: ['Charlie', 'Foxtrot'],
@@ -196,8 +202,8 @@ describe('buildTastePayload', () => {
     // Two devices building this from the same library must produce the same body, or an idempotent
     // request isn't idempotent. Postgres gives no ordering guarantee without an ORDER BY.
     const reversed = [...LIBRARY].reverse();
-    expect(JSON.stringify(buildTastePayload(reversed, CONSENTED_AT))).toBe(
-      JSON.stringify(buildTastePayload(LIBRARY, CONSENTED_AT)),
+    expect(JSON.stringify(buildTastePayload(reversed, ACCEPTED_VERSION))).toBe(
+      JSON.stringify(buildTastePayload(LIBRARY, ACCEPTED_VERSION)),
     );
   });
 
@@ -205,7 +211,7 @@ describe('buildTastePayload', () => {
     // Asserted on the wire format, not the object: a field nobody reads is still a field that got
     // sent. Every id in the fixture is distinctive enough that a false pass is not possible —
     // 'series-id-' appears in no title, and no title contains a four-digit number.
-    const body = JSON.stringify(buildTastePayload(LIBRARY, CONSENTED_AT));
+    const body = JSON.stringify(buildTastePayload(LIBRARY, ACCEPTED_VERSION));
 
     expect(body).not.toContain('series-id-');
     for (const series of LIBRARY) {
@@ -220,8 +226,24 @@ describe('buildTastePayload', () => {
     // The last gate in front of the only data that leaves the app. It must throw rather than
     // return an empty payload: "send nothing" would silently succeed and look like a working
     // feature with an unhelpful model.
+    //
+    // `null` is an account carrying no version at all — every account that predates
+    // `20261203000000_privacy_notice_version.sql`, which is most of them on the day step 6 ships.
     expect(() => buildTastePayload(LIBRARY, null)).toThrow(/privacy notice/i);
-    expect(() => buildTastePayload(LIBRARY, '')).toThrow(/privacy notice/i);
+  });
+
+  test('refuses an account that accepted an OLDER notice, and allows one that accepted a later', () => {
+    // The whole of what plan 49 step 6 changed here, and the reason it is two assertions rather
+    // than one. §14 keeps data already collected under the rules in force when it was collected, so
+    // a library may not be sent under a notice its owner never saw — that is the first line, and a
+    // presence check on the old consent timestamp passed it.
+    //
+    // The second is the `>=` half, and it is reachable rather than theoretical: the web build is a
+    // static deploy and a native build is whatever is installed, so an older bundle can be reading
+    // a row a newer one wrote, and someone who accepted a LATER notice has not been under-informed.
+    // Derived from the constant both ways, so neither line turns into a different test on a bump.
+    expect(() => buildTastePayload(LIBRARY, CURRENT_PRIVACY_NOTICE_VERSION - 1)).toThrow(/privacy notice/i);
+    expect(() => buildTastePayload(LIBRARY, CURRENT_PRIVACY_NOTICE_VERSION + 1)).not.toThrow();
   });
 });
 
@@ -285,7 +307,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
   test('a reason and a drop point both land, in that order', () => {
     const library = [...LIBRARY, dropped({ title: 'Zulu', rootMalId: 1101, resolved: 2, total: 6, reason: 'BORING' })];
     // 2 of 6 resolved is 'early' (6 <= 6), and BORING's one label is 'Boring'.
-    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+    expect(buildTastePayload(library, ACCEPTED_VERSION).dropped).toEqual([
       'Bravo',
       'Zulu (Boring, dropped early on)',
     ]);
@@ -295,7 +317,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
   test('a one-entry show gets its reason and no how-far clause', () => {
     // Black Clover's case, which is the whole reason dropPointBucket returns null here.
     const library = [...LIBRARY, dropped({ title: 'Yankee', rootMalId: 1102, total: 1, reason: 'TOO_LONG' })];
-    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual(['Bravo', 'Yankee (Too long)']);
+    expect(buildTastePayload(library, ACCEPTED_VERSION).dropped).toEqual(['Bravo', 'Yankee (Too long)']);
   });
 
   // **Plan 40's own example** (prd/26 q4, and the user's words on 2026-11-10: "'Boring' and 'Too
@@ -307,7 +329,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
       ...LIBRARY,
       dropped({ title: 'Zulu', rootMalId: 1101, resolved: 2, total: 6, reasons: ['BORING', 'TOO_LONG'] }),
     ];
-    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+    expect(buildTastePayload(library, ACCEPTED_VERSION).dropped).toEqual([
       'Bravo',
       'Zulu (Boring and Too long, dropped early on)',
     ]);
@@ -323,7 +345,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
       ...LIBRARY,
       dropped({ title: 'Yankee', rootMalId: 1102, total: 1, reasons: ['BORING', 'REPETITIVE', 'TOO_LONG'] }),
     ];
-    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+    expect(buildTastePayload(library, ACCEPTED_VERSION).dropped).toEqual([
       'Bravo',
       'Yankee (Boring, Repetitive and Too long)',
     ]);
@@ -333,7 +355,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
   // what the prose does with it". Derived by hand from DROP_REASON_LABELS in DROP_REASONS order.
   test('all six read as a sentence, which is the most q5 promised', () => {
     const library = [...LIBRARY, dropped({ title: 'Whiskey', rootMalId: 1104, total: 1, reasons: [...DROP_REASONS] })];
-    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+    expect(buildTastePayload(library, ACCEPTED_VERSION).dropped).toEqual([
       'Bravo',
       "Whiskey (Boring, Repetitive, Didn't like the story, Didn't like the characters, Too long and Lost interest)",
     ]);
@@ -350,7 +372,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
       ...LIBRARY,
       dropped({ title: 'Victor', rootMalId: 1105, total: 1, reasons: ['TOO_LONG', 'BORING'] }),
     ];
-    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+    expect(buildTastePayload(library, ACCEPTED_VERSION).dropped).toEqual([
       'Bravo',
       'Victor (Too long and Boring)',
     ]);
@@ -358,7 +380,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
 
   test('a drop point with no reason given still says how far', () => {
     const library = [...LIBRARY, dropped({ title: 'Xray', rootMalId: 1103, resolved: 0, total: 6 })];
-    expect(buildTastePayload(library, CONSENTED_AT).dropped).toEqual([
+    expect(buildTastePayload(library, ACCEPTED_VERSION).dropped).toEqual([
       'Bravo',
       'Xray (dropped without finishing any of it)',
     ]);
@@ -367,7 +389,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
   test('a drop nobody annotated is still just a title', () => {
     // Bravo, the standing fixture: no reason, no entries. This is the commonest drop in a real
     // library and it must not grow an empty parenthesis.
-    expect(buildTastePayload(LIBRARY, CONSENTED_AT).dropped).toEqual(['Bravo']);
+    expect(buildTastePayload(LIBRARY, ACCEPTED_VERSION).dropped).toEqual(['Bravo']);
   });
 
   test('a reason on a series that is no longer dropped is inert, not sent', () => {
@@ -382,7 +404,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
       dropReasons: ['BORING'],
       entries: entries(3, 6, 11040),
     });
-    const payload = buildTastePayload([...LIBRARY, unDropped], CONSENTED_AT);
+    const payload = buildTastePayload([...LIBRARY, unDropped], ACCEPTED_VERSION);
     expect(payload.liked).toEqual(['Alpha', 'Golf', 'Whisky']);
     expect(JSON.stringify(payload)).not.toContain('Boring');
   });
@@ -392,7 +414,7 @@ describe('buildTastePayload annotates the dropped bucket', () => {
     // other key. The annotation is composed into the string precisely so that gate stays as narrow
     // as it was; an object here would mean loosening it.
     const library = [...LIBRARY, dropped({ title: 'Zulu', rootMalId: 1101, resolved: 2, total: 6, reason: 'STORY' })];
-    const body = JSON.parse(JSON.stringify(buildTastePayload(library, CONSENTED_AT)));
+    const body = JSON.parse(JSON.stringify(buildTastePayload(library, ACCEPTED_VERSION)));
     expect(Object.keys(body)).toEqual(['liked', 'watchedNeutral', 'dropped']);
     for (const line of body.dropped) expect(typeof line).toBe('string');
   });

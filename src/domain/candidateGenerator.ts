@@ -13,6 +13,7 @@
 // The division of labour mirrors step 6's: this file decides, src/repositories/
 // GeneratedCandidateRepository.ts sequences the network calls, and supabase/functions/
 // taste-candidates holds the key and nothing else.
+import { acceptedCurrentVersion } from './consentGate';
 import type { Series } from './series';
 import type { TasteProfile } from './tasteProfile';
 
@@ -89,13 +90,19 @@ export function isWithinObscurityCeiling(numListUsers: number | null | undefined
  * The exclusion list is every tracked series, not only the watched ones: a suggestion the user is
  * already part-way through is as useless as one they have finished. Sorted, so the same library
  * produces a byte-identical body from two devices.
+ *
+ * **The argument is a notice version rather than the consent timestamp as of plan 49 step 6 /
+ * prd/35** — see `buildTastePayload`'s own note for the whole of why, since the two gates changed
+ * for one reason and must keep answering alike. In short: §14 keeps data under the rules in force
+ * when it was collected, so "ever accepted" is not a question this gate can ask any more, and the
+ * comparison is `acceptedCurrentVersion` from `consentGate.ts` rather than a second copy of `>=`.
  */
 export function buildGeneratorPayload(
   profile: TasteProfile,
   library: Series[],
-  privacyConsentedAt: string | null,
+  acceptedNoticeVersion: number | null,
 ): GeneratorPayload {
-  if (!privacyConsentedAt) {
+  if (!acceptedCurrentVersion(acceptedNoticeVersion)) {
     throw new Error('Cannot generate recommendations before the privacy notice has been accepted.');
   }
   return {

@@ -22,6 +22,7 @@
 import { supabaseAdmin, getRequestUserId } from '../_shared/supabaseAdmin.ts';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';
+import { acceptedCurrentNotice } from '../_shared/privacyNotice.ts';
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
@@ -137,13 +138,26 @@ Deno.serve(async (req) => {
 
     // The server-side half of the consent gate. Read as service_role against the owning user's own
     // row — see this file's header for why it is re-checked here at all.
+    //
+    // **It asks WHICH notice as of plan 49 step 6 / prd/35**, not whether one was ever accepted:
+    // MAL's privacy policy §14 keeps data under the rules in force when it was collected, so an
+    // account still at an older notice has not consented to this. The comparison is
+    // `_shared/privacyNotice.ts`'s — a deliberate duplicate of `src/domain/consentGate.ts`'s,
+    // because this runtime cannot import that file, pinned equal to it by a test. A null version is
+    // BEHIND rather than absent (nothing is backfilled), which is why the column is selected and
+    // not merely the timestamp.
+    //
+    // The 403's sentence is unchanged, and that is deliberate: "has not been accepted" is still
+    // true of an account at an older notice, the client's gate re-shows the notice long before
+    // anyone could read this, and `__tests__/malLinkLost.test.ts` quotes the sentence as the one
+    // 403 that must never be mistaken for a dead MAL link.
     const { data: meta, error: metaError } = await supabaseAdmin
       .from('user_library_meta')
-      .select('privacy_consented_at')
+      .select('privacy_consented_at, privacy_notice_version')
       .eq('user_id', userId)
       .maybeSingle();
     if (metaError) return jsonResponse({ error: `Couldn’t check consent: ${metaError.message}` }, 500);
-    if (!meta?.privacy_consented_at) {
+    if (!acceptedCurrentNotice(meta)) {
       return jsonResponse({ error: 'The privacy notice has not been accepted for this account.' }, 403);
     }
 

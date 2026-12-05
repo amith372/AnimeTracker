@@ -108,9 +108,10 @@ export interface ConsentGateInput {
    * `privacy_notice_version`), or `null` for an account that carries no version — see the header:
    * behind, not absent, and never backfilled.
    *
-   * The caller resolves the hook's tri-state (`usePrivacyConsent()` returns `null` for "not known
-   * yet") before calling — a spinner is not one of this function's answers, because "unknown" is
-   * not a destination.
+   * The caller resolves the hook's three values (`useAcceptedNoticeVersion()` returns `undefined`
+   * for "not known yet", and `null` for an account carrying no version, which *is* an answer)
+   * before calling — a spinner is not one of this function's answers, because "unknown" is not a
+   * destination.
    */
   accountAcceptedVersion: number | null;
 }
@@ -123,8 +124,23 @@ export interface ConsentGateInput {
  * whatever is installed), and someone who accepted a *later* notice than the one this code shows
  * has not been under-informed. Equality there would re-gate them and then write the older version
  * back over the newer one.
+ *
+ * **Exported as of plan 49 step 6, because there are five gates and not one.** Besides
+ * `consentDestination` below, `src/domain/tasteProfile.ts` and `src/domain/candidateGenerator.ts`
+ * each refuse to build a payload without consent, and both now ask this question rather than
+ * testing a timestamp for presence (prd/35's table of five presence checks). One comparison in one
+ * place is the point: a second copy of `>=` is how the gate that decides what the user sees and
+ * the gate that decides what leaves the app drift apart, and the one that drifts silently is the
+ * second.
+ *
+ * **The two Edge Function gates cannot import this, and carry a duplicate instead** —
+ * `supabase/functions/_shared/privacyNotice.ts`, the Deno half, because `supabase/functions/` is a
+ * separate runtime with no path into `src/`. That is the same narrow duplication the monthly sync
+ * already lives with (CLAUDE.md's Edge Function convention), and it is pinned rather than trusted:
+ * `__tests__/tasteProfileFunction.test.ts` and `__tests__/tasteCandidatesFunction.test.ts` both
+ * assert the server's constant is the same number as this file's.
  */
-function acceptedCurrentVersion(version: number | null): boolean {
+export function acceptedCurrentVersion(version: number | null): boolean {
   return version !== null && version >= CURRENT_PRIVACY_NOTICE_VERSION;
 }
 

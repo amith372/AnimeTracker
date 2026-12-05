@@ -14,6 +14,11 @@
 /// <reference types="node" />
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import {
+  acceptedCurrentNotice,
+  CURRENT_PRIVACY_NOTICE_VERSION as SERVER_NOTICE_VERSION,
+} from '../supabase/functions/_shared/privacyNotice';
+import { CURRENT_PRIVACY_NOTICE_VERSION } from '../src/domain/consentGate';
 
 const source = readFileSync(join(__dirname, '..', 'supabase', 'functions', 'taste-candidates', 'index.ts'), 'utf8');
 
@@ -32,6 +37,40 @@ describe('taste-candidates Edge Function', () => {
     // buildGeneratorPayload already refuses client-side, but that gate is a promise and this is
     // the thing holding the key. Either one failing alone must not be able to send a library.
     expect(source).toContain('privacy_consented_at');
+  });
+
+  test('asks WHICH notice, and against the same number the client does', () => {
+    // Plan 49 step 6 / prd/35. Two halves, and the second is the one no source-text assertion
+    // could make: the comparison lives in `_shared/privacyNotice.ts` because Deno cannot import
+    // `src/domain/consentGate.ts`, so the duplicate is IMPORTED AND EXECUTED here beside the
+    // original and the two numbers compared. Bumping one alone — the forgettable half of prd/35
+    // q4's choice of an integer over a content hash — fails here and nowhere else.
+    expect(source).toContain('privacy_notice_version');
+    expect(source).toContain('acceptedCurrentNotice(meta)');
+    expect(SERVER_NOTICE_VERSION).toBe(CURRENT_PRIVACY_NOTICE_VERSION);
+  });
+
+  test('the server gate refuses a null and an older version, and accepts a later one', () => {
+    // Derived from the clause, not from the function: a null version is an account that accepted
+    // some notice nobody recorded (everything predating the migration), which §14 cannot treat as
+    // consent to this one; a missing timestamp is an account that never accepted anything at all;
+    // and a LATER version is someone better informed than this deployment, which must not be
+    // refused — a deployed function can be older than the client bundle that wrote the row.
+    const at = '2026-12-03T00:00:00.000Z';
+    expect(acceptedCurrentNotice(null)).toBe(false);
+    expect(acceptedCurrentNotice({ privacy_consented_at: null, privacy_notice_version: SERVER_NOTICE_VERSION })).toBe(
+      false,
+    );
+    expect(acceptedCurrentNotice({ privacy_consented_at: at, privacy_notice_version: null })).toBe(false);
+    expect(acceptedCurrentNotice({ privacy_consented_at: at, privacy_notice_version: SERVER_NOTICE_VERSION - 1 })).toBe(
+      false,
+    );
+    expect(acceptedCurrentNotice({ privacy_consented_at: at, privacy_notice_version: SERVER_NOTICE_VERSION })).toBe(
+      true,
+    );
+    expect(acceptedCurrentNotice({ privacy_consented_at: at, privacy_notice_version: SERVER_NOTICE_VERSION + 1 })).toBe(
+      true,
+    );
   });
 
   test('requires a signed-in caller', () => {

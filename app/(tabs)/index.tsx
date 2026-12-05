@@ -34,7 +34,7 @@ import { AppSearchbar } from '@/components/AppSearchbar';
 import { useIsGuest } from '@/account/guestMode';
 import { useAccountSession } from '@/account/accountRepository';
 import { useMalLinkStatus } from '@/account/malLinkRepository';
-import { deleteSeries, flushPendingPrivacyConsent, refetchLibrary, useHasCompletedInitialImport, useLibrary, usePrivacyConsent } from '@/repositories/AnimeRepository';
+import { deleteSeries, flushPendingPrivacyConsent, refetchLibrary, useAcceptedNoticeVersion, useHasCompletedInitialImport, useLibrary } from '@/repositories/AnimeRepository';
 import { useDeviceConsent } from '@/repositories/deviceConsent';
 import { consentDestination, CURRENT_PRIVACY_NOTICE_VERSION } from '@/domain/consentGate';
 import { MAL_LINK_LOST_MESSAGE, isMalNotLinkedError, isSessionError, userFacingMessage } from '@/repositories/errorMessage';
@@ -101,8 +101,8 @@ export default function LibraryScreen() {
   const [malLinked, refreshMalLinked] = useMalLinkStatus();
   const hasImported = useHasCompletedInitialImport();
   // Reads the same user_library_meta row as hasImported, in the same request — see
-  // AnimeRepository's useLibraryMetaFlag.
-  const privacyConsented = usePrivacyConsent();
+  // AnimeRepository's useLibraryMetaValue.
+  const acceptedNoticeVersion = useAcceptedNoticeVersion();
   // The acceptance held on *this device*, for the window before an account exists — plan 34 step 3
   // / prd/18. `undefined` means the AsyncStorage read is still in flight.
   const deviceAcceptedAt = useDeviceConsent();
@@ -360,25 +360,25 @@ export default function LibraryScreen() {
   // it, a signed-in user with a device record would read as `flush` for the frames before their
   // row arrives.
   //
-  // **Both versions passed here are the current one wherever a record exists at all, and that is a
-  // placeholder with a date on it — plan 49 step 5 / prd/35.** `consentDestination` now asks which
-  // version of the notice each side accepted (§14: data stays under the rules in force when it was
-  // collected), and neither side can answer yet: `user_library_meta.privacy_notice_version` exists
-  // only in `20261203000000_privacy_notice_version.sql`, which is pending on the remote and which
-  // nothing writes, and the device record is still one bare ISO string. So this maps today's two
-  // booleans onto the new inputs and the destinations are bit-for-bit what they were.
-  // **Step 6 replaces the account line with the column**, step 7 replaces the device line with the
-  // version the structured record carries, and until both land a *real* `null` version must not
-  // reach here — it would read as behind, which is correct and which nothing can yet clear, so
-  // every launch would show the notice again.
+  // **The account's version is the column itself as of plan 49 step 6; the device's is still a
+  // placeholder — prd/35.** `consentDestination` asks which version of the notice each side
+  // accepted (§14: data stays under the rules in force when it was collected). The account can now
+  // answer: `user_library_meta.privacy_notice_version` is read by `useAcceptedNoticeVersion()`,
+  // where `undefined` is "not known yet" and `null` is an account carrying no version — behind,
+  // which every account that predates `20261203000000_privacy_notice_version.sql` is. **A real
+  // `null` reaching here is now clearable**, which is what step 6 bought: the notice is shown, and
+  // Accept writes a version through `markPrivacyConsent()` without disturbing the earliest consent
+  // date. The device line is **step 7's** — `deviceConsent.ts` still holds one bare ISO string, so
+  // its version is the current one wherever the record exists at all, and mapping it any other way
+  // would make a present record read as behind on a path nothing can yet clear.
   const consentInputsKnown =
-    !sessionLoading && deviceAcceptedAt !== undefined && (!session || privacyConsented !== null);
+    !sessionLoading && deviceAcceptedAt !== undefined && (!session || acceptedNoticeVersion !== undefined);
   const destination = consentInputsKnown
     ? consentDestination({
         hasSession: !!session,
         deviceAcceptedAt: deviceAcceptedAt ?? null,
         deviceAcceptedVersion: deviceAcceptedAt ? CURRENT_PRIVACY_NOTICE_VERSION : null,
-        accountAcceptedVersion: privacyConsented === true ? CURRENT_PRIVACY_NOTICE_VERSION : null,
+        accountAcceptedVersion: acceptedNoticeVersion ?? null,
       })
     : null;
 
@@ -392,9 +392,11 @@ export default function LibraryScreen() {
   useEffect(() => {
     if (destination !== 'flush') return;
     let cancelled = false;
-    // `null` is "this account carries no version", which is the only value that reaches a flush
-    // today — see the mapping above for why no other one can yet.
-    flushPendingPrivacyConsent(null).catch(() => {
+    // The account's own version, read off the column since plan 49 step 6. `null` — an account
+    // carrying none — is still the common case and the only one that reaches a flush today, since
+    // the device side cannot yet report a version of its own; the gate re-decides on it rather than
+    // trusting this screen's reading of it.
+    flushPendingPrivacyConsent(acceptedNoticeVersion ?? null).catch(() => {
       if (!cancelled) setFlushFailed(true);
     });
     return () => {

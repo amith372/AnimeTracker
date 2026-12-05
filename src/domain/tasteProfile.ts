@@ -16,6 +16,7 @@
 // comedy" — a distinction between tolerating and seeking out that no amount of tag arithmetic over
 // the user's own library expresses. That sentence is what this profile is for, and step 7's
 // generator is its only machine-side reader.
+import { acceptedCurrentVersion } from './consentGate';
 import { DROP_REASON_LABELS, canonicalDropReasons, type DropReason } from './dropReason';
 import type { Series } from './series';
 import { isResolved, type WatchState } from './types';
@@ -235,6 +236,17 @@ export function hasEnoughTasteSignal(library: Series[]): boolean {
  * The Edge Function re-checks consent server-side against Postgres for the same reason, so a bug
  * in either gate alone cannot leak a library.
  *
+ * **The argument is a notice version rather than the consent timestamp as of plan 49 step 6 /
+ * prd/35-an-age-and-a-version.md.** What this gate has to ask is not "did this account ever
+ * accept a notice" but "did it accept the one it would be shown now": MAL's privacy policy §14
+ * keeps data under the rules in force when it was collected, so an account still at an older
+ * notice has consented to something other than what this payload is being built under. It is the
+ * same comparison `consentDestination` makes — `acceptedCurrentVersion`, imported rather than
+ * repeated — so the gate that decides what the user sees and the gate that decides what leaves the
+ * app cannot drift. `null` is an account that carries no version, which is BEHIND rather than
+ * absent (every account that predates `20261203000000_privacy_notice_version.sql`), and it
+ * refuses.
+ *
  * Titles are sent uncapped (the PRD's decision). Sorted, so two devices building the payload from
  * the same library produce byte-identical bodies and the request is genuinely idempotent.
  *
@@ -243,8 +255,8 @@ export function hasEnoughTasteSignal(library: Series[]): boolean {
  * historical verdict, and nothing reads it while the series is liked or finished. A liked show
  * that was once dropped sends its bare title.
  */
-export function buildTastePayload(library: Series[], privacyConsentedAt: string | null): TastePayload {
-  if (!privacyConsentedAt) {
+export function buildTastePayload(library: Series[], acceptedNoticeVersion: number | null): TastePayload {
+  if (!acceptedCurrentVersion(acceptedNoticeVersion)) {
     throw new Error('Cannot build a taste profile before the privacy notice has been accepted.');
   }
   const payload: TastePayload = { liked: [], watchedNeutral: [], dropped: [] };

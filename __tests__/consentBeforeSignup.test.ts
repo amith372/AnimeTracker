@@ -124,6 +124,19 @@ describe('the gate', () => {
     expect(gate).toContain('const destination = consentInputsKnown');
   });
 
+  test('passes the account’s own version through, never a constant re-derived from it', () => {
+    // Plan 49 step 6, and it is the one mutation of this step that survived everything else in the
+    // suite: `accountAcceptedVersion: acceptedNoticeVersion != null ? CURRENT_... : null` reads as a
+    // faithful mapping and is a defect. It reports an account at an OLDER notice as being at the
+    // current one, so the re-gate q5 (a) exists for never fires — and because every account today
+    // carries `null`, nothing about the app's behaviour would look wrong.
+    //
+    // The device line beside it IS that shape, legitimately and only until step 7 gives
+    // `deviceConsent.ts` a version to report; its placeholder is commented as one where it is
+    // written.
+    expect(gate).toContain('accountAcceptedVersion: acceptedNoticeVersion ?? null');
+  });
+
   test('no longer sends a session-less user straight to login', () => {
     // The whole defect, in one line: `if (!session) return <Redirect href="/onboarding/login" />`
     // ahead of the notice is what let all three auth paths create an account first. The login
@@ -146,9 +159,11 @@ describe('the gate', () => {
     // sent to the notice where Accept writes directly and reports its own error. No retry loop and
     // no error UI of its own — that degradation path is what the screen already did.
     expect(gate).toContain("if (destination !== 'flush') return;");
-    // `null`, not `false`, since plan 49 step 5: the argument is the account's notice version and
-    // the only value that can reach a flush today is "this account carries none".
-    expect(gate).toContain('flushPendingPrivacyConsent(null)');
+    // The argument is the account's notice version, not a boolean, since plan 49 step 5 — and
+    // since step 6 it is the column rather than a placeholder, so what is pinned is that the gate
+    // passes what it read (`?? null` collapsing only "not known yet", which cannot reach here
+    // because `destination` is null until it resolves).
+    expect(gate).toContain('flushPendingPrivacyConsent(acceptedNoticeVersion ?? null)');
     expect(gate).toContain('setFlushFailed(true)');
     expect(gate.match(/flushPendingPrivacyConsent\(/g)).toHaveLength(1);
   });
@@ -187,9 +202,24 @@ describe('the notice screen', () => {
 
   test('renders rather than spins when there is no session', () => {
     // Its third job. Before plan 34 a session-less visit returned a spinner forever, which is what
-    // made this screen unusable as the app's first one.
-    expect(privacy).toContain('if (!preSession && consented === null) {');
-    expect(privacy).not.toContain('if (!session || consented === null)');
+    // made this screen unusable as the app's first one. The variable is the notice comparison since
+    // plan 49 step 6 (`acceptedThisNotice`) rather than a presence check, but the branch is the
+    // same one and `null` still means "not known yet".
+    expect(privacy).toContain('if (!preSession && acceptedThisNotice === null) {');
+    expect(privacy).not.toContain('if (!session || acceptedThisNotice === null)');
+  });
+
+  test('offers Accept to an account that accepted an OLDER notice', () => {
+    // Plan 49 step 6, and it is the dead end that step would otherwise have shipped: the gate sends
+    // a behind-version account here deliberately (prd/35 q5 (a)), and while this screen asked only
+    // whether a consent stamp existed, such an account arrived to the "you accepted this" line with
+    // no button on it and no way forward. The comparison is the gate's own, imported rather than
+    // repeated, so the screen that shows the button and the function that demands it cannot
+    // disagree about who needs one.
+    expect(privacy).toContain("import { acceptedCurrentVersion } from '@/domain/consentGate';");
+    expect(privacy).toContain('acceptedCurrentVersion(acceptedNoticeVersion)');
+    expect(privacy).toContain('{acceptedThisNotice ? (');
+    expect(privacy).not.toContain('usePrivacyConsent');
   });
 
   test('leads with the mark and the app name, and only pre-session', () => {

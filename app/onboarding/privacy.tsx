@@ -15,9 +15,14 @@
 //     redirects here), so it shows an Accept button and nothing else to press. Consent has to come
 //     *before* step 6 ever sends anything out of the app — consent that arrives after the data has
 //     gone is not consent. Still reached by an account made before plan 34, or on a second device.
-//   - Already consented: the same text, reachable from the Account screen at any time, with the
-//     date it was accepted instead of a button. The notice has to stay readable after the fact,
-//     not only at the moment it's demanded.
+//   - Already accepted **this** notice: the same text, reachable from the Account screen at any
+//     time, with a line saying so instead of a button. The notice has to stay readable after the
+//     fact, not only at the moment it's demanded. (That line carries no date and never has —
+//     plan 49 measured it; there is no date formatter anywhere in `app/` or `src/`.) **"This
+//     notice" is the whole of what plan 49 step 6 changed here**: the branch used to ask whether
+//     the account had a consent stamp at all, so an account at an *older* notice — which the gate
+//     now sends here deliberately — would have arrived to a screen with no button on it and no way
+//     forward.
 //
 // **There is no decline action, and that is a decision** (prd/18 decision 3): declining is leaving,
 // the notice stands in front of sign-up rather than in front of the app's value, and a button whose
@@ -36,7 +41,8 @@ import { useAccountSession } from '@/account/accountRepository';
 import { AtLogoMark } from '@/components/AtLogoMark';
 import { MalAttribution } from '@/components/MalAttribution';
 import { REPORT_EMAIL } from '@/domain/contact';
-import { markPrivacyConsent, usePrivacyConsent } from '@/repositories/AnimeRepository';
+import { acceptedCurrentVersion } from '@/domain/consentGate';
+import { markPrivacyConsent, useAcceptedNoticeVersion } from '@/repositories/AnimeRepository';
 import { recordDeviceConsent } from '@/repositories/deviceConsent';
 import { userFacingMessage } from '@/repositories/errorMessage';
 import { layout, radii, spacing } from '@/theme/colors';
@@ -47,7 +53,14 @@ export default function PrivacyScreen() {
   const colors = useThemeColors();
   const router = useRouter();
   const { session } = useAccountSession();
-  const consented = usePrivacyConsent();
+  const acceptedNoticeVersion = useAcceptedNoticeVersion();
+  // Whether this account has accepted the notice **as it reads now**, which is the question §14
+  // forces and not the one this screen used to ask (see the header's third bullet). `null` here is
+  // "not known yet", collapsed from the hook's `undefined` so the spinner branch below reads the
+  // same as it did; `acceptedCurrentVersion` is the gate's own comparison, imported rather than
+  // repeated, so this screen and `consentDestination` cannot disagree about who needs a button.
+  const acceptedThisNotice =
+    acceptedNoticeVersion === undefined ? null : acceptedCurrentVersion(acceptedNoticeVersion);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,11 +97,11 @@ export default function PrivacyScreen() {
     }
   }
 
-  // Tri-state: null means we don't know yet (see usePrivacyConsent). Showing the Accept button
-  // while it's unknown would offer to re-record consent that already exists. Pre-session the hook
-  // returns null without ever running a query (`enabled: !!userId`), so that case is excluded here
-  // rather than waited on — there is no row to wait for.
-  if (!preSession && consented === null) {
+  // Tri-state: null means we don't know yet (see useAcceptedNoticeVersion). Showing the Accept
+  // button while it's unknown would offer to re-record consent that already exists. Pre-session the
+  // hook never runs a query at all (`enabled: !!userId`), so that case is excluded here rather than
+  // waited on — there is no row to wait for.
+  if (!preSession && acceptedThisNotice === null) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" />
@@ -220,7 +233,7 @@ export default function PrivacyScreen() {
         </Text>
       )}
 
-      {consented ? (
+      {acceptedThisNotice ? (
         <Text variant="bodySmall" style={styles.footnote}>
           You accepted this notice on this account.
         </Text>
