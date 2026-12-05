@@ -382,6 +382,96 @@ check the user runs, and stop.
 > two sentences this plan's own steps 3 and 4 had falsified ("one call", "no progress ticks"), and
 > criterion 4 says §8 must be *true of the code after this plan*, so all three went in one edit.
 >
+> ### A FOURTH non-code sitting, 2026-12-05 — **the sweep found nothing again, so the pick was round forty-six's PRD, and writing it CORRECTED the candidate it came from**
+>
+> **Every `# Plan` heading was read in file order for the fourth time in three days, and the
+> finding is unchanged: no plan in this file holds an unbuilt non-code step.** Only plan 49 had
+> moved again — step 5 landed 2026-12-03 and it now resumes at **step 6, which is code** (and a
+> concurrent session was building exactly that while this sitting ran); its step 8 research
+> appendix is still blocked on rows 1 and 4. Everything else is a check, a deploy, a SQL-editor
+> read, a gate or a sign-off. **So a pick again** — and this time the user took **the PRD**, over
+> the orphaned migration-header fix this sitting offered alongside it and over signing one of
+> 72-77 off.
+>
+> **`prd/65-the-bound-above-the-ceiling.md`, plan 79, check `BW`** — the third of round
+> forty-five's three carried candidates, the only one whose claims had all survived re-measurement
+> on 2026-12-03. **Writing it found the entry understates the defect in one specific way, and the
+> correction is the plan's q1:** the entry prices this as latent, because the only caller batches
+> 25 where the function permits 100. That is true of the **details** phase and **the entry says
+> nothing about the list phase**, where `fetchWholeList` passes `limit: 1000` while
+> `docs/research/mal-api-v2-fields.md`'s finding 4 records the reference's only quantitative limit
+> as *"The maximum value is 100."* — stated for "list endpoints" generally and **not** per path, and
+> `users/{user_name}/animelist` is not among the paths that reading enumerates elsewhere. **If 100
+> governs it, MAL has been serving a tenth of what this code asks for, the page count is 10× what
+> the loop assumes, and a 600-entry library is at the 150 s deadline today.** So q1 is a scoped
+> vendor read asked alone, it is step 0, and q3's recommendation flips on its answer.
+>
+> **The arithmetic in the PRD is derived on paper from the constants, not read off the entry**:
+> `ceil(100/10) = 10` waves at `malProxy.ts`'s 20 s cap is 200 s against a 150 s deadline, and the
+> derived cap on plan 55's own form (30 s preamble + 5 waves × 20 s = 130 s, a 20 s margin) is
+> **50 ids, not 100** — with `DETAIL_CONCURRENCY` left at 10 rather than raised, because fitting
+> 100 into five waves means twenty concurrent MAL requests and guardrail #3's self-imposed half
+> says not to. **One hazard the entry could not have known, found in the client:**
+> `ImportRepository.ts`:119 marks every id absent from a `details` response `unavailable` for the
+> rest of that import, so a server-side *deadline* on that phase would silently drop shows from the
+> grouping — which is why the PRD recommends a count cap and names the deadline option as the one
+> that breaks a success criterion.
+>
+> **It also closes a loop plan 55 left open.** `PUSH_CHUNK_SIZE`'s comment records
+> `_shared/malAuth.ts`:21's `postToken` `fetch` — no `AbortSignal` at all — as "its own defect and
+> not this step's". It is this plan's step 5, in its own commit, and the two Groq `fetch` calls
+> (`taste-candidates`:217, `taste-profile`:153) are scoped **out** with the reason written down so
+> they are not lost.
+>
+> **No code was written and nothing was deployed.** `prd/65` is seven questions, seven steps and a
+> step 0; **round forty-seven's PRD is the next one to write**, and the pool is still empty with two
+> read-and-paid entries left in "What is still owed".
+>
+> ### Asked for a coding step, 2026-12-05 — **PLAN 49 STEP 6 LANDED, and the sweep above is right that it was the only code in the file**
+>
+> **Every `# Plan` heading was read in file order and the finding matches the block above it, which
+> was written by the session running alongside this one:** plans 37, 41, 42, 78, 77-72, 66, 60, 59,
+> 57, 56, 55, 54, 53, 51, 50 and 47 are each down to a check, a deploy, a SQL-editor read, a gate or
+> a sign-off, and **plan 49 was the one plan with ordinary code left.** For once two independent
+> sweeps of this file agree.
+>
+> **The step was put to the user before it was built, and the thing that made it worth asking is
+> measured rather than assumed.** `npx supabase migration list --remote`, today: **22 applied,
+> through `20261124000000`**, with `20261125000000`, `20261126000000`, `20261127000000` and
+> `20261203000000` ALL PENDING — four, not three. Step 6 is the step that stops treating
+> `privacy_notice_version` as a placeholder and starts reading it, in `fetchLibraryMeta`'s select,
+> in both taste Edge Functions and in `markPrivacyConsent()`'s write, so none of it can run against
+> production as it stands. **The user chose to build it anyway, on the 2026-12-02 precedent** —
+> write the code, push nothing — and the ground is that `seriesMapping.ts`:54 already selects
+> `drop_reasons` from another of the four, so master needed that push before this step existed.
+> **The 🚨 block below is therefore confirmed again and now understates the count.**
+>
+> **What landed is in `de79f7c`'s message in full, including all ten mutations.** Three things worth
+> having here. **The tenth mutation survived the whole suite and is a real defect**, so it earned an
+> assertion rather than a note: `accountAcceptedVersion: acceptedNoticeVersion != null ? CURRENT…`
+> reads as a faithful mapping and reports an account at an *older* notice as current — invisible
+> today, because every account carries `null`. **The step forced two things outside its own list**:
+> `privacy.tsx` would have shipped a dead end (the gate sends a behind-version account there, and
+> that screen asked only whether a stamp existed, so it arrived with no button on it), and
+> `PERSISTED_CACHE_VERSION` goes to **v2**, `LibraryMeta` being one of the two persisted shapes.
+> And **`usePrivacyConsent()` was removed rather than left beside the new hook** — a presence check
+> still in reach is how the next gate gets written against the question §14 does not allow.
+>
+> **NO CHECK LETTER, and `BW` was already taken by plan 79 the same day** — the next free letter is
+> **`BX`**. Nothing in this step can be run from this machine, which is plan 49 step 4's reason and
+> plan 55 steps 2-6's. **The two Edge Functions are NOT deployed**: against a database without the
+> column they would answer 500, so the deploy joins the push instead of preceding it. **Plan 49
+> resumes at step 7** (the notice text, the age affirmation — which q2 answered (d), so there is
+> none — and `deviceConsent.ts`'s format change), which is also where q7 (a)'s text-and-version
+> pairing test finally gets written.
+>
+> ⚠️ **This block is NOT in the commit that carries the code.** `build_plan.md` held the other
+> session's 110-line plan 79 block and its `prd/65` was staged but uncommitted when this sitting
+> finished, and committing the file would have published that block while the PRD it cites eleven
+> times was not yet in the tree — a dangling citation, which this repo has a rule against.
+> `de79f7c` is therefore code only, and its message is the complete record of the step; whichever
+> session commits `build_plan.md` next carries both blocks. **That is the a0f0f8e precedent run the
+> other way round, and it is the seventh time this file has been worked by two sessions at once.**
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -487,7 +577,16 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`BW`** — ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`BX`** — ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+>
+> **`BW` went to plan 79 (`prd/65`) on 2026-12-05**, round forty-six's PRD. **Two reads, both
+> `BW`, and the second one paid in a new way:** `git log` held nothing a session here did not
+> write, but the shared working tree held **six modified source files and an untracked
+> `supabase/functions/_shared/privacyNotice.ts`** that this sitting did not author — a concurrent
+> session mid-way through plan 49 step 6 — so the log would have said "clear" either way. **The
+> second read has to be of the tree, and this is the second time that is what caught it.** The
+> letter is claimed by the PRD and **no body goes into `CHECKS.md` yet**, which is the precedent
+> `BK`, `BM` and `BN` set: a letter claimed by an unsigned plan gets a trail line and nothing more.
 >
 > **`BV` went to plan 49 step 5 on 2026-12-03.** **Both reads agreed** — this line and `CHECKS.md`'s
 > trail both had `BV` free — and the only uncommitted work in the tree was this sitting's plus one
@@ -602,6 +701,9 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
+> **Round forty-six is written: `prd/65`, plan 79, 2026-12-05.** So the next one to write is round
+> forty-seven's, and **seven PRDs now await sign-off (72-77 and 65)** — which is the standing
+> argument for a sitting spending itself on a sign-off instead.
 >
 > ### Plan 37 step 3 is closed as abandoned
 >
@@ -2363,6 +2465,16 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 >   :20. **Cite the constant names, not the lines.** This is the only one of the three candidates
 >   whose claims all survived contact unchanged.
 >
+> **The third of those three is PROMOTED, 2026-12-05.** It is
+> `prd/65-the-bound-above-the-ceiling.md` and **plan 79** now, round forty-six's pick, awaiting
+> sign-off. **The entry above is kept in full and is read with one correction**, because the plan's
+> Problem rests on it: the entry prices the 200 s worst case as "NOT live" on the ground that the
+> only caller batches 25, and that is true of the **details** phase only — it says nothing about
+> the **list** phase, whose `limit: 1000` may be ten times MAL's documented maximum, in which case
+> the unbounded `while (page.paging.next)` loop is reached by an ordinary library today. That is
+> `prd/65` q1, asked alone as step 0. The entry's five re-measured claims are otherwise unchanged
+> and the PRD cites the constant names it recommends, not the lines.
+>
 > **And one candidate this round KILLED by measuring it, so nobody pays for it twice:** the persisted
 > query blob and the Supabase session share one AsyncStorage store, whose Android backing has a default
 > size cap — but the library query selects **no synopsis** (`seriesMapping.ts`'s `SERIES_COLUMNS` /
@@ -3456,6 +3568,48 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
+# Plan 79 — The bound that sits above the ceiling · **AWAITING SIGN-OFF, written 2026-12-05. Round forty-six's pick, the third of the three candidates carried from round forty-five and the only one whose claims all held on re-measurement. Seven questions, q1 asked alone AS A STEP-0 GATE — a scoped MAL reference read that decides q3's shape and whether this defect is live or latent. Check `BW` claimed. Two Edge Function files, one new import-free `_shared/` module with a test, at most one client comment. No migration, no new dependency, no screen touched, and no domain logic moved server-side. It needs a `mal-import` deploy, which is the user's**
+
+`prd/65-the-bound-above-the-ceiling.md`. **The defect plan 55 fixed on the push path, left standing
+on the import path** — in the heaviest MAL caller in the app, against the same 150 s request idle
+timeout `docs/research/supabase-edge-function-limits.md` measured for `prd/41`, and cited here
+rather than re-measured.
+
+**The three bounds, and what each is bounded by.** `MAX_IDS_PER_REQUEST = 100` with
+`DETAIL_CONCURRENCY = 10` is `ceil(100/10) = 10` waves at `malProxy.ts`'s `REQUEST_TIMEOUT_MS` of
+20 s = **200 s worst case against a 150 s deadline**, under a comment whose whole derivation is
+"the client batches to well under this anyway". `fetchWholeList`'s `while (page.paging.next)` has
+**no page budget and no elapsed budget at all**. And `_shared/malAuth.ts`:21's `postToken` `fetch`
+carries **no `AbortSignal`**, so the preamble in front of the list phase is unbounded in principle
+— the one term `PUSH_CHUNK_SIZE`'s own derivation says it cannot bound, recorded there and left.
+
+**The derived answers, on paper, in plan 55's form** (30 s preamble + W × 20 s < 150 s ⇒ W < 6 ⇒
+W = 5 at 130 s, a 20 s margin): **50 ids, not 100**, and **5 pages**. `DETAIL_CONCURRENCY` is
+deliberately **not** raised to fit 100 into five waves — that is twenty concurrent MAL requests,
+against guardrail #3's self-imposed "never hammer endpoints in tight loops". The live caller's 25
+is three waves at 90 s and does not change.
+
+**q1, alone and gating: what is the documented maximum `limit` on `users/@me/animelist`?**
+`fetchWholeList` passes 1000; `docs/research/mal-api-v2-fields.md`'s finding 4 records the
+reference's only quantitative limit as *"The maximum value is 100."*, default 100 — stated for
+"list endpoints" generally, and the paths it enumerates for a different restriction do not include
+this one. **If 100 governs it the page count is 10× what the code assumes and a 600-entry library
+is at the deadline today**, which moves q3 from "fail honestly" to "make the list phase resumable"
+and grows the plan a step. Reading MAL's own developer reference is guardrail #3's express
+carve-out, and five of the eight success criteria stand whatever it says.
+
+**The hazard found in the client while writing it, which decides q5:** `ImportRepository.ts`:119
+adds every id absent from a `details` response to an `unavailable` set for the rest of that import,
+and the grouping then runs without it. So a server-side **deadline** on the details phase would
+silently drop shows from a library — criterion 6 forbids it, the recommendation is a count cap, and
+the deadline option is named as rejected rather than left to be re-proposed.
+
+**Scoped out with reasons:** raising the concurrency; the §6/anonymous-session question (the second
+carried candidate — lowering the cap narrows that surface as a side effect and **must not be sold
+as fixing it**, since `fetchDetails` is cache-first); `MAX_CLOSURE_PASSES`, which bounds rounds and
+not any one request; the two Groq `fetch` calls, same family and a different function;
+`mal-monthly-sync`'s loops, which no caller is waiting on; and streaming progress, which finding 3b
+shows fails **silently with status 200** when it breaches the same timeout.
 # Plan 78 — The subtree nobody hides on web · **STEPS 1-5 ALL BUILT 2026-12-02, and only check `BO` is left. The attribute is in at all three sites** — `ProgressMeter.tsx`'s stack `View`, the list row's badge `Chip`, and the grid card's badge `View` — **as `aria-hidden={true}`, written out rather than left bare because `aria-hidden={false}` sets only the iOS half** (edge case 3, and no site in scope is conditional). Each carries its own comment naming `View.js`:71-76 as the warrant for native parity, and the `Chip`'s names **Surface** as where the attribute lands (edge case 1). **Step 1 and step 2 landed together, as the PRD requires them to**, plus step 3 (the one prose sentence) and step 4 (the convention text) — the latter because `prd/41`-style, the PRD itself says step 4 may share step 2's commit, and the former because it names a prop that stopped existing the moment step 1 landed. **THE STEP FOUND A FALSE PASS, AND IT IS THE MOST USEFUL THING IN IT.** `__tests__/meterAnnouncement.test.ts`'s "the meter itself stays hidden and unlabelled" asserted `toContain('accessibilityElementsHidden')` over **raw** source — and stayed **green** after the prop was gone, because the new comment at the site *names* the old prop while explaining the mapping. So that assertion could not tell "this is rendered" from "somebody wrote the word down", which is exactly what `announcedControls.test.ts`'s own `stripComments` header records having learned from the other direction. It now reads comment-stripped source through a local `readCode`, asserts the new spelling, and asserts **both** old props absent. **`prd/64`'s Scope said that file was "correct and untouched" and finding 10 said "one sentence, one file" — both were wrong**: the census missed two live assertions there and a stale comment at `__tests__/touchTargets.test.ts`:244, which is fixed in the same commit. **The guard is six new assertions in `announcedControls.test.ts`**, anchored to a **style key rather than a line number** (`styles.newBadge` / `styles.gridNewBadge`, each used once) because this entry's badge line has already drifted 1058 → 1085 → 1121 — the third drift step 5 was told to record, and the reason the test does not repeat it. Asserted on the **element** via `block()`, not on the file, since two of the three sites are twenty lines apart in `index.tsx` and a file-level `toContain` would pass with one of them bare — which is how the grid card came to be the surface that hid nothing. Plus: both old props absent from the whole tree, the carrying-file set and a per-file count (so a fourth site cannot appear unnoticed), and **one assertion this plan's letter did not ask for** — the status `Text` is NOT hidden, pinning q5's asymmetry where a later sweep would otherwise "finish the job". **THE MUTATION BAR WAS RUN SIX WAYS, each alone, each asserting it had applied**: delete and **misspell** at each of the three sites. All six caught; each fails its own site's assertion plus the count assertion, and the two meter mutations also fail `meterAnnouncement`'s hidden-and-unlabelled test — **a cross-file double that is correct rather than a hole**, two files making two different claims about one attribute. **The misspelling half is the one that matters** (finding 9): `tsc --noEmit` is clean with `aria-hiden={true}` in place, so the test is the only guard between a typo and silently losing the native hiding that worked before. 1,660 tests in 106 suites pass (from 1,654), `tsc --noEmit` clean. **Step 5 done too**: the pool entry is retired below with the line-number drift recorded. **Check `BO` is written into `CHECKS.md` and takes no new letter** — it was claimed when the PRD was written, and `BS` is still the next free one. **Its clause 2 may be unrunnable on the user's own library**, which the line says up front rather than at the end. · Previously: **SIGNED OFF 2026-12-02, all seven as recommended — AND q1's READ FALSIFIED THIS PRD'S OWN FINDING 5. STEP 0 IS DONE** (`docs/research/aria-state-attributes.md` gained a second dated reading, findings 10-15, +515 lines with the existing nine byte-identical; `docs/research/README.md`'s row corrected because both halves of it had become false). **Core-AAM 1.2 does not mention "children presentational" at all** — zero occurrences, no exclusion section — so the rule is **ARIA 1.2 §7.1, which this repo's file already had open**, and the REC that carries it is **Core-AAM 1.1 §5.1.1** (1.2 is a Candidate Recommendation Draft that says it is inappropriate to cite as other than work in progress). **`button`'s value is True but the strength is SHOULD NOT, and §7.1's bullet ends "However, the text content of any excluded descendants is included"** — so the harm is **NOT zero**, the badge's text is in the tree today, and `aria-hidden` is a bullet of the *same* sentence with **no text-content carve-out**, which is the one asymmetry in this plan's favour. **So criterion 3 is the POINT of the plan rather than a side effect.** **Two interactions no question contained, both recorded in the sign-off block:** `aria-hidden` is a *global* attribute and Presentational Roles Conflict Resolution's MUST has no `aria-hidden` carve-out where §7.2's does — a tension the read declined to resolve, which does not change q2's answer because the worst case is the status quo; and **the meter can NEVER satisfy check `BO`'s tree clause** (its subtree holds no text, so it was already SHOULD-NOT-exposed), leaving the badge as the only observable site and therefore the check restated. **WHAT IS LEFT IS STEPS 1-5 AND CHECK `BO`**: three sites (q4 = all three), the attribute inline (q3), the guard in `announcedControls.test.ts` (q6), the status `Text` left alone with q5's CORRECTED reason (its own stated reason was void — it rested on the zero-harm premise the read killed), and `BO` as two devtools reads of which **clause 2 may be unrunnable** because `new_season_available` has never been written by real data. · Previously: **AWAITING SIGN-OFF, written 2026-11-30, round forty-five's pick and the LAST entry the pool held. Seven questions, q1 asked alone — and it is the only q1 in the seven waiting plans that asks whether to READ rather than what to build, because finding 2 makes the code identical under every answer to it. Check `BO` claimed. Two files, or three under q4. No migration, no Edge Function change, no new dependency, no new file, and nothing any screen draws differently. **IT CORRECTS THE POOL ENTRY IT CAME FROM TWICE — on the cost and on the harm — and both corrections make it smaller**
 
 The entry said fixing this "would be a fourth convention rather than the end of one, which is exactly
@@ -4645,7 +4799,7 @@ says *"All 34 citations were re-pointed"*; `specsPointers.test.ts`'s header says
 citations"*. The tree holds **28** today. At most one of 34 and 47 was ever right and neither is the
 count now — **so neither number should be cited again**, and step 2 deletes both.
 
-# Plan 49 — An age and a version · **STEP 5 BUILT 2026-12-03, THE SAME DAY AS STEP 4 — `consentDestination` now asks *which notice* each side accepted, and the plan resumes at step 6.** `src/domain/consentGate.ts` carries `CURRENT_PRIVACY_NOTICE_VERSION = 1` and four inputs rather than three: `accountConsented: boolean` became `accountAcceptedVersion: number | null`, and the device side gained `deviceAcceptedVersion: number | null` beside its timestamp — **the device half is in because `prd/35`'s third edge case puts it there**, the `login` branch being the one path this plan exists to protect and so the one path a bare presence test would let skip a changed notice. `null` on either side is **behind, never absent**, and `>=` rather than `===` so an older bundle reading a record written by a newer one does not re-gate and then write the older version back over it. **`__tests__/consentGate.test.ts` is 71 tests from 20**: the full 2 × 7 × 4 matrix of the four inputs, 56 literal rows with every destination derived from `prd/18`'s criteria and `prd/35`'s q4/q5 and three edge cases — **and every row matched on the first run**, which is the only sense in which a hand-derived table can be checked. **Five mutations, each caught with a signature no other produces**: `>=`→`===` (14 red), the device side back to bare presence (14), an unrecorded version counting as current (16), the device consulted before the account (6), and the blank-record rule removed (7). **The sixth mutation SURVIVES AND IS MEANT TO**: bumping the constant alone leaves all 71 green, because the table is written relative to it — that is `prd/35` q7 (a)'s text-and-version pairing, **deliberately not written here**, since it must pin `app/onboarding/privacy.tsx`'s copy and step 7 is what rewrites that copy and bumps the number, so a pin written now would be rewritten by the same step that first exercises it. q7 (b)'s other half is moot: q2 was answered (d), so no age threshold reaches user-facing copy. **SCOPE WAS PUT TO THE USER AND NARROWED BY THEM**: the alternative was to pull the column read and an earliest-preserving `markPrivacyConsent()` forward out of steps 6 and 7, and it was declined — so **both call sites pass a placeholder with a date on it**, the current version wherever a record exists at all, which keeps the destinations bit-for-bit what they were and keeps this step off the pending migration entirely. The placeholder is commented as one at all three sites, and the reason a *real* `null` must not reach the gate before step 6 is written beside it: it would read as behind, correctly, and nothing could yet clear it, so every launch would show the notice again. **The write is still q5 (b), the trap, and that is stated in `flushPendingPrivacyConsent`'s own doc** — `markPrivacyConsent()` upserts `now` into `privacy_consented_at`, and it is only unreachable-in-practice because no caller can yet pass a version that would flush a stamped row; **step 6 is where that write becomes earliest-preserving.** **Two pinned assertions in `__tests__/consentBeforeSignup.test.ts` had to move with it** — the import line (now matched as a pattern, since a second named import arrived) and `flushPendingPrivacyConsent(false)` → `(null)`. **CHECK `BV`**: two commands and one cold start, and its own closing paragraph says what it cannot reach. `npx tsc --noEmit` green and `npx jest` at **1,737 tests in 108 suites, all green** (one red mid-sitting, a concurrent session's `docs/research/` file arriving before its index line, and green again by the commit). Previously: **STEP 4 — THE MIGRATION — BUILT 2026-12-03, the step this plan had been resting on. `20261203000000_privacy_notice_version.sql`: `privacy_notice_version integer` and `privacy_notice_accepted_at timestamptz`, both nullable with no default and no backfill, added to `user_library_meta` in one `alter table`. **The second column had no name in `prd/35`** — q5(a) says only "a second column" — so one was chosen and its semantics written into the file: `privacy_consented_at` stays the EARLIEST acceptance and is never overwritten (§4(b)'s records duty, §14's "rules in force when it was collected"), and the new column is the MOST RECENT, written together with the version on each re-gate. Writing the new date into the old column is q5(b), which `prd/35` names as the trap. **The migration states the three things a later session would otherwise get wrong**: that null means "accepted a version we cannot name", i.e. behind, and *not* "never accepted" (that is `privacy_consented_at` being null — the plan's first edge case); that the absence of an age column is q2(d) rather than an omission, so adding one is re-opening a signed-off question; and that **no grant is needed here for a reason specific to this table** — `user_library_meta`'s client grants are TABLE-level, so a column added here is readable by its owner the moment it exists, which is the exact opposite of `mal_accounts`, where the grant is column-level by design (guardrail #2, `__tests__/clientGrants.test.ts`). **IT IS APPLIED NOWHERE: it is the fourth file pending on a remote three behind**, which is the ground the user declined this step on 2026-12-02 — and writing the file was agreed this sitting as a separate act from pushing it. **NO CHECK LETTER**: nothing in it can be run from this machine (the user cannot run SQL, and there is no dev or staging database), and a step whose code cannot run yet does not get a check that cannot run either. `npx jest` green at 1683 tests in 108 suites and `npx tsc --noEmit` green is the whole of its mechanical gate. **THE PLAN RESUMED AT STEP 5, WHICH THEN LANDED THE SAME DAY — see this heading's first paragraph; it now resumes at step 6**, the four other presence checks (two domain functions, two Edge Functions, and the Edge Functions deployed with `--use-api --yes`), which is also where `markPrivacyConsent()` has to stop overwriting the earliest consent date. Previously: STEP 8's TWO STALE COMMENTS DONE 2026-12-02, OUT OF THE PRD'S ORDER and asked for as a non-code step — the other half of step 8, the research-file appendix, waits, because rows 1 and 4 are not closed yet.** `consentGate.ts`:56 claimed a flush would overwrite the consent date *"on the very screen that reports that date back to the user"*, and **nothing renders that date**: `privacy.tsx`:225's line carries none and there is no date formatter anywhere in `app/` or `src/`. The comment now says what the earliest stamp actually protects — the §4(b) records duty — and names `app/(tabs)/index.tsx`:375, the call site, as having had it right all along. **`prd/18` criterion 2's first clause said the same false thing and is removed; the criterion itself is unchanged**, which is the line this repo already walks for a PRD (a factual claim is corrected, a decision is not). **Both were re-measured before being carried and both were still stale.** (That block went on to say the plan resumes at step 4 and that step 4 was declined on 2026-12-02 — **both true when written and both superseded by this heading's first paragraph**, so they are cut rather than left to contradict it. The declining and the reason for it are kept above, where they belong to the step that was declined.) · SIGNED OFF 2026-11-18. q1's re-read REVERSED q2: §11's numbers are verifiable-consent lines, not floor ages, so the answer is (d) — no age gate, recorded as a decision**
+# Plan 49 — An age and a version · **STEP 6 BUILT 2026-12-05 — the four other gates, and the write that stops losing the earliest acceptance. THE PLAN RESUMES AT STEP 7.** Every gate prd/35's table names now asks *which* notice an account accepted rather than whether it ever accepted one: `acceptedCurrentVersion` is exported from `consentGate.ts` and imported by `buildTastePayload` and `buildGeneratorPayload` (one `>=` across the three client gates, not three), and `supabase/functions/_shared/privacyNotice.ts` is the Deno duplicate both taste functions call — import-free and `Deno.`-free like `_shared/pushTargets.ts`, **so Jest imports and EXECUTES it and asserts the two constants are the same number**, which is the one thing a source-text test could never do and exactly the cost q4 accepted when it chose an integer over a content hash. **`markPrivacyConsent()` is earliest-preserving**: it was one unconditional upsert of `privacy_consented_at: now`, which is q5 (b) — the trap — unreachable only because nothing could yet be behind; it is two statements now rather than one upsert with a conditional value, the re-gate branch being an `update` whose column list does not name that column, so the trap is **unexpressible** rather than avoided, and the read it branches on is `fetchQuery` rather than the cached `ensureQueryData` because a stale `null` there cannot be undone. **`usePrivacyConsent()` is REMOVED**, not left beside `useAcceptedNoticeVersion()`. **TEN MUTATIONS, nine caught, and the tenth is why there is an extra assertion** — `accountAcceptedVersion: acceptedNoticeVersion != null ? CURRENT_… : null` passed all 1748 tests and reports an older notice as current. **Two things outside the step's list, both forced by it**: `privacy.tsx` would have shipped a dead end for the very accounts q5 (a) re-gates, and `PERSISTED_CACHE_VERSION` goes to v2. **NO LETTER AND NO DEPLOY** — `privacy_notice_version` is in one of FOUR migrations pending on production (re-measured 2026-12-05), so nothing here runs from this machine and the two Edge Functions would answer 500; the deploy joins the push. Building against the unpushed migration was put to the user and chosen. 1,749 tests in 108 suites green. Previously: **STEP 5 BUILT 2026-12-03, THE SAME DAY AS STEP 4 — `consentDestination` now asks *which notice* each side accepted, and the plan resumes at step 6.** `src/domain/consentGate.ts` carries `CURRENT_PRIVACY_NOTICE_VERSION = 1` and four inputs rather than three: `accountConsented: boolean` became `accountAcceptedVersion: number | null`, and the device side gained `deviceAcceptedVersion: number | null` beside its timestamp — **the device half is in because `prd/35`'s third edge case puts it there**, the `login` branch being the one path this plan exists to protect and so the one path a bare presence test would let skip a changed notice. `null` on either side is **behind, never absent**, and `>=` rather than `===` so an older bundle reading a record written by a newer one does not re-gate and then write the older version back over it. **`__tests__/consentGate.test.ts` is 71 tests from 20**: the full 2 × 7 × 4 matrix of the four inputs, 56 literal rows with every destination derived from `prd/18`'s criteria and `prd/35`'s q4/q5 and three edge cases — **and every row matched on the first run**, which is the only sense in which a hand-derived table can be checked. **Five mutations, each caught with a signature no other produces**: `>=`→`===` (14 red), the device side back to bare presence (14), an unrecorded version counting as current (16), the device consulted before the account (6), and the blank-record rule removed (7). **The sixth mutation SURVIVES AND IS MEANT TO**: bumping the constant alone leaves all 71 green, because the table is written relative to it — that is `prd/35` q7 (a)'s text-and-version pairing, **deliberately not written here**, since it must pin `app/onboarding/privacy.tsx`'s copy and step 7 is what rewrites that copy and bumps the number, so a pin written now would be rewritten by the same step that first exercises it. q7 (b)'s other half is moot: q2 was answered (d), so no age threshold reaches user-facing copy. **SCOPE WAS PUT TO THE USER AND NARROWED BY THEM**: the alternative was to pull the column read and an earliest-preserving `markPrivacyConsent()` forward out of steps 6 and 7, and it was declined — so **both call sites pass a placeholder with a date on it**, the current version wherever a record exists at all, which keeps the destinations bit-for-bit what they were and keeps this step off the pending migration entirely. The placeholder is commented as one at all three sites, and the reason a *real* `null` must not reach the gate before step 6 is written beside it: it would read as behind, correctly, and nothing could yet clear it, so every launch would show the notice again. **The write is still q5 (b), the trap, and that is stated in `flushPendingPrivacyConsent`'s own doc** — `markPrivacyConsent()` upserts `now` into `privacy_consented_at`, and it is only unreachable-in-practice because no caller can yet pass a version that would flush a stamped row; **step 6 is where that write becomes earliest-preserving.** **Two pinned assertions in `__tests__/consentBeforeSignup.test.ts` had to move with it** — the import line (now matched as a pattern, since a second named import arrived) and `flushPendingPrivacyConsent(false)` → `(null)`. **CHECK `BV`**: two commands and one cold start, and its own closing paragraph says what it cannot reach. `npx tsc --noEmit` green and `npx jest` at **1,737 tests in 108 suites, all green** (one red mid-sitting, a concurrent session's `docs/research/` file arriving before its index line, and green again by the commit). Previously: **STEP 4 — THE MIGRATION — BUILT 2026-12-03, the step this plan had been resting on. `20261203000000_privacy_notice_version.sql`: `privacy_notice_version integer` and `privacy_notice_accepted_at timestamptz`, both nullable with no default and no backfill, added to `user_library_meta` in one `alter table`. **The second column had no name in `prd/35`** — q5(a) says only "a second column" — so one was chosen and its semantics written into the file: `privacy_consented_at` stays the EARLIEST acceptance and is never overwritten (§4(b)'s records duty, §14's "rules in force when it was collected"), and the new column is the MOST RECENT, written together with the version on each re-gate. Writing the new date into the old column is q5(b), which `prd/35` names as the trap. **The migration states the three things a later session would otherwise get wrong**: that null means "accepted a version we cannot name", i.e. behind, and *not* "never accepted" (that is `privacy_consented_at` being null — the plan's first edge case); that the absence of an age column is q2(d) rather than an omission, so adding one is re-opening a signed-off question; and that **no grant is needed here for a reason specific to this table** — `user_library_meta`'s client grants are TABLE-level, so a column added here is readable by its owner the moment it exists, which is the exact opposite of `mal_accounts`, where the grant is column-level by design (guardrail #2, `__tests__/clientGrants.test.ts`). **IT IS APPLIED NOWHERE: it is the fourth file pending on a remote three behind**, which is the ground the user declined this step on 2026-12-02 — and writing the file was agreed this sitting as a separate act from pushing it. **NO CHECK LETTER**: nothing in it can be run from this machine (the user cannot run SQL, and there is no dev or staging database), and a step whose code cannot run yet does not get a check that cannot run either. `npx jest` green at 1683 tests in 108 suites and `npx tsc --noEmit` green is the whole of its mechanical gate. **THE PLAN RESUMED AT STEP 5, WHICH THEN LANDED THE SAME DAY — see this heading's first paragraph; it now resumes at step 6**, the four other presence checks (two domain functions, two Edge Functions, and the Edge Functions deployed with `--use-api --yes`), which is also where `markPrivacyConsent()` has to stop overwriting the earliest consent date. Previously: STEP 8's TWO STALE COMMENTS DONE 2026-12-02, OUT OF THE PRD'S ORDER and asked for as a non-code step — the other half of step 8, the research-file appendix, waits, because rows 1 and 4 are not closed yet.** `consentGate.ts`:56 claimed a flush would overwrite the consent date *"on the very screen that reports that date back to the user"*, and **nothing renders that date**: `privacy.tsx`:225's line carries none and there is no date formatter anywhere in `app/` or `src/`. The comment now says what the earliest stamp actually protects — the §4(b) records duty — and names `app/(tabs)/index.tsx`:375, the call site, as having had it right all along. **`prd/18` criterion 2's first clause said the same false thing and is removed; the criterion itself is unchanged**, which is the line this repo already walks for a PRD (a factual claim is corrected, a decision is not). **Both were re-measured before being carried and both were still stale.** (That block went on to say the plan resumes at step 4 and that step 4 was declined on 2026-12-02 — **both true when written and both superseded by this heading's first paragraph**, so they are cut rather than left to contradict it. The declining and the reason for it are kept above, where they belong to the step that was declined.) · SIGNED OFF 2026-11-18. q1's re-read REVERSED q2: §11's numbers are verifiable-consent lines, not floor ages, so the answer is (d) — no age gate, recorded as a decision**
 
 `prd/35-an-age-and-a-version.md`. **Round twenty-one's pick**, and the user chose the **two §4(f)
 rows together** — over a third `EntryKind` and over a `kind`-collision rename the round brought.
