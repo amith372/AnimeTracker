@@ -446,6 +446,19 @@ check the user runs, and stop.
 > (`taste-candidates`:217, `taste-profile`:153) are scoped **out** with the reason written down so
 > they are not lost.
 >
+> **STEP 0 WAS THEN RUN IN THE SAME SITTING, at the user's instruction, and q1 came back 1000** —
+> `docs/research/mal-api-v2-fields.md` Appendix A. **So `fetchWholeList` is right and already at the
+> documented maximum**, q3 takes its cheap branch and q4 is moot; what survives is that the loop is
+> bounded by nothing at any size. **It corrected finding 4 of the file it was appended to** (four
+> maxima documented, not one global 100 — the sixth time in this run that writing a step has
+> corrected a factual claim in a document while leaving its decisions alone), and it turned up two
+> facts that are now Constraints on the plan: **`default: 100` on every `limit`-taking path**,
+> including the 1000 one, so the ten-times page-count error is real for any caller that omits the
+> parameter; and **`fields` is not documented on that path at all** while the app passes it and
+> depends on it for `media_type`, failing by silent absence rather than by error. **The read took a
+> `sha256` of the page, which the 2026-11-09 read did not** — the only staleness handle a source
+> with no date and no `Last-Modified` can give.
+>
 > **No code was written and nothing was deployed.** `prd/65` is seven questions, seven steps and a
 > step 0; **round forty-seven's PRD is the next one to write**, and the pool is still empty with two
 > read-and-paid entries left in "What is still owed".
@@ -3637,7 +3650,7 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 79 — The bound that sits above the ceiling · **AWAITING SIGN-OFF, written 2026-12-05. Round forty-six's pick, the third of the three candidates carried from round forty-five and the only one whose claims all held on re-measurement. Seven questions, q1 asked alone AS A STEP-0 GATE — a scoped MAL reference read that decides q3's shape and whether this defect is live or latent. Check `BW` claimed. Two Edge Function files, one new import-free `_shared/` module with a test, at most one client comment. No migration, no new dependency, no screen touched, and no domain logic moved server-side. It needs a `mal-import` deploy, which is the user's**
+# Plan 79 — The bound that sits above the ceiling · **STEP 0 DONE 2026-12-05, THE SAME SITTING THE PLAN WAS WRITTEN — q1 is answered and it answers the cheap way: `users/{user_name}/animelist`'s documented `limit` maximum is **1000**, so `fetchWholeList` is correct and already at it, five pages is 5,000 entries, q3 takes branch (a) and q4 is moot. `docs/research/mal-api-v2-fields.md` Appendix A, with its index line, and **finding 4 of that file corrected in place**: the document states FOUR different `limit` maxima, not the one global 100 that finding generalised. Three things it found that nobody asked for are on the PRD: `default: 100` on every path including the 1000 one (so the ten-times page-count error is real for any caller that omits `limit`, which is now a Constraint); `paging.next` IS documented, so the loop reads a sanctioned field and only its budget is ours; and **`fields` is not a documented parameter on that path at all** though the app passes it and depends on it for `media_type`, whose failure mode is silent absence rather than an error. STILL AWAITING SIGN-OFF on q2 and q5-q7, written 2026-12-05. Round forty-six's pick, the third of the three candidates carried from round forty-five and the only one whose claims all held on re-measurement. Seven questions, q1 asked alone AS A STEP-0 GATE — a scoped MAL reference read that decides q3's shape and whether this defect is live or latent. Check `BW` claimed. Two Edge Function files, one new import-free `_shared/` module with a test, at most one client comment. No migration, no new dependency, no screen touched, and no domain logic moved server-side. It needs a `mal-import` deploy, which is the user's**
 
 `prd/65-the-bound-above-the-ceiling.md`. **The defect plan 55 fixed on the push path, left standing
 on the import path** — in the heaviest MAL caller in the app, against the same 150 s request idle

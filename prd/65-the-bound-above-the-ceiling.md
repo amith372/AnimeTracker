@@ -20,6 +20,46 @@
 > loop is not latent at all.** That is q1, and nothing else in this plan should be designed before
 > it comes back.
 
+> ## STEP 0 IS DONE, 2026-12-05, the same sitting — **q1 is ANSWERED and it answers the cheap way**
+>
+> **`docs/research/mal-api-v2-fields.md` Appendix A**, same source and same method as that file's
+> 2026-11-09 read, independently reproduced (one `curl`, the inline `__redoc_state` OpenAPI document
+> parsed locally, all 16 paths read rather than sampled).
+>
+> **`GET /users/{user_name}/animelist`'s `limit` maximum is 1000**, verbatim: `{"description": "The
+> maximum value is 1000.\n", … "schema": {"default": 100, "type": "integer"}}`. **So
+> `fetchWholeList` is correct and already at the documented maximum**, five pages is 5,000 entries,
+> and **q3 takes its cheap branch (a)** — fail honestly, because no realistic library reaches the
+> budget. **q4 is moot today** and Appendix A2 records the fact it would have needed (`offset` is
+> documented on this path, so a resumable read would never need a client-supplied URL).
+>
+> **What it found that was not asked for, and the PRD is corrected rather than left arguing it:**
+>
+> 1. **The existing reading's finding 4 is wrong as written** — the document states **four**
+>    different `limit` maxima (1000, 500, 100, and a schema-level `maximum: 100` on two forum paths),
+>    not the one global 100 that finding generalised. Corrected in place there, with its conclusion
+>    untouched. **This is the sixth time in a run of sittings that building or writing a step has
+>    corrected a factual claim in a document while leaving its decisions alone.**
+> 2. **`default: 100` on every one of them**, including where the maximum is 1000. The ten-times
+>    page-count error this question was asked to rule out **is real for any caller that omits
+>    `limit`** — it is ruled out here because the parameter is passed, not because the default is
+>    generous. A future edit dropping `limit` from `fetchWholeList` would make the list phase ten
+>    times longer with no error anywhere.
+> 3. **`paging.next` IS documented** (the shared `List` schema), so the page loop reads a sanctioned
+>    field. What the reference documents nowhere is any bound on how many pages a list runs to —
+>    the mechanism is theirs and the budget is ours, which is this plan.
+> 4. **`fields` is not a documented parameter on this path at all** — the list is `user_name`,
+>    `status`, `sort`, `limit`, `offset`, and `components.parameters` is empty — **and the app passes
+>    it and depends on it**. The fields themselves are documented on the node's type (`AnimeForList`
+>    carries `media_type` and `num_episodes`); what is undocumented is the way to ask for them here.
+>    Reported, not resolved, and it earns one line in Constraints: **the failure mode is silent**, the
+>    two fields arriving absent rather than as an error, and `groupIntoSeries` would then see every
+>    row as an undecidable type.
+>
+> **The read took a `sha256` of the page, which the first read did not** — so the next session can
+> settle "has this reference changed" in one command. It was byte-identical in length to 2026-11-09
+> (1,297,898 both times), and the page still carries no date and no `Last-Modified`.
+
 ## Problem
 
 `mal-import` is by far the heaviest MAL caller in the app — one `anime/{id}` per list entry plus the
@@ -90,10 +130,14 @@ waves, `30 + 60 = 90 s`, comfortably inside — and `mal-import` has exactly one
   servable. The client's 25 is what makes the system work; the function's own stated limit is wrong
   by construction. (And the function is reachable by **any** signed-in session, anonymous ones
   included — see "Scope" for why that is deliberately *not* this plan's argument.)
-- **The list phase is not latent at all, if q1 says what the existing reading suggests.** Nothing in
-  the repo bounds the page loop, and the page *count* depends on a vendor number this repo has
-  recorded as 100 and this code assumes is 1000. A 600-entry library at 100 per page is six pages,
-  `30 + 120 = 150 s` — on the deadline, with no margin, today.
+- **The list phase is unbounded, and q1 has now settled how bad that is.** ~~if q1 says what the
+  existing reading suggests~~ — **it does not: the documented maximum is 1000** (step 0, Appendix
+  A1), so `limit: 1000` is correct and five pages is 5,000 entries. **The loop is still bounded by
+  nothing**, which is the defect; what q1 removes is the claim that an ordinary library reaches it.
+  **It stays worth fixing for the reason the details cap does:** a library of 5,000 is not absurd,
+  the loop has no budget at any size, and the failure at the end of it is a 504 with an empty body
+  rather than a sentence. And the ten-times error is real for any caller that drops the `limit`
+  parameter, since the documented default is 100.
 
 ### The third term, which plan 55 recorded and deliberately left
 
@@ -190,6 +234,13 @@ budget a statement rather than an assumption.
   why.
 - **Every figure in the test is derived on paper from the inputs**, never read off what the
   implementation returned (`CLAUDE.md`).
+- **`fields` is undocumented on the path the list phase calls** (step 0, Appendix A4), and the app
+  depends on it for `media_type` and `num_episodes`. **Nothing in this plan may make that dependency
+  worse, and no step may "tidy" the parameter away** — but neither is closing the gap this plan's
+  job: guardrail #5 already requires failing gracefully, and the honest record is in the reading.
+- **`limit` must keep being passed explicitly.** The documented default is 100 against a maximum of
+  1000, so dropping it would multiply the page count by ten silently. The page budget is derived
+  against `limit: 1000`, and step 4's comment has to say so or the budget stops being true.
 
 ## Edge cases
 
@@ -225,7 +276,7 @@ budget a statement rather than an assumption.
 
 ## Open questions
 
-### Q1 — What is the documented maximum `limit` on `users/@me/animelist`? **Ask and answer this one alone, before anything else.**
+### Q1 — What is the documented maximum `limit` on `users/@me/animelist`? **ANSWERED 2026-12-05: 1000.** ~~Ask and answer this one alone, before anything else.~~ Asked alone, read alone, and (a) was taken — see the step-0 block at the top for what it settles and the three things it found that nobody asked for.
 
 `fetchWholeList` passes `limit: 1000`. `docs/research/mal-api-v2-fields.md`'s finding 4 records the
 reference's **only** quantitative statement as `limit` on list endpoints, *"The maximum value is
@@ -278,7 +329,7 @@ imported by Jest. The test must therefore **read `malProxy.ts` as text** to asse
 the same technique `__tests__/detailFields.test.ts` already uses across the Deno/RN boundary for the
 two cache versions, and the same reason: nothing can import across it.
 
-### Q3 — What happens when a library exceeds the page budget? **Depends on q1.**
+### Q3 — What happens when a library exceeds the page budget? ~~Depends on q1.~~ **q1 came back 1000, so the recommendation is (a) and the branch below is settled** — (b) is not built, and is named as its own later PRD if a 5,000-entry library ever turns up.
 
 - **(a) Fail honestly.** The function stops at the budget and returns an error naming the cause; the
   client shows it instead of the generic fallback. **RECOMMENDED if q1 says 1000** — five pages is
@@ -293,7 +344,7 @@ two cache versions, and the same reason: nothing can import across it.
   would write a library missing everything past the cut, and nothing on screen or in the data would
   say so.
 
-### Q4 — If q3 is (b), what crosses the wire as the cursor?
+### Q4 — If q3 is (b), what crosses the wire as the cursor? **MOOT as of step 0** — q3 is (a), so nothing crosses the wire. Kept because Appendix A2 now records the fact it turns on (`offset` is documented on this path), so a later plan need not re-read for it.
 
 - **(a) An integer `offset` the function turns into its own URL. — RECOMMENDED.** The function never
   fetches a client-supplied URL, which matters more than it sounds: `malGetUrlAuthed` sends **the
@@ -350,11 +401,11 @@ arithmetic a suite can read.
 
 ## Implementation plan
 
-**Step 0 (q1, gating).** Re-read the MAL developer reference for `users/{user_name}/animelist`'s
-`limit` parameter and append the finding to `docs/research/mal-api-v2-fields.md` with its own read
-date, plus a line in `docs/research/README.md` if the appendix warrants one. **Nothing else starts
-until this reports**, because it decides q3 and the page budget. Primary source only; the reference
-page, not memory, and not a search result.
+**Step 0 (q1, gating). DONE 2026-12-05** — `docs/research/mal-api-v2-fields.md` Appendix A, its
+index line updated in the same sitting, and finding 4's one false sentence corrected in place.
+**The answer is 1000**, so q3 is (a), q4 is moot, and the page budget below is derived against a
+`limit: 1000` that the reference sanctions. Three unasked-for findings are in the step-0 block at
+the top of this PRD; two of them become Constraints.
 
 **Step 1 — the budget module (q2).** `supabase/functions/_shared/importBudget.ts`: the response
 deadline, the per-request cap, the preamble budget, the concurrency, the derived details cap and

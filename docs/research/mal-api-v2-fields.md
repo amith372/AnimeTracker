@@ -201,11 +201,19 @@ about a field being unavailable somewhere.
 
 ## 4. Finding — the reference says **nothing** about what a field costs
 
+> ⚠️ **One sentence of this finding was CORRECTED on 2026-12-05 — see Appendix A1.** "The only
+> quantitative limit in the document is `limit` on list endpoints (`"The maximum value is 100."`,
+> default 100)" is true of three paths out of ten: the document states **four different maxima**
+> (1000 on the two user-list paths, 500 on the three ranking/season paths, 100 on three, and a
+> schema-level `maximum: 100` with no prose on the two forum paths). **The finding's conclusion is
+> unaffected** — there is still no rate limit, quota or per-field cost anywhere in the page.
+
 Searched and absent across all 16 paths, all 48 schemas and the whole `info.description`: no rate
 limit, no quota, no request budget, no per-field cost, no statement that a wider `fields` list is
-more expensive than a narrower one, and no guidance on caching. The only quantitative limit in the
-document is `limit` on list endpoints (`"The maximum value is 100."`, default 100). The only
-cost-adjacent thing it mentions is a status code: `403 Forbidden | - | DoS detected etc.`
+more expensive than a narrower one, and no guidance on caching. ~~The only quantitative limit in the
+document is `limit` on list endpoints (`"The maximum value is 100."`, default 100).~~ **The
+quantitative limits it does carry are the per-path `limit` maxima of Appendix A1, and nothing else.**
+The only cost-adjacent thing it mentions is a status code: `403 Forbidden | - | DoS detected etc.`
 
 **So "at no extra cost" is not a question this page can answer, in either direction.** It is also
 why this repo's §6 discipline (`CLAUDE.md` guardrail #3's self-imposed half) is ours and not
@@ -419,3 +427,133 @@ Each of these was searched for across all 16 paths, all 48 schemas and the full
 9. **Any statement that the `authors`/`serialization` code sample is the source of the example
    response beside it.** The pairing is inferred from their sitting on the same operation, and is
    flagged as such in finding 5 rather than relied on.
+
+---
+
+# Appendix A — the `limit` maxima per path, and what `users/{user_name}/animelist` documents
+
+- **Read: 2026-12-05**, for **`prd/65` q1 (plan 79)**, asked alone as that plan's step-0 gate:
+  `supabase/functions/mal-import/index.ts`'s `fetchWholeList` passes `limit: 1000`, and **finding 4
+  above states the page's only quantitative limit as "The maximum value is 100." (default 100)** —
+  stated for "list endpoints" generally. The page budget `prd/65` derives, and whether its defect is
+  live or latent, turn on whether that number governs this path. **It does not.**
+- **Same source, same method, independently reproduced.** One `curl` of
+  https://myanimelist.net/apiconfig/references/api/v2 (HTTP 200, `Cache-Control: no-cache`,
+  `Akamai-Cache-Status: NotCacheable from child`, **still no `Last-Modified`**), then the inline
+  `__redoc_state` OpenAPI document (84,103 characters at offset 1,212,119) parsed locally and read
+  per path. Every quotation below is the page's own bytes.
+- **The page is byte-identical in length to the 2026-11-09 read: 1,297,898 bytes, both times.**
+  Recorded with a **hash this time, which the first read did not take** —
+  `sha256:3977653e430e2eb4e76e1ee349a6a53ec5d287744ed1535e4b5881206ca2cbdd` — so the next reading
+  can settle "has it changed" in one command instead of re-reading 1.3 MB. The page still carries no
+  date, no changelog and no revision history, so finding 8's silence stands: a matching hash shows
+  the bytes did not move between two reads, and says nothing about when the document was last
+  correct.
+
+## A1. Finding — the maximum is **1000**, and there are **four** different maxima in the document, not one
+
+`GET /users/{user_name}/animelist`'s `limit` parameter, verbatim from the embedded spec:
+
+```json
+{"description": "The maximum value is 1000.\n", "in": "query", "name": "limit", "schema": {"default": 100, "type": "integer"}}
+```
+
+**So `limit: 1000` is exactly the documented maximum, and the code is right.** Every path that takes
+a `limit`, with what each one documents — read off all 16 paths, not sampled:
+
+| Path | Documented maximum | Where it is stated | `schema.default` |
+|---|---|---|---|
+| `GET /users/{user_name}/animelist` | **1000** | `description` prose | 100 |
+| `GET /users/{user_name}/mangalist` | **1000** | `description` prose | 100 |
+| `GET /anime/ranking` | 500 | `description` prose | 100 |
+| `GET /anime/season/{year}/{season}` | 500 | `description` prose | 100 |
+| `GET /manga/ranking` | 500 | `description` prose | 100 |
+| `GET /anime` | 100 | `description` prose | 100 |
+| `GET /anime/suggestions` | 100 | `description` prose | 100 |
+| `GET /manga` | 100 | `description` prose | 100 |
+| `GET /forum/topics` | 100 | **`schema.maximum`, no prose** | 100 |
+| `GET /forum/topic/{topic_id}` | 100 | **`schema.maximum`, no prose** | 100 |
+
+⚠️ **This corrects finding 4 above, which is wrong as written.** Its sentence — *"The only
+quantitative limit in the document is `limit` on list endpoints (`"The maximum value is 100."`,
+default 100)"* — is true of three paths out of ten and generalises a per-path number into a global
+one. **The correction is factual and finding 4's conclusion is untouched**: the page still states no
+rate limit, no quota and no per-field cost, which is what that finding exists to say and what
+`CLAUDE.md` guardrail #3's "self-imposed" half rests on.
+
+**Two things the table makes visible that one number hides.** The maximum is expressed **two
+different ways** — prose on eight paths, an OpenAPI `maximum` on the two forum paths, so a reader
+checking only `schema` sees no limit at all on the eight that matter. And **`default: 100`
+everywhere**, including where the maximum is 500 or 1000: a caller that omits `limit` on the
+animelist endpoint gets a tenth of what it may ask for, which is exactly the ten-times page-count
+error `prd/65` q1 was asked to rule out. It is ruled out *because the parameter is passed*, not
+because the default is generous.
+
+## A2. Finding — `offset` is documented on this path, so a resumable list read needs no URL from the client
+
+```json
+{"in": "query", "name": "offset", "schema": {"default": 0, "type": "integer"}}
+```
+
+Present on all ten `limit`-taking paths, with no documented maximum. **This is what `prd/65` q4
+option (a) needs**: if its q3 ever takes the resumable branch, the cursor can be an integer the Edge
+Function turns into its own URL, rather than a client-supplied `paging.next` URL that
+`malGetUrlAuthed` would send the user's MAL bearer token to. Recorded now because q1's answer makes
+that branch unnecessary today, and the fact would otherwise have to be re-read later.
+
+## A3. Finding — `paging.next` **is** documented, so the import's page loop rests on documented structure
+
+`UserAnimeList` is `{ data: UserAnimeListEdge[] }` `allOf` the shared `List` schema, and `List` is
+exactly this:
+
+```json
+{"type": "object", "description": "", "properties": {"paging": {"type": "object", "properties": {"previous": {"type": "string"}, "next": {"type": "string"}}}}}
+```
+
+So `while (page.paging.next)` is reading a documented field. **Note what is *not* documented: any
+bound on how many pages a list can run to**, which is `prd/65`'s whole point — the mechanism is
+sanctioned and the budget is ours. (`ForumTopicPaging` is a second, separate paging schema whose
+`next`/`previous` are `nullable: true`; `List`'s are not marked nullable, which says nothing useful
+either way given finding 9's silence about defaults.)
+
+## A4. Finding — **`fields` is not a documented parameter on this path at all**, and the app passes it
+
+The parameter list for `GET /users/{user_name}/animelist` is, in full: `user_name`, `status`, `sort`,
+`limit`, `offset`. **No `fields`.** Same for `GET /users/{user_name}/mangalist` and both forum paths;
+`components.parameters` is **empty** (`components` holds only `securitySchemes` and `schemas`), so it
+is not a shared reference resolved from elsewhere. The twelve paths that *do* document `fields` are
+the anime/manga search, ranking, season, suggestions, detail and user paths.
+
+**And yet `fetchWholeList` sends `fields: 'list_status,num_episodes,media_type'` and the app depends
+on it** — `src/repositories/ImportRepository.ts`:45 names those three as what the list call returns,
+and plan 54 step 3's untracked-rows report reads `media_type` from exactly this response. Three
+things to keep straight about that:
+
+- **The fields themselves are documented on the node's type.** The edge is
+  `{ node: AnimeForList, list_status: AnimeListStatus }`, and `AnimeForList` documents **`media_type`**
+  (the seven values, finding 7) and **`num_episodes`** ("The total number of episodes of this series.
+  If unknown, it is 0."). `list_status` is on the edge by default and needs no asking.
+- **What is undocumented is the way to ask for them here**, not the fields' existence. The
+  reference's own 200 example for this path returns a three-property node (`id`, `title`,
+  `main_picture`), so the endpoint plainly does default to a subset — meaning the `fields` parameter
+  is doing real work on a path whose parameter list omits it.
+- **This is a documentation gap, reported and not resolved** — limitation 5 above, the same stance
+  finding 8 takes. It is worth one line in `prd/65`'s constraints and nothing more: the call works
+  today, guardrail #5 already requires failing gracefully if MAL changes, and **the risk is
+  specifically silent** — if MAL ever enforced the documented parameter set, `media_type` and
+  `num_episodes` would arrive absent rather than as an error, and `groupIntoSeries` would see every
+  row as an undecidable type.
+
+## A5. What this appendix does **not** establish
+
+1. **What the live API accepts.** No call was made (no Client ID is in reach of this reading, and
+   none was looked for). `limit: 1001` may be clamped, refused or honoured; the reference says only
+   what the maximum is.
+2. **Whether `limit: 1000` is served as one page of 1000** or silently paginated smaller. The page
+   documents the maximum, not the server's behaviour, so `prd/65`'s five-page budget is a budget
+   against the documented contract — which is the right thing to derive against and is not the same
+   as a measurement.
+3. **Whether `fields` is accepted on the animelist path by contract or by tolerance.** A4's gap
+   cannot be closed from this document in either direction.
+4. **Any date.** Unchanged from the 2026-11-09 read, and the hash above is the only staleness
+   handle this source gives.
