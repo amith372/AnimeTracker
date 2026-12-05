@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -762,6 +762,71 @@ reason to read each of these for what it actually needs before assuming it needs
   this config and no favicon, and there is no Mac here, so nothing about this is verified on that
   platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
   monochrome layer for apps that ship none, which is not what is being looked at here.
+
+- [ ] **BX. Plan 49 step 7 — the notice says two new things, and the device now remembers which
+  notice it showed you.** Written 2026-12-05. **Two commands and a browser. No SQL, no deploy, no
+  migration push, and nothing signed in.** Two halves: the words on the notice, which only you can
+  read, and the fact that a record written in the new format reads back as an acceptance — which
+  every test here proves against a string and none of them proves against real storage.
+
+  ⚠️ **Do clause 2 before clause 3, and do not sign in at any point.** Clause 3 accepts the
+  notice, which overwrites the record clause 2 is looking at, and there is no way back to the
+  before-state. Signing in is covered under "what this cannot reach".
+
+  **1. The suite and the typecheck**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** 1,760 tests in 109 suites, all green, with `__tests__/privacyNoticeVersion.test.ts`
+  holding **4** of them and `__tests__/consentGate.test.ts` **80**. **Failure:** any red, or either
+  of those two files missing.
+
+  **2. Read the notice, signed out.** Start the web app and open it in a **private window** (so the
+  device has no record of having shown you anything). You should get the privacy notice as the first
+  screen. Read down it: between "Deleting it" and "Reporting a problem" there are now **two new
+  sections** that were not there before — **"If you're a parent or guardian"** and **"If this notice
+  changes"**. **What you are checking is whether they are true and whether they read as though a
+  person wrote them**, because nothing else in this repo can check that. Specifically: the parent
+  paragraph says this app asks nobody's age (it does not, and that is a decision — see below), names
+  the report address as the route for a parent, and admits there is no settings screen; the change
+  paragraph promises that a changed notice is shown to you again and that nothing is emailed.
+  **Failure:** either section missing, a claim in them that is not true of the app, or wording you
+  would not want standing as the notice.
+
+  **3. Accept it, then reload.** Press "I understand — continue": you should land on the login
+  screen. Now **reload the page** (same window, do not close it). **Pass:** the login screen again,
+  with **no notice**. **Failure:** the notice a second time — which would mean the record this
+  build writes is not one this build can read, and it is the one failure mode of the format change
+  that no test can see, because the tests parse a string this app made in memory and never one that
+  went through storage.
+
+  **4. Optional, and the only clause that needs the developer console.** Before clause 3 (or in a
+  second private window), paste this and reload:
+
+  ```
+  localStorage.setItem('animetracker-privacy-consent', '2026-11-01T00:00:00.000Z')
+  ```
+
+  That is a record in the **old** format — one bare timestamp with no version in it, which is what
+  every device that ever accepted this notice is holding right now. **Pass:** the notice is shown
+  **once** more, and after accepting it is not shown again. **Failure:** the login screen straight
+  away (an old record credited with a notice it never displayed) or the notice on every reload (a
+  record that can never be cleared).
+
+  **What this check cannot reach, stated rather than left implied.** Three things. **Nothing signed
+  in**, deliberately: since plan 49 step 6 the library-meta read names `privacy_notice_version`, and
+  that column lives in a migration still pending on your remote — so a signed-in launch cannot
+  complete at all until that push happens, and `BV`'s clause 2 ("land straight in the Library") is
+  **no longer runnable** for the same reason. That is the known cost of building steps 6 and 7 ahead
+  of the push, agreed when step 6 was built, and it is not a defect of this step. **Web only** —
+  AsyncStorage is `localStorage` there and a real key-value store on Android, and the format change
+  is the same code either way, but only one of them is being looked at. And **the age decision is
+  not a thing to check, it is a thing to disagree with if you want to**: prd/35 q2 was answered (d),
+  no age gate, after q1's re-read found MAL's own §11 numbers are the lines at which parental consent
+  must be *verifiable* rather than minimum ages. If you would rather the app asked, that is a new
+  plan and not a failure here.
 
 - [ ] **BV. Plan 49 step 5 — the privacy gate changed shape; check it still lets you in.**
   Written 2026-12-03. **Two commands and one cold start. No SQL, no deploy, no migration push.**

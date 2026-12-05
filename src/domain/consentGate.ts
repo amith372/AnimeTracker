@@ -44,16 +44,20 @@
  * and `privacy_consented_at` — the EARLIEST acceptance, which answers §4(b)'s records duty — is
  * never overwritten.
  *
- * **1 is the text as it has stood since plan 32 step 2**, and it is not a claim that anyone
- * accepted *this* number: nothing has ever written a version to an account or a device, so every
- * record in existence today compares as behind. The version that first gets written anywhere is
- * plan 49 step 6's, and the text that makes this number earn its name changes in step 7.
+ * **It stays 1 across plan 49 step 7's rewrite of the notice, and that is a decision rather than
+ * an oversight.** Bumping is how an account or a device that accepted an *earlier* notice gets
+ * shown the new one — and no record anywhere names version 1, because nothing had ever written a
+ * version before step 6 and step 6's write has not reached production (the column is in a pending
+ * migration). Every record in existence is `null`, which is behind, so every one of them is shown
+ * the new text whatever this number says; a bump would re-gate the same people twice over and leave
+ * 1 as a version no human ever read. **1 is now the text as step 7 rewrote it**, which is what
+ * "earns its name" meant when this comment was written at step 5.
  *
  * **The cost an integer carries and the other two answers do not is that it can be forgotten** —
- * the notice edited with the number left alone. prd/35 q7 (a) answers that with a test pairing the
- * two, which **this step deliberately does not write**: it has to pin the notice's copy, and step 7
- * is what rewrites that copy and bumps this number, so a pin written now would be rewritten by the
- * same step that first exercises it. Recorded here rather than left to be noticed.
+ * the notice edited with the number left alone. That is `__tests__/privacyNoticeVersion.test.ts`
+ * (prd/35 q7 (a), written at step 7 because it has to pin the copy step 7 rewrites): it fails if
+ * the notice's text changes without this number moving, **and** if this number moves without the
+ * text changing. The pairing is what buys back a content hash's only advantage.
  */
 export const CURRENT_PRIVACY_NOTICE_VERSION = 1;
 
@@ -181,4 +185,82 @@ export function consentDestination({
   if (!hasSession) return deviceAccepted ? 'login' : 'notice';
   if (acceptedCurrentVersion(accountAcceptedVersion)) return 'app';
   return deviceAccepted ? 'flush' : 'notice';
+}
+
+/**
+ * What the device's own record of the acceptance holds — plan 49 step 7 / prd/35 q4.
+ *
+ * Two values where there used to be one bare ISO string, because the gate above needs to know
+ * *which* notice that device displayed, not merely that it displayed one. `at` is the acceptance
+ * timestamp (still ISO-8601, still the value that eventually becomes `privacy_consented_at`);
+ * `version` is the notice it was an acceptance of, or `null` for a record that does not say.
+ *
+ * **`null` is behind, never absent** — the same rule as the account side, and prd/35's second edge
+ * case is precisely about it: a record written before this format change is one bare timestamp with
+ * no version beside it, and reading it as absent would re-ask someone who did accept while reading
+ * it as current would credit them with a notice they never saw. Behind is the third answer, and it
+ * costs one more display of the notice.
+ */
+export interface DeviceConsentRecord {
+  /** When the notice was accepted on this device, ISO-8601. Never blank — a blank is an absence. */
+  at: string;
+  /** Which notice that was, or `null` for a record that does not name one (behind, not absent). */
+  version: number | null;
+}
+
+/**
+ * The stored string as a record, or `null` for every form of absence.
+ *
+ * **prd/18 criterion 4's rule had to survive this change verbatim, with one member added**: a
+ * missing key, a blank value and a throwing accessor were already deliberately the same input, and
+ * q4 adds **unparseable** as a fourth. All four answer `null`, which the gate reads as "show the
+ * notice" — the direction where a mistake costs a tap rather than an account created without the
+ * notice ever being displayed.
+ *
+ * **Why the shape decides which branch runs, rather than a `try` around everything.** A legacy
+ * record is a bare timestamp, which is not valid JSON, so `JSON.parse` throwing cannot tell "the
+ * old format" from "half a byte of garbage" — and those two want opposite answers (behind vs.
+ * absent). So a value that opens as a JSON object or array is held to being one, and anything else
+ * is read as the old format. `{oops` is therefore absence and `2026-01-01T00:00:00.000Z` is a
+ * consent to an unknown version, which is what prd/35's second edge case asks for.
+ *
+ * A structured record with no usable `at` is absence too: a version with no date beside it is half
+ * of a value, and `consentDestination` makes the same judgement one level up for the same reason.
+ * A structured record whose `version` is not an integer keeps the date and loses the version —
+ * behind, because an unrecognisable version is exactly "accepted some notice we cannot name".
+ */
+export function parseDeviceConsent(stored: string | null): DeviceConsentRecord | null {
+  if (stored === null) return null;
+  const trimmed = stored.trim();
+  if (trimmed === '') return null;
+
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      return null;
+    }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const { at, version } = parsed as { at?: unknown; version?: unknown };
+    if (typeof at !== 'string' || at.trim() === '') return null;
+    return { at, version: Number.isInteger(version) ? (version as number) : null };
+  }
+
+  // The old format: one bare ISO string under the same key. Not validated as a date, exactly as it
+  // never was — the only test it ever had to pass was being non-blank, and tightening that here
+  // would turn records this app itself wrote into absences.
+  return { at: trimmed, version: null };
+}
+
+/**
+ * A record as it goes to storage — the other half of `parseDeviceConsent`, kept beside it so the
+ * two cannot disagree about the format.
+ *
+ * `version` is a plain `number` and not `number | null` on purpose: a writer always knows which
+ * notice it just displayed, and a record written with no version would be one this app had to
+ * re-gate on the next launch for no reason.
+ */
+export function formatDeviceConsent(at: string, version: number): string {
+  return JSON.stringify({ at, version });
 }

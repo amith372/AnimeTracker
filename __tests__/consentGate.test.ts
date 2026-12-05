@@ -14,18 +14,23 @@
 // A test written by reading the function under it would record whatever that function does and
 // pass the day the ordering breaks.
 //
-// **What this file deliberately does NOT hold** is prd/35 q7 (a)'s second clause, the test that
-// fails when the version constant is bumped without the notice text changing or the other way
-// round. It has to pin `app/onboarding/privacy.tsx`'s copy, and plan 49 step 7 is what rewrites
-// that copy and bumps the version — so a pin written now would be rewritten by the same step that
-// first exercises it. q7 (b)'s other half, pinning §11's three age thresholds, is moot: q2 was
-// answered (d) at sign-off, so no threshold reaches user-facing copy at all.
+// **q7 (a)'s second clause lives next door**, in `__tests__/privacyNoticeVersion.test.ts` — the
+// test that fails when the version constant moves without the notice text or the other way round.
+// It had to wait for plan 49 step 7, which is what rewrote the copy it pins. q7 (b)'s other half,
+// pinning §11's three age thresholds, is moot: q2 was answered (d) at sign-off, so no threshold
+// reaches user-facing copy at all.
+//
+// **Plan 49 step 7 also added the device record's own parse** to the bottom of this file. It is the
+// only part of this plan's storage format that is a pure function, and it is where criterion 6's
+// "a half-written record still reads as absent" is actually held.
 /// <reference types="node" />
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import {
   consentDestination,
   CURRENT_PRIVACY_NOTICE_VERSION,
+  formatDeviceConsent,
+  parseDeviceConsent,
   type ConsentDestination,
 } from '../src/domain/consentGate';
 
@@ -340,7 +345,7 @@ describe('the flush, as written', () => {
     // re-derived. The one argument is the account's state, which only the query knows — a notice
     // version since plan 49 step 5, because "has consented" is no longer a question §14 lets this
     // gate ask.
-    expect(body).toContain('await readDeviceConsentAt()');
+    expect(body).toContain('await readDeviceConsent()');
     expect(flush.slice(0, flush.indexOf('{'))).toContain('accountAcceptedVersion: number | null');
   });
 });
@@ -399,9 +404,12 @@ describe('the device record, as written', () => {
 
   test('a throwing read answers null, never a consent', () => {
     // Criterion 4 at the storage boundary. Storage can be blocked or absent; the whole plan is
-    // undone if that reads as "already accepted".
+    // undone if that reads as "already accepted". The *contents* of the stored value are judged by
+    // `parseDeviceConsent` since plan 49 step 7 — directly tested below — and what is asserted here
+    // is that this boundary routes through it rather than deciding for itself, which is the same
+    // one-module-decides rule the flush above is held to.
     expect(source).toMatch(/catch\s*\{[^}]*return null;/);
-    expect(source).toContain("stored.trim() === ''");
+    expect(source).toContain('return parseDeviceConsent(await AsyncStorage.getItem(STORAGE_KEY));');
   });
 
   test('the write is not swallowed', () => {
@@ -412,10 +420,119 @@ describe('the device record, as written', () => {
     expect(write).toContain('new Date().toISOString()');
   });
 
+  test('writes the version it displayed rather than leaving it to be inferred', () => {
+    // Plan 49 step 7, and the defect it removes: while the record was one bare timestamp, both
+    // readers had to map "a record exists" to "the current version", so a device that accepted an
+    // older notice was credited with the newer one. The constant is what the writer puts in the
+    // record, so a bump re-gates this device.
+    const write = source.slice(source.indexOf('export async function recordDeviceConsent'));
+    expect(write).toContain('formatDeviceConsent(at, CURRENT_PRIVACY_NOTICE_VERSION)');
+  });
+
   test('is not keyed per user', () => {
     // There is no user — that is the entire point. A per-user key here would be a record that
     // cannot be written at the moment it is needed.
     expect(source).toContain("'animetracker-privacy-consent'");
     expect(source).not.toContain('userId');
+  });
+});
+
+// prd/35 criterion 6 — **the device record carries both values, and a half-written record still
+// reads as absent** — plus q4's sub-decision (the key holds a structured value now, and
+// `readDeviceConsentAt`'s rule that blank, missing and throwing are all absence survives verbatim
+// with **unparseable** added as a fourth member) and the second edge case (a record from before the
+// format change is a consent to an unknown version: behind, not absent and not current).
+//
+// Every expectation below comes from those three places. The parse is a pure function in
+// `src/domain/`, so unlike the storage boundary around it this is a real unit test rather than a
+// read of the source — which is the reason the judgement was put there rather than in
+// `deviceConsent.ts` beside AsyncStorage.
+describe('the device record, parsed', () => {
+  const WHEN = '2026-11-20T09:15:00.000Z';
+
+  test('every shape of absence answers null', () => {
+    const absences: Array<[string, string | null]> = [
+      // The three the rule already had. Missing is the key never written; blank is a half-written
+      // or cleared value; throwing never reaches here at all, which is deviceConsent.ts's catch.
+      ['missing', null],
+      ['empty', ''],
+      ['blank', '   '],
+      // q4's fourth member. A value that opens as a JSON object is held to being one — the whole
+      // reason the shape decides the branch, since a legacy record is not valid JSON either and
+      // wants the opposite answer.
+      ['truncated', '{"at":'],
+      ['not JSON at all', '{oops'],
+      ['an object with nothing in it', '{}'],
+      // A version with no date beside it is half of a value. `consentDestination` makes the same
+      // judgement one level up, and criterion 6 is explicit that this is the thing most likely to
+      // be lost in the change.
+      ['a version with no date', '{"version":1}'],
+      ['a blank date', '{"at":"","version":1}'],
+      ['a whitespace date', '{"at":"   ","version":1}'],
+      ['a date that is not a string', '{"at":5,"version":1}'],
+      // An array parses, and is not a record.
+      ['an array', '[]'],
+      ['an array holding a date', '["2026-11-20T09:15:00.000Z"]'],
+    ];
+    for (const [what, stored] of absences) {
+      expect({ what, got: parseDeviceConsent(stored) }).toEqual({ what, got: null });
+    }
+  });
+
+  test('a record from before the format change is behind, not absent', () => {
+    // The second edge case, and the only one with a user on the other side of it today: one bare
+    // ISO string under the same key, written by every build before step 7. Absent would re-ask
+    // someone who did accept; current would credit them with a notice they never saw.
+    expect(parseDeviceConsent(WHEN)).toEqual({ at: WHEN, version: null });
+    // Not validated as a date, exactly as it never was — the only test it had to pass was being
+    // non-blank, and tightening that would turn records this app wrote into absences.
+    expect(parseDeviceConsent('whenever')).toEqual({ at: 'whenever', version: null });
+    // Trimmed, so a stray newline from a hand-edited localStorage entry is not a different record.
+    expect(parseDeviceConsent(`  ${WHEN}  `)).toEqual({ at: WHEN, version: null });
+  });
+
+  test('a structured record keeps both values', () => {
+    expect(parseDeviceConsent(`{"at":"${WHEN}","version":1}`)).toEqual({ at: WHEN, version: 1 });
+    // 0 and 2 are recorded as given: what they mean is `acceptedCurrentVersion`'s business, and
+    // this function deciding "too old" would be the second copy of that comparison.
+    expect(parseDeviceConsent(`{"at":"${WHEN}","version":0}`)).toEqual({ at: WHEN, version: 0 });
+    expect(parseDeviceConsent(`{"at":"${WHEN}","version":2}`)).toEqual({ at: WHEN, version: 2 });
+    // A key nobody reads is not a reason to discard a consent.
+    expect(parseDeviceConsent(`{"at":"${WHEN}","version":1,"spurious":true}`)).toEqual({
+      at: WHEN,
+      version: 1,
+    });
+  });
+
+  test('a version that is not an integer keeps the date and loses the version', () => {
+    // Behind rather than absent, because an unrecognisable version is exactly "accepted some notice
+    // we cannot name" — the same answer as the legacy record, reached from the other direction.
+    for (const version of ['"1"', '1.5', 'null', 'true', '"behind"']) {
+      expect(parseDeviceConsent(`{"at":"${WHEN}","version":${version}}`)).toEqual({
+        at: WHEN,
+        version: null,
+      });
+    }
+    expect(parseDeviceConsent(`{"at":"${WHEN}"}`)).toEqual({ at: WHEN, version: null });
+  });
+
+  test('what the writer writes is what the reader reads', () => {
+    // The two halves live beside each other so they cannot disagree about the format, and this is
+    // the assertion that says so. A record written by this app must read as an acceptance of the
+    // notice it displayed — if it did not, every launch would show the notice again.
+    expect(parseDeviceConsent(formatDeviceConsent(WHEN, CURRENT_PRIVACY_NOTICE_VERSION))).toEqual({
+      at: WHEN,
+      version: CURRENT_PRIVACY_NOTICE_VERSION,
+    });
+    expect(
+      consentDestination({
+        hasSession: false,
+        deviceAcceptedAt: WHEN,
+        deviceAcceptedVersion: parseDeviceConsent(
+          formatDeviceConsent(WHEN, CURRENT_PRIVACY_NOTICE_VERSION),
+        )!.version,
+        accountAcceptedVersion: null,
+      }),
+    ).toBe('login');
   });
 });

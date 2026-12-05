@@ -130,11 +130,19 @@ describe('the gate', () => {
     // faithful mapping and is a defect. It reports an account at an OLDER notice as being at the
     // current one, so the re-gate q5 (a) exists for never fires — and because every account today
     // carries `null`, nothing about the app's behaviour would look wrong.
-    //
-    // The device line beside it IS that shape, legitimately and only until step 7 gives
-    // `deviceConsent.ts` a version to report; its placeholder is commented as one where it is
-    // written.
     expect(gate).toContain('accountAcceptedVersion: acceptedNoticeVersion ?? null');
+  });
+
+  test('passes the device’s own version through too', () => {
+    // Plan 49 step 7, and the same defect on the other side of the gate. The device line was
+    // legitimately that shape — `deviceAcceptedVersion: deviceAcceptedAt ? CURRENT_... : null`,
+    // commented as a placeholder — only because the record held one bare timestamp and had no
+    // version to report. It has one now, and deriving it from the timestamp's presence would credit
+    // a device that accepted an older notice with the current one, which is prd/35's second edge
+    // case answered the wrong way.
+    expect(gate).toContain('deviceAcceptedAt: deviceConsent?.at ?? null');
+    expect(gate).toContain('deviceAcceptedVersion: deviceConsent?.version ?? null');
+    expect(gate).not.toContain('CURRENT_PRIVACY_NOTICE_VERSION');
   });
 
   test('no longer sends a session-less user straight to login', () => {

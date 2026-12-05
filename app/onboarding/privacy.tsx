@@ -33,6 +33,15 @@
 // agreement, §4(f), requires this notice be no less protective than theirs). The "delete
 // everything" action itself lives on the Account screen, next to the rest of the account
 // lifecycle; this screen only points at it.
+//
+// **Plan 49 step 7 changed the text, which prd/18 criterion 7 said would not happen** — that plan
+// changed *when* the notice was shown, not what it said, and prd/35 records the departure as a
+// deliberate one rather than leaving it to be discovered. Two sections were added, both closing a
+// row of docs/research/mal-privacy-policy.md's §4(f) comparison: the parental route (q3 (a)) and
+// what happens when the notice itself changes (q6 (a)). **Any further edit to this copy pairs with
+// `CURRENT_PRIVACY_NOTICE_VERSION`** — `__tests__/privacyNoticeVersion.test.ts` fails if the text
+// moves without the number, or the number without the text, which is the one thing q4's integer
+// could not give for free.
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -200,6 +209,57 @@ export default function PrivacyScreen() {
         this account itself, permanently and immediately. It does not change your list on
         MyAnimeList — that list is yours and stays exactly as it is. If you were sharing a link, it
         stops working too.
+      </Text>
+
+      {/* prd/35 q3 (a) — plan 49 step 7, and the first of the two paragraphs this step adds.
+          MAL's privacy policy §11 asks for a route by which a parent may review, correct, delete or
+          revoke on a named child's behalf, and the 2026-11-08 comparison
+          (docs/research/mal-privacy-policy.md) had that row below their floor.
+          **It has to read coherently beside q2 (d), which is why the first sentence is there:** q1's
+          re-read found §11's three numbers are the lines at which parental consent must be
+          *verifiable*, not floor ages, so this app asks no age at all and that is a recorded
+          decision rather than an omission — a 16+ affirmation would have been stricter than MAL's
+          own policy.
+          **No response period is promised**, q3 (b) declined: MAL promises none for this either
+          (the 45-day figure in the reading is the CCPA verifiable-request path, a different clause),
+          and a missed promise is worse than an unmade one.
+          **The honest gap is written rather than papered over** — there is no settings surface
+          anywhere in this app, so "review and correct" is the email and not a screen. The deletion
+          half leans on what already exists: `delete-account`, reached from the Account screen and
+          described two sections up. */}
+      <Text variant="titleSmall" style={styles.heading}>
+        If you’re a parent or guardian
+      </Text>
+      <Text variant="bodyMedium" selectable style={styles.body}>
+        This app does not ask anyone’s age and stores nothing about one. If a child of yours has
+        an account here and you want to know what it holds, have something corrected or removed, or
+        take back the consent given on this notice, email {REPORT_EMAIL} and say which account you
+        mean — the email address it was signed up with, or that it is a MyAnimeList login or a
+        guest. There is no settings screen for any of this: that address is the route, and the
+        deletion it leads to is the same permanent one described above.
+      </Text>
+
+      {/* prd/35 q6 (a) — the notification mechanism, and the second of the two paragraphs.
+          §14 lets MAL amend their policy at any time with no notice period, and keeps data already
+          collected under "the rules ... that applied at the time the information was collected" —
+          the clause that is the whole reason this notice carries a version at all
+          (`CURRENT_PRIVACY_NOTICE_VERSION` in src/domain/consentGate.ts). So the last sentence is
+          not decoration: it is the promise the version column exists to be able to keep.
+          **One mechanism for all three account kinds**, which is q6 (a). Email was not available
+          rather than not chosen: the MAL path's address is synthetic at
+          `mal-users.animetracker.app`, a domain this project does not own, with `email_confirm:
+          true` so nothing ever delivers to it, and a guest has no address at all. Nothing in this
+          repo sends mail except Supabase's own auth templates, which is why "no mailing list" is
+          stated as a fact about the app rather than left for someone to infer. */}
+      <Text variant="titleSmall" style={styles.heading}>
+        If this notice changes
+      </Text>
+      <Text variant="bodyMedium" style={styles.body}>
+        When this notice changes in a way that matters, the app shows it to you again and asks you to
+        accept it before you carry on — on every kind of account, a MyAnimeList login and a
+        guest included. That is the only way you will be told: this app sends no email and keeps no
+        mailing list. Anything already stored stays under the version of the notice you accepted when
+        it was collected.
       </Text>
 
       {/* MAL §4(c)'s abuse-reporting resource, and the half of plan 32 that moves §4(f) — the

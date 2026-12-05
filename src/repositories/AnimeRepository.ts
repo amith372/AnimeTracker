@@ -18,7 +18,7 @@ import type { ManualStatus, WatchState } from '@/domain/types';
 import { dropReasonsColumn, type DropReason } from '@/domain/dropReason';
 import { entriesToMarkWatched, type Series } from '@/domain/series';
 import { consentDestination, CURRENT_PRIVACY_NOTICE_VERSION } from '@/domain/consentGate';
-import { readDeviceConsentAt } from './deviceConsent';
+import { readDeviceConsent } from './deviceConsent';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { libraryKeys, queryClient } from './queryClient';
 import { UserFacingError } from './errorMessage';
@@ -670,15 +670,16 @@ export async function markPrivacyConsent(): Promise<void> {
  * why this needs no error UI of its own.
  */
 export async function flushPendingPrivacyConsent(accountAcceptedVersion: number | null): Promise<boolean> {
-  const deviceAcceptedAt = await readDeviceConsentAt();
+  const deviceConsent = await readDeviceConsent();
   const destination = consentDestination({
     hasSession: true,
-    deviceAcceptedAt,
-    // The device record still holds one bare ISO string, so its version is the current one wherever
-    // the record exists at all — the same placeholder app/(tabs)/index.tsx's gate passes, replaced
-    // by step 7's structured record. Mapping it any other way here would make a present record read
-    // as behind, and nothing can clear that until step 6 writes a version.
-    deviceAcceptedVersion: deviceAcceptedAt ? CURRENT_PRIVACY_NOTICE_VERSION : null,
+    deviceAcceptedAt: deviceConsent?.at ?? null,
+    // The version the device actually recorded, since plan 49 step 7 gave that record one. It was
+    // the current version wherever a record existed at all until then — a placeholder commented as
+    // one, here and in app/(tabs)/index.tsx's gate — and the difference is that a device that
+    // accepted an older notice now reads as behind, so the user is shown the new one rather than
+    // credited with it.
+    deviceAcceptedVersion: deviceConsent?.version ?? null,
     accountAcceptedVersion,
   });
   if (destination !== 'flush') {
