@@ -688,8 +688,15 @@ check the user runs, and stop.
 > restarted, which kept its context and its citations.
 >
 > **No letter: the subject is a document. `BY` stays free.** Gate was `npx tsc --noEmit` and
-> `npx jest`, neither of which reads this file — stated plainly, because a documentation step whose
-> gate cannot see its own deliverable is the case `CLAUDE.md`'s no-document-checks rule covers.
+> `npx jest` — 1,778 tests in 110 suites green. ⚠️ **This block first said neither gate reads the
+> deliverable, and that was FALSE — caught by mutation inside the same sitting, after the commit
+> message had already published it.** `__tests__/vendorFacts.test.ts` reads `docs/research/` and
+> asserts the index lists every reading: **deleting the index row alone turns it red** (1 of 44),
+> which is exactly the "a missing line has no symptom" failure its own header says it exists for. So
+> the half of this step that rots silently — reachability — **is** covered by a test, and only the
+> reading's claims are not. **A false claim about a mechanism is invisible to any test**
+> (`CLAUDE.md`'s Conventions), and the way this one was found is the way that rule says to find them:
+> run the mutation instead of re-reading the sentence.
 >
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
