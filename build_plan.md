@@ -656,6 +656,41 @@ check the user runs, and stop.
 > **No letter was claimed: nothing new was built, and what was run belongs to checks that already
 > have letters.** `BY` stays free. `BQ` is handed over unchanged and is now runnable.
 >
+> ### A FIFTH non-code sitting, 2026-12-06 — **the sweep came back empty again, so the pick was the owed vendor read, and it RETIRES the candidate it was asked for**
+>
+> **Every `# Plan` heading was read in file order and the finding is unchanged for the fifth time:
+> no plan in this file holds an unbuilt non-code step.** Plan 79 is down to `BW`; 37's step 3 is
+> abandoned, 41's is a gate re-run, 42 is gated on `AP`, 77-72 await sign-off, 66's two are
+> SQL-editor reads, 55's is a deploy, 54's step 5 is gated on `BQ`, 49's step 8 is blocked on rows 1
+> and 4, 3 is last and the user's, and 78, 60, 59, 57, 56, 53, 51, 50 and 47 are each down to a check
+> or a device look. **So a pick**, offered as four options — the owed read, round forty-seven's PRD,
+> a sign-off, or the orphaned migration-header fix — and **they took the read**, which is the only
+> one of the four a session can finish alone.
+>
+> **`docs/research/pgsql-http-timeout.md`, and the whole of it is under "What is still owed" on the
+> entry it answers.** The headline: **5000 ms, hardcoded in C**, not in the GUC — and the GUC is the
+> trap, `http.timeout_msec` defaulting to `0` under a `> 0` guard, so the one number a session would
+> have looked up says "unbounded" and is wrong. ⚠️ **The finding that actually decides the entry is
+> the one that looked false**: `statement_timeout` DOES bound a blocking `curl_easy_perform`, because
+> Postgres' own handler ends `kill(MyProcPid, SIGINT)` and that is precisely the signal pgsql-http
+> hooks — so with `service_role` on `authenticator`'s documented 8 s, **two budgets built on a 30 s
+> assumption are budgeting for a term that cannot exceed ~8 s.** Conservative, not unsound. **The
+> candidate stops being a safety question and becomes a question of owning the number**, with the
+> real open question inverted: whether 5 s is too *short*, which is a measurement of MAL's latency
+> nobody here has made.
+>
+> **Six of the reading's claims were spot-checked against the sources themselves before any of it was
+> acted on, and all six held** — `http.c`:864-867, the GUC definition and its guard, `http_error`'s
+> bare `ereport`, `postinit.c`'s `kill`, Supabase's own role-timeout sentence, and
+> `nix/ext/versions.json`. **A subagent's report is not a source**, and this is the fourth sitting
+> running to say so. The reading also cost two sittings' worth of patience rather than one: the agent
+> hit the account's 5-hour model limit two details from the end and was **resumed** rather than
+> restarted, which kept its context and its citations.
+>
+> **No letter: the subject is a document. `BY` stays free.** Gate was `npx tsc --noEmit` and
+> `npx jest`, neither of which reads this file — stated plainly, because a documentation step whose
+> gate cannot see its own deliverable is the case `CLAUDE.md`'s no-document-checks rule covers.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -2719,6 +2754,46 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 > plan. **The cheap half is a vendor read** (the `http` extension's own documentation on its default
 > timeout and how to set one), which costs nothing and is what any plan here would have as its step
 > 0.
+>
+> ✅ **THE READ IS DONE, 2026-12-06 — `docs/research/pgsql-http-timeout.md` — AND IT RETIRES THIS
+> CANDIDATE AS A SAFETY QUESTION.** The default is **5000 ms**, as libcurl's `CURLOPT_TIMEOUT_MS`,
+> **hardcoded in C** at `http.c`:864-867 and byte-identical at every tag from `v1.5.0` to `master`;
+> a second, nested **1000 ms `CURLOPT_CONNECTTIMEOUT_MS`** bounds DNS+TCP+TLS alone. So "whatever
+> that default is, it is the default" was exactly right, and **the default is five seconds rather
+> than absent.** ⚠️ **The trap is the GUC, and it is the one a session would have fallen into:
+> `http.timeout_msec`'s own default is `0`, under a `if (g_timeout_msec > 0)` guard** — so `show
+> http.timeout_msec` returns `0` on an untouched database and the call is bounded anyway. Reading the
+> GUC and stopping concludes "unbounded", which is the opposite of the truth.
+> **And a SECOND bound sits over the whole statement, which looked false and is not.** Supabase
+> documents `service_role` as inheriting `authenticator`'s **8 s** `statement_timeout`; pgsql-http
+> cancels on **SIGINT only**, so a timer-based `statement_timeout` looks inert against a blocking
+> `curl_easy_perform` — but Postgres' own `StatementTimeoutHandler` ends `kill(MyProcPid, SIGINT)`
+> (`postinit.c`:1378-1394), which is exactly the signal the extension hooks. **So both budgets are
+> budgeting ~30 s for a term that cannot exceed ~8 s, and the http call inside it cannot exceed 5 s:
+> conservative, not unsound.** Two facts shrink it further — the `http_post` is reached only on the
+> refresh branch (0 ms on most invocations), and a DNS/TLS failure costs one second, not five.
+> **What is left is ownership of the number, not safety, and one unmeasured fact.** A migration can
+> still own it, and the form the sources support is **`alter function public.mal_refresh_token_if_needed(uuid, text) set http.timeout_msec = '…'`** — function-scoped, `PGC_USERSET` so no superuser,
+> no PostgREST hoisting needed — while **`http_set_curlopt` must NOT be used in the function body**
+> (session-scoped and non-transactional, so it would leak onto the pooled connection). ⚠️ **The open
+> question is whether five seconds is too SHORT**, and that is a measurement nobody here has made:
+> **MAL's token-endpoint latency has never been timed.** A timeout **raises** (`XX000`, curl's own
+> message), which rolls the transaction back, releases the `for update` lock and leaves the stored
+> tokens untouched — the fail-safe direction, so there is no half-rotated row to clean up.
+> **Six of the reading's claims were spot-checked against the sources themselves before any of this
+> was written** — the two hardcoded `curl_easy_setopt` lines, the GUC definition and its guard,
+> `http_error`'s bare `ereport`, `StatementTimeoutHandler`'s `kill`, Supabase's own role-timeout
+> sentence, and `nix/ext/versions.json`'s two built versions — and **all six held**. A subagent's
+> report is not a source.
+> **Three silences to carry**, each unfixable from this machine: the **live** extension version
+> (`select extversion from pg_extension`, SQL this project cannot run), whether the roles still
+> carry Supabase's documented defaults (`pg_roles.rolconfig`, same wall), and MAL's latency above.
+> **And the ordering premise this entry rests on went stale the same day, in this entry's favour:**
+> it says the fix is "a migration — on a remote already four behind". `38e6363` pushed all four
+> (26/26, no drift), so a migration here would now be the **first** pending rather than the fifth.
+> That removes the reason to defer it; it does not supply a reason to write it, which is still the
+> unmeasured latency above.
+> **No letter: the subject is a document.**
 >
 > **And one candidate this round KILLED by measuring it, so nobody pays for it twice:** the persisted
 > query blob and the Supabase session share one AsyncStorage store, whose Android backing has a default
