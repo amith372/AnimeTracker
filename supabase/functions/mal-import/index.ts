@@ -20,12 +20,47 @@ import { malGetAuthed, malGetUrlAuthed, malGetPublic } from '../_shared/malProxy
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';
 import { readCachedDetails, writeCachedDetails } from '../_shared/apiCache.ts';
+import {
+  DETAIL_CONCURRENCY,
+  LIST_PAGE_LIMIT,
+  MAX_IDS_PER_REQUEST,
+  MAX_LIST_PAGES,
+} from '../_shared/importBudget.ts';
 
-// Per-request MAL parallelism. Modest on purpose (guardrail #3), and with the shared cache below a
-// repeat import mostly doesn't reach MAL at all.
-const DETAIL_CONCURRENCY = 10;
-// Bounds how much work one request can ask for; the client batches to well under this anyway.
-const MAX_IDS_PER_REQUEST = 100;
+// **Every bound this function works to is derived in `_shared/importBudget.ts`, not here** — plan 79
+// steps 3 and 4 / prd/65. It used to declare two of them locally: `DETAIL_CONCURRENCY = 10` under
+// "modest on purpose (guardrail #3)", which is still true and still why it is not raised, and
+// `MAX_IDS_PER_REQUEST = 100` under "the client batches to well under this anyway", **which was the
+// whole of its derivation and was wrong by construction**: ten waves of ten concurrent requests, each
+// able to run to malProxy's 20 s cap, is 200 s against a 150 s response deadline. The cap is 50 now
+// and the arithmetic that says why is a module a test can execute, because a comment cannot fail.
+
+/**
+ * What the `list` phase answers when the user's list needs more pages than the budget allows.
+ *
+ * **Worded for the user and returned at 413, not 500** — `src/repositories/errorMessage.ts`'s
+ * convention is that the status is the tag: a branch that *decided* something went wrong words its
+ * own sentence and picks a deliberate status, and 500 is the one status the client throws away in
+ * favour of its generic fallback. So this sentence reaching the screen depends on the status beside
+ * it, which is the defect plan 59 and plan 55 both traced from the other end.
+ *
+ * q3 (a) — fail honestly. The entry count is derived rather than written out, so it cannot go stale
+ * if either constant moves. It says what happened and what did not happen; it does not blame the
+ * user's list for being unreasonable (a 5,000-entry library is not), and it does not offer a retry,
+ * because retrying reads the same list again.
+ */
+const LIST_TOO_LONG_MESSAGE = `This app can import up to ${MAX_LIST_PAGES * LIST_PAGE_LIMIT} entries in one go, and your MyAnimeList list is longer than that. Nothing was imported, and nothing on MyAnimeList was changed.`;
+
+/** Thrown by `fetchWholeList` when the page budget is spent, so the handler can answer with the
+ *  sentence above instead of letting it reach the catch-all's developer text at 500. A class rather
+ *  than a sentinel string because the handler has to tell it from every other failure of the same
+ *  call, and `describeError` would flatten them all into one 500. */
+class ListPageBudgetExceeded extends Error {
+  constructor() {
+    super(`list exceeded ${MAX_LIST_PAGES} pages`);
+    this.name = 'ListPageBudgetExceeded';
+  }
+}
 
 interface AnimeNodeDto { id: number; title: string }
 interface AnimeListEntryDto { node: AnimeNodeDto; list_status: { status: string } }
@@ -55,17 +90,42 @@ async function mapWithConcurrency<T, R>(items: T[], concurrency: number, fn: (it
 // same api_cache rows (see _shared/apiCache.ts).
 const DETAIL_FIELDS = 'related_anime,media_type,num_episodes,genres,main_picture,title,alternative_titles,status,start_season,mean,synopsis,studios,source,num_list_users';
 
-/** The user's whole MAL list, following `paging.next` to the end. Needs their own bearer token. */
+/**
+ * The user's whole MAL list, following `paging.next` to the end — **or to the page budget, whichever
+ * comes first** (plan 79 step 4 / prd/65 q3 (a)).
+ *
+ * **`limit` must keep being passed explicitly.** 1000 is the documented *maximum* for
+ * `users/{user_name}/animelist` (plan 79 step 0 read it: `docs/research/mal-api-v2-fields.md`
+ * Appendix A1), and the documented *default* is 100 — on that path as on every other. So dropping
+ * this parameter would multiply the page count by ten with no error anywhere, and
+ * `MAX_LIST_PAGES`, which is derived against a full page, would stop being true.
+ * `__tests__/importBudget.test.ts` pins the number sent here against the one the budget assumes.
+ *
+ * **Why a budget at all, when five pages is 5,000 entries.** The loop had no bound of any kind: not a
+ * page count, not an elapsed-time budget, nothing — each page capped at 20 s individually and at
+ * nothing collectively. Eight slow-but-not-timing-out pages exhaust the whole 150 s on their own, and
+ * what the caller gets then is a 504 with an **empty body**, which the import screen renders as its
+ * generic fallback. The budget converts that into one true sentence.
+ *
+ * **It throws rather than returning what it has** (criterion 6, edge case 1): a partial list shaped
+ * like a whole one is the worst available outcome, because the import writes what it is given and the
+ * user's missing shows then look like shows they never had.
+ */
 async function fetchWholeList(accessToken: string): Promise<AnimeListEntryDto[]> {
   const entries: AnimeListEntryDto[] = [];
   let page = await malGetAuthed<AnimeListResponseDto>(accessToken, 'users/@me/animelist', {
     fields: 'list_status,num_episodes,media_type',
-    limit: 1000,
+    limit: LIST_PAGE_LIMIT,
   });
   entries.push(...page.data);
+  // Counts pages *read*, starting at one for the request above, so the comparison is against the
+  // same quantity the budget is derived from.
+  let pagesRead = 1;
   while (page.paging.next) {
+    if (pagesRead >= MAX_LIST_PAGES) throw new ListPageBudgetExceeded();
     page = await malGetUrlAuthed<AnimeListResponseDto>(accessToken, page.paging.next);
     entries.push(...page.data);
+    pagesRead++;
   }
   return entries;
 }
@@ -146,6 +206,13 @@ Deno.serve(async (req) => {
     if (!accessToken) return jsonResponse({ error: 'MyAnimeList is not linked to this account.' }, 403);
     return jsonResponse({ entries: await fetchWholeList(accessToken) });
   } catch (e) {
+    // The one failure this function decides about rather than merely reports, so it gets its own
+    // status and its own sentence ahead of the catch-all below. Logged with the budget and nothing
+    // else — no user id, no list contents (CLAUDE.md: no PII in logs).
+    if (e instanceof ListPageBudgetExceeded) {
+      console.error(`mal-import: list page budget of ${MAX_LIST_PAGES} exhausted`);
+      return jsonResponse({ error: LIST_TOO_LONG_MESSAGE }, 413);
+    }
     // describeError, not `instanceof Error`: see _shared/errors.ts for why that check was hiding
     // the real cause behind a generic message.
     console.error('mal-import failed:', e);
