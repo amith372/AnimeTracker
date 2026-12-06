@@ -1486,6 +1486,20 @@ reason to read each of these for what it actually needs before assuming it needs
   write it?** Written 2026-11-26. **Three deploys, then ordinary use.** No SQL. It is the check for
   two steps at once, because they had to land together.
 
+  ✅ **THE THREE DEPLOYS WERE RUN 2026-12-06** — `mal-anime-detail` (now v9), `mal-recommendations`
+  (v8) and `mal-import` (v14), each with `--use-api --yes`, **no build failure on any**, all three
+  `ACTIVE` in `functions list`. They were run in the same sitting as the migration push above and
+  **immediately after it**, because this entry's ⚠️ and `AX`'s are the same warning from two sides:
+  the migration makes `detail:`/`recs:` client-unwritable and only these functions refill them, so
+  the gap between the two is a window where nothing warms that cache. **The window was minutes, not
+  days.** What is left of this check is yours: clauses 1-3 below, which are looks at Discover and
+  Recommendations and cannot be run from here.
+  ⚠️ **One side effect worth knowing, because this check did not cause it and will be blamed for
+  it**: `mal-import`'s bundle carries `_shared/malAuth.ts` and `_shared/importBudget.ts`, so this
+  deploy also put **plan 79's steps 1-5** live on that function — the 50-id details cap, the 5-page
+  list budget with its 413, and `postToken`'s 20 s timeout. That is one of check `BW`'s four
+  functions already deployed, and `BW` clause 2 should be read against that.
+
   **What changed.** The two Edge Functions that serve anime details and MyAnimeList's
   "you might also like" lists had **no cache at all** — only the import did. They have one now, and
   the app stopped writing those two key spaces itself, because a shared table that any account can
@@ -1575,6 +1589,23 @@ reason to read each of these for what it actually needs before assuming it needs
 
 - [ ] **AX. Plan 61 step 1 — can a signed-in stranger still overwrite the shared anime cache?**
   Written 2026-11-26. **One migration pushed from this machine.** No app, no dashboard, no device.
+
+  ✅ **THE PUSH WAS RUN 2026-12-06, at the user's instruction, and its own figures were stale.**
+  This check expected **two** migrations and *24 on both sides*; by 2026-12-06 four were pending, so
+  the push applied **four** — `20261125000000_series_drop_reasons`, `20261126000000_api_cache_write_provenance`,
+  `20261127000000_prune_oauth_transients`, `20261203000000_privacy_notice_version` — in that order,
+  **no error on any**, and `migration list --remote` then read **26 local, 26 remote, none pending**.
+  The two this check names are the first two; the other two belong to plans 62 and 49 and are
+  recorded under `BB` and `BX`. **So the expected numbers here are superseded, not failed** — a
+  migration check's figures go stale the moment another migration is written, which is why
+  `build_plan.md` says to re-measure the remote before writing them.
+  ⚠️ **`db push` now defaults to the LOCAL stack**: without `--remote` it fails with
+  `ECONNREFUSED 127.0.0.1:54322`, exactly as this entry warned, and the CLI prints
+  *"pass --remote for AnimeTracker"*. `--linked` still works but is deprecated. Agent runs also need
+  `--yes`.
+  **What this still does NOT establish is unchanged**: a clean push proves the two policies exist as
+  declared and **not** that either refuses anything. The insert pair needs a SQL session nobody here
+  has. Do not write this up later as though a refusal had been observed.
 
   **What changed.** `api_cache` is one table shared by every account. Its two write policies said
   `with check (true)`, so **any** signed-in account — including a guest, which needs no email
@@ -1997,6 +2028,17 @@ reason to read each of these for what it actually needs before assuming it needs
 - [x] **AM. PASSED 2026-11-25, the day it was written — you reported 23 applied on both sides with
   no drift. Its SHORTFALL STANDS and is not to be rounded up later** (the warning at the end of
   this entry): the constraint is known to be declared, and is not known to have refused anything.
+
+  ⚠️ **AND ITS COUNT WAS WRONG, SETTLED 2026-12-06.** This entry reported *23 applied on both sides
+  with no drift*; every measurement from 2026-11-26 onward read **22 applied through
+  `20261124000000`**, with `20261125000000_series_drop_reasons` — the very migration this check is
+  about — **pending**. `build_plan.md` said not to tidy either record away until the user decided
+  which was wrong, and the push settles it: **the push this check records never reached this
+  project.** Four migrations were applied 2026-12-06 (`20261125000000`, `20261126000000`,
+  `20261127000000`, `20261203000000`) and `migration list --remote` now reads **26 local, 26 remote,
+  none pending**. The tick stays — the migration is applied now and the shortfall above is unchanged
+  — but **the number in it was never true**, and the lesson is that a reported count is a report,
+  not a measurement.
   Plan 40 step 2 — apply the `drop_reasons` migration. No device, no emulator, no dashboard: two
   commands in this repo.
 

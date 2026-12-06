@@ -622,6 +622,40 @@ check the user runs, and stop.
 > check must name what it is really testing, and deploying `mal-import` alone is a legitimate choice
 > for the user to make.
 >
+> ### Asked for a coding step, 2026-12-06 (a second sitting the same day) — **THERE WAS NONE, and the sweep agrees with the block above: plan 79's step 6 landed, so the file has no unbuilt code step at all**
+>
+> **Every `# Plan` heading was read in file order and the result is the CODE-side sweep coming back
+> empty for the second sitting running** — and this time with nothing left to sign off into it.
+> Plan 79 was the one plan with code; its steps 1-5 landed earlier the same day and **step 6 landed
+> too** (`265e837`), so what remains of it is step 7, the deploy, which is the user's. Plan 37's
+> step 3 is abandoned, plan 41's is a gate re-run, plan 42 is gated on `AP` with a stop condition,
+> plans 77-72 await sign-off, plan 66's two are SQL-editor reads, plan 55's is a deploy, plan 54's
+> step 5 is gated on `BQ` by `prd/40`'s own instruction, plan 49's step 8 is non-code and blocked on
+> rows 1 and 4, plan 3 is last and the user's, and plans 78, 60, 59, 57, 56, 53, 51, 50 and 47 are
+> each down to a check or a device look. **The user was told so and given the unblocking options
+> rather than offered a substitute**, which is the rule when every route to code runs through
+> something only they can do.
+>
+> **They picked `BQ` — and `BQ` turned out not to be runnable, which is the sitting's real finding.**
+> `BQ` needs the Library and its ⋯ menu, and **no build from `master` could read a library at all**:
+> `seriesMapping.ts`:54 selects `drop_reasons` (pending since 2026-11-25) and
+> `AnimeRepository.ts`:507 selects `privacy_notice_version` and `throw`s on the error (pending since
+> plan 49 step 6). **There was no older commit that escaped both** — the notice `BQ` inspects landed
+> 2026-11-30, well after `drop_reasons` entered the select — so the migration push was not a
+> workaround but the only route. **A check that has been open for six days can stop being runnable
+> without anybody touching it**, by a later step naming a column the remote does not have; `BX`
+> records the same thing happening to `BV`'s clause 2, and `BQ` is the second instance.
+>
+> **So the sitting's deliverable is the push and the deploys, not code.** Four migrations applied,
+> 26/26 with no drift, the `AM` contradiction settled against the `AM` record, and `AZ`'s three
+> functions deployed in the same sitting because `AX` and `AZ` are the same warning from two sides.
+> **`mal-import` v14 also carries plan 79's steps 1-5**, since its bundle pulls `_shared/malAuth.ts`
+> and `_shared/importBudget.ts` — so one of `BW`'s four functions is deployed as a side effect, and
+> `BW` clause 2 must be read against that rather than assuming nothing is live.
+>
+> **No letter was claimed: nothing new was built, and what was run belongs to checks that already
+> have letters.** `BY` stays free. `BQ` is handed over unchanged and is now runnable.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -689,7 +723,7 @@ check the user runs, and stop.
 > not last. **`AW` is the opposite trap**: its "before" can no longer be measured at all, so it
 > asks only for the after.
 >
-> ### 🚨 The remote is behind, and it contradicts a ticked check
+> ### ~~🚨 The remote is behind, and it contradicts a ticked check~~ — **SETTLED 2026-12-06: PUSHED, 26/26, AND THE `AM` RECORD IS THE ONE THAT WAS WRONG**
 >
 > Measured 2026-11-26 (`npx supabase migration list --remote`): **22 applied through
 > `20261124000000`**, with `20261125000000_series_drop_reasons`, `20261126000000` and now
@@ -700,6 +734,30 @@ check the user runs, and stop.
 > genuinely absent, no build from `master` can read a library at all — meaning a working app today
 > is an older bundle. The push in `BB`/`AX` settles it. **Re-measure the remote before writing any
 > migration check's expected numbers.**
+>
+> **Resolved 2026-12-06.** Re-measured first, as this block's own last sentence instructs: **22
+> applied through `20261124000000`, four pending** — unchanged from 2026-12-05. Then pushed, at the
+> user's instruction, with `npx supabase db push --remote --yes`: all four applied in order, no
+> error, and `migration list --remote` now reads **26 local, 26 remote, none pending**. **So the
+> `AM` report was the wrong record** — "23 applied on both sides" was never true of this project,
+> and the push it recorded never reached it. `AM`'s tick stays (the migration is applied now) with
+> the correction written into its entry; its shortfall about the constraint is untouched.
+> **Two things this unblocked and one it did not.** The live risk is gone: `seriesMapping.ts`:54's
+> `drop_reasons` and `AnimeRepository.ts`:507's `privacy_notice_version` both now exist, so a build
+> from `master` can read a library again — **which is what made check `BQ` runnable at all**, and
+> `BQ` was the reason the push was taken. `BV`'s clause 2 is runnable again for the same reason.
+> **What it did NOT settle is the behavioural half of `AX` and `BB`**, which needs a SQL session
+> nobody here has — see the section below, which this does not close.
+> ⚠️ **The push is half of a pair, and the other half was run immediately after**: the
+> `20261126000000` policy change makes `detail:`/`recs:` client-unwritable, and only plan 61 step
+> 4's deployed functions refill them, so a push without the deploy is a silent slowdown with no
+> error anywhere. `mal-anime-detail`, `mal-recommendations` and `mal-import` were deployed in the
+> same sitting (`AZ`'s three, all `ACTIVE`, no build failure). **A migration and the deploy that
+> makes it survivable are one action, not two steps**, and `AX`/`AZ` each carry the same warning
+> from its own side.
+> ⚠️ **`db push` and `migration list` now default to the LOCAL stack** and fail
+> `ECONNREFUSED 127.0.0.1:54322` without `--remote`; `--linked` is deprecated. Agent runs need
+> `--yes` as well, the same rule already recorded for `functions deploy`.
 >
 > ### The open question nobody should keep working around
 >
