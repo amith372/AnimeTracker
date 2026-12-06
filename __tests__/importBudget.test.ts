@@ -39,7 +39,7 @@
 // query, and `mal-import` re-declaring a local cap of its own. Recorded in the commit message with
 // what each one reddened.
 /// <reference types="node" />
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import {
   DETAIL_CONCURRENCY,
@@ -217,5 +217,74 @@ describe('the figures that live on the other side of the boundary', () => {
     for (const word of ['series', 'anime', 'status', 'genre']) {
       expect(code.toLowerCase()).not.toContain(word);
     }
+  });
+});
+
+// prd/65 criterion 5 — **no MAL-bound `fetch` anywhere under `supabase/functions/` is un-aborted**,
+// so that every budget in the repo is made of bounded terms. Plan 79 step 5 closed the last one
+// (`_shared/malAuth.ts`'s `postToken`); this is what stops the next one being added.
+//
+// It is a scan rather than three named assertions because the thing being held is a property of the
+// directory: Deno gives an outbound `fetch` no timeout and neither does the runtime, so a new bare
+// `fetch` to MAL would be unbounded in principle and would look exactly like the three that were
+// fine. **The two Groq calls are the stated exception**, scoped out of this plan with a reason —
+// different provider, one model call rather than a loop, and sweeping them in would make a
+// regression in either unattributable (prd/65's Scope, which also records that they too are
+// un-aborted so the fact is not lost).
+describe('criterion 5 — every MAL-bound fetch is aborted', () => {
+  const functionsDir = join(ROOT, 'supabase', 'functions');
+
+  /** Every `.ts` file under supabase/functions/, including `_shared/`. */
+  function functionFiles(): string[] {
+    const out: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith('.ts')) out.push(full);
+      }
+    };
+    walk(functionsDir);
+    return out;
+  }
+
+  it('finds the directory it is scanning, so the scan is not vacuous', () => {
+    // A scan that matched nothing would pass just as happily as one that matched only good calls —
+    // the lesson __tests__/errorMessage.test.ts already writes down for its own scan.
+    const files = functionFiles();
+    expect(files.length).toBeGreaterThan(10);
+    expect(files.some((f) => f.endsWith('malAuth.ts'))).toBe(true);
+  });
+
+  it('has no bare fetch left but the two Groq calls', () => {
+    const offenders: string[] = [];
+    for (const file of functionFiles()) {
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .forEach((line, i) => {
+          // `timedFetch(` contains `fetch(`, so the wrapper's own callers have to be excluded by
+          // name rather than by pattern.
+          const bare = /(?<![A-Za-z])fetch\(/.test(line) && !line.includes('timedFetch(');
+          if (!bare) return;
+          // malProxy's own single call — the one that carries the signal, and the reason every
+          // other caller can go through it.
+          if (line.includes('signal: controller.signal')) return;
+          // The stated exception, matched on the URL constant rather than on the filename so that a
+          // second bare fetch in either of those files is still caught.
+          if (line.includes('fetch(GROQ_URL')) return;
+          offenders.push(`${file.slice(ROOT.length + 1)}:${i + 1} ${line.trim()}`);
+        });
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('routes the token exchange through the shared wrapper rather than its own copy', () => {
+    // The sign-off's instruction in as many words: step 5 must not create a third copy of the
+    // 20-second figure. So `malAuth.ts` imports `timedFetch` and declares no timeout of its own.
+    const malAuth = read('supabase/functions/_shared/malAuth.ts');
+    expect(malAuth).toContain("import { timedFetch } from './malProxy.ts';");
+    expect(malAuth).toContain('await timedFetch(MAL_TOKEN_URL, {');
+    expect(malAuth).not.toMatch(/TIMEOUT_MS\s*=/);
+    expect(malAuth).not.toContain('AbortController');
   });
 });

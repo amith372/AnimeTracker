@@ -6,6 +6,7 @@
 // migration), not in this process — this file just calls that RPC.
 import { supabaseAdmin } from './supabaseAdmin.ts';
 import { describeError } from './errors.ts';
+import { timedFetch } from './malProxy.ts';
 
 const MAL_TOKEN_URL = 'https://myanimelist.net/v1/oauth2/token';
 export const MAL_CLIENT_ID = Deno.env.get('MAL_CLIENT_ID')!;
@@ -17,8 +18,26 @@ export interface MalTokenResponse {
   refresh_token: string;
 }
 
+/**
+ * The one MAL call this file makes, under the same 20 s cap every other MAL call in the repo carries
+ * — plan 79 step 5 / prd/65 q6 (a).
+ *
+ * **It was a bare `fetch` with no `AbortSignal` until then**, and Deno gives an outbound `fetch` no
+ * timeout of its own, so a hung MAL token endpoint was unbounded in principle rather than slow. What
+ * that actually cost is narrower than plan 55 recorded when it found this and left it:
+ * **`postToken` has exactly one caller, `exchangeAuthorizationCode`, reached only by
+ * `mal-oauth-callback`** — the token *refresh* never comes through here, because
+ * `getValidMalAccessToken` calls the Postgres RPC `mal_refresh_token_if_needed` and that function
+ * makes its own MAL call inside one transaction. So this bounds **sign-in and MAL-linking**, where a
+ * hang meant an OAuth callback that never answered, and it does **not** bound the import or push
+ * preamble (prd/65's sign-off block measured that and corrected three statements about it, this one
+ * included).
+ *
+ * `timedFetch` is imported from `malProxy.ts` rather than reimplemented here, so the 20-second figure
+ * stays in two places in the repo instead of three.
+ */
 async function postToken(body: Record<string, string>): Promise<MalTokenResponse> {
-  const response = await fetch(MAL_TOKEN_URL, {
+  const response = await timedFetch(MAL_TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(body).toString(),

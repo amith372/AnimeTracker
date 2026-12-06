@@ -10,7 +10,22 @@ const MAL_API_BASE = 'https://api.myanimelist.net/v2';
 const MAL_CLIENT_ID = Deno.env.get('MAL_CLIENT_ID')!;
 const REQUEST_TIMEOUT_MS = 20_000;
 
-async function timedFetch(url: string, init: RequestInit): Promise<Response> {
+/**
+ * Every MAL request in this file, under a 20 s cap — and **exported since plan 79 step 5 / prd/65
+ * q6 (a)**, for `_shared/malAuth.ts`'s `postToken`, which had no `AbortSignal` at all.
+ *
+ * Exported rather than copied **so the 20-second figure exists twice in the repo and not three
+ * times** (`prd/65`'s sign-off says so in as many words). The two places are this constant and
+ * `_shared/importBudget.ts`'s named copy of it, which exists only because Jest can never import this
+ * file — it reads `Deno.env` at module scope — and `__tests__/importBudget.test.ts` asserts the two
+ * agree by reading this file as text.
+ *
+ * Deno gives an outbound `fetch` no timeout and neither does the runtime
+ * (`docs/research/supabase-edge-function-limits.md` finding 5b), so an un-aborted one is unbounded in
+ * principle rather than merely slow — which is why this wrapper is the thing every caller has to go
+ * through rather than a nicety.
+ */
+export async function timedFetch(url: string, init: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {

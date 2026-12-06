@@ -71,7 +71,9 @@ const CRON_SECRET = Deno.env.get('CRON_SECRET');
 // why, which is the whole of q3.
 //
 // **Why 120 and not 130 or 140.** Nothing can interrupt an awaited fetch except its own
-// AbortController, and _shared/malProxy.ts keeps its own private (REQUEST_TIMEOUT_MS = 20_000). The
+// AbortController, and _shared/malProxy.ts keeps its own (REQUEST_TIMEOUT_MS = 20_000 — its
+// `timedFetch` was private until plan 79 step 5 exported it for malAuth.ts, and the cap is the same
+// one either way; nothing about this budget changed with it). The
 // budget is therefore checked *between* series and never mid-call, so the worst case is that the
 // deadline passes one millisecond into a hanging call and the sweep returns at 120 + 20 = 140 s —
 // inside the button's real 150 s idle-timeout deadline with 10 s to spare. Eight hanging calls
