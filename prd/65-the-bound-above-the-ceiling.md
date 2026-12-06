@@ -20,6 +20,79 @@
 > loop is not latent at all.** That is q1, and nothing else in this plan should be designed before
 > it comes back.
 
+> ## SIGNED OFF 2026-12-06 — **q2, q5, q6 and q7 all as recommended. q1 was answered 2026-12-05 and q3/q4 fell out of it, so the plan is now fully signed.**
+>
+> ### The answers
+>
+> - **q2 — (a), the module.** A new import-free `supabase/functions/_shared/importBudget.ts` with
+>   `__tests__/importBudget.test.ts` importing and **executing** it, on `_shared/pushTargets.ts`'s
+>   precedent. The duplication it accepts stays accepted: `REQUEST_TIMEOUT_MS` is named in the module
+>   and lives in `malProxy.ts`, and the test reads that file **as text** to assert they agree.
+> - **q5 — (a), count cap only, keep clamping.** No deadline, no `truncated` flag, no client change.
+> - **q6 — (a), yes, own step and own commit.**
+> - **q7 — (a), `BW`, three clauses and the user's**: the mechanical gate, the deploy, and a real
+>   import — stating plainly that a healthy import never reaches a worst case, so a pass means
+>   "unchanged", not "the bound works".
+>
+> ### ⚠️ Reading the four answers together found that **q6's premise is false**, and it is inherited from plan 55
+>
+> This is `prd/33`'s lesson paying for the fourth time (*after a multi-answer sign-off, re-read the
+> answers together and measure what they imply, because an interaction is nobody's question*).
+> **Nothing reverses — q6 stays (a) — but what it buys is not what this PRD says it buys.**
+>
+> **Measured, from the code and the migrations:** `postToken` has **exactly one caller**,
+> `exchangeAuthorizationCode`, used by **`mal-oauth-callback` alone**. The token *refresh* does not
+> go through it at all: `getValidMalAccessToken` calls the Postgres RPC
+> `mal_refresh_token_if_needed`, and **that function makes the MAL call itself**, synchronously
+> inside one transaction, via `extensions.http_post`
+> (`20260812010000_fix_mal_refresh_ambiguous_column.sql`:52 — the live definition; the original is
+> `20260807000002`:174).
+>
+> **So three statements have to be corrected, two of them not this PRD's:**
+>
+> 1. **This PRD's own Problem section** said the gap "sits in front of `mal-import`'s list phase,
+>    `mal-push`'s loop, `mal-monthly-sync`'s sweep and the OAuth callback — every MAL-proxying path
+>    in the app". **It sits in front of the OAuth callback and nothing else.** Corrected below.
+> 2. **`PUSH_CHUNK_SIZE`'s own comment** (`src/repositories/MalPushRepository.ts`) is wrong twice:
+>    it calls this "malAuth.ts's token refresh `fetch`" — it is the **authorization-code exchange**,
+>    not a refresh — and says it "can consume the whole 150 s by itself, **before the first PUT**",
+>    in a path (`mal-push`) that never calls `postToken` at all. **Step 6 must therefore REWRITE that
+>    sentence rather than delete it as satisfied**, which is what this PRD's step 6 said to do.
+> 3. **The unbounded preamble term is real and is somewhere else.** `mal-import`'s list phase and
+>    `mal-push`'s loop both begin with `getValidMalAccessToken`, so the term that can hang in front of
+>    them is the **in-Postgres `http_post`** — and **no `http_set_curlopt` appears anywhere in
+>    `supabase/migrations/`**, so whatever that extension's default timeout is, it is the default and
+>    nothing in this repo sets it. **What that default is, is not established here and must not be
+>    answered from memory.**
+>
+> **Consequences taken, rather than left implied:**
+>
+> - **q6 is still worth its step, on a better argument than the one it was asked under.** It bounds
+>   sign-in and MAL-linking — a real user-facing path where a hung MAL token endpoint today means a
+>   callback that never answers — rather than the import and push preambles, which it does not reach.
+>   Criterion 5 is met as written ("no MAL-bound `fetch` under `supabase/functions/` is un-aborted"),
+>   because that criterion was about Deno `fetch` calls and `postToken` is the last one.
+> - **Criterion 1's 30-second preamble budget is now a STATED ASSUMPTION rather than a bounded
+>   quantity, and the PRD says so.** The budget stands as the figure the cap is derived against; what
+>   has changed is that nothing in this plan makes it true. **That is a new candidate, not a new
+>   step**: bounding the in-Postgres call needs a migration, on a remote already four behind, and it
+>   is recorded under `build_plan.md`'s "What is still owed" instead of being smuggled in here.
+> - **Scope gains one file and one sentence**: `_shared/malProxy.ts` exports its `timedFetch` for
+>   `malAuth.ts` to reuse (step 5), **and `REQUEST_TIMEOUT_MS` does not move**. Relocating that
+>   constant into the budget module would be tidier and would touch **eight** functions — every MAL
+>   caller — against a plan whose whole scope is two Edge Function files. **Step 5 must not create a
+>   third copy of the 20-second figure**, which is the shape the question's own "or `malAuth.ts` gets
+>   its own" would have produced.
+> - **`BW`'s deploy clause is four functions, not one** — `malAuth.ts` is imported by `mal-import`,
+>   `mal-oauth-callback`, `mal-oauth-start` and `mal-push`, so all four carry the changed file. **Only
+>   `mal-oauth-callback` executes the fixed line**, so the other three are redeployed to stay
+>   consistent rather than to gain anything, **and one of the four is the only function in the repo
+>   with `verify_jwt` off**. The check must say which function the clause is actually testing, and the
+>   user may legitimately choose to deploy `mal-import` alone and leave the rest to their next deploy.
+> - **q5 + q2 interaction, small but worth writing down:** the "cap exceeds `DETAIL_BATCH_SIZE`"
+>   assertion crosses the Deno/RN boundary, and **the boundary is the test's to cross, never the
+>   module's** — `importBudget.ts` may not import a client constant.
+
 > ## STEP 0 IS DONE, 2026-12-05, the same sitting — **q1 is ANSWERED and it answers the cheap way**
 >
 > **`docs/research/mal-api-v2-fields.md` Appendix A**, same source and same method as that file's
@@ -144,10 +217,16 @@ waves, `30 + 60 = 90 s`, comfortably inside — and `mal-import` has exactly one
 `PUSH_CHUNK_SIZE`'s own derivation names it: *"malAuth.ts's token refresh `fetch` carries no
 AbortSignal at all, so a hung MAL token endpoint can consume the whole 150 s by itself, before the
 first PUT. No chunk size defends against that; it is its own defect and not this step's."* It is
-this step's. It is **three un-timed fetches away from a function that cannot be budgeted**, and it
-sits in front of `mal-import`'s list phase, `mal-push`'s loop, `mal-monthly-sync`'s sweep and the
-OAuth callback — every MAL-proxying path in the app. Fixing it is what makes a 30-second preamble
-budget a statement rather than an assumption.
+this step's. ~~and it sits in front of `mal-import`'s list phase, `mal-push`'s loop,
+`mal-monthly-sync`'s sweep and the OAuth callback — every MAL-proxying path in the app. Fixing it is
+what makes a 30-second preamble budget a statement rather than an assumption.~~ **CORRECTED at
+sign-off, 2026-12-06, and the correction is measured:** `postToken` has exactly one caller,
+`exchangeAuthorizationCode`, reached only by **`mal-oauth-callback`**. The refresh goes through the
+Postgres RPC `mal_refresh_token_if_needed`, which makes its own MAL call via `extensions.http_post`
+inside one transaction. **So fixing `postToken` bounds sign-in and MAL-linking — not the import or
+push preamble — and the 30-second preamble budget stays an assumption that this plan does not
+discharge.** See the sign-off block for the three statements that had to change and for why q6 is
+still worth its step.
 
 ## Success criteria
 
@@ -427,9 +506,11 @@ whichever of q3's two branches step 0 selected. If (b), q4's cursor goes in here
 **Step 5 — the un-aborted token fetch (q6).** `_shared/malAuth.ts`'s `postToken` gets the same 20 s
 cap, in its own commit, so a regression in token exchange is attributable to one change.
 
-**Step 6 — the documentation.** `PUSH_CHUNK_SIZE`'s comment loses the sentence that records the
-`AbortSignal` gap as an unfixed defect (step 5 closes it); the pool entry in `build_plan.md` is
-marked promoted; and `SPECS.md` §2 gains a sentence **only if** q3 (b) changed what the import does
-to a large library. **No `CLAUDE.md` change.**
+**Step 6 — the documentation.** `PUSH_CHUNK_SIZE`'s comment is **REWRITTEN, not deleted as
+satisfied** — the sign-off found it false twice over (it is the authorization-code exchange, not a
+refresh, and it is not in `mal-push`'s path at all), so the replacement sentence has to say where the
+unbounded term in that function's preamble actually is: the in-Postgres `http_post`. The pool entry
+in `build_plan.md` is marked promoted. **`SPECS.md` needs no sentence** — q3 came back (a), so
+nothing the import does to a large library has changed. **No `CLAUDE.md` change.**
 
 **Step 7 — the deploy and `BW`** (q7). The user's.

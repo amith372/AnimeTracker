@@ -543,6 +543,37 @@ check the user runs, and stop.
 > deliberately expecting green (a style changed, no copy touched), which is what keeps the notice
 > digest from being a tripwire on the whole file.
 >
+> ### PLAN 79 IS SIGNED OFF, 2026-12-06 — **all four open questions as recommended, and the sign-off falsified one of its own premises**
+>
+> **q2 (the import-free `_shared/importBudget.ts` with a test that executes it), q5 (count cap only,
+> keep clamping), q6 (fix `postToken`, own step and own commit) and q7 (`BW`, three clauses, the
+> user's) — all as recommended**, with q1 answered and q3/q4 settled by the step-0 read the day
+> before. **So plan 79 steps 1-5 are ordinary buildable code**, no device, no SQL, no sign-off left:
+> it is the answer to the next "continue" that asks for code.
+>
+> ⚠️ **`prd/33`'s lesson paid for the FOURTH time — re-reading the four answers together found that
+> q6's premise is false, and the false claim is plan 55's, not this plan's.** `postToken` has
+> **exactly one caller**, `exchangeAuthorizationCode`, reached only by `mal-oauth-callback`; the
+> token **refresh** never touches it, because `getValidMalAccessToken` calls the Postgres RPC and
+> **that function makes the MAL call itself**, via `extensions.http_post` inside one transaction.
+> **So `PUSH_CHUNK_SIZE`'s comment is wrong twice over** — "token refresh `fetch`" (it is the
+> authorization-code exchange) and "before the first PUT" (in a function that never calls it) — and
+> `prd/65` inherited both. Nothing reverses: q6 is still (a), on the better argument that it bounds
+> **sign-in and MAL-linking**, where a hung MAL token endpoint today means a callback that never
+> answers. **What changes is a success criterion's status**: the 30 s preamble budget is a stated
+> assumption this plan does not discharge, and **the thing that would is a migration** — a new
+> candidate, under "What is still owed", not a step smuggled into a signed plan.
+>
+> **Two scope decisions made at sign-off rather than left to the step.** `REQUEST_TIMEOUT_MS` does
+> **not** move into the budget module, tidier though that would be: `malProxy.ts` has **eight**
+> importers and this plan's scope is two files, so the constant stays put, `malProxy.ts` exports its
+> `timedFetch` for `malAuth.ts`, and **step 5 must not create a third copy of the 20-second figure**.
+> And **`BW`'s deploy clause is four functions** (`malAuth.ts`'s importers: `mal-import`,
+> `mal-oauth-callback`, `mal-oauth-start`, `mal-push`), of which **only `mal-oauth-callback`
+> executes the fixed line** and one is the only function in the repo with `verify_jwt` off — so the
+> check must name what it is really testing, and deploying `mal-import` alone is a legitimate choice
+> for the user to make.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -2557,6 +2588,21 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 > `prd/65` q1, asked alone as step 0. The entry's five re-measured claims are otherwise unchanged
 > and the PRD cites the constant names it recommends, not the lines.
 >
+> **A NEW CANDIDATE, found at plan 79's sign-off, 2026-12-06 — and it is the term two budgets both
+> assume away.** `mal-import`'s list phase and `mal-push`'s loop both begin with
+> `getValidMalAccessToken`, which calls the Postgres RPC `mal_refresh_token_if_needed`; **that
+> function makes MAL's token call itself**, synchronously inside one transaction, via
+> `extensions.http_post` (`20260812010000_fix_mal_refresh_ambiguous_column.sql`:52). **No
+> `http_set_curlopt` appears anywhere in `supabase/migrations/`**, so whatever that extension's
+> default timeout is, it is the default and nothing in this repo sets it. ⚠️ **What that default IS
+> is NOT established — do not answer it from memory**, and note the pattern this file keeps
+> recording: a candidate's named deciding fact is a hypothesis too. **Both `PUSH_CHUNK_SIZE`'s 30 s
+> preamble and `prd/65`'s are budgets against this term, and neither bounds it.** The fix is a
+> migration — on a remote already four behind — so this is a decision about ordering before it is a
+> plan. **The cheap half is a vendor read** (the `http` extension's own documentation on its default
+> timeout and how to set one), which costs nothing and is what any plan here would have as its step
+> 0.
+>
 > **And one candidate this round KILLED by measuring it, so nobody pays for it twice:** the persisted
 > query blob and the Supabase session share one AsyncStorage store, whose Android backing has a default
 > size cap — but the library query selects **no synopsis** (`seriesMapping.ts`'s `SERIES_COLUMNS` /
@@ -3650,7 +3696,7 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 79 — The bound that sits above the ceiling · **STEP 0 DONE 2026-12-05, THE SAME SITTING THE PLAN WAS WRITTEN — q1 is answered and it answers the cheap way: `users/{user_name}/animelist`'s documented `limit` maximum is **1000**, so `fetchWholeList` is correct and already at it, five pages is 5,000 entries, q3 takes branch (a) and q4 is moot. `docs/research/mal-api-v2-fields.md` Appendix A, with its index line, and **finding 4 of that file corrected in place**: the document states FOUR different `limit` maxima, not the one global 100 that finding generalised. Three things it found that nobody asked for are on the PRD: `default: 100` on every path including the 1000 one (so the ten-times page-count error is real for any caller that omits `limit`, which is now a Constraint); `paging.next` IS documented, so the loop reads a sanctioned field and only its budget is ours; and **`fields` is not a documented parameter on that path at all** though the app passes it and depends on it for `media_type`, whose failure mode is silent absence rather than an error. STILL AWAITING SIGN-OFF on q2 and q5-q7, written 2026-12-05. Round forty-six's pick, the third of the three candidates carried from round forty-five and the only one whose claims all held on re-measurement. Seven questions, q1 asked alone AS A STEP-0 GATE — a scoped MAL reference read that decides q3's shape and whether this defect is live or latent. Check `BW` claimed. Two Edge Function files, one new import-free `_shared/` module with a test, at most one client comment. No migration, no new dependency, no screen touched, and no domain logic moved server-side. It needs a `mal-import` deploy, which is the user's**
+# Plan 79 — The bound that sits above the ceiling · **SIGNED OFF 2026-12-06 — q2, q5, q6 and q7 all as recommended, and q1/q3/q4 were settled by the step-0 read the day before, so the plan is fully signed and its steps 1-5 are ordinary buildable work. ⚠️ **READING THE FOUR ANSWERS TOGETHER FALSIFIED q6's PREMISE, and the false claim is INHERITED FROM PLAN 55**: `postToken` has exactly one caller, `exchangeAuthorizationCode`, reached only by `mal-oauth-callback`. The token REFRESH never touches it — `getValidMalAccessToken` calls the Postgres RPC `mal_refresh_token_if_needed`, which makes its own MAL call via `extensions.http_post` inside one transaction (`20260812010000`:52). So `PUSH_CHUNK_SIZE`'s comment is wrong twice (it is the authorization-code exchange, not a refresh, and it is not in `mal-push`'s path at all) and **step 6 must REWRITE that sentence rather than delete it as satisfied**. q6 stays (a) on a better argument — it bounds sign-in and MAL-linking, a real hang with no timeout — but **criterion 1's 30 s preamble budget is now a STATED ASSUMPTION this plan does not discharge**, and the thing that would is a migration (no `http_set_curlopt` anywhere in `supabase/migrations/`), recorded as a NEW CANDIDATE under "What is still owed" rather than smuggled in. Scope gains `malProxy.ts` exporting its `timedFetch` for `malAuth.ts` to reuse, and **`REQUEST_TIMEOUT_MS` does NOT move** — relocating it would touch eight functions. **`BW`'s deploy clause is four functions, not one** (`malAuth.ts`'s importers), only one of which executes the fixed line, and one of which is the only function with `verify_jwt` off. Previously: STEP 0 DONE 2026-12-05, THE SAME SITTING THE PLAN WAS WRITTEN — q1 is answered and it answers the cheap way: `users/{user_name}/animelist`'s documented `limit` maximum is **1000**, so `fetchWholeList` is correct and already at it, five pages is 5,000 entries, q3 takes branch (a) and q4 is moot. `docs/research/mal-api-v2-fields.md` Appendix A, with its index line, and **finding 4 of that file corrected in place**: the document states FOUR different `limit` maxima, not the one global 100 that finding generalised. Three things it found that nobody asked for are on the PRD: `default: 100` on every path including the 1000 one (so the ten-times page-count error is real for any caller that omits `limit`, which is now a Constraint); `paging.next` IS documented, so the loop reads a sanctioned field and only its budget is ours; and **`fields` is not a documented parameter on that path at all** though the app passes it and depends on it for `media_type`, whose failure mode is silent absence rather than an error. STILL AWAITING SIGN-OFF on q2 and q5-q7, written 2026-12-05. Round forty-six's pick, the third of the three candidates carried from round forty-five and the only one whose claims all held on re-measurement. Seven questions, q1 asked alone AS A STEP-0 GATE — a scoped MAL reference read that decides q3's shape and whether this defect is live or latent. Check `BW` claimed. Two Edge Function files, one new import-free `_shared/` module with a test, at most one client comment. No migration, no new dependency, no screen touched, and no domain logic moved server-side. It needs a `mal-import` deploy, which is the user's**
 
 `prd/65-the-bound-above-the-ceiling.md`. **The defect plan 55 fixed on the push path, left standing
 on the import path** — in the heaviest MAL caller in the app, against the same 150 s request idle
