@@ -508,6 +508,54 @@ check the user runs, and stop.
 > `de79f7c` is therefore code only, and its message is the complete record of the step; whichever
 > session commits `build_plan.md` next carries both blocks. **That is the a0f0f8e precedent run the
 > other way round, and it is the seventh time this file has been worked by two sessions at once.**
+> ### Asked for the next coding step, 2026-12-06 — **there was NONE, so the user signed plan 79 off and its steps 1-5 were built the same sitting**
+>
+> **The sweep was run over every `# Plan` heading in file order and it came back empty for the first
+> time on the CODE side**, which is the mirror image of the four non-code sittings above: plan 37's
+> step 3 is abandoned, plan 41's is a check, plan 42 is gated on `AP`, plans 77-72 await sign-off,
+> plan 66's two are SQL-editor reads, plan 55's is a deploy, plan 54's is gated on `BQ`, plan 49's
+> step 8 is non-code and blocked on rows 1 and 4, plan 3 is last and the user's, and plans 78, 60,
+> 59, 57, 56, 53, 51, 50 and 47 are each down to a check or a device look. **Plan 79 was the only
+> plan with code in it and the only thing in its way was a sign-off**, which is the user's.
+>
+> **So the options were put to them as a pick** — sign 79 off and build it, run `BQ` to unblock plan
+> 54 step 5, run `AP` to unblock plan 42, or take the orphaned migration-header fix plan 50 measured
+> and left. **They took 79**, and the concurrent session signed it off (`039a4ac`) with the same four
+> answers this sitting had put to them, all as recommended. Steps 1-5 then landed in two commits
+> (`2c4ef06`, `7248866`), step 5 separately as q6 (a) requires.
+>
+> **Three things worth having here rather than only on the plan's heading.**
+>
+> **A mutation found a vacuous assertion, and that is the sitting's real deliverable.** Deleting the
+> page-budget guard from the loop left all 1,774 tests green: the assertion read "the source contains
+> `MAX_LIST_PAGES` and `LIST_TOO_LONG_MESSAGE`", and both stay true with the bound gone, because the
+> import line names the constant and the message is still declared. **The whole fix could have been
+> removed with nothing red.** It asserts the guard's *position* now — inside the loop and ahead of
+> the fetch — which caught two further mutations the first form would also have missed (the guard
+> moved after the fetch, and `throw` replaced by `return entries`). **A source-text assertion that
+> names a symbol rather than its place is the vacuity trap in this class**, and it took a mutation
+> rather than a re-read to see it.
+>
+> **The one survivor out of twenty-one is a better result than it looks, because both of the entry's
+> framings had already been falsified before any code was written.** q1's read killed the "ten times
+> the documented maximum" worry (1000 *is* the maximum) and the sign-off killed the `AbortSignal`'s
+> stated reach (it is not in the import or push preamble at all). What was left was still real: a
+> wire contract certifying 200 s of work against a 150 s deadline, and a page loop with no bound at
+> any size. **Two corrections and the defect survived both** — which is the opposite of the usual
+> lesson here and worth recording as such.
+>
+> **Step 6 took one deliberate deviation.** Its condition said `SPECS.md` §2 gains a sentence *only
+> if* q3 (b) changed what the import does to a large library. q3 is (a) — but (a) **also** changed it:
+> §2:150 described the pagination as unbounded, and a 5,000-entry library now gets a sentence instead
+> of a 504. The criterion wins over the sentence count in the plan line, which is plan 55 step 6's
+> lesson applied a second time.
+>
+> **`BW` now has a body in `CHECKS.md`** — it was claimed by the PRD on 2026-12-05 and carried a
+> trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. It is
+> three clauses: the mechanical gate, the deploy (**four functions, not one**, and only
+> `mal-oauth-callback` executes the fixed line), and a real import. It says plainly that a healthy
+> import never reaches a worst case, so a pass means "unchanged", not "the bound works".
+>
 > ### Asked for a coding step, 2026-12-05 (a second sitting the same day) — **PLAN 49 STEP 7 LANDED, and it is the last code in the plan**
 >
 > **The sweep was not re-run from scratch: the two independent ones above, written hours apart by
@@ -2588,6 +2636,17 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 > `prd/65` q1, asked alone as step 0. The entry's five re-measured claims are otherwise unchanged
 > and the PRD cites the constant names it recommends, not the lines.
 >
+> ✅ **AND BUILT, 2026-12-06 — steps 1-5 all landed, so the entry above is history rather than a
+> candidate.** `MAX_IDS_PER_REQUEST` is **50** and derived; `fetchWholeList`'s loop has a 5-page
+> budget and refuses with a worded sentence at 413 rather than a 504 with an empty body;
+> `malAuth.ts`'s `fetch` is bounded. **Three of the entry's claims were right and its two framings
+> were both wrong**, which is worth keeping: q1's read found `limit: 1000` is MAL's documented
+> **maximum**, not ten times it, so the list phase is not reached by an ordinary library — and the
+> sign-off then found the `AbortSignal` it names is not in the push or import preamble at all. What
+> was left after both corrections was still a real defect, just a different one: a wire contract
+> certifying 200 s of work against a 150 s deadline, and a page loop with no bound at any size.
+> **What is left of plan 79 is check `BW`, which is a deploy and a real import.**
+>
 > **A NEW CANDIDATE, found at plan 79's sign-off, 2026-12-06 — and it is the term two budgets both
 > assume away.** `mal-import`'s list phase and `mal-push`'s loop both begin with
 > `getValidMalAccessToken`, which calls the Postgres RPC `mal_refresh_token_if_needed`; **that
@@ -3696,7 +3755,7 @@ that season permanently un-`WATCHED` — which is why the recommendation is to *
 neighbouring saga** rather than give it rows, and why choosing otherwise is a materially bigger plan
 (an arc row would need a skip state).
 
-# Plan 79 — The bound that sits above the ceiling · **SIGNED OFF 2026-12-06 — q2, q5, q6 and q7 all as recommended, and q1/q3/q4 were settled by the step-0 read the day before, so the plan is fully signed and its steps 1-5 are ordinary buildable work. ⚠️ **READING THE FOUR ANSWERS TOGETHER FALSIFIED q6's PREMISE, and the false claim is INHERITED FROM PLAN 55**: `postToken` has exactly one caller, `exchangeAuthorizationCode`, reached only by `mal-oauth-callback`. The token REFRESH never touches it — `getValidMalAccessToken` calls the Postgres RPC `mal_refresh_token_if_needed`, which makes its own MAL call via `extensions.http_post` inside one transaction (`20260812010000`:52). So `PUSH_CHUNK_SIZE`'s comment is wrong twice (it is the authorization-code exchange, not a refresh, and it is not in `mal-push`'s path at all) and **step 6 must REWRITE that sentence rather than delete it as satisfied**. q6 stays (a) on a better argument — it bounds sign-in and MAL-linking, a real hang with no timeout — but **criterion 1's 30 s preamble budget is now a STATED ASSUMPTION this plan does not discharge**, and the thing that would is a migration (no `http_set_curlopt` anywhere in `supabase/migrations/`), recorded as a NEW CANDIDATE under "What is still owed" rather than smuggled in. Scope gains `malProxy.ts` exporting its `timedFetch` for `malAuth.ts` to reuse, and **`REQUEST_TIMEOUT_MS` does NOT move** — relocating it would touch eight functions. **`BW`'s deploy clause is four functions, not one** (`malAuth.ts`'s importers), only one of which executes the fixed line, and one of which is the only function with `verify_jwt` off. Previously: STEP 0 DONE 2026-12-05, THE SAME SITTING THE PLAN WAS WRITTEN — q1 is answered and it answers the cheap way: `users/{user_name}/animelist`'s documented `limit` maximum is **1000**, so `fetchWholeList` is correct and already at it, five pages is 5,000 entries, q3 takes branch (a) and q4 is moot. `docs/research/mal-api-v2-fields.md` Appendix A, with its index line, and **finding 4 of that file corrected in place**: the document states FOUR different `limit` maxima, not the one global 100 that finding generalised. Three things it found that nobody asked for are on the PRD: `default: 100` on every path including the 1000 one (so the ten-times page-count error is real for any caller that omits `limit`, which is now a Constraint); `paging.next` IS documented, so the loop reads a sanctioned field and only its budget is ours; and **`fields` is not a documented parameter on that path at all** though the app passes it and depends on it for `media_type`, whose failure mode is silent absence rather than an error. STILL AWAITING SIGN-OFF on q2 and q5-q7, written 2026-12-05. Round forty-six's pick, the third of the three candidates carried from round forty-five and the only one whose claims all held on re-measurement. Seven questions, q1 asked alone AS A STEP-0 GATE — a scoped MAL reference read that decides q3's shape and whether this defect is live or latent. Check `BW` claimed. Two Edge Function files, one new import-free `_shared/` module with a test, at most one client comment. No migration, no new dependency, no screen touched, and no domain logic moved server-side. It needs a `mal-import` deploy, which is the user's**
+# Plan 79 — The bound that sits above the ceiling · **STEPS 1-5 ALL BUILT 2026-12-06, IN ONE SITTING — every line of code this plan has. THE PLAN IS DOWN TO STEP 6'S LAST BOOKKEEPING AND CHECK `BW`.** `_shared/importBudget.ts` is import-free and `Deno.`-free on `_shared/pushTargets.ts`'s precedent, so **Jest imports and EXECUTES it** — which is the whole of what q2 (a) bought, because the assertion that matters is the **inequality** and a comment cannot fail. The derivation, on paper: budget `150_000 - 20_000 = 130_000`; details `ceil(50/10) = 5` waves → `30_000 + 100_000 = 130_000` fits, six waves → `150_000` does not; list 5 pages → fits, 6 → does not. **So the cap is 50, not 100, and the page budget is 5 pages = 5,000 entries** at the documented `limit` maximum, with `DETAIL_CONCURRENCY` left at 10 (guardrail #3's self-imposed half, not an omission). Step 4 **fails honestly** (q3 (a)): `ListPageBudgetExceeded` is caught ahead of the catch-all and answered with a worded sentence at **413** — the status is the point, since `errorMessage.ts` discards a 500 in favour of the screen's generic fallback, so a budget returned at 500 would refuse the user without telling them why. It **throws rather than returning what it has**, criterion 6. Step 5 routes `postToken` through `malProxy.ts`'s now-**exported** `timedFetch`, so the 20 s figure stays in two places and not three, and **criterion 5 is held by a scan over the whole directory** rather than three named assertions (the two Groq calls are the stated exception, matched on `fetch(GROQ_URL` so a *second* bare fetch in either file is still caught). **TWENTY-ONE MUTATIONS RUN, TWENTY CAUGHT, AND THE ONE SURVIVOR IS THE FINDING**: deleting the page-budget guard from the loop left everything green, because that assertion was "the source contains `MAX_LIST_PAGES` and `LIST_TOO_LONG_MESSAGE`" — both still true with the bound gone, since the import line names the constant and the message is still declared. Rewritten to assert the guard's **position** (inside the loop, ahead of the fetch), which then also caught the off-by-one and the return-what-you-have mutations. **A source-text assertion that names a symbol rather than its place is the vacuity trap in this class.** Step 6 also rewrote `PUSH_CHUNK_SIZE`'s stale paragraph rather than deleting it as satisfied (the sign-off's instruction), gave `DETAIL_BATCH_SIZE` the server cap to cite, and added one clause to `SPECS.md` §2 — **a deliberate step-6 deviation**, since the step's condition named q3 (b): the sentence described the pagination as unbounded and q3 (a) changed what a 5,000-entry library gets, so criterion-driven scope wins over the sentence count in the plan line (plan 55 step 6's lesson). 1,777 tests in 110 suites green. **NOTHING IS DEPLOYED**: that is `BW`'s second clause, four functions carry the changed `malAuth.ts`, and only `mal-oauth-callback` executes the fixed line. Previously: **SIGNED OFF 2026-12-06 — q2, q5, q6 and q7 all as recommended, and q1/q3/q4 were settled by the step-0 read the day before, so the plan is fully signed and its steps 1-5 are ordinary buildable work. ⚠️ **READING THE FOUR ANSWERS TOGETHER FALSIFIED q6's PREMISE, and the false claim is INHERITED FROM PLAN 55**: `postToken` has exactly one caller, `exchangeAuthorizationCode`, reached only by `mal-oauth-callback`. The token REFRESH never touches it — `getValidMalAccessToken` calls the Postgres RPC `mal_refresh_token_if_needed`, which makes its own MAL call via `extensions.http_post` inside one transaction (`20260812010000`:52). So `PUSH_CHUNK_SIZE`'s comment is wrong twice (it is the authorization-code exchange, not a refresh, and it is not in `mal-push`'s path at all) and **step 6 must REWRITE that sentence rather than delete it as satisfied**. q6 stays (a) on a better argument — it bounds sign-in and MAL-linking, a real hang with no timeout — but **criterion 1's 30 s preamble budget is now a STATED ASSUMPTION this plan does not discharge**, and the thing that would is a migration (no `http_set_curlopt` anywhere in `supabase/migrations/`), recorded as a NEW CANDIDATE under "What is still owed" rather than smuggled in. Scope gains `malProxy.ts` exporting its `timedFetch` for `malAuth.ts` to reuse, and **`REQUEST_TIMEOUT_MS` does NOT move** — relocating it would touch eight functions. **`BW`'s deploy clause is four functions, not one** (`malAuth.ts`'s importers), only one of which executes the fixed line, and one of which is the only function with `verify_jwt` off. Previously: STEP 0 DONE 2026-12-05, THE SAME SITTING THE PLAN WAS WRITTEN — q1 is answered and it answers the cheap way: `users/{user_name}/animelist`'s documented `limit` maximum is **1000**, so `fetchWholeList` is correct and already at it, five pages is 5,000 entries, q3 takes branch (a) and q4 is moot. `docs/research/mal-api-v2-fields.md` Appendix A, with its index line, and **finding 4 of that file corrected in place**: the document states FOUR different `limit` maxima, not the one global 100 that finding generalised. Three things it found that nobody asked for are on the PRD: `default: 100` on every path including the 1000 one (so the ten-times page-count error is real for any caller that omits `limit`, which is now a Constraint); `paging.next` IS documented, so the loop reads a sanctioned field and only its budget is ours; and **`fields` is not a documented parameter on that path at all** though the app passes it and depends on it for `media_type`, whose failure mode is silent absence rather than an error. STILL AWAITING SIGN-OFF on q2 and q5-q7, written 2026-12-05. Round forty-six's pick, the third of the three candidates carried from round forty-five and the only one whose claims all held on re-measurement. Seven questions, q1 asked alone AS A STEP-0 GATE — a scoped MAL reference read that decides q3's shape and whether this defect is live or latent. Check `BW` claimed. Two Edge Function files, one new import-free `_shared/` module with a test, at most one client comment. No migration, no new dependency, no screen touched, and no domain logic moved server-side. It needs a `mal-import` deploy, which is the user's**
 
 `prd/65-the-bound-above-the-ceiling.md`. **The defect plan 55 fixed on the push path, left standing
 on the import path** — in the heaviest MAL caller in the app, against the same 150 s request idle

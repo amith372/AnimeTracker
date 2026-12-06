@@ -82,10 +82,21 @@ export class PushInterruptedError extends Error {
  *  that happens to hold, and `prd/41`'s batching answer was chosen over a cap precisely because
  *  "bounded by construction" beats "bounded by a number nobody derived" (plan 46's lesson).
  *
- * **The one term this derivation cannot bound, recorded rather than fixed:** malAuth.ts's token
- * refresh `fetch` carries no AbortSignal at all, so a hung MAL token endpoint can consume the whole
- * 150 s by itself, before the first PUT. No chunk size defends against that; it is its own defect
- * and not this step's.
+ * **The one term this derivation cannot bound — and plan 79 found this paragraph wrong twice about
+ * what it is.** It used to read "malAuth.ts's token refresh `fetch` carries no AbortSignal at all,
+ * so a hung MAL token endpoint can consume the whole 150 s by itself, before the first PUT". Two
+ * errors, both measured at plan 79's sign-off (prd/65): that `fetch` was the **authorization-code
+ * exchange**, not a refresh, and it is **not in this path at all** — `postToken`'s only caller is
+ * `exchangeAuthorizationCode`, reached only by `mal-oauth-callback`. It is bounded now anyway (plan
+ * 79 step 5 routes it through malProxy's 20 s `timedFetch`).
+ *
+ * **What is actually unbounded in front of this loop is the token refresh, which happens in
+ * Postgres.** `getValidMalAccessToken` calls the RPC `mal_refresh_token_if_needed`, and that
+ * function makes MAL's token call itself, inside one transaction, via `extensions.http_post` — and
+ * no `http_set_curlopt` appears anywhere in supabase/migrations/, so whatever that extension's
+ * default timeout is, it is the default. So the 30 s preamble above remains an **assumption** rather
+ * than a bound, for mal-push as for mal-import. No chunk size defends against it; bounding it needs
+ * a migration and is owed in build_plan.md, not fixed here.
  */
 const PUSH_CHUNK_SIZE = 5;
 

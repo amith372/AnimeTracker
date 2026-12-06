@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -762,6 +762,53 @@ reason to read each of these for what it actually needs before assuming it needs
   this config and no favicon, and there is no Mac here, so nothing about this is verified on that
   platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
   monochrome layer for apps that ship none, which is not what is being looked at here.
+
+- [ ] **BW. Plan 79 — the import's bounds are derived now; the deploy and one real import are
+  yours.** Written 2026-12-06 (the letter was claimed 2026-12-05 by the PRD and carried no body
+  until the code landed). **Three clauses: one command here, one deploy, one import.** The subject
+  is what `mal-import` is *allowed* to ask for — a cap of 100 ids that could not possibly answer
+  inside the platform's 150 s deadline, and a page loop with no bound at all.
+
+  **1. The mechanical gate**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** 1,777 tests in 110 suites, all green, with `__tests__/importBudget.test.ts` holding
+  **17** of them. **Failure:** any red, or that file missing.
+
+  **2. The deploy — and it is four functions, not one.** `_shared/malAuth.ts` changed, and it is
+  imported by `mal-import`, `mal-oauth-callback`, `mal-oauth-start` and `mal-push`.
+
+  ```
+  npx supabase functions deploy mal-import mal-oauth-callback mal-oauth-start mal-push --use-api --yes
+  ```
+
+  **Only `mal-oauth-callback` executes the changed line** (the MAL token exchange now carries a 20 s
+  timeout), and `mal-import` is the one that carries the new caps. The other two are redeployed to
+  stay consistent rather than to gain anything, **so deploying `mal-import` and
+  `mal-oauth-callback` alone is a legitimate choice** if you would rather leave the rest for your
+  next deploy. ⚠️ `mal-oauth-callback` is the one function in the repo with `verify_jwt` off — that
+  is deliberate and unchanged, but it means a broken deploy of it breaks sign-in, so if you are
+  going to do one of these at a time, do that one when you have a minute to test clause 3.
+  **Pass:** `npx supabase functions list` shows each one's version gone up by one.
+
+  **3. One real import, against your own MyAnimeList account.** This is the only thing that
+  exercises both phases end to end. Start an import the way you normally would. **Pass:** the same
+  series count you had before, the progress bar moving in the same 25-id steps, and no new error.
+  **Failure:** a lower count, an import that stops partway, or the "This app can import up to 5000
+  entries" sentence — which should be impossible for a real library and would mean the page counter
+  is wrong, not that your list is too long.
+
+  **What this check cannot establish, stated plainly rather than left implied.** A budget's worst
+  case is not reached by a healthy import, so **a pass means "unchanged", not "the bound works"**.
+  The bound is the thing the suite proves; what you are confirming is that deriving it did not break
+  the ordinary path. Two more limits: the page budget would need a library of over 5,000 entries to
+  fire, and the 20 s token timeout would need MAL's token endpoint to hang — neither is something to
+  arrange. And if you want to *see* the clamp rather than infer it, that needs a hand-built `curl`
+  with the project's anon key asking for 60 ids; it was offered as a clause and declined for the
+  reason `BE` records — a curl clause you cannot run is worth less than one you can.
 
 - [ ] **BX. Plan 49 step 7 — the notice says two new things, and the device now remembers which
   notice it showed you.** Written 2026-12-05. **Two commands and a browser. No SQL, no deploy, no

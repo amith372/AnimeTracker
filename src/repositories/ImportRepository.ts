@@ -64,6 +64,15 @@ export type ImportProgress =
 // How many ids each mal-import 'details' call asks for. Small enough that the progress bar moves
 // visibly and often, large enough that per-request overhead stays a rounding error next to the MAL
 // calls themselves.
+//
+// **It must stay at or below the server's own cap**, which is `MAX_IDS_PER_REQUEST` in
+// supabase/functions/_shared/importBudget.ts — 50 since plan 79, derived from the 150 s response
+// deadline rather than chosen. The function **clamps** with `.slice` rather than refusing, so a
+// batch above the cap would be truncated silently: the ids past it come back absent, and the code
+// below reads an absent id as "MAL would not serve this" and never asks again, so shows would
+// vanish from the grouping with nothing logged. 25 is well inside it and does not change here;
+// `__tests__/importBudget.test.ts` asserts the ordering, because the two numbers live in files that
+// cannot import each other.
 const DETAIL_BATCH_SIZE = 25;
 
 // Bounds the relation-closure walk, same guard the Edge Function used to hold: related_anime chains
