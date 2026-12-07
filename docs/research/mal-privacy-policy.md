@@ -507,3 +507,142 @@ Stated so the re-read is usable, and nothing in §2's table is edited — same d
   MAL amend at any time with no notice period, so our footnote points at a document that can move
   without warning. It has **not** moved as of 2026-11-18. That is a fact with a date on it, not a
   settled one.
+
+---
+
+## 8. What plan 49 did to gaps 1 and 4 — appended 2026-12-07, plan 49 step 8
+
+**The table in §2 is still deliberately not edited**, for the reason the 2026-11-09 appendix gives:
+a reading records what was true on the date it was read, and flipping a verdict inside it would
+corrupt the one instrument that can find this app short of the §4(f) floor. The two rows are
+re-rated **here**, each with the sentence that carries the protection quoted — which is what §2's
+own verdict key demands of a `no-less-protective` row — and §2's wording stands as the 2026-11-08
+record.
+
+**What landed between the two dates, so the rest of this section is checkable.** A notice version on
+the consent record (`20261203000000_privacy_notice_version.sql`, two nullable columns with no default
+and no backfill, **applied on production 2026-12-06** — 26 of 26 migrations, no drift), the five gates
+that read it, and two new sections in the notice itself. The number is
+`CURRENT_PRIVACY_NOTICE_VERSION = 1` in `src/domain/consentGate.ts`, duplicated for Deno in
+`supabase/functions/_shared/privacyNotice.ts` with a test pinning the two together. **It has never
+been bumped and 1 is the notice as it reads now:** nothing wrote a version before 2026-12-05, so
+every record in existence is `null`, which both gates read as *behind* rather than as absent.
+
+### Gap 1, children and minimum age — **moved, and the remainder is a recorded decision rather than an open shortfall**
+
+**Verdict: still `less-protective`.** That is not what `prd/35` criterion 4 asked for — see the last
+subsection.
+
+**What the notice now carries**, under *If you're a parent or guardian*
+(`app/onboarding/privacy.tsx`), with the address coming from `src/domain/contact.ts`:
+
+> "This app does not ask anyone's age and stores nothing about one. If a child of yours has an
+> account here and you want to know what it holds, have something corrected or removed, or take back
+> the consent given on this notice, email … and say which account you mean — the email address it was
+> signed up with, or that it is a MyAnimeList login or a guest. There is no settings screen for any of
+> this: that address is the route, and the deletion it leads to is the same permanent one described
+> above."
+
+Matched against §11's *Parental consent, choices and access*, which is the part of MAL's floor a
+parental route has to meet:
+
+- **Review, correct or delete the child's personal information — matched**, by the same mechanism MAL
+  uses (an email address, with the account named). The deletion half is *stronger*: `delete-account`
+  is "permanently and immediately", against §5's power to deny a request and keep copies and §12's
+  "commercially reasonable efforts".
+- **Revoke permission for further collection — matched in words** ("take back the consent given on
+  this notice"), and here revocation and deletion are one act, there being no processing that
+  continues without the account.
+- **No response period is promised, and that matches** — MAL promises none for this route either
+  (§7's 45 days is the CCPA verifiable-request path, a different clause).
+- **Reachable by a parent who has no account.** The notice is the app's first screen when there is no
+  session, so the address can be read before signing up. Worth recording because the 2026-11-09 note
+  rated gap 3's address as "reachable only by someone who already has a signed-in account", which
+  this does not sit easily beside. **That is an observation, not a re-rating of gap 3**, which is
+  outside this step's scope and should be rated afresh by whoever next reads it.
+
+**What is not matched, and will not be:**
+
+- **The three verifiable-parental-consent thresholds** (13 U.S. / 16 Europe / 13 elsewhere) and §11's
+  permission-and-supervision expectation above them. `prd/35` q2 was answered **(d) — no age gate,
+  recorded as a decision** — at sign-off on 2026-11-18, after the §7 re-read found those numbers are
+  the lines at which parental consent must be *verifiable* rather than floor ages; a 16+ affirmation
+  would have been stricter than MAL's own policy, and asking no age collects less. **Neither of those
+  is the same thing as conferring the protection, and this appendix does not pretend otherwise:** a
+  child can create an account here with no parent involved, which is what §11 confers on a MAL user
+  and our notice does not.
+- **The unprompted-deletion commitment.** MAL deletes a child's information on *learning* it was
+  collected without verified parental consent, with no request needed. We have no equivalent and
+  could not act on one, having deliberately no age to act on.
+- **The children-specific retention promise** — §11's "only as long as is necessary to fulfill the
+  purpose", which is firmer than MAL's own general wording. Our notice states no retention period at
+  all; that is gap 5's `not-addressed` row and is unchanged.
+
+**So the right description of this row today is the one the 2026-11-09 note used for gap 3: better
+than silence, short of the floor.** What narrowed is the route; what stayed is the gate, by choice.
+
+### Gap 4, notification of policy changes — **closed**
+
+**Verdict: `no-less-protective`**, on the sentence quoted here.
+
+**What the notice now carries**, under *If this notice changes*:
+
+> "When this notice changes in a way that matters, the app shows it to you again and asks you to
+> accept it before you carry on — on every kind of account, a MyAnimeList login and a guest included.
+> That is the only way you will be told: this app sends no email and keeps no mailing list. Anything
+> already stored stays under the version of the notice you accepted when it was collected."
+
+Against §14's five mechanism sentences, as §7 of this file records them verbatim:
+
+| §14's floor | Ours |
+|---|---|
+| Amendments are posted and a revision date is shown at the top | **Not matched as a date** — the notice shows neither a version nor a revised-on line, and nothing in the app displays either value. It is not a protection lost: the user is not left to notice a change for themselves, they are stopped and asked. |
+| Email on material change, "if you have chosen to provide an email address" | **Not matched, and it was unavailable rather than declined.** The MAL path's address is synthetic at `mal-users.animetracker.app`, a domain this project does not own, with `email_confirm: true` so nothing delivers; a guest has no address at all; nothing in the repo sends mail but Supabase's own auth templates. MAL's own email half is conditional twice over — material change *and* an address on file. |
+| "Your continued use … constitutes your acceptance" (clause 5) | **Stronger, and stated precisely because the mechanism is easy to overstate.** Continued use is never acceptance here: a behind-version account answers `notice` and is stopped with nothing else to press, on all three auth paths, **unless this device has itself accepted the current notice**, in which case `consentDestination` answers `flush` and moves that acceptance onto the account. So there is always an affirmative acceptance of the notice as it reads now — on the account, or on the device in front of the person — and never a lapse into deemed consent. A blocking re-consent also reaches the two account kinds an email could not. |
+| An opt-out before a materially different purpose | **Out of scope by decision**, recorded in `prd/35`: there is no purpose-varying feature and no settings surface to put an opt-out on. Revisit it when one of those exists. |
+| "Information collected prior to the time any change is posted will be used according to the rules … that applied at the time" | **Matched in substance, and it is the only clause here with machinery under it.** `privacy_consented_at` is the earliest acceptance and is never overwritten; `privacy_notice_accepted_at` and `privacy_notice_version` are the most recent, written together. The §4(b) records duty and this clause are what those two columns exist to keep. |
+
+**The mechanism, stated once so it is not inferred.** `acceptedCurrentVersion` is
+`version !== null && version >= CURRENT_PRIVACY_NOTICE_VERSION` — `>=` so that an older bundle
+reading a row written by a newer one does not re-gate and then write the older version back over it,
+and `null` is behind rather than absent. Whether a change "matters" is a human's judgement at bump
+time, which is what q4 chose an integer for over a content hash. The pairing is held by
+`__tests__/privacyNoticeVersion.test.ts`: the copy cannot move without the number, nor the number
+without the copy. **So the failure this mechanism cannot have is the silent one** — crediting an
+account with having read words it never saw; what it can have is a bump for a trivial edit, which
+costs friction and not a protection.
+
+### What this appendix cannot claim
+
+Three limits, in the spirit of the 2026-11-09 note's own last bullet (written before its code's check
+had been run — the same is true here).
+
+- **Two of the five gates are not deployed.** `npx supabase functions list`, read 2026-12-07:
+  `taste-profile` and `taste-candidates` are both at **v5, last deployed 2026-11-13**, while
+  `_shared/privacyNotice.ts` landed 2026-12-05. **In production those two still ask whether consent
+  exists, not which notice it was for.** The notice's promise is about re-showing the notice, which is
+  the client gate's job and is in the bundle — but the server backstop described in
+  `_shared/privacyNotice.ts`'s header is not live, and the deploy is owed.
+- **Check `BX` has not been run**, so no human has yet read the new sections on a device or watched a
+  device record survive a relaunch. If it fails, this section is the first thing to correct.
+- **Whether the deployed web bundle carries this copy is not established from here.** The text is in
+  the repo; the Render site's build date was not read.
+
+### The criterion this appendix cannot meet, and why it is reported rather than worked around
+
+`prd/35` success criterion 4 is *"Rows 1 and 4 of the §4(f) comparison move off `less-protective`"*.
+**Row 4 does; row 1 does not, and could not once q2 was answered (d).** The criterion was written
+before q2 was answered and the two are simply inconsistent — closing row 1 means a
+verifiable-parental-consent gate, which is the thing that sign-off declined. The decision stands
+untouched; what is corrected is the factual claim about where it leaves the comparison, which is the
+line this repo already walks for a PRD. **Step 8's own wording anticipated this** — it asks for rows 1
+and 4 recorded "as closed **or declined**" — so the outcome is within the step as specified, and only
+the success criterion overreached.
+
+**Counts, if §2's table were re-rated today: 9 `no-less-protective`, 3 `less-protective`,
+9 `not-addressed`.** Derived rather than carried: the five `less-protective` rows of 2026-11-08 were
+children/minimum age, where-the-data-is-stored, contact route, complaint route and
+notification-of-policy-changes; the 2026-11-09 appendix closed the second, this one closes the fifth,
+and the remaining three are children/minimum age (above) plus the two gap-3 rows the 2026-11-09 note
+rated "better than silence, short of the floor". The nine `not-addressed` are untouched. **The table
+itself still reads 7 / 5 / 9, which is correct for 2026-11-08** and is not edited.
