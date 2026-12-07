@@ -698,6 +698,38 @@ check the user runs, and stop.
 > (`CLAUDE.md`'s Conventions), and the way this one was found is the way that rule says to find them:
 > run the mutation instead of re-reading the sentence.
 >
+> ### Asked for a coding step, 2026-12-07 — **the sweep came back empty on the code side for the THIRD sitting running, so the user signed PLAN 77 off and all five of its steps landed**
+>
+> **Every `# Plan` heading was read in file order and the finding matches the two sweeps of
+> 2026-12-06:** plan 79 is down to its step-7 deploy, plan 37's step 3 is abandoned, plan 41's is a
+> gate re-run, plan 42 is gated on `AP`, plans 76-72 await sign-off, plan 66's two are SQL-editor
+> reads, plan 55's is a deploy, plan 54's step 5 is gated on `BQ`, plan 49's step 8 is non-code and
+> blocked on rows 1 and 4, plan 3 is last and the user's, and plans 78, 60, 59, 57, 56, 53, 51, 50
+> and 47 are each down to a check or a device look. **So every route to code ran through the user
+> again**, and the options were put to them as a pick: sign one of 77/76/72 off, or run `BQ`.
+>
+> **They took plan 77, and it is finished** — all five steps in one sitting, on every recommended
+> answer. See its heading for the mutations. **It hands over NO CHECK**, which is the thing worth
+> carrying: `BN` was claimed by the PRD in November for step 4's version bump, and **q2's bump had
+> already happened** — plan 49 step 6 took the constant to `v2` on 2026-12-05 for its own reason,
+> which discarded every `v1` blob by construction. So the answer was satisfied by another plan's
+> step, a third bump would cost every device a slow cold start for nobody, and the drift is recorded
+> at the constant instead (criterion 5's other branch). **`BN` is spent as a claim with no body ever
+> written, and `BY` is still the next free letter.**
+>
+> **Two corrections the build made to its own PRD, both from the code**: `LibraryMeta` is **3
+> fields, not finding 7's 2** (`privacyNoticeVersion`, plan 49 step 6 — the one shape change in this
+> repo's history that bumped the version as the rule says, so the guard's own subject is proof the
+> rule can be followed), and finding 3 understates `seriesMapping.ts`:193 — the `?? []` is required
+> by the **type** as well, `ReconcileSeries.dropReasons` being optional, so it is not only the
+> stale-blob guard the PRD describes. **That is the seventh time in this run that building a step has
+> corrected a factual claim in its own PRD while leaving the PRD's decisions alone.**
+>
+> **One thing the plan needed that no question anticipated:** `LibraryMeta` was not exported, so
+> nothing could pin it. It is exported **for its type alone** and imported with `import type`, which
+> babel erases — the only reason a test can name a type living in a file that reaches AsyncStorage
+> and cannot be imported under Jest. Worth knowing the next time a repository type needs a guard.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -1286,8 +1318,17 @@ check the user runs, and stop.
 > four-constant PRD into a one-constant pool line.
 >
 > - **`PERSISTED_CACHE_VERSION` is held by a comment, where the identical coupling is held by a
->   test — PROMOTED, 2026-11-29.** It is `prd/63-the-version-a-comment-protects.md` and
->   **plan 77** now, round forty-four's pick, awaiting sign-off. 🚨 **AND THE ENTRY'S CENTRAL
+>   test — RETIRED, 2026-12-07: plan 77 is built, all five steps.** It was
+>   `prd/63-the-version-a-comment-protects.md` and **plan 77**, round forty-four's pick, promoted
+>   2026-11-29 and signed off on every recommended answer. The coupling is now held by three
+>   `Record<keyof T, true>` literals that fail the **typecheck** naming the field, and the
+>   asymmetry with `detailFields.test.ts` this entry complained of is closed. **The entry's
+>   central claim was wrong and the lesson it bought is in "Standing lessons" above**, which is
+>   the durable half of this round; what the build added to it is that **`LibraryMeta` is 3
+>   fields rather than the PRD's 2** (plan 49 step 6 added `privacyNoticeVersion` *and* bumped
+>   the version — the one shape change in this repo's history that followed the rule), and that
+>   **q2's bump was already satisfied by that same step**, so step 4 recorded the drift instead
+>   of spending a third version on it. 🚨 **AND THE ENTRY'S CENTRAL
 >   CLAIM WAS WRONG, which is why the plan is stronger than this entry makes it sound.** The
 >   text below says the stored shape "has NOT drifted since `v1` was set", verified by a diff
 >   across `fc4237f..HEAD` showing "only comment text". **That diff returns two commits, not
@@ -3968,7 +4009,7 @@ data. **The clauses are ordered meter-first for that reason.**
 
 ---
 
-# Plan 77 — The version a comment protects · **AWAITING SIGN-OFF, written 2026-11-29, the second PRD of that sitting. Seven questions, q1 asked alone, check `BN` claimed. One test file, two comments, and one constant. No migration, no Edge Function change, no new dependency, no screen touched. **IT CORRECTS THIS FILE: the pool entry it came from asserts the persisted shape has not drifted, and it drifted eighteen days after the version was set**
+# Plan 77 — The version a comment protects · **SIGNED OFF AND BUILT 2026-12-07, ALL FIVE STEPS IN ONE SITTING — THE PLAN IS FINISHED AND HANDS OVER NO CHECK.** Signed off on every recommended answer (q1 (c), q2 bump, q3 leave, q4 both shapes, q5 pin the key never the value, q6 extend the existing file, q7 `BN` as written). **Steps 1-2:** three `Record<keyof T, true>` literals in `__tests__/persistedQueries.test.ts` — `Series` (14), `SeriesEntry` (9) and `LibraryMeta` (**3, not the PRD's 2**) — so a field added, removed or renamed fails `npx tsc --noEmit` **naming the field**, plus the retype guard as a `@ts-expect-error` that goes *unused* if `dropReasons` is reverted to `DropReason | null`. **`LibraryMeta` had to be exported for its type alone**, since it lives in `AnimeRepository.ts` and nothing could reach it; the test imports it with `import type`, which babel erases, so Jest never loads that module. **Step 3:** the constant's doc comment gains the 2026-11-25 drift, the 24-hour bound as the real limit on any missed bump, and the two classes that must not fire; `seriesMapping.ts`:193 gains the comment finding 3 asked for, naming **both** reasons for the `?? []` (`ReconcileSeries.dropReasons` is *optional*, which the PRD did not say, and the stale-blob path, which it did). **Step 4 IS q2's answer, already satisfied: the version is `v2`** — plan 49 step 6 bumped it on 2026-12-05 for its own reason, which discarded every blob `v1` ever wrote, so a third bump would cost every device a slow cold start and protect nobody. The drift is recorded at the constant instead, which is criterion 5's other branch. **So no user-visible behaviour changed, `BN` gets NO BODY and is spent as a claim** — the one check this plan owed had a bump for its subject. **TEN MUTATIONS, ALL TEN ACCOUNTED FOR**: remove `Series.liked` (excess property, named), add an optional `nickname` (missing property, named — the acceptable-prompt class criterion 3 names rather than hides), retype `dropReasons` (unused directive, criterion 2), drop a key from the entry literal, remove `LibraryMeta.privacyNoticeVersion`, 14 → 13 in the count assertion (Jest red), rename `watchedArcKeys` (tsc even suggests the new spelling), delete the `@ts-expect-error` (red, so the directive is not vacuous), **and the two that MUST stay green and did**: a changed `deriveSeriesStatus` (tsc clean, suite green) and a compatible widening of `title` to `string | null` (fails in consumers, never names this test). 1,781 tests in 110 suites, `tsc --noEmit` clean. Previously: **AWAITING SIGN-OFF, written 2026-11-29, the second PRD of that sitting. Seven questions, q1 asked alone, check `BN` claimed. One test file, two comments, and one constant. No migration, no Edge Function change, no new dependency, no screen touched. **IT CORRECTS THIS FILE: the pool entry it came from asserts the persisted shape has not drifted, and it drifted eighteen days after the version was set**
 
 `prd/63-the-version-a-comment-protects.md`. **An inherited candidate**, put up against Phase 13's
 unmemoized list rows, the three untested `mal-monthly-sync` ports, and one the round brought (the

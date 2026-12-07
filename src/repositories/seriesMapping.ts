@@ -190,6 +190,12 @@ export function toSeriesPayload(item: ReconcileSeries) {
     root_mal_id: item.rootMalId,
     type: item.type,
     manual_status: item.manualStatus,
+    // `?? []` twice over: `ReconcileSeries.dropReasons` is optional, so a payload built from a
+    // show no chip ever touched has no value here — and a persisted blob written before plan 40
+    // step 3's rename has no `dropReasons` key either, which is the one restore path that could
+    // otherwise carry `undefined` into a write (prd/63 finding 3; the version segment in
+    // `persistedQueries.ts` is what makes that second case unreachable). Not tidiness: it is why a
+    // stale blob cannot reach Postgres.
     drop_reasons: dropReasonsColumn(item.dropReasons ?? []),
     entries: item.entries.map((entry) => ({
       mal_id: entry.malId,

@@ -22,6 +22,8 @@ import {
   shouldPersistQueryKey,
 } from '@/domain/persistedQueries';
 import { discoverKeys, libraryKeys } from '@/repositories/queryClient';
+import type { Series, SeriesEntry } from '@/domain/series';
+import type { LibraryMeta } from '@/repositories/AnimeRepository';
 
 /** A real Supabase `auth.uid()` shape, so nothing passes by accident of a short string. */
 const UID = '4f6c1e92-7b3a-4d10-9c52-0ab1d7e8f334';
@@ -120,8 +122,108 @@ describe('the two constants, derived rather than read off the code', () => {
     // The `api_cache` hazard in CLAUDE.md's Conventions, in a second place: an old blob is still
     // valid JSON, so a changed `Series` shape would read `undefined` through this version's code
     // for one launch. The value itself does not matter; having one, and bumping it, does.
+    //
+    // This assertion is deliberately that weak, and it is not the guard: the shape drifted once
+    // under it (plan 40 step 3, 2026-11-25) with nothing red. What catches that is the key pin two
+    // describes down, which fails the TYPECHECK rather than this suite.
     expect(typeof PERSISTED_CACHE_VERSION).toBe('string');
     expect(PERSISTED_CACHE_VERSION.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the two persisted shapes, pinned at compile time', () => {
+  // Plan 77 / prd/63. `PERSISTED_CACHE_VERSION` was held by a comment telling the next person to
+  // bump it — and on 2026-11-25 (`7db10ea`, plan 40 step 3) `dropReason: DropReason | null` became
+  // `dropReasons: DropReason[]`, a rename AND a retype in one commit, eighteen days after v1 was
+  // set, with no bump. A renamed field is the worst case of this hazard: an old blob holds no
+  // `dropReasons` key at all, so it reads `undefined`, and three of its four readers call
+  // `.includes` on it. The exposure closed by itself (PERSISTED_MAX_AGE_MS discards any blob over
+  // 24 hours old, so the window was about a day wide) — which is why the guard below is the cheap
+  // kind rather than a golden-fixture hash.
+  //
+  // **The mechanism is the TYPE, not these assertions.** Each `Record<keyof T, true>` literal must
+  // name every key of its shape exactly once: add a field to `Series` and `npx tsc --noEmit` fails
+  // with the field named as missing here; remove or rename one and it fails naming the leftover as
+  // an excess property. The `expect`s underneath only pin the three counts, which are derived from
+  // the types on paper (prd/63 finding 7) and not read off what the literals produced.
+  //
+  // **It fires on an ADDED field too, which prd/63 criterion 3 says is acceptable and is stated
+  // rather than glossed**: an added *optional* field needs no bump (an old blob is still correct
+  // under the new shape), so the right answer to that typecheck failure is sometimes "add the key
+  // here and do not touch the version". A failure here is a prompt to decide, not an instruction
+  // to bump. Two classes must NOT reach it at all: `status` is derived rather than stored, so
+  // changing `deriveSeriesStatus` changes values and not shape, and a type that widens compatibly
+  // (`string` -> `string | null`) leaves every old blob valid.
+
+  /** `Series` — 14 fields, counted off `src/domain/series.ts`. */
+  const SERIES_KEYS: Record<keyof Series, true> = {
+    id: true,
+    title: true,
+    coverUrl: true,
+    genres: true,
+    rootMalId: true,
+    type: true,
+    manualStatus: true,
+    status: true,
+    entries: true,
+    newSeasonAvailable: true,
+    newSeasonAiredAtEpochMillis: true,
+    liked: true,
+    dropReasons: true,
+    reconcileReviewedAtEpochMillis: true,
+  };
+
+  /** `SeriesEntry` — 9 fields. Nested inside `Series.entries`, so it is persisted with it. */
+  const SERIES_ENTRY_KEYS: Record<keyof SeriesEntry, true> = {
+    id: true,
+    malId: true,
+    kind: true,
+    orderIndex: true,
+    title: true,
+    episodeCount: true,
+    watchState: true,
+    airingStatus: true,
+    watchedArcKeys: true,
+  };
+
+  /** `LibraryMeta` — 3 fields, the SECOND persisted shape, which the constant's comment omitted
+   *  until this plan. `privacyNoticeVersion` is the third, added by plan 49 step 6 — and that is
+   *  the one shape change in this repo's history that DID bump the version, which is what the
+   *  guard is for. */
+  const LIBRARY_META_KEYS: Record<keyof LibraryMeta, true> = {
+    initialImportCompletedAt: true,
+    privacyConsentedAt: true,
+    privacyNoticeVersion: true,
+  };
+
+  test('the library blob is 14 fields per series and 9 per entry', () => {
+    expect(Object.keys(SERIES_KEYS)).toHaveLength(14);
+    expect(Object.keys(SERIES_ENTRY_KEYS)).toHaveLength(9);
+  });
+
+  test('the meta blob is 3 fields, and it is persisted too', () => {
+    // Both keys are on the allowlist above, so both shapes ride the one version segment: the meta
+    // row can drift on its own, and a bump for either discards the pair.
+    expect(Object.keys(LIBRARY_META_KEYS)).toHaveLength(3);
+    expect(shouldPersistQueryKey(libraryKeys.meta(UID))).toBe(true);
+  });
+
+  test('dropReasons is a set, and the single-value spelling it replaced does not typecheck', () => {
+    // The retype class, which the key pin above cannot see: `dropReasons` could be renamed back to
+    // the same name with a different type and every `Record<keyof T, true>` would stay green. This
+    // is the exact mutation that happened in reverse, so it is the one retype worth asserting.
+    //
+    // The guard is the directive, not the `expect`: revert the field to `DropReason | null` and
+    // the literal below starts typechecking, which makes the `@ts-expect-error` unused — an error
+    // in its own right ("Unused '@ts-expect-error' directive"). Jest cannot see any of that, so
+    // `npx tsc --noEmit` is this assertion's real gate.
+    // @ts-expect-error — a single code is not a set; see the commit above for when it was.
+    const reverted: Pick<Series, 'dropReasons'> = { dropReasons: 'TOO_LONG' };
+    expect(reverted).toBeDefined();
+
+    // And the live spelling, at runtime, so a reader of this file sees what the shape is.
+    const canonical: Pick<Series, 'dropReasons'> = { dropReasons: ['TOO_LONG', 'LOST_INTEREST'] };
+    expect(Array.isArray(canonical.dropReasons)).toBe(true);
   });
 });
 

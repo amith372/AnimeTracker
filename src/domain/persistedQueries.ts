@@ -44,6 +44,33 @@ export const PERSISTED_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 86,400,000
  * indefinitely offline, where v1 would have painted. Discarding the blob instead puts that launch
  * on the no-cache path it would have taken before any of this was persisted. The cost is one slow
  * cold start per device, once.
+ *
+ * **This instruction was once missed, which is why a test now stands behind it** (plan 77 /
+ * prd/63). On 2026-11-25, plan 40 step 3 renamed `dropReason: DropReason | null` to
+ * `dropReasons: DropReason[]` — a rename *and* a retype — eighteen days after v1 was set, and
+ * nothing was bumped. A rename is the worst case here: an old blob holds no `dropReasons` key at
+ * all, so it reads `undefined`, and three of that field's four readers call `.includes` on it.
+ * `__tests__/persistedQueries.test.ts` now pins both shapes' key sets as
+ * `Record<keyof T, true>` literals, so adding, removing or renaming a field fails
+ * `npx tsc --noEmit` **with the field named**, and reverting `dropReasons` to a single value fails
+ * it too.
+ *
+ * **What limits a missed bump is `PERSISTED_MAX_AGE_MS` above, not this constant.** That bound
+ * discards the whole blob after 24 hours, so the 2026-11-25 exposure was about a day wide and
+ * closed by itself: a stale shape can only reach new code on a device that relaunches within a day
+ * of the deploy. That is the reason the guard is a cheap key pin rather than a serialized fixture,
+ * and the reason the drift above is recorded here rather than answered with a third version — v2
+ * already discarded every blob v1 ever wrote, so a bump today would cost every device a slow cold
+ * start and protect nobody.
+ *
+ * **Not every shape change needs a bump, and treating it as a reflex is how the number stops
+ * meaning anything.** A field added as *optional* leaves every old blob correct, and a type that
+ * widens compatibly (`string` → `string | null`) does too; `status` is derived rather than stored,
+ * so changing `deriveSeriesStatus` changes values and not shape, and revalidation fixes a stale
+ * value on the same launch. The pin fires on an addition as well as a removal — deliberately, as a
+ * prompt to decide rather than an instruction. **The one case worth watching: a field added as
+ * optional and later made required needs a bump at the SECOND change, not the first, and both look
+ * identical at the key level.**
  */
 export const PERSISTED_CACHE_VERSION = 'v2';
 

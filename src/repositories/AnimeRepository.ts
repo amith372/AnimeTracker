@@ -515,7 +515,10 @@ async function fetchLibraryMeta(userId: string): Promise<LibraryMeta> {
   };
 }
 
-interface LibraryMeta {
+// Exported for its TYPE alone, and only so a test can reach it: it is one of the two shapes
+// written to disk (`src/domain/persistedQueries.ts`'s allowlist), and plan 77 pins both their key
+// sets at compile time. Nothing imports it as a value — there is nothing here to import.
+export interface LibraryMeta {
   initialImportCompletedAt: string | null;
   /**
    * The EARLIEST acceptance, and the one value on this row that is never overwritten — §4(b)'s
