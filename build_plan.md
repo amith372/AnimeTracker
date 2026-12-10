@@ -721,7 +721,8 @@ check the user runs, and stop.
 > which is a letter claimed by an unsigned plan and so carries a trail line and no body, the
 > precedent `BK`, `BM` and `BN` set. ~~**So the next free letter is `CA`.**~~ **ADVANCED AGAIN THE
 > SAME SITTING, 2026-12-10: `CA` went to plan 81 (the sweep rotation, built) and `CB` to `prd/82`,
-> awaiting sign-off, so the next free letter is `CC`.** Both reads of the working tree again, and
+> awaiting sign-off, so the next free letter is `CC`.** **STILL `CC` after plan 83, 2026-12-11 — that plan took
+> NO LETTER, its subject being a document.** Both reads of the working tree again, and
 > both said `CA`. The earlier pair were of the
 > working tree — this line and `CHECKS.md`'s trail — and both said `BY`; `git log` held nothing a
 > session here did not write, and the tree held no other session's files.
@@ -3746,6 +3747,33 @@ a day. **Every ordering constraint is stated in the heading of the plan it binds
 nothing here repeats them. **A plan whose last check has cleared is compressed into "The finished
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
+
+# Plan 83 — 50KB in every session · **BUILT 2026-12-11, IN ONE SITTING — all of it. NO CHECK: the subject is a document, so `CC` stays free** (`CLAUDE.md`'s "A check whose subject is a document is not written", and the precedent two blocks up where `BY` stayed free for the same reason). The last item of the same external review: `CLAUDE.md` is 50,538 bytes and loads into **every** session, where `build_plan.md` (617KB) and `CHECKS.md` (237KB) are read on demand and cost nothing until they are. The ask was a trimmed file holding "rules and conventions only, history moved to an archive file".
+
+**Result: 50,538 → 36,421 bytes, 28%.** `npx tsc --noEmit` clean, `npx jest` 1,836 in 114 suites green, which is the same count as before the trim — no test's subject moved.
+
+**What moved, and where.** `docs/history/claude-md-archive.md` (25,847 bytes) took the whole `## Build phases` narrative and five dated passages (the Kotlin origin, the §4(f) reading, the `mal_user_id` correction, the §3(c) mitigation list, the GROQ/§3(e) correction). `docs/layout.md` (5,484) took `## Package layout` and `docs/setup.md` (6,688) took `## Setup / secrets`, both **verbatim** with a new header, following the `SPECS.md` split's own precedent that nothing is reworded in a move. Three new pointer sections went in: `## Where the history went`, `## The four documents this file points at` (a table), and the Conventions line that keeps the model rule loaded.
+
+**⚠️ The headline finding, and it is the opposite of the premise: this file is not padded.** Section sizes before the cut were guardrails 11,787, setup 6,387, tech stack 5,672, build phases 5,149, package layout 4,617, conventions 4,323. A regex sweep for dated-narrative sentences found **~2.5KB in the whole file**, several of them rules in narrative clothing. Moving the build phases and all five passages — the entire "history" the ask names — saved **11%**. Compressing the guardrails section by hand, 11,084 → 9,163, saved another 1,921 bytes and took a day's care to do without losing a mechanism. **The 28% came from the structural move of two *reference* sections**, which are not history at all; they are facts a session needs occasionally and pays for always. **Measured: about 85% of what is left is rules, prohibitions and the mechanisms behind them.** That number is written into `## Where the history went` so the next trim starts from a fact instead of an impression, and the entry there states the consequence plainly — **a further large cut means deciding specific hazards no longer need explaining, which is the user's call and not a session's.**
+
+**Two things the trim learned about its own safety net, both by being caught by it.** `__tests__/vendorFacts.test.ts` went red twice on **rewording**, not deletion: it requires the contiguous phrases `None of that is a defence that the clause does not apply` and `the one-time import seed`, and the compression had improved the prose of both. **That is the test doing exactly its job** — the guardrail-#2 and §3(c) wording is load-bearing, and a session compressing it cannot tell which clause is a sentence and which is a rule. And `__tests__/specsPointers.test.ts` went red on the **new pointer table**, because it parses anchor rows out of everything between `'## Where to read'` and `'**The rule that came with the split'` and read `` `docs/layout.md` `` as a `SPECS.md` heading. Fixed by giving the new table its own heading and **restoring the original `## Where to read — the product spec is in SPECS.md`** on the old one. **Lesson for the next person who adds a table to this file: the heading is parsed, so a new section between those two markers is a test failure by construction.**
+
+**One rule was promoted rather than moved.** "No MAL API response may ever reach the model" lived in `## Setup / secrets`, which is now `docs/setup.md` — a file nothing auto-loads. It is a **compliance** rule (§3(c), §4(f)), so it went into `## Conventions` as its own bullet, pointing at `docs/setup.md` for the ZDR toggle. **It is deliberately NOT a seventh guardrail**: the count of six is pinned by `vendorFacts.test.ts`, so adding one is a deliberate act and not a side effect of a trim. Guardrail #1 (never commit the MAL Client ID) stayed put for the mirror-image reason — it must bind a session that never opens the setup file.
+
+**A verification trap worth recording.** The rule inventory was checked by diffing rule-like sentences out of the old file against the new file plus the three new ones, and it reported **4 of 54 missing**. All four were **false positives** — the archive quotes the old wording inside blockquotes, so every line carries a `> ` prefix, and the compression rewrapped lines that a literal match then failed on. A second pass stripping `> ` and markdown emphasis, plus six distinctive-substring probes (the revoke trap, the revoke remedy, §4(f)'s third sentence, the §3(e) takedown, the model rule, the ZDR argument), resolved all six. **A literal-text inventory over a file that was rewrapped will always lie; probe by distinctive substring instead.**
+
+**Nothing in `docs/` is reachable by accident.** Each of the three new files is reachable only because a section in `CLAUDE.md` names it, which is the same arrangement `docs/research/`, `docs/agents/` and `CHECKS.md` each already depend on, and each of those says so in its own pointer. A trim that moves a file out without writing the pointer in the same sitting has deleted it.
+
+**⚠️ And that reachability is NOT pinned by any test — measured, not assumed.** `grep -rln
+'docs/setup.md\|docs/layout.md\|docs/history' __tests__/` returns **nothing**, and
+`specsPointers.test.ts`'s citable-path half does not reach `CLAUDE.md`'s own prose. So deleting
+`## Where the history went` would strand 25,847 bytes of archive with **no test red, nothing logged,
+no symptom** — the same failure mode `vendorFacts.test.ts` was given the `docs/research/` index to
+prevent, and which that index assertion demonstrably catches. **A test was deliberately NOT written
+here**: the user has the list of doc-wording tests in front of them to decide which to keep, and
+adding a fourth unasked pre-empts that decision. **It is the obvious first thing to add if they
+decide that category is worth keeping** — one assertion, that each of the three paths appears in
+`CLAUDE.md` and that the file it names exists.
 
 # Plan 81 — The sweep that starts from the top every month · **BUILT 2026-12-10, IN ONE SITTING — all of its code, its migration and its test. WHAT IS LEFT IS CHECK `CA` (the migration push and one function deploy, the user's).** The fairness defect the same external review brought: `mal-monthly-sync`'s cron read accounts with `.order('user_id')` under a 120-second budget, and each account's eligible series **with no `order` at all**. The budget stopping the sweep is correct (plan 66 step 3) — but the next run **started from the same place**, so the accounts at the far end of that order, and the series at the far end of a long library, were **never swept. Not late: never, month after month.** A user whose `user_id` sorted last would never be told about a new season. **The user chose two `last_swept_at` columns over reusing `user_library_meta.last_sync_at`**, so both levels rotate rather than only the account level.
 

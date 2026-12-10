@@ -1,0 +1,46 @@
+# Setup and secrets
+
+**Moved out of `CLAUDE.md` on 2026-12-10**, with `## Package layout`, so that the file every session
+loads is rules and conventions. **Nothing was reworded in the move** — the same rule the `SPECS.md`
+split (plan 2) was made under.
+
+⚠️ **Read this before touching an env var, a secret, a redirect URL or a deploy.** It holds several
+facts that no code can check and that a session cannot derive: which secrets are Edge Function
+secrets rather than `EXPO_PUBLIC_` vars, the exact strings the Supabase dashboard's Redirect URLs
+list must contain, and the Zero Data Retention requirement on the Groq account.
+
+**The one rule that did NOT move is guardrail #1** — never commit the MAL Client ID. That is a
+guardrail and stayed in `CLAUDE.md`, because it has to bind a session that never opens this file.
+
+Reachable only because `CLAUDE.md`'s "Where to read" table points at it.
+
+`.env` (gitignored — **verify `.env` itself, not just `.env*.local`, is in `.gitignore`**; Expo's default template only ignores the latter, which does *not* cover a plain `.env` file — this was a near-miss caught during the Phase 1 rewrite):
+```
+EXPO_PUBLIC_SUPABASE_URL=YOUR_PROJECT_URL
+EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_PROJECT_ANON_KEY
+EXPO_PUBLIC_SITE_URL=https://animetracker-btpk.onrender.com
+```
+`EXPO_PUBLIC_SITE_URL` is the client's copy of `SITE_URL` below, added by plan 4's share link: the client is the thing constructing a `/s/<slug>` URL for the user to copy, so it needs the app's own public address. Not a secret, and optional on web — `src/repositories/siteOrigin.ts`'s `siteOrigin()` (moved out of `ShareRepository.ts` by plan 21, which needed the same origin for the reset link) falls back to `window.location.origin` there, so a dev server still produces a working link. A **native** build with it unset has no origin at all and shows the slug with a note instead of a URL. It is baked in at build time like every `EXPO_PUBLIC_` var, so a web deploy must set it as a build-time variable.
+
+Safe to expose in the client bundle — Postgres Row-Level Security (not key secrecy) is what protects a user's rows; see `supabase/migrations/`. `src/account/supabaseClient.ts` treats a blank/missing pair as "accounts not configured yet" rather than crashing, so the app keeps working with no Supabase project set up.
+
+**The MAL Client ID is a Supabase Edge Function secret as of Phase 8** (`MAL_CLIENT_ID`, set via the dashboard's Edge Functions secrets page or `supabase secrets set MAL_CLIENT_ID=...`), never an `EXPO_PUBLIC_` var — the client bundle doesn't hold it, print it, or send it anywhere. Only `supabase/functions/_shared/malAuth.ts` reads it (`Deno.env.get('MAL_CLIENT_ID')`).
+
+**`SITE_URL` is also a Supabase Edge Function secret** (e.g. `https://animetracker-btpk.onrender.com`, set the same way as `MAL_CLIENT_ID` above) — `mal-oauth-callback` reads it (`Deno.env.get('SITE_URL')`) to build the redirect target for the web MAL OAuth popup's `/oauth-complete` landing (see `SPECS.md` §1). Not a secret in the confidentiality sense (it's the app's own public URL), but it has to live server-side because `mal-oauth-callback` is the thing constructing the redirect, not the client. Update it if the deployed web origin ever changes.
+
+**The Supabase dashboard's Auth → URL Configuration → Redirect URLs list must contain the password-reset targets** (plan 21) — a dashboard-only setting, like "Allow anonymous sign-ins", that no migration, secret or `EXPO_PUBLIC_` var can set. It needs both `https://animetracker-btpk.onrender.com/reset-password` and, for development, `http://localhost:8081/reset-password`, character for character, with no trailing slash and **never a wildcard host** — the same standing rule `supabase/functions/_shared/oauthOrigin.ts` argues for the OAuth handoff code, and for the same reason: a reset link is a credential. Supabase **refuses** a `redirect_to` that isn't on this list and falls back to the project Site URL, which drops the user on the Library's login gate holding a fragment nothing reads — so a missing entry presents as a broken reset rather than as a misconfiguration. Nothing in code can read that list, which is why `__tests__/appUrl.test.ts` pins both strings: if the route is ever renamed, the dashboard is right about what Supabase will accept and `RESET_PASSWORD_PATH` is what has to move to match. See Feature specs §1.
+
+**`GROQ_API_KEY` is a Supabase Edge Function secret too** (plan 1 step 6, set the same way as the
+two above) — only `supabase/functions/taste-profile` reads it. The account it belongs to must have
+**Zero Data Retention enabled** in Groq's Data Controls — specifically the **Inference APIs ZDR**
+toggle, which is the one covering chat completions (the only endpoint this app calls), or **Global
+ZDR**, which covers it and everything else. **ZDR is the whole of the compliance argument** — the provider retains nothing to take down. Two things this paragraph used to claim were wrong (that §3(e) is a 24-hour retention cap, and that our own database sitting between MAL and Groq matters); both corrections are in `docs/history/claude-md-archive.md`, read off `docs/research/mal-api-agreement.md`. Groq's Services Agreement §4.2 separately bars training on inputs or outputs. **No MAL API response may ever reach the model** — on **§3(c)** (keep MAL Content confidential and secure) and **§4(f)** (do not make API-obtained user personal information available to third parties), **not §3(a)(vii)**, which bars combining *the API* with unauthorized software and would equally bar Supabase, Expo and Render. `taste-profile` sends title strings
+read from our database and nothing else, and `__tests__/tasteProfileFunction.test.ts` asserts that
+function imports no MAL helper; keep it that way.
+
+`app.json` — the `scheme` field is the **native** OAuth redirect scheme (`animetracker://`, same value the Kotlin app's intent-filter used). `expo-web-browser` + `expo-linking` read this automatically to catch the *final* redirect back from `mal-oauth-callback` on iOS/Android (see `SPECS.md` §1) — there's no manifest/intent-filter to hand-write like the old `AuthRedirectActivity`. Web doesn't use this scheme at all — `malLinkRepository.web.ts` catches the same redirect via a `postMessage` from a popup instead (see Tech stack's Auth bullet). MAL itself only ever needs the Edge Function's URL registered, never this scheme.
+
+`.gitignore` must cover (already set up by the Phase 1 rewrite): `node_modules/`, `.expo/`, `.env`, `/ios`, `/android` (Expo's prebuild-generated native projects), `*.keystore`/`*.jks`/`*.p8`/`*.p12`/`*.mobileprovision`.
+
+---
+
