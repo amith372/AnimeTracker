@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -763,6 +763,66 @@ reason to read each of these for what it actually needs before assuming it needs
   platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
   monochrome layer for apps that ship none, which is not what is being looked at here.
 
+- [ ] **CA. Plan 81 — one migration to push, one function to deploy, and then confirm the sweep
+  still sweeps.** Written 2026-12-10. **Read the last paragraph first: this check cannot observe the
+  thing the plan fixes, and that is stated up front rather than buried.** The subject is the monthly
+  sweep restarting from the top of the same list every run, so the accounts and series at the far
+  end of that list were never reached at all.
+
+  **1. The suite and the typecheck**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** 1,836 tests in 114 suites, all green, with `__tests__/sweepRotation.test.ts` holding
+  **13**. **Failure:** any red, or that file missing.
+
+  **2. Push the migration.** `20261211000000_sweep_rotation.sql`.
+
+  ```
+  npx supabase db push
+  ```
+
+  **Pass:** applied, no error. It adds one nullable column to each of `mal_accounts` and `series`
+  plus two indexes, and **backfills nothing** — so it cannot change what any screen shows.
+  **Failure:** anything at all; tell me rather than retrying, because a half-applied migration here
+  means the deploy in clause 3 would run against a database missing a column it orders by.
+
+  **3. Deploy the function.**
+
+  ```
+  npx supabase functions deploy mal-monthly-sync --use-api --yes
+  npx supabase functions list
+  ```
+
+  ⚠️ **Clause 2 before clause 3, and not the other way round.** The new code orders by
+  `last_swept_at`; against a database without that column every sweep answers an error. The reverse
+  order is safe (the old code ignores a column it does not know about), so if anything goes wrong
+  mid-way, push the migration and re-run this clause.
+
+  **Pass:** `mal-monthly-sync` shows a bumped version.
+
+  **4. Press “Check for new seasons” in the app.** The button path, which shares the per-series
+  ordering this plan changed.
+
+  **Pass:** it completes and reports what it always reported — a count of series checked, and either
+  new seasons found or none. **Failure:** an error, or a report of zero series checked on a library
+  that has some. Either would mean the new `order` clause is not valid against the deployed schema,
+  i.e. clause 2 and clause 3 happened in the wrong order.
+
+  **What this check cannot reach, and it is most of the plan.** **A rotation is not observable in one
+  run.** What clause 4 confirms is that the sweep still works with the new ordering and that the
+  stamps are being written — it cannot confirm that a *second* run starts where the first stopped,
+  because that needs two runs with a budget exhausted between them, and reaching the 120-second
+  budget needs more accounts and more series than this project has. The starvation itself is covered
+  only by `__tests__/sweepRotation.test.ts`, which pins the two orderings and the fact that both
+  levels stamp on every attempted unit rather than only on the successful ones. **Nor can this check
+  see the cron path at all**: clause 4 presses the button, which sweeps one account and never reads
+  `mal_accounts.last_swept_at`. The account-level rotation is exercised for the first time by the
+  scheduled run, whose only trace is the function logs — if you ever want to confirm it, the line to
+  look for is `mal-monthly-sync: swept N of M accounts`, and the accounts it names should differ
+  between two consecutive months when M exceeds what one budget can sweep.
 - [ ] **BY. Plan 80 steps 1-4 — two migrations to push, five functions to deploy, and then four
   things to look at.** Written 2026-12-10. **One folded check for all four steps, because none of
   them can be looked at until the same push and the same deploy have happened.** The subjects are a

@@ -315,6 +315,50 @@ interface UserSyncResult {
   stoppedEarly: boolean;
 }
 
+/**
+ * Records that one series has just been looked at, so the next run orders it behind everything it
+ * has not reached yet. Plan 81.
+ *
+ * **Swallows its own failure**, which is the one thing worth knowing about it: the caller's result
+ * is about MyAnimeList, and a sweep that found a new season must not be reported as failed because
+ * a bookkeeping write did not land. The cost of a lost stamp is that this series keeps its place in
+ * the rotation and is attempted again next month — the old behaviour, for one row.
+ */
+async function markSeriesSwept(seriesId: string): Promise<void> {
+  const { error } = await supabaseAdmin
+    .from('series')
+    .update({ last_swept_at: new Date().toISOString() })
+    .eq('id', seriesId);
+  if (error) {
+    // No series title and no user id — the log convention this function already follows (its
+    // per-account line names an ordinal rather than a user id, prd/52's sign-off finding 5).
+    console.error(`mal-monthly-sync: could not stamp series ${seriesId} as swept (${error.code}); the rotation keeps its old place.`);
+  }
+}
+
+/**
+ * The same, one level up: records that an account has just been swept.
+ *
+ * **Called whether the account's sweep succeeded, failed or stopped on the budget**, for the reason
+ * `markSeriesSwept` gives — an account that throws every run would otherwise sit at the head of the
+ * rotation forever, which is the starvation this plan removes. An account stopped part-way is
+ * correct to stamp too: its own series rotation now holds the place it reached, so the next run
+ * resumes inside it rather than restarting it. The two rotations compose, and that is the point.
+ *
+ * It is **not** called on the button path. This column means "when the cron last swept you", and a
+ * user pressing "Check for new seasons" is not the cron; letting the button write it would let
+ * someone move themselves to the back of a queue they are not in.
+ */
+async function markAccountSwept(userId: string): Promise<void> {
+  const { error } = await supabaseAdmin
+    .from('mal_accounts')
+    .update({ last_swept_at: new Date().toISOString() })
+    .eq('user_id', userId);
+  if (error) {
+    console.error(`mal-monthly-sync: could not stamp an account as swept (${error.code}); it keeps its old place in the rotation.`);
+  }
+}
+
 /** All of one user's eligible series — see the header comment for why `manual_status = 'NONE'`
  * alone is the correct eligibility check.
  *
@@ -323,7 +367,20 @@ interface UserSyncResult {
  * already spent its budget stops at the next account boundary instead of each account getting a
  * fresh 120 s. See the budget constants for why the check sits between series. */
 async function syncUserSeries(userId: string, deadline: number): Promise<UserSyncResult> {
-  const { data: eligible, error } = await supabaseAdmin.from('series').select('id').eq('user_id', userId).eq('manual_status', 'NONE');
+  // **Oldest-swept first, not arbitrary order — plan 81.** This read had no `order` at all, so when
+  // the budget ran out mid-account the next run re-swept whatever Postgres happened to return first
+  // and the tail of a long library was never reached at all. `nulls first` puts a series that has
+  // never been swept ahead of every series that has, so a newly added show is picked up on the next
+  // run rather than waiting out a rotation, and `id` last makes the order total — without a unique
+  // tiebreaker two series sharing a timestamp could swap places between runs, which is the same
+  // starvation in miniature.
+  const { data: eligible, error } = await supabaseAdmin
+    .from('series')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('manual_status', 'NONE')
+    .order('last_swept_at', { ascending: true, nullsFirst: true })
+    .order('id', { ascending: true });
   if (error || !eligible) return { seriesWithNewSeasons: 0, seriesUnreachable: 0, seriesIncomplete: 0, failureClasses: [], stoppedEarly: false };
 
   let seriesWithNewSeasons = 0;
@@ -366,6 +423,19 @@ async function syncUserSeries(userId: string, deadline: number): Promise<UserSyn
         `mal-monthly-sync: series ${row.id} failed mid-sweep (${safeErrorCode(e)}) — counted as not fully checked; the sweep continues.`,
       );
     }
+    // **Stamped after the attempt, whatever the attempt produced — plan 81, and the "whatever"
+    // is the whole of it.** Stamping only successes would leave a series that fails every time
+    // permanently at the head of its own rotation, spending part of the budget every month and
+    // starving everything behind it — which is the bug this plan fixes, arriving from one step
+    // further in. A failing series moves to the back and is retried next run, which is the right
+    // trade: a run that cannot sweep a show should not thereby stop sweeping every other show.
+    //
+    // Best-effort, and deliberately not awaited into the outcome: this is bookkeeping about the
+    // sweep, not a result of it, and failing the series because its timestamp would not write
+    // would turn a cosmetic problem into a reported one. A stamp that fails means this series is
+    // looked at again next month, which is exactly what used to happen to all of them.
+    await markSeriesSwept(row.id);
+
     if (outcome.foundNewSeasons) seriesWithNewSeasons++;
     if (outcome.unreachable) seriesUnreachable++;
     if (outcome.incomplete) seriesIncomplete++;
@@ -399,11 +469,24 @@ Deno.serve(async (req) => {
   const startedAt = Date.now();
   try {
     if (isCronCall(req)) {
-      // `.order('user_id')` is not for determinism's own sake: the per-account log line below names
-      // an ordinal rather than a user id (PII), and "account 7 of 12" names nothing stable without an
-      // order — prd/52's sign-off finding 5. It also ends finding 1's "which accounts get swept is
-      // arbitrary", now that one account's failure no longer ends the sweep.
-      const { data: linkedAccounts, error } = await supabaseAdmin.from('mal_accounts').select('user_id').order('user_id');
+      // **Oldest-swept first — plan 81.** This was `.order('user_id')`, whose stated reason still
+      // holds and is now carried by the tiebreaker: the per-account log line below names an ordinal
+      // rather than a user id (PII), and "account 7 of 12" names nothing stable without a total
+      // order — prd/52's sign-off finding 5.
+      //
+      // What a fixed order could not do is survive the budget. The sweep stops when the budget is
+      // spent (plan 66 step 3) and used to restart from the top, so the accounts at the far end of
+      // `user_id` order were never swept at all — not late, *never*, month after month. Ordering by
+      // `last_swept_at` makes the stopping point the next run's starting point.
+      //
+      // `nulls first` so a newly linked account is swept on the next run rather than behind everyone
+      // who has ever been swept, and `user_id` last so the order is total even when timestamps tie
+      // (they will on the first run after the migration, when every row is null).
+      const { data: linkedAccounts, error } = await supabaseAdmin
+        .from('mal_accounts')
+        .select('user_id')
+        .order('last_swept_at', { ascending: true, nullsFirst: true })
+        .order('user_id', { ascending: true });
       if (error) throw error;
       let usersProcessed = 0;
       let totalSeriesWithNewSeasons = 0;
@@ -445,6 +528,17 @@ Deno.serve(async (req) => {
           console.error(
             `mal-monthly-sync: account ${index + 1} of ${accounts.length} could not be swept (${safeErrorCode(e)}) — ${accounts.length - index - 1} still to go.`,
           );
+        } finally {
+          // **`finally`, so the success and failure paths cannot drift apart** — plan 81. Both have
+          // to stamp, for the reason `markAccountSwept` gives: an account that throws every run
+          // would otherwise keep the head of the rotation forever and starve everything behind it,
+          // which is this plan's own bug one level up. Writing it in both branches instead would be
+          // two places to remember, and the failure branch is the one a later edit forgets.
+          //
+          // Reached only for an account this loop actually *attempted*: the budget check above
+          // `break`s before the `try`, so an account the run never got to is not stamped and keeps
+          // its place at the head of the next run's order.
+          await markAccountSwept(user_id);
         }
       }
       // q6(a) and criterion 8: one summary line per run, because the response below goes nowhere —
