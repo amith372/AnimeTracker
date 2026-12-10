@@ -18,6 +18,10 @@ import {
   CURRENT_PRIVACY_NOTICE_VERSION as SERVER_NOTICE_VERSION,
 } from '../supabase/functions/_shared/privacyNotice';
 import { CURRENT_PRIVACY_NOTICE_VERSION } from '../src/domain/consentGate';
+// The drop-reason vocabulary, for the per-title cap's derivation at the end of this file: the cap
+// has to clear the longest line `droppedLine` can compose, and that length is a function of these
+// labels rather than a number to be guessed.
+import { DROP_REASON_LABELS } from '../src/domain/dropReason';
 
 const source = readFileSync(join(__dirname, '..', 'supabase', 'functions', 'taste-profile', 'index.ts'), 'utf8');
 
@@ -160,5 +164,89 @@ describe('taste-profile Edge Function', () => {
     // comment names taste_profiles on purpose, to say it isn't the writer. A substring check would
     // be satisfied by deleting that sentence.
     expect(source).not.toContain("from('taste_profiles')");
+  });
+
+  // --- Plan 80 step 3: the ceiling and the payload caps.
+  //
+  // Both close the same hole from different sides. This function held GROQ_API_KEY and spent no
+  // quota at all — the consent check above is not a ceiling, since it passes every time for an
+  // account that has consented once — so a guest, using the anon key every bundle ships, could
+  // call it in a loop. taste-candidates has had a ceiling since plan 1 step 7; this was the half
+  // left open, and __tests__/tasteCandidatesFunction.test.ts is the twin of what follows.
+
+  test('spends a daily model call, and spends it before the provider call', () => {
+    // Ordering is the assertion that matters, and it is the one that can regress silently: a
+    // ceiling moved to *after* the fetch still passes a bare `toContain`, still looks like a
+    // ceiling in review, and stops being one in exactly the case it is needed — a failing provider
+    // is when a client retries hardest, and a limit that only counts successes caps nothing then.
+    // Located as the rpc CALL, not as the bare name: this file's header comment mentions
+    // `model_call_consume` too, and an `indexOf` on the name alone finds that comment at a lower
+    // index than the fetch no matter where the real call sits — an ordering assertion that can
+    // never fail is worse than none, because it reads like cover.
+    expect(source).toContain("rpc('model_call_consume'");
+    expect(source.indexOf("rpc('model_call_consume'")).toBeLessThan(source.indexOf('await fetch(GROQ_URL'));
+  });
+
+  test('spends it against its own bucket, not taste-candidates’', () => {
+    // The two features share one table and must not share one counter: twenty-five Recommendations
+    // refreshes would otherwise leave no profile generation, and the 429 would name a feature the
+    // user never touched. The kind is what separates them, so passing it is not cosmetic.
+    expect(source).toContain("p_kind: 'profile'");
+    expect(source).not.toContain("p_kind: 'candidates'");
+  });
+
+  test('a refused call is a 429, not a crash or a silent success', () => {
+    // `allowed !== true` rather than `!allowed`: the RPC returns a boolean, and a null from an
+    // unexpected failure must read as "not allowed" rather than as falsy-therefore-handled. The
+    // 429 then reaches the user verbatim (errorMessage.ts's isUserFacingEdgeStatus admits every
+    // 4xx), which is why the sentence names the limit and when it resets.
+    expect(source).toContain('allowed !== true');
+    expect(source).toMatch(/429,?\s*\)/);
+  });
+
+  test('caps the number of titles per list and the length of each', () => {
+    // Enforced in the function, not merely declared: buildTastePayload sends titles uncapped by
+    // deliberate decision, so the server is the only place a bound exists at all.
+    expect(source).toContain('MAX_TITLES_PER_LIST');
+    expect(source).toContain('MAX_TITLE_LENGTH');
+    expect(source).toContain('capViolation(payload)');
+  });
+
+  test('an over-cap payload is rejected with a 400 and never relayed', () => {
+    // Rejected rather than truncated — a silently shortened list would be described back to the
+    // user as their whole taste. And the check sits before the fetch, so an over-cap body costs
+    // neither a provider call nor a quota call.
+    const violationAt = source.indexOf('if (violation)');
+    expect(violationAt).toBeGreaterThan(-1);
+    expect(source.slice(violationAt, violationAt + 160)).toContain('400');
+    expect(violationAt).toBeLessThan(source.indexOf('await fetch(GROQ_URL'));
+    expect(violationAt).toBeLessThan(source.indexOf("rpc('model_call_consume'"));
+  });
+
+  test('the per-title cap leaves room for the longest line the client can compose', () => {
+    // **Derived from the client's own vocabulary, not from the constant.** `droppedLine` appends a
+    // parenthetical holding every selected reason label plus a drop-point phrase, so the cap has to
+    // clear that annotation with a title's worth to spare. Computed here from the exported labels
+    // so that adding a seventh, wordier drop reason fails this test rather than starting to reject
+    // real libraries in production.
+    //
+    // joinReasonLabels puts ", " between all but the last pair and " and " before the last.
+    const labels = Object.values(DROP_REASON_LABELS);
+    const joined = labels.slice(0, -1).join(', ') + ' and ' + labels[labels.length - 1];
+    // The longest DROP_POINT_PHRASES entry. That table is module-private, so it is read out of the
+    // source rather than imported — if it is ever renamed this expectation fails loudly instead of
+    // quietly measuring nothing.
+    const phraseBlock = builder.slice(builder.indexOf('DROP_POINT_PHRASES'), builder.indexOf('};', builder.indexOf('DROP_POINT_PHRASES')));
+    const phrases = [...phraseBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(phrases.length).toBeGreaterThanOrEqual(4);
+    const longestPhrase = Math.max(...phrases.map((p) => p.length));
+
+    // " (" + reasons + ", " + phrase + ")" is 5 characters of punctuation.
+    const maxAnnotation = 2 + joined.length + 2 + longestPhrase + 1;
+    const cap = Number(source.match(/const MAX_TITLE_LENGTH = (\d+);/)?.[1]);
+    expect(cap).toBeGreaterThan(0);
+    // 200 characters is past the longest real MAL title, so the cap must clear the annotation by at
+    // least that much or a legitimate dropped show could be refused.
+    expect(cap - maxAnnotation).toBeGreaterThanOrEqual(200);
   });
 });

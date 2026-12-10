@@ -122,16 +122,34 @@ Deno.serve(async (req) => {
 
   if (!state) return text('Invalid MAL redirect (missing state).');
 
-  const { data: session, error: sessionError } = await supabaseAdmin
+  // **One statement claims the state, and that is what makes it single-use** — the twin of
+  // mal-session-exchange's claim, and it had the same defect: a `select` that checked `used`
+  // followed by a separate `update` that set it, so two redirects carrying one state could both
+  // read `used: false` and both proceed to spend the authorization code. MAL's redirect is a URL
+  // in a browser, so a double-open is ordinary rather than hypothetical.
+  //
+  // The conditions live in the update's own `where`, evaluated under the row lock, so the second
+  // of two concurrent claims matches nothing. `select()` yields an array and exactly one row is
+  // the success test; zero means expired, already claimed, or an unknown state, which are one
+  // event to the user. See mal-session-exchange for why `expires_at` is compared against this
+  // function's clock rather than Postgres' `now()`.
+  //
+  // **The claim still happens before the MAL exchange, which is deliberate and unchanged.** A
+  // state that is spent and then fails at MAL is burned, and that is the right direction: the
+  // alternative is a state that stays replayable for as long as MAL is unwell. The user retries
+  // from the client, which mints a new one.
+  const { data: claimedSessions, error: sessionError } = await supabaseAdmin
     .from('mal_oauth_sessions')
-    .select('*')
+    .update({ used: true })
     .eq('state', state)
-    .maybeSingle();
+    .eq('used', false)
+    .gt('expires_at', new Date().toISOString())
+    .select('*');
 
-  if (sessionError || !session || session.used || new Date(session.expires_at) < new Date()) {
+  if (sessionError || !claimedSessions || claimedSessions.length !== 1) {
     return text('This MyAnimeList login link is no longer valid — please try again.');
   }
-  await supabaseAdmin.from('mal_oauth_sessions').update({ used: true }).eq('state', state);
+  const session = claimedSessions[0];
 
   const finishError = (message: string) =>
     session.platform === 'mobile'

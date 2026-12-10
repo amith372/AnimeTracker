@@ -216,8 +216,15 @@ Deno.serve(async (req) => {
     // client is most likely to retry in a loop, so a ceiling that only counts successes is no
     // ceiling at all in the case it most needs to be one. The cost is that an outage can consume
     // a day's allowance, which costs the user nothing they would have got anyway.
+    // `p_kind` as of plan 80 step 3: the ceiling is per-feature, so this call and
+    // `taste-profile`'s cannot starve each other (see
+    // supabase/migrations/20261210010000_model_call_quota_kind.sql for why one shared counter was
+    // the wrong shape). The two-argument form still exists as a shim defaulting to this same kind,
+    // purely so a migration pushed before this deploy cannot break fresh picks — passing the kind
+    // explicitly is what makes the shim droppable.
     const { data: allowed, error: quotaError } = await supabaseAdmin.rpc('model_call_consume', {
       p_user_id: userId,
+      p_kind: 'candidates',
       p_limit: DAILY_CALL_CEILING,
     });
     if (quotaError) return jsonResponse({ error: `Couldn’t check the daily limit: ${quotaError.message}` }, 500);

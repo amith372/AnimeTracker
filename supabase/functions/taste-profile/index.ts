@@ -16,9 +16,22 @@
 //    (TasteProfileRepository.ts), so the stored profile and the fingerprint it was generated from
 //    are written together by the one party that knows both.
 //
-// It does hold one piece of real enforcement: the consent check. buildTastePayload already refuses
-// client-side, but a client-side gate is a promise and this is the thing actually holding the key,
-// so consent is re-read from Postgres here. Either gate alone failing cannot leak a library.
+// It does hold three pieces of real enforcement, and each is here because this is the thing
+// actually holding the key — a client-side gate is a promise:
+//
+//  - **The consent check.** buildTastePayload already refuses client-side, but consent is re-read
+//    from Postgres here too, so either gate alone failing cannot leak a library.
+//  - **The daily ceiling** (DAILY_CALL_CEILING, plan 80 step 3). This function had none until then:
+//    it called a paid provider on nothing but a consent check, which passes every time for an
+//    account that has consented once, so a guest with the anon key every bundle ships could loop it
+//    and burn GROQ_API_KEY. `taste-candidates` has had a ceiling since plan 1 step 7; this was the
+//    half of that hole left open.
+//  - **The payload caps** (capViolation). readPayload decides whether this is three lists of
+//    strings; the caps decide whether it is a *plausible* three lists, so neither the request body
+//    nor the prompt is unbounded.
+//
+// None of the three makes the titles trustworthy — they are a user's own library and the prompt is
+// built from them. What the caps bound is size, not content.
 import { supabaseAdmin, getRequestUserId } from '../_shared/supabaseAdmin.ts';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';
@@ -55,6 +68,45 @@ const GROQ_TEMPERATURE = 0.4;
 // truncated response here is not a short profile, it is no profile at all, because the JSON never
 // closes. Still far below anything that could bill the free tier for lines nobody reads.
 const GROQ_MAX_TOKENS = 1500;
+
+// How many model calls one account gets per UTC day for *this* feature, enforced by
+// model_call_consume in Postgres (supabase/migrations/20261210010000_model_call_quota_kind.sql).
+//
+// **Why this function needs one at all, when it had none until plan 80 step 3**: guest mode is on
+// (SPECS.md §1), so anyone who can open the app reaches a paid third-party API holding our key with
+// nothing but the anon key every bundle already ships. The consent check above is not a ceiling —
+// it passes every time for an account that has consented once.
+//
+// 10 rather than taste-candidates' 25, and against ordinary use rather than cost: a profile is a
+// reading of a fixed library, so it is regenerated when the library moves or when the user rejects
+// one, not browsed. Ten is several times any real day's worth and a loop reaches it in seconds.
+// Hitting it is not an error — the client degrades to its no-profile state, the same path a
+// provider outage takes.
+//
+// It is its own bucket, not a second threshold on taste-candidates' counter: see the migration for
+// why one shared number cannot be set correctly for both features.
+const DAILY_CALL_CEILING = 10;
+
+// **The payload caps — plan 80 step 3, and the reason they are generous is the reject semantics.**
+//
+// `buildTastePayload` sends titles **uncapped** by deliberate decision (src/domain/tasteProfile.ts),
+// one line per series carrying a verdict. So these are not "what the model wants" — past a few
+// hundred titles more adds nothing to a taste reading — they are "above every payload a real
+// library can produce", because an over-cap request is **rejected with a 400 rather than
+// truncated**. A cap set at what reads well would hard-fail the heaviest real user, which is worse
+// than the hole it closes. What actually bounds the cost of a large request is the ceiling above.
+//
+// 1,000 lines per list is beyond any personal library once grouped into series (and the plan-to-
+// watch pile does not reach here at all — only series with a verdict are bucketed).
+const MAX_TITLES_PER_LIST = 1000;
+
+// 512 characters per line, derived on paper from what the client can actually compose rather than
+// guessed. `droppedLine` is the longest form: the title, then a parenthetical holding the reason
+// labels and the drop point. All six `DROP_REASON_LABELS` joined by `joinReasonLabels` is 97
+// characters (84 of label plus 13 of ", " and " and "), the longest `DROP_POINT_PHRASES` entry
+// —"dropped without finishing any of it" — is 35, and the punctuation around them is 5. So the
+// annotation tops out at 137, leaving 375 for a MAL title, which is well past the longest real one.
+const MAX_TITLE_LENGTH = 512;
 
 const SYSTEM_PROMPT = [
   'You describe a person\'s taste in anime from three lists of titles they have watched or dropped.',
@@ -111,6 +163,36 @@ function readPayload(body: unknown): TastePayload | null {
   return out;
 }
 
+/**
+ * Whether the payload is within the two size caps, as a sentence naming the one it broke — or null
+ * when it is fine. Separate from `readPayload` because the two reject different things: that
+ * function decides whether this is a taste payload *at all* (and so what may be forwarded to a
+ * third party), while this one decides whether it is one we are willing to relay. Folding them
+ * together would give one message for "you sent an object where a list belongs" and "your library
+ * is enormous", which are not the same news.
+ *
+ * **It rejects rather than truncating**, which is what the caps are sized around — see
+ * MAX_TITLES_PER_LIST. Silently dropping the tail would hand the model a library it then described
+ * as the user's whole taste, and the user would have no way to know which half it read.
+ *
+ * The bucket name is included because the client builds three lists from one library and a cap hit
+ * on one of them is a real diagnostic; the offending *title* is deliberately not, since a 400 body
+ * is developer text and a title read out of our database is MAL Content (CLAUDE.md guardrail #6's
+ * §1(f) note).
+ */
+function capViolation(payload: TastePayload): string | null {
+  for (const [bucket, titles] of Object.entries(payload)) {
+    if (titles.length > MAX_TITLES_PER_LIST) {
+      return `Too many titles in "${bucket}": ${titles.length}, where ${MAX_TITLES_PER_LIST} is the most this accepts.`;
+    }
+    const overlong = titles.filter((t) => t.length > MAX_TITLE_LENGTH).length;
+    if (overlong > 0) {
+      return `${overlong} title(s) in "${bucket}" are longer than ${MAX_TITLE_LENGTH} characters.`;
+    }
+  }
+  return null;
+}
+
 /** The user prompt: the three lists, labelled. Nothing else — see this file's header. The dropped
  * lines arrive already annotated; this function neither composes nor inspects the annotation. */
 function buildUserPrompt(payload: TastePayload): string {
@@ -163,6 +245,29 @@ Deno.serve(async (req) => {
 
     const payload = readPayload(await req.json().catch(() => null));
     if (!payload) return jsonResponse({ error: 'Expected three lists of titles.' }, 400);
+
+    // Before the quota, so a malformed request from our own client never costs a user one of their
+    // ten calls — and before the provider either way, so an over-cap body is never relayed.
+    const violation = capViolation(payload);
+    if (violation) return jsonResponse({ error: violation }, 400);
+
+    // Spent *before* the model call, not after, exactly as in taste-candidates. A provider that is
+    // failing is precisely when a client is most likely to retry in a loop, so a ceiling that only
+    // counted successes would be no ceiling at all in the case it most needs to be one. The cost is
+    // that an outage can consume a day's allowance, which costs the user nothing they would have
+    // got anyway.
+    const { data: allowed, error: quotaError } = await supabaseAdmin.rpc('model_call_consume', {
+      p_user_id: userId,
+      p_kind: 'profile',
+      p_limit: DAILY_CALL_CEILING,
+    });
+    if (quotaError) return jsonResponse({ error: `Couldn’t check the daily limit: ${quotaError.message}` }, 500);
+    if (allowed !== true) {
+      return jsonResponse(
+        { error: `That is today’s limit of ${DAILY_CALL_CEILING} taste-profile requests. It resets at midnight UTC.` },
+        429,
+      );
+    }
 
     const response = await fetch(GROQ_URL, {
       method: 'POST',

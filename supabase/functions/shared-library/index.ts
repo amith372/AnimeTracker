@@ -36,6 +36,7 @@
 import { supabaseAdmin } from '../_shared/supabaseAdmin.ts';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';
+import { fetchAllPages } from '../_shared/paging.ts';
 
 // Exactly what a viewer's page renders, and nothing else. Entry titles are absent on purpose: the
 // page shows series-level status (the PRD's One Piece edge case settled that arc and season detail
@@ -111,29 +112,55 @@ Deno.serve(async (req) => {
     if (shareError) return jsonResponse({ error: 'Couldn’t load this list.' }, 500);
     if (!share) return jsonResponse({ error: 'This list isn’t being shared.' }, 404);
 
-    const { data, error } = await supabaseAdmin
-      .from('series')
-      .select(LIBRARY_SELECT)
-      .eq('user_id', share.user_id)
-      // Matching the app's own read (src/repositories/AnimeRepository.ts's fetchLibrary). Deletes
-      // are hard deletes today and this column is always null, but the page and the Library must
-      // never be able to disagree about what is in the library — and if soft deletes ever come
-      // back, the failure without this line is a deleted show reappearing on a public page.
-      .is('deleted_at', null)
-      .order('title');
-    if (error) {
+    // **Paged, and before this it was not** — a `select` returns at most `PAGE_SIZE` rows and a
+    // short response is not an error, so a large library was silently cut off at 1,000 series on
+    // the public page. Matched to the app's own read, which had the same defect: the share page and
+    // the Library must not be able to disagree about what is in a library, and "the first thousand"
+    // is a disagreement nobody would have been told about.
+    //
+    // The embedded `series_entries` are not subject to this ceiling — it applies to the top-level
+    // rows — so one page of series carries all of its own entries.
+    //
+    // `.order('id')` after `.order('title')` is load-bearing, not tidiness: `.range()` is
+    // `OFFSET`/`LIMIT`, and two shows can share a title, so without a unique final sort key the
+    // server may return one row on two pages and skip another entirely. See `_shared/paging.ts`.
+    let rows: SeriesRow[];
+    try {
+      rows = await fetchAllPages<SeriesRow>(
+        (from, to) =>
+          supabaseAdmin
+            .from('series')
+            .select(LIBRARY_SELECT)
+            .eq('user_id', share.user_id)
+            // Matching the app's own read (src/repositories/AnimeRepository.ts's fetchLibrary).
+            // Deletes are hard deletes today and this column is always null, but the page and the
+            // Library must never be able to disagree about what is in the library — and if soft
+            // deletes ever come back, the failure without this line is a deleted show reappearing
+            // on a public page.
+            .is('deleted_at', null)
+            .order('title')
+            .order('id')
+            .range(from, to) as unknown as PromiseLike<{ data: SeriesRow[] | null; error: unknown }>,
+      );
+    } catch (readError) {
       // Logged, not returned: a viewer can do nothing with a PostgREST message, and a public
       // endpoint that narrates schema errors is handing a stranger a map. This is also the line
       // that would have made the missing service_role grant obvious in seconds rather than
       // needing a throwaway deploy to find.
-      console.error('shared-library: library read failed', error.code, error.message);
+      //
+      // A `catch` rather than the `error` field it used to read, because `fetchAllPages` throws —
+      // a page that fails halfway through must not be returned as a short library, which is the
+      // very failure this paging exists to end. The shape is widened to `unknown` for the same
+      // reason: the throw can now also be the helper's own page-ceiling error, which is not a
+      // PostgrestError and has no `code`.
+      const detail = readError as { code?: string; message?: string };
+      console.error('shared-library: library read failed', detail?.code, detail?.message);
       return jsonResponse({ error: 'Couldn’t load this list.' }, 500);
     }
 
     // Field by field, camelCase, matching src/domain/'s model rather than the column names — the
     // page is TypeScript and runs the app's real status derivation on this, so landing in the
     // shape it already speaks saves a mapping layer that would exist only to rename things.
-    const rows = (data ?? []) as unknown as SeriesRow[];
     const series = rows.map((row) => ({
       title: row.title,
       coverUrl: row.cover_url,

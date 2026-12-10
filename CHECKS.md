@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -763,6 +763,83 @@ reason to read each of these for what it actually needs before assuming it needs
   platform. And clause 2 only exists on Android 13+; on 16 QPR 2+ the OS will *generate* a
   monochrome layer for apps that ship none, which is not what is being looked at here.
 
+- [ ] **BY. Plan 80 steps 1-4 — two migrations to push, five functions to deploy, and then four
+  things to look at.** Written 2026-12-10. **One folded check for all four steps, because none of
+  them can be looked at until the same push and the same deploy have happened.** The subjects are a
+  token-refresh failure that used to unlink you, a model endpoint with no daily limit, and two
+  library reads that silently stopped at 1,000 rows.
+
+  ⚠️ **Push the migrations BEFORE deploying the functions, and deploy `taste-candidates` in the
+  same sitting.** The new `model_call_consume` takes a `p_kind`; the old two-argument form is kept
+  as a shim precisely so that this order cannot break anything, but the shim is there for safety,
+  not as a licence to leave the deploy half-done.
+
+  **1. The suite and the typecheck**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** 1,823 tests in 113 suites, all green, with `__tests__/libraryPaging.test.ts` holding
+  **15**, `__tests__/refreshFailureClassified.test.ts` **9** and `__tests__/singleUseClaim.test.ts`
+  **12**. **Failure:** any red, or any of those three files missing.
+
+  **2. Push the two migrations.** `20261210000000_refresh_failure_classified.sql` and
+  `20261210010000_model_call_quota_kind.sql`.
+
+  ```
+  npx supabase db push
+  ```
+
+  **Pass:** both files listed as applied, no error. **Failure:** anything mentioning
+  `model_call_quota_pkey` — that would mean the primary key was not what this migration expected,
+  and it must stop rather than be forced; tell me and I will look at it before anything else runs.
+
+  **3. Deploy the five functions.** `--use-api` because there is no Docker here, `--yes` because an
+  agent run is refused without it.
+
+  ```
+  npx supabase functions deploy mal-session-exchange mal-oauth-callback taste-profile taste-candidates shared-library --use-api --yes
+  npx supabase functions list
+  ```
+
+  **Pass:** all five show a bumped version in the list. **Failure:** any one of them unchanged.
+
+  **4. The four things to look at, in the app.** None of these needs SQL.
+
+  **(a) Your MyAnimeList link survives.** Open the app signed in to your MAL-linked account and do
+  anything that touches MAL — "Check for new seasons" is the cheapest. **Pass:** it works, and the
+  account is still shown as linked afterwards. **Failure:** the link is reported as gone, or you are
+  asked to re-link. That would be the refresh classification refusing a healthy token, which is the
+  one way step 2 could be worse than what it replaced, so **stop and tell me** rather than
+  re-linking.
+
+  **(b) The taste profile still generates, and twice in a row is fine.** On Recommended, generate a
+  taste profile, then press regenerate once. **Pass:** both produce a profile. **Failure:** a
+  message about a daily limit on either of the first two presses — the ceiling is ten a day, so two
+  must never reach it.
+
+  **(c) Fresh picks still work.** Press refresh on Recommended. **Pass:** the list rebuilds, with no
+  notice about a limit. **Failure:** "Showing standard recommendations" plus a limit message, which
+  would mean `taste-candidates` is calling a function signature the database no longer has — i.e.
+  step 3 deployed wrong.
+
+  **(d) Your library is all there, and so is the share page.** Open the Library and note the total it
+  shows. Then open your public share link in a private window and count what it lists. **Pass:** the
+  two agree, and both match what you expect. **Failure:** either one short.
+
+  **What this check cannot reach, stated rather than left implied.** Clause 4(d) is the weakest
+  clause here and you should know why: **your own library is almost certainly under 1,000 rows, so it
+  fit in one page before this change and fits in one page now.** It therefore proves the paging did
+  not *break* the common case — which is the real risk, since every library in existence today takes
+  the one-page path — and it proves nothing whatever about the bug being fixed. The multi-page
+  behaviour is covered only by `__tests__/libraryPaging.test.ts`, which drives the helper directly;
+  there is no way to reach it from this machine without a 1,000-row library to read. Likewise
+  clause 4(a) exercises a *successful* refresh, not a refused one: reaching the `invalid_grant` path
+  needs a genuinely dead refresh token, which means leaving the account alone for a month or
+  revoking the app in MyAnimeList's own settings. **Neither of those is being asked for here.** And
+  nothing in this check reaches step 1 at all — a single-use race needs two simultaneous requests
+  with one code, which cannot be produced by hand.
 - [ ] **BW. Plan 79 — the import's bounds are derived now; the deploy and one real import are
   yours.** Written 2026-12-06 (the letter was claimed 2026-12-05 by the PRD and carried no body
   until the code landed). **Three clauses: one command here, one deploy, one import.** The subject

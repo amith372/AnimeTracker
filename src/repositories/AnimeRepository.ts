@@ -22,6 +22,7 @@ import { readDeviceConsent } from './deviceConsent';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { libraryKeys, queryClient } from './queryClient';
 import { UserFacingError } from './errorMessage';
+import { fetchAllPages } from './paging';
 import {
   ENTRY_COLUMNS,
   SERIES_COLUMNS,
@@ -40,18 +41,50 @@ import {
  * `src/account/session.ts` now — this file and ShareRepository had grown their own copies. */
 const requireLibraryUserId = (): Promise<string> => requireUserId('Sign in to track shows.');
 
+/**
+ * The whole library, as two paged reads.
+ *
+ * **Both reads are paged, and before this they were not** — Supabase answers with at most
+ * `PAGE_SIZE` (1,000) rows per request and a short response is not an error, so a large library
+ * silently lost rows: shows missing from the list, or shows missing their later seasons, with
+ * nothing anywhere reporting a truncation. `series_entries` is the read that reaches the ceiling
+ * first, since a series holds one row per season or film — about 300 series is enough.
+ *
+ * **Each query now ends with a unique `order`, and that is load-bearing rather than tidiness.**
+ * `.range()` is `OFFSET`/`LIMIT`, and Postgres does not promise a stable position for rows that tie
+ * under the `ORDER BY` — so paging a query ordered only by `title` (which two shows can share) can
+ * return one row twice and skip another, and paging `series_entries`, which had no `order` at all,
+ * is undefined outright. `id` last makes the total order unique, so page boundaries fall in the
+ * same place on every request. See `src/repositories/paging.ts` for the full reasoning.
+ *
+ * `title` still leads the series order, because that is the order the Library renders in; `id` is
+ * only the tiebreaker.
+ */
 async function fetchLibrary(userId: string): Promise<Series[]> {
-  const [seriesRes, entryRes] = await Promise.all([
+  const [seriesRows, entryRows] = await Promise.all([
     // Neither filters on the deleted_at column: deletes here are hard deletes and nothing in the
     // app has ever written that column (SPECS.md's Data model says so of the whole group of
     // sync-engine leftovers). A filter on a column that is null in every row is a clause the
     // planner carries for nothing, and worse, it reads as if soft deletes were a thing here.
-    supabase.from('series').select(SERIES_COLUMNS).eq('user_id', userId).order('title'),
-    supabase.from('series_entries').select(ENTRY_COLUMNS).eq('user_id', userId),
+    fetchAllPages<SeriesRow>((from, to) =>
+      supabase
+        .from('series')
+        .select(SERIES_COLUMNS)
+        .eq('user_id', userId)
+        .order('title')
+        .order('id')
+        .range(from, to) as unknown as PromiseLike<{ data: SeriesRow[] | null; error: unknown }>,
+    ),
+    fetchAllPages<SeriesEntryRow>((from, to) =>
+      supabase
+        .from('series_entries')
+        .select(ENTRY_COLUMNS)
+        .eq('user_id', userId)
+        .order('id')
+        .range(from, to) as unknown as PromiseLike<{ data: SeriesEntryRow[] | null; error: unknown }>,
+    ),
   ]);
-  if (seriesRes.error) throw seriesRes.error;
-  if (entryRes.error) throw entryRes.error;
-  return groupRows(seriesRes.data as unknown as SeriesRow[], entryRes.data as unknown as SeriesEntryRow[]);
+  return groupRows(seriesRows, entryRows);
 }
 
 /**
