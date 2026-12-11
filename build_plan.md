@@ -3775,7 +3775,7 @@ adding a fourth unasked pre-empts that decision. **It is the obvious first thing
 decide that category is worth keeping** — one assertion, that each of the three paths appears in
 `CLAUDE.md` and that the file it names exists.
 
-# Plan 84 — A password of your own · **`prd/84` AWAITING SIGN-OFF, written 2026-12-11. Claims check `CC`. No code.** The second half of the same external review: an account created by "Continue with MyAnimeList" has **no password**, so signing in on any other browser or device means a full MAL OAuth round trip through MAL's consent screen every time. Its only credential is held by MyAnimeList, and its only address is the synthetic `mal-<id>@mal-users.animetracker.app` — created with `email_confirm: true` **at a domain this project does not own**, which also makes password reset *structurally impossible* rather than merely unavailable.
+# Plan 84 — A password of your own · **SIGNED OFF AND BUILT 2026-12-11, all seven steps in one sitting. WHAT IS LEFT IS CHECK `CC` — and like `CB`, it needs NO migration and NO function deploy.** Signed every question as recommended: q1 **(c) accept and warn**, q2 **two separate actions**, q4 **move the predicate** — and **q3 answered from the dashboard: "Confirm email" is OFF**, which is the one fact the repo did not hold anywhere and is now written into `docs/setup.md`, because `signUpWithEmail`'s `needsConfirmation` branch turns on it too.** The second half of the same external review: an account created by "Continue with MyAnimeList" has **no password**, so signing in on any other browser or device means a full MAL OAuth round trip through MAL's consent screen every time. Its only credential is held by MyAnimeList, and its only address is the synthetic `mal-<id>@mal-users.animetracker.app` — created with `email_confirm: true` **at a domain this project does not own**, which also makes password reset *structurally impossible* rather than merely unavailable.
 
 **The PRD is mostly four findings from the code, none of which was in the review, and two of which change the shape of the feature.**
 
@@ -3792,6 +3792,60 @@ decide that category is worth keeping** — one assertion, that each of the thre
 **q3 cannot be answered from here and may force (a):** nothing in the repo records the live project's **"Confirm email"** setting, and `accountRepository.ts` is written to handle both. The user answered "no confirmation" for this feature — but that is a **project-level setting that also governs ordinary sign-ups**, so it either is already off or would have to be turned off for everyone. With it **on**, `updateUser({ email })` parks the address in `new_email` and the change does not take, which makes the email half undeliverable and q1(a) the only workable answer.
 
 **No server work at all**: no migration, no Edge Function, no new stored field, so §3(c) and guardrail #6 are untouched and no new disclosure is owed. Check `CC` would need a client deploy and nothing else, like plan 82's `CB`.
+
+**Three findings shaped the build, and two of them were caught by tests rather than by foresight.**
+
+**`credentialFields.test.ts` caught a hand-rolled password field.** The first draft of the new
+section was a bare `TextInput` with `secureTextEntry`, an `autoComplete` and a visibility toggle —
+and **no `textContentType`**, the attribute that makes a password manager offer to *save* the
+credential. That file asserts exactly one file in the tree carries the secure-entry attribute,
+precisely so a fourth surface cannot hand-roll one missing an attribute, and it did its job. The
+section now uses the shared `PasswordField` with `purpose="new"`. **This is the clearest
+demonstration that file has had of why it counts rather than greps**, and the irony is that the
+missing attribute mattered *most* here: for this account class it is the user's first password.
+
+**`specsPointers.test.ts` caught a forward reference.** `malAccountEmail.ts`'s header cites
+`__tests__/malAccountEmail.test.ts` as the thing holding its coupling to the server — written before
+that file existed, which is a citation to a path that is not there. Caught in the same sitting and
+discharged by writing the file.
+
+**⚠️ CRITERION 5 WAS REFINED WHILE BUILDING, and the original was impossible to keep.** It said *"the
+account screen never shows the synthetic address to a person"* — but until the user changes their
+address, **the synthetic one IS the username they type to sign in**, so hiding it would hand them a
+password and no username and defeat finding 3 entirely. What the criterion is actually about is the
+address reading as the account's *name* — the "Welcome mal-123456" failure `displayName.ts` carries a
+regex to prevent. So it is gone from the "Signed in as" line and shown **exactly once**, labelled as
+the thing you sign in with; the test pins both halves. **The PRD records the refinement rather than
+the build quietly departing from it.**
+
+**The finding that drove the whole design is still finding 2, and the suite now guards it.** Routing
+this through `signUpWithEmail` would have taken its `signUp` branch — a MAL account is not anonymous
+— minted a new `auth.uid()`, and left every row on the old one: an apparent success, an empty
+library, and no obvious way back, with nothing thrown and no other test noticing.
+`setAccountPassword` is a separate function whose header says so at length, and
+`__tests__/malAccountPassword.test.ts` asserts `signUp` and `is_anonymous` appear nowhere in its
+body. **That mutation initially appeared NOT to be caught, and the appearance was a bad mutation
+rather than a gap** — a `perl` line-range guard that never matched, so nothing was changed. Re-run
+properly, it fails two assertions including the critical one. **Worth recording: a mutation that
+reports "no tests failed" has to be confirmed to have actually applied**, or it reports the opposite
+of the truth.
+
+**Finding 4 was a sentence that this feature made false.** `MalAccountHint` told every signed-out
+visitor *"those accounts have no password."* It could not simply be made conditional —
+`credentialFields.test.ts` pins the *absence of a guard* on both its call sites, because a line that
+appeared only for a MAL address would be the account-existence oracle the password-reset copy was
+written to refuse. **And no test pinned its words, only its placement, so the false sentence could
+have shipped green.** It now reads "…or your password if you've set one" — unconditional, true in
+both cases — and the missing assertion was added: not a literal of the new copy, but the absence of
+the absolute claim, so the wording stays free to improve and the falsehood cannot return.
+
+**29 tests added across two new files, five mutations run and all five caught** (the `signUp`
+substitution, dropping the q1(c) warning, printing the raw address as the identity again, loosening
+the predicate's anchors so it matches a *containing* address, and making it return true for no email
+— which would offer a guest the wrong surface and skip the one that preserves their rows).
+**1,943 tests in 120 suites green, `npx tsc --noEmit` clean. No server work at all**: no migration,
+no Edge Function, no new stored field, so §3(c) and guardrail #6 are untouched and nothing is owed
+in disclosure.
 
 # Plan 81 — The sweep that starts from the top every month · **BUILT 2026-12-10, IN ONE SITTING — all of its code, its migration and its test. WHAT IS LEFT IS CHECK `CA` (the migration push and one function deploy, the user's).** The fairness defect the same external review brought: `mal-monthly-sync`'s cron read accounts with `.order('user_id')` under a 120-second budget, and each account's eligible series **with no `order` at all**. The budget stopping the sweep is correct (plan 66 step 3) — but the next run **started from the same place**, so the accounts at the far end of that order, and the series at the far end of a long library, were **never swept. Not late: never, month after month.** A user whose `user_id` sorted last would never be told about a new season. **The user chose two `last_swept_at` columns over reusing `user_library_meta.last_sync_at`**, so both levels rotate rather than only the account level.
 

@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.** **AND A THIRTY-FIFTH, 2026-12-11: `CC` WENT TO `prd/84` — plan 84, the password for a MyAnimeList-created account — which is AWAITING SIGN-OFF and so carries this line and NO CHECK BODY. The next one takes `CD`.** Both reads were of the working tree and both said `CC` free. **`CB` GAINED ITS BODY 2026-12-11 TOO, when `prd/82` was signed off and all six of plan 82's sub-steps landed in the same sitting — again NO NEW LETTER, so the next one remains `CC`. It is the only check on this list needing no migration and no function deploy.** **`BZ` GAINED ITS BODY 2026-12-11, when `prd/80` was signed off and plan 80 step 5 landed — the letter was claimed by the unsigned PRD on 2026-12-10 and carried a trail line and nothing else, the same precedent `BW` followed. NO NEW LETTER WAS TAKEN, so the next one is still `CC`.** `prd/82` was signed off the same day and keeps `CB`, which gains its body when plan 82's code lands. **Three stale `Pass:` totals were corrected in the same sitting** — `BW` said 1,777, `BY` 1,823 and `CA` 1,836, and the suite is now 1,888: each now says to read the figure as a floor, because a later plan adding tests was turning a correct run into a reported failure.
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.** **`CC` GAINED ITS BODY THE SAME DAY, 2026-12-11** — `prd/84` was signed off (every question as recommended, and q3 answered from the dashboard: "Confirm email" is OFF, now recorded in `docs/setup.md`) and all seven of its steps landed in the same sitting, so no new letter was taken and the next one is still `CD`. **AND A THIRTY-FIFTH, 2026-12-11: `CC` WENT TO `prd/84` — plan 84, the password for a MyAnimeList-created account — which is AWAITING SIGN-OFF and so carries this line and NO CHECK BODY. The next one takes `CD`.** Both reads were of the working tree and both said `CC` free. **`CB` GAINED ITS BODY 2026-12-11 TOO, when `prd/82` was signed off and all six of plan 82's sub-steps landed in the same sitting — again NO NEW LETTER, so the next one remains `CC`. It is the only check on this list needing no migration and no function deploy.** **`BZ` GAINED ITS BODY 2026-12-11, when `prd/80` was signed off and plan 80 step 5 landed — the letter was claimed by the unsigned PRD on 2026-12-10 and carried a trail line and nothing else, the same precedent `BW` followed. NO NEW LETTER WAS TAKEN, so the next one is still `CC`.** `prd/82` was signed off the same day and keeps `CB`, which gains its body when plan 82's code lands. **Three stale `Pass:` totals were corrected in the same sitting** — `BW` said 1,777, `BY` 1,823 and `CA` 1,836, and the suite is now 1,888: each now says to read the figure as a floor, because a later plan adding tests was turning a correct run into a reported failure.
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -900,6 +900,83 @@ reason to read each of these for what it actually needs before assuming it needs
   revoking the app in MyAnimeList's own settings. **Neither of those is being asked for here.** And
   nothing in this check reaches step 1 at all — a single-use race needs two simultaneous requests
   with one code, which cannot be produced by hand.
+- [ ] **CC. Plan 84 — your MyAnimeList account can have a password of its own.** Written
+  2026-12-11 (the letter was claimed earlier the same day by `prd/84`, which was then signed off and
+  built in the same sitting). **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY** — client code only, so a
+  Metro reload or a web deploy is the whole setup, same as `CB`.
+
+  **What it changes:** an account created by "Continue with MyAnimeList" had no password, so signing
+  in anywhere else meant a full MAL consent round trip every time. The account screen now offers
+  that account class a password, and separately a real email address.
+
+  **⚠️ THE ONE THING TO WATCH FOR, because it is the failure that would be silent: your library must
+  still be there afterwards.** The obvious way to build this would have routed it through
+  `signUpWithEmail`, which branches on whether the session is anonymous — and a MAL account is not —
+  so it would have created a **new account** and left every show on the old one. The code
+  deliberately does not do that and a test asserts it cannot, but **clause 3 is you confirming it
+  with your own eyes**, and it is the reason this check exists.
+
+  **1. The suite and the typecheck**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** **1,943 tests in 120 suites**, all green, with `__tests__/malAccountEmail.test.ts`
+  holding **15** and `__tests__/malAccountPassword.test.ts` **14**. Treat the total as a floor.
+  **Failure:** any red, or either file missing.
+
+  **2. Open the account screen on your MyAnimeList account.** **Pass:** it reads **"Signed in as
+  MyAnimeList"** — not `mal-123456@mal-users.animetracker.app` — and there is an "Add a password"
+  section below, with a line underneath the button telling you the address you sign in as.
+  **Failure:** the raw `mal-…` address under "Signed in as" (the old behaviour), or no new section at
+  all, which would mean the account was not recognised as this class.
+
+  **3. Set a password, then check your library is untouched.** Type one, press **Set password**,
+  then go to the Library tab. **Pass:** the message says the password is set, and **every show is
+  still there**. **Failure:** an empty library, or a different library — **stop immediately and tell
+  me**; that is the orphaning described above and the fix is not something to improvise.
+
+  **4. Sign out and sign in with it.** Log out, then log in using the address clause 2 showed you and
+  the password you just set — **not** "Continue with MyAnimeList". **Pass:** you are signed in, same
+  library. **Failure:** the credentials are rejected, which would mean the password did not attach to
+  this account.
+
+  **5. Now set a real email.** Back on the account screen, enter an address you own and press
+  **Change email**. **Pass:** the message says it is updated, with no mention of a confirmation mail
+  — this project has "Confirm email" off, which is why the email half of this feature works at all
+  (recorded in `docs/setup.md`). **Failure:** a message about checking your email to confirm; that
+  would mean the setting is on after all, and the change will not have taken effect — **tell me**,
+  because it changes which of this feature's halves is usable.
+
+  **6. Sign out and in again with the real address.** **Pass:** signed in, same library. **Failure:**
+  rejected, which would mean the address change did not take.
+
+  **7. Try an address that already belongs to another account** (your ordinary email/password
+  account, if you have one). **Pass:** a message saying so, and nothing changes. **Failure:** a
+  silent success, or a crash.
+
+  **8. Confirm the surface is for this account class only.** Sign in to an ordinary email/password
+  account and open the account screen; then do the same as a guest. **Pass:** **neither** shows the
+  "Add a password" or "Use your own email instead" sections, and the ordinary account still shows its
+  real address under "Signed in as". **Failure:** either section appearing — for a guest especially,
+  since a guest has its own conversion path and this one would not preserve their list.
+
+  **9. The login screen's hint.** Log out and read the small line under the login form. **Pass:**
+  "Signed in with MyAnimeList? Use Continue with MyAnimeList, or your password if you've set one."
+  **Failure:** the old wording ending "those accounts have no password", which this feature made
+  false.
+
+  **What this check cannot reach.** **The q1(c) risk it warns about is unreachable by design**: it
+  needs the email changed, then a month of not opening the app so MAL's refresh token dies and the
+  `mal_accounts` row is deleted, *then* a "Continue with MyAnimeList" — at which point a second empty
+  account appears beside your library. **You accepted that risk knowingly** and the warning on the
+  screen is the whole mitigation; nothing here can demonstrate it, and clause 5 is the point at which
+  you should read that warning and decide you still mean it. Also unreachable: the "Confirm email on"
+  branch of clause 5 (the setting is off, so `pending` is always false), and the `textContentType`
+  behaviour that makes a password manager offer to save the credential — whether your manager
+  actually prompts is its own business and not something this app can assert.
+
 - [ ] **CB. Plan 82 — Discover's search takes you to a show you already track, instead of refusing
   to.** Written 2026-12-11 (the letter was claimed 2026-12-10 by `prd/82` and carried no body until
   the PRD was signed and the code landed). **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY — this is the

@@ -28,11 +28,14 @@ import {
   logOutAccount,
   requestPasswordReset,
   RESET_REQUESTED_MESSAGE,
+  changeAccountEmail,
+  setAccountPassword,
   signUpWithEmail,
   useAccountSession,
 } from '@/account/accountRepository';
 import { useIsGuest } from '@/account/guestMode';
 import { linkMalAccount, useMalLinkStatus } from '@/account/malLinkRepository';
+import { isSyntheticMalEmail } from '@/domain/malAccountEmail';
 import { PasswordField } from '@/components/PasswordField';
 import { REPORT_EMAIL } from '@/domain/contact';
 import { useLibrary } from '@/repositories/AnimeRepository';
@@ -139,11 +142,19 @@ function ForgotPasswordLink({ onPress, disabled, style }: { onPress: () => void;
  * address will ever match one and no mail could reach that domain even if it did. Without this
  * line, the honest neutral sentence from D4 is the only answer such a user ever gets, and they
  * would wait for an email that cannot arrive.
+ *
+ * ⚠️ **The wording changed on 2026-12-11 (plan 84) because the old one became FALSE.** It used to
+ * end *"— those accounts have no password."*, which was true until this screen started offering
+ * them one. The replacement had a constraint on it rather than being a free rewrite: it has to stay
+ * **unconditional**, so "or your password if you've set one" covers both cases without the screen
+ * ever revealing which case a typed address is in. **Making it conditional is the thing that is
+ * forbidden**, not the wording — and `__tests__/credentialFields.test.ts` pins both halves now: the
+ * absence of a guard on either call site, and the absence of the old absolute claim.
  */
 function MalAccountHint({ style }: { style?: StyleProp<TextStyle> }) {
   return (
     <Text variant="bodySmall" style={style}>
-      Signed in with MyAnimeList? Use Continue with MyAnimeList — those accounts have no password.
+      Signed in with MyAnimeList? Use Continue with MyAnimeList, or your password if you’ve set one.
     </Text>
   );
 }
@@ -152,6 +163,13 @@ export default function AccountScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
   const { session, loading } = useAccountSession();
+  // Plan 84 (prd/84): the account class whose only credential is held by MyAnimeList. The predicate
+  // is in src/domain/malAccountEmail.ts rather than inline so the greeting resolver and this screen
+  // cannot drift — two copies of a pattern that must match mal-oauth-callback's own address format
+  // character for character is exactly the drift that would show up as a mild, confusing symptom
+  // (no password offered, the raw address on screen) rather than a loud one. False for a guest,
+  // whose conversion path is signUpWithEmail's anonymous branch and is not this.
+  const isMalOnlyAccount = isSyntheticMalEmail(session?.user.email);
   const isGuest = useIsGuest();
   const [malLinked, refreshMalLinked] = useMalLinkStatus();
   // Only so the delete dialog can name how many shows are at stake — see trackedCountLine below.
@@ -175,6 +193,12 @@ export default function AccountScreen() {
   );
   // Behind a confirmation dialog for the same reason the MAL push is (SPECS.md §8): this is
   // irreversible, and it is the user's whole library.
+  // Plan 84 (prd/84): separate fields from the sign-up pair above, deliberately. Those two are the
+  // "create or log in" form and are empty on arrival by design (see CredentialsHint); reusing them
+  // would mean a button on the signed-in branch reading values a different form owns.
+  const [newPassword, setNewPassword] = useState('');
+  const [newPasswordVisible, setNewPasswordVisible] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const router = useRouter();
 
@@ -212,6 +236,46 @@ export default function AccountScreen() {
     setBusy(false);
     if (!result.success) setMessage(result.message);
   }
+
+  /**
+   * Gives this account a password (plan 84 step 2). **Not `signUpWithEmail`** — see
+   * `setAccountPassword`'s header: that helper would take its `signUp` branch for a
+   * non-anonymous account and orphan the library behind a new `auth.uid()`.
+   */
+  const handleSetPassword = async () => {
+    setMessage(null);
+    setBusy(true);
+    const result = await setAccountPassword(newPassword);
+    setBusy(false);
+    if (!result.success) {
+      setMessage(result.message);
+      return;
+    }
+    // Cleared so the password is not left sitting in a field behind a success message.
+    setNewPassword('');
+    setMessage('Password set — you can sign in with it from now on.');
+  };
+
+  /** Replaces the synthetic address with a real one (plan 84 step 3, q1(c)'s warned action). */
+  const handleChangeEmail = async () => {
+    setMessage(null);
+    setBusy(true);
+    const result = await changeAccountEmail(newEmail.trim());
+    setBusy(false);
+    if (!result.success) {
+      setMessage(result.message);
+      return;
+    }
+    setNewEmail('');
+    // `pending` is always false on this project ("Confirm email" is off — docs/setup.md), but the
+    // two sentences differ because a screen that claimed an unconfirmed address had taken effect
+    // would be telling the user to log in with something that does not work yet.
+    setMessage(
+      result.pending
+        ? 'Check your new email and confirm it — until then, keep signing in as before.'
+        : 'Email updated — sign in with it and your password from now on.',
+    );
+  };
 
   // Asks for the reset email — plan 21 step 2, D4.
   //
@@ -449,8 +513,14 @@ export default function AccountScreen() {
             letting it scroll. The guest branch above has always scrolled, for the same reason. */}
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <Text variant="titleMedium">Signed in as</Text>
+          {/* **The synthetic address must never reach the screen** (plan 84, prd/84 finding 1).
+              This printed `session.user.email` unconditionally, so a MAL-created account read
+              "Signed in as mal-123456@mal-users.animetracker.app" — the exact string
+              src/domain/displayName.ts carries a regex to keep out of the greeting, its comment
+              saying "'Welcome mal-123456' is worse than no name at all". The greeting was protected
+              and this line was not. */}
           <Text variant="bodyLarge" style={styles.emailText}>
-            {session.user.email}
+            {isMalOnlyAccount ? 'MyAnimeList' : session.user.email}
           </Text>
           {message && (
             <Text variant="bodyMedium" style={styles.message}>
@@ -471,6 +541,82 @@ export default function AccountScreen() {
             <Text variant="bodySmall" style={styles.hint}>
               MyAnimeList is linked to this account.
             </Text>
+          )}
+          {/* Plan 84 (prd/84): the only credential this account class has is held by MyAnimeList,
+              so signing in anywhere else means a full MAL consent round trip every time. **Two
+              separate actions** (q2): a password, which is immediate and risk-free and on its own
+              makes the account reachable; and an address, which carries q1(c)'s warning. */}
+          {isMalOnlyAccount && (
+            <>
+              <Text variant="titleMedium" style={styles.title}>
+                Add a password
+              </Text>
+              <Text variant="bodySmall" style={styles.hint}>
+                Set a password and you can sign in without going through MyAnimeList each time.
+                You’ll sign in with the address shown below.
+              </Text>
+              {/* The shared field, not a hand-rolled one — `credentialFields.test.ts` asserts that
+                  exactly one file in the tree carries the secure-entry attribute, and it caught
+                  this exact mistake here: the first draft was a bare TextInput missing
+                  `textContentType`, so no password manager would have offered to save what is this
+                  account's first password. `purpose="new"` rather than `"either"`: this is
+                  unambiguously a new one, which is what makes a manager offer to generate it and to
+                  UPDATE its stored entry rather than add a second. */}
+              <PasswordField
+                value={newPassword}
+                onChangeText={setNewPassword}
+                visible={newPasswordVisible}
+                onToggleVisible={() => setNewPasswordVisible((v) => !v)}
+                purpose="new"
+                label="New password"
+                style={styles.input}
+                onSubmitEditing={handleSetPassword}
+              />
+              <Button
+                mode="contained"
+                onPress={handleSetPassword}
+                loading={busy}
+                disabled={busy || !newPassword}
+                buttonColor={colors.primary}
+                style={styles.button}
+              >
+                Set password
+              </Button>
+              <Text variant="bodySmall" style={styles.hint}>
+                You sign in as {session.user.email}
+              </Text>
+
+              <Text variant="titleMedium" style={styles.title}>
+                Use your own email instead
+              </Text>
+              {/* q1(c): the accepted answer was to warn, not to prevent. Changing the address
+                  destroys the second key mal-oauth-callback uses to find this account from a MAL
+                  identity — see changeAccountEmail's comment for the full sequence. */}
+              <Text variant="bodySmall" style={styles.hint}>
+                Set a real address and password reset becomes possible. Set your password first:
+                afterwards, email and password are how you get in, and Continue with MyAnimeList may
+                create a separate, empty account instead of finding this one.
+              </Text>
+              <TextInput
+                mode="outlined"
+                label="Your email"
+                value={newEmail}
+                onChangeText={setNewEmail}
+                autoComplete="email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                style={styles.input}
+              />
+              <Button
+                mode="outlined"
+                onPress={handleChangeEmail}
+                loading={busy}
+                disabled={busy || !newEmail}
+                style={styles.button}
+              >
+                Change email
+              </Button>
+            </>
           )}
             <Button mode="outlined" onPress={handleLogOut} loading={busy} disabled={busy} style={styles.button}>
             Log out

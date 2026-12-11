@@ -30,6 +30,22 @@ Safe to expose in the client bundle — Postgres Row-Level Security (not key sec
 
 **The Supabase dashboard's Auth → URL Configuration → Redirect URLs list must contain the password-reset targets** (plan 21) — a dashboard-only setting, like "Allow anonymous sign-ins", that no migration, secret or `EXPO_PUBLIC_` var can set. It needs both `https://animetracker-btpk.onrender.com/reset-password` and, for development, `http://localhost:8081/reset-password`, character for character, with no trailing slash and **never a wildcard host** — the same standing rule `supabase/functions/_shared/oauthOrigin.ts` argues for the OAuth handoff code, and for the same reason: a reset link is a credential. Supabase **refuses** a `redirect_to` that isn't on this list and falls back to the project Site URL, which drops the user on the Library's login gate holding a fragment nothing reads — so a missing entry presents as a broken reset rather than as a misconfiguration. Nothing in code can read that list, which is why `__tests__/appUrl.test.ts` pins both strings: if the route is ever renamed, the dashboard is right about what Supabase will accept and `RESET_PASSWORD_PATH` is what has to move to match. See Feature specs §1.
 
+**"Confirm email" is OFF on the live project** (Authentication → Sign In / Providers) — read off the
+dashboard 2026-12-11 and written down here because **nothing in the repo recorded it and two
+features turn on it**. `src/account/accountRepository.ts`'s `signUpWithEmail` reads
+`needsConfirmation` off each response rather than assuming, which is correct and stays — but it
+means a reader cannot tell from the code which way the project is set, and the two behaviours are
+very different: with it **on**, `signUp` returns no session and the account is inert until a link is
+clicked, and `updateUser({ email })` parks the new address in `new_email` until confirmed. With it
+**off**, as it is, both take effect immediately. **Plan 84's email change is only deliverable
+because it is off** — the address a MAL-created account starts with is at
+`mal-users.animetracker.app`, a domain this project does not own, so a confirmation mail could never
+arrive and a pending change would never complete. It is a dashboard-only setting, like "Allow
+anonymous sign-ins" and the Redirect URLs list above, that no migration, secret or `EXPO_PUBLIC_`
+var can set — **and it is project-level, so turning it on would also make every ordinary sign-up
+wait for a mail.** Re-read it from the dashboard rather than trusting this line if a sign-up or an
+email change ever behaves unexpectedly.
+
 **`GROQ_API_KEY` is a Supabase Edge Function secret too** (plan 1 step 6, set the same way as the
 two above) — only `supabase/functions/taste-profile` reads it. The account it belongs to must have
 **Zero Data Retention enabled** in Groq's Data Controls — specifically the **Inference APIs ZDR**

@@ -52,6 +52,76 @@ export async function signUpWithEmail(email: string, password: string): Promise<
   return { success: true, needsConfirmation: data.session === null };
 }
 
+/**
+ * Gives the signed-in account a password, without touching anything else — plan 84 step 2
+ * (prd/84, signed 2026-12-11).
+ *
+ * **Why this exists rather than a call to `signUpWithEmail` above, and this is the whole reason the
+ * function is separate.** That helper branches on `session?.user.is_anonymous` to decide between
+ * `updateUser` and `signUp`. **An account created by "Continue with MyAnimeList" is NOT anonymous**
+ * — it is a permanent account with a synthetic confirmed address — so it would take the `signUp`
+ * branch, mint a **new** `auth.uid()`, and leave every `series`, `series_entries`,
+ * `user_library_meta` and `mal_accounts` row keyed to the old one. The user would appear to succeed,
+ * land in an empty library, and have no obvious way back. **Never route this account class through
+ * `signUpWithEmail`.**
+ *
+ * **A password alone is enough to make the account reachable**, which is why this is the first of
+ * plan 84's two actions and the one that carries no risk. The synthetic address is a real,
+ * `email_confirm: true` value in `auth.users.email`, so `logInWithEmail` with it works the moment a
+ * password exists — no email change, and nothing that needs delivering to a domain this project
+ * does not own.
+ *
+ * No `needsConfirmation` in the result: a password change is never gated on a confirmation email by
+ * any Supabase setting, unlike an address change (see `changeAccountEmail`).
+ */
+export async function setAccountPassword(password: string): Promise<AccountAuthResult> {
+  if (!isSupabaseConfigured) {
+    return { success: false, message: 'Accounts aren’t set up yet — Supabase isn’t configured.' };
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { success: false, message: error.message };
+  return { success: true };
+}
+
+/**
+ * Replaces the signed-in account's email address — plan 84 step 3 (prd/84 q1(c)).
+ *
+ * **`updateUser` keeps the same `auth.uid()`**, which is the property that matters: the library is
+ * keyed to the id, not the address, so nothing moves and nothing is orphaned.
+ *
+ * ⚠️ **For a MAL-created account this has a consequence the caller must warn about, and prd/80 q1(c)
+ * is not it — this is prd/84 q1(c).** `mal-oauth-callback`'s sign-in variant resolves "which account
+ * is this MAL identity" by the `mal_accounts` row first and then by `findUserIdByEmail` on the
+ * *synthetic address*. Plan 52 added that second key because `mal_refresh_token_if_needed` deletes
+ * the `mal_accounts` row when MAL refuses a refresh token, and MAL's refresh tokens last a month.
+ * **Changing the address destroys that second key**: if the row is later deleted, the next "Continue
+ * with MyAnimeList" matches neither, falls through to `createUser`, and makes a **second, empty
+ * account** while the library stays on the first. The user is not locked out — they have the
+ * password this feature exists to give them — but it looks like data loss, so
+ * `app/onboarding/account.tsx` warns at the point of change. **The accepted answer was to warn, not
+ * to prevent**; the alternative was keeping a durable MAL-id record outside `mal_accounts`, which is
+ * a new category of MAL-obtained user data on the server and so a `CLAUDE.md` guardrail #6 decision.
+ *
+ * `pending` is true when Supabase parked the address in `new_email` awaiting a confirmation click
+ * rather than applying it. **On this project it is always false** — "Confirm email" is off, recorded
+ * in `docs/setup.md` — but it is returned rather than assumed, because the setting is dashboard-only
+ * and project-level, nothing in code can read it, and a screen that claimed an unconfirmed address
+ * had taken effect would be telling the user to log in with something that does not work yet.
+ */
+export type EmailChangeResult = { success: true; pending: boolean } | { success: false; message: string };
+
+export async function changeAccountEmail(email: string): Promise<EmailChangeResult> {
+  if (!isSupabaseConfigured) {
+    return { success: false, message: 'Accounts aren’t set up yet — Supabase isn’t configured.' };
+  }
+  const { data, error } = await supabase.auth.updateUser({ email });
+  // The likeliest real rejection is the address already belonging to another account (prd/84 edge
+  // case 1). Supabase's message is serviceable for that case, so it is passed through rather than
+  // replaced with a guess at which of several causes applied.
+  if (error) return { success: false, message: error.message };
+  return { success: true, pending: Boolean(data.user?.new_email) };
+}
+
 export async function logInWithEmail(email: string, password: string): Promise<AccountAuthResult> {
   if (!isSupabaseConfigured) {
     return { success: false, message: 'Accounts aren’t set up yet — Supabase isn’t configured.' };

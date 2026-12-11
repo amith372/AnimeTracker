@@ -61,15 +61,30 @@ describe('the password field', () => {
   test('there is exactly one in the tree, and it is the shared one', () => {
     // Two copies of these four attributes is two chances for one of them to go missing, which is
     // how the screen got here in the first place.
-    const withSecureEntry = clientSourceFiles().filter(([, body]) => body.includes('secureTextEntry'));
+    // **`codeLines` before the match, not the raw body** — a comment that *names* the attribute in
+    // order to explain this very rule is not a second field. `app/onboarding/account.tsx` carries
+    // exactly such a comment at its plan-84 call site, pointing the next reader at this assertion,
+    // and matching raw text counted it as a violation. That is the comment-versus-code trap this
+    // repo has now hit in five files; the helper for it was already defined at the top of this one.
+    const withSecureEntry = clientSourceFiles().filter(([, body]) =>
+      codeLines(body).includes('secureTextEntry'),
+    );
     expect(withSecureEntry.map(([path]) => path)).toEqual(['src/components/PasswordField.tsx']);
     expect(codeLines(field).match(/secureTextEntry/g)).toHaveLength(1);
   });
 
-  test('all three call sites reach it, rather than hand-rolling their own', () => {
-    // Three, derived from the surfaces that have a password rather than from a grep: the account
-    // screen's two form branches (signed-out and guest) and the reset screen's one form state.
-    expect(account.match(/<PasswordField/g)).toHaveLength(2);
+  test('all four call sites reach it, rather than hand-rolling their own', () => {
+    // Four, derived from the surfaces that have a password rather than from a grep: the account
+    // screen's two form branches (signed-out and guest), **its "Add a password" section for a
+    // MyAnimeList-created account** (plan 84, prd/84 — the one account class whose only credential
+    // is held by MAL), and the reset screen's one form state.
+    //
+    // ⚠️ **The plan-84 site was hand-rolled first and the test above caught it**, which is the
+    // clearest demonstration this file has had of why it counts rather than greps: the copy had
+    // `secureTextEntry`, an `autoComplete` and a visibility toggle, and was missing
+    // `textContentType` — the attribute whose absence means a password manager never offers to save
+    // a credential that, for this account class, is the user's first one.
+    expect(account.match(/<PasswordField/g)).toHaveLength(3);
     expect(resetScreen.match(/<PasswordField/g)).toHaveLength(1);
   });
 
@@ -155,6 +170,23 @@ describe('the way back into an account', () => {
       expect(match[1]).not.toMatch(/&&\s*\(?\s*$/);
       expect(match[1]).not.toMatch(/\?\s*\(?\s*$/);
     }
+  });
+
+  test('the hint does not claim these accounts have no password, which stopped being true', () => {
+    // Plan 84 made the old wording false by giving the account class a password. **The sentence was
+    // pinned only by its PLACEMENT before this** — the assertion above counts the call sites and
+    // checks for the absence of a guard, and said nothing about the words, so the false sentence
+    // could have shipped green. This is the half that was missing.
+    //
+    // Asserted as the absence of the ABSOLUTE CLAIM rather than as a literal of the new sentence:
+    // the copy is allowed to be improved, and what must not come back is a screen telling a user
+    // their account cannot have a password when it can.
+    expect(accountCode).not.toMatch(/accounts have no password/i);
+    expect(accountCode).not.toMatch(/have no password/i);
+    // And it must still point them at the MAL route, which is the common case and the reason the
+    // line exists at all — a rewrite that accommodated the new case by going vague would be worse
+    // than the one it replaced.
+    expect(accountCode).toContain('Use Continue with MyAnimeList');
   });
 
   test('the one sentence shown on success is the repository\'s, not the screen\'s', () => {

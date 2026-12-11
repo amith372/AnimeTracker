@@ -1,6 +1,20 @@
 # prd/84 — a password of your own
 
-**Status: AWAITING SIGN-OFF.** No code until this is signed. Claims check letter **`CC`**.
+**Status: SIGNED OFF 2026-12-11, every question as recommended.** Claims check letter **`CC`**.
+q1 = **(c) accept and warn** — the email change is allowed, with a warning at the point of change
+that MyAnimeList sign-in may create a separate account afterwards and that email/password is now the
+way in. **(b) was declined outright**, as recommended, because a durable "created from MAL id N"
+record outside `mal_accounts` is a new category of MAL-obtained user data on the server and so a
+guardrail-#6 decision with a disclosure obligation attached, for a narrow edge case. q2 = **two
+separate actions**, so the only risky operation sits behind its own button and its own warning.
+q4 = **move the predicate** to its own module.
+
+**q3 is ANSWERED AND IT WAS THE ONE FACT THE REPO DID NOT HOLD: "Confirm email" is OFF on the live
+project.** So `updateUser({ email })` lands in `email` immediately, `new_email` stays empty, nothing
+is parked pending a link that could never be delivered, and the email half of this feature is
+buildable as written. **That fact is now recorded in `docs/setup.md`** rather than left in this PRD,
+which is deleted when the plan lands — it governs `signUpWithEmail`'s `needsConfirmation` branch too,
+and nothing in the repo had it written down anywhere.
 Written 2026-12-11, at your instruction ("do the email/password work"), from the second half of your
 external review.
 
@@ -74,7 +88,16 @@ unconditional, true in both cases, and it still tells an attacker nothing. Exact
 3. The user can set a real email address, after which reset becomes possible.
 4. An account that already has a real email/password is unaffected, and so is a guest. The new
    surface appears only for the account class that needs it.
-5. The account screen never shows the synthetic address to a person.
+5. The account screen never shows the synthetic address **as the account's identity**.
+   **⚠️ REFINED WHILE BUILDING, 2026-12-11, and the original wording was "never shows the synthetic
+   address to a person" — which the implementation proved impossible to keep.** Until the user
+   changes their address, the synthetic one **is** the username they type to sign in, so a "Set a
+   password" flow that hid it would hand them a password and no username, defeating the whole point
+   of finding 3. What this criterion is actually about is the address reading as the account's
+   *name* — the "Welcome mal-123456" failure `displayName.ts` carries a regex to prevent. So: it is
+   gone from the "Signed in as" line, and shown exactly once, labelled as the thing you sign in
+   with. `__tests__/malAccountPassword.test.ts` pins both halves — one raw print, and not in the
+   identity line.
 6. MAL linking and MAL sign-in still work for the account afterwards — see q1, which is where this
    criterion gets interesting.
 
