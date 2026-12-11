@@ -6,7 +6,14 @@
 // informative thing on the tile (a season count already implies it), while how many seasons and
 // films the show actually is — the thing the grouping worked out and MAL's own list can't tell you
 // — wasn't shown at all. See seriesShapeLabel.
-import { Pressable, StyleSheet } from 'react-native';
+//
+// **Two variants since plan 82 (prd/82 q1(a)): addable, and already in your library.** A tracked
+// tile carries a badge and opens the series page instead of the add dialog. It is **badged, not
+// dimmed**, deliberately: a dimmed control conventionally means "you cannot press this", which is
+// the opposite of the truth here — the whole point of the variant is that it IS pressable, to
+// somewhere else. The caller supplies both the badge and the action clause, because this component
+// has no idea which grid it is in.
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { seriesShapeLabel } from '@/domain/seriesShape';
@@ -17,7 +24,24 @@ import { makeStyles } from '@/theme/useTheme';
 import { useHover } from '@/hooks/useHover';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
 
-export function PosterTile({ series, onPress }: { series: ReconcileSeries; onPress: () => void }) {
+export function PosterTile({
+  series,
+  onPress,
+  badge,
+  actionLabel = 'adds it to your library',
+}: {
+  series: ReconcileSeries;
+  onPress: () => void;
+  /** Short marker drawn over the cover, e.g. "In your library". Omitted for an addable tile. */
+  badge?: string;
+  /**
+   * The clause the accessibility label ends with, naming what pressing does. It used to be the
+   * hardcoded string that is now this parameter's default — which was correct for every caller
+   * until a tile could lead somewhere other than the add dialog, at which point a tracked tile
+   * would have announced that it adds a show the user already owns.
+   */
+  actionLabel?: string;
+}) {
   const styles = useStyles();
   const subtitle = [seriesShapeLabel(series), series.seasonLabel].filter(Boolean).join(' · ');
   const [hovered, hoverHandlers] = useHover();
@@ -33,10 +57,26 @@ export function PosterTile({ series, onPress }: { series: ReconcileSeries; onPre
       // so it announced nothing on web), and with three parts of which one is optional, the
       // ternary would have had to become a nested one. `.filter(Boolean)` is the form `prd/19`
       // settled on for exactly the trailing-comma reason the old ternary existed to avoid.
-      accessibilityLabel={[series.title, subtitle, 'adds it to your library'].filter(Boolean).join(', ')}
+      accessibilityLabel={[series.title, subtitle, badge, actionLabel].filter(Boolean).join(', ')}
       {...hoverHandlers}
     >
-      <CoverImage url={series.coverUrl} width={110} height={156} style={styles.tileCover} />
+      {/* The badge is positioned over the cover rather than added below the subtitle, so a tracked
+          tile is exactly as tall as an addable one and the grid's rows stay aligned. */}
+      <View style={styles.coverWrap}>
+        <CoverImage url={series.coverUrl} width={110} height={156} style={styles.tileCover} />
+        {badge ? (
+          // Decoration for a screen reader: the Pressable's own accessibilityLabel already includes
+          // this text, so announcing it again would just repeat. `aria-hidden` is the one spelling
+          // both platforms read — React Native maps it onto its two native props and
+          // react-native-web forwards it where neither of those survives its allowlist (plan 78,
+          // prd/64 q2, the same reason the Library's new-season chip is marked this way).
+          <View style={styles.badge} aria-hidden={true}>
+            <Text variant="bodySmall" style={styles.badgeText} numberOfLines={1}>
+              {badge}
+            </Text>
+          </View>
+        ) : null}
+      </View>
       <SeriesTitleText variant="bodyMedium" numberOfLines={2} style={styles.tileTitle}>
         {series.title}
       </SeriesTitleText>
@@ -52,7 +92,23 @@ const useStyles = makeStyles((colors) => ({
   // Same opacity-dip precedent as Library's grid card (see index.tsx) — a hover wash would mean
   // padding the tile, which shifts the cover off its exact 110px spec.
   tileHovered: { opacity: 0.92 },
+  coverWrap: { width: 110, height: 156 },
   tileCover: depth(colors.shadows.md),
+  // Solid `primary` with `onPrimary` text, not a tint: the badge sits on cover art of unknown
+  // colour, so a translucent fill has no predictable contrast behind it. That pair is already
+  // asserted at >= 4.5 by `__tests__/themeContrast.test.ts` (it is AppChip's selected tone) and
+  // measures 5.30:1, so it is a known-good pair rather than a new one to re-derive.
+  badge: {
+    position: 'absolute',
+    bottom: 4,
+    left: 4,
+    right: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    backgroundColor: colors.primary,
+  },
+  badgeText: { color: colors.onPrimary, fontSize: 10, lineHeight: 13, textAlign: 'center' },
   tileTitle: { marginTop: 4 },
   tileSubtitle: { color: colors.textMuted },
 }));

@@ -14,6 +14,7 @@ import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { AddSeriesDialog } from '@/components/AddSeriesDialog';
 import { MalAttribution } from '@/components/MalAttribution';
 import { PosterTile } from '@/components/PosterTile';
+import { useTrackedSeriesIdByMalId } from '@/repositories/AnimeRepository';
 import {
   addDiscoveredSeries,
   useDiscoverResults,
@@ -51,6 +52,33 @@ export default function DiscoverScreen() {
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [expanded, setExpanded] = useState<Section | null>(null);
   const [pendingAdd, setPendingAdd] = useState<ReconcileSeries | null>(null);
+
+  // Plan 82 (prd/82): taking a tracked match to the series page it belongs to. The series page is
+  // keyed by LOCAL series id and a search result carries a `malId`, so this lookup is the one
+  // genuinely new piece of machinery the feature needed.
+  const trackedSeriesIdByMalId = useTrackedSeriesIdByMalId();
+  /**
+   * Opens the series a tracked match belongs to, or returns false if it cannot be found.
+   *
+   * **Every entry's MAL id is tried, not just the root's** (prd/82 q5). A MAL result is a *season*
+   * and the library row is the *series*, so "Attack on Titan Season 3" has to resolve through that
+   * season's own id — looking it up by `rootMalId` alone would miss exactly the later-season case,
+   * which is most of them.
+   *
+   * **Returning false rather than navigating nowhere** is what lets the grid fall back to the plain
+   * sentence. The honest case for it is a race: the series was deleted between the fetch and the
+   * tap. The map comes from the live library query, so the card has usually gone already.
+   */
+  const openTrackedSeries = (series: ReconcileSeries): boolean => {
+    for (const entry of series.entries) {
+      const seriesId = trackedSeriesIdByMalId.get(entry.malId);
+      if (seriesId) {
+        router.push(`/series/${seriesId}`);
+        return true;
+      }
+    }
+    return false;
+  };
   // What a failed Add says. Every write in this app is a network round trip to Postgres (see
   // CLAUDE.md's "What this is"), so a rejection here is an ordinary outcome rather than an
   // exceptional one — and until prd/13-three-fixes-wave-2.md step 1 this was the one write in the
@@ -174,6 +202,7 @@ export default function DiscoverScreen() {
             emptyMessage={`No results for "${submittedQuery}" — check the spelling, or try the English title.`}
             allTrackedMessage="Every match is already in your library."
             notGroupableMessage={`Nothing matching "${submittedQuery}" is a TV series or a movie — those are the only types this app can track for now.`}
+            onOpenTracked={openTrackedSeries}
           />
         </>
       ) : expanded ? (
@@ -186,6 +215,7 @@ export default function DiscoverScreen() {
             emptyMessage="MyAnimeList has nothing in this list right now."
             allTrackedMessage="Everything in this list is already in your library."
             notGroupableMessage="Nothing in this list is a TV series or a movie — those are the only types this app can track for now."
+            onOpenTracked={openTrackedSeries}
             onEndReached={expandedResults.loadMore}
             loadingMore={expandedResults.loadingMore}
           />
@@ -301,6 +331,7 @@ function ResultsGrid({
   emptyMessage,
   allTrackedMessage,
   notGroupableMessage,
+  onOpenTracked,
   onEndReached,
   loadingMore = false,
 }: {
@@ -317,6 +348,12 @@ function ResultsGrid({
    * a row — the third cause, plan 36 step 5. Without it an ONA search read as "check the spelling",
    * which blames the user's typing for a limit of the app. */
   notGroupableMessage: string;
+  /**
+   * Opens a match that is already in the library, by its MAL id (plan 82, prd/82). Returning false
+   * means the lookup had no series id for it — see the all-tracked branch, which falls back to the
+   * plain sentence in that case rather than rendering cards that go nowhere.
+   */
+  onOpenTracked: (series: ReconcileSeries) => boolean;
   /** Only the paginated "View All" grid passes these; search renders a single page. */
   onEndReached?: () => void;
   loadingMore?: boolean;
@@ -344,6 +381,38 @@ function ResultsGrid({
     );
   }
   if (state.series.length === 0) {
+    // **The all-tracked state is no longer a dead end** (plan 82, prd/82): it knows the shows
+    // exist, knows they are yours, and now takes you to them. The sentence is kept as the heading
+    // above the matches rather than replaced, because it is still the accurate description of what
+    // happened — what was wrong with it was that it stopped there.
+    //
+    // ⚠️ **The other two causes are deliberately untouched** (prd/82 criterion 6 and its explicit
+    // out-of-scope list). `emptyMessage` names a mistyped search and `notGroupableMessage` names a
+    // limit of this app; neither has any matches to list, and neither becomes a list.
+    if (state.allTracked && state.trackedMatches.length > 0) {
+      return (
+        <FlatList
+          data={state.trackedMatches}
+          numColumns={isWideWeb ? 6 : 3}
+          key={isWideWeb ? 'tracked-wide' : 'tracked'}
+          keyExtractor={(s) => String(s.rootMalId)}
+          contentContainerStyle={[styles.grid, isWideWeb && styles.webGrid]}
+          ListHeaderComponent={
+            <Text variant="bodyLarge" style={styles.trackedHeading}>
+              {allTrackedMessage}
+            </Text>
+          }
+          renderItem={({ item }) => (
+            <PosterTile
+              series={item}
+              badge="In your library"
+              actionLabel="opens it in your library"
+              onPress={() => onOpenTracked(item)}
+            />
+          )}
+        />
+      );
+    }
     return (
       <View style={styles.center}>
         <Text variant="bodyLarge" style={styles.emptyMessage}>
@@ -379,6 +448,9 @@ const useStyles = makeStyles((colors) => ({
   // line they replaced; centred and measure-capped so they read as a sentence rather than as a
   // label stretched across a six-column grid.
   emptyMessage: { textAlign: 'center', maxWidth: 340, color: colors.textMuted },
+  // The same sentence as `emptyMessage`, now a heading over a grid rather than a lone centred
+  // paragraph — so it is left-aligned to the grid's own edge and not measure-capped.
+  trackedHeading: { color: colors.textMuted, paddingHorizontal: 4, paddingBottom: spacing.sm },
   // EXPERIMENT — the hero. Rounded only at the bottom on mobile, matching the Series Detail
   // banner's existing 30px "big media moment" exception rather than inventing a second treatment.
   hero: {

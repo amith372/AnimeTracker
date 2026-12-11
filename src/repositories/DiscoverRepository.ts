@@ -35,7 +35,7 @@ import {
   type AnimeRelationInput,
   type GroupedSeries,
 } from '@/domain/seriesGrouping';
-import { discoverEmptyCause } from '@/domain/discoverEmptyCause';
+import { discoverEmptyCause, type DiscoverEmptyCause } from '@/domain/discoverEmptyCause';
 import { displayTitle } from '@/domain/title';
 
 export type DiscoverProgress =
@@ -327,7 +327,22 @@ export type DiscoverState =
   // is a `tv` or a `movie`, so grouping produced nothing and "No results — check the spelling"
   // blamed the user's typing for a limit of the app. Both flags are derived from
   // `discoverEmptyCause`, which owns the precedence between them — they can never both be true.
-  | { kind: 'READY'; series: ReconcileSeries[]; allTracked: boolean; noneGroupable: boolean }
+  // `trackedMatches` carries the results that were filtered OUT for being in the library already
+  // (plan 82, prd/82). It exists because `series` is the filtered list and the tracked matches had
+  // no other home: `fetched` derived `allTracked` and was then dropped one line later, so the
+  // screen knew a show existed, knew you owned it, and could not take you to it.
+  //
+  // **Populated in the all-tracked state and nowhere else** (prd/82 q2(a)): the dead end is the
+  // defect, and the hiding in the partial case is a design choice nobody has complained about.
+  // Switching to q2(b) — always showing tracked matches under their own heading — is a change to
+  // the one condition in `trackedMatchesFor`, not to this type.
+  | {
+      kind: 'READY';
+      series: ReconcileSeries[];
+      allTracked: boolean;
+      noneGroupable: boolean;
+      trackedMatches: ReconcileSeries[];
+    }
   | { kind: 'ERROR'; message: string };
 
 // How long a Discover result outlives the last screen observing it. Only time *after* the last
@@ -337,7 +352,7 @@ export type DiscoverState =
 const DISCOVER_GC_TIME_MS = 30 * 60 * 1000;
 
 /** The idle state, for a null query (an empty search box). Not a fetch, and not an error. */
-const DISCOVER_IDLE: DiscoverState = { kind: 'READY', series: [], allTracked: false, noneGroupable: false };
+const DISCOVER_IDLE: DiscoverState = { kind: 'READY', series: [], allTracked: false, noneGroupable: false, trackedMatches: [] };
 
 /**
  * Runs one page of a Discover query and **throws** on failure, which is what `useQuery` needs.
@@ -489,7 +504,13 @@ export function useDiscoverResults(
     groupableHitCount: result.data.groupableHitCount,
   });
   return [
-    { kind: 'READY', series: shown, allTracked: cause === 'ALL_TRACKED', noneGroupable: cause === 'NONE_GROUPABLE' },
+    {
+      kind: 'READY',
+      series: shown,
+      allTracked: cause === 'ALL_TRACKED',
+      noneGroupable: cause === 'NONE_GROUPABLE',
+      trackedMatches: trackedMatchesFor(fetched, tracked, cause),
+    },
     retry,
   ];
 }
@@ -497,6 +518,23 @@ export function useDiscoverResults(
 /** A prospective series is only worth showing if none of its entries is already in the library. */
 function isNotTracked(series: ReconcileSeries, tracked: Set<number>): boolean {
   return series.entries.every((e) => !tracked.has(e.malId));
+}
+
+/**
+ * The results that were filtered out for being tracked already — the other half of `isNotTracked`.
+ *
+ * **Returns `[]` unless every match was filtered out** (prd/82 q2(a)). In that state the answer is
+ * `fetched` entire, since `shown` is empty by definition; the filter is kept rather than returning
+ * `fetched` directly so that relaxing the condition for q2(b) cannot leave this field quietly
+ * including addable results too.
+ */
+function trackedMatchesFor(
+  fetched: ReconcileSeries[],
+  tracked: Set<number>,
+  cause: DiscoverEmptyCause,
+): ReconcileSeries[] {
+  if (cause !== 'ALL_TRACKED') return [];
+  return fetched.filter((series) => !isNotTracked(series, tracked));
 }
 
 export interface PaginatedDiscover {
@@ -522,7 +560,7 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
   // page's hits are as much a part of "did anything groupable come back" as the first page's.
   // Reset with `pages` whenever the query changes (plan 36 step 5).
   const [hits, setHits] = useState({ total: 0, groupable: 0 });
-  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [], allTracked: false, noneGroupable: false });
+  const [state, setState] = useState<DiscoverState>({ kind: 'READY', series: [], allTracked: false, noneGroupable: false, trackedMatches: [] });
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -556,7 +594,7 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
     if (!query) {
       setPages([]);
       setHits({ total: 0, groupable: 0 });
-      setState({ kind: 'READY', series: [], allTracked: false, noneGroupable: false });
+      setState({ kind: 'READY', series: [], allTracked: false, noneGroupable: false, trackedMatches: [] });
       setHasMore(false);
       return;
     }
@@ -580,7 +618,7 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
             break;
           case 'READY':
             // The rows live in `pages`, not here — this only moves the state machine off LOADING.
-            setState({ kind: 'READY', series: [], allTracked: false, noneGroupable: false });
+            setState({ kind: 'READY', series: [], allTracked: false, noneGroupable: false, trackedMatches: [] });
             break;
           case 'FAILED':
             setState({ kind: 'ERROR', message: progress.message });
@@ -618,6 +656,9 @@ export function usePaginatedDiscover(query: DiscoverQuery | null): PaginatedDisc
       series: shown,
       allTracked: cause === 'ALL_TRACKED',
       noneGroupable: cause === 'NONE_GROUPABLE',
+      // prd/82 q3: the browse grid shares ResultsGrid and has the same dead end, so it gets the
+      // same treatment. `pages` is this path's `fetched`.
+      trackedMatches: trackedMatchesFor(pages, tracked, cause),
     },
     retry,
     loadMore,

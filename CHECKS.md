@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.** **`BZ` GAINED ITS BODY 2026-12-11, when `prd/80` was signed off and plan 80 step 5 landed — the letter was claimed by the unsigned PRD on 2026-12-10 and carried a trail line and nothing else, the same precedent `BW` followed. NO NEW LETTER WAS TAKEN, so the next one is still `CC`.** `prd/82` was signed off the same day and keeps `CB`, which gains its body when plan 82's code lands. **Three stale `Pass:` totals were corrected in the same sitting** — `BW` said 1,777, `BY` 1,823 and `CA` 1,836, and the suite is now 1,888: each now says to read the figure as a floor, because a later plan adding tests was turning a correct run into a reported failure.
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.** **`CB` GAINED ITS BODY 2026-12-11 TOO, when `prd/82` was signed off and all six of plan 82's sub-steps landed in the same sitting — again NO NEW LETTER, so the next one remains `CC`. It is the only check on this list needing no migration and no function deploy.** **`BZ` GAINED ITS BODY 2026-12-11, when `prd/80` was signed off and plan 80 step 5 landed — the letter was claimed by the unsigned PRD on 2026-12-10 and carried a trail line and nothing else, the same precedent `BW` followed. NO NEW LETTER WAS TAKEN, so the next one is still `CC`.** `prd/82` was signed off the same day and keeps `CB`, which gains its body when plan 82's code lands. **Three stale `Pass:` totals were corrected in the same sitting** — `BW` said 1,777, `BY` 1,823 and `CA` 1,836, and the suite is now 1,888: each now says to read the figure as a floor, because a later plan adding tests was turning a correct run into a reported failure.
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -900,6 +900,74 @@ reason to read each of these for what it actually needs before assuming it needs
   revoking the app in MyAnimeList's own settings. **Neither of those is being asked for here.** And
   nothing in this check reaches step 1 at all — a single-use race needs two simultaneous requests
   with one code, which cannot be produced by hand.
+- [ ] **CB. Plan 82 — Discover's search takes you to a show you already track, instead of refusing
+  to.** Written 2026-12-11 (the letter was claimed 2026-12-10 by `prd/82` and carried no body until
+  the PRD was signed and the code landed). **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY — this is the
+  cheapest check on this list.** Everything changed is client code, so a Metro reload on the device
+  or a web deploy is the whole of the setup.
+
+  **What it changes:** searching for a show you own used to say *"Every match is already in your
+  library."* and stop. The sentence is now the heading over the matches themselves, each badged
+  "In your library", and tapping one opens its series page.
+
+  **1. The suite and the typecheck**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** **1,913 tests in 118 suites**, all green, with `__tests__/trackedMatches.test.ts`
+  holding **24**. Treat the total as a floor. **Failure:** any red, or that file missing.
+
+  **2. Search for a show you fully own.** Open Discover and search a title where you already track
+  every season — "Frieren" or "Attack on Titan" if those are yours. **Pass:** you get the sentence
+  as a heading with poster cards under it, each carrying an "In your library" badge over the cover.
+  **Failure:** the bare sentence with no cards, which would mean `trackedMatches` is arriving empty.
+
+  **3. Tap one of those cards.** **Pass:** the real series page opens — the one with your statuses
+  and progress on it, the same screen the Library's own rows lead to. **Failure:** nothing happens,
+  or you land on a read-only preview screen. The preview is what Recommendations pushes and it is
+  the wrong target; **tell me if you see it**, because the test pins against exactly that.
+
+  **4. The one worth doing deliberately: search a LATER season.** Search a title whose season 2 or 3
+  you own — the search result is a *season*, and the library row is the *series*, so this is the case
+  that fails if the lookup was keyed on the wrong id. **Pass:** tapping it opens the whole series'
+  page, not an error and not a dead tap. **Failure:** the card is there and tapping does nothing,
+  which is the exact bug this clause exists for.
+
+  **5. The browse grid gets the same treatment.** Open a Discover row's "View All" for a list where
+  you own everything — a seasonal list you have worked through. **Pass:** same heading, same badged
+  cards, same tap. **Failure:** the old bare sentence there while search works, which would mean
+  only one of the two paths populates the field.
+
+  **6. The two other empty messages must be unchanged.** Two quick searches:
+
+  - Something that cannot match anything — "zzzxqq". **Pass:** *"No results for ... — check the
+    spelling, or try the English title."* **Failure:** anything about your library.
+  - A title that is only an ONA or a special, never a TV series or a film. **Pass:** *"Nothing
+    matching ... is a TV series or a movie ..."*. **Failure:** either of the other two sentences, or
+    a grid of cards.
+
+  **Both of these are the point, not padding:** the sentence that was fixed and these two name
+  *different causes*, and turning one of them into a list would blame your typing for a limit of the
+  app, or the reverse. Neither has matches to show.
+
+  **7. Adding from Discover still makes the show vanish.** Search something you do *not* own, add it,
+  and look at the results. **Pass:** it disappears from the addable list with no spinner and no
+  refetch. **Failure:** it stays, or the grid reloads — that filter is what the whole arrangement is
+  built around, and this change must not have cost it.
+
+  **8. Do clauses 2 and 3 on the other platform.** If the first pass was on the phone, repeat in the
+  browser, or the reverse. **Pass:** identical behaviour.
+
+  **What this check cannot reach.** The badge's contrast was derived on paper (`primary` on
+  `onPrimary`, 5.30:1, a pair `__tests__/themeContrast.test.ts` already asserts) rather than
+  measured on a screen, so **tell me if it looks wrong over pale cover art** — a badge is readable
+  or it is not, and that is a thing only your eyes settle. The deleted-between-fetch-and-tap race
+  (where the lookup has no id and the grid falls back to the plain sentence) cannot be produced by
+  hand. And **clause 6 cannot prove the two messages are byte-identical to before** — only that each
+  still appears for its own cause; the identity is held by `__tests__/trackedMatches.test.ts`.
+
 - [ ] **BZ. Plan 80 step 5 — a MAL link is now bound to the browser that started it; the push, the
   deploys and four real flows are yours.** Written 2026-12-11 (the letter was claimed 2026-12-10 by
   `prd/80` and carried no body until the PRD was signed and the code landed). **This is the security

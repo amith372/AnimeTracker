@@ -449,16 +449,35 @@ describe('plan 78 — the subtree hidden with one attribute both platforms read'
     }
   });
 
-  test('exactly these two files hide anything, and the Library hides exactly twice', () => {
-    // Counted for the reason plan 70's counts are: a fourth site appearing unnoticed is a subtree
-    // muted on both platforms by whoever read this convention as "hide the decorations". Growing
-    // the list is a decision, which is what `prd/64` q4 was.
+  test('exactly these three files hide anything, and the Library hides exactly twice', () => {
+    // Counted for the reason plan 70's counts are: a site appearing unnoticed is a subtree muted on
+    // both platforms by whoever read this convention as "hide the decorations". Growing the list is
+    // a decision, which is what `prd/64` q4 was.
+    //
+    // **`PosterTile.tsx` is the third, added by plan 82 (prd/82 q1(a)), and it earns it on exactly
+    // the Library badge's argument.** Its "In your library" marker is decoration layered ON the
+    // cover, and the tile's own `accessibilityLabel` already carries that same text — so leaving it
+    // announced would repeat it, which is the case the test below distinguishes from hiding visible
+    // text that is part of the content. **It hides once**, and the count is asserted so a second
+    // site cannot appear in that file unexamined.
     const carrying = allSources()
       .filter(([, source]) => source.includes('aria-hidden'))
       .map(([path]) => path)
       .sort();
-    expect(carrying).toEqual([LIBRARY, 'src/components/ProgressMeter.tsx'].sort());
+    expect(carrying).toEqual(
+      [LIBRARY, 'src/components/ProgressMeter.tsx', 'src/components/PosterTile.tsx'].sort(),
+    );
     expect(read(LIBRARY).match(/aria-hidden=\{true\}/g)).toHaveLength(2);
+    expect(read('src/components/PosterTile.tsx').match(/aria-hidden=\{true\}/g)).toHaveLength(1);
+  });
+
+  test('the poster badge is hidden only because the tile’s own label already says it', () => {
+    // The asymmetry that makes the hide legitimate: if the label ever stopped carrying `badge`,
+    // hiding the badge would silence it on both platforms with nothing saying so. These two lines
+    // are one decision and are asserted together for that reason.
+    const tile = read('src/components/PosterTile.tsx');
+    expect(tile).toContain('[series.title, subtitle, badge, actionLabel]');
+    expect(block(tile, '<View style={styles.badge}', '>')).toContain('aria-hidden={true}');
   });
 
   test('the status text beside the meter is NOT hidden, and that asymmetry is deliberate', () => {

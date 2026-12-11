@@ -152,6 +152,35 @@ export function useTrackedMalIds(): Set<number> {
 }
 
 /**
+ * Reactive `malId → local series id` lookup, for taking a tracked search result to the series page
+ * it belongs to (plan 82, prd/82).
+ *
+ * **A sibling of `useTrackedMalIds` rather than a widening of it** (prd/82 q4). That hook's callers
+ * want membership and nothing else, and a `Map` handed to code that only asks `has()` invites a
+ * reader to think ordering or identity matters. Both derive from the same library query, so they
+ * cannot disagree.
+ *
+ * **It maps EVERY entry's MAL id to its series id, not just the root's, and that is the whole
+ * point.** A MAL search result is a *season*; grouping means the library row is the *series*. So
+ * searching "Attack on Titan Season 3" has to land on the Attack on Titan series page, and the
+ * obvious implementation — looking the result up by the series' root MAL id — would miss exactly
+ * the later-season case, which is most of them (prd/82 q5).
+ *
+ * **Many-to-one is correct, not a collision**: a series holds many entries, so many MAL ids map to
+ * one series id. Nothing here needs to detect or resolve a duplicate.
+ */
+export function useTrackedSeriesIdByMalId(): Map<number, string> {
+  const series = useAllSeries();
+  return useMemo(() => {
+    const byMalId = new Map<number, string>();
+    for (const s of series) {
+      for (const entry of s.entries) byMalId.set(entry.malId, s.id);
+    }
+    return byMalId;
+  }, [series]);
+}
+
+/**
  * Applies an optimistic update to the cached library immediately, then commits the real write.
  * On failure the optimistic change is rolled back and the error re-thrown — callers (screens) are
  * expected to catch it and show feedback (see app/series/[id].tsx's runWrite).
