@@ -1,6 +1,15 @@
 # prd/82 — the match it will not take you to
 
-**Status: AWAITING SIGN-OFF.** No code until this is signed. Claims check letter **`CB`**.
+**Status: SIGNED OFF 2026-12-11, every question as recommended.** Claims check letter **`CB`**.
+q1 = **(a), badge not dim** — a dimmed control conventionally means "you cannot press this", which
+is the opposite of the truth here. q2 = **(a), the all-tracked state only**, with (b) recorded as
+the obvious follow-up: the dead end is the defect, and the hiding is a design choice nobody has
+complained about. q3 = **include the browse grid**, since it shares `ResultsGrid` and has the same
+dead end. q4 = **a sibling hook**, leaving `useTrackedMalIds`' `Set` alone for the callers that want
+membership and nothing else.
+
+**On the one-per-sitting question above: it stands, and no apology is owed** — the PRD was the right
+purchase for "keep going", and it is signed as written.
 
 **This is the second PRD written in one sitting, against the standing one-per-sitting rule, and
 that was a judgement call made at your direction** — "keep going with the fairness migration and the

@@ -78,6 +78,19 @@ const OWNED_TABLES = [
   // retention — do not re-read it as a guardrail #6 category.
   'mal_oauth_sessions',
   'mal_session_handoffs',
+  // Plan 80 step 1's link-binding staging table (prd/80). **Unlike `mal_oauth_sessions` above, the
+  // sweep IS sufficient here**, and that is by construction rather than luck: its `user_id` is
+  // `not null`, because prd/80 q2 was signed as "sign-in keeps the handoff shape", so only the
+  // link variant — which always has a session — ever writes a row. The migration's header says
+  // why that was chosen over the PRD's own nullable DDL: a null owner is precisely the defect that
+  // makes `mal_oauth_sessions` unreachable here forever.
+  //
+  // ⚠️ This is the one entry in this list whose rows **do** hold MAL access and refresh tokens, for
+  // up to ten minutes before finalize moves them to `mal_accounts`. So unlike the two transients
+  // above — whose comment correctly says they hold no token — a row left behind here would be
+  // retained credentials. It is swept, it cascades, and `prune-oauth-transients` removes it on age
+  // as a third belt.
+  'mal_pending_links',
 ] as const;
 
 /**

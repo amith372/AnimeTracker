@@ -1,5 +1,21 @@
 # prd/80 — the link nobody asked for
 
+**Status: SIGNED OFF 2026-12-11, every question as recommended.** q1 = **(a) + (c)** — refuse at
+finalize when the MAL identity already belongs to another account, and accept the documented
+residual risk for a first-time victim, with **(b) written down as the real fix if this app ever has
+users who are not the developer**, because (b) costs the guardrail-#6 reversal of putting a MAL
+identity field back in the UI and a personal app does not need to pay it. q2 = **sign-in keeps the
+handoff shape** and gets no pending table. q3 = **no**, existing links are not invalidated. q4 =
+**the brief broken-link window is accepted** rather than teaching the callback two shapes for one
+release — the app has one user, who controls when they link, so the window costs nobody anything and
+a dual-shape callback is credential-path complexity with a real chance of being left in place.
+
+**⚠️ The residual risk q1(c) accepts, stated once in plain terms so it is not discovered later:**
+an attacker who sends their own authorize URL to someone who has **never linked MAL in this app**
+can still capture that person's MAL tokens onto the attacker's account. (a) catches only the
+already-linked case. This is accepted knowingly, for a single-developer personal app, and it is the
+first thing to revisit if that ever stops being true.
+
 **Status: AWAITING SIGN-OFF.** No code until this is signed. Claims check letter **`BZ`** — `BY` went to this plan's four landed fix steps, which have a runnable body; this one is a letter claimed by an unsigned plan, the precedent `BK`, `BM` and `BN` set.
 
 Plan 80 steps 1, 2, 3 and 4 (the atomic claims, the refresh classification, the taste-profile
