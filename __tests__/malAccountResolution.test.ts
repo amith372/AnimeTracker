@@ -24,6 +24,21 @@ const source = readFileSync(
   'utf8',
 );
 
+// ⚠️ **Plan 80 step 5 split this pair across two files, and that is why there are two sources.**
+// `mal-oauth-callback` used to hold BOTH variants' `mal_accounts` upsert and BOTH metadata clears.
+// It no longer writes `mal_accounts` for the *link* variant at all: that variant now stages tokens
+// in `mal_pending_links` and `mal-oauth-finalize` commits them, because granting the link to
+// whoever completed MAL's consent screen was the vulnerability prd/80 fixes. The two claims below
+// are unchanged in substance — "the clear happens on every link or sign-in" and "the column that
+// does the work stays" — but each is now satisfied by one write in each file, so counting within a
+// single file would read the move as a deletion.
+const finalizeSource = readFileSync(
+  join(__dirname, '..', 'supabase', 'functions', 'mal-oauth-finalize', 'index.ts'),
+  'utf8',
+);
+/** Both halves of the flow that commits a MAL identity, for the two cross-file counts below. */
+const bothSources = [source, finalizeSource];
+
 /**
  * Where a snippet first appears inside a given slice of the file.
  *
@@ -248,17 +263,23 @@ describe('the MAL identifier is kept where it does something (prd/38 q4, plan 52
   // leave the field on every one of them forever — the trap plan 31 step 4 recorded for the
   // username, which is why that key sits beside this one.
   test('the MAL id is cleared from user_metadata, never stored in it', () => {
-    const writes = metadataWrites(source);
-    // Two, and no third: createUser passes no user_metadata at all now, having nothing to store
-    // and nothing to clear on an account being made this second.
+    // **One write in each file, two in total** — the link variant's clear moved to
+    // mal-oauth-finalize with the link itself (plan 80 step 5). Still no third: createUser passes
+    // no user_metadata at all, having nothing to store and nothing to clear on an account being
+    // made this second.
+    const writes = bothSources.flatMap((text) => metadataWrites(text));
     expect(writes).toHaveLength(2);
+    expect(metadataWrites(source)).toHaveLength(1);
+    expect(metadataWrites(finalizeSource)).toHaveLength(1);
     for (const write of writes) {
       expect(write).toContain('mal_user_id: null');
       expect(write).toContain('mal_username: null');
       expect(write).not.toContain('me.id');
     }
     // The clears are unconditional — a guard would spare exactly the accounts that need clearing.
-    expect(source).not.toMatch(/if \(.*\)\s*await supabaseAdmin\.auth\.admin\s*\.updateUserById/);
+    for (const text of bothSources) {
+      expect(text).not.toMatch(/if \(.*\)\s*await supabaseAdmin\.auth\.admin\s*\.updateUserById/);
+    }
   });
 
   // Mutation that must fail this and only this: delete `mal_user_id` from the mal_accounts upserts,
@@ -267,10 +288,20 @@ describe('the MAL identifier is kept where it does something (prd/38 q4, plan 52
   // used to credit the metadata copy with that job. Removing it would create a second Supabase
   // account per MAL identity, which is criterion 2.
   test('the mal_accounts column stays, because it is the part that does the work', () => {
-    const upserts = source.match(/from\('mal_accounts'\)\.upsert\(\{[^}]*\}/g) ?? [];
-    expect(upserts).toHaveLength(2);
-    for (const upsert of upserts) expect(upsert).toContain('mal_user_id: me.id');
+    const upsertsIn = (text: string) =>
+      text.match(/from\('mal_accounts'\)\.upsert\(\{[^}]*\}/g) ?? [];
+    // **One upsert in each file.** The callback keeps only the sign-in variant's, which carries
+    // `me.id` straight from MAL's users/@me; finalize's carries `pending.mal_user_id`, the same id
+    // read back off the row the callback staged. The value expression differs *because* the write
+    // moved, so each is pinned in its own file rather than by one shared string.
+    expect(upsertsIn(source)).toHaveLength(1);
+    expect(upsertsIn(finalizeSource)).toHaveLength(1);
+    expect(upsertsIn(source)[0]).toContain('mal_user_id: me.id');
+    expect(upsertsIn(finalizeSource)[0]).toContain('mal_user_id: pending.mal_user_id');
     // And the sign-in branch's first resolution key reads that same column.
     expect(source).toContain(".eq('mal_user_id', me.id)");
+    // So does finalize's q1(a) refusal, which is the one check that notices a MAL identity already
+    // belonging to somebody else.
+    expect(finalizeSource).toContain(".eq('mal_user_id', pending.mal_user_id)");
   });
 });

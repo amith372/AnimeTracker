@@ -3789,9 +3789,9 @@ decide that category is worth keeping** — one assertion, that each of the thre
 
 1,836 tests in 114 suites green, `npx tsc --noEmit` clean. **NOTHING IS PUSHED AND NOTHING IS DEPLOYED** — check `CA` is one migration push and one `mal-monthly-sync` deploy, and **its weakness is stated in the check itself**: a sweep rotation cannot be observed in one run, so what `CA` can confirm is that the sweep still works and that the columns are being written, not that the starvation is gone.
 
-# Plan 82 — The match it will not take you to · **`prd/82` AWAITING SIGN-OFF, written 2026-12-10. Claims check `CB`. No code.** Discover's search dead-ends on a show you already track: it says “Every match is already in your library.” and declines to take you there, so the only route is backing out to the Library and searching again in a different box. **The data is already in hand and thrown away one line later** — `DiscoverRepository.ts`:479-480 keeps `fetched` only to derive the `allTracked` flag and renders `shown`. **What does not exist is the link target**: the series page is keyed by local series id, a search result carries a `malId`, and `useTrackedMalIds()` returns a `Set` with no id in it, so a `malId → series id` lookup is the one genuinely new piece of machinery. **⚠️ THIS IS THE SECOND PRD OF ONE SITTING, against the standing one-per-sitting rule** — a judgement call made at the user's direction (“keep going with the fairness migration and the Discover state”), on the grounds that coding it would have broken the harder rule to keep the softer one. **If the user would rather it had waited, it goes back on the pool.** Five questions, and **q2 is the real scope decision**: only the all-tracked state, or tracked matches always shown under their own heading — the second is strictly more useful and changes a screen nobody has complained about. q5 records the trap: the obvious implementation looks up by root MAL id and misses exactly the case where the match is a later season, which is most of them.
+# Plan 82 — The match it will not take you to · **`prd/82` SIGNED OFF 2026-12-11, every question as recommended — q1 (a) with a badge not a dim, q2 (a) the all-tracked state only, q3 include the browse grid, q4 a sibling hook. NO CODE YET: its six sub-steps are the next buildable work on this plan. Claims check `CB`, which has a trail line and no body until that code lands.** Discover's search dead-ends on a show you already track: it says “Every match is already in your library.” and declines to take you there, so the only route is backing out to the Library and searching again in a different box. **The data is already in hand and thrown away one line later** — `DiscoverRepository.ts`:479-480 keeps `fetched` only to derive the `allTracked` flag and renders `shown`. **What does not exist is the link target**: the series page is keyed by local series id, a search result carries a `malId`, and `useTrackedMalIds()` returns a `Set` with no id in it, so a `malId → series id` lookup is the one genuinely new piece of machinery. **⚠️ THIS IS THE SECOND PRD OF ONE SITTING, against the standing one-per-sitting rule** — a judgement call made at the user's direction (“keep going with the fairness migration and the Discover state”), on the grounds that coding it would have broken the harder rule to keep the softer one. **If the user would rather it had waited, it goes back on the pool.** Five questions, and **q2 is the real scope decision**: only the all-tracked state, or tracked matches always shown under their own heading — the second is strictly more useful and changes a screen nobody has complained about. q5 records the trap: the obvious implementation looks up by root MAL id and misses exactly the case where the match is a later season, which is most of them.
 
-# Plan 80 — The link nobody asked for · **STEPS 1-4 ALL BUILT 2026-12-10, IN ONE SITTING — every line of code the four fix steps have. WHAT IS LEFT IS CHECK `BY` (the push and the deploy, the user's) AND STEP 5, WHICH IS `prd/80` AWAITING SIGN-OFF.** Four security and robustness fixes brought by an external review of the live app, **each verified against the tree before being believed** — and three of that review's other items were already fixed, so they are recorded below rather than rebuilt. No PRD for steps 1-4: they are fixes, and the one data-model change among them (the quota table's primary key) was put to the user and answered.
+# Plan 80 — The link nobody asked for · **ALL FIVE STEPS NOW BUILT. Steps 1-4 landed 2026-12-10; STEP 5 — the whole OAuth binding fix — was SIGNED OFF AND BUILT 2026-12-11, in one sitting, all nine of its sub-steps. WHAT IS LEFT IS TWO CHECKS, both the user's: `BY` (steps 1-4's push and deploy) and `BZ` (step 5's migration, app deploy, four function deploys and four flows).** Four security and robustness fixes brought by an external review of the live app, **each verified against the tree before being believed** — and three of that review's other items were already fixed, so they are recorded below rather than rebuilt. No PRD for steps 1-4: they are fixes, and the one data-model change among them (the quota table's primary key) was put to the user and answered.
 
 **Step 1 — the two one-time credentials are claimed atomically.** `mal-session-exchange` and `mal-oauth-callback` both did `select` → check `used` in TypeScript → `update` in a second statement, so two requests carrying one code or one state could both pass the check: one MAL authorization code spent twice, or one handoff minting two Supabase sessions. Both are now a single `update({used:true}).eq(key,…).eq('used',false).gt('expires_at',…).select()`, with the preconditions in the **write's own** `where` so Postgres evaluates them under the row lock, and `length !== 1` as the success test — **not** a truthiness check, because `[]` is truthy and would read a lost race as a win. `expires_at` is compared against the function's clock rather than Postgres' `now()`: PostgREST would need the literal `'now'` for that and **this project cannot verify that literal's behaviour through the client** (no staging DB, and the user cannot run SQL), so the obviously-correct form was taken over the clever one. The claim still precedes the MAL exchange, deliberately — a spent-then-failed state is better than one that stays replayable while MAL is unwell. `__tests__/singleUseClaim.test.ts` pins the **shape of the chain, not the file**: the broken version contained `used` and an `update` too, just not in one statement. One mutation run and caught.
 
@@ -3816,6 +3816,86 @@ decide that category is worth keeping** — one assertion, that each of the thre
 **⚠️ A LESSON WORTH MORE THAN ANY OF THE FOUR STEPS, now also in the session memory.** `core.autocrlf` is `true` here with no `.gitattributes`, so **`git checkout <file>` to undo an edit rewrites a committed-LF source file to CRLF** — and six assertions in `__tests__/consentGate.test.ts` slice a function out of `AnimeRepository.ts` with `indexOf('\n}\n')`, which cannot match `\r\n}\r\n`. The slice collapses to a single character and every assertion against it fails with `Received string: "e"`. One `git checkout` broke all six. **It also produced a false diagnosis that was nearly reported as fact**: re-running the test “proved” the failures were pre-existing at HEAD, but the `git stash` used to check that had itself already converted the file. A line-ending question is settled by comparing the blob to the tree (`git show HEAD:<path> | od -c | grep -c '\\r'`), never by stashing. **Never `git checkout` a source file in this repo** — re-edit it, or restore from the scratchpad.
 
 1,823 tests in 113 suites green, `npx tsc --noEmit` clean. **NOTHING IS PUSHED AND NOTHING IS DEPLOYED**, which is the whole of check `BY`: two migrations to push and five Edge Functions to deploy — `mal-session-exchange`, `mal-oauth-callback`, `taste-profile`, `taste-candidates` and `shared-library` — all of it the user's.
+
+**Step 5 — SIGNED OFF AND BUILT 2026-12-11, every question as recommended.** q1 = **(a) + (c)**, q2
+= **sign-in keeps the handoff shape**, q3 = **no invalidation of existing links**, q4 = **the brief
+broken-link window is accepted** rather than teaching the callback two shapes for one release. The
+nine sub-steps of `prd/80`'s own implementation plan all landed: the migration, `_shared/binding.ts`,
+`mal-oauth-start`, `mal-oauth-callback`, the new `mal-oauth-finalize`, `mal-session-exchange`, the
+client on both platforms, the tests, and check `BZ`.
+
+**The shape: the callback stages, finalize commits.** `mal-oauth-callback` no longer writes
+`mal_accounts` for the link variant at all — it inserts `mal_pending_links` and redirects with
+`finalize=`. `mal-oauth-finalize` is new, authenticated, and requires **both** the binding secret
+(proving "same client") and `auth.uid() == pending.user_id` (proving "right account"). **Neither is
+redundant**, and that is the whole analysis: the secret cannot prove which account, the session
+cannot prove which flow, and the old defect was accepting a flow that proved only the second. The
+sign-in variant got the mirror treatment at `mal-session-exchange`, which closes the login-CSRF
+twin — complete consent with your own MAL account, send the `handoff=` redirect on, and the
+recipient was silently signed in to your account.
+
+**⚠️ THE RESIDUAL RISK IS ACCEPTED, NOT CLOSED, and three separate files say so** — the migration
+header, `mal-oauth-finalize`'s header, and check `BZ` itself. An attacker holds the secret for their
+*own* flow legitimately, so a victim who has **never linked MAL in this app** can still have their
+tokens land on the attacker's account. q1(a)'s already-linked refusal catches only the case where
+the victim had linked here. The real fix (confirming the MAL identity in the UI) costs the
+guardrail-#6 reversal of putting a MAL identity field back on screen, and is written down as the
+thing to do if this app ever has users who are not the developer.
+
+**TWO CORRECTIONS THE BUILD MADE TO ITS OWN PRD, both from the code rather than from reasoning.**
+(1) **`mal_pending_links.user_id` is `not null`, where the PRD's DDL wrote it nullable** "for the
+sign-in variant" — but q2 was signed as *sign-in gets no pending table*, so there is no null case.
+This is not tidying: a null owner cascades from nothing and matches no `.eq('user_id', …)`, which is
+exactly what makes `mal_oauth_sessions`' rows permanently unreachable by `delete-account`'s sweep,
+and plan 62 had to add a cron prune to compensate. `not null` means this table needs **no**
+`NULLABLE_USER_ID` entry and cannot repeat that defect — and `accountOwnedTables.test.ts` proved the
+coupling by going red when the column was mutated back to nullable. (2) **The PRD's step 8 asked for
+`clientGrants.test.ts` to be extended to the new table, and it needed no change**: that file's
+census names every client-reachable relation, so a grant on `mal_pending_links` turns it red
+already. **Verified by mutation rather than assumed** — adding `grant select … to authenticated`
+failed two tests across two files.
+
+**One defect this step introduced and caught before committing.** The native finalize happens in
+`app/auth.tsx`, which then navigates to the account screen — a **fresh mount**, so a failure put in
+that screen's local `message` state would be gone before anyone could read it. The first draft
+passed `params: { error }`; the account screen reads no such param, so **a failed link would have
+looked like a silent success**. It now passes `linkError` and the screen seeds its `message` from
+it, and `oauthBinding.test.ts` asserts both halves use the same name — a rename on one side alone
+restores the silence. **The web half needs none of this**, because there the finalize runs in the
+window that called `linkMalAccount()` and the result resolves straight back through the promise.
+
+**`malAccountResolution.test.ts` went red, correctly, and was updated rather than relaxed.** It
+counted **two** metadata clears and two `mal_accounts` upserts *inside the callback*, one per
+variant. One of each moved to finalize, so the counts now read across both files, with each upsert
+pinned in its own file because the value expression differs — `me.id` in the callback (straight from
+MAL's `users/@me`) against `pending.mal_user_id` in finalize (read back off the staged row). **The
+claim is unchanged in substance; only its address moved.**
+
+**52 tests added across three files, and nine mutations run — every one caught.** Three on the
+migration (a bare `grant select on public.mal_accounts`, which is the edit guardrail #2 names as
+*the* plausible wrong one; a client grant on the new table; dropping the new table from the prune
+job), two on the primitive (a missing stored hash treated as a pass — the silent-disable; SHA-256
+swapped for SHA-1, visible only because the expectations are **published FIPS 180-4 vectors** rather
+than values read off the implementation), and four on the functions (dropping `auth.uid()` from the
+claim, moving the secret check after the write, dropping q1(a)'s refusal, and reverting the callback
+to writing the link itself). **1,888 tests in 117 suites green, `npx tsc --noEmit` clean.**
+
+**⚠️ CHECK `BZ` CARRIES A DEPLOY ORDER AND IT IS NOT ARBITRARY: migration, then the app, then the
+functions.** A *new* app against *old* functions still works, because the legacy `linked=1` branch
+was deliberately kept on both platforms. An *old* app against *new* functions **silently fails to
+link** — the callback hands back a `finalize=` code the old client does not recognise, so it lands
+on the account screen with nothing linked and no error. So functions-first is the one order that
+breaks the flow, which is why the check states the reason rather than only the sequence.
+
+**Three stale `Pass:` totals in `CHECKS.md` were corrected in the same sitting** — `BW` said 1,777,
+`BY` 1,823, `CA` 1,836, against a live 1,888. Each now says to read the figure as a **floor**. This
+was a live defect in the paperwork, not housekeeping: a later plan adding tests was quietly turning
+a correct run into a reported failure, and all three checks are unrun.
+
+**Still owed on this plan: prd/15's inventory should name `mal_pending_links`** as a second table
+holding MAL tokens in transit. It adds no new *category* under §3(c) — the tokens are already
+inventoried and disclosed — so it is a documentation follow-up rather than a decision, and it is
+recorded here instead of being done silently.
 
 # Plan 37 — the list that cannot fill itself · **STEP 3 CLOSED AS ABANDONED 2026-11-23. Check K — the probe reading that decided whether step 3 ships — was ticked without its numbers, so the measurement that would have justified building it does not exist. `prd/21` is KEPT rather than deleted: it is the only written form of what step 3 would be, and re-opening this means re-running the probe first.** Signed off and probed 2026-11-14**
 

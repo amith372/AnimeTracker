@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.**
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.** **`BZ` GAINED ITS BODY 2026-12-11, when `prd/80` was signed off and plan 80 step 5 landed — the letter was claimed by the unsigned PRD on 2026-12-10 and carried a trail line and nothing else, the same precedent `BW` followed. NO NEW LETTER WAS TAKEN, so the next one is still `CC`.** `prd/82` was signed off the same day and keeps `CB`, which gains its body when plan 82's code lands. **Three stale `Pass:` totals were corrected in the same sitting** — `BW` said 1,777, `BY` 1,823 and `CA` 1,836, and the suite is now 1,888: each now says to read the figure as a floor, because a later plan adding tests was turning a correct run into a reported failure.
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -776,7 +776,7 @@ reason to read each of these for what it actually needs before assuming it needs
   ```
 
   **Pass:** 1,836 tests in 114 suites, all green, with `__tests__/sweepRotation.test.ts` holding
-  **13**. **Failure:** any red, or that file missing.
+  **13**. **Failure:** any red, or that file missing. **⚠️ Treat that figure as a FLOOR, not an equality** — it was the total the day this check was written, and later plans add tests, so a higher number is a pass. As of 2026-12-11 the suite is **1,888 in 117**. Only a RED run, or the named file being absent or short, is a failure.
 
   **2. Push the migration.** `20261211000000_sweep_rotation.sql`.
 
@@ -842,7 +842,7 @@ reason to read each of these for what it actually needs before assuming it needs
 
   **Pass:** 1,823 tests in 113 suites, all green, with `__tests__/libraryPaging.test.ts` holding
   **15**, `__tests__/refreshFailureClassified.test.ts` **9** and `__tests__/singleUseClaim.test.ts`
-  **12**. **Failure:** any red, or any of those three files missing.
+  **12**. **Failure:** any red, or any of those three files missing. **⚠️ Treat that figure as a FLOOR, not an equality** — it was the total the day this check was written, and later plans add tests, so a higher number is a pass. As of 2026-12-11 the suite is **1,888 in 117**. Only a RED run, or the named file being absent or short, is a failure.
 
   **2. Push the two migrations.** `20261210000000_refresh_failure_classified.sql` and
   `20261210010000_model_call_quota_kind.sql`.
@@ -900,6 +900,117 @@ reason to read each of these for what it actually needs before assuming it needs
   revoking the app in MyAnimeList's own settings. **Neither of those is being asked for here.** And
   nothing in this check reaches step 1 at all — a single-use race needs two simultaneous requests
   with one code, which cannot be produced by hand.
+- [ ] **BZ. Plan 80 step 5 — a MAL link is now bound to the browser that started it; the push, the
+  deploys and four real flows are yours.** Written 2026-12-11 (the letter was claimed 2026-12-10 by
+  `prd/80` and carried no body until the PRD was signed and the code landed). **This is the security
+  fix of the batch and the one with a real failure mode, so read the order before running anything.**
+
+  **What it changes, in one sentence:** `mal-oauth-callback` used to attach MyAnimeList to an account
+  on behalf of whoever finished MAL's consent screen; it now only *stages* the tokens, and a new
+  `mal-oauth-finalize` commits them for a caller who can present both the secret the flow began with
+  and a session for the right account.
+
+  **⚠️ THE ORDER IS NOT ARBITRARY. Migration, then the app, then the functions.** Each step is safe
+  to sit in for a while; two of the three orders are not.
+
+  - The **migration** adds a table nothing writes yet and a nullable column nothing reads yet, so it
+    changes no behaviour on its own and can be pushed days ahead. It must be first regardless: the
+    new callback inserts into a table that would not exist.
+  - **The app goes before the functions, and that is deliberate.** A *new* app against the *old*
+    functions still works — `mal-oauth-start` simply returns no secret, the old callback still sends
+    `linked=1`, and the app still has the branch that understands it. An *old* app against the *new*
+    functions **silently fails to link**: the callback hands back a `finalize=` code the old app does
+    not recognise, so it lands on the account screen with nothing linked and no error. So deploying
+    the functions first is the one order that breaks the flow for real.
+
+  **1. The suite and the typecheck**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** **1,888 tests in 117 suites**, all green, with `__tests__/oauthBinding.test.ts` holding
+  **24**, `__tests__/bindingSecret.test.ts` **13** and `__tests__/pendingLinkTable.test.ts` **15**.
+  Treat the total as a floor. **Failure:** any red, or any of those three files missing.
+
+  **2. Push the migration.** `20261211010000_mal_pending_links.sql`.
+
+  ```
+  npx supabase db push
+  ```
+
+  **Pass:** the file is listed as applied, no error. **Failure:** anything about
+  `mal_pending_links` already existing, or a permission error on `cron.schedule` — the migration
+  re-issues the existing `prune-oauth-transients` job, and if that is refused, **stop and tell me**
+  rather than editing it, because the job is shared with two other tables.
+
+  **3. Deploy the app, before the functions.** Web is the Render static site; native is a Metro
+  reload in dev or a rebuild for a real build — the binding store is plain JS, so there is no native
+  module to link and no `npx expo run:android` strictly required unless you are testing a release
+  build.
+
+  **Pass:** the app loads as usual. Nothing about the link flow should look different yet — the old
+  functions are still live and the old path still works. **Failure:** anything broken on load, which
+  would be unrelated to this change and worth telling me about before going further.
+
+  **4. Deploy the four functions, in one command.** One command so the window in which half the
+  flow is new is as short as possible. `mal-oauth-finalize` is **new**, so this is the deploy that
+  creates it.
+
+  ```
+  npx supabase functions deploy mal-oauth-start mal-oauth-callback mal-oauth-finalize mal-session-exchange --use-api --yes
+  npx supabase functions list
+  ```
+
+  **Pass:** all four appear, with `mal-oauth-finalize` present for the first time. **Failure:** any
+  one of them missing or unchanged — in particular, if `mal-oauth-finalize` is absent, **every link
+  attempt will fail from this moment on** until it is deployed, so finish this step before moving on.
+
+  **5. Four flows, in the app. None of these needs SQL.**
+
+  **(a) Link MyAnimeList, on an account that already has it linked.** Open the account screen and
+  link again (re-linking the same MAL account to the same app account is the ordinary path and is
+  allowed — `mal-oauth-finalize` refuses only a MAL identity that belongs to a *different* app
+  account). **Pass:** it completes and the account still reads as linked. **Failure:** the sentence
+  "Couldn't finish linking MyAnimeList. Please start the link again." — that is the new refusal, and
+  on this flow it should be impossible, so **stop and tell me**; it would most likely mean the
+  binding secret is not surviving the round trip on your platform.
+
+  **(b) The same thing on the other platform.** If (a) was on the phone, do it in the browser, or the
+  reverse. **This clause is not padding:** the secret is kept in two completely different places —
+  module memory on native, `sessionStorage` on web — and a platform whose store silently fails is
+  the single most likely way this change breaks. **Pass:** completes on both. **Failure:** works on
+  one and refuses on the other, which localises the fault immediately.
+
+  **(c) Sign out, then "Continue with MyAnimeList".** The sign-in variant now also requires the
+  secret, at `mal-session-exchange`. **Pass:** you end up signed in to the same account as before,
+  with your library intact. **Failure:** "This login link has expired or was already used." on a
+  first, prompt attempt — that is the binding check refusing a legitimate sign-in.
+
+  **(d) Cancel at MAL's consent screen.** Start a link and press Deny (or close the popup/browser).
+  **Pass:** "Linking MyAnimeList was cancelled." and nothing changes. **Failure:** a crash, a
+  spinner that never ends, or a success message.
+
+  **What this check cannot reach, stated rather than left implied — and the first item is the
+  important one.**
+
+  **It cannot test the attack, and it cannot test the part of the attack that is still open.**
+  Reproducing the original defect needs two accounts and a second browser: start a link on account
+  A, finish MAL consent as account B. That is doable but was not asked for here. More to the point,
+  **prd/80 q1 accepted a residual risk that no check can close** — an attacker holds the secret for
+  their *own* flow legitimately, so someone who has never linked MAL in this app can still have
+  their tokens captured. The already-linked refusal in clause (a)'s note is the only mitigation, and
+  it only bites when the victim had already linked here. **A clean pass on all four flows means the
+  flow still works and the third-party variant is closed; it does not mean the hole is gone.**
+
+  Also unreachable: the **atomic claim** on `mal_pending_links` (two simultaneous finalizes with one
+  code, which cannot be produced by hand), the **ten-minute expiry** (short of waiting ten minutes
+  mid-flow), the **already-linked refusal** itself without a second MAL account, and the
+  **deploy-window** behaviour the order above exists to avoid — once all four functions are live
+  there is no in-flight old row left to observe. Those are held by
+  `__tests__/oauthBinding.test.ts`, `__tests__/pendingLinkTable.test.ts` and
+  `__tests__/bindingSecret.test.ts`, whose own headers say what a green run does and does not prove.
+
 - [ ] **BW. Plan 79 — the import's bounds are derived now; the deploy and one real import are
   yours.** Written 2026-12-06 (the letter was claimed 2026-12-05 by the PRD and carried no body
   until the code landed). **Three clauses: one command here, one deploy, one import.** The subject
@@ -913,7 +1024,7 @@ reason to read each of these for what it actually needs before assuming it needs
   ```
 
   **Pass:** 1,777 tests in 110 suites, all green, with `__tests__/importBudget.test.ts` holding
-  **17** of them. **Failure:** any red, or that file missing.
+  **17** of them. **Failure:** any red, or that file missing. **⚠️ Treat that figure as a FLOOR, not an equality** — it was the total the day this check was written, and later plans add tests, so a higher number is a pass. As of 2026-12-11 the suite is **1,888 in 117**. Only a RED run, or the named file being absent or short, is a failure.
 
   **2. The deploy — and it is four functions, not one.** `_shared/malAuth.ts` changed, and it is
   imported by `mal-import`, `mal-oauth-callback`, `mal-oauth-start` and `mal-push`.

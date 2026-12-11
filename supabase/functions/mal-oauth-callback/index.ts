@@ -7,6 +7,14 @@
 //  - Sign-in (user_id null): resolve or create the Supabase account from the MAL identity, then
 //    hand the client a one-time handoff code (never real session tokens) to trade at
 //    mal-session-exchange — see SPECS.md §1 for why tokens never travel in a redirect URL.
+//
+// ⚠️ **PLAN 80 STEP 5 CHANGED WHAT THE LINK VARIANT DOES HERE, and the change is the security fix.**
+// This function used to write `mal_accounts` directly for the link variant — i.e. it granted the
+// link to **whoever completed MAL's consent screen**, which is what let an attacker start a link on
+// their own account, send the authorize URL to someone else, and collect that person's MAL tokens.
+// It now writes `mal_pending_links` and hands back a `finalize` code; `mal-oauth-finalize` is the
+// only thing that writes `mal_accounts`, and it requires the binding secret **and** a matching
+// `auth.uid()`. **Do not "simplify" this back into an upsert here** — see prd/80.
 import { supabaseAdmin } from '../_shared/supabaseAdmin.ts';
 import { exchangeAuthorizationCode } from '../_shared/malAuth.ts';
 import { malGetAuthed } from '../_shared/malProxy.ts';
@@ -204,44 +212,35 @@ Deno.serve(async (req) => {
     const expiresAt = new Date(Date.now() + token.expires_in * 1000).toISOString();
 
     if (session.user_id) {
-      // Linking variant — attach to the already-known account.
-      const { error } = await supabaseAdmin.from('mal_accounts').upsert({
+      // Linking variant — **stage the tokens; do not attach them.** The account this ends up on is
+      // decided at finalize, by whoever can present the binding secret this flow was started with
+      // *and* holds a session for `session.user_id`. See the header.
+      //
+      // `session.binding_hash` is null only for a row written by the pre-plan-80 mal-oauth-start —
+      // a flow in flight across the deploy. `mal_pending_links.binding_hash` is `not null`, so that
+      // insert throws and the user gets `failedSentence` and retries into a bound flow. That is
+      // prd/80 q4's accepted broken-link window, and it fails in the safe direction: an unbindable
+      // link does not complete.
+      const finalizeCode = generateHandoffCode();
+      const { error } = await supabaseAdmin.from('mal_pending_links').insert({
+        code: finalizeCode,
         user_id: session.user_id,
         mal_user_id: me.id,
         access_token: token.access_token,
         refresh_token: token.refresh_token,
         access_token_expires_at: expiresAt,
+        binding_hash: session.binding_hash,
       });
       if (error) throw error;
 
-      // Best-effort, and deliberately after the upsert: the link itself is the thing that must
-      // succeed, and metadata is cosmetic bookkeeping that is not worth failing it over.
-      //
-      // **Both keys are null, and null is the clear rather than a leftover.** Supabase merges the
-      // keys handed to `updateUserById` and drops any whose value is null, so every MAL sign-in or
-      // link an account makes deletes what was stored for it before — which is what makes both
-      // removals retroactive with no migration (`user_metadata` is not in supabase/migrations/).
-      // `mal_username` went that way in plan 31 step 4; **`mal_user_id` follows in plan 52 step 4**
-      // (prd/38 q4, option 1), because it was **written in four places and read in none**.
-      // Guardrail #6 called it "what makes 'Continue with MyAnimeList' idempotent" and that was
-      // never true: `mal_accounts.mal_user_id`'s unique constraint does that
-      // (20260807000002_mal_accounts.sql:12-14), with the synthetic address as the second key
-      // (plan 52 step 2, the sign-in branch below). So it was a MAL identity field inside MAL
-      // §3(c)'s scope with no function at all — prd/15-server-side-storage.md's inventory loses a
-      // row rather than gaining an argument.
-      //
-      // **This write stays although it now stores nothing**: it is the mechanism that empties the
-      // accounts that linked before 2026-11-22. An omission would leave the field on every one of
-      // them forever, which is the same trap plan 31 step 4's comment recorded for the username.
-      await supabaseAdmin.auth.admin
-        .updateUserById(session.user_id, { user_metadata: { mal_user_id: null, mal_username: null } })
-        .catch(() => {});
-
       return session.platform === 'mobile'
-        ? redirect('animetracker://auth?linked=1')
-        : webFinish({ linked: '1' }, session.return_origin);
+        ? redirect(`animetracker://auth?finalize=${finalizeCode}`)
+        : webFinish({ finalize: finalizeCode }, session.return_origin);
     }
 
+    // Everything from here down is the sign-in variant. The dead link-variant body that used to sit
+    // here — the `mal_accounts` upsert and the metadata clear — moved to mal-oauth-finalize, which
+    // is where a link now commits.
     // Sign-in variant — find the Supabase account this MAL identity already belongs to, or create
     // a fresh one. MAL's API never exposes an email, so the account gets a synthetic placeholder;
     // nobody ever logs in with it directly, only via this MAL OAuth flow.
@@ -302,7 +301,13 @@ Deno.serve(async (req) => {
     if (upsertError) throw upsertError;
 
     const handoffCode = generateHandoffCode();
-    const { error: handoffError } = await supabaseAdmin.from('mal_session_handoffs').insert({ code: handoffCode, user_id: resolvedUserId });
+    // The handoff carries the binding hash too (prd/80 q2: the sign-in variant keeps this shape
+    // rather than gaining a pending table, because `mal-session-exchange` is already its finalize
+    // step). mal-session-exchange requires the matching secret, which is what stops a third party
+    // who intercepts a `handoff=` redirect from trading it for a session.
+    const { error: handoffError } = await supabaseAdmin
+      .from('mal_session_handoffs')
+      .insert({ code: handoffCode, user_id: resolvedUserId, binding_hash: session.binding_hash });
     if (handoffError) throw handoffError;
 
     return session.platform === 'mobile'

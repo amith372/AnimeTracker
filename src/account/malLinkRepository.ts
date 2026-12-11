@@ -13,6 +13,7 @@
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { callMalOauthStart } from '@/api/edgeFunctions';
+import { rememberBindingSecret } from './bindingSecretStore';
 import type { MalLinkResult } from './malLinkStatus';
 
 export type { MalLinkResult } from './malLinkStatus';
@@ -23,7 +24,11 @@ export { isMalLinked, useMalLinkStatus } from './malLinkStatus';
 // actually reads its params and decides where to go next (see its header comment for why).
 async function openMalAuthorizeFlow(): Promise<{ cancelled: boolean }> {
   const redirectUri = Linking.createURL('auth');
-  const { url } = await callMalOauthStart('mobile');
+  const { url, bindingSecret } = await callMalOauthStart('mobile');
+  // Plan 80 step 5 (prd/80): kept in module memory until app/auth.tsx finalizes with it. Stored
+  // *before* the browser opens, because the redirect can reach app/auth.tsx before this function's
+  // own await resolves — the same ordering this file's header already describes for the result.
+  rememberBindingSecret(bindingSecret);
   const result = await WebBrowser.openAuthSessionAsync(url, redirectUri);
   return { cancelled: result.type !== 'success' };
 }

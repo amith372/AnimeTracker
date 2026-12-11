@@ -6,16 +6,29 @@
 // generateLink just creates the token, we consume it ourselves), then redeem it with a plain
 // (non-admin) client's verifyOtp to get back an actual access/refresh token pair, exactly as if
 // the user had clicked a real magic link.
+//
+// **Plan 80 step 5 made this the sign-in variant's finalize step** (prd/80 q2: sign-in keeps this
+// shape rather than gaining a pending table, because a code-for-session trade already *is* a
+// finalize). It now requires the binding secret `mal-oauth-start` returned to the client that began
+// the flow — which is what stops the login-CSRF mirror of the link attack: an attacker who
+// completes MAL consent with their **own** MAL account and sends the resulting `handoff=` redirect
+// to someone else cannot have that person's browser trade it, because that browser never held the
+// secret. Without the secret check, the victim would be silently signed in to the attacker's
+// account and would file their own watch history into it.
 import { supabaseAdmin } from '../_shared/supabaseAdmin.ts';
 import { supabaseAnon } from '../_shared/supabaseAnon.ts';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';
+import { bindingSecretMatches } from '../_shared/binding.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return handleOptions();
   try {
-    const { code } = await req.json();
+    const { code, bindingSecret } = await req.json();
     if (typeof code !== 'string') return jsonResponse({ error: 'code is required' }, 400);
+    if (typeof bindingSecret !== 'string') {
+      return jsonResponse({ error: 'bindingSecret is required' }, 400);
+    }
 
     // **One statement claims the code, and that is what makes it single-use.** This was a
     // `select` that checked `used`, followed by a separate `update` that set it — so two requests
@@ -42,13 +55,26 @@ Deno.serve(async (req) => {
       .eq('code', code)
       .eq('used', false)
       .gt('expires_at', new Date().toISOString())
-      .select('user_id');
+      .select('user_id, binding_hash');
 
     if (handoffError) throw handoffError;
     if (!claimed || claimed.length !== 1) {
       return jsonResponse({ error: 'This login link has expired or was already used.' }, 400);
     }
     const handoff = claimed[0];
+
+    // The binding check, after the claim and before any session is minted. **Same sentence as the
+    // claim failure**, deliberately: "wrong secret" and "already used" are both just "start again"
+    // to the real user, and separating them would hand anyone probing this endpoint an oracle for
+    // which half failed.
+    //
+    // `bindingSecretMatches` treats an **absent** stored hash as a failure, which is the case for a
+    // handoff row written by the pre-plan-80 callback — a sign-in in flight across the deploy.
+    // prd/80 q4 accepts that brief window; it fails in the safe direction, since the user retries
+    // into a bound flow rather than being signed in unbound.
+    if (!(await bindingSecretMatches(bindingSecret, handoff.binding_hash))) {
+      return jsonResponse({ error: 'This login link has expired or was already used.' }, 400);
+    }
 
     const { data: userData, error: userError } = await supabaseAdmin.auth.admin.getUserById(handoff.user_id);
     if (userError || !userData.user?.email) throw userError ?? new Error('Account not found');

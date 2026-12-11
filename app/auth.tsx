@@ -8,13 +8,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { callMalSessionExchange } from '@/api/edgeFunctions';
+import { callMalOauthFinalize, callMalSessionExchange } from '@/api/edgeFunctions';
+import { takeBindingSecret } from '@/account/bindingSecretStore';
 import { supabase } from '@/account/supabaseClient';
 
 export default function AuthCallbackScreen() {
   const router = useRouter();
-  const { handoff, linked, malError } = useLocalSearchParams<{
+  const { handoff, finalize, linked, malError } = useLocalSearchParams<{
     handoff?: string;
+    // Plan 80 step 5 (prd/80): the link variant's one-time finalize code. It replaced `linked=1`,
+    // which used to mean "the server already attached MAL" — the server no longer does that, so a
+    // link is not complete until the finalize call below succeeds.
+    finalize?: string;
     linked?: string;
     malError?: string;
   }>();
@@ -36,7 +41,13 @@ export default function AuthCallbackScreen() {
       }
       if (typeof handoff === 'string') {
         try {
-          const { session } = await callMalSessionExchange(handoff);
+          // The binding secret this device kept at mal-oauth-start. Reading it clears it, so a
+          // failed attempt cannot re-present a secret the next attempt's row was not minted with.
+          // A missing one means the app was killed mid-flow: the exchange refuses and the user
+          // retries, which is the accepted cost of not persisting it (bindingSecretStore.ts).
+          const bindingSecret = takeBindingSecret();
+          if (!bindingSecret) throw new Error('Please try signing in with MyAnimeList again.');
+          const { session } = await callMalSessionExchange(handoff, bindingSecret);
           const { error } = await supabase.auth.setSession(session);
           if (error) throw error;
           router.replace('/');
@@ -46,15 +57,35 @@ export default function AuthCallbackScreen() {
         }
         return;
       }
+      // The link variant's finalize (plan 80 step 5). This is where a link now commits: the
+      // callback only staged the tokens, and mal-oauth-finalize requires this secret *and* the
+      // signed-in session before it will write mal_accounts.
+      if (typeof finalize === 'string') {
+        const params: { linkError?: string } = {};
+        try {
+          const bindingSecret = takeBindingSecret();
+          if (!bindingSecret) throw new Error('Please try linking MyAnimeList again.');
+          await callMalOauthFinalize(finalize, bindingSecret);
+        } catch (e) {
+          params.linkError = e instanceof Error ? e.message : 'Linking failed.';
+        }
+        // Either way the account screen is the right landing spot — a fresh mount re-queries
+        // mal_link_status, so a success needs no client-side state change and a failure shows its
+        // sentence beside a link that is still unlinked. `linkError` is the param name
+        // app/onboarding/account.tsx seeds its `message` from — see the comment there; a name it
+        // does not read would make a failed link look like a silent success.
+        router.replace({ pathname: '/onboarding/account', params });
+        return;
+      }
       if (linked === '1') {
-        // No client-side state to change — mal-oauth-callback already attached MAL to the signed-in
-        // account server-side. A fresh mount of the account screen re-queries mal_link_status itself.
+        // Pre-plan-80 shape, kept only for a redirect already in flight across the deploy: the
+        // server used to attach MAL itself and send `linked=1`. Nothing emits this any more.
         router.replace('/onboarding/account');
         return;
       }
       router.replace('/');
     })();
-  }, [handoff, linked, malError, router]);
+  }, [handoff, finalize, linked, malError, router]);
 
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

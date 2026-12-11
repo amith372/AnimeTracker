@@ -39,12 +39,43 @@ async function invoke<T>(name: string, body?: Record<string, unknown>): Promise<
   return data as T;
 }
 
-export function callMalOauthStart(platform: 'mobile' | 'web'): Promise<{ url: string }> {
+/**
+ * Starts either MAL OAuth variant. **The `bindingSecret` in the response is the one value the
+ * caller must keep** (plan 80 step 5, prd/80): it is what proves at finalize that the client
+ * completing the flow is the client that began it. Store it with
+ * `src/account/bindingSecretStore` — never in AsyncStorage or localStorage, and never in a URL.
+ */
+export function callMalOauthStart(
+  platform: 'mobile' | 'web',
+): Promise<{ url: string; bindingSecret: string }> {
   return invoke('mal-oauth-start', { platform });
 }
 
-export function callMalSessionExchange(code: string): Promise<{ session: { access_token: string; refresh_token: string } }> {
-  return invoke('mal-session-exchange', { code });
+/**
+ * The sign-in variant's finalize step: trades the one-time handoff code for a real Supabase
+ * session. `bindingSecret` is **required** — without it this would sign the caller in to whatever
+ * account a handoff code names, which is the login-CSRF mirror of the link attack (an attacker
+ * completes MAL consent with their own account and sends the redirect on). See
+ * supabase/functions/mal-session-exchange.
+ */
+export function callMalSessionExchange(
+  code: string,
+  bindingSecret: string,
+): Promise<{ session: { access_token: string; refresh_token: string } }> {
+  return invoke('mal-session-exchange', { code, bindingSecret });
+}
+
+/**
+ * The link variant's finalize step, and the only thing that writes `mal_accounts` (plan 80 step 5).
+ * Requires a Supabase session — `supabase.functions.invoke` attaches it — **and** the binding
+ * secret, because the session alone proves "right account" and the secret alone proves "same
+ * client", and the old defect was accepting a flow that proved only the first.
+ */
+export function callMalOauthFinalize(
+  finalizeCode: string,
+  bindingSecret: string,
+): Promise<{ linked: boolean }> {
+  return invoke('mal-oauth-finalize', { finalizeCode, bindingSecret });
 }
 
 /** Phase 1 of an import: the user's whole MAL list. Needs MAL linked to the current account. */

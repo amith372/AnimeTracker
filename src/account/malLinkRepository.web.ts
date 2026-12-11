@@ -11,7 +11,8 @@
 // keyed by a client-generated handle in localStorage) — the popup here lands on a plain app route,
 // not something that calls that API, so it can't do that. The custom listener below matches the
 // `{ source: 'animetracker-mal-auth', ... }` shape app/oauth-complete.tsx actually sends.
-import { callMalOauthStart, callMalSessionExchange } from '@/api/edgeFunctions';
+import { callMalOauthFinalize, callMalOauthStart, callMalSessionExchange } from '@/api/edgeFunctions';
+import { rememberBindingSecret, takeBindingSecret } from './bindingSecretStore';
 import { supabase } from './supabaseClient';
 import type { MalLinkResult } from './malLinkStatus';
 
@@ -21,6 +22,11 @@ export { isMalLinked, useMalLinkStatus } from './malLinkStatus';
 interface MalAuthMessage {
   source: 'animetracker-mal-auth';
   handoff?: string;
+  // Plan 80 step 5 (prd/80): the link variant's one-time finalize code, which replaced `linked`.
+  // The server no longer attaches MAL in the callback, so a link is not done until the finalize
+  // call below succeeds. `linked` is kept only to recognise a popup already in flight across the
+  // deploy.
+  finalize?: string;
   linked?: string;
   malError?: string;
 }
@@ -73,12 +79,36 @@ function openMalAuthorizeFlow(): Promise<MalLinkResult> {
       stopWatching();
       if (data.malError) {
         finish({ success: false, message: data.malError });
+      } else if (typeof data.finalize === 'string') {
+        // Link variant: commit the staged link. Reading the secret clears it, so a failed attempt
+        // cannot re-present a secret the next attempt's pending row was not minted with.
+        //
+        // **Unlike the native path, nothing needs a URL param to report this**: the finalize
+        // happens in the window that called linkMalAccount(), so a failure resolves straight back
+        // through this promise into the account screen's own message state.
+        const bindingSecret = takeBindingSecret();
+        if (!bindingSecret) {
+          finish({ success: false, message: 'Please try linking MyAnimeList again.' });
+          return;
+        }
+        callMalOauthFinalize(data.finalize, bindingSecret)
+          .then(() => finish({ success: true }))
+          .catch((e) =>
+            finish({ success: false, message: e instanceof Error ? e.message : 'Linking failed.' }),
+          );
       } else if (typeof data.linked === 'string') {
+        // Pre-plan-80 shape — nothing emits this any more. See MalAuthMessage.
         finish({ success: true });
       } else if (typeof data.handoff === 'string') {
         // Sign-in variant: trade the one-time handoff code for a real session, same exchange
-        // app/auth.tsx performs for the mobile deep-link path.
-        callMalSessionExchange(data.handoff)
+        // app/auth.tsx performs for the mobile deep-link path. The binding secret is what stops a
+        // handoff code someone else was sent from being traded here.
+        const bindingSecret = takeBindingSecret();
+        if (!bindingSecret) {
+          finish({ success: false, message: 'Please try signing in with MyAnimeList again.' });
+          return;
+        }
+        callMalSessionExchange(data.handoff, bindingSecret)
           .then(({ session }) => supabase.auth.setSession(session))
           .then(({ error }) => {
             if (error) throw error;
@@ -90,7 +120,11 @@ function openMalAuthorizeFlow(): Promise<MalLinkResult> {
     window.addEventListener('message', onMessage);
 
     callMalOauthStart('web')
-      .then(({ url }) => {
+      .then(({ url, bindingSecret }) => {
+        // Kept in sessionStorage (tab-scoped, cleared when the tab closes) until the popup posts
+        // its result back — see bindingSecretStore.web.ts for why not localStorage. Stored before
+        // the popup opens, so a fast redirect cannot beat it.
+        rememberBindingSecret(bindingSecret);
         popup = window.open(url, 'mal-oauth', 'width=500,height=650');
         if (!popup) {
           finish({ success: false, message: 'Popup was blocked — allow popups for this site and try again.' });

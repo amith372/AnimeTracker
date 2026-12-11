@@ -12,8 +12,11 @@ import { ActivityIndicator, View } from 'react-native';
 
 export default function OAuthCompleteScreen() {
   const router = useRouter();
-  const { handoff, linked, malError } = useLocalSearchParams<{
+  const { handoff, finalize, linked, malError } = useLocalSearchParams<{
     handoff?: string;
+    // Plan 80 step 5 (prd/80): the link variant's finalize code, which replaced `linked=1`. It is
+    // forwarded like any other param — this route only relays, and the opener does the work.
+    finalize?: string;
     linked?: string;
     malError?: string;
   }>();
@@ -27,6 +30,7 @@ export default function OAuthCompleteScreen() {
 
     const payload: Record<string, string> = {};
     if (typeof handoff === 'string') payload.handoff = handoff;
+    if (typeof finalize === 'string') payload.finalize = finalize;
     if (linked === '1') payload.linked = '1';
     if (typeof malError === 'string') payload.malError = malError;
 
@@ -42,7 +46,7 @@ export default function OAuthCompleteScreen() {
       // (no popup opened at all) separately.
       router.replace({ pathname: '/onboarding/account', params: payload });
     }
-  }, [handoff, linked, malError, router]);
+  }, [handoff, finalize, linked, malError, router]);
 
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

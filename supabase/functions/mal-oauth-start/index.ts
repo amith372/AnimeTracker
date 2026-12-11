@@ -7,6 +7,7 @@ import { buildAuthorizeUrl, generateCodeVerifier, generateOAuthState } from '../
 import { MAL_CLIENT_ID } from '../_shared/malAuth.ts';
 import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { resolveReturnOrigin } from '../_shared/oauthOrigin.ts';
+import { generateBindingSecret, hashBindingSecret } from '../_shared/binding.ts';
 
 // Fixed for every user/platform — MAL's redirect always lands on mal-oauth-callback, never on the
 // client directly. This is what makes the web variant work with no custom URL scheme, and it means
@@ -29,6 +30,17 @@ Deno.serve(async (req) => {
     const codeVerifier = generateCodeVerifier();
     const state = generateOAuthState();
 
+    // Plan 80 step 5 (prd/80): the client-binding secret. `state` only ever proved that a callback
+    // belonged to *a* flow we started — never that the browser finishing the dance was the browser
+    // that began it, which is what let an attacker send their own authorize URL to someone else and
+    // collect that person's MAL tokens onto their own account. This secret goes back to **this**
+    // caller and only its hash is stored, so presenting it later is evidence of being this caller.
+    //
+    // ⚠️ It is returned in the response BODY and must never be put in the authorize URL, the
+    // redirect, or anything else that reaches MAL or a browser's history, `Referer` or access log.
+    const bindingSecret = generateBindingSecret();
+    const bindingHash = await hashBindingSecret(bindingSecret);
+
     // Where the web popup should come back to, carried on the session row alongside the verifier
     // because it has to survive the same round trip. Web only: the native flow redirects to
     // `animetracker://auth`, which has no origin to preserve. Null here means "use SITE_URL" —
@@ -45,11 +57,16 @@ Deno.serve(async (req) => {
       code_verifier: codeVerifier,
       platform,
       return_origin: returnOrigin,
+      binding_hash: bindingHash,
     });
     if (error) throw error;
 
     const authorizeUrl = buildAuthorizeUrl({ clientId: MAL_CLIENT_ID, codeVerifier, state, redirectUri: REDIRECT_URI });
-    return jsonResponse({ url: authorizeUrl });
+    // `bindingSecret` is the one value in this response the client must keep: sessionStorage on
+    // web (scoped to the tab that opens the popup, gone when it closes) and a module-level
+    // variable on native. Deliberately NOT AsyncStorage or localStorage — it should not outlive
+    // the attempt. See src/account/malLinkRepository*.ts.
+    return jsonResponse({ url: authorizeUrl, bindingSecret });
   } catch (e) {
     const message = e instanceof Error ? e.message : JSON.stringify(e);
     return jsonResponse({ error: `mal-oauth-start failed: ${message}` }, 500);

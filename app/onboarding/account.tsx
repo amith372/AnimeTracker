@@ -17,7 +17,7 @@
 // abandons the rows on the server forever while deleting erases them, and the only thing that
 // differs is invisible to the person choosing. So the guest branch has exactly one exit and it is
 // the one that deletes.
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { Button, Dialog, Portal, Text, TextInput } from 'react-native-paper';
@@ -163,7 +163,16 @@ export default function AccountScreen() {
   // back, on a screen whose own copy warns that a guest list "can't be reached again".
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  // Seeded from the `linkError` param, because the MAL link no longer finishes on this screen:
+  // plan 80 step 5 moved the commit to mal-oauth-finalize, which app/auth.tsx calls after the
+  // redirect — and that navigates *here*, a fresh mount, so a failure set in local state by
+  // linkMalAccount below would be gone before it could be read. The param is the only way a
+  // finalize failure reaches a person. A `useState` initializer rather than an effect: the value
+  // is known at first render and an effect would flash the screen without it.
+  const { linkError } = useLocalSearchParams<{ linkError?: string }>();
+  const [message, setMessage] = useState<string | null>(
+    typeof linkError === 'string' ? linkError : null,
+  );
   // Behind a confirmation dialog for the same reason the MAL push is (SPECS.md §8): this is
   // irreversible, and it is the user's whole library.
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
