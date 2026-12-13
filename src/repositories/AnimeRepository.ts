@@ -66,6 +66,9 @@ async function fetchLibrary(userId: string): Promise<Series[]> {
     // app has ever written that column (SPECS.md's Data model says so of the whole group of
     // sync-engine leftovers). A filter on a column that is null in every row is a clause the
     // planner carries for nothing, and worse, it reads as if soft deletes were a thing here.
+    // supabase/functions/shared-library/index.ts does carry that clause, on both the series and
+    // the entry — the one reader the column has, and the shape this comment argues against.
+    // The divergence is deliberate: do not "fix" it by adding the filter back here.
     fetchAllPages<SeriesRow>((from, to) =>
       supabase
         .from('series')
@@ -492,7 +495,8 @@ export async function clearNewSeasonAvailable(seriesId: string): Promise<void> {
  * that is filtered by anything other than this one series' id.
  *
  * A hard delete, matching how deletes already work here (`deleted_at` is a leftover column from the
- * retired sync engine, read by nothing — see SPECS.md's Data model). The `series_entries` rows go
+ * retired sync engine that nothing writes, so there is no tombstone to set — see SPECS.md's
+ * Data model, which also names its one reader). The `series_entries` rows go
  * with it via the FK's `on delete cascade`, so this is a single round trip.
  *
  * Optimistic like every other write, which matters more here than elsewhere: the user is watching

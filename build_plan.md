@@ -163,6 +163,9 @@ check the user runs, and stop.
 > the sync-protocol columns are "not used by anything yet", and `deleted_at` is read and filtered
 > on by `supabase/functions/shared-library/index.ts`. It is left because it is
 > not Class C and not in the PRD's census; it is on plan 50's heading so it is not lost.
+> **FIXED 2026-12-14, with five more sentences of the same class** — the eighth non-code sitting's
+> block in the banner above. Keeping it here was what made it findable, which is the point of the
+> convention. (Its line reference drifted too: the paragraph is `:17-18`, not `:11-13`.)
 
 > ### Asked for a coding step, 2026-12-03 — **PLAN 49 STEP 4 LANDED, and it was the only unblocked code in the file**
 >
@@ -839,7 +842,8 @@ check the user runs, and stop.
 > test", measured rather than quoted. It is also the argument for why a plan that changes behaviour
 > should carry its `SPECS.md` sentence in its own commit: nothing downstream will ever notice.
 >
-> **`SPECS.md`:61's "`deleted_at` is unused" was LEFT ALONE, deliberately.** It is the *other*
+> ~~**`SPECS.md`:61's "`deleted_at` is unused" was LEFT ALONE, deliberately.**~~ **TAKEN AND CLOSED
+> 2026-12-14 — see the block below, which also found this paragraph's count of four to be SIX.** It was the *other*
 > orphan — plan 50 measured it on 2026-12-02 and left it, and it was offered this sitting and not
 > picked — and it is one of four sentences that have to move together
 > (`20260807000000_series_schema.sql`:17-18, `20261125000000_series_drop_reasons.sql`:69-70,
@@ -853,6 +857,70 @@ check the user runs, and stop.
 > `npx jest` green, before and after the mutation. **`SPECS.md` is LF and stayed LF** — the patch
 > script asserted the ending in memory and wrote the file's own back, and `build_plan.md`'s 6,004
 > CRLF were measured in **binary** rather than with a Git Bash text tool.
+> 
+> ### AN EIGHTH non-code sitting, 2026-12-14 — **the sweep came back empty for the eighth time, so it was a pick again, and the pick CLOSED the `deleted_at` orphan the block above left standing. It is SIX false sentences, not four.**
+> 
+> **Every `# Plan` heading was read in file order and the finding is unchanged.** Plans 83, 84,
+> 81, 82 and 80 are built and down to checks (`CC`, `CA`, `CB`, `BY`, `BZ`); 37's step 3 is
+> abandoned; 41's step 3 is a gate-line re-run; 42 is gated on `AP`; 79 is down to `BW`; 76-72
+> await sign-off; 66's two are SQL-editor reads; 55's is a deploy; 54's step 5 is gated on `BQ`;
+> 49 is down to `BX`; 3 is last; 78, 60, 59, 57, 56, 53, 51, 50 and 47 are each down to a check or
+> a device look. **The two carried gates were RE-MEASURED rather than carried**: `AP` and `BQ` are
+> both still unticked in `CHECKS.md`, so plan 42 and plan 54 step 5 really are shut. Offered as
+> three options (this orphan, round forty-seven's PRD, or both) and **they took the orphan.**
+> 
+> ⚠️ **THE BLOCK ABOVE UNDERCOUNTED IT, AND THAT IS THE FINDING.** It names four sentences
+> (`SPECS.md`:61, `20260807000000_series_schema.sql`:17-18,
+> `20261125000000_series_drop_reasons.sql`:69-70, `AnimeRepository.ts`:65). **One grep for the
+> column found SIX false ones plus a test whose NAME claims a scope its walk does not have**, and
+> the two it missed are the two a session would trust most: `AnimeRepository.ts`:**494-495**, the
+> delete path's own header, and **`prd/26`:216**, which borrows the false fact as the precedent for
+> its own left-in-place column. **Working a named list rather than grepping the term is what
+> undercounts** — the same lesson the 2026-12-03 deny-all sitting recorded when its fifth site was
+> found by grepping for the phrase instead of working the list.
+> 
+> **The true fact, measured and now written in one place:** `deleted_at` is **written by nothing**
+> (null in every row) **but read in exactly one** —
+> `supabase/functions/shared-library/index.ts` selects it on the child (`:54`) and filters `is
+> null` on **both** the series (`:140`) and the entry (`:171`). So its only reader is a filter that
+> can never remove a row. **"Read by nothing" was the false half; "nothing writes it" is the true
+> one**, and every site now says the second. `AnimeRepository.ts`:65-68 was **true already** (it
+> claims only that nothing *writes* the column) so its sentence was left and the missing half added
+> beneath it, with an explicit *do not "fix" the divergence by adding the filter back here*.
+> 
+> **`prd/9`:65 is the one corrected in the other direction, and it was never false when written.**
+> Its finding 4 says the live query filters `deleted_at is null` — true at the time, and the clause
+> has since gone. Marked as since-changed rather than rewritten, because **the conclusion it
+> carries survives** (the index's second column is still dead weight, and plan 3 is still where it
+> rides along). A stale measurement is corrected by dating it, not by deleting it.
+> 
+> ⚠️ **THE ONE NEW CLAIM WAS MUTATION-TESTED RATHER THAN ASSERTED.**
+> `__tests__/deadCode.test.ts`'s describe said *"nothing filters a column nothing writes"* while
+> its walk is `src/` and `app/` only. Renamed to **"no CLIENT query filters…"**, and its comment now
+> states that widening the walk turns it red — **so the walk WAS widened to
+> `supabase/functions/` and it went red, naming `shared-library/index.ts` and only it**, then
+> reverted. The assertion itself is byte-identical; `.is('deleted_at', null)` is what matches. **A
+> comment that says "this test would catch X" is worth exactly as much as the run that shows it
+> does**, which is this repo's own standing bar applied to a sentence rather than to a figure.
+> 
+> **Both migrations are already applied, and only their COMMENTS changed** — the rule
+> `20260812000000_direct_postgres.sql` sets for a file in that state, verified in the diff: no DDL,
+> no grant, no policy. The schema migration's paragraph now reads as *what these columns were FOR*
+> rather than as what anything does with them, which leaves its tombstone sentence coherent instead
+> of contradicting the correction three lines above it.
+> 
+> **No letter: the subject is seven documents, so `CD` is STILL free** — the rule two sections down,
+> and the precedent of the block above, plan 83, plan 54 step 4, plan 55 step 6 and plan 51 step 2.
+> **`CHECKS.md` is not touched at all.** Gate: `npx tsc --noEmit` clean, `npx jest` **1,943 tests in
+> 120 suites green, the same counts as before** (no test added or removed, only renamed). **All
+> seven edited files are LF and stayed LF**, asserted in memory per file and measured in binary;
+> `core.autocrlf=true` warns on every one of them, which is **pre-existing** — untouched
+> `seriesMapping.ts` is LF in `HEAD` too, and there is no `.gitattributes`.
+> 
+> **What is left of this class:** nothing on `deleted_at`. The closing grep leaves
+> `seriesMapping.ts`:51 (accurate: "no UI meaning"), `__tests__/sharedLibraryFunction.test.ts`:126-127
+> (which *pins* the two reads, so it is the guard that makes the corrected sentences keep being
+> true), and `.impeccable/critique/2026-10-20`, a dated audit of code that has since changed.
 >
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 

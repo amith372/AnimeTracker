@@ -213,7 +213,8 @@ theoretical.
 3. **What happens to the old `drop_reason` column?**
    *Recommended: backfill from it, then leave it in place and stop writing it, and drop it in a
    later migration once the deployed web build has moved.* This repo already tolerates exactly that
-   (`deleted_at` is a leftover column read by nothing — `SPECS.md`'s Data model). The two
+   (`deleted_at` is a leftover column nothing writes — `SPECS.md`'s Data model; its one reader,
+   a share-page filter on an always-null column, is the same harmless residue). The two
    alternatives: **dual-write** for one release, so the month-old deployed build keeps showing a
    correct single reason — more code, and it has to pick *which* reason is the one, which is a
    product decision disguised as a compatibility shim; or **drop it in the same migration**, which

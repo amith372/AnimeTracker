@@ -58,7 +58,11 @@ client-generated integers (a real, app-wide type change from the pre-cutover loc
   account-level half of the same rotation.
 - `version`/`updated_at`/`updated_by_device_id`/`deleted_at` — bookkeeping columns from the old
   sync-engine design; kept (dropping them is a pointless migration) but no longer read by anything
-  client-side. Deletes today are hard deletes; `deleted_at` is unused.
+  client-side. Deletes today are hard deletes. **`deleted_at` is written by nothing — it is
+  null in every row — but it is not unread**: `supabase/functions/shared-library/index.ts`
+  selects it on the entry and filters `is null` on both the series and the entry, so its only
+  reader is a filter that can never remove a row, encoding a soft-delete model this app never
+  built. It is *write-dead with one server-side reader*, not dead.
 
 **`series_entries`** — each MAL entry belonging to a series
 - `id` (uuid PK), `series_id` (FK), `user_id` (denormalized, so RLS here is a flat check), `mal_id`

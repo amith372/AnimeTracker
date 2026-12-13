@@ -62,7 +62,9 @@ entire point"). Biggest cold-start win available, and entirely region-independen
 `idx_series_user_updated` and `idx_series_entries_user_updated`
 (`supabase/migrations/20260807000000_series_schema.sql:35,61`) are both `(user_id, updated_at)`,
 built for the Phase 9/10 watermark poll that Phase 12 deleted. The live query
-(`AnimeRepository.ts:53-56`) filters `user_id` + `deleted_at is null` and orders by `title`, so the
+(`AnimeRepository.ts`'s `fetchLibrary`) filters `user_id` and orders by `title` — it filtered
+`deleted_at is null` too when this was measured, and that clause has since gone, which does not
+change the conclusion. So the
 second column is dead weight and the sort is unindexed. **Deliberately out of scope here** — at
 this library size it is worth single-digit milliseconds against a 350ms RTT, and PRD 8 section 5
 bars overlapping migrations with the region move. It should ride along *with* plan 3, where a fresh

@@ -66,8 +66,10 @@ grant select, insert, update, delete on public.series to service_role;
 -- cannot overwrite a set the user has since edited with the stale single code sitting in the old
 -- column. The old column is deliberately **left in place and no longer written** — it is dropped in
 -- a later migration once the deployed web build has moved, which is a month behind and still reads
--- it. This repo already tolerates exactly that shape: `deleted_at` is a leftover column read by
--- nothing (SPECS.md's Data model).
+-- it. This repo already tolerates exactly that shape: `deleted_at` is a leftover column that
+-- nothing writes (SPECS.md's Data model). It is not unread — shared-library filters `is null`
+-- on it — but a filter on an always-null column is precisely the harmless residue this
+-- paragraph compares itself to, so the analogy holds on the fact rather than on the wrong half.
 update public.series
   set drop_reasons = jsonb_build_array(drop_reason)
   where drop_reason is not null

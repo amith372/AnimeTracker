@@ -15,7 +15,11 @@
 -- concurrent-device upserts idempotent later without an id-reconciliation step.
 --
 -- version/updated_at/updated_by_device_id/deleted_at exist for the future sync protocol (Phase
--- 9/10), not used by anything yet: `version` is the authoritative last-write-wins compare (never
+-- 9/10) — a protocol Phase 12 cancelled, so read the rest of this paragraph as what these
+-- columns were FOR rather than as what anything does with them. deleted_at is the one that has a
+-- reader: supabase/functions/shared-library/index.ts filters `is null` on it, on both the series
+-- and the entry, and since nothing writes the column that filter can never remove a row.
+-- `version` is the authoritative last-write-wins compare (never
 -- client-supplied — a trigger bumps it, since relying on updated_at alone is vulnerable to clock
 -- skew between a phone and a browser tab); deleted_at is a soft-delete tombstone, required because
 -- a hard DELETE is invisible to an incremental `WHERE updated_at > watermark` pull.

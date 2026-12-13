@@ -66,9 +66,15 @@ describe('one answer each to "who is signed in" and "how far through is this"', 
   });
 });
 
-describe('nothing filters a column nothing writes', () => {
+describe('no CLIENT query filters a column nothing writes', () => {
   // Deletes are hard deletes here; `deleted_at` is a leftover of the Phase 9/10 sync engine and is
   // null in every row. A filter on it reads as if soft deletes were a thing in this app.
+  //
+  // The scope word in the name is load-bearing. This walk is src/ and app/ only, and
+  // supabase/functions/shared-library/index.ts DOES filter `is null` on that column, on both the
+  // series and the entry — so this assertion goes red the day the walk grows to cover
+  // supabase/functions/. Widen it and you must except that file or change it; the name said
+  // "nothing" until 2026-12-14 and that was never true of the whole repo.
   it('no query filters on deleted_at', () => {
     for (const [path, source] of sources) {
       expect([path, source.includes("'deleted_at'")]).toEqual([path, false]);
