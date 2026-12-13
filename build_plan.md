@@ -722,7 +722,7 @@ check the user runs, and stop.
 > precedent `BK`, `BM` and `BN` set. ~~**So the next free letter is `CA`.**~~ **ADVANCED AGAIN THE
 > SAME SITTING, 2026-12-10: `CA` went to plan 81 (the sweep rotation, built) and `CB` to `prd/82`,
 > awaiting sign-off, so the next free letter is `CC`.** **STILL `CC` after plan 83, 2026-12-11 — that plan took
-> NO LETTER, its subject being a document.** **ADVANCED 2026-12-11: `CC` WENT TO `prd/84` (plan 84, the MAL-account password), which awaits sign-off and so carries a `CHECKS.md` trail line and NO BODY — the precedent `BK`, `BM`, `BN`, `BZ` and `CB` all set. So the next free letter is `CD`.** Both reads were of the working tree — this line and `CHECKS.md`'s trail — and both said `CC` free. **`BZ` and `CB` each GAINED their bodies the same day** without taking a new letter, their plans having been signed off and built. Both reads of the working tree again, and
+> NO LETTER, its subject being a document.** **ADVANCED 2026-12-11: `CC` WENT TO `prd/84` (plan 84, the MAL-account password), which awaits sign-off and so carries a `CHECKS.md` trail line and NO BODY — the precedent `BK`, `BM`, `BN`, `BZ` and `CB` all set. So the next free letter is `CD`.** **`CC` GAINED ITS BODY the same day** — plan 84 was signed off and built on 2026-12-11, so that letter followed `BZ` and `CB` in getting a real check rather than a trail line. **STILL `CD` after the 2026-12-13 `SPECS.md` drift repair, which took NO LETTER, its subject being a document.** Both reads were of the working tree — this line and `CHECKS.md`'s `CC` body. Both reads were of the working tree — this line and `CHECKS.md`'s trail — and both said `CC` free. **`BZ` and `CB` each GAINED their bodies the same day** without taking a new letter, their plans having been signed off and built. Both reads of the working tree again, and
 > both said `CA`. The earlier pair were of the
 > working tree — this line and `CHECKS.md`'s trail — and both said `BY`; `git log` held nothing a
 > session here did not write, and the tree held no other session's files.
@@ -791,6 +791,68 @@ check the user runs, and stop.
 > touched**: no letter is taken and `BX` already carries this plan's only outstanding check, so one of
 > the two shared files stays out of the commit entirely — the cheapest collision avoidance there is,
 > and worth preferring whenever a step does not need that file.
+>
+> ### A SEVENTH non-code sitting, 2026-12-13 — **the sweep came back empty again, and what it found instead is `SPECS.md` falling behind THREE plans that landed in two days**
+>
+> **Every `# Plan` heading was read in file order and the finding is unchanged for the seventh
+> time: no plan in this file holds an unbuilt non-code step.** Plans 83, 84, 81, 82 and 80 are all
+> built and down to checks (`CC`, `CA`, `CB`, `BY`, `BZ`); 37's step 3 is abandoned, 41's is a gate
+> re-run, 42 is gated on `AP`, 79 is down to `BW`, 76-72 await sign-off, 66's two are SQL-editor
+> reads, 55's is a deploy, 54's step 5 is gated on `BQ`, 49 is down to `BX`, 3 is last and the
+> user's, and 78, 60, 59, 57, 56, 53, 51, 50 and 47 are each down to a check or a device look.
+> **So a pick again** — offered as four options (the `SPECS.md` drift below, the carried `deleted_at`
+> claim, both, or round forty-seven's PRD) and **they took the drift.**
+>
+> ⚠️ **WHAT THE SWEEP FOUND IS A PATTERN RATHER THAN A SENTENCE: plans 81, 82 and 84 each landed
+> without touching `SPECS.md`, and each left a sentence there that the code no longer does.**
+> `git show --stat` on all three commits confirms none of them names that file. Every claim was
+> re-measured against the tree before any of it was rewritten. **Seven edits, four sites:**
+>
+> - **§1, twice, plan 84.** The App-account bullet said a MAL login gets "no separate password",
+>   flat — that is its **starting state** now, not a permanent one, so the bullet names both of plan
+>   84's actions, why they are two rather than one (a password makes the account reachable with the
+>   synthetic address it already has; changing the address destroys `mal-oauth-callback`'s fallback
+>   key), and that neither may route through `signUpWithEmail`. And the reset bullet **quoted the
+>   login hint verbatim as a current fact** — *"those accounts have no password"* — which is the
+>   exact string `MalAccountHint`'s own ⚠️ records having deleted as **false** on 2026-12-11. Its
+>   header's "(email/password accounts only)" went with it: `requestPasswordReset` gates on nothing,
+>   and a MAL-created account that changed its address can now reset like any other.
+> - **§4, plan 82.** "Filter out anything already in the local list … in every section and in search
+>   results" was true and incomplete: the filter is unchanged, but it no longer dead-ends when it
+>   removes everything. **Both all-tracked sentences are named, the browse grid's as well as
+>   search's** — q3's answer, and `discover.tsx` renders tracked matches under each.
+> - **§6, twice, and the Data model, plan 81.** "That ordinal is the reason the account read is
+>   `.order('user_id')`" — it is `.order('last_swept_at', nullsFirst)` with `user_id` demoted to the
+>   tiebreaker, which the comment above that read says in as many words. The budget bullet gained the
+>   property that makes plan 81 worth having (**a spent budget now means *late* rather than
+>   *never***: both rotations, the stamp in a `finally`, the stamp placed after the budget `break`,
+>   and which of the two stamps the button path shares), and `series` gained its `last_swept_at`
+>   bullet — nullable, no backfill, absent from `SERIES_COLUMNS`.
+>
+> ⚠️ **THE MUTATION WAS RUN AND NOTHING CAUGHT IT, WHICH IS THE REASON TO RECORD IT.** The false
+> sentence was put back — `.order('user_id')` into §6 — and the suite stayed green: **1,943 tests,
+> 120 suites.** No test reads the *content* of any sentence in this repair.
+> `__tests__/specsPointers.test.ts` holds **reachability** (every citation resolves to a real
+> heading) and no heading moved; `__tests__/credentialFields.test.ts` pins the hint's words **in the
+> code**, which is why the app's copy was corrected on 2026-12-11 while `SPECS.md` was not. **This
+> whole class ships green** — `CLAUDE.md`'s "a false claim about a mechanism is invisible to any
+> test", measured rather than quoted. It is also the argument for why a plan that changes behaviour
+> should carry its `SPECS.md` sentence in its own commit: nothing downstream will ever notice.
+>
+> **`SPECS.md`:61's "`deleted_at` is unused" was LEFT ALONE, deliberately.** It is the *other*
+> orphan — plan 50 measured it on 2026-12-02 and left it, and it was offered this sitting and not
+> picked — and it is one of four sentences that have to move together
+> (`20260807000000_series_schema.sql`:17-18, `20261125000000_series_drop_reasons.sql`:69-70,
+> `AnimeRepository.ts`:65 and that line), with a mention count that only works if they do.
+> `prd/41`'s don't-double-fix rule, and the same reason plan 55 step 6 left
+> `MalPushRepository.ts`:3 standing.
+>
+> **No letter: the subject is a document, so `CD` stays free** — the rule two sections down, and the
+> precedent of plan 83, plan 54 step 4, plan 55 step 6 and plan 51 step 2. **`CHECKS.md` is not
+> touched at all**, the cheapest collision avoidance there is. Gate: `npx tsc --noEmit` clean and
+> `npx jest` green, before and after the mutation. **`SPECS.md` is LF and stayed LF** — the patch
+> script asserted the ending in memory and wrote the file's own back, and `build_plan.md`'s 6,004
+> CRLF were measured in **binary** rather than with a Git Bash text tool.
 >
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
