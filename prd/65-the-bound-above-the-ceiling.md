@@ -62,8 +62,10 @@
 >    `mal-push`'s loop both begin with `getValidMalAccessToken`, so the term that can hang in front of
 >    them is the **in-Postgres `http_post`** — and **no `http_set_curlopt` appears anywhere in
 >    `supabase/migrations/`**, so whatever that extension's default timeout is, it is the default and
->    nothing in this repo sets it. **What that default is, is not established here and must not be
->    answered from memory.**
+>    nothing in this repo sets it. ~~**What that default is, is not established here and must not be
+>    answered from memory.**~~ **ESTABLISHED 2026-12-06, after this block was written — see the note
+>    under the next bullet. The premise above is still exactly right; "unbounded" was the wrong word
+>    for it.**
 >
 > **Consequences taken, rather than left implied:**
 >
@@ -77,6 +79,19 @@
 >   has changed is that nothing in this plan makes it true. **That is a new candidate, not a new
 >   step**: bounding the in-Postgres call needs a migration, on a remote already four behind, and it
 >   is recorded under `build_plan.md`'s "What is still owed" instead of being smuggled in here.
+>   ⚠️ **SINCE-ANSWERED, 2026-12-06 — TRUE WHEN WRITTEN, AND LEFT STANDING RATHER THAN REWRITTEN
+>   because the consequence it took is still the right one** (`prd/9`'s precedent: a stale
+>   measurement is corrected by dating it). The candidate it created was taken the same day and the
+>   read — `docs/research/pgsql-http-timeout.md` — **retires it as a safety question**: the
+>   in-Postgres call is bounded at **5000 ms** by pgsql-http's C-hardcoded `CURLOPT_TIMEOUT_MS`,
+>   inside `service_role`'s inherited **8 s** `statement_timeout`, which does reach a blocking curl
+>   call because Postgres' timeout handler ends in `kill(MyProcPid, SIGINT)`. So 30 s budgets a term
+>   that cannot exceed ~8 s. **What is left of the candidate is ownership of the number** (a
+>   function-scoped `set http.timeout_msec`; never `http_set_curlopt` in the body, which is
+>   session-scoped on a pooled connection) **and one unmeasured fact — MAL's token-endpoint latency,
+>   the only thing that could show five seconds is too SHORT.** The ordering premise above also went
+>   stale in the candidate's favour: `38e6363` pushed all four pending migrations, so one here would
+>   now be the first rather than the fifth.
 > - **Scope gains one file and one sentence**: `_shared/malProxy.ts` exports its `timedFetch` for
 >   `malAuth.ts` to reuse (step 5), **and `REQUEST_TIMEOUT_MS` does not move**. Relocating that
 >   constant into the budget module would be tidier and would touch **eight** functions — every MAL
@@ -512,5 +527,14 @@ refresh, and it is not in `mal-push`'s path at all), so the replacement sentence
 unbounded term in that function's preamble actually is: the in-Postgres `http_post`. The pool entry
 in `build_plan.md` is marked promoted. **`SPECS.md` needs no sentence** — q3 came back (a), so
 nothing the import does to a large library has changed. **No `CLAUDE.md` change.**
+**DONE 2026-12-06**, both items — plus one `SPECS.md` §2 clause, a deviation recorded on plan 79's
+own heading in `build_plan.md`, since criterion-driven scope beat the sentence count in the plan line.
+⚠️ **AND CORRECTED AGAIN 2026-12-14: the replacement sentence this step wrote called the
+in-Postgres `http_post` "unbounded", which the vendor read of the same day had already disproved.**
+Both that paragraph and `_shared/importBudget.ts`'s `PREAMBLE_BUDGET_MS` comment now say what the two
+bounds are — 5 s in C, inside an 8 s `statement_timeout` — instead of calling the term an
+assumption. **A step can satisfy its own instruction and still ship a false sentence**, which is what
+happened here: the instruction said *rewrite rather than delete*, and the rewrite was true of
+everything except the word the whole paragraph turns on.
 
 **Step 7 — the deploy and `BW`** (q7). The user's.

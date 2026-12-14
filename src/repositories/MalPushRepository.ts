@@ -90,13 +90,23 @@ export class PushInterruptedError extends Error {
  * `exchangeAuthorizationCode`, reached only by `mal-oauth-callback`. It is bounded now anyway (plan
  * 79 step 5 routes it through malProxy's 20 s `timedFetch`).
  *
- * **What is actually unbounded in front of this loop is the token refresh, which happens in
- * Postgres.** `getValidMalAccessToken` calls the RPC `mal_refresh_token_if_needed`, and that
- * function makes MAL's token call itself, inside one transaction, via `extensions.http_post` — and
- * no `http_set_curlopt` appears anywhere in supabase/migrations/, so whatever that extension's
- * default timeout is, it is the default. So the 30 s preamble above remains an **assumption** rather
- * than a bound, for mal-push as for mal-import. No chunk size defends against it; bounding it needs
- * a migration and is owed in build_plan.md, not fixed here.
+ * **The term in front of this loop is the token refresh, which happens in Postgres — and it IS
+ * bounded, which is the correction this paragraph has now had twice.**
+ * `getValidMalAccessToken` calls the RPC `mal_refresh_token_if_needed`, and that function makes
+ * MAL's token call itself, inside one transaction, via `extensions.http_post`. This comment used to
+ * end "so the 30 s preamble above remains an **assumption** rather than a bound", reasoning from
+ * the fact that no `http_set_curlopt` appears anywhere in supabase/migrations/. **The premise holds;
+ * the inference did not.** docs/research/pgsql-http-timeout.md (2026-12-06) measured the default at
+ * **5000 ms**, hardcoded in C rather than carried by the GUC — and `http.timeout_msec` defaults to
+ * `0` meaning "do not override", so reading the GUC alone concludes "unbounded" and is wrong.
+ * `service_role`'s inherited **8 s** `statement_timeout` bounds the whole statement on top of that,
+ * blocking curl call included, because Postgres' timeout handler ends in `kill(MyProcPid, SIGINT)`
+ * and that is the signal the extension hooks.
+ *
+ * **So the 30 s above is a budget for a term that cannot exceed ~8 s, and is 0 ms on any invocation
+ * that does not need a refresh.** No chunk size defends against it and none has to. A migration
+ * could still own the figure rather than inherit it, which is why the entry stays in
+ * build_plan.md's "What is still owed" — as ownership, not as a safety gap.
  */
 const PUSH_CHUNK_SIZE = 5;
 

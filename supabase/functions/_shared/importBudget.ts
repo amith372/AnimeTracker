@@ -47,16 +47,38 @@ export const RESPONSE_DEADLINE_MS = 150_000;
 export const SAFETY_MARGIN_MS = 20_000;
 
 /**
- * The preamble each phase pays before its loop starts — **a stated assumption, not a bounded
- * quantity, and `prd/65`'s sign-off is explicit that this plan does not discharge it.**
+ * The preamble each phase pays before its loop starts — **generous, and now known to be generous
+ * rather than merely hoped to be.**
  *
  * The list phase begins with `getValidMalAccessToken`, which calls the Postgres RPC
  * `mal_refresh_token_if_needed`; on a refresh **that function makes MAL's token call itself**, inside
- * one transaction, via `extensions.http_post` — and no `http_set_curlopt` appears anywhere in
- * `supabase/migrations/`, so whatever that extension's default timeout is, it is the default.
- * **Bounding it needs a migration and is a candidate, not a step here** (`build_plan.md`'s "What is
- * still owed"). Until then this figure is what the caps are derived against rather than something
- * the code guarantees.
+ * one transaction, via `extensions.http_post`. `prd/65`'s sign-off recorded that term as a *stated
+ * assumption this plan does not discharge*, on the ground that no `http_set_curlopt` appears
+ * anywhere in `supabase/migrations/` — that premise is still exactly true, **but the conclusion
+ * drawn from it was wrong, and the vendor read settled it the same day
+ * (`docs/research/pgsql-http-timeout.md`, 2026-12-06).**
+ *
+ * **Two independent bounds sit on it, neither of them ours.** pgsql-http's default is **5000 ms** as
+ * `CURLOPT_TIMEOUT_MS`, *hardcoded in C* (`http.c`:864-867, byte-identical from `v1.5.0` to
+ * `master`) rather than carried by the GUC — and the GUC is the trap, since `http.timeout_msec`
+ * defaults to `0` under an `if (g_timeout_msec > 0)` guard, so reading it and stopping concludes
+ * "unbounded", the opposite of the truth. Over the whole statement sits `service_role`'s inherited
+ * **8 s** `statement_timeout`, which is *not* inert against a blocking `curl_easy_perform`:
+ * Postgres' `StatementTimeoutHandler` ends in `kill(MyProcPid, SIGINT)`, the one signal pgsql-http
+ * hooks to abort a transfer.
+ *
+ * **So 30 s is budgeted for a term that cannot exceed ~8 s, with the http call inside it capped at
+ * 5 s — conservative, not unsound** — and on most invocations the term is **0 ms**, the function
+ * returning the cached token with no network call while it has more than five minutes left. A
+ * timeout *raises* (`XX000`), rolling the transaction back and leaving the stored tokens untouched,
+ * so the failure direction is fail-safe too.
+ *
+ * **What a migration here would buy is ownership of the number, not safety** — both bounds are
+ * defaults this repo does not set — and it stays a candidate rather than a step
+ * (`build_plan.md`'s "What is still owed"). Three facts remain unverified from this machine, all
+ * needing SQL or a stopwatch: the live extension version, whether the roles still carry Supabase's
+ * documented timeouts, and MAL's own token-endpoint latency — the last being the only one that
+ * could show five seconds is too *short*.
  *
  * Used for both phases though the `details` phase's preamble is strictly cheaper — it skips the token
  * RPC entirely (by design: anime details come from MAL's public client-id endpoint) and pays one auth
