@@ -1045,6 +1045,22 @@ reason to read each of these for what it actually needs before assuming it needs
   hand. And **clause 6 cannot prove the two messages are byte-identical to before** — only that each
   still appears for its own cause; the identity is held by `__tests__/trackedMatches.test.ts`.
 
+- [ ] **CD. Plan 85 — the public MyAnimeList proxies get a bound.** Letter claimed 2026-12-14 by
+  `prd/85-the-proxies-anyone-can-call.md`, which is **awaiting your sign-off**. **No body yet, and
+  that is deliberate** — the same way `BK`, `BM`, `BN`, `BZ`, `CB` and `CC` were each carried until
+  their plan was signed and built. **There is nothing for you to do on this line today.**
+
+  **Why the letter exists before the check does:** the plan's q1 offers four shapes, one of which is
+  **declining outright**, and the other three differ in whether a migration is involved. So what
+  this check will ask of you is not knowable until you answer q1 — under the decline it would ask
+  nothing at all, and the line would be struck rather than written. It is reserved so two sessions
+  cannot claim the same letter.
+
+  **What it will be, if the plan is signed in any building form:** Discover still pages normally
+  after a function deploy — the **regression half, which matters more than the ceiling half** — plus
+  one `curl` loop against `mal-discover` showing the refusal. ⚠️ **That second half needs the anon key
+  in a shell and is therefore yours**, and it is the only clause of it a session could not run.
+
 - [ ] **BZ. Plan 80 step 5 — a MAL link is now bound to the browser that started it; the push, the
   deploys and four real flows are yours.** Written 2026-12-11 (the letter was claimed 2026-12-10 by
   `prd/80` and carried no body until the PRD was signed and the code landed). **This is the security
