@@ -1050,8 +1050,8 @@ check the user runs, and stop.
 > ### A TENTH non-code sitting, 2026-12-14 — **the sweep came back empty for the tenth time, so a pick again, and the user took BOTH halves: the stale-pool correction AND round forty-eight's PRD**
 >
 > **Every `# Plan` heading was read in file order and the finding is unchanged.** Plan 85 and plans
-> 76-72 await sign-off, which is the user's; 84, 81, 82 and 80 are down to checks (`CC`, `CA`, `CB`,
-> `BY`/`BZ`); 79 to `BW`; 49 to `BX`; 66's two are SQL-editor reads; 55's is a deploy; 54's step 5 is
+> 76, 75, 73 and 72 await sign-off, which is the user's; 84, 81, 82 and 80 are down to checks (`CC`,
+> `CA`, `CB`, `BY`/`BZ`); 79 to `BW`; 49 to `BX`; 66's two are SQL-editor reads; 55's is a deploy; 54's step 5 is
 > gated on `BQ`; 41's step 3 is a gate-line re-run; 42 is gated on `AP`; 37's step 3 is abandoned; 3
 > is last; 83, 78, 60, 59, 57, 56, 53, 51, 50 and 47 are each down to a check or a device look.
 >
@@ -1104,7 +1104,18 @@ check the user runs, and stop.
 > **No letter for the correction half: the subject is one document, so it took none, and `CE` went to
 > `prd/86`** — the `BK`/`BM`/`BN`/`BZ`/`CB`/`CC`/`CD` precedent for a letter claimed by an unsigned
 > plan, carrying a `CHECKS.md` trail line and no body. The letter line was re-read twice, as the rule
-> requires. Gate: `npx tsc --noEmit` clean, `npx jest` **1,943 tests in 120 suites green, unchanged** —
+> requires. ⚠️ **AND THIS BLOCK'S OWN LETTER HEADING WAS STALE WITHIN THE HOUR, BY THIS SITTING'S OWN
+> HAND** — it was corrected to `CE` and then `CE` was claimed for `prd/86`, so it said `CE` while `CE`
+> was taken. Corrected to `CF` in the same sitting that broke it, and recorded rather than quietly
+> fixed, because it is the identical failure to the one this sitting came to repair: **the heading is
+> updated by the act that spends the letter, and nothing makes the two happen together.**
+> ⚠️ **A CONCURRENT SESSION SIGNED OFF AND BUILT PLAN 74 while this sitting ran** (`9c56b86`, the
+> commit directly beneath this one), so the sweep list above was two hours old when it was written
+> and is corrected: plan 74 is **built**, down to check `BH`, and no longer awaits sign-off. **No
+> collision this time** — `git commit --only -- <paths>` took exactly three files, verified by reading
+> the commit's own diff for the other session's content and finding none, which is the eighth
+> concurrent sitting and the first to check rather than discover.
+> Gate: `npx tsc --noEmit` clean, `npx jest` **1,943 tests in 120 suites green, unchanged** —
 > no test added, removed or renamed, and no source file touched. `build_plan.md` and `CHECKS.md` are
 > CRLF and were written back as CRLF, measured in **bytes** (`d.count(b'\r\n')` against
 > `d.count(b'\n')`); `prd/86` is LF like every other PRD.
@@ -1238,7 +1249,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`CE`** — ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CF`** — ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
