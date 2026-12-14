@@ -725,7 +725,7 @@ check the user runs, and stop.
 > precedent `BK`, `BM` and `BN` set. ~~**So the next free letter is `CA`.**~~ **ADVANCED AGAIN THE
 > SAME SITTING, 2026-12-10: `CA` went to plan 81 (the sweep rotation, built) and `CB` to `prd/82`,
 > awaiting sign-off, so the next free letter is `CC`.** **STILL `CC` after plan 83, 2026-12-11 — that plan took
-> NO LETTER, its subject being a document.** **ADVANCED 2026-12-11: `CC` WENT TO `prd/84` (plan 84, the MAL-account password), which awaits sign-off and so carries a `CHECKS.md` trail line and NO BODY — the precedent `BK`, `BM`, `BN`, `BZ` and `CB` all set. So the next free letter is `CD`.** **`CC` GAINED ITS BODY the same day** — plan 84 was signed off and built on 2026-12-11, so that letter followed `BZ` and `CB` in getting a real check rather than a trail line. **STILL `CD` after the 2026-12-13 `SPECS.md` drift repair, which took NO LETTER, its subject being a document — and still `CD` after the 2026-12-14 `deleted_at` orphan and the ninth non-code sitting's preamble-comment fix, both documents too.** **ADVANCED 2026-12-14: `CD` WENT TO `prd/85` (plan 85, the public MAL proxies), round forty-seven's pick, which awaits sign-off and so carries a `CHECKS.md` trail line and NO BODY — the precedent `BK`, `BM`, `BN`, `BZ`, `CB` and `CC` all set. So the next free letter is `CE`.** The read was of the working tree: this line and `CHECKS.md`'s own `CA`/`CB`/`CC` lines, all three of which said `CD` free. Both reads were of the working tree — this line and `CHECKS.md`'s `CC` body. Both reads were of the working tree — this line and `CHECKS.md`'s trail — and both said `CC` free. **`BZ` and `CB` each GAINED their bodies the same day** without taking a new letter, their plans having been signed off and built. Both reads of the working tree again, and
+> NO LETTER, its subject being a document.** **ADVANCED 2026-12-11: `CC` WENT TO `prd/84` (plan 84, the MAL-account password), which awaits sign-off and so carries a `CHECKS.md` trail line and NO BODY — the precedent `BK`, `BM`, `BN`, `BZ` and `CB` all set. So the next free letter is `CD`.** **`CC` GAINED ITS BODY the same day** — plan 84 was signed off and built on 2026-12-11, so that letter followed `BZ` and `CB` in getting a real check rather than a trail line. **STILL `CD` after the 2026-12-13 `SPECS.md` drift repair, which took NO LETTER, its subject being a document — and still `CD` after the 2026-12-14 `deleted_at` orphan and the ninth non-code sitting's preamble-comment fix, both documents too.** **ADVANCED 2026-12-14: `CD` WENT TO `prd/85` (plan 85, the public MAL proxies), round forty-seven's pick, which awaits sign-off and so carries a `CHECKS.md` trail line and NO BODY — the precedent `BK`, `BM`, `BN`, `BZ`, `CB` and `CC` all set. So the next free letter is `CE`.** **ADVANCED 2026-12-14, THE SAME DAY: `CE` WENT TO `prd/86` (plan 86, the timestamp nobody reads), round forty-eight's pick, which awaits sign-off and so carries a `CHECKS.md` trail line and NO BODY — the precedent `BK`, `BM`, `BN`, `BZ`, `CB`, `CC` and `CD` all set. So the next free letter is `CF`.** That read was of the working tree twice over — this line and `CHECKS.md`'s own `CD` body line — and both said `CE` free; the correction half of that sitting took no letter at all, its subject being one document. The read was of the working tree: this line and `CHECKS.md`'s own `CA`/`CB`/`CC` lines, all three of which said `CD` free. Both reads were of the working tree — this line and `CHECKS.md`'s `CC` body. Both reads were of the working tree — this line and `CHECKS.md`'s trail — and both said `CC` free. **`BZ` and `CB` each GAINED their bodies the same day** without taking a new letter, their plans having been signed off and built. Both reads of the working tree again, and
 > both said `CA`. The earlier pair were of the
 > working tree — this line and `CHECKS.md`'s trail — and both said `BY`; `git log` held nothing a
 > session here did not write, and the tree held no other session's files.
@@ -1047,6 +1047,68 @@ check the user runs, and stop.
 > eleven `check-*.mjs` beside it; `DESIGN.md` is LF and stayed LF** — all measured in bytes, never
 > with `grep -c $'\r'`, the trap the block above records.
 >
+> ### A TENTH non-code sitting, 2026-12-14 — **the sweep came back empty for the tenth time, so a pick again, and the user took BOTH halves: the stale-pool correction AND round forty-eight's PRD**
+>
+> **Every `# Plan` heading was read in file order and the finding is unchanged.** Plan 85 and plans
+> 76-72 await sign-off, which is the user's; 84, 81, 82 and 80 are down to checks (`CC`, `CA`, `CB`,
+> `BY`/`BZ`); 79 to `BW`; 49 to `BX`; 66's two are SQL-editor reads; 55's is a deploy; 54's step 5 is
+> gated on `BQ`; 41's step 3 is a gate-line re-run; 42 is gated on `AP`; 37's step 3 is abandoned; 3
+> is last; 83, 78, 60, 59, 57, 56, 53, 51, 50 and 47 are each down to a check or a device look.
+>
+> ⚠️ **WHAT THE SWEEP DOES NOT SEE IS THE REGISTER IT SWEEPS. "What is still owed" held an entry that
+> had been RESOLVED, STRUCK AND CORRECTED ELSEWHERE IN THIS SAME FILE SINCE 2026-11-20, and still read
+> as live.** `api_cache` rows overwritable by any signed-in account — *"this one IS a candidate"* —
+> was taken as `prd/47` / plan 61 and shipped on 2026-11-26
+> (`20261126000000_api_cache_write_provenance.sql`, key-scoped RLS plus the server-side write-back),
+> applied and deployed 2026-12-06. The banner's round-thirty-six pool has carried the struck copy for
+> three weeks. **The same entry, in the same file, in two states — and a round sweeping the register
+> would have designed from the wrong one.** Three of its clauses were false in ways worth keeping
+> rather than deleting: "the only honest fixes are Postgres-side" (no Postgres-side mechanism can
+> validate *provenance* at all), "it shares nothing with plan 60" (the sibling `typeof id` fix rode in
+> on plan 61 step 4 for exactly that reason), and its own suspect-comment instruction, already
+> discharged. Its key example had drifted too — `browse:v2:`, where `BROWSE_CACHE_VERSION` is and was
+> `v1`.
+>
+> **Six corrections, no code.** (1) That entry, struck and rewritten with what actually shipped and
+> what is left as an accepted **residual** rather than a candidate. (2) **The letter heading was FIVE
+> LETTERS STALE** — *"Letter for the next check written: `BY`"*, where `BY` through `CD` are all
+> claimed and `CE` is free; the heading a session reads to claim a letter, in a file that records
+> three collisions over letters, and the advancing trail lives in a 2026-12-10 paragraph instead.
+> (3) **"One PRD per sitting" said round forty-six and "seven PRDs await sign-off (72-77 and 65)"** —
+> two rounds and two sign-offs out of date, plan 77 having been signed and built 2026-12-07 and plan
+> 79 (`prd/65`) built out to `BW`. **The block whose whole job is to tell the next session what to
+> write is the one that goes stale unnoticed**, because writing a PRD updates that plan's heading and
+> not this. (4) The §4(c) bullet's *"The app has none — confirmed in code … no report surface anywhere
+> in `app/` or `src/`"*, present tense, **two sentences after saying plan 32 built one** — false since
+> 2026-11-09 (`src/domain/contact.ts`, with the address rendered at `app/onboarding/account.tsx` and
+> `app/onboarding/privacy.tsx`), now dated as history. (5) The issue-tracker entry whose **heading said
+> "three of the five" while its own body said "none of the five"** — the body is right, re-measured
+> against the installed set. (6) Phase 13 finding 1's **12 inline `renderItem` closures → 13**; the
+> zero `React.memo` still holds.
+>
+> **THE LESSON, and it is new rather than a restatement: the sweep and the register are different
+> surfaces, and nine sittings have swept only one of them.** Every empty sweep since 2026-12-03 read
+> `# Plan` headings. Not one re-measured "What is still owed", which is where a round goes when the
+> sweep comes back empty — so the one document a pick is chosen from is the one nothing checks.
+> **Four of today's six corrections are in it.**
+>
+> **AND ROUND FORTY-EIGHT'S PRD IS WRITTEN: `prd/86-the-timestamp-nobody-reads.md`, plan 86**, taken
+> from this register the moment it was corrected — `user_library_meta.last_sync_at`, written twice and
+> read never. **Re-measuring it is what made it worth a PRD rather than a line**: plan 81 added
+> `mal_accounts.last_swept_at` on 2026-12-11, so there is now a column that genuinely means "when the
+> sweep last ran" sitting beside a similar-sounding one that does not and has no reader. And the repo
+> **already decided this question once on this same table and decided the other way** —
+> `privacy_notice_accepted_at` is write-only *on purpose*, documented at `AnimeRepository.ts`:604-607
+> — which is why that plan's q1 offers declining as a live option. See plan 86's heading.
+>
+> **No letter for the correction half: the subject is one document, so it took none, and `CE` went to
+> `prd/86`** — the `BK`/`BM`/`BN`/`BZ`/`CB`/`CC`/`CD` precedent for a letter claimed by an unsigned
+> plan, carrying a `CHECKS.md` trail line and no body. The letter line was re-read twice, as the rule
+> requires. Gate: `npx tsc --noEmit` clean, `npx jest` **1,943 tests in 120 suites green, unchanged** —
+> no test added, removed or renamed, and no source file touched. `build_plan.md` and `CHECKS.md` are
+> CRLF and were written back as CRLF, measured in **bytes** (`d.count(b'\r\n')` against
+> `d.count(b'\n')`); `prd/86` is LF like every other PRD.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -1176,7 +1238,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`BY`** — ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CE`** — ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -1311,9 +1373,15 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
-> **Round forty-six is written: `prd/65`, plan 79, 2026-12-05.** So the next one to write is round
-> forty-seven's, and **seven PRDs now await sign-off (72-77 and 65)** — which is the standing
+> **Round forty-seven is written: `prd/85`, plan 85, 2026-12-14.** So the next one to write is round
+> forty-eight's, and **six PRDs now await sign-off (72-76 and 85)** — which is the standing
 > argument for a sitting spending itself on a sign-off instead.
+> ⚠️ **This block said "round forty-six … `prd/65` … seven PRDs (72-77 and 65)" until 2026-12-14**,
+> which was two rounds and two sign-offs out of date: plan 77 was signed and built 2026-12-07 and
+> plan 79 (`prd/65`) is built out to check `BW`, so neither was ever waiting on a sign-off by the
+> time a later session read this. **The block whose whole job is to tell the next session what to
+> write is the one that goes stale unnoticed**, because a session writing a PRD updates its own
+> plan's heading and not this.
 >
 > ### Plan 37 step 3 is closed as abandoned
 >
@@ -3457,8 +3525,11 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   whose label already counts — and with two numbers that can disagree, since the label reads the
   consecutive run and the track draws the plain tally. `prd/19-the-track-nobody-hears.md`'s finding
   1, and `meterAnnouncement` is where the rule now lives.
-- **Three of the five issue-tracker skills `docs/agents/issue-tracker.md` is written for are not
-  installed.** `to-spec`, `to-tickets`, `implement-spec`, `wayfinder` and `triage` are the consumers
+- **NONE of the five issue-tracker skills `docs/agents/issue-tracker.md` is written for is
+  installed — this entry said "three of the five" in its own heading while its own body said
+  "none of the five", and the body is the one that is right. Re-measured against the installed set
+  2026-12-14 (round forty-eight): zero of the five.** `to-spec`, `to-tickets`, `implement-spec`,
+  `wayfinder` and `triage` are the consumers
   of that file, and none of the five is in the installed set — which plan 25 had already declined
   all five by name, for the reason that this file's contract is one step, one check, stop. The file
   was still written, because what it mainly does is tell *any* agent not to invent a tracker, and
@@ -3522,7 +3593,12 @@ Carried forward from finished work. Most are not scheduled and most are not conf
     plan 32, which was built out 2026-11-09** — `src/domain/contact.ts`, the Account screen, the
     privacy notice and the share-page footer, with the two documents that describe it to MAL.
     **What is left of it is its two unrun checks and the decision to send**, and it was the
-    prerequisite to sending the §4(b) notice per that decision. **The app has none — confirmed in code**, not merely unrecorded: no `mailto:`, no
+    prerequisite to sending the §4(b) notice per that decision. ⚠️ **The next sentence is HISTORY,
+    and it read as present tense until 2026-12-14** — it says the app has no report surface, two
+    sentences after saying plan 32 built one, and it is false today: `src/domain/contact.ts` exists
+    and the address is rendered at `app/onboarding/account.tsx` and `app/onboarding/privacy.tsx`.
+    **As it stood on 2026-11-08, before plan 32:** the app had none — confirmed in code, not merely
+    unrecorded: no `mailto:`, no
     contact line, no report surface anywhere in `app/` or `src/`. The share link is the surface that
     creates something reportable, so this arrived with plan 4. **The PRD's own finding is that one
     published address closes three rows, not one** — §4(c), plus §4(f)'s contact and complaint
@@ -3708,36 +3784,77 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   **out of plan 60 on purpose** — folding it in would make a one-function plan a four-function one.
   Cheap enough that it belongs in whichever plan next touches those two files rather than as a PRD of
   its own. **A fix, not a candidate** (`CLAUDE.md`: a fix needs no PRD).
-- **`api_cache` rows can be overwritten with arbitrary values by any signed-in account — found by
-  round thirty, NOT folded into plan 60, and this one IS a candidate.** The reading is paid for:
-  `20260812000000_direct_postgres.sql`:65-74 gives `authenticated` both `insert` and `update` with
-  `with check (true)` and `using (true)`, so **any account can replace the `json` of any existing
-  row**, and `api_cache` is shared across every account and `anon`-readable by design (`:76`). The
-  key *shape* is constrained (`api_cache_key_shape`) and the payload is size-capped at 200 KB, and
-  `fetched_at` is trigger-stamped against the pinned-row attack the migration already anticipated —
-  **but nothing constrains the value**, so a warm `browse:v2:season:2026:fall:0` can be replaced with
-  anything that parses, and every other account and every share-link viewer then reads it.
-  **What makes it a candidate rather than a note:** email/password sign-up is open and anonymous
-  sign-in is enabled, so the writer need not be the owner of anything. **What makes it small:** the
-  only honest fixes are Postgres-side (a narrower `update` policy, or `insert`-only with the
-  `service_role` prune doing the replacing), not proxy-side — so it shares nothing with plan 60 and
-  was kept out of it. **One claim in that migration's own comment is suspect and was not verified:**
-  it says "a guest's cache write always fails", which reads as pre-Phase-12 — a Supabase anonymous
-  user holds the `authenticated` role, not `anon`. **Check that before designing from it**; if the
-  comment is wrong it is also a `prd/36`-class stale comment.
+- ~~**`api_cache` rows can be overwritten with arbitrary values by any signed-in account — found by
+  round thirty, NOT folded into plan 60, and this one IS a candidate.**~~ — **TAKEN AND SHIPPED as
+  `prd/47` / plan 61, 2026-11-26. STRUCK HERE 2026-12-14 (round forty-eight), because this register
+  still read it as live while the banner's own round-thirty-six pool had carried the struck,
+  corrected copy since 2026-11-20** — the same entry, in the same file, in two states. **A future
+  round sweeping this section would have designed from the wrong one**, which is the whole hazard
+  "re-measure an owed entry before carrying it" exists for.
+  **What shipped, and it is not what this entry prescribed.**
+  `20261126000000_api_cache_write_provenance.sql` replaced both `with check (true)` policies with
+  **key-scoped** ones (`key ~ '^(browse|resolve):'`, on `using` as well as `with check`, so a
+  `detail:` row cannot be rewritten *as* a `browse:` key by the longer route), and plan 61 steps 2-4
+  moved the `detail:`/`recs:` write-back into the Edge Functions that hold the MAL credential. Both
+  were applied and deployed together on 2026-12-06 — the push and the deploy are a pair, and the
+  banner says why.
+  **Three of this entry's claims were false, and they are kept rather than deleted because each is
+  the reasoning a session would repeat.** (1) *"The only honest fixes are Postgres-side"* — **no
+  Postgres-side mechanism can validate provenance at all**: a constraint sees one row's `key` and
+  `json` and cannot tell a response MAL served from one a client invented, so the strongest
+  Postgres-only guard (bind `json->>'id'` to the key's id) is satisfied completely by a fabricated
+  row with the right id and a wrong everything-else. The fix had to be *authorship*. (2) *"It shares
+  nothing with plan 60"* — the two sibling proxies' loose `typeof id` check rode in on plan 61 step
+  4 precisely because that step touched those two files. (3) The suspect comment was **right to be
+  suspect and is already corrected**: a Supabase anonymous sign-in carries `role=authenticated` with
+  `is_anonymous: true`, so a guest's writes land like anyone else's, and
+  `20260812000000`:60-76 now says so in place (DDL untouched, that file being applied everywhere).
+  **Its key example had drifted too** — `browse:v2:…`, where `BROWSE_CACHE_VERSION` is and was `v1`.
+  **What is left is a RESIDUAL, not a candidate, and it is recorded where the grant is rather than
+  here:** a client may still write `browse:` and `resolve:` rows for everyone, so a poisoned
+  `browse:` row shows wrong tiles in Discover and a poisoned `resolve:` row mismaps one title. That
+  is accepted, bounded and deliberate — `resolve:` is client-derived by a convention decision
+  already taken (`CLAUDE.md`: Edge Functions are MAL proxies, never a second home for domain logic),
+  and `browse:` was scoped out because poisoning it reaches one screen rather than *stored* state.
+  **Read `20261126000000`'s header before widening those policies**; it is written for exactly that
+  reader.
 - **`user_library_meta.last_sync_at` is written in two places and read in none — found by round
-  forty-three, 2026-11-29, deliberately NOT folded into plan 76.** `AnimeRepository.ts`:530
-  (`markInitialImportComplete`) and :631 (the additive sync's bookkeeping) both write it; a
-  full-repo grep returns six hits and **not one of them is a read** — the other four are the
-  column definition, two of its own comments and `SPECS.md`:72. **This is the same shape as the
+  forty-three, 2026-11-29, deliberately NOT folded into plan 76. RE-MEASURED 2026-12-14 (round
+  forty-eight) and it STILL HOLDS, which is why it was promoted rather than struck** — see the
+  figures below for what moved. `AnimeRepository.ts`:**620** (`markInitialImportComplete`) and
+  :**794** (the additive sync's bookkeeping) both write it; a full-repo grep returns **ten** hits and
+  **not one of them is a read** — the other eight are the column definition
+  (`20260812000000_direct_postgres.sql`:114), the two writes' own comments (:614, :786),
+  `SPECS.md`:**81**, and three in `prd/62`, which is the PRD that found it and did not take it.
+  ⚠️ **Every figure in the original sentence had drifted** — both line numbers by ~160 lines, the
+  grep count from six to ten, and `SPECS.md`:72 to :81 — **and not one of the drifts changes the
+  finding**, which is the distinction worth keeping: a stale citation is a repair, a stale *fact* is
+  a retirement, and these are the first kind. **This is the same shape as the
   error guardrail #6 records in as many words** about `user_metadata.mal_user_id` ("written in
   four places and read in none"), which is the precedent for what to do about it. It is also
   **misnamed for the one job anyone would want it for**: it means "when the user last pressed
-  Check for new seasons", never "when the sweep last ran" — the cron path writes no timestamp
-  anywhere, which is *why* `prd/52` q1 (has the monthly-sync cron ever fired at all?) cannot be
-  answered from this machine. **Kept out of plan 76 on purpose:** it reaches a client
+  Check for new seasons", never "when the sweep last ran".
+  ⚠️ **THE CLAUSE THAT FOLLOWED THAT ONE IS NOW FALSE, and its correction is what makes this entry
+  worth a PRD rather than a line.** It said *"the cron path writes no timestamp anywhere, which is
+  why `prd/52` q1 (has the monthly-sync cron ever fired at all?) cannot be answered from this
+  machine"*. **`20261211000000_sweep_rotation.sql` (plan 81, 2026-12-11) added
+  `mal_accounts.last_swept_at` and `series.last_swept_at`, and `mal-monthly-sync` stamps both**
+  (`index.ts`:330 and :355) — so the cron now records exactly when it last looked at each account,
+  and that migration's own header says in terms that "when was this account last looked at" is a
+  question worth being able to answer. `prd/52` q1's conclusion survives, but **for a different
+  reason**: the fact is recorded and the obstacle is that reading it needs the SQL editor nobody
+  here has, not that nothing writes it.
+  **So the shape changed while this entry sat still.** There is now a column on `mal_accounts` that
+  genuinely means "when the sweep last ran", and `user_library_meta.last_sync_at` is a
+  similar-sounding neighbour that means something else and has no reader — which is a sharper
+  defect than "written twice, read never", and a worse one to leave for whoever next needs a sync
+  time.
+  **Kept out of plan 76 on purpose:** it reaches a client
   repository, a migration and `SPECS.md` §6, and folding it would make a one-screen plan a
   three-layer one — the standing lesson. Plan 76's q5 can pull it in; the default is no.
+  **PROMOTED 2026-12-14 — it is `prd/86-the-timestamp-nobody-reads.md` and plan 86 now, round
+  forty-eight's pick. Read the PRD's findings beside this entry, not instead of it: three of its
+  clauses did not survive measurement, and they are corrected above rather than deleted.**
 - **Phase 13's finding 2 is ALREADY FIXED, and the entry above should not be read as live —
   measured 2026-11-29 by round forty-three.** `PLAN.md`:154-163 calls `useCatchUp` "unmemoized
   and the root cause of a bug already documented in-repo", and names it as the one finding to
@@ -3746,7 +3863,8 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   the **fix** rather than the bug and cites the same structural-sharing rule the backlog
   prescribes. **So Phase 13's own suggested order is spent**, and a round picking that candidate
   starts from finding 1, which IS live and was re-measured the same day: **zero `React.memo`
-  anywhere in `app/` or `src/`**, against **12 inline `renderItem` closures**. Finding 3
+  anywhere in `app/` or `src/`**, against **13 inline `renderItem` closures** (12 when that
+  sentence was written; re-measured 2026-12-14 and the zero still holds). Finding 3
   (`SquareCheckbox` building its style inline) is live too; finding 5's `elevation` bullet is
   mostly paid, plan 28 step 2 having moved it into `Palette`/`depth()` with only
   `app/(tabs)/_layout.tsx`:46 and `AppSearchbar.tsx`:71 left as raw literals.
@@ -4036,6 +4154,18 @@ a day. **Every ordering constraint is stated in the heading of the plan it binds
 nothing here repeats them. **A plan whose last check has cleared is compressed into "The finished
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
+
+# Plan 86 — The timestamp nobody reads · **AWAITING SIGN-OFF, written 2026-12-14.** Round forty-eight's pick. Seven questions, **q1 asked alone as a step-0 gate** — it decides whether this is a deletion, a documented records value, a decline or a new screen reader, and **q1 (c) is DECLINING, offered as a live option because this repo has already decided once that an unread column on this very table is correct.** Check `CE` claimed. No new dependency, no Edge Function touched, no domain logic moved, and under three of the four answers no screen changes at all. A migration only under q1 (a), written and not pushed.
+
+`prd/86-the-timestamp-nobody-reads.md`. ⚠️ **IT CORRECTS THE POOL ENTRY IT CAME FROM — THE FIFTH ROUND RUNNING AN INHERITED ENTRY NEEDED CORRECTING RATHER THAN BUILDING FROM.** The core finding holds (`user_library_meta.last_sync_at` is written at `AnimeRepository.ts`:620 and :794 and read by nothing — `fetchLibraryMeta`:573 names three columns and this is not one of them). Three things around it did not hold.
+
+**(1) Every figure in the entry had drifted** — both line numbers by ~160, the grep count from six to ten, `SPECS.md`:72 to :81 — **and not one drift changes the finding**, which is the distinction: a stale citation is a repair, a stale fact is a retirement.
+
+⚠️ **(2) "The cron path writes no timestamp anywhere" IS NOW FALSE, AND THAT IS THE FIND.** Plan 81's `20261211000000_sweep_rotation.sql` added `mal_accounts.last_swept_at` and `series.last_swept_at`, stamped by `mal-monthly-sync`:330 and :355, and that migration's header says in terms that *"when was this account last looked at" is a question worth being able to answer*. **So the defect is sharper than the entry's title: not a dangling write but a NEAR-SYNONYM** — a column that means "when the sweep last ran" now exists on another table, while the similar-sounding one means "when the user last pressed a button" and has no reader. `prd/52` q1's conclusion survives for a **different reason**: the fact is recorded, and the obstacle is that reading it needs the SQL editor nobody here has.
+
+✅ **(3) THE REPO ALREADY DECIDED THIS ONCE, ON THIS SAME TABLE, AND DECIDED THE OPPOSITE WAY** — found by reading the code, not by designing. `privacy_notice_accepted_at` is written on both consent branches, read by nothing, and `AnimeRepository.ts`:604-607 says that is deliberate: *"a records value with no reader, and selecting a column no gate consults would only invite one."* **So "written and never read" is not by itself a defect here**, which is why q1 (c) is a live option and why the entry's cited precedent (guardrail #6's `user_metadata.mal_user_id`, which was written `null`) is the further of the two rather than the nearer.
+
+**Criterion 2 is the one thing the plan may not finish without, and it holds under EVERY answer including the decline:** a comment and a `SPECS.md` sentence that make it impossible to reach for the wrong one of the two columns. **q1 (d) — give it a reader — is priced rather than hinted at:** there is **no date formatter anywhere in `app/` or `src/`** (verified 2026-12-14: zero hits for `toLocaleDateString`, `toLocaleString`, `Intl.DateTimeFormat`, `date-fns`, `dayjs`), so a visible timestamp is a new formatting surface, a relative-time decision and an i18n question. **q5 declines a test on measured grounds**: a test asserting the *absence* of a read goes red the day someone legitimately adds one, so the fact is written once instead — `CLAUDE.md`'s rule, applied rather than cited.
 
 # Plan 85 — The proxies anyone can call · **AWAITING SIGN-OFF, written 2026-12-14.** Round forty-seven's pick. Seven questions, q1 asked alone as a **step-0 gate** — it decides whether this is a cache plan, a ceiling plan, both, or a paragraph — and **q1 (d) is DECLINING, offered as a live option rather than a formality.** Check `CD` claimed. One Edge Function, one import-free `_shared/` module with a test, one `SPECS.md` §4 sentence, and a migration only under q1 (a)/(c). No new dependency, no screen touched, no domain logic moved server-side.
 
