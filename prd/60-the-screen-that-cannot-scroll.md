@@ -1,5 +1,16 @@
 # prd/60 — The screen that cannot scroll
 
+**SIGNED OFF AND BUILT 2026-12-14. Steps 1-4 are done; what is left is check `BH`, which is why this
+file is still here.** All seven questions as recommended — q1 (a) scroll alone, q2 (a) into flow,
+q3 (a) both platforms, q4 (a) the script, q5 (a) the with-error pass, q6 (a) `DESIGN.md` corrected
+here, q7 (a) the 240px floor. ⚠️ **One deviation, decided by the user at the build rather than taken
+by the session: q2 (a) and success criterion 4 cannot both hold**, because any in-flow attribution
+takes height out of the box the column centres in, and as the last child of that column the line
+climbs ~204px at a 900px window. The wrapper is therefore **replaced rather than deleted** — a
+`flexGrow` column takes the controls, the line sits below it at `paddingBottom: 24` so its bottom
+edge is still `H − 24`, and **the column sits 26px higher at every height**, which is the one
+accepted visible change. See `build_plan.md`'s banner block for the arithmetic as it was put.
+
 Round forty-one, 2026-11-29. **Inherited candidate**, and the oldest live entry in "What is still
 owed": raised 2026-11-21 during plan 48 step 2, where it was measured at six viewport heights, and
 carried at the **top** of that list ever since precisely so that it would not be read as one of the

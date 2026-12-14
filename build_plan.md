@@ -991,6 +991,62 @@ check the user runs, and stop.
 > about Deno `fetch`), and `__tests__/importBudget.test.ts`:229 (accurate, about a bare `fetch`
 > rather than the Postgres term).
 >
+> ### Asked for a coding-only step, 2026-12-14 — **the sweep came back empty on the code side for the TENTH sitting running, so the user signed PLAN 74 off and all four of its steps landed**
+>
+> **Every `# Plan` heading was read in file order and it agrees with the two blocks above.** Plans
+> 85, 76, 75, 73 and 72 await sign-off; 83, 84, 81, 82, 80, 79, 78, 60, 59, 57, 56, 53, 51, 50, 49
+> and 47 are down to a check or a device look; 37's step 3 is abandoned; 41's step 3 is a gate-line
+> re-run; **42 and 54 step 5 are gated on `AP` and `BQ`, both re-measured as still unticked in
+> `CHECKS.md` rather than carried**; 66's two are SQL-editor reads; 55's is a deploy; 3 is last. **So
+> a coding "continue" was a PICK**, offered as the four waiting plans whose code this machine can
+> build, and **they took 74** — the one whose subject is a confirmed, measured defect.
+>
+> **Signed off in the sitting, all seven questions as recommended**, q1 asked alone first as `prd/60`
+> requires. **Steps 1-4 then landed in the same sitting**, which is all of this plan's code, its
+> `DESIGN.md` line and its bookkeeping. **What is left is check `BH`**, five clauses, written into
+> `CHECKS.md`; no new letter, the PRD having claimed `BH` on 2026-11-29, so **`CE` stays free**.
+>
+> ⚠️ **THE SIGN-OFF'S OWN ANSWERS CONTRADICTED ITS OWN SUCCESS CRITERION, AND THE BUILD IS WHERE THAT
+> SURFACED — which is the fifth round running that a PRD needed correcting rather than building
+> from.** q2 (a) puts the attribution line *into flow*; criterion 4 says nothing may change at any
+> height that already works. **Both cannot hold**: today the 400px column centres in the whole
+> height `H` while the line floats at `bottom: 24`, so any in-flow line takes height out of the box
+> the column centres in — and made the last child of the centred column it climbs **~204px at a
+> 900px window**, directly under the account link. The arithmetic was put to the user with three
+> options rather than resolved in the code, and **they took the middle one: q2 (a)'s substance with
+> the wrapper REPLACED rather than deleted.** The controls take a `flexGrow` column, the line sits
+> below it, its bottom edge stays at `H − 24`, and **the whole column sits 26px higher at every
+> height** — the one accepted visible change, stated at the site, in the check and here rather than
+> discovered by the user. This screen is therefore the tenth `MalAttribution` call site and the only
+> one that still carries a style key of its own.
+>
+> **Criterion 4 is also the reason q1 (a) was the right answer twice over.** Adopting the sibling
+> idiom (q1 (b)) would have put a 480px box round the brand mark and the pill — a visible change on
+> a wide window — and it would have made `DESIGN.md`:261 literally true as a *side effect*, which is
+> plan 51 criterion 7's named trap. So the documentation is what was corrected (step 3, q6 (a)): that
+> line now says three of the four onboarding screens cap and centre, and that **login is the
+> exception on purpose**, capping its three *text* blocks individually while its controls shrink-wrap.
+>
+> **The check is a script plus a drag, and the script is the only one of the two that can see the
+> bug.** `scripts/capture/check-login-short.mjs` sweeps 22 heights from 900 to 240 (q7 (a)), at each
+> one scrolls each of the three controls into view and hit-tests its centre with `elementFromPoint`,
+> then does the whole sweep again with a server error showing (q5 (a)) because every threshold rises
+> when that fourth line is on screen. **Its one derived number is taken at 900px, where nothing
+> overflows** — the column's height plus the attribution block's — and every "should it scroll?"
+> below is that figure against the window, never the page's own `scrollHeight` compared with itself.
+> **A script that asked the page whether it thinks it should scroll would pass on any behaviour at
+> all.** Its header states what it cannot prove: the DOM in headless Chromium at one width, not a
+> phone, and **not criterion 4's pixel-identity, because today's code is gone** — what it asserts in
+> its place is the two invariants the fix promised (`H − 24`, and the column centred in `H − 52`).
+>
+> **No unit test stands behind any of this and none was written**: `__tests__/` imports
+> `@/components` zero times, there is no component-rendering infrastructure, and `prd/60`'s
+> Constraints say so up front. Gate: `npx tsc --noEmit` clean, `npx jest` **1,943 tests in 120 suites
+> green, the same counts as before** — nothing added or removed, which is the point. **`login.tsx`
+> was CRLF in the working tree and was written back as CRLF; the new `.mjs` is LF, matching the
+> eleven `check-*.mjs` beside it; `DESIGN.md` is LF and stayed LF** — all measured in bytes, never
+> with `grep -c $'\r'`, the trap the block above records.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -3163,6 +3219,19 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   open the app and act", not "you are gone for good". **If it is ever picked up, it wants a PRD** —
   what is stored, who reads it and when, is exactly the sort of decision `CLAUDE.md` says starts
   with one.
+- ✅ **CLOSED 2026-12-14 — BUILT. The login screen is unusable below a 504px viewport.** Plan 74's steps 1-4 all
+  landed in one sitting, so this entry is history rather than a candidate: it was **the oldest live entry in this
+  list and its only confirmed defect**, carried from 2026-11-21. What it got right: the 504, the arithmetic behind it,
+  the mark leaving the top below 400, and the fix *direction*. What had to be corrected before anything was built,
+  and both corrections are kept because a later reader needs them — **finding 2**, the absolute positioning is
+  `login.tsx`'s own wrapper and **not** `MalAttribution`, which holds no positioning at all and is rendered in flow at
+  nine other sites (so this was one screen, not a shared component); and **finding 3**, which corrects a DIFFERENT
+  entry that stays — the 2026-11-12 sweep's note that the attribution covered `privacy.tsx`'s button at a 200px
+  viewport cannot be right, since that screen renders the line in flow inside a `ScrollView` and
+  `git log -S"position: 'absolute'"` over it returns no commits. **And the entry's one word that must not be built
+  is "or"**: finding 4 shows a `ScrollView` alone relocates the overlap instead of removing it, so the two fixes it
+  offered as alternatives were both required. What is left of plan 74 is check `BH`. The entry, as plan 48 step 2
+  left it:
 - **The login screen is unusable below a 504px viewport — PROMOTED, 2026-11-29.** It is
   `prd/60-the-screen-that-cannot-scroll.md` and **plan 74** now, round forty-one's pick, awaiting
   sign-off. The entry is kept below in full, because the plan's Scope depends on the boundary it
@@ -4701,7 +4770,7 @@ resolves through the citation key and **must not be "fixed"**), plan 36, the alg
 by q6), and **a lint rule** — this repo's loop is `npx jest` + `npx tsc --noEmit`, and adding a lint
 step to enforce one rule starts a convention rather than ending one.
 
-# Plan 74 — The screen that cannot scroll · **AWAITING SIGN-OFF, written 2026-11-29. Seven questions, q1 asked alone and gating every file touched (step 0), check `BH` claimed. One screen, one script, and exactly one line of either `DESIGN.md` or the container style — never both. No migration, no Edge Function change, no new dependency, no native behaviour change. It is the first plan in this file whose subject is a CONFIRMED defect carried in "What is still owed" rather than a candidate brought by a round**
+# Plan 74 — The screen that cannot scroll · **SIGNED OFF AND BUILT 2026-12-14, all four steps in one sitting — every line of code this plan has, its `DESIGN.md` line and its bookkeeping. WHAT IS LEFT IS CHECK `BH`, which takes NO new letter (the PRD claimed it 2026-11-29) and needs NO migration and NO function deploy.** All seven questions as recommended, q1 asked alone first. ⚠️ **AND THE ANSWERS CONTRADICTED CRITERION 4 — see the banner block for the arithmetic and the resolution the user chose.** q2 (a) moves the attribution line into flow; criterion 4 forbids any change at a height that works today; the 400px column centres in the whole of `H` while the line floats at `bottom: 24`, so **in flow as the last child of that column the line climbs ~204px at a 900px window.** Resolved by the user rather than in the code: the wrapper is **replaced, not deleted** — a `flexGrow` column takes the controls, the line sits below it with `paddingBottom: 24` so its bottom edge is still `H − 24`, and **the column sits 26px higher at every height**, the one accepted visible change, stated at the site, in `CHECKS.md` and in the banner. This screen is the **tenth** `MalAttribution` call site and the only one keeping a style key. **Finding 4 is what makes the two changes one step**: an absolutely-positioned child of a `ScrollView`'s content container is positioned against the CONTENT box, so a scroll alone either leaves the overlap exactly where it was or hides the line under the last button. Step 3 took q6 (a): `DESIGN.md`:261 now says **three** of the four onboarding screens cap and centre, and that login is the exception on purpose — q1 (b) was declined partly because it would have made that sentence true as a *side effect*, plan 51 criterion 7's named trap. Step 2 is `scripts/capture/check-login-short.mjs`: 22 heights 900→240 (q7 (a)), each control scrolled into view and hit-tested at its centre with `elementFromPoint`, then the whole sweep again with an error showing (q5 (a)). **Its one derived number is read at 900px where nothing overflows** — column height plus attribution block — and every "should it scroll?" is that figure against the window, never the page's own `scrollHeight` against itself, which would pass on any behaviour at all. Its header states what it cannot prove: headless Chromium at one width, not a phone, and **not criterion 4's pixel-identity, because today's code is gone** — the two promised invariants stand in for it. **No unit test, and none was possible**: `__tests__/` imports `@/components` zero times (`prd/60` Constraints). `npx jest` **1,943 in 120 suites**, unchanged, `tsc --noEmit` clean. · Previously: **AWAITING SIGN-OFF, written 2026-11-29. Seven questions, q1 asked alone and gating every file touched (step 0), check `BH` claimed. One screen, one script, and exactly one line of either `DESIGN.md` or the container style — never both. No migration, no Edge Function change, no new dependency, no native behaviour change. It is the first plan in this file whose subject is a CONFIRMED defect carried in "What is still owed" rather than a candidate brought by a round**
 
 `prd/60-the-screen-that-cannot-scroll.md`. **Round forty-one's pick, and the oldest live entry in
 that list** — raised and measured 2026-11-21 during plan 48 step 2, at six viewport heights, and

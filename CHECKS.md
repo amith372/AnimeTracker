@@ -16,7 +16,7 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
 written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ ~~**AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.**~~ **AND AN EIGHTEENTH, 2026-11-29: `BC`, `BD` AND `BE` ALL WENT TO PLAN 60 IN ONE SITTING — step 1's test run, step 2's deploy, step 3's curl — so the next one takes `BF`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** ~~**AND A NINETEENTH, THE SAME DAY: `BF` went to plan 59 step 1, so the next one takes `BG`.**~~ ~~**AND A TWENTIETH, THE SAME DAY: `BG` went to plan 59 step 2, so the next one takes `BH`.**~~ ~~**AND A TWENTY-FIRST, THE SAME DAY: `BH` went to plan 74 (`prd/60`), claimed by a CONCURRENT SESSION — the fourth time in three days — so the next one takes `BI`.**~~ ~~**AND A TWENTY-SECOND, THE SAME DAY: `BI` went to plan 59 step 3, so the next one takes `BJ`.**~~ ~~**AND A TWENTY-THIRD, THE SAME DAY: `BJ` went to plan 59 step 4, so the next one takes `BK`.**~~ ~~**AND A TWENTY-FOURTH, THE SAME DAY: `BK` went to plan 75 (`prd/61`), so the next one takes `BL`.**~~ **AND A TWENTY-FIFTH, THE SAME DAY: `BL` went to plan 56 step 2, so the next one takes `BM`. ⚠️ That session had read "the next one takes `BH`" an hour earlier and re-read the line before claiming, which is the only reason it did not collide. Re-read it immediately before claiming AND again before writing the claim into a file.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
+"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ ~~**AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.**~~ **AND AN EIGHTEENTH, 2026-11-29: `BC`, `BD` AND `BE` ALL WENT TO PLAN 60 IN ONE SITTING — step 1's test run, step 2's deploy, step 3's curl — so the next one takes `BF`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** ~~**AND A NINETEENTH, THE SAME DAY: `BF` went to plan 59 step 1, so the next one takes `BG`.**~~ ~~**AND A TWENTIETH, THE SAME DAY: `BG` went to plan 59 step 2, so the next one takes `BH`.**~~ ~~**AND A TWENTY-FIRST, THE SAME DAY: `BH` went to plan 74 (`prd/60`), claimed by a CONCURRENT SESSION — the fourth time in three days — so the next one takes `BI`.**~~ ~~**AND A TWENTY-SECOND, THE SAME DAY: `BI` went to plan 59 step 3, so the next one takes `BJ`.**~~ ~~**AND A TWENTY-THIRD, THE SAME DAY: `BJ` went to plan 59 step 4, so the next one takes `BK`.**~~ ~~**AND A TWENTY-FOURTH, THE SAME DAY: `BK` went to plan 75 (`prd/61`), so the next one takes `BL`.**~~ **`BH` GAINED ITS BODY 2026-12-14**, plan 74 having been signed off and built that day — it took no new letter, so `CE` stays free; the precedent is `BZ`, `CB` and `CC`. **AND A TWENTY-FIFTH, THE SAME DAY: `BL` went to plan 56 step 2, so the next one takes `BM`. ⚠️ That session had read "the next one takes `BH`" an hour earlier and re-read the line before claiming, which is the only reason it did not collide. Re-read it immediately before claiming AND again before writing the claim into a file.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
 (each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
 sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
 **A letter is spent when a PRD claims it, not when the check is run.**
@@ -900,6 +900,77 @@ reason to read each of these for what it actually needs before assuming it needs
   revoking the app in MyAnimeList's own settings. **Neither of those is being asked for here.** And
   nothing in this check reaches step 1 at all — a single-use race needs two simultaneous requests
   with one code, which cannot be produced by hand.
+- [ ] **BH. Plan 74 — the login screen in a short window: can you still press "Create an account
+  or log in"?** Written 2026-12-14 (the letter was claimed 2026-11-29 by `prd/60` and carried no
+  body until the PRD was signed off and the code landed — the precedent `BZ`, `CB` and `CC` set).
+  **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY** — one screen's layout and one new script, so a cleared
+  dev server is the whole of the setup.
+
+  **What it changes.** Below a 504px viewport the login screen's attribution line — "Data from
+  MyAnimeList", floating at `bottom: 24` — covered the "Create an account or log in" button and
+  **swallowed the tap**, and below 400px the brand mark left the top of the window. Neither was
+  recoverable, because the screen did not scroll. It is now a `ScrollView`, and the line is in flow
+  below the column instead of floating over it. **Half a 1080p screen is about 540px of viewport
+  once browser chrome is off, so this is a size a real window reaches**, and on web this is the
+  first screen anyone sees.
+
+  **⚠️ THE FAILURE THIS EXISTS TO CATCH IS INVISIBLE TO A LOOK.** The button was always drawn, in
+  full, in the right place. It simply did not respond. So clause 1 is a script that hit-tests it,
+  and your own drag in clause 2 is the proof the script cannot give.
+
+  **⚠️ A WARM DEV SERVER ON THIS MACHINE LIES.** Three runs during the 2026-11-21 measurement
+  returned byte-identical bounds while the source on disk said otherwise. **Start it with
+  `--clear`** or every number below is void.
+
+  **1. The sweep, 900px down to 240px.** With the dev server started as
+  `npx expo start --clear` (your call to start it), in a second terminal at the repo root:
+
+  ```
+  node scripts/capture/check-login-short.mjs
+  ```
+
+  It opens the login screen at one width (390px by default — `--width 300` for the narrow case) and
+  at each of 22 heights scrolls each of the three controls into view, clicks the centre of it via
+  `elementFromPoint`, and reports what was actually under the point. Then it does the whole sweep
+  again with a server error showing (`?error=…`), because every threshold rises when that fourth
+  line is on screen. **Pass:** `8 passed, 0 failed` — four clauses twice. **Failure:** any `FAIL`
+  line. A hit test reading `HIT "Data from MyAnimeList"` is the original defect, alive.
+
+  **2. The drag, which is the half the script cannot prove.** On web, open the login screen and drag
+  the window down to roughly half your screen's height. Press **"Create an account or log in"**.
+  **Pass:** the account screen opens. **Failure:** the press does nothing at all while the button
+  looks completely normal.
+
+  **3. Shorter still, and then back.** Drag it shorter than about 450px. **Pass:** the screen
+  scrolls, and scrolling up reaches the brand mark's top edge — nothing is stranded above the
+  window. Then drag back to a comfortable height: **Pass:** the screen does **not** scroll at all
+  (no scrollbar, no rubber-band). **Failure:** either a screen that cannot reach the mark, or one
+  that still scrolls when everything already fits.
+
+  **4. Nothing moved at a height that works.** At a normal window height, compare against your
+  memory of the screen (or a screenshot, if you have one): **Pass:** the "Data from MyAnimeList"
+  line still sits at the very bottom of the window, 24px up, and the column is centred. **The one
+  accepted change is that the column sits 26px higher than it used to** — it now centres in the
+  space above the line rather than in the whole window. **Failure:** the line sitting in the middle
+  of the screen just under the account link, which would mean the wrapper was deleted rather than
+  replaced.
+
+  **5. Android, once.** Build and open the app on the device: `npx expo run:android`. **Pass:** the
+  login screen looks and behaves exactly as before — the `ScrollView`'s content fits a phone, so it
+  should do nothing at all there. **Failure:** any scroll bounce, any shifted element, any change to
+  the three controls.
+
+  **What this check cannot reach.** The script proves the DOM in headless Chromium on this machine
+  at one width per run; it says nothing about a phone, which is why clause 5 exists and why it is a
+  look rather than a measurement. It also cannot prove the plan's criterion 4 — "pixel-identical to
+  today" — because today's code is gone: what it asserts instead is the two invariants the fix
+  promised in its place (the line's bottom edge at `H − 24`, the column centred in `H − 52`), and
+  clause 4 is you judging the rest by eye. **No unit test stands behind any of this**: `__tests__/`
+  imports `@/components` zero times and no component-rendering infrastructure exists, so a browser
+  measurement and your own drag are the whole of the verification. `npx jest` and `npx tsc --noEmit`
+  were run in the sitting — **1,943 tests in 120 suites green, unchanged, and the typecheck clean**
+  — and they prove only that nothing else broke.
+
 - [ ] **CC. Plan 84 — your MyAnimeList account can have a password of its own.** Written
   2026-12-11 (the letter was claimed earlier the same day by `prd/84`, which was then signed off and
   built in the same sitting). **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY** — client code only, so a
