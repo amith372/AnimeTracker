@@ -1295,6 +1295,111 @@ check the user runs, and stop.
 > `reconcile.tsx` and `AnimeRepository.ts` are LF, `recommend.tsx` and `RecommendationRepository.ts`
 > are CRLF, and each was written back as it was** — measured in bytes, per file.
 >
+> ### A TWELFTH non-code sitting, 2026-12-15 — **the sweep came back empty for the twelfth time, so a pick again, and the user took ALL THREE halves: the fourth surface swept entire, FOUR documents repaired, and round fifty's PRD came out of a glossary sentence**
+>
+> **Every `# Plan` heading was read in file order and the finding is unchanged.** Plans 87, 86, 85,
+> 76, 75 and 73 await sign-off, which is the user's; 84, 81, 82 and 80 are down to checks (`CC`,
+> `CA`, `CB`, `BY`/`BZ`); 74 to `BH`; 79 to `BW`; 49 to `BX`; 72 to `AJ`; 66's two are SQL-editor
+> reads; 55's is a deploy; 54's step 5 is gated on `BQ`; 41's step 3 is a gate-line re-run; 42 is
+> gated on `AP`; 37's step 3 is abandoned; 3 is last; 83, 78, 60, 59, 57, 56, 53, 51, 50 and 47 are
+> each down to a check or a device look. **The letter line and `CHECKS.md`'s trail were both re-read
+> in the working tree and agreed at `CG`.**
+>
+> ⚠️ **THE FOURTH SURFACE IS REAL, AND `PRODUCT.md` IS THE WORST OF IT.** The eleventh sitting found
+> the pointer documents; this one swept the documents **nothing points at and no test reaches** —
+> `PRODUCT.md`, `PLAN.md`, `GLOSSARY.md`, `DESIGN.md`. **`CLAUDE.md`'s pointer table names none of
+> the four**, so a session never loads them; but the `impeccable` skill loads `PRODUCT.md` as its
+> account of what this product *is* (`<!-- impeccable:product-schema 1 -->`), and
+> `app/onboarding/import.tsx`:5 cites it for its audience claim. **Nine defects across four files,
+> and two of them misstate the MAL agreement in the direction `CLAUDE.md` spends a paragraph
+> correcting.**
+>
+> **`PRODUCT.md` — five, repaired.** (1) *"Each account's library is **private**"* — false since
+> plan 4; `app/s/[slug].tsx` and `ShareRepository.ts` ship the revocable public link, and
+> `CLAUDE.md`'s Non-goals was itself corrected for exactly this ("no longer private *full stop*").
+> (2) ads and donations *"would require MAL's **written permission**"* — **§1(i) expressly permits
+> donations "without any quotas" and some non-disruptive pay-per-click**; ads trigger §4(b) *notice*,
+> and only fees through a *Commercial* Application need authorization (§3(a)(xiv)). The strict stance
+> stays; it is now stated as **ours**. (3) the attribution line *"must display"* — **no clause
+> requires it** (guardrail #4); §3(a)(xiii) is a restriction that carves attribution out as the one
+> permitted use, so the wording is ours. (4) offline as *"cached **in memory** for the current
+> session"* — the library query is persisted to **disk** (`PersistQueryClientProvider`, plan 19 step
+> 3, an allowlist of two keys). (5) *"Accessibility & Inclusion: **None established yet** — no
+> specific accessibility requirement has driven decisions so far"* — false across plans 35, 70, 73,
+> 74 and 78, `src/a11y/webAria.ts`, `themeContrast`, `touchTargets` and `pressFeedback`. Its
+> replacement also carries the two standing constraints (no TalkBack installable here; the
+> replace-or-precede question no primary source settles), so the next reader meets them.
+> **A sixth was MEASURED AND WITHDRAWN, and it is the one worth keeping.** This sitting first read
+> `fonts.ts`:20 (*"there was one, ShipporiMincho_800ExtraBold, until 2026-10-21"*) as saying the
+> family was gone, and listed `PRODUCT.md`'s Shippori sentence as false. **It is true** —
+> `webSerifFont.web.ts`:20 loads `ShipporiMincho_700Bold` on web alone, in exactly the three places
+> `PRODUCT.md` names. That line names a dead **weight**, not a dead family. **The real defect was one
+> document over**: `DESIGN.md` advertises *"Shippori Mincho (700 Bold / **800 ExtraBold**)"*, and
+> 800ExtraBold is the weight that left. **A document's claim is a hypothesis, and so is a correction
+> of one** — the seventh form of this lesson, and the first time it has been the *session's own*
+> finding that failed the re-measure rather than a PRD's or a pool entry's.
+>
+> **`PLAN.md` — six, repaired, and one of them had the register disagreeing with it for sixteen
+> days.** Its "Still open — needs you" list claimed the migration was unpushed because *"this dev
+> environment has no Supabase project linked"* (linked, and the remote was brought level 26/26 on
+> 2026-12-06) and that guest mode *"returns an auth error until this is on"* (on — `CHECKS.md`'s
+> check 37 stage 2 ran scripts that create their own guests). Phase 12 still read *"Not yet
+> live-verified on-device"* where `CLAUDE.md` says Phases 1-12 are live-verified on Android; the
+> **web** half alone is owed, for want of the Render deploy. Phase 13's **Suggested order still sent
+> every reader to finding #2 first** — *"the one with an actual observed bug behind it"* — which
+> `RecommendationRepository.ts`:106 fixed and **this file's own register has recorded as fixed since
+> 2026-11-29**. ⚠️ **Two documents in two states, sixteen days apart, and the register was the one
+> that was right** — the tenth sitting found this shape *inside* `build_plan.md`; here it is
+> **across** two documents, which is strictly harder, because no single file is self-contradictory.
+> Finding #5's `login.tsx` no longer has the pattern either; `account.tsx` still does, at three sites.
+>
+> **`GLOSSARY.md` — one, repaired, and it is what produced round fifty.** *"Drop reason: **One** of
+> six fixed codes"* is the pre-plan-40 shape; the field is `drop_reasons`, a de-duplicated **set** in
+> the codes' own drawing order. The entry is renamed, says any non-empty combination is legal, and
+> carries an *Avoid* line for the singular. ⚠️ **`GLOSSARY.md` IS CRLF** — recorded because the
+> standing note said only `build_plan.md` and `CHECKS.md` were, and a patch script that assumes LF
+> here rewrites 260 lines.
+>
+> **AND ROUND FIFTY'S PRD IS WRITTEN: `prd/88-the-column-kept-for-a-reader-that-never-existed.md`,
+> plan 88** — reached by chasing that glossary sentence into `SPECS.md`, where **the Data model
+> still names `drop_reason`, "one of six codes"**, with `drop_reasons` appearing nowhere in the file
+> (`SPECS.md`:47, and :90 again in the taste-fingerprint paragraph). **So the authority `CLAUDE.md`
+> names for what a `series` row holds tells a session to write a column nothing reads.** The column
+> was kept alive by a premise stated in `20261125000000`:67-69 — *"dropped in a later migration once
+> the deployed web build has moved, which is a month behind and still reads it"* — **and that premise
+> is false twice over**: measured across `src/`, `app/` and `supabase/functions/`, **no code reads the
+> singular column at all**, and **there is no deployed web build**, the Render site being the one item
+> still owed from Phase 12. The promised migration was never written and nothing tracks it.
+> **The promise lives in two places and the second is a TEST HEADER** —
+> `__tests__/dropReason.test.ts`:7-8 repeats it verbatim as its reason for pinning the new migration
+> rather than the old. Its **conclusion is right and its premise is the false one**, which is the
+> harder shape: a correct test, correct for a reason that is not true. Verifying it also **retired
+> the PRD's own edge case 4** before sign-off — `MIGRATION` (:43) names the new file, so q1 (a) breaks
+> nothing — which is the "verify rather than assume" instruction working as intended.
+> **This is NOT plan 86 and the repo's own rule says so.** `prd/86` is a column *written twice and
+> read never*; this one is **neither written nor read**. `prd/86`'s Scope → Out says *"Dropping
+> `updated_at`, which is also unread — a second column is a second plan."* **This is that second
+> plan**, and a different column again.
+>
+> **`CG` is claimed CONDITIONALLY, which is new for this precedent**: `prd/88` q7 spends it only if
+> q1 is (a), the migration — under (b) and (c) the subject is documents, no check is written, and the
+> letter returns unspent. The `CHECKS.md` trail line says exactly that. **The letter heading was
+> advanced to `CH` in the same edit that claimed `CG`**, per the rule the eleventh sitting added after
+> breaking it by its own hand.
+>
+> **THE LESSON, and it is a fourth surface rather than a restatement of the third.** The ninth sitting
+> swept plan headings; the tenth, the register; the eleventh, the pointer documents. **This one found
+> that a document needs neither a pointer nor a test to be load-bearing — a *skill* can be its
+> reader.** `PRODUCT.md` is wrong for five days or five weeks and nothing in this repo can tell,
+> because the thing that consumes it is not in this repo. **Every empty sweep has looked for a
+> document's guards; none has asked who its readers are.**
+> Gate: `npx tsc --noEmit` clean, `npx jest` **1,964 tests in 121 suites, green — unchanged from
+> the figure both of 2026-12-15's earlier sittings recorded**, which is the right outcome for a
+> sitting that touched no source file. No test added, removed or renamed and no
+> source file touched. Line endings measured in **bytes** per file (`d.count(b'\r\n')` against
+> `d.count(b'\n')`): `PRODUCT.md`, `PLAN.md`, `DESIGN.md`, `SPECS.md` and `prd/88` are LF and were
+> written LF; `GLOSSARY.md`, `build_plan.md` and `CHECKS.md` are CRLF and were written back as CRLF.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -1424,7 +1529,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`CG`** — ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CH`** — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -1559,9 +1664,12 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
-> **Round forty-nine is written: `prd/87`, plan 87, 2026-12-15.** So the next one to write is round
-> fifty's, and **seven PRDs now await sign-off (72, 73, 75, 76, 85, 86 and 87)** — which is the
-> standing argument for a sitting spending itself on a sign-off instead.
+> **Round fifty is written: `prd/88`, plan 88, 2026-12-15.** So the next one to write is round
+> fifty-one's, and **seven PRDs now await sign-off (73, 75, 76, 85, 86, 87 and 88)** — which is the
+> standing argument for a sitting spending itself on a sign-off instead. (It read "round forty-nine
+> … `prd/87` … (72, 73, 75, 76, 85, 86 and 87)" until 2026-12-15; **plan 72 was signed off and built
+> that same day**, so the count was right by accident and its membership was wrong — which is the
+> third time running this block has been stale at the moment a session read it.)
 > ⚠️ **A SITTING THAT WRITES A PRD UPDATES THIS BLOCK AND THE LETTER LINE IN THE SAME COMMIT AS THE
 > PRD ITSELF.** Both go stale by the act of writing one, and nothing else makes the two happen
 > together: this block was two rounds out of date on 2026-12-14, and the letter line was corrected
@@ -3873,6 +3981,11 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   **`retro`** — worth running, at the wrong moment: its output is proposals for more checks and
   steering files, which is what to spend *after* the gate is empty, not while 34 checks wait.
 - **Phase 13's list-performance cleanup** is still open in `PLAN.md` and untouched by this plan.
+  **`PLAN.md` ITSELF WAS CORRECTED 2026-12-15** by the twelfth non-code sitting — six stale claims,
+  including the Suggested order that had been sending readers to the already-fixed finding #2 for
+  sixteen days while the entry below recorded it as fixed. The backlog's *findings* were not
+  re-measured wholesale and are still this entry's subject; what changed is that the document no
+  longer contradicts this register.
   2026-10-22** by plan 28 step 2, in the same sitting as moving `shadows` into `Palette`, as that
   step said it would. It is a `depth()` resolver, not the find-and-replace ruled out here:
   `shadow*` on native, where it is still the correct iOS API, `boxShadow` on web, both built from
@@ -4045,6 +4158,20 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   **PROMOTED 2026-12-14 — it is `prd/86-the-timestamp-nobody-reads.md` and plan 86 now, round
   forty-eight's pick. Read the PRD's findings beside this entry, not instead of it: three of its
   clauses did not survive measurement, and they are corrected above rather than deleted.**
+- **`series.drop_reason` is a column nothing writes, nothing reads, and a migration promised to drop
+  — found 2026-12-15 by the twelfth non-code sitting, PROMOTED the same day.** It is
+  `prd/88-the-column-kept-for-a-reader-that-never-existed.md` and plan 88 now, round fifty's pick.
+  Plan 40 replaced it with `drop_reasons jsonb` on 2026-11-25, backfilled every value forward, and
+  left the old column in place **on a premise that is false twice over**
+  (`20261125000000`:67-69): *"dropped in a later migration once the deployed web build has moved,
+  which is a month behind and still reads it"* — **no code in the repo reads the singular column**,
+  and **there is no deployed web build**, the Render site being the one item still owed from Phase
+  12. The later migration was never written and nothing tracked it. **The promise has a second home
+  in `__tests__/dropReason.test.ts`:7-8**, a test whose conclusion is right and whose premise is the
+  false one. Meanwhile `SPECS.md`:47 and :90 still name the dead column as the live field, so the
+  data-model authority tells a session to write it. **Read the PRD beside this entry, not instead of
+  it**, and note what this entry does NOT claim: nothing is broken for a user, and declining is a
+  live answer.
 - **Phase 13's finding 2 is ALREADY FIXED, and the entry above should not be read as live —
   measured 2026-11-29 by round forty-three.** `PLAN.md`:154-163 calls `useCatchUp` "unmemoized
   and the root cause of a bug already documented in-repo", and names it as the one finding to
@@ -4344,6 +4471,42 @@ a day. **Every ordering constraint is stated in the heading of the plan it binds
 nothing here repeats them. **A plan whose last check has cleared is compressed into "The finished
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
+
+# Plan 88 — The column kept for a reader that never existed · **AWAITING SIGN-OFF, written 2026-12-15.** Round fifty's pick, reached by chasing a `GLOSSARY.md` sentence into `SPECS.md`'s Data model. Seven questions, **q1 asked alone as a step-0 gate** — drop the column, keep it as documented residue, or decline — and **q1 (c), declining, is a live option because this repo has twice decided an unread column on a user table is correct** (`deleted_at`, `privacy_notice_accepted_at`). Check `CG` claimed **conditionally: spent only under q1 (a), and it returns unspent under (b) and (c)**. No new dependency, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all** — a migration only under q1 (a), written and not pushed.
+
+> ## What writing it measured, and the premise that failed twice
+>
+> **`series.drop_reason` is read by nothing.** Measured 2026-12-15 across `src/`, `app/` and
+> `supabase/functions/`: zero hits for the singular name once `drop_reasons` is excluded. The only
+> mention in the whole suite asserts its **absence** (`sharedLibraryFunction.test.ts`:80, whose
+> `not.toContain('drop_reason')` correctly forbids both spellings — named in the PRD so a later
+> reader does not "fix" it to the plural and weaken it).
+>
+> **The sentence holding it open is false twice.** `20261125000000`:67-69 says the column is dropped
+> *"in a later migration once the deployed web build has moved, which is a month behind and still
+> reads it"*. **Nothing in the repo reads it** — one `AnimeRepository.ts` serves both platforms, and
+> plan 40 step 3 changed it for both at once — **and there is no deployed web build**, the Render
+> static site being the one item still owed from Phase 12. The condition cannot arrive.
+>
+> **The promise lives in two places, and the second is a test header.**
+> `__tests__/dropReason.test.ts`:7-8 repeats it verbatim as its stated reason for pinning
+> `20261125000000` rather than `20261019020000`. **Its conclusion is right and its premise is the
+> false one** — a correct test, correct for a reason that is not true, which is why step 3 names that
+> file as well as the migration. Checking it also **retired the PRD's own edge case 4 before
+> sign-off**: `MIGRATION` (:43) is the new file, so q1 (a) breaks no test.
+>
+> **And `SPECS.md` went the other way.** :47 still describes `drop_reason`, "one of six codes", and
+> :90 repeats the singular; `drop_reasons` appears nowhere in the file. So the authority `CLAUDE.md`
+> names for what a `series` row holds tells a session to write the dead column. **That correction is
+> step 2 and is owed under every answer, including the decline.**
+>
+> **Not plan 86, by that plan's own rule.** `prd/86` is a column written twice and read never; this
+> is neither written nor read. `prd/86`'s Scope → Out: *"Dropping `updated_at`, which is also unread
+> — a second column is a second plan."* This is that second plan, and a third column again.
+>
+> **`GLOSSARY.md`'s half is already done** — corrected 2026-12-15 in the sitting that wrote this
+> PRD, as a one-sentence documentation fix needing no PRD, and listed under Scope → Out so it is not
+> fixed twice (`prd/41`'s rule).
 
 # Plan 87 — The two documents no test can reach · **AWAITING SIGN-OFF, written 2026-12-15.** Round forty-nine's pick, and **the first since round forty-one taken from a measured document rather than from "What is still owed"**. Seven questions, **q1 asked alone as a step-0 gate** — it decides whether these facts are held by a table a test reads, by a test that parses prose, or by nothing — and **q1 (c), holding them by neither, is offered as a live option.** Check `CF` claimed, **conditionally: under (c) there is no test, no check, and the letter returns.** No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
 

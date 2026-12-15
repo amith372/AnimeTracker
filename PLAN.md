@@ -106,14 +106,24 @@ worth the two-data-layer maintenance cost that design's own costs section alread
   bundle — no separate worker bundle, since there's no wasm/SharedArrayBuffer dependency left);
   `npx expo prebuild --clean` regenerates the native Android project cleanly with no
   expo-sqlite/expo-secure-store artifacts.
-- **Not yet live-verified on-device** (no Android emulator run, no deployed web build) — see
-  "Still open" below.
+- ~~**Not yet live-verified on-device**~~ — **STALE: Phases 1 to 12 are complete and live-verified
+  on Android** (`CLAUDE.md`'s Build phases). What is still unverified is the **web** half alone, for
+  want of the Render deploy — see "Still open" below, item 3, which is the only item of the five
+  still owed as written.
 
 ### Still open — needs you, not more code
-1. **Push the new migration.** `supabase/migrations/20260812000000_direct_postgres.sql` (adds
+1. ~~**Push the new migration.**~~ **DONE.** The premise — "this dev environment has no Supabase
+   project linked" — is false: the CLI is linked and logged in (via `npx`; it is not on `PATH`), and
+   the remote was brought level at **26/26 on 2026-12-06**, which also settled a contradiction with
+   ticked check `AM` in the remote's favour (`build_plan.md`). Migrations written since then are
+   pending again, so *a* push is owed on and off — but not this one. Original text:
+   `supabase/migrations/20260812000000_direct_postgres.sql` (adds
    `api_cache`, `user_library_meta`, the `add_series` RPC, and a daily prune cron) hasn't been
    applied — this dev environment has no Supabase project linked to run `supabase db push` from.
-2. **Enable anonymous sign-ins.** Supabase dashboard → Authentication → Settings → "Allow
+2. ~~**Enable anonymous sign-ins.**~~ **DONE** — guest mode works and has been exercised by scripts
+   that create their own guest accounts (`CHECKS.md`, check 37's stage 2), so the setting is on and
+   the "returns an auth error until this is on" sentence below is history. Original text:
+   Supabase dashboard → Authentication → Settings → "Allow
    anonymous sign-ins". Guest mode returns an auth error until this is on.
 3. **Deploy web to Render.** New static site, build command `npx expo export --platform web`,
    publish directory `dist`, SPA rewrite `/*` → `/index.html`. **No custom response headers
@@ -151,7 +161,10 @@ and may have drifted a few lines; re-check on pickup rather than trusting them e
    - `CatchUpCard` / `RecommendationCard` (`app/(tabs)/recommend.tsx`)
    - `EntryRow` / `ArcListRow` (`app/series/[id].tsx`) — means toggling one season's checkbox
      currently re-renders every visible row.
-2. **`useCatchUp()` is unmemoized and is the root cause of a bug already documented in-repo** —
+2. ~~**`useCatchUp()` is unmemoized and is the root cause of a bug already documented in-repo**~~
+   — **FIXED, and this entry is kept only because the Suggested order below sent four months of
+   readers to it.** The `useMemo` is at `RecommendationRepository.ts`:106. The finding as written was
+   right; it is simply no longer true. Original text:
    `src/repositories/RecommendationRepository.ts`'s `useCatchUp` calls `getCatchUpEntries(allSeries)`
    directly in the render body with no `useMemo`, producing a new array reference every render even
    when `allSeries` hasn't changed. `app/(tabs)/recommend.tsx`'s own comment describes a
@@ -167,7 +180,9 @@ and may have drifted a few lines; re-check on pickup rather than trusting them e
    (`FlatList` still virtualizes), lowest-priority item here, most relevant to Discover's large
    paginated grid if the library ever grows large enough to matter.
 5. **Minor UI-pattern deviations, low priority:**
-   - `login.tsx`, `account.tsx` — `{error && (...)}` / `{message && (...)}` on `string | null`
+   - ~~`login.tsx`~~, `account.tsx` — **`login.tsx` no longer has the pattern** (re-measured
+     2026-12-15); `app/onboarding/account.tsx` still does, at three sites. `{error && (...)}` /
+     `{message && (...)}` on `string | null`
      without boolean coercion (the `react/jsx-no-leaked-render` anti-pattern); low real risk since
      these are never `0`/`NaN`, but worth a `!!`/ternary fix for correctness-by-construction.
    - `app/(tabs)/_layout.tsx`, `discover.tsx`, `index.tsx` — Android-only `elevation` instead of
@@ -181,7 +196,12 @@ native-stack-backed `Stack`/`Tabs`. `Pressable` used consistently, never `Toucha
 `expo-image` used for all list/detail imagery. `StyleSheet.create` used consistently elsewhere.
 
 ### Suggested order
-Fix #2 (`useCatchUp` + `recommend.tsx` derived state) first — it's the one with an actual observed
+⚠️ **#2 IS ALREADY FIXED — do not start here.** `useCatchUp` memoizes
+(`src/repositories/RecommendationRepository.ts`:106, `useMemo(() => getCatchUpEntries(series), [series])`,
+with the bug named in its own comment), and `build_plan.md`'s register has recorded it as fixed for
+weeks while this paragraph went on recommending it — the two documents disagreed, which is the whole
+reason this file was swept on 2026-12-15. **Start at #1 instead.** The original order read: fix #2
+(`useCatchUp` + `recommend.tsx` derived state) first — it's the one with an actual observed
 bug behind it, not just a performance concern. Then #1 (memoize list items + hoist `renderItem`
 closures via `useCallback`) together, screen by screen. #3 and #5 are quick, low-risk touch-ups.
 Treat #4 (FlashList) as optional/deferred — no correctness impact, revisit only if a list's size in

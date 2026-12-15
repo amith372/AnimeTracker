@@ -1179,6 +1179,24 @@ reason to read each of these for what it actually needs before assuming it needs
   hand. And **clause 6 cannot prove the two messages are byte-identical to before** — only that each
   still appears for its own cause; the identity is held by `__tests__/trackedMatches.test.ts`.
 
+- [ ] **CG. Plan 88 — the column kept for a reader that never existed.** Letter claimed 2026-12-15
+  by `prd/88-the-column-kept-for-a-reader-that-never-existed.md`, which is **awaiting your
+  sign-off**. **No body yet, and that is deliberate** — as `BK`, `BM`, `BN`, `BZ`, `CB`, `CC`, `CD`,
+  `CE` and `CF` were each carried until their plan was signed and built. **There is nothing for you
+  to do on this line today.**
+
+  **This letter is claimed *conditionally*, which is new.** The plan's q1 decides whether anything
+  checkable is built at all. Under **(b)** (keep the column, document it as residue) or **(c)**
+  (decline) the subject is documents only — so by this repo's own rule no check is written, this
+  line is struck, and `CG` returns unspent to the next plan. Only **(a)**, the migration that drops
+  `series.drop_reason`, produces a check.
+
+  **What it will be under (a):** you push the migration, then exercise the Dropped path end to end
+  on one show — pick two or three drop reasons, save, reopen the series and confirm they are all
+  still there, then confirm the taste profile still regenerates. **Failure looks like** a save that
+  errors, reasons that come back fewer than you chose, or a profile that stops updating. The point
+  of the check is that dropping a column nothing reads should be invisible; anything you notice is
+  the finding.
 - [ ] **CF. Plan 87 — the two documents no test can reach.** Letter claimed 2026-12-15 by
   `prd/87-the-two-documents-no-test-can-reach.md`, which is **awaiting your sign-off**. **No body
   yet, and that is deliberate** — the same way `BK`, `BM`, `BN`, `BZ`, `CB`, `CC`, `CD` and `CE`

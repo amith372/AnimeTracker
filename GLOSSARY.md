@@ -179,9 +179,13 @@ _Avoid_: user profile (that is an account), preferences
 A digest of which series are liked, finished and dropped. It is what makes a stored profile or a
 stored ranking stale, and what makes an ordinary tick cost nothing.
 
-**Drop reason**:
-One of six fixed codes for why a show was abandoned, never free text. It reaches the taste profile
-and never the ranker.
+**Drop reasons**:
+Why a show was abandoned: a **set** of fixed codes, never free text and never just one. Six codes
+exist and any non-empty combination of them is a legal answer, de-duplicated and held in the codes'
+own drawing order rather than alphabetically (`src/domain/dropReason.ts`). Stored as
+`series.drop_reasons`, a jsonb array. They reach the taste profile and never the ranker.
+_Avoid_: drop reason, singular (it was one code until plan 40, 2026-11-25, and the old
+`series.drop_reason` column still exists unwritten)
 
 **Drop point**:
 A coarse bucket for how far in a show was abandoned — none, early, half, most. Coarse on purpose,

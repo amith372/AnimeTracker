@@ -228,7 +228,7 @@ The six colors below are the system's real semantic core (`src/theme/statusColor
 
 **Display / Title Font:** Zen Kaku Gothic New (500 Medium / 700 Bold / 900 Black)
 **Body Font:** Plus Jakarta Sans (400 Regular / 500 Medium / 600 SemiBold / 700 Bold)
-**Web-Only Serif:** Shippori Mincho (700 Bold / 800 ExtraBold) — reserved, not general-purpose (see Named Rules).
+**Web-Only Serif:** Shippori Mincho (700 Bold) — reserved, not general-purpose (see Named Rules). **700 Bold is the only weight shipped**: `ShipporiMincho_800ExtraBold` was loaded under no style name and was removed 2026-10-21, and `__tests__/fontPayload.test.ts` now fails on a face loaded that nothing draws. It reaches web alone through the `webSerifFont.web.ts` / `webSerifFont.ts` resolver split — a platform *resolution* boundary, not a runtime guard, because Metro does not tree-shake and a `Platform.OS` check left the whole 42MB family in the native graph.
 
 **Character:** A blocky, confident geometric sans (Zen Kaku Gothic New) carries anime titles and screen headlines; a plainer, highly legible UI sans (Plus Jakarta Sans) carries everything else. The pairing reads as calm and functional, not editorial — nothing here is trying to look like a magazine.
 
