@@ -123,6 +123,25 @@ Deno.serve(async (req) => {
       if (error && !isMissingTable(error)) remaining.push(table);
     }
 
+    // `discover_call_quota` (plan 85) is swept HERE rather than in the loop above, and the reason
+    // is structural rather than an oversight: its key is a **bucket string**, not a `user_id`.
+    // `mal-discover` is reachable with no session at all, so one row — `anon` — belongs to every
+    // session-less caller together, which no `references auth.users(id)` can express and no
+    // `.eq('user_id', …)` can address. A signed-in caller's rows are `user:<uuid>`, so they are
+    // reachable, and by the rule stated above model_call_quota they must be reached: "a row keyed
+    // to a deleted account's id is something left behind whatever it contains". It holds nothing
+    // but a per-day count.
+    //
+    // **Not added to OWNED_TABLES**: `__tests__/accountOwnedTables.test.ts` asserts that every
+    // table on that list has a `user_id` column to sweep on, and this one truthfully does not.
+    // That test's EXCLUDED map carries this table with a pointer to this block, and asserts this
+    // delete still exists — so the exclusion cannot quietly become a leak.
+    const { error: quotaError } = await supabaseAdmin
+      .from('discover_call_quota')
+      .delete()
+      .eq('bucket', `user:${userId}`);
+    if (quotaError && !isMissingTable(quotaError)) remaining.push('discover_call_quota');
+
     return jsonResponse({ deleted: true, remaining });
   } catch (e) {
     return jsonResponse({ error: `delete-account failed: ${describeError(e)}` }, 500);

@@ -1400,6 +1400,50 @@ check the user runs, and stop.
 > `d.count(b'\n')`): `PRODUCT.md`, `PLAN.md`, `DESIGN.md`, `SPECS.md` and `prd/88` are LF and were
 > written LF; `GLOSSARY.md`, `build_plan.md` and `CHECKS.md` are CRLF and were written back as CRLF.
 >
+> ### Asked for a coding-only step, 2026-12-15 — **PLAN 85 SIGNED OFF AND BUILT, and the SIGNED ANSWER's own premise was the thing that needed correcting**
+>
+> **Third sitting of the day on the code side, and the sweep was re-run rather than inherited.**
+> Every `# Plan` heading read in file order: 87, 86, 85, 76, 75 and 73 awaited sign-off; 84, 81, 82,
+> 80, 79, 78, 74, 72, 60, 59, 57, 56, 53, 51, 50, 49 and 47 are each down to a check or a device
+> look; 66's two are SQL-editor reads; 55's is a deploy; 54's step 5 is gated on `BQ` and 42 on `AP`,
+> both re-measured as still unticked in `CHECKS.md`; 41's step 3 is a gate-line re-run; 37's step 3
+> is abandoned; 3 is last. **So a coding "continue" was a PICK again** — offered as the four this
+> machine can build end to end (85, 76, 87, 86; 75 can stall on a user-run capture, and 73 opens with
+> a vendor read and must follow plan 70) — **and they took 85**, the one whose subject is an
+> unbounded path to a third party on our own credential.
+>
+> **Signed q1 (c) alone first, as the step-0 gate requires, then q2-q7 and edge case 6 all as
+> recommended. Steps 1-6 landed in the same sitting**, which is every line of code this plan has.
+> What is left is check `CD` — a migration push and **two** function deploys, `mal-discover` and
+> `delete-account`. **No new letter**, `prd/85` having claimed `CD` on 2026-12-14, so **`CG` stays
+> free**.
+>
+> ⚠️ **THE FINDING WORTH CARRYING OUT OF IT: a SIGNED ANSWER's premise is a hypothesis too.** q1 (c)
+> rests on `season`/`ranking` being "a tiny, enumerable key space" that a cache therefore bounds.
+> True of what the app sends, false of what the function admits — `offset` is admitted to 9,999,999,
+> so a sprayed offset misses the cache every time and an abuser never touches the `search` branch the
+> ceiling was scoped to. **A cache bounds repetition; only a counter bounds variety.** Put to the
+> user with the arithmetic and three options rather than resolved in the file (plan 74's precedent),
+> and the answer widened the ceiling to all three branches, spent per MAL request. **That is the
+> seventh form of this lesson** — after a candidate's subject, claim, hazard, cost and deciding fact,
+> and a plan's named trigger.
+>
+> ⚠️ **AND TWO DEFECTS THIS SITTING MET WERE CAUGHT BY STANDING TESTS RATHER THAN BY ANY READING.**
+> `accountOwnedTables` refused the new table until it was swept or excluded **in writing** — and its
+> own docstring forbids taking the easy exclusion, so it is swept, by an explicit delete the test now
+> asserts still exists. `apiCacheKeyShape` caught the migration's own **prose** being read as a live
+> constraint branch: its extractor is bounded at the start so comments above cannot be mistaken for
+> branches, and **was not bounded at the end at all**, so one regex quoted in a comment silently
+> admitted every `browse:` key of any shape. **Both are the class the eleventh sitting said goes five
+> days unnoticed in a document with no test** — the difference is that these two have one.
+>
+> Gate: `npx tsc --noEmit` clean, `npx jest` **1,982 in 122 suites green** (from 1,964 in 121).
+> Eighteen mutations, all caught, and one assertion written, run green and deleted as vacuous — plan
+> 85's heading has the list. ⚠️ **A concurrent session committed `24bd0c3` (round fifty's PRD and the
+> fourth-surface repair) while this sitting ran**, so the "One PRD per sitting" block below was
+> rewritten by them and is corrected here for plan 85 alone. The diff of this file was read before
+> committing and held nothing of theirs — the eleventh concurrent sitting and the fourth to check
+> rather than discover.
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -1665,7 +1709,8 @@ check the user runs, and stop.
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
 > **Round fifty is written: `prd/88`, plan 88, 2026-12-15.** So the next one to write is round
-> fifty-one's, and **seven PRDs now await sign-off (73, 75, 76, 85, 86, 87 and 88)** — which is the
+> fifty-one's, and **six PRDs now await sign-off (73, 75, 76, 86, 87 and 88)** — plan 85 was signed
+> off and built on 2026-12-15, a few hours after that line was written — which is the
 > standing argument for a sitting spending itself on a sign-off instead. (It read "round forty-nine
 > … `prd/87` … (72, 73, 75, 76, 85, 86 and 87)" until 2026-12-15; **plan 72 was signed off and built
 > that same day**, so the count was right by accident and its membership was wrong — which is the
@@ -3397,8 +3442,15 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 >   double-announcement `prd/19` success criterion 2 forbids**. So a plan here is not "tidy four
 >   attributes"; it is "re-examine plan 61's premise", and **its step 0 is a TalkBack run** — which
 >   means it goes to the user before it goes to a session.
-> - **PROMOTED, 2026-12-14 — it is `prd/85-the-proxies-anyone-can-call.md` and PLAN 85 now, round
->   forty-seven's pick, awaiting sign-off. ⚠️ READ THE ENTRY BELOW ONLY WITH THE PRD'S CORRECTION
+> - **SHIPPED, 2026-12-15 — PLAN 85 IS BUILT and this entry is closed, down to check `CD`.** What
+>   actually landed is wider than the entry and wider than the PRD: a server-side cache for
+>   `season`/`ranking` **and** a daily ceiling on all three branches, spent per MAL request, because
+>   the cache bounds repetition while only a counter bounds variety and `offset` is admitted to
+>   9,999,999. **What is NOT fixed and is now the residual rather than the candidate:** the CORS
+>   wildcard itself, untouched and deliberately so (it is not access control), and the fact that a
+>   per-identity ceiling is bypassable by minting anonymous sessions at 30/hour/IP. See plan 85's
+>   heading. Promoted 2026-12-14 as `prd/85-the-proxies-anyone-can-call.md`, round
+>   forty-seven's pick. ⚠️ READ THE ENTRY BELOW ONLY WITH THE PRD'S CORRECTION
 >   BESIDE IT, BECAUSE THIS ONE NAMES THE WRONG FUNCTION.** Three of its clauses did not survive
 >   measurement: `mal-import`'s `details` phase is the **best-defended** MAL caller in the repo (real
 >   `getRequestUserId`, cache-first, and capped at **50** since plan 79, not the 100 below); **three
@@ -4529,8 +4581,98 @@ in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
 **Criterion 2 is the one thing the plan may not finish without, and it holds under EVERY answer including the decline:** a comment and a `SPECS.md` sentence that make it impossible to reach for the wrong one of the two columns. **q1 (d) — give it a reader — is priced rather than hinted at:** there is **no date formatter anywhere in `app/` or `src/`** (verified 2026-12-14: zero hits for `toLocaleDateString`, `toLocaleString`, `Intl.DateTimeFormat`, `date-fns`, `dayjs`), so a visible timestamp is a new formatting surface, a relative-time decision and an i18n question. **q5 declines a test on measured grounds**: a test asserting the *absence* of a read goes red the day someone legitimately adds one, so the fact is written once instead — `CLAUDE.md`'s rule, applied rather than cited.
 
-# Plan 85 — The proxies anyone can call · **AWAITING SIGN-OFF, written 2026-12-14.** Round forty-seven's pick. Seven questions, q1 asked alone as a **step-0 gate** — it decides whether this is a cache plan, a ceiling plan, both, or a paragraph — and **q1 (d) is DECLINING, offered as a live option rather than a formality.** Check `CD` claimed. One Edge Function, one import-free `_shared/` module with a test, one `SPECS.md` §4 sentence, and a migration only under q1 (a)/(c). No new dependency, no screen touched, no domain logic moved server-side.
+# Plan 85 — The proxies anyone can call · **SIGNED OFF AND BUILT 2026-12-15, steps 1-6 in one sitting — every line of code this plan has, its migration, its two tests, its `SPECS.md` §4 paragraph and its bookkeeping. WHAT IS LEFT IS CHECK `CD`, which takes NO new letter (`prd/85` claimed it 2026-12-14), so `CG` stays free.** Signed q1 **(c)** and every other question as recommended, q1 asked alone as the step-0 gate the plan requires. Round forty-seven's pick. Seven questions, q1 asked alone as a **step-0 gate** — it decides whether this is a cache plan, a ceiling plan, both, or a paragraph — and **q1 (d) is DECLINING, offered as a live option rather than a formality.** Check `CD` claimed. One Edge Function, one import-free `_shared/` module with a test, one `SPECS.md` §4 sentence, and a migration only under q1 (a)/(c). No new dependency, no screen touched, no domain logic moved server-side.
 
+> ## Signed off and built 2026-12-15 — and q1 (c)'s own premise did not survive measurement either
+>
+> **What landed.** The §6 reasoning (step 1, which lands under every answer including the decline);
+> a server-side cache for `season`/`ranking` on a new `discover:` key space (step 2);
+> `_shared/discoverBudget.ts`, import-free so Jest executes it (step 3); the gate wired into the
+> handler ahead of every MAL call, answering a worded **429** (step 4); two tests (step 5); and the
+> `SPECS.md` §4 paragraph (step 6). **Step 7 is the user's** — a migration push and two function
+> deploys, written into `CHECKS.md` as `CD`.
+>
+> ⚠️ **THE CACHE DOES NOT BOUND A HOSTILE CALLER, AND q1 (c) ASSUMED IT DID — SO THE CEILING COVERS
+> ALL THREE BRANCHES, NOT `search` ALONE.** The PRD's framing is that `season`/`ranking` are "a tiny,
+> enumerable key space" needing only a cache. **That is true of what the app sends and false of what
+> the function admits:** `_shared/discoverRequest.ts` takes any `offset` in 0..9,999,999 and any
+> `year` in 1000..9999, so a sprayed offset is a fresh key, a guaranteed miss and one more MAL
+> request every time. An abuser would simply never touch the `search` branch. **A cache bounds
+> repetition; only a counter bounds variety.** The arithmetic was put to the user with three options
+> rather than resolved in the code (plan 74's precedent) and **they widened the answer**: one ceiling,
+> spent **per MAL request** — after the validator and after the cache read — so a refused request and
+> a warm page both cost nothing, which is what keeps it off ordinary browsing. **The sixth round
+> running that a PRD needed correcting rather than building from, and the seventh form of that lesson:
+> after a candidate's subject, its claim, its hazard, its cost, its deciding fact and a plan's trigger,
+> now a SIGNED ANSWER's own premise.**
+>
+> ✅ **TWO MEASUREMENTS THAT MADE THE PLAN CHEAPER, AND THE PRD HAS NEITHER.** First, **there is no
+> logged-out Discover visitor**: the Library gate (`app/(tabs)/index.tsx`) is the app's initial route
+> and redirects to onboarding without a session, so every legitimate search carries a JWT with a
+> `sub`. **q4's stated cost — "a logged-out visitor browsing Discover on the web gets the shared
+> bucket" — has an empty population**, and edge case 4 cannot arise from this app; the shared bucket
+> is therefore set by *demonstrability* (check `CD` must reach it by hand) rather than by traffic.
+> Second, **the search branch has a second consumer the PRD never names**:
+> `GeneratedCandidateRepository.ts`:112 spends one `searchAnime` per generated title, up to
+> `MAX_GENERATED_TITLES` (12) — and those refreshes are **already** capped at `DAILY_CALL_CEILING`
+> (25/day) by `model_call_quota`. That turns a term of criterion 3's derivation from an estimate into
+> a **hard cap**, and it is the single biggest piece of the figure.
+>
+> **The figure is 900, derived rather than chosen, and deliberately NOT rounded to 1000:**
+> `4 submissions/min x 120 min = 480` from the box, `12 titles x 25 generations = 300` from the
+> generator, `+120` cold browse pages. The sum is the claim — a round number would be a figure picked
+> after the fact and dressed as a derivation. The shared `anon` bucket is **20**.
+>
+> ⚠️ **THE RESIDUAL, recorded in the module rather than left to be rediscovered:** a per-identity
+> ceiling is bypassable by minting identities. Anonymous sign-in is capped at 30/hour/IP
+> (`docs/research/supabase-anonymous-signin-limits.md`), so one address can hold 30 fresh buckets an
+> hour. **That is the same finding that read already made from the other side** — the cap bounds
+> sessions where the burden comes from invocations — and both mechanisms that would close it are
+> scoped out by `prd/85` with reasons. What the ceiling buys is that abuse stops being free.
+>
+> ⚠️ **A STANDING TEST CAUGHT THE NEW TABLE, AND THE EASY ANSWER WAS THE WRONG ONE.**
+> `__tests__/accountOwnedTables.test.ts` refuses any table that is neither swept by `delete-account`
+> nor **excluded in writing**. The cheap move was an `EXCLUDED` entry; that file's own docstring
+> forbids it in terms — *"a failure below is not a prompt to add an entry here; it is the question of
+> whether an account leaves rows behind, asked again"* — and `delete-account`:46-49 states the rule
+> above `model_call_quota`: **a row keyed to a deleted account's id is something left behind whatever
+> it contains.** So it is swept. It could not join `OWNED_TABLES`, whose loop is an
+> `.eq('user_id', …)` and whose sibling test asserts every listed table has that column — this one
+> keys on a **bucket string**, because `anon` belongs to every session-less caller together and no
+> `references auth.users(id)` can express that. It gets an explicit delete after the loop, an
+> `EXCLUDED` entry saying *swept elsewhere*, **and a new assertion that the delete still exists** —
+> an exclusion whose reason is a promise is the exact shape that file's header warns about.
+>
+> ✅ **AND THE KEY-SHAPE TEST CAUGHT A BUG IN THE MIGRATION'S OWN PROSE, which is worth more than the
+> branch it was extended for.** `apiCacheKeyShape.test.ts` slices the live constraint from
+> `add constraint` **to end of file** — bounded at the start so comments above cannot be mistaken for
+> branches, and **not bounded at the end at all**. This migration quotes the RLS policy's own pattern
+> while explaining why a `discover:` row needs no policy change, and that one line of prose silently
+> became a fourth live branch admitting every `browse:` key of any shape. It reddened the "still
+> refuses" test. **Both ends are fixed**: the extractor now stops at the statement's semicolon, and
+> the comment no longer spells a regex. A latent trap for every future migration, not just this one.
+>
+> **No RLS change was needed and that is 20261126000000 paying off**: its client policies admit the
+> browse and resolve prefixes alone, so a `discover:` row is unwritable by `authenticated` already —
+> the fail-safe direction, the same property guardrail #2 relies on for a new column.
+>
+> **EIGHTEEN MUTATIONS RUN, EACH ALONE, EACH ASSERTED TO APPLY — ALL EIGHTEEN CAUGHT.** Four on the
+> inputs (search rate 4→5, cold pages 120→200, and the two cross-boundary figures 12→20 and 25→30,
+> which redden the text assertions against `candidateGenerator.ts` and `taste-candidates`), four on
+> the decisions (the bucket loses its `user:` prefix, anon gets the signed-in ceiling, `search`
+> becomes cacheable, the search half maxed instead of added), six on the handler (429→500, the gate
+> deleted, the gate **relocated behind** the three MAL calls, the season TTL 6h→24h, the ceiling
+> failing closed, the log naming the bucket), three on the migration (the `discover` branch narrowed,
+> the `browse` branch dropped on the way, a `discover` search key made spellable), and one on the
+> sweep (the bucket delete removed). ⚠️ **One assertion was written, run green and DELETED AS
+> VACUOUS**: `clientSeason + oneDay > oneDay` holds for any positive client TTL, so it asserted
+> nothing about this function's number. It is a budget comparison now, which reddens if the *client's*
+> TTL widens too — and the test's own comment records why the first form was wrong.
+>
+> Gate: `npx tsc --noEmit` clean, `npx jest` **1,982 tests in 122 suites green** (from 1,964 in 121).
+> Every file was written back in the line endings it had — the four `supabase/` files, the two tests
+> and `SPECS.md` are LF like their neighbours, `build_plan.md` and `CHECKS.md` are CRLF — measured in
+> **bytes** (`d.count(b'\r\n')` against `d.count(b'\n')`), never with `grep -c`.
 `prd/85-the-proxies-anyone-can-call.md`. ⚠️ **IT CORRECTS THE POOL ENTRY IT CAME FROM ON THE TARGET ITSELF, WHICH IS THE FOURTH ROUND RUNNING AN INHERITED ENTRY NEEDED CORRECTING RATHER THAN BUILDING FROM** — and here it is not a line number or a cost but *which function the defect is in*.
 
 **Three of the entry's clauses were measured against the tree and did not hold.** (1) **`mal-import`'s `details` phase is the WRONG TARGET and is the best-defended MAL caller in the repo** — it needs a real `getRequestUserId` (`:186-187`, so the anon key alone is a 401), it is cache-first (`:165-167`), and its cap is **50, not the entry's 100**, plan 79 having halved it on a derived figure. (2) **Three MAL proxies need NO SESSION AT ALL** — not an anonymous one, none. `mal-discover`, `mal-anime-detail` and `mal-recommendations` each say "public" in their first line and none calls `getRequestUserId`; `mal-anime-detail`:26-28 defends it outright ("runs as `service_role` on behalf of an **unauthenticated** caller … these proxies are public and must not start requiring a session"). They rest on `verify_jwt` alone — **and the anon key IS a signed JWT**, shipped in the web bundle. So the anonymous sign-in the entry's whole scenario is built on **is not needed**, which makes the exposure wider than the entry and the 30/hour/IP cap read even less relevant than that read concluded. (3) **`mal-discover` is the unbounded surface and the entry never names it**: public, no session, **no server-side cache of any kind** (the `browse:` key space is client-side, `apiCache.ts`:332, which an abuser does not use), and a `search` branch taking a caller-supplied query, so its key space is unbounded by nature. **One public function, no session, no cache, arbitrary query, our Client ID.**

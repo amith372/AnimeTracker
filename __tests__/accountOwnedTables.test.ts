@@ -56,6 +56,8 @@ const repoRoot = join(__dirname, '..');
 const EXCLUDED: Readonly<Record<string, string>> = {
   api_cache:
     'Shared by every account and holding no user data at all — a mirror of MAL\'s public catalogue. It has no `user_id` column to sweep on, and one account\'s deletion wiping a cache everyone else is warming is the same mistake that got `clearApiCache` deleted client-side. `__tests__/deleteAccount.test.ts` asserts the string is absent from the function entirely, which is the stronger form of this entry.',
+  discover_call_quota:
+    'Swept, but NOT through OWNED_TABLES \u2014 its key is a bucket string rather than a `user_id`, because `mal-discover` is reachable with no session at all and one row (`anon`) belongs to every session-less caller together, which no `references auth.users(id)` can express. Listing it above would fail the "every swept table has a user_id column" test truthfully. `delete-account` deletes `bucket = user:<uuid>` explicitly after the loop, and the test below asserts that line still exists \u2014 so this exclusion cannot quietly become a leak.',
 };
 
 /**
@@ -133,12 +135,13 @@ function declaredTables(): DeclaredTable[] {
  * table named only in a comment elsewhere cannot satisfy this — the whole subject here is a list
  * that drifted while the comments around it stayed plausible.
  */
+const deleteAccountSource = readFileSync(
+  join(repoRoot, 'supabase', 'functions', 'delete-account', 'index.ts'),
+  'utf8',
+);
+
 function ownedTables(): string[] {
-  const source = readFileSync(
-    join(repoRoot, 'supabase', 'functions', 'delete-account', 'index.ts'),
-    'utf8',
-  );
-  const array = /const OWNED_TABLES = \[([\s\S]*?)\] as const;/.exec(source);
+  const array = /const OWNED_TABLES = \[([\s\S]*?)\] as const;/.exec(deleteAccountSource);
   // A rename or a reshape of the declaration must fail loudly: an unparsed array would otherwise
   // read as an empty list and pass nothing while looking green. The standing lesson that an anchor
   // miss looks exactly like a killed mutant.
@@ -166,6 +169,16 @@ describe('delete-account sweeps every table the migrations create, or says why n
     // Named, not counted: a count tells whoever reads the failure that something is missing and
     // not which thing, and "which" is the entire content of this defect.
     expect(unaccounted).toEqual([]);
+  });
+
+  it('the bucket-keyed table excluded above really is swept, just not through the list', () => {
+    // The one EXCLUDED entry whose reason is "it IS swept, elsewhere". Without this the exclusion
+    // would be a promise nothing keeps \u2014 exactly the shape this file's header warns about,
+    // where a table absent from the sweep can never appear in `remaining`, so the user is told the
+    // deletion was clean about something nothing checked.
+    expect(deleteAccountSource).toContain("from('discover_call_quota')");
+    expect(deleteAccountSource).toContain(".eq('bucket', `user:${userId}`)");
+    expect(deleteAccountSource).toContain("remaining.push('discover_call_quota')");
   });
 
   it('no entry on either list is stale', () => {

@@ -136,3 +136,55 @@ export async function readCachedOne<T>(space: MalIdKeySpace, id: number): Promis
 export function writeCachedOne<T>(space: MalIdKeySpace, id: number, value: T): Promise<void> {
   return writeCachedByMalId<T>(space, new Map([[id, value]]));
 }
+
+// ── The string-keyed pair, for a key space that is not per-MAL-id ──────────────────────────────
+// Plan 85 step 2. Everything above keys on a MAL id and takes the table's 30-day TTL; `discover:`
+// keys on a *query* (`discover:v1:season:2026:fall:25`) and needs two TTLs rather than one, since a
+// current-season list and an all-time ranking age at genuinely different rates. So the key and the
+// TTL are both arguments here, where above they are neither.
+//
+// **Not folded into `MalIdKeySpace`**, which exists so that `idFromKey` can re-key a *batched*
+// select. There is no batch here — one Discover request is one page — so the id machinery would be
+// carried for nothing and `idFromMalIdKey` would have to start returning null for a legitimate key.
+
+/**
+ * Cache-first read of one arbitrary key, against a caller-supplied TTL.
+ *
+ * Returns null for a miss, a stale row, or any failure — a cache that is unreachable must degrade
+ * to "cold", never fail the caller. The TTL is compared here rather than in SQL for the same reason
+ * the batched reader does it: `fetched_at` is trigger-stamped, so the row is authoritative about
+ * its own age and one comparison is cheaper than a filtered query per key.
+ */
+export async function readCachedKey<T>(key: string, ttlMs: number): Promise<T | null> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('api_cache')
+      .select('json, fetched_at')
+      .eq('key', key)
+      .maybeSingle();
+    if (error || !data) return null;
+    if (Date.now() - Date.parse(data.fetched_at) >= ttlMs) return null;
+    return data.json as T;
+  } catch {
+    // Treated as a miss — see above.
+  }
+  return null;
+}
+
+/**
+ * Writes one freshly-fetched value back. Awaited, unlike the client's fire-and-forget write,
+ * because an Edge Function invocation can be torn down the moment it returns its response, which
+ * would cancel an un-awaited write in flight. Best-effort: a failed cache write must never fail the
+ * call that produced the data — the cost of one is a cold cache, never wrong data.
+ *
+ * **A client cannot author these rows**, which is why the write belongs here at all:
+ * `20261126000000`'s policies admit `^(browse|resolve):` to `authenticated` and nothing else, so a
+ * `discover:` row is service-role-only by the same mechanism that protects `detail:`/`recs:`.
+ */
+export async function writeCachedKey<T>(key: string, value: T): Promise<void> {
+  try {
+    await supabaseAdmin.from('api_cache').upsert([{ key, json: value as object }], { onConflict: 'key' });
+  } catch {
+    // Best-effort, as above.
+  }
+}

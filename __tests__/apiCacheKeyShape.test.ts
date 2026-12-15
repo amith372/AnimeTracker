@@ -41,9 +41,15 @@ function liveKeyShapePatterns(): string[] {
   expect(defining.length).toBeGreaterThan(0);
 
   const newest = readFileSync(join(dir, defining[defining.length - 1]), 'utf8');
-  // Only the `add constraint` statement, so the explanatory comments above it — which quote older
-  // and rejected patterns in prose — cannot be mistaken for the live ones.
-  const statement = newest.slice(newest.indexOf('add constraint api_cache_key_shape'));
+  // Only the `add constraint` statement — bounded at BOTH ends, which it was not until plan 85.
+  // The start bound keeps the explanatory comments above it, which quote older and rejected
+  // patterns in prose, from being mistaken for live ones. **The end bound was missing**, so
+  // everything after the statement counted too: plan 85's migration quotes the RLS policy's own
+  // `key ~ '^(browse|resolve):'` while explaining why a `discover:` row needs no policy change,
+  // and that one line of prose silently became a fourth branch admitting every `browse:` key of
+  // any shape. Caught by the "still refuses" test below, which is what that test is for.
+  const start = newest.indexOf('add constraint api_cache_key_shape');
+  const statement = newest.slice(start, newest.indexOf(';', start));
   const patterns = Array.from(statement.matchAll(/key ~ '([^']+)'/g)).map((m) => m[1]);
   expect(patterns.length).toBeGreaterThan(0);
   return patterns;
@@ -130,6 +136,48 @@ describe('api_cache key shape', () => {
     expect(admits('')).toBe(false);
   });
 
+  // ── The server-authored key space, plan 85 step 2 ──────────────────────────────────────────
+  // `discover:` is written by supabase/functions/mal-discover, not by the client, so it is absent
+  // from clientKeyPrefixes() above by design — the "exactly four" assertion is about what the
+  // CLIENT writes and must not grow a fifth member. These are the same invariant from the server
+  // side, and they matter for the same reason: that function's write-back is best-effort and
+  // swallows its errors (supabase/functions/_shared/apiCache.ts), so a key the constraint rejects
+  // produces no error anywhere and the only symptom is Discover going slow again.
+  const discoverVersion = (): string => {
+    const source = readFileSync(join(repoRoot, 'supabase', 'functions', 'mal-discover', 'index.ts'), 'utf8');
+    const match = /const DISCOVER_CACHE_VERSION = '(v[0-9]+)'/.exec(source);
+    if (!match) throw new Error('DISCOVER_CACHE_VERSION is not declared in mal-discover/index.ts');
+    return match[1];
+  };
+
+  test('admits every discover key mal-discover can produce', () => {
+    const v = discoverVersion();
+    // Spelled out by hand from the builder in that file rather than produced by calling it — a key
+    // built by the code under test would agree with that code whatever it does.
+    expect(admits(`discover:${v}:season:2026:fall:0`)).toBe(true);
+    expect(admits(`discover:${v}:season:2027:winter:25`)).toBe(true);
+    expect(admits(`discover:${v}:ranking:all:0`)).toBe(true);
+    expect(admits(`discover:${v}:ranking:bypopularity:1000`)).toBe(true);
+  });
+
+  test('refuses a cached search on the server side too', () => {
+    // The third of three mechanisms saying search is never cached, and the only one a client
+    // cannot route around: the type (CacheableBrowseQuery has no SEARCH member), the handler
+    // (isCacheableBranch), and this. A `search` key cannot be spelled at all.
+    const v = discoverVersion();
+    expect(admits(`discover:${v}:search:frieren:0`)).toBe(false);
+  });
+
+  test('the discover branch is a separate key space from the client\u2019s browse one', () => {
+    // Two shapes, one prefix would be the silent-for-a-full-TTL failure CLAUDE.md's Conventions
+    // describe: `browse:` holds the nodes array with MAL's envelope stripped, `discover:` holds the
+    // response verbatim. Neither side would be wrong, so no version bump could separate them.
+    const browse = version('BROWSE_CACHE_VERSION');
+    expect(admits(`browse:${browse}:ranking:all:0`)).toBe(true);
+    expect(admits(`discover:${discoverVersion()}:ranking:all:0`)).toBe(true);
+    expect(`browse:${browse}`).not.toEqual(`discover:${discoverVersion()}`);
+  });
+
   test('the two unpushed migrations agree on one definition', () => {
     // Plan 26a's migration and this step's both redefine the same constraint and neither has been
     // pushed. The newest wins, so the newest has to carry *every* branch — if plan 26a's `resolve`
@@ -138,5 +186,9 @@ describe('api_cache key shape', () => {
     const v = version('RESOLVE_CACHE_VERSION');
     expect(admits(`resolve:${v}:cowboy bebop`)).toBe(true);
     expect(admits(`detail:${version('DETAIL_CACHE_VERSION')}:1`)).toBe(true);
+    // Plan 85's migration is a third file redefining the same constraint, so the rule above now
+    // has one more branch to carry. `browse:` is the one it would be easiest to drop while adding
+    // `discover:`, the two patterns being near-identical.
+    expect(admits(`browse:${version('BROWSE_CACHE_VERSION')}:season:2026:fall:0`)).toBe(true);
   });
 });
