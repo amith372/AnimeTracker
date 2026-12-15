@@ -1120,6 +1120,181 @@ check the user runs, and stop.
 > CRLF and were written back as CRLF, measured in **bytes** (`d.count(b'\r\n')` against
 > `d.count(b'\n')`); `prd/86` is LF like every other PRD.
 >
+> ### AN ELEVENTH non-code sitting, 2026-12-15 — **the sweep came back empty for the eleventh time, so a pick again, and the user took BOTH halves: `docs/layout.md` was WRONG IN SEVEN PLACES, and round forty-nine's PRD came out of measuring a document rather than the register**
+>
+> **Every `# Plan` heading was read in file order and the finding is unchanged.** Plans 86, 85, 76,
+> 75 and 73 await sign-off, which is the user's; 84, 81, 82 and 80 are down to checks (`CC`,
+> `CA`, `CB`, `BY`/`BZ`); 74 to `BH`; 79 to `BW`; 49 to `BX`; 66's two are SQL-editor reads; 55's is
+> a deploy; 54's step 5 is gated on `BQ`; 41's step 3 is a gate-line re-run; 42 is gated on `AP`;
+> 37's step 3 is abandoned; 3 is last; 83, 78, 60, 59, 57, 56, 53, 51, 50 and 47 are each down to a
+> check or a device look. **The letter line and `CHECKS.md`'s trail were both re-read in the working
+> tree and agreed at `CF`.**
+>
+> ⚠️ **THE TENTH SITTING SWEPT THE REGISTER AND STILL NOBODY SWEPT THE MAP. `docs/layout.md` — the
+> file `CLAUDE.md`'s pointer table names for "where a file goes, or what already exists" — had been
+> wrong in SEVEN PLACES for five days, with 1,943 tests green.** It carried a **`src/context/` that
+> does not exist**; **no `app/(tabs)/` group at all**, so three of its six screen paths did not
+> resolve in a map whose own header says *"file path = screen"*; **six missing routes**, including
+> `s/[slug].tsx`, which is the whole of `SPECS.md` §9; **four missing `src/` directories**
+> (`hooks/`, `theme/`, `a11y/`, `components/web/`), so a map answering "where does this go" sent a
+> new hook nowhere; a **`__tests__/` claim of a 1:1 mirror of `src/domain/`** where there are **120
+> test files to 39 domain modules**; and `QueryClientProvider` where the root is
+> `PersistQueryClientProvider` — which `CLAUDE.md` has right, so the two documents disagreed.
+> **Repaired against the tree, and every directory that exists is now named**, so an absent one is a
+> real absence. The file's own warning that it "goes stale quietly" was the only true thing about its
+> staleness.
+>
+> **THE LESSON, and it is a third surface rather than a restatement of the second.** The ninth
+> sitting swept plan headings; the tenth found the register nobody sweeps; **this one found that the
+> POINTER DOCUMENTS are a third surface, and three of the five carry a test while two carry none.**
+> `SPECS.md` has `specsPointers`, `docs/agents/` has `agentPointers`, `docs/research/` has
+> `vendorFacts` — `docs/setup.md` and `docs/layout.md` have nothing. That is not an observation about
+> tidiness: it is why this one went five days wrong and why the next one will too.
+>
+> **AND ROUND FORTY-NINE'S PRD IS WRITTEN: `prd/87-the-two-documents-no-test-can-reach.md`, plan
+> 87** — **the first round since forty-one whose candidate did NOT come from "What is still owed".**
+> It came from measuring `docs/setup.md`, the document `CLAUDE.md` marks ⚠️ and calls the one a
+> session is most likely to skip and most likely to need. **It is wrong in four places and every one
+> of them is a secret**: `MAL_CLIENT_ID` "only `_shared/malAuth.ts` reads it" (`_shared/malProxy.ts`:10
+> reads it too); `GROQ_API_KEY` "only `taste-profile`" (`taste-candidates`:178 as well — and
+> `CLAUDE.md`'s Conventions already names both, so the two documents disagree); `SITE_URL` names
+> `mal-oauth-callback` where `mal-oauth-start`:52 reads it as well; and **`CRON_SECRET` is absent
+> from the file entirely**, documented only inside `20260808000000_monthly_sync_cron.sql`:7, which is
+> not where a session setting secrets looks. **All four understate, and three take the "only X reads
+> it" form** — the sentence a session trusts when deciding where a secret may be used. ✅ **Guardrail
+> #1 is INTACT**: every `MAL_CLIENT_ID` mention in `src/` is a comment, and no client file reads any
+> of the four, verified by grepping every `Deno.env.get` in the repo. The defect is documentary.
+>
+> ⚠️ **AND PLAN 83's OWN MEASUREMENT HAD GONE STALE INSIDE A DAY, in the direction that strengthens
+> the case.** It recorded `grep -rl 'docs/setup.md|docs/layout.md' __tests__/` as returning nothing
+> on 2026-12-11; it now returns one — `__tests__/malAccountPassword.test.ts`:82, which landed with
+> plan 84 **the same day**, cites `docs/setup.md` as its authority for an edge case. It asserts
+> nothing *about* the document; it **depends on** a claim the document is the only record of. **A
+> test's correctness resting on an unguarded document is the opposite of a guard**, and it is the
+> third thing this sitting met that went stale within a day of being written.
+>
+> **No letter for the repair half: the subject is one document, so it took none, and `CF` went to
+> `prd/87`** — the `BK`/`BM`/`BN`/`BZ`/`CB`/`CC`/`CD`/`CE` precedent for a letter claimed by an
+> unsigned plan, carrying a `CHECKS.md` trail line and no body. **The letter heading was advanced to
+> `CG` in the same edit that spent `CF`**, which is the thing the tenth sitting broke by its own hand
+> an hour after fixing it; a rule saying the two must happen together is now in the "One PRD per
+> sitting" block, where the next session will read it. **And that block was stale AGAIN** — it said
+> round forty-seven was the last written and listed "(72-76 and 85)", counting plan 74, which was
+> signed off and built on 2026-12-14. Corrected to the end state of this sitting rather than to
+> yesterday's.
+> ⚠️ **A CONCURRENT SESSION SIGNED OFF `prd/58` AND BUILT PLAN 72 WHILE THIS SITTING RAN**, so
+> the sweep list above was written before that landed and is corrected: **plan 72 is built** and no
+> longer awaits sign-off, which takes the waiting set to six (73, 75, 76, 85, 86 and 87). **This is
+> the ninth concurrent sitting and the second to CHECK rather than discover — and **checking is what
+> made the difference, because the answer CHANGED TWICE WHILE THIS BLOCK WAS BEING WRITTEN.** At the
+> first check `build_plan.md` held none of the other session's content and `CHECKS.md` held its `AJ`
+> body; twenty minutes later `build_plan.md` carried plan 72's heading too; and by the time this
+> sitting committed, that session had **committed `CHECKS.md` whole** (`a354c37`) — taking this
+> sitting's `CF` trail line and `CF`'s body with it, under a plan-72 message that does not mention
+> them. **That is the TENTH collision, and it was predicted in this block before it happened rather
+> than discovered after.**
+>
+> **What the prediction bought is the one thing worth keeping.** This sitting committed
+> `docs/layout.md` and `prd/87` alone (`a624c95`), deliberately leaving both shared documents out,
+> on the ground that committing plan 72's paperwork **without its code** would assert a plan was
+> built while the build was absent. **That objection then expired on its own terms**: `a354c37`
+> landed the code, so this file's plan-72 heading became committable and is in this commit, named
+> here rather than silently included. **`CHECKS.md` was never this sitting's to commit and was not
+> committed by it.** A pathspec protects the files you name; with a file two sessions are writing,
+> the choice is to name it and say what of someone else's rode along, or not to name it and let
+> theirs carry yours — and **both happened here, one per file, which is the clearest record of the
+> trade this repo has.**
+>
+> ✅ **AND ON THIS FILE THE TWO SITTINGS AGREED WITHOUT COORDINATING, WHICH IS THE PART TO COPY.**
+> Plan 72's own block (below) says it left `build_plan.md` out of `a354c37` for the mirror-image
+> reason — committing it would have swept *this* sitting's uncommitted block into a plan-72 message
+> — and hands the file to "whichever session commits this file next". **So this commit is that
+> handoff rather than a sweep**, and it carries plan 72's heading and block with this sitting's own,
+> by that session's written invitation. Two sessions reached `git commit --only` and the same
+> reasoning from opposite directions; the one file where it went wrong is the one neither of them
+> was holding.
+> Gate: `npx tsc --noEmit` clean, `npx jest` **1,964 tests in 121 suites, green**. This sitting
+> added, removed and renamed no test and touched no source file — **the suite moved anyway**,
+> because that concurrent sitting added `__tests__/libraryReadFailure.test.ts` (21 tests,
+> 1,943 → 1,964) while this one ran. Which is the figure's whole lesson: a count in this file is a
+> measurement of a moment, not of a sitting. `docs/layout.md` and `prd/87` are LF and were written
+> LF; `build_plan.md` and `CHECKS.md` are CRLF and were written back as CRLF, every ending measured
+> in **bytes** (`d.count(b'\r\n')` against `d.count(b'\n')`).
+>
+> ### Asked to sign one off, 2026-12-15 — **PLAN 72 SIGNED OFF AND ALL ITS CODE LANDED, and the sign-off's own q4 premise was STALE**
+>
+> **Second sitting of the day on the code side, and the finding of the first still holds**: the only
+> unbuilt code in this file lives in the six PRDs awaiting sign-off. Offered as the four this machine
+> can build end to end (72, 76, 86, 85 — 75 can stall mid-build on a user-run capture, 73 opens with
+> a vendor read and must follow plan 70), and **they took 72**, the one with a user-visible defect in
+> the app itself. **All seven questions as recommended**, q1 asked alone first; **steps 1-3 landed in
+> the same sitting and step 4 does not exist under q1 (a)**. What is left is **check `AJ`**, six
+> clauses, which took no new letter (`prd/58` claimed it 2026-11-25), so **`CF` stays free**.
+>
+> ⚠️ **`prd/58`'s FINDING 3 WAS STALE, AND RE-MEASURING IT BEFORE ANSWERING q4 IS WHAT KEPT THE PLAN
+> HONEST.** The PRD describes the trigger as an **unconditional** 60-second invalidate — "whether or
+> not anything changed and whether or not the device is online". **Plan 65 had already removed that
+> timer**, which `CLAUDE.md`'s Tech stack says in as many words. What survives is
+> `UNHEALTHY_POLL_MS`, which runs **only while the Realtime channel is not subscribed** — and a
+> dropped network is exactly what puts the channel down. **So the trigger is narrower than the PRD
+> and fires in precisely the state that matters**, which made q4 (a) a stronger answer rather than a
+> weaker one: narrowing the poll now would gut the gap-triggered backstop plan 65 built on purpose.
+> **No new pool candidate was recorded** (the PRD's q4 (a) says to record one) because plan 65 already
+> did that work; the correction is written into the new module's header instead. **A plan's named
+> trigger is a hypothesis too** — the sixth form of this lesson, after its subject, its cost, its
+> hazard, its deciding fact and its target.
+>
+> **The fix is one line's worth of decision in a pure module, which is the whole reason it is small**
+> (finding 5): TanStack's own observer already computes `isLoadingError` and `isRefetchError`, so
+> this is a **precedence choice between two flags we are already handed**, not new state.
+> `src/domain/libraryReadFailure.ts` + `__tests__/libraryReadFailure.test.ts` (21 cases), `useLibrary`
+> calling it, and **four gate-site comments corrected without one line of their code changing** —
+> because the branch is RIGHT in the case it was written for, and all four of its recorded bugs come
+> back if it is relaxed instead of fed a narrower error.
+>
+> **q3 was the sharp one and it turns on a distinction worth keeping**: `hasData` is "a read
+> succeeded", never "the result has rows". A genuinely empty library is a successful read of zero
+> series, so "Nothing here yet" is TRUE and stays on screen through a failed refresh; a first read
+> that fails leaves `data` undefined, which is the alarming case the four comments name, and that one
+> still takes the screen. **The hook therefore passes a boolean and not a count, and a mutation to
+> `(query.data ?? []).length > 0` is caught by its own assertion.**
+>
+> **TEN MUTATIONS RUN, EACH ALONE, EACH ASSERTING IT APPLIED — ALL TEN CAUGHT, AND TWO OF THEM
+> CAUGHT THE TEST RATHER THAN THE CODE.** Five on the rule and the wiring (reverse the keep/report
+> arm → 5 failures; drop the session exception → 2; keep content on any error → 5; count rows
+> instead of asking whether a read succeeded → 1; revert to the raw `query.error` → 1). Five on the
+> gates (reconcile's branch deleted, "For you"'s gate negated, something put ahead of its failure
+> arm, the Library's gate disabled, the Detail screen's `!series` moved in front). ⚠️ **The "For
+> you" assertion as first written survived two of those** — `indexOf('catchUpError ? (')` also
+> matches `!catchUpError ? (`, and a 200-character slice still contains `<LoadFailure` when
+> something else has been put in front of it. It is now one regex over the `&&`, the condition and
+> the arm's opening tag together, and the test's own comment records that both mutations survived
+> the loose form. **A positional assertion anchored on a substring that a negation also contains is
+> the vacuity trap in this class** — the sibling of plan 79's "a symbol's name is not its place".
+>
+> **And three of the four files discuss their own sentences in prose above the code**, so an
+> `indexOf` on "Nothing here yet" or "Not found" measures the COMMENT's position and passes on any
+> ordering whatsoever. Every anchor in the ordering assertions was checked against its file before
+> it was written down, and the renders — `<LibraryEmptyState`, `if (!series) {`, the
+> `<Text variant="titleMedium">` — are what they anchor on.
+>
+> **`prd/58`'s q7 was answered by CONFIRMING IT IS NOT RUNNABLE AS WRITTEN, which is what q7 asked
+> for.** "Sign out and back in with the network down" cannot reach the library query at all —
+> signing in needs the network. The substitute is web-only and keeps the session: delete the
+> `animetracker-query-cache` key from Local Storage (async-storage 2.2.0's web path writes it under
+> exactly that name, no prefix — read from `node_modules`), leave the `sb-…-auth-token` key, go
+> offline, reload. **Two things the check states it cannot reach**: the session-expiry exception
+> (it needs an invalid JWT the app refreshes away) and the empty-but-real library during a failure.
+>
+> **Gate: `npx tsc --noEmit` clean, `npx jest` 1,964 tests in 121 suites green** (from 1,943 in 120).
+> ⚠️ **`build_plan.md` WAS BEING EDITED BY A CONCURRENT SESSION WHILE THIS BLOCK WAS WRITTEN** — its
+> eleventh-sitting block and an untracked `prd/87` were in the working tree, uncommitted, so **this
+> file is deliberately NOT in plan 72's commit**: committing it would have swept that session's
+> in-progress work into a plan-72 message, which is the `3d45b2c` failure in reverse. The bookkeeping
+> sits in the working tree for whichever session commits this file next. **Line endings: `index.tsx`,
+> `reconcile.tsx` and `AnimeRepository.ts` are LF, `recommend.tsx` and `RecommendationRepository.ts`
+> are CRLF, and each was written back as it was** — measured in bytes, per file.
+>
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -1249,7 +1424,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`CF`** — ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CG`** — ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -1384,9 +1559,13 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
-> **Round forty-seven is written: `prd/85`, plan 85, 2026-12-14.** So the next one to write is round
-> forty-eight's, and **six PRDs now await sign-off (72-76 and 85)** — which is the standing
-> argument for a sitting spending itself on a sign-off instead.
+> **Round forty-nine is written: `prd/87`, plan 87, 2026-12-15.** So the next one to write is round
+> fifty's, and **seven PRDs now await sign-off (72, 73, 75, 76, 85, 86 and 87)** — which is the
+> standing argument for a sitting spending itself on a sign-off instead.
+> ⚠️ **A SITTING THAT WRITES A PRD UPDATES THIS BLOCK AND THE LETTER LINE IN THE SAME COMMIT AS THE
+> PRD ITSELF.** Both go stale by the act of writing one, and nothing else makes the two happen
+> together: this block was two rounds out of date on 2026-12-14, and the letter line was corrected
+> and then invalidated **within the hour, by the same hand**. The rule is the repair.
 > ⚠️ **This block said "round forty-six … `prd/65` … seven PRDs (72-77 and 65)" until 2026-12-14**,
 > which was two rounds and two sign-offs out of date: plan 77 was signed and built 2026-12-07 and
 > plan 79 (`prd/65`) is built out to check `BW`, so neither was ever waiting on a sign-off by the
@@ -4166,6 +4345,15 @@ nothing here repeats them. **A plan whose last check has cleared is compressed i
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
+# Plan 87 — The two documents no test can reach · **AWAITING SIGN-OFF, written 2026-12-15.** Round forty-nine's pick, and **the first since round forty-one taken from a measured document rather than from "What is still owed"**. Seven questions, **q1 asked alone as a step-0 gate** — it decides whether these facts are held by a table a test reads, by a test that parses prose, or by nothing — and **q1 (c), holding them by neither, is offered as a live option.** Check `CF` claimed, **conditionally: under (c) there is no test, no check, and the letter returns.** No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
+
+**Three of the five destinations in `CLAUDE.md`'s pointer table carry a mechanical guard and two carry none.** `docs/layout.md` was found wrong in seven places on 2026-12-15 and **repaired the same sitting**; `docs/setup.md` is wrong in **four**, and every one is a secret — `MAL_CLIENT_ID` and `GROQ_API_KEY` and `SITE_URL` each name one reader where the tree has two, and **`CRON_SECRET` is absent from the file entirely**, documented only in a migration comment. All four understate; three take the "only X reads it" form. **Guardrail #1 is intact** — no client file reads any of them, verified over every `Deno.env.get` in the repo — so the defect is documentary, which is exactly why nothing catches it.
+
+**What the plan builds under its recommended answers:** the four corrections (step 1, which lands under *every* answer including the decline), a small machine-readable secrets table, and `__tests__/setupPointers.test.ts` asserting it against `supabase/functions/` **in both directions** — every secret the code reads is in the document, and every reader the document names really reads it. Plus a `docs/layout.md` arm whose tree→document half goes red the day a directory is added without telling the map, which q4 argues is the point rather than the cost. **Four mutations, one per defect, run and recorded in the test's header.**
+
+⚠️ **The PRD corrects plan 83's own measurement, in the direction that strengthens it.** That grep over `__tests__/` returned nothing on 2026-12-11 and returns one hit now: `__tests__/malAccountPassword.test.ts`:82 **depends on** `docs/setup.md`'s record that "Confirm email" is off, which is a test's correctness resting on an unguarded document. It landed the same day the grep was measured empty.
+
+
 # Plan 86 — The timestamp nobody reads · **AWAITING SIGN-OFF, written 2026-12-14.** Round forty-eight's pick. Seven questions, **q1 asked alone as a step-0 gate** — it decides whether this is a deletion, a documented records value, a decline or a new screen reader, and **q1 (c) is DECLINING, offered as a live option because this repo has already decided once that an unread column on this very table is correct.** Check `CE` claimed. No new dependency, no Edge Function touched, no domain logic moved, and under three of the four answers no screen changes at all. A migration only under q1 (a), written and not pushed.
 
 `prd/86-the-timestamp-nobody-reads.md`. ⚠️ **IT CORRECTS THE POOL ENTRY IT CAME FROM — THE FIFTH ROUND RUNNING AN INHERITED ENTRY NEEDED CORRECTING RATHER THAN BUILDING FROM.** The core finding holds (`user_library_meta.last_sync_at` is written at `AnimeRepository.ts`:620 and :794 and read by nothing — `fetchLibraryMeta`:573 names three columns and this is not one of them). Three things around it did not hold.
@@ -5005,7 +5193,7 @@ unbuilt. Nor `AppChip`'s role prop and its eight roleless callers — a roleless
 role to contain, and that is plan 70's q3.
 
 
-# Plan 72 — The refetch that takes the screen away · **AWAITING SIGN-OFF, written 2026-11-25. Seven questions, q1 asked alone (it decides whether this is a one-function plan or a four-screen one). Check `AJ` is claimed. No migration, no Edge Function change, no deploy. It shares `app/series/[id].tsx` with plans 70 and 71 and `app/(tabs)/recommend.tsx` with **plan** 59 (`prd/45` — not `prd/59`, which is plan 73; the two numbers are a step apart and this file has collided on that before) — in all three cases a different region, and this plan touches those files' COMMENTS unless q1/q3/q6 say otherwise**
+# Plan 72 — The refetch that takes the screen away · **SIGNED OFF AND BUILT 2026-12-15 — all three of its steps in one sitting (step 4 does not exist under q1 (a)), which is every line of code this plan has. WHAT IS LEFT IS CHECK `AJ`, which takes NO new letter (`prd/58` claimed it 2026-11-25) and needs NO migration and NO function deploy.** All seven questions as recommended. **The fix is a precedence choice between two flags TanStack's observer already computes** (finding 5: `isLoadingError` vs `isRefetchError`), so it is `src/domain/libraryReadFailure.ts` + 21 cases in `__tests__/libraryReadFailure.test.ts`, `useLibrary` calling it, and **four gate-site comments corrected with not one line of their code touched** — the branch is RIGHT in the case it was written for, and relaxing it instead of feeding it a narrower error brings back all four of the separately-recorded bugs finding 7 lists. ⚠️ **ITS FINDING 3 WAS STALE AND RE-MEASURING IT BEFORE ANSWERING q4 IS WHAT KEPT THE PLAN HONEST**: the PRD calls the trigger an *unconditional* 60 s invalidate, **plan 65 had already removed that timer**, and what survives (`UNHEALTHY_POLL_MS`) runs only while the Realtime channel is down — which is exactly what a dropped network produces. So the trigger is narrower than written and fires precisely where it hurts, which makes q4 (a) stronger, not weaker; **no new pool candidate was recorded** because plan 65 already did that work, and the correction lives in the new module's header. **A plan's named trigger is a hypothesis too.** q3 (a) turns on a distinction kept deliberately: `hasData` is *"a read succeeded"*, never *"the result has rows"* — an empty library is a successful read of zero series, so "Nothing here yet" is true and stays, while a first read that fails leaves `data` undefined and still takes the screen. q6 (a) keeps ONE exception: an expired session reports even over a painted library, because stale content hides a state where every write fails and "Go to Account" is the only way out. **TEN MUTATIONS, EACH ALONE, ALL TEN CAUGHT — and two of them caught the TEST**: the "For you" ordering assertion as first written survived both a negated gate (`indexOf` matches inside `!catchUpError ? (`) and an element inserted ahead of the failure arm (a 200-character slice still contains `<LoadFailure`), so it is now one regex over the `&&`, the condition and the arm's opening tag together. **A positional assertion anchored on a substring a negation also contains is this class's vacuity trap.** Three of the four files also discuss "Nothing here yet" / "Not found" in prose ABOVE the code, so every ordering anchor is a render (`<LibraryEmptyState`, `if (!series) {`, the `<Text variant="titleMedium">`), checked against the file before it was written down. **q7 was answered by confirming the check is NOT runnable as written** — signing back in needs the network, so the substitute keeps the session and deletes the `animetracker-query-cache` key from Local Storage (async-storage 2.2.0 writes it under exactly that name, no prefix, read from `node_modules`). `npx jest` **1,964 in 121 suites** (from 1,943 in 120), `tsc --noEmit` clean. **`app/s/[slug].tsx` is untouched and a test pins that it stays so** (criterion 3): it reads a different query, excluded from the persisted allowlist, with no cached copy to fall back on. · Previously: **AWAITING SIGN-OFF, written 2026-11-25. Seven questions, q1 asked alone (it decides whether this is a one-function plan or a four-screen one). Check `AJ` is claimed. No migration, no Edge Function change, no deploy. It shares `app/series/[id].tsx` with plans 70 and 71 and `app/(tabs)/recommend.tsx` with **plan** 59 (`prd/45` — not `prd/59`, which is plan 73; the two numbers are a step apart and this file has collided on that before) — in all three cases a different region, and this plan touches those files' COMMENTS unless q1/q3/q6 say otherwise**
 
 `prd/58-the-refetch-that-takes-the-screen-away.md`. Round thirty-nine's pick, inherited from round
 thirty-eight — the widest of the four candidates put up, and the user chose it.
