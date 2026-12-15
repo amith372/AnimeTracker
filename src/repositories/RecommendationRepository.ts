@@ -89,6 +89,12 @@ const MAX_CANDIDATE_DETAILS = 160;
  * derived from an empty list, "nothing to catch up on" and "the library read failed" are the same
  * value, and the screen was rendering the failure as "you're all caught up!" — the most misleading
  * possible reading of a network error.
+ *
+ * **Since plan 72 that error is narrower, and this hook is why the narrowing is worth having here
+ * rather than at the screen**: `useLibrary` reports a failure only when there is nothing to paint
+ * (src/domain/libraryReadFailure.ts), so a failed background refetch now leaves the catch-up list
+ * derived from the still-cached library instead of blanking it. What still comes through is a first
+ * read that failed, and an expired session — both of which the screen must keep reporting.
  */
 export function useCatchUp(): { items: CatchUpItem[]; isLoading: boolean; error: Error | null } {
   const { series, isLoading, error } = useLibrary();

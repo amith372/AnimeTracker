@@ -17,11 +17,12 @@ import { currentUserId, requireUserId } from '@/account/session';
 import type { ManualStatus, WatchState } from '@/domain/types';
 import { dropReasonsColumn, type DropReason } from '@/domain/dropReason';
 import { entriesToMarkWatched, type Series } from '@/domain/series';
+import { libraryReadVerdict } from '@/domain/libraryReadFailure';
 import { consentDestination, CURRENT_PRIVACY_NOTICE_VERSION } from '@/domain/consentGate';
 import { readDeviceConsent } from './deviceConsent';
 import type { ReconcileSeries } from '@/domain/reconcileSeries';
 import { libraryKeys, queryClient } from './queryClient';
-import { UserFacingError } from './errorMessage';
+import { UserFacingError, isSessionError } from './errorMessage';
 import { fetchAllPages } from './paging';
 import {
   ENTRY_COLUMNS,
@@ -106,7 +107,27 @@ export function useLibrary(): { series: Series[]; isLoading: boolean; error: Err
   });
   if (sessionLoading) return { series: [], isLoading: true, error: null };
   if (!userId) return { series: [], isLoading: false, error: null };
-  return { series: query.data ?? [], isLoading: query.isPending, error: query.error as Error | null };
+  // plan 72 / prd/58 q1 (a): the error is reported only when there is nothing to paint instead of.
+  // Before this, `error: query.error` was taken raw, so a library that had painted correctly was
+  // replaced by "Couldn't load your library." the moment a BACKGROUND refetch failed — and
+  // realtime.ts re-attempts that refetch every 60 s for as long as the Realtime channel is down,
+  // which is what a dropped network produces. See src/domain/libraryReadFailure.ts for the rule and
+  // for the one exception (an expired session still takes the screen, q6 (a)).
+  //
+  // `hasData` is `query.data !== undefined` — "a read succeeded", NOT "the result has rows". An
+  // empty library is a successful read of zero series, and its empty state is a true sentence
+  // whether or not the refresh after it failed (q3 (a)); a FIRST read that fails leaves `data`
+  // undefined, which is the case the screens' failure branches were written for and still get.
+  const verdict = libraryReadVerdict({
+    hasData: query.data !== undefined,
+    isError: query.isError,
+    isSessionError: isSessionError(query.error),
+  });
+  return {
+    series: query.data ?? [],
+    isLoading: query.isPending,
+    error: verdict === 'REPORT_FAILURE' ? (query.error as Error | null) : null,
+  };
 }
 
 /** Reactive whole-library read for callers that don't need to distinguish "loading" from "empty"
@@ -122,6 +143,11 @@ export function useAllSeries(): Series[] {
  * Reports loading and error alongside the series rather than collapsing all three into `null`:
  * a failed library read made this return null, which the screen rendered as "Not found" — telling
  * the user the show had been deleted when the network had merely dropped.
+ *
+ * **What it passes through is narrower since plan 72**: `useLibrary`'s `error` is now non-null only
+ * when there is nothing to paint, so a failed background refetch leaves this returning the series
+ * out of the still-cached library instead of handing the Detail screen a failure. The screen's own
+ * `if (libraryError)` branch is unchanged and still fires for a first read that failed.
  */
 export function useSeries(id: string): { series: Series | null; isLoading: boolean; error: Error | null } {
   const { series, isLoading, error } = useLibrary();

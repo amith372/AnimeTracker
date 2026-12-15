@@ -762,7 +762,13 @@ export default function RecommendScreen() {
 
       {/* Catch up is derived entirely from the library query, so it inherits that read's failure —
           and an empty derived list would otherwise render as "you're all caught up!", which is a
-          cheerful lie about the user's own data when the real answer is a dropped connection. */}
+          cheerful lie about the user's own data when the real answer is a dropped connection.
+          **The failure it inherits is narrower since plan 72**: `useCatchUp` passes through
+          `useLibrary`'s error, which is now non-null only when there is nothing to paint, so a
+          failed background refetch leaves this list derived from the still-cached library rather
+          than taking the tab away. A first read that failed, and an expired session, still land
+          here — see src/domain/libraryReadFailure.ts. The error arm stays FIRST: reversing it is
+          how the cheerful lie gets back on screen. */}
       {tab === 'CATCH_UP' && catchUpError ? (
         <LoadFailure
           message={userFacingMessage(catchUpError, "Couldn't load your library.")}

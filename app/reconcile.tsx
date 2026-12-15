@@ -213,6 +213,14 @@ export default function ReconcileReviewScreen() {
   // Before the empty state, not after it: a failed read leaves the library empty, which would
   // otherwise render as "Nothing looks unfinished" — telling the user their pass is done when the
   // network merely dropped. Same ordering the Library screen uses, for the same reason.
+  //
+  // **Plan 72 narrowed what reaches this branch without touching it**: a failed *background*
+  // refetch no longer reports an error at all while there is a library to paint, so a reconcile
+  // pass survives a dropped connection instead of being replaced by a failure every minute. A
+  // first read that failed, and an expired session, still arrive here exactly as before
+  // (src/domain/libraryReadFailure.ts). Keeping the hard gate on this screen ALONE was offered at
+  // sign-off (prd/58 q1 (c), on the ground that a reconcile pass acts on the library) and was not
+  // taken: all four screens behave the same, and nothing in the repo lets one of them opt out.
   if (error) {
     return (
       <View style={styles.container}>

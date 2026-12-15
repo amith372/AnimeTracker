@@ -1,5 +1,24 @@
 # prd/58 — The refetch that takes the screen away
 
+**SIGNED OFF AND BUILT 2026-12-15. Steps 1-3 are done, step 4 does not arise under q1 (a), and what
+is left is check `AJ` — which is why this file is still here.** All seven questions as recommended:
+q1 (a) keep the content and say nothing, q2 moot, q3 (a) an empty library counts as something to
+paint, q4 (a) the poll stays out of scope, q5 (a) a pure module in `src/domain/`, q6 (a) an expired
+session still takes the screen, q7 answered below.
+
+⚠️ **Finding 3 is STALE and was re-measured before q4 was answered.** It describes an
+*unconditional* 60-second invalidate; **plan 65 removed that timer**. What survives is
+`UNHEALTHY_POLL_MS`, which runs only while the Realtime channel is **not subscribed** — and a
+dropped network is what puts it down, so the trigger is narrower than this document says and fires
+in precisely the state that matters. That makes q4 (a) stronger rather than weaker, and **no new
+pool candidate was recorded** (q4 (a) asks for one) because plan 65 already did that work; the
+correction is written into `src/domain/libraryReadFailure.ts`'s header instead.
+
+⚠️ **q7 is answered by confirming the check is NOT runnable as written, which is what q7 asked
+for.** "Sign out and back in with the network down" cannot reach the library query at all, because
+signing in needs the network. Check `AJ`'s clause 5 is the web-only substitute: keep the session,
+delete the `animetracker-query-cache` key from Local Storage, go offline, reload.
+
 Round thirty-nine, 2026-11-25. **Inherited candidate**, left by round thirty-eight with its reading
 partly paid for — the pool was non-empty, so this round did not have to sweep, but it brought one
 new candidate of its own anyway so there was a real choice to offer. The user picked this one, the

@@ -474,6 +474,14 @@ export default function LibraryScreen() {
   // Before the empty state, not after it: a failed read leaves `seriesList` empty, so without this
   // branch the screen renders "Nothing here yet" to someone with a full library — the single most
   // alarming way to report a dropped connection (see the impeccable critique this came from).
+  //
+  // **Which failures reach here is narrower since plan 72, and the branch itself is unchanged.**
+  // `useLibrary` now reports an error only when there is nothing to paint, so this fires for a
+  // FIRST read that failed (the case the sentence above was written about) and for an expired
+  // session — not for a background refetch failing over a library already on screen, which used to
+  // replace correct content with "Couldn't load your library." every 60 s on a dropped connection.
+  // See src/domain/libraryReadFailure.ts. Do not "simplify" this by moving it after the empty
+  // state: the case it protects against is still live and still reachable.
   if (libraryError) {
     return (
       <View style={styles.container}>

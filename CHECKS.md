@@ -23,7 +23,7 @@ sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the s
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
 
-**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.** **`CC` GAINED ITS BODY THE SAME DAY, 2026-12-11** — `prd/84` was signed off (every question as recommended, and q3 answered from the dashboard: "Confirm email" is OFF, now recorded in `docs/setup.md`) and all seven of its steps landed in the same sitting, so no new letter was taken and the next one is still `CD`. **AND A THIRTY-FIFTH, 2026-12-11: `CC` WENT TO `prd/84` — plan 84, the password for a MyAnimeList-created account — which is AWAITING SIGN-OFF and so carries this line and NO CHECK BODY. The next one takes `CD`.** Both reads were of the working tree and both said `CC` free. **`CB` GAINED ITS BODY 2026-12-11 TOO, when `prd/82` was signed off and all six of plan 82's sub-steps landed in the same sitting — again NO NEW LETTER, so the next one remains `CC`. It is the only check on this list needing no migration and no function deploy.** ****AND `CD` AND `CE` WERE BOTH CLAIMED ON 2026-12-14, BY `prd/85` AND `prd/86` RESPECTIVELY, EACH BY AN UNSIGNED PLAN AND SO EACH CARRYING A TRAIL LINE AND NO BODY — so the next free letter is `CF`.** The same day's documentation-correction sitting took **no letter at all**, its subject being one document, which is the rule and not an omission. `BZ` GAINED ITS BODY 2026-12-11, when `prd/80` was signed off and plan 80 step 5 landed — the letter was claimed by the unsigned PRD on 2026-12-10 and carried a trail line and nothing else, the same precedent `BW` followed. NO NEW LETTER WAS TAKEN, so the next one is still `CC`.** `prd/82` was signed off the same day and keeps `CB`, which gains its body when plan 82's code lands. **Three stale `Pass:` totals were corrected in the same sitting** — `BW` said 1,777, `BY` 1,823 and `CA` 1,836, and the suite is now 1,888: each now says to read the figure as a floor, because a later plan adding tests was turning a correct run into a reported failure.
+**AND A TWENTY-SIXTH, 2026-12-02: `BR` went to plans 47 step 5 and 57 step 5 together — one folded check for two plans (`prd/43` q6) — so the next one takes `BS`.** **AND A TWENTY-SEVENTH, THE SAME DAY: `BS` went to plan 50 step 3, so the next one takes `BT`.** **AND A TWENTY-EIGHTH, ALSO 2026-12-02: `BT` went to plan 50 step 4, which finished the plan, so the next one takes `BU`.** **AND A TWENTY-NINTH, STILL 2026-12-02: `BU` went to plan 51 step 3, so the next one takes `BV`.** **AND A THIRTIETH, 2026-12-03: `BV` went to plan 49 step 5, so the next one takes `BW`.** **AND A THIRTY-FIRST, 2026-12-05: `BW` went to plan 79 (`prd/65`), round forty-six's PRD, so the next one takes `BX`.** **`BW` GAINED ITS BODY 2026-12-06, when plan 79's steps 1-5 landed — the letter was claimed by the PRD a day earlier and carried a trail line and nothing else, which is the precedent for a letter claimed by an unsigned plan. No new letter was taken, so the next one is still `BY`.** **AND A THIRTY-SECOND, THE SAME DAY: `BX` went to plan 49 step 7 — the first runnable check that plan has produced since `BV`, and its body IS below — so the next one takes `BY`. Both reads were of the working tree and both said `BX`.** A letter claimed by an unsigned plan gets this line and no check body, the precedent `BK`, `BM` and `BN` set. **AND A THIRTY-FOURTH, 2026-12-10, THE SAME SITTING: `CA` went to plan 81 (the sweep rotation, built — its body IS below) and `CB` to `prd/82`, which awaits sign-off and so carries this line and NO BODY. The next one takes `CC`.** Both reads were of the working tree again and both said `CA`. **⚠️ FOUR LETTERS WERE CLAIMED BY ONE SITTING** (`BY`, `BZ`, `CA`, `CB`), which is a first — the letter line in `build_plan.md` was advanced twice and this trail twice, each time immediately before the claim was written into a file. **AND A THIRTY-THIRD, 2026-12-10: `BY` AND `BZ` BOTH WENT TO PLAN 80 — `BY` to its four landed fix steps as ONE FOLDED CHECK (all four need the same push and the same deploy before any of them can be looked at, the `BR` precedent of one check for more than one subject), and `BZ` to `prd/80`, which is awaiting sign-off and so carries this line and NO CHECK BODY. The next one takes `CA`. Both reads were of the working tree — `build_plan.md`'s letter line and this trail — and both said `BY`; `git log` held nothing a session here did not write, and the tree held no other session's files, committed or not.** **AND `BN` NOW NEVER GETS ONE: plan 77 was signed off and built 2026-12-07, and the step that owed `BN` — the cache-version bump — turned out to be already satisfied by plan 49 step 6's bump to `v2`, so nothing user-visible changed and there is nothing to look at. `BN` is spent as a claim, the plan is finished with no check, and the next letter is still `BY`.** Both reads said `BW` — `build_plan.md`'s letter line and this trail — and `git log` held nothing a session here did not write, **but the shared working tree held six modified source files and an untracked `supabase/functions/_shared/privacyNotice.ts` from a concurrent session mid-way through plan 49 step 6**, which the log could not have shown: the second read has to be of the tree. Both reads agreed again — `build_plan.md`'s letter line and this trail both read `BV` free — and the only uncommitted work in the tree belonged to this sitting plus one untracked research file a concurrent session had not yet indexed. Both reads agreed this time — the letter line and this trail — and `git log` held nothing a session here did not write. ⚠️ **`build_plan.md`'s own letter line was ONE BEHIND when this was claimed**: it still read `BQ` after plan 54 step 3 had taken it, so the heading was corrected and advanced in the same sitting. The line was read twice, as the rule requires, and `git log` showed no commit this session did not make — though a concurrent session had uncommitted work in three source files at the time. The trail above is left as it was rather than rewritten, because each ⚠️ on it records a real collision; this line is the live one. **Re-read `build_plan.md`'s own letter line in the working tree before claiming — it is the source of truth and it moved twice while plan 54 step 2 was being built.** **`CC` GAINED ITS BODY THE SAME DAY, 2026-12-11** — `prd/84` was signed off (every question as recommended, and q3 answered from the dashboard: "Confirm email" is OFF, now recorded in `docs/setup.md`) and all seven of its steps landed in the same sitting, so no new letter was taken and the next one is still `CD`. **AND A THIRTY-FIFTH, 2026-12-11: `CC` WENT TO `prd/84` — plan 84, the password for a MyAnimeList-created account — which is AWAITING SIGN-OFF and so carries this line and NO CHECK BODY. The next one takes `CD`.** Both reads were of the working tree and both said `CC` free. **`CB` GAINED ITS BODY 2026-12-11 TOO, when `prd/82` was signed off and all six of plan 82's sub-steps landed in the same sitting — again NO NEW LETTER, so the next one remains `CC`. It is the only check on this list needing no migration and no function deploy.** ****AND `CD` AND `CE` WERE BOTH CLAIMED ON 2026-12-14, BY `prd/85` AND `prd/86` RESPECTIVELY, EACH BY AN UNSIGNED PLAN AND SO EACH CARRYING A TRAIL LINE AND NO BODY — so the next free letter is `CF`.** **AND A THIRTY-SIXTH, 2026-12-15: `CF` WENT TO `prd/87` — plan 87, the two pointer documents no test can reach — which is AWAITING SIGN-OFF and so carries this line and NO CHECK BODY. The next one takes `CG`.** Both reads were of the working tree and both said `CF` free. **`build_plan.md`'s letter line was advanced in the SAME edit that spent the letter**, which is the thing the 2026-12-14 sitting broke by its own hand within the hour; the rule is now written into that file's "One PRD per sitting" block. The same sitting's repair of `docs/layout.md` took **no letter at all**, its subject being one document. The same day's documentation-correction sitting took **no letter at all**, its subject being one document, which is the rule and not an omission. `BZ` GAINED ITS BODY 2026-12-11, when `prd/80` was signed off and plan 80 step 5 landed — the letter was claimed by the unsigned PRD on 2026-12-10 and carried a trail line and nothing else, the same precedent `BW` followed. NO NEW LETTER WAS TAKEN, so the next one is still `CC`.** `prd/82` was signed off the same day and keeps `CB`, which gains its body when plan 82's code lands. **Three stale `Pass:` totals were corrected in the same sitting** — `BW` said 1,777, `BY` 1,823 and `CA` 1,836, and the suite is now 1,888: each now says to read the figure as a floor, because a later plan adding tests was turning a correct run into a reported failure.
 
 **Cleared, all 34:** 1–15, 19–37. **16, 17 and 18 were dropped from the gate on 2026-11-14** (the user will not create a second MAL account, and neither will a session), which is why 34 of 34 is the whole gate rather than 37. *(Rewritten 2026-11-12: the per-line
 "Done" list moved out, since `build_plan.md` records each clearance with its date and its findings.
@@ -900,6 +900,69 @@ reason to read each of these for what it actually needs before assuming it needs
   revoking the app in MyAnimeList's own settings. **Neither of those is being asked for here.** And
   nothing in this check reaches step 1 at all — a single-use race needs two simultaneous requests
   with one code, which cannot be produced by hand.
+- [ ] **AJ. Plan 72 — does your library survive its own refresh failing?** Written 2026-12-15 (the
+  letter was claimed 2026-11-25 by `prd/58` and carried no body until the PRD was signed off and the
+  code landed — the precedent `BZ`, `CB`, `CC` and `BH` set). **⚠️ NO MIGRATION AND NO FUNCTION
+  DEPLOY** — client code only, so a Metro reload or a web deploy is the whole of the setup.
+
+  **What it changes.** The app replaced correct, on-screen data with "Couldn't load your library."
+  because of a failure that cost it nothing. `useLibrary` reported the query's error with no regard
+  for whether it still held the library, and four screens gate on that — the Library, the Detail
+  screen, "For you"'s Catch up tab and the reconcile screen. **On a dropped connection this fires
+  about once a minute**: `realtime.ts` re-reads the library every 60 s for as long as the Realtime
+  channel is down, and a dropped connection is what puts it down. Now the failure is reported only
+  when there is nothing to paint.
+
+  **1. The suite and the typecheck**, at the repo root.
+
+  ```
+  npx jest && npx tsc --noEmit
+  ```
+
+  **Pass:** **1,964 tests in 121 suites**, all green, with `__tests__/libraryReadFailure.test.ts`
+  holding **21**. Treat the total as a floor. **Failure:** any red, or that file missing.
+
+  **2. The main event — a library on screen, and the network taken away.** Open the app with your
+  library showing. Then cut the network: on web, devtools → Network → **Offline**; on the device,
+  airplane mode. **Now wait a full two and a half minutes** without touching anything — the trigger
+  is a 60-second timer, so one minute of waiting proves less than it looks. **Pass:** your library
+  is still on screen, unchanged, for the whole wait. **Failure:** it is replaced by "Couldn't load
+  your library." with a Try again button — that is the defect, alive.
+
+  **3. The other three screens, still offline.** Tap into a show (Detail), then open **For you** and
+  its **Catch up** tab, then the reconcile screen if you have one to open. **Pass:** each shows its
+  content, from the library already in memory. **Failure:** any of them showing a failure message,
+  or the Detail screen saying the show isn't in your library.
+
+  **4. Back online.** Turn the network back on and wait up to a minute. **Pass:** everything carries
+  on; any change you made elsewhere appears. **Failure:** a failure message appearing *after* the
+  network returns, or the library never refreshing again.
+
+  **5. The case that must still fail loudly — nothing to paint. ⚠️ WEB ONLY, and it needs devtools.**
+  `prd/58` asked for "sign out and back in with the network down", and **that is not runnable**:
+  signing in needs the network, so the library query never runs. The reachable substitute keeps your
+  session and removes only the cached copy. In devtools → **Application → Local Storage** → your
+  dev-server origin, **delete the key `animetracker-query-cache`** (that is the persisted query
+  cache, stored under exactly that name) and **leave the `sb-…-auth-token` key alone**. Then set
+  Network → Offline and **reload**. **Pass:** the Library shows "Couldn't load your library." with a
+  **Try again** button — the first read failed and there was nothing to show, which is the one case
+  this whole plan deliberately did not change. **Failure:** an empty-looking library, "Nothing here
+  yet", or a blank screen.
+
+  **6. One look at a healthy app.** Back online, with the key gone, reload once more. **Pass:** the
+  library loads normally. **Failure:** anything else.
+
+  **What this check cannot reach.** **The session-expiry exception is not producible by hand**: the
+  rule keeps reporting a failure when the session has expired even with a library to paint (because
+  stale content hides a state where every write will fail, and "Go to Account" is the only way out),
+  but reaching it needs an invalid JWT, which this app refreshes automatically. It is held by the
+  pure function's test and by reading the two gate sites, and clause 5 is the closest the real app
+  gets. Also unreachable: the empty-but-real library during a failure — a genuinely empty library
+  plus a failed refresh keeps showing "Nothing here yet", which is correct because the read
+  *succeeded* and returned nothing, but producing it means an account with no shows at all. And
+  nothing here tests offline support, because there is none: this is a read cache the app already
+  had, and no write is served from disk.
+
 - [ ] **BH. Plan 74 — the login screen in a short window: can you still press "Create an account
   or log in"?** Written 2026-12-14 (the letter was claimed 2026-11-29 by `prd/60` and carried no
   body until the PRD was signed off and the code landed — the precedent `BZ`, `CB` and `CC` set).
@@ -1115,6 +1178,26 @@ reason to read each of these for what it actually needs before assuming it needs
   (where the lookup has no id and the grid falls back to the plain sentence) cannot be produced by
   hand. And **clause 6 cannot prove the two messages are byte-identical to before** — only that each
   still appears for its own cause; the identity is held by `__tests__/trackedMatches.test.ts`.
+
+- [ ] **CF. Plan 87 — the two documents no test can reach.** Letter claimed 2026-12-15 by
+  `prd/87-the-two-documents-no-test-can-reach.md`, which is **awaiting your sign-off**. **No body
+  yet, and that is deliberate** — the same way `BK`, `BM`, `BN`, `BZ`, `CB`, `CC`, `CD` and `CE`
+  were each carried until their plan was signed and built. **There is nothing for you to do on this
+  line today.**
+
+  **Why the letter exists before the check does:** the plan's q1 decides whether anything is built
+  that could be checked. Under **(c)** — correcting the four wrong sentences in `docs/setup.md` and
+  adding no test — the subject is a document, so by this repo's own rule no check is written and
+  this line is struck and the letter returns. Under **(a)** or **(b)** a test exists, and then the
+  check is the test.
+
+  **What it will be under (a), the recommended answer:** two commands and one read. `npx jest
+  __tests__/setupPointers.test.ts` green and `npx tsc --noEmit` clean, then **you read the secrets
+  table in `docs/setup.md`** and confirm it looks like a complete list of what this project's
+  Supabase dashboard has to hold. **Failure looks like** a row you do not recognise, or a secret you
+  know is set that the table does not name — the test can prove the table agrees with the code, but
+  only you can see the dashboard, and that is the half no test will ever cover.
+
 
 - [ ] **CE. Plan 86 — the timestamp nobody reads.** Letter claimed 2026-12-14 by
   `prd/86-the-timestamp-nobody-reads.md`, which is **awaiting your sign-off**. **No body yet, and
