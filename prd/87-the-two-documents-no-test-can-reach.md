@@ -1,11 +1,20 @@
 # prd/87 — the two documents no test can reach
 
-**Round forty-nine's pick, written 2026-12-15. Awaiting sign-off.** Seven questions, **q1 asked
-alone as a step-0 gate** — it decides whether the facts in `docs/setup.md` are held by a table a
-test reads, by a test that parses prose, or by nothing but the next session's diligence, and the
-other six questions read differently under each. Check `CF` claimed, **conditionally: under q1 (c)
-there is no test and therefore no check**, and the letter goes back. **No new dependency, no Edge
-Function touched, no migration, no screen changed, and no domain logic moved.**
+**Round forty-nine's pick, written 2026-12-15. SIGNED OFF 2026-12-16, all seven questions.**
+
+**q1 was asked ALONE first, as the step-0 gate requires, and answered (a):** the facts are held by a
+machine-readable secrets table in `docs/setup.md` **and a test that reads it** — not by a test that
+parses prose, and not by the next session's diligence. The other six were then taken **as
+recommended**: **q2** one file, `__tests__/setupPointers.test.ts`, two `describe`s; **q3** yes, the
+three platform-injected Supabase vars are listed and marked as such, so there is **no exemption list
+at all** and criterion 1's tree→document direction has no hole; **q4** yes, the `docs/layout.md` arm
+asserts the tree→document direction too, **and a red the day someone adds `src/anything/` is correct
+rather than noise**; **q5** the corrections land first, in their own commit, then the test; **q6** no
+`SPECS.md` §6 sentence for `CRON_SECRET`; **q7** check `CF`, two commands and one read.
+
+**So `CF` is spent unconditionally.** The only clause that would have returned the letter was q1 (c),
+and it was not taken. **No new dependency, no Edge Function touched, no migration, no screen changed,
+and no domain logic moved.**
 
 > ## ⚠️ THIS PRD HAS NO ENTRY IN "WHAT IS STILL OWED", AND THAT IS THE POINT
 >
