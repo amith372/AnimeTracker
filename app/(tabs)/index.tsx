@@ -38,6 +38,7 @@ import { deleteSeries, flushPendingPrivacyConsent, refetchLibrary, useAcceptedNo
 import { useDeviceConsent } from '@/repositories/deviceConsent';
 import { consentDestination } from '@/domain/consentGate';
 import { MAL_LINK_LOST_MESSAGE, isMalNotLinkedError, isSessionError, userFacingMessage } from '@/repositories/errorMessage';
+import { malLinkLost } from '@/domain/malLinkLoss';
 import { LoadFailure } from '@/components/LoadFailure';
 import { runMonthlySync } from '@/repositories/SyncRepository';
 import { PushInterruptedError, pushStatusesToMal } from '@/repositories/MalPushRepository';
@@ -46,6 +47,7 @@ import { AtLogoMark } from '@/components/AtLogoMark';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { ShareListDialog } from '@/components/ShareListDialog';
 import { ReconcileBanner } from '@/components/ReconcileBanner';
+import { MalLinkLostBanner } from '@/components/MalLinkLostBanner';
 import { STATUS_FILTER_KINDS, progressPhrase, statusKindLabel, statusLabel } from '@/domain/statusLabel';
 import { entryProgress, hasVisibleNewSeasonAlert, libraryTotals, type Series } from '@/domain/series';
 import { reconcileQueue } from '@/domain/reconcileQueue';
@@ -210,6 +212,26 @@ export default function LibraryScreen() {
   // surface lists (app/reconcile.tsx) come from the one predicate and cannot drift apart (see
   // src/domain/reconcileQueue.ts).
   const reconcileRemaining = useMemo(() => reconcileQueue(seriesList).remainingCount, [seriesList]);
+
+  // Has this account's MyAnimeList link stopped working? — plan 76 step 2 (`prd/62`).
+  //
+  // **This step adds no query: it joins two reads that were already on this screen.** `malLinked`
+  // is the `mal_link_status` view and `hasImported` is `initial_import_completed_at`, and the
+  // predicate in src/domain/malLinkLoss.ts is what decides what the pair means — including the
+  // five tri-state rows, which are not a formality here: the gate below returns early whenever
+  // `malLinked` is null, but with `malLinked === false` this screen renders with `hasImported`
+  // still null (row 6), and answering "notice" there would tell every guest in the app that their
+  // MyAnimeList link had stopped working for as long as the meta row took to arrive.
+  //
+  // Not memoized, unlike the four figures around it: two booleans compared against literals is
+  // cheaper than the dependency array that would guard it.
+  //
+  // **Its freshness is the focus effect above**, which is why that effect is load-bearing for this
+  // too and not only for the more-menu. `useMalLinkStatus` is one-shot-per-mount, the Account
+  // screen is pushed on top of this one rather than replacing it, and a notice built on a stale
+  // link status is the defect `prd/38` recorded one screen over — so a user who links from the
+  // banner comes back to the Library and the banner is gone, with no dismiss needed (q4).
+  const malLinkHasBeenLost = malLinkLost({ malLinked, hasCompletedInitialImport: hasImported });
 
   // Per-status counts for the filter chips ("Watching 3") — cheap, same list already loaded.
   const filterCounts = useMemo(() => {
@@ -767,6 +789,16 @@ export default function LibraryScreen() {
                 Watched X/Y chip beside it, which was the standing-in answer to "which ones?" until
                 that screen existed (prd/5-reconcile-at-scale.md step 3). The chip shows every
                 partial show, including the ones already dismissed; the screen shows the queue. */}
+            {/* Above ReconcileBanner, not below it: a dead link is a statement about why this
+                list may be out of date at all, and the reconcile queue is a statement about what
+                is in it. Both can be on screen at once — they are independent facts — and the one
+                that explains the other goes first. Shares webBanner's measure for the reason that
+                style prop exists (see the component). */}
+            <MalLinkLostBanner
+              lost={malLinkHasBeenLost}
+              onLinkAgain={() => router.push('/onboarding/account')}
+              style={styles.webBanner}
+            />
             <ReconcileBanner
               count={reconcileRemaining}
               onPress={() => router.push('/reconcile')}
@@ -856,6 +888,8 @@ export default function LibraryScreen() {
       {/* Under the searchbar and above the chips, where a statement about this list belongs. Taps
           through to app/reconcile.tsx — see the wide-web copy above for why that replaced
           selecting the Watched X/Y chip. */}
+      {/* Same order and same reasoning as the wide-web copy above. */}
+      <MalLinkLostBanner lost={malLinkHasBeenLost} onLinkAgain={() => router.push('/onboarding/account')} />
       <ReconcileBanner count={reconcileRemaining} onPress={() => router.push('/reconcile')} />
       {/* Chips, not a dropdown/menu — Paper's anchored Menu measures its position wrong on this
           RN/Fabric version, landing the item list thousands of px off-screen. A plain Chip row has

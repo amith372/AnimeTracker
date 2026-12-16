@@ -38,7 +38,9 @@ import { linkMalAccount, useMalLinkStatus } from '@/account/malLinkRepository';
 import { isSyntheticMalEmail } from '@/domain/malAccountEmail';
 import { PasswordField } from '@/components/PasswordField';
 import { REPORT_EMAIL } from '@/domain/contact';
-import { useLibrary } from '@/repositories/AnimeRepository';
+import { useHasCompletedInitialImport, useLibrary } from '@/repositories/AnimeRepository';
+import { MAL_LINK_LOST_DETAIL, malLinkLost } from '@/domain/malLinkLoss';
+import { MAL_LINK_LOST_MESSAGE } from '@/repositories/errorMessage';
 import { layout, radii, spacing } from '@/theme/colors';
 import { dialogStyle } from '@/theme/dialog';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
@@ -172,6 +174,21 @@ export default function AccountScreen() {
   const isMalOnlyAccount = isSyntheticMalEmail(session?.user.email);
   const isGuest = useIsGuest();
   const [malLinked, refreshMalLinked] = useMalLinkStatus();
+  // Plan 76 step 3 (`prd/62`, q3 = both surfaces): has the link STOPPED WORKING, as against never
+  // having existed? The predicate and the whole of the reasoning are in src/domain/malLinkLoss.ts.
+  //
+  // **This screen is where the distinction was already being got wrong**, which is why q3 took it
+  // as well as the Library. Both `malLinked === false` branches below are reached by two
+  // populations the sweep cannot tell apart — an account that never linked, and one whose
+  // `mal_accounts` row MAL's refusal deleted — and the signed-in branch told both of them "Link
+  // MyAnimeList to import your list and update it from here", which addresses someone who has no
+  // list to import. That sentence is correct for the first population and is the wrong thing to
+  // say to the second; nothing here changes what the first population reads.
+  // Reads the same `user_library_meta` row the Library's two cold-start gates do, through the same
+  // shared query (AnimeRepository's useLibraryMetaValue), so mounting it here costs one request on
+  // this screen rather than one per reader.
+  const hasImported = useHasCompletedInitialImport();
+  const malLinkHasBeenLost = malLinkLost({ malLinked, hasCompletedInitialImport: hasImported });
   // Only so the delete dialog can name how many shows are at stake — see trackedCountLine below.
   const { series: librarySeries, isLoading: libraryLoading, error: libraryError } = useLibrary();
   const [email, setEmail] = useState('');
@@ -442,9 +459,20 @@ export default function AccountScreen() {
           Your list is real and saved, but only to this device's guest session — set a password or
           link MyAnimeList below to keep it for good.
         </Text>
+        {/* A guest CAN reach the lost-link state, which is not obvious and is why this branch is
+            here as well: linking MyAnimeList attaches to whichever session is signed in, including
+            an anonymous one, so a guest who linked and imported has a stamp — and MAL refusing
+            that account's refresh token a month later deletes the row like any other. The copy
+            above this is about permanence rather than importing, so it is left alone; this adds
+            only the fact the guest would otherwise have no way to learn. */}
+        {malLinked === false && malLinkHasBeenLost && (
+          <Text variant="bodySmall" style={styles.hint}>
+            {MAL_LINK_LOST_MESSAGE} {MAL_LINK_LOST_DETAIL}
+          </Text>
+        )}
         {malLinked === false && (
           <Button mode="contained" onPress={handleLinkMal} loading={busy} disabled={busy} buttonColor={colors.primary} style={styles.button}>
-            Link MyAnimeList
+            {malLinkHasBeenLost ? 'Link again' : 'Link MyAnimeList'}
           </Button>
         )}
         {malLinked === true && (
@@ -529,11 +557,32 @@ export default function AccountScreen() {
           )}
           {malLinked === false && (
             <>
-              <Text variant="bodySmall" style={styles.hint}>
-                Link MyAnimeList to import your list and update it from here.
-              </Text>
+              {/* Two sentences for two populations — plan 76 step 3. The second is the one this
+                  screen used to say to everybody; it is unchanged, because criterion 4 says no
+                  sentence a user already sees changes and it is still right for someone who never
+                  linked. The lost-link pair is MAL_LINK_LOST_MESSAGE (the app's existing sentence
+                  for this fact, on its fourth surface) plus the consequence the Library's banner
+                  carries, so the two surfaces cannot drift into saying different things. */}
+              {malLinkHasBeenLost ? (
+                <>
+                  <Text variant="bodySmall" style={styles.hint}>
+                    {MAL_LINK_LOST_MESSAGE}
+                  </Text>
+                  <Text variant="bodySmall" style={styles.hint}>
+                    {MAL_LINK_LOST_DETAIL}
+                  </Text>
+                </>
+              ) : (
+                <Text variant="bodySmall" style={styles.hint}>
+                  Link MyAnimeList to import your list and update it from here.
+                </Text>
+              )}
+              {/* "Link again" against "Link MyAnimeList": the account has been here before, and a
+                  button offering to link what the sentence above it just said had stopped working
+                  reads as a different, unrelated action. Same handler either way — linkMalAccount
+                  attaches to whichever session is signed in and does not care which it is. */}
               <Button mode="contained" onPress={handleLinkMal} loading={busy} disabled={busy} buttonColor={colors.primary} style={styles.button}>
-                Link MyAnimeList
+                {malLinkHasBeenLost ? 'Link again' : 'Link MyAnimeList'}
               </Button>
             </>
           )}

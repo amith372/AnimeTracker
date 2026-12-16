@@ -1444,6 +1444,153 @@ check the user runs, and stop.
 > rewritten by them and is corrected here for plan 85 alone. The diff of this file was read before
 > committing and held nothing of theirs — the eleventh concurrent sitting and the fourth to check
 > rather than discover.
+> ### A THIRTEENTH non-code sitting, 2026-12-16 — **the sweep came back empty for the thirteenth time, so a pick again; the user took round fifty-one's PRD, and measuring its premise TURNED THE SUBJECT ROUND**
+>
+> **Every `# Plan` heading was read in file order and the finding is unchanged.** Plans 88, 87, 86, 76,
+> 75 and 73 await sign-off, which is the user's; 85, 84, 83, 82, 81, 80, 79, 78, 74, 72, 60, 59, 57,
+> 56, 53, 51, 50, 49 and 47 are each down to a check; 66's two are SQL-editor reads; 55's is a deploy;
+> 54's step 5 is gated on `BQ` and 42 on `AP`; 41's step 3 is a gate-line re-run; 37's step 3 is
+> abandoned; 3 is last. **The letter line and `CHECKS.md`'s trail were both re-read in the working
+> tree and agreed at `CH`.**
+> ⚠️ **PLAN 76 WAS SIGNED OFF AND BUILT BY A CONCURRENT SESSION WHILE THIS SITTING RAN, so that list
+> was two hours old when it was written and is corrected here rather than above: 76 is BUILT, down to
+> check `BM`, and five PRDs await sign-off, not six.** This is **the twelfth concurrent sitting** and
+> the fifth to check rather than discover. **Nothing of theirs was rewritten**; their `build_plan.md`
+> edit was written with LF endings inside this CRLF file and was normalised back to CRLF with the
+> rest, which changes no content and is what git would have done on commit anyway. They took check
+> `BM`, which `prd/62` had already claimed, so **`CH` is untouched by them.**
+>
+> ✅ **TWO SURFACES WERE PROBED AND BOTH CAME BACK CLEAN, which is worth recording because four
+> sittings running have found work by measuring one.** `docs/research/`: the index names all 13 files
+> with no orphan in either direction, and **every "Read on" cell agrees with its file's own `Read:`
+> line** (the four that looked like disagreements are the index carrying the *richer* date — a
+> re-read or an appendix — and agreeing underneath). `CLAUDE.md`'s own claims, four spot-checked: the
+> Jest 29.x pin, `expo-clipboard`, and the persisted-query allowlist **down to its exclusion list** —
+> `shouldPersistQueryKey` admits `['library', userId]` and `[…,'meta']` and nothing else, exactly as
+> the Tech stack paragraph says. **A clean probe is a result**, and recording it is what stops the
+> fourteenth sitting paying for it again.
+>
+> ⚠️ **AND ROUND FIFTY-ONE'S PRD IS WRITTEN: `prd/89-the-fact-that-lives-in-two-places.md`, plan 89 —
+> but it was written as "the register goes stale" and that premise did not survive its own
+> measurement.** The tenth sitting's lesson was that the `# Plan` sweep and the register are
+> different surfaces. **The defect runs the other way too.** `build_plan.md`:4922 — **plan 37's own
+> heading** — says *"`prd/21` is KEPT rather than deleted"*, and it is deleted: the citation key at
+> :3112 carries its `git show 0d91049:` pointer, the banner says 2026-11-27, and `ls prd/` returns
+> nothing matching `21-*`. **Three sources against one, and the stale copy is the HEADING.** So the
+> subject is not a section and not a direction: **this file records a plan's state in two places and
+> nothing makes them agree, and which copy is rotten varies** — a sweep that trusts either is
+> designing from a coin flip. **That is the eighth form of the standing lesson**, after a candidate's
+> subject, claim, hazard, cost and deciding fact, a plan's named trigger, and a signed answer's
+> premise: **this time it was the PRD's own framing, measured by the sitting that wrote it.**
+>
+> ⚠️ **AND THEN THE SECOND MEASUREMENT WAS WRONG TOO, WHICH IS THE PART WORTH CARRYING.** The first
+> pass scored the naive heading cross-check at *"7 flagged, only 2 real"*, and the PRD was drafted
+> arguing from that figure that the obvious test is a trap. **Re-run with a heading matcher that
+> actually reads the headings, the same 7 flags hold SIX real contradictions**, and the one false
+> positive is **this sitting's own register entry, flagged for quoting a stale claim rather than
+> making one**. The first pattern missed `all three steps done` and `STEP 8 BUILT`, **so it scored
+> four real defects as noise — and was about to be cited as the reason not to build the detector.**
+> **A measurement that argues against its own subject is still a hypothesis.** q1's recommendation
+> moved from (b) to **(a)** on the corrected rate, and both passes are written into the PRD rather
+> than the second quietly replacing the first.
+>
+> **So it is EIGHT disagreements, not four, all measured 2026-12-16 and all left standing for plan 89
+> step 1** (which lands under every answer to its q1, including the decline). **The sharpest offers a
+> round work a guardrail forbids:** the `mal_username` backfill entry is struck as obsolete — in
+> wording saying the backfill *"cannot be written without re-adding the §3(c) exposure guardrail #6
+> records removing"* — and **live 187 lines earlier**, still closing *"Worth a backfill function only
+> if such an account turns out to exist."* ⚠️ **Identical in shape to the tenth sitting's own headline
+> find, left standing by the sitting whose lesson it was**; that sitting struck `api_cache` properly,
+> both copies, and did not see the second instance. **Then six claims across five bullets, every one
+> the register calling a built plan unsigned**: the §3(c) bullet opens *"plan 31 … unsigned"* while
+> its own body says *"Step 1 signed off"* and *"All four steps then landed the same day"* — one
+> bullet, two states, no second copy to disagree with; **plan 41's and plan 42's entries both say
+> *"awaiting sign-off"* 28 days after their headings say SIGNED OFF**; plan 33 / `prd/17` is called
+> unsigned against *"all three steps done"*; and **one bullet carries TWO** — plan 49 *"awaiting
+> sign-off"* against *"STEP 8 BUILT … DOWN TO CHECK `BX` ALONE"*, and plan 34 / `prd/18` *"unsigned"*
+> against *"built out 2026-11-09"*. **Four of those six were invisible to the first pass and to four
+> sittings of hand-reading.** Plus plan 37's heading, above.
+>
+> **The register as it now stands: 882 lines, 55 top-level bullets** (54 before this sitting added its
+> own), **9 struck at the opening, 22 reading live, 43 naming a `plan N`, 11 carrying an
+> unsigned/awaiting phrase.** **There is also a deliberate duplicate that must never be flagged**: the
+> *"dead MyAnimeList link"* entry twice, both live on purpose, the first ending *"The entry, as
+> 2026-11-22 left it:"* because plan 76's Scope rests on the original's claims.
+> ⚠️ **NO LINE NUMBER IS QUOTED IN THIS BLOCK, AND THAT IS DELIBERATE.** An earlier draft cited ten of
+> them and **every one moved twice inside this one sitting** — first when this sitting inserted 133
+> lines into the same file, then again when a concurrent session rewrote plan 76's heading beneath it.
+> That is **plan 51 step 2's recorded failure met twice by the hand writing about it**, and it is why
+> the PRD's Constraints turn it into an instruction: **anchor on quoted phrases, not line numbers.**
+> The PRD carries the numbers, measured after both inserts, because a build step needs them.
+>
+> **NO LETTER, under any answer: the subject is one document and every gate is mechanical** — plan
+> 83's precedent (*"NO CHECK: the subject is a document, so `CC` stays free"*), and deliberately
+> unlike `prd/88`, which claims `CG` conditionally because its q1 (a) is a migration someone must
+> push. **So `CH` stays free**, and the letter line says so rather than being advanced.
+> ⚠️ **`prd/89`'s q1 and `prd/87`'s q1 are the same question asked of two documents** — a test that
+> parses prose, or a fact written once. **Answering them incoherently is the risk**, and it is a
+> Constraint in the new file rather than a hope.
+> Gate: `npx tsc --noEmit` clean, `npx jest` **1,982 in 122 suites green, unchanged** — no test
+> added, removed or renamed, and no source file touched. `build_plan.md` is CRLF and was written back
+> as CRLF, measured in **bytes** (`d.count(b'\r\n')` against `d.count(b'\n')`); `prd/89` is LF like
+> every other PRD.
+>
+> ### Asked for a coding-only step, 2026-12-16 — **PLAN 76 SIGNED OFF AND BUILT, and the PRD's own description of its inputs was the thing that needed correcting**
+>
+> **The sweep was re-run rather than inherited, and it agrees with the 2026-12-15 block above.**
+> Every `# Plan` heading read in file order: 89, 88, 87, 86, 76, 75 and 73 awaited sign-off; 85, 84,
+> 83, 82, 81, 80, 79, 78, 77, 74, 72, 60, 59, 57, 56, 53, 51, 50, 49 and 47 are each down to a check
+> or a device look; 66's two are SQL-editor reads; 55's is a deploy; 54's step 5 is gated on `BQ` and
+> 42 on `AP`; 41's step 3 is a gate-line re-run; 37's step 3 is abandoned; **plans 31-36, 35 and 34
+> are built out** (checked this sitting rather than assumed — the 2026-12-15 sweep did not list
+> them); 26 needs a device; 3 is last. **So a coding "continue" was a PICK again**, offered as the
+> four this machine can build end to end, and **they took 76** — the one whose subject is an account
+> that silently stops being swept.
+>
+> **Signed q1 (a) alone first, as the step-0 gate requires, then q2 A, q3 both, q4
+> persist, q5 no, q6 no, q7 accepted. Steps 1-3 landed in the same sitting**, which is every line of
+> code this plan has; **step 4 closed EMPTY by its own condition** (it was owed only if the sweep's
+> described behaviour changed, and under q2 = A nothing about the sweep changed) and **step 5 is out**.
+> What is left is check `BM`, which gained its body today having carried a trail line since
+> 2026-11-29. **No new letter, so `CH` stays free.**
+>
+> ⚠️ **THE FINDING WORTH CARRYING OUT OF IT: a PRD's description of its own inputs is a claim about
+> the code, and this one was stale in the direction that breaks the feature for the people it is not
+> about.** `prd/62`'s implementation plan specifies the predicate as
+> `(malLinked: boolean, initialImportCompletedAt: string | null)` with a four-row table. **Both of
+> the app's actual reads are tri-state** — `useMalLinkStatus` and `useHasCompletedInitialImport` each
+> return `boolean | null`, where `null` is "not known yet" — so the honest function has nine rows,
+> and in row 6 (no link, stamp not yet back) **a guest and a dropped account are indistinguishable**.
+> Written to the PRD's signature, with the obvious `?? false` at each call site, this plan would have
+> told every guest in the app that a MyAnimeList link they never made had stopped working, for as
+> long as one row took to arrive — a false positive on criterion 2, the criterion the PRD itself
+> calls "criterion 1's equal". **That is the eighth form of the lesson** — after a candidate's
+> subject, claim, hazard, cost and deciding fact, a plan's named trigger, and plan 85's signed
+> premise.
+>
+> ⚠️ **AND THE MUTATION TABLE WAS WRONG IN FOUR PLACES, WHICH IS WHY IT IS RUN RATHER THAN WRITTEN.**
+> All seven mutations are caught, but two fail fewer cases than predicted and **rows 3, 8 and 9 are
+> reached by no mutation except `return true`** — three states the predicate gets right structurally
+> rather than measurably. The corrections are kept in the test's header instead of being quietly
+> fixed, because each names a case the suite does **not** discriminate and a reader would otherwise
+> assume it does. **`return false` is caught by exactly three assertions and all three rest on one
+> datum** (row 4 is the only positive case, two of the three are computed from the same table, and
+> `BM` cannot reach that state on a device) — so they go vacuous together, and that is written down
+> as the thing not to break.
+>
+> **One DESIGN.md rule decided the colour.** The obvious move was `ReconcileBanner`'s amber, one slot
+> away. The One Status, One Color Rule reserves Warm Amber for Currently watching, names three
+> exceptions and says the list "does not grow by precedent" — so the neighbour being amber is
+> precisely not the argument. The banner is `surface` on a `border` hairline with a Control Blue
+> icon: no status hue borrowed, no token minted.
+>
+> Gate: `npx tsc --noEmit` clean, `npx jest` **2,000 in 123 suites green** (from 1,982 in 122).
+> ⚠️ **A concurrent session wrote round fifty-one's PRD (`prd/89`) and its banner and heading into
+> this file while this sitting ran — the TWELFTH concurrent sitting, and the fifth to notice by
+> checking rather than by colliding.** It was found by this file's own line count moving under a
+> surgical string replace; their edits are intact and nothing of theirs was rewritten. **Their letter
+> line and this one agree: `prd/89` claims no letter, so `CH` is free from both directions.**
+
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -1573,7 +1720,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`CH`** — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -1708,10 +1855,18 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
-> **Round fifty is written: `prd/88`, plan 88, 2026-12-15.** So the next one to write is round
-> fifty-one's, and **six PRDs now await sign-off (73, 75, 76, 86, 87 and 88)** — plan 85 was signed
-> off and built on 2026-12-15, a few hours after that line was written — which is the
-> standing argument for a sitting spending itself on a sign-off instead. (It read "round forty-nine
+> **Round fifty-one is written: `prd/89`, plan 89, 2026-12-16.** So the next one to write is round
+> fifty-two's, and **FIVE PRDs now await sign-off (73, 75, 86, 87 and 88) plus this round's 89, so
+> six** — which is the standing argument for a sitting spending itself on a sign-off instead. ⚠️ **It
+> read SEVEN, including plan 76, for the length of one sitting**: a concurrent session signed 76 off
+> and built it while round fifty-one was being written, which is **the fourth time running this block
+> has been stale at the moment a session read it** — and the first time the staleness was another
+> session's doing rather than this block's own author's. **Round fifty-one claimed no letter**, so `CH` is still free; that is the
+> difference from round fifty, which claimed `CG` conditionally.
+> (It read "round fifty … `prd/88` … six PRDs (73, 75, 76, 86, 87 and 88)" until 2026-12-16, which
+> was correct when written and went stale by the act of writing the next one — the thing this block's
+> own ⚠️ exists to catch.) Previously: **Round fifty was written 2026-12-15** — plan 85 was signed
+> off and built the same day, a few hours after that line was written. (It read "round forty-nine
 > … `prd/87` … (72, 73, 75, 76, 85, 86 and 87)" until 2026-12-15; **plan 72 was signed off and built
 > that same day**, so the count was right by accident and its membership was wrong — which is the
 > third time running this block has been stale at the moment a session read it.)
@@ -3608,8 +3763,21 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 
 Carried forward from finished work. Most are not scheduled and most are not confirmed defects — the tab-bar entry added 2026-11-12 is a **user-seen symptom that measurement has not yet reproduced**, which is a different thing and is written up as such. ~~**Nothing here is a confirmed defect as of 2026-11-15**~~ — **that stopped being true on 2026-11-21: the 504px login entry at the top of this list IS a confirmed defect**, measured at six viewport heights during plan 48 step 2, and it is first precisely so the distinction between it and the unreproduced entry below it is unmissable. The earlier confirmed one — the selected Catch-up kind tab with no label, reported with a screenshot and confirmed in code and arithmetic the same hour — was fixed the same day and is gone from this list rather than sitting in it, which is what an *un*reproduced entry is meant to be read against.
 
-- **A dead MyAnimeList link drops the account out of the monthly sweep's work list, silently —
-  PROMOTED, 2026-11-29.** It is `prd/62-the-sweep-that-forgets-you.md` and **plan 76** now,
+- ✅ **CLOSED 2026-12-16 — BUILT. A dead MyAnimeList link drops the account out of the monthly
+  sweep's work list, silently.** Plan 76's steps 1-3 landed in one sitting, which is all of its code;
+  step 4 closed empty and step 5 is out (q6 declined). The entry and its promotion note are kept
+  below, because the plan's Scope rests on what the entry did and did not claim and because the three
+  claims that moved in the writing are the kind a later reader re-derives otherwise. **The build added
+  a fourth, and it is the one worth carrying:** the entry, the PRD and the implementation plan all
+  describe the predicate's inputs as a boolean plus a nullable timestamp, and **both of the app's
+  actual reads are tri-state** — so the shipped function has nine rows, five of them unknown states,
+  and in the one that matters (no link, stamp not yet known) a guest and a dropped account are
+  indistinguishable. A predicate written to the PRD's own signature would have told every guest in the
+  app their MyAnimeList link had stopped working for as long as the meta row took to arrive. **The gap
+  is closed in the direction the entry asked for and NOT in the direction the sweep itself runs:** the
+  cron still leaves no durable trace of any kind, so `prd/52` q1 — whether that cron has ever fired at
+  all — stays open and stays unanswerable without the SQL editor. · Previously:
+  **PROMOTED, 2026-11-29.** It is `prd/62-the-sweep-that-forgets-you.md` and **plan 76** now,
   round forty-three's pick, awaiting sign-off. The entry is kept below in full, because the
   plan's Scope rests on what it does and does not claim — and **three of its claims moved in the
   writing**: the work-list line is **:404**, not :162 (and the delete is
@@ -4247,6 +4415,22 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   without re-adding the §3(c) exposure guardrail #6 records removing.** Not a defect and not a
   candidate. Struck rather than deleted, because "the sidebar greeting falls back to 'Welcome
   back'" is cited from guardrail #6 and a reader arriving from there needs to find this.
+- **This file records a plan's state in two places and nothing makes them agree — PROMOTED, 2026-12-16,
+  and the register it is about is this one.** It is `prd/89-the-fact-that-lives-in-two-places.md` and
+  **plan 89** now, round fifty-one's pick, awaiting sign-off. **Four measured disagreements**, and
+  the one that matters is read before its own strike: the `mal_username` backfill entry below is
+  struck at *"OBSOLETE, retired 2026-11-29"* **and live 187 lines earlier**, still offering a
+  backfill that guardrail #6 forbids. The other three are :3909 (*"unsigned"* against its own body),
+  :3733 (plan 41 *"awaiting sign-off"* 28 days after its heading says signed) and **:4922, where the
+  stale copy is the PLAN HEADING and the register is right** — which is what reframed the plan.
+  **Three things a later round needs from here rather than from the PRD.** The premise this entry
+  would otherwise have carried — *"the register goes stale"* — **is the half that was wrong**; the
+  defect has no direction. **The deciding measurement is a false-positive rate**: 42 of 54 bullets
+  name a `plan N` and 10 carry an unsigned/awaiting phrase, of which a naive cross-check flags 7 and
+  **only 2 are real**, so the obvious test is red on arrival against five healthy bullets. And
+  **:3611/:3625 is a duplicate on purpose** — the first ends *"The entry, as 2026-11-22 left it:"* —
+  so any detector keyed on duplication alone has a load-bearing false positive. **No letter**: the
+  subject is one document and every gate is mechanical.
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -4523,6 +4707,61 @@ a day. **Every ordering constraint is stated in the heading of the plan it binds
 nothing here repeats them. **A plan whose last check has cleared is compressed into "The finished
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
+
+# Plan 89 — The fact that lives in two places · **AWAITING SIGN-OFF, written 2026-12-16.** Round fifty-one's pick, and **the third running taken from a measured document rather than from "What is still owed"** — except that this one's subject *is* that register, and measuring it turned the premise round. Seven questions, **q1 asked alone as a step-0 gate** — a test that flags the disagreement, removing the duplication, or neither — and **q1 (c), holding it by neither, is a live option.** **NO CHECK LETTER under any answer**, the subject being one document and every gate mechanical (plan 83's precedent), so `CH` stays free. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all under two of the three answers**.
+
+> ## Written as "the register goes stale" — and the premise did not survive its own measurement
+>
+> **The tenth non-code sitting's lesson (2026-12-14) was that the `# Plan` sweep and the register are
+> different surfaces, and that nothing sweeps the second.** This plan was written to hold that. **The
+> defect runs the other way too:** `build_plan.md`:4922 — **plan 37's own heading** — says *"`prd/21`
+> is KEPT rather than deleted"*, and it is deleted (citation key :3112 with its `git show 0d91049:`
+> pointer, the banner's 2026-11-27, and nothing on disk matching `prd/21-*`). **Three sources against
+> one, and the stale copy is the heading.**
+>
+> **So the subject is neither a section nor a direction.** This file records a plan's state in **two
+> places** — the `# Plan N` heading and the register entry promoted into it — and nothing makes them
+> agree. **Which copy is rotten varies**, so a reader cannot prefer one by rule.
+>
+> ⚠️ **THE SECOND MEASUREMENT WAS WRONG TOO, AND IT IS THE ONE THAT WAS ABOUT TO DECIDE q1.** A first
+> pass scored the naive heading cross-check at *"7 flagged, only 2 real"*; **re-run with a matcher
+> that actually reads the headings, the same 7 flags hold SIX real contradictions**, the single false
+> positive being **this plan's own register entry, flagged for quoting a stale claim rather than
+> making one**. The first pattern missed `all three steps done` and `STEP 8 BUILT`, **so it scored
+> four real defects as noise and was about to be cited as the reason not to build the detector.**
+> q1's recommendation moved from (b) to **(a)** on the corrected rate, and both passes are in the PRD.
+>
+> **So it is EIGHT disagreements, not four**, and step 1 repairs them under every answer including the
+> decline. **The one with teeth:** the `mal_username` backfill entry is struck as obsolete — in
+> wording saying the backfill *"cannot be written without re-adding the §3(c) exposure guardrail #6
+> records removing"* — and **live 187 lines earlier**, still closing *"Worth a backfill function only
+> if such an account turns out to exist."* **A round reading in file order meets the forbidden
+> candidate first.** Then six claims across five bullets, every one the register calling a built plan
+> unsigned: the §3(c) bullet (plan 31, contradicted by its own body), plan 41's and plan 42's entries
+> (both 28 days behind a SIGNED OFF heading), plan 33 / `prd/17`, and **one bullet carrying TWO** —
+> plan 49 and plan 34 / `prd/18`. Plus plan 37's heading.
+>
+> **The register as it stands: 882 lines, 55 top-level bullets** (54 before this plan's own entry),
+> **9 struck at the opening, 22 reading live, 43 naming a `plan N`, 11 carrying an unsigned/awaiting
+> phrase.** q1 (b) — remove the duplication rather than guard it, `CLAUDE.md`'s "a fact belongs in
+> exactly one of these files" applied *inside* this file — stays a real rival on cost (it edits 43
+> bullets), and (c) is live; but **(a) is now the recommendation, because four of the eight were
+> invisible to the first pass and to four sittings of hand-reading.**
+> ⚠️ **The PRD quotes line numbers and this heading does not.** Every number moved twice inside the
+> sitting that wrote them — this sitting's own 133-line insert, then a concurrent session's plan 76
+> rewrite beneath it. **Anchor on quoted phrases**; the PRD's Constraints say so and its step 1 begins
+> by re-measuring.
+>
+> ⚠️ **A deliberate duplicate must never be flagged:** :3611/:3625, both live on purpose, the first
+> ending *"The entry, as 2026-11-22 left it:"* because plan 76's Scope rests on the original's
+> claims. It is criterion 2, and the exemption sentence is load-bearing prose rather than a marker
+> invented for a test — step 3's mutation deletes it and expects **red**.
+> ⚠️ **This plan's q1 and `prd/87`'s q1 are the same question asked of two documents.** Answering them
+> incoherently is the risk; neither blocks the other, but **whichever is signed second should be
+> signed knowing the first's answer.** It is a Constraint in the PRD, not a hope.
+> **Nothing here reopens the citation skip-list exemption** accepted 2026-11-25 — that is about
+> narrated *citations* being exempt from `specsPointers`' bare-pointer sweep, and says nothing about
+> any other property of this file. The PRD's Scope → Out says so in those words.
 
 # Plan 88 — The column kept for a reader that never existed · **AWAITING SIGN-OFF, written 2026-12-15.** Round fifty's pick, reached by chasing a `GLOSSARY.md` sentence into `SPECS.md`'s Data model. Seven questions, **q1 asked alone as a step-0 gate** — drop the column, keep it as documented residue, or decline — and **q1 (c), declining, is a live option because this repo has twice decided an unread column on a user table is correct** (`deleted_at`, `privacy_notice_accepted_at`). Check `CG` claimed **conditionally: spent only under q1 (a), and it returns unspent under (b) and (c)**. No new dependency, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all** — a migration only under q1 (a), written and not pushed.
 
@@ -5291,7 +5530,21 @@ the least informative failure. The recommendation is a compile-time `Record<keyo
 pin (free, runs on every `tsc`, names the field) plus one named assertion for the retype class that
 has precedent.
 
-# Plan 76 — The sweep that forgets you · **AWAITING SIGN-OFF, written 2026-11-29. Seven questions, q1 asked alone AND IT IS THE ONLY q1 IN THE FIVE WAITING PLANS THAT OFFERS DECLINING AS A LIVE OPTION — the entry it comes from argues for the decline itself. Check `BM` claimed. One domain function, one notice, two document lines at most. No migration, no new dependency, and no sentence a user already sees is touched. **ITS CHECK CANNOT REACH ITS OWN SUCCESS CRITERION 1**, and that is stated in the plan rather than discovered at the check**
+# Plan 76 — The sweep that forgets you · **SIGNED OFF AND BUILT 2026-12-16, steps 1-3 in one sitting — every line of code this plan has. STEP 4 CLOSED EMPTY, which its own text permits: its condition was that the sweep's DESCRIBED behaviour changed, and under q2 = A nothing about the sweep changed at all, so no `SPECS.md` §6 sentence was written and none was padded in. STEP 5 IS OUT (q6 declined). WHAT IS LEFT IS CHECK `BM`, which takes NO new letter — `prd/62` claimed it 2026-11-29 and it carried a trail line until today — and needs NO migration and NO function deploy.** Signed q1 alone first as the step-0 gate requires: **(a)** the user is told in-app; then **q2 = A** (derive the fact, no column), **q3 both surfaces**, **q4 persist with no dismiss**, **q5 no**, **q6 no**, **q7 accepted**.
+
+**Step 1 is `src/domain/malLinkLoss.ts` plus `__tests__/malLinkLoss.test.ts`, 18 cases, and the predicate is NINE rows rather than the PRD's four.** The PRD describes the two facts as `(malLinked: boolean, initialImportCompletedAt: string | null)`; **both of the app's actual reads are tri-state** (`useMalLinkStatus` and `useHasCompletedInitialImport` each return `boolean | null`, where `null` is "not known yet"), so the function is written over the hooks' own shapes and the five unknown rows are criterion 7 made testable instead of a `?? false` at two call sites. **Row 6 is the one that earns the shape**: with the link absent and the stamp not yet back, a guest and a dropped account are indistinguishable, so answering "notice" there would tell every guest in the app their MyAnimeList link had broken for as long as the meta row took to arrive. Silence while unknown is the fail-safe direction and the cost is one round trip.
+
+⚠️ **THE MUTATION TABLE WAS WRITTEN FIRST AND WAS WRONG IN FOUR PLACES, AND THE CORRECTIONS ARE KEPT IN THE TEST'S OWN HEADER RATHER THAN QUIETLY FIXED.** Seven mutations were run, one at a time, and all seven are caught — but mutation 1 was predicted to fail rows 7 *and* 8 and fails only 7; mutation 2 was predicted to fail rows 6 and 9 and the guest case, and fails only row 6. **Rows 3, 8 and 9 are reached by no mutation except `return true`** — three states this predicate answers correctly for a structural reason (two tests ANDed) rather than a measured one, which is a thing a reader would otherwise assume the suite discriminates. **And `return false` is caught by exactly three assertions, all resting on one datum**: row 4 is the predicate's only positive case, `BM` cannot reach that state on a device, and the two properties that also catch it are COMPUTED FROM the same table — so all three go vacuous together the day row 4 leaves it, and criterion 1 would be unevidenced across the whole repo with nothing going red. That is written into the test header as the thing not to break.
+
+**Step 2 added no query.** `malLinked` and `hasImported` were already both on the Library screen; the step is the join, plus a comment naming the focus effect as what keeps the notice fresh — it was load-bearing for the ⋯ menu already and is now load-bearing for this too, which is why a user who links from the banner returns to a Library with no banner and no dismiss needed (q4).
+
+**Step 3 is `src/components/MalLinkLostBanner.tsx` on both Library registers plus the Account screen's two.** ⚠️ **The banner is NEUTRAL, not amber, and that is a rule rather than a taste** — DESIGN.md's One Status, One Color Rule reserves Warm Amber for Currently watching, names its three exceptions and says the list "does not grow by precedent", so `ReconcileBanner` sitting next door in amber is precisely not an argument for a second one. It takes `surface` on a `border` hairline with a Control Blue icon: no status hue borrowed, no token minted. **It goes ABOVE `ReconcileBanner`** — both can be on screen at once, and the one that explains why the list may be stale goes first. **The Account screen is where the distinction was already being got wrong**, which is why q3 took it: both `malLinked === false` branches told an account whose link had died to "Link MyAnimeList to import your list and update it from here", which addresses someone who has no list to import. That sentence is untouched for the population it is right about (criterion 4) and the button reads **"Link again"** only for the other one. **The guest branch got the same treatment, which is not obvious and is commented**: linking attaches to whichever session is signed in, including an anonymous one, so a guest who linked and imported has a stamp and can reach row 4 like anybody else.
+
+**No new sentence for the fact itself.** `MAL_LINK_LOST_MESSAGE` is reused on its fourth surface rather than reworded — criterion 4 — and the one new string, `MAL_LINK_LOST_DETAIL`, carries the consequence a Snackbar never had to: the cron has nobody on screen, so what this reader needs is what has been happening while they were away. It names **no user** (guardrail #6: there is no `mal_username` to read, and re-requesting it to personalise a notice is the new category that guardrail reserves to the user) and **no date** (option A derives the fact and has none), both asserted.
+
+Gate: `npx tsc --noEmit` clean, `npx jest` **2,000 in 123 suites green** (from 1,982 in 122).
+
+· Previously: **AWAITING SIGN-OFF, written 2026-11-29. Seven questions, q1 asked alone AND IT IS THE ONLY q1 IN THE FIVE WAITING PLANS THAT OFFERS DECLINING AS A LIVE OPTION — the entry it comes from argues for the decline itself. Check `BM` claimed. One domain function, one notice, two document lines at most. No migration, no new dependency, and no sentence a user already sees is touched. **ITS CHECK CANNOT REACH ITS OWN SUCCESS CRITERION 1**, and that is stated in the plan rather than discovered at the check**
 
 `prd/62-the-sweep-that-forgets-you.md`. **An inherited candidate — the third time in fifteen rounds
 that the pick was already in the pool**, put up against Phase 13's unmemoized list rows and the three
