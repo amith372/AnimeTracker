@@ -1613,6 +1613,16 @@ check the user runs, and stop.
 > icon: no status hue borrowed, no token minted.
 >
 > Gate: `npx tsc --noEmit` clean, `npx jest` **2,000 in 123 suites green** (from 1,982 in 122).
+> ⚠️ **AN EIGHTH CONCURRENT COLLISION TOOK TWO OF THIS PLAN'S `build_plan.md` PARAGRAPHS — and
+> the other session's own account of it, `167ed11`, is the one to read.** It is right, it is
+> complete, and it was written from the committing side, which is the side that can see what
+> happened; this line exists only so the fact is reachable from plan 76, whose rename paragraph
+> and heading sentence are the two that ended up in `973994c`. **Do not write a second account of
+> it here** — the sixth collision set exactly that precedent. The one thing worth adding from this
+> side: the seventh collision's remedy (read the file's own diff before committing it) protects the
+> **committer**, and nothing protects the **writer** who edits a shared file and leaves it out of
+> their own `--only` list. That file then belongs to whoever commits next.
+>
 > ⚠️ **A concurrent session wrote round fifty-one's PRD (`prd/89`) and its banner and heading into
 > this file while this sitting ran — the TWELFTH concurrent sitting, and the fifth to notice by
 > checking rather than by colliding.** It was found by this file's own line count moving under a
