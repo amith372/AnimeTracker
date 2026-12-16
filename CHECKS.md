@@ -587,11 +587,21 @@ window and your eyes**, and needs no library of any particular shape. **B and C 
 **Three of the five needed nobody at the keyboard** — B and C were run by Claude, which is the
 reason to read each of these for what it actually needs before assuming it needs you.
 
-- [ ] **BM. Plan 76 — does the app tell the right people their MyAnimeList link died, and say
-  nothing to everyone else?** Written 2026-12-16, when plan 76 was signed off and its steps 1-3
+- [x] **BM. PASSED 2026-12-16, the day it was written — both clauses, and no flicker.**
+  ~~Plan 76 — does the app tell the right people their MyAnimeList link died, and say
+  nothing to everyone else?~~ Written 2026-12-16, when plan 76 was signed off and its steps 1-3
   landed. The letter was claimed by `prd/62` on 2026-11-29 and carried a trail line until today —
   the precedent `BW`, `BZ`, `CB`, `CC` and `CD` each set. **No migration and no function deploy:
   every line of this is client code.**
+
+  **What the user reported: both clauses pass, and no flicker.** So the guest and the
+  never-linked account see nothing on the Library and still read "Link MyAnimeList" on Account;
+  the live-linked account sees nothing and keeps all three MyAnimeList actions in the ⋯ menu.
+  **The flicker clause is the one that was not merely a re-run of the status quo** — it is the only
+  part of this check that could have gone red, because row 6 (no link, stamp not yet back) is
+  exactly the state a cold start passes through, and it is the state the predicate was shaped to
+  stay silent in. It stayed silent. **So the negative half is now established on a device, which
+  is the whole of what two negative clauses can establish.**
 
   **What the plan fixed.** When MyAnimeList refuses a refresh token, the server deletes the whole
   link row — correctly, because a row that looks linked and cannot be used is worse than none. But
