@@ -1528,6 +1528,22 @@ check the user runs, and stop.
 > cross-check's eight flags are six real contradictions and those two, so its precision is **6/8**.
 > **Finding that rule is most of what q1 (a) needs**, and it came from a collision rather than from
 > the sweep.
+> ⚠️ **AND THE COLLISION THEN HAPPENED A SECOND TIME, IN THE COMMIT THAT RECORDED THE FIRST.**
+> `973994c` (this PRD) was committed with `git commit --only -F … -- prd/89-… build_plan.md`, **the
+> exact form the sixth collision argued for**, and its message says what is in it: *"prd/89 itself,
+> and the closing paragraph of the banner block."* **That is incomplete.** The same commit also
+> carries **two of the other session's `build_plan.md` paragraphs** — plan 76's heading sentence
+> rewritten for its `malLinkLoss.ts` → `sweepDropout.ts` rename, and the new ⚠️ paragraph explaining
+> why it was renamed — because a pathspec names a **file**, and a file is committed as the working
+> tree has it. Two of that commit's twenty insertions and one of its six deletions are theirs.
+> **Nothing was rewritten and the message was not amended** (the `a0f0f8e` precedent: rewriting shared
+> history under a live session is worse than a wrong message, and that session still had seven
+> uncommitted paths). **This paragraph is the correction, and the commit carrying it is the record.**
+> **The lesson is not new and that is the point — it is the SEVENTH collision's lesson, obeyed to the
+> letter and failing anyway.** `--only` protects the index, never the file. **On `build_plan.md` and
+> `CHECKS.md` there is no safe pathspec**, and the only thing that works is reading `git status` for
+> that one file immediately before committing it — which is what made *this* commit clean, and which
+> the one before it did not do.
 > ⚠️ **NO LINE NUMBER IS QUOTED IN THIS BLOCK, AND THAT IS DELIBERATE.** An earlier draft cited ten of
 > them and **every one moved twice inside this one sitting** — first when this sitting inserted 133
 > lines into the same file, then again when a concurrent session rewrote plan 76's heading beneath it.
