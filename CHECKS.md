@@ -1254,18 +1254,22 @@ reason to read each of these for what it actually needs before assuming it needs
   of the check is that dropping a column nothing reads should be invisible; anything you notice is
   the finding.
 - [ ] **CF. Plan 87 — the two documents no test can reach.** Letter claimed 2026-12-15 by
-  `prd/87-the-two-documents-no-test-can-reach.md`, which is **awaiting your sign-off**. **No body
+  `prd/87-the-two-documents-no-test-can-reach.md`, which was **SIGNED OFF 2026-12-16, all seven questions, q1 (a)**. **No body
   yet, and that is deliberate** — the same way `BK`, `BM`, `BN`, `BZ`, `CB`, `CC`, `CD` and `CE`
   were each carried until their plan was signed and built. **There is nothing for you to do on this
   line today.**
 
-  **Why the letter exists before the check does:** the plan's q1 decides whether anything is built
+  **✅ THE CONDITION IS RESOLVED: q1 WAS ANSWERED (a) ON 2026-12-16, SO A TEST IS OWED, THIS LETTER
+  IS SPENT, AND THIS LINE STAYS RATHER THAN BEING STRUCK.** It still has no body. **Step 1 — the four
+  `docs/setup.md` corrections — LANDED 2026-12-16 and is deliberately not a check**, its subject being
+  one document; the test this letter is for is step 3, and it is not written yet.
+  Previously: **Why the letter exists before the check does:** the plan's q1 decides whether anything is built
   that could be checked. Under **(c)** — correcting the four wrong sentences in `docs/setup.md` and
   adding no test — the subject is a document, so by this repo's own rule no check is written and
   this line is struck and the letter returns. Under **(a)** or **(b)** a test exists, and then the
   check is the test.
 
-  **What it will be under (a), the recommended answer:** two commands and one read. `npx jest
+  **What it will be — and (a) is now the answer taken, so this is what it WILL be:** two commands and one read. `npx jest
   __tests__/setupPointers.test.ts` green and `npx tsc --noEmit` clean, then **you read the secrets
   table in `docs/setup.md`** and confirm it looks like a complete list of what this project's
   Supabase dashboard has to hold. **Failure looks like** a row you do not recognise, or a secret you
