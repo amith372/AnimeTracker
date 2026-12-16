@@ -1,6 +1,12 @@
 // Plan 52 step 5 (prd/38 q2's "both" half) — what the app does when the MyAnimeList link turns out
 // to be gone.
 //
+// **The PRESSED path only. `__tests__/sweepDropout.test.ts` is the other half** (plan 76,
+// `prd/62`): the standing state, where nobody pressed anything and the monthly sweep has been
+// skipping the account since MAL refused its refresh token. This file was nearly given a neighbour
+// called `malLinkLoss.test.ts`; it was renamed before landing, which is the only reason these two
+// are told apart by their names rather than by opening them.
+//
 // The defect was not an error that failed to appear. It was three actions that are only *offered*
 // because the app believes MAL is linked, each answering a dead link with the wrong thing: "Check
 // for new seasons" said **"No new seasons found"** (runMonthlySync returned 0 for an unlinked

@@ -2,7 +2,7 @@
 // monthly sweep has silently dropped.
 //
 // plan 76 step 3 / prd/62-the-sweep-that-forgets-you.md (q3: both this and the Account screen).
-// `src/domain/malLinkLoss.ts` holds the whole of the decision about *when* this appears, including
+// `src/domain/sweepDropout.ts` holds the whole of the decision about *when* this appears, including
 // why it stays silent while either fact is still unknown; this file only draws it.
 //
 // **A banner and not a Snackbar, for two independent reasons.** The first is mechanical:
@@ -32,7 +32,7 @@ import { radii, spacing } from '@/theme/colors';
 import { fontFamilies } from '@/theme/fonts';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
-import { MAL_LINK_LOST_DETAIL } from '@/domain/malLinkLoss';
+import { SWEEP_DROPOUT_DETAIL } from '@/domain/sweepDropout';
 import { MAL_LINK_LOST_MESSAGE } from '@/repositories/errorMessage';
 
 /**
@@ -67,7 +67,7 @@ export function MalLinkLostBanner({
       style={({ pressed }) => [styles.banner, style, pressed && press]}
       onPress={onLinkAgain}
       accessibilityRole="button"
-      accessibilityLabel={[MAL_LINK_LOST_MESSAGE, MAL_LINK_LOST_DETAIL, 'opens Account'].join(' ')}
+      accessibilityLabel={[MAL_LINK_LOST_MESSAGE, SWEEP_DROPOUT_DETAIL, 'opens Account'].join(' ')}
     >
       <MaterialCommunityIcons name="link-off" size={22} color={colors.primary} />
       <View style={styles.text}>
@@ -78,9 +78,9 @@ export function MalLinkLostBanner({
           {MAL_LINK_LOST_MESSAGE}
         </Text>
         {/* The half the Snackbar never had: what has been happening while nobody was looking. See
-            MAL_LINK_LOST_DETAIL for why it names neither the user nor a date. */}
+            SWEEP_DROPOUT_DETAIL for why it names neither the user nor a date. */}
         <Text variant="bodySmall" style={styles.body}>
-          {MAL_LINK_LOST_DETAIL}
+          {SWEEP_DROPOUT_DETAIL}
         </Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textMuted} />

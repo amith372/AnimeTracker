@@ -628,7 +628,7 @@ reason to read each of these for what it actually needs before assuming it needs
   the predicate was written to stay silent in.
 
   **What this does not establish, said up front:** that the notice ever appears for the account it
-  was built for. That half rests entirely on `__tests__/malLinkLoss.test.ts`, whose own header says
+  was built for. That half rests entirely on `__tests__/sweepDropout.test.ts`, whose own header says
   so and names the three assertions it hangs on. **If check `U` is ever run, its second clause is
   this state** — read the Library while that row is deleted, exactly the way check `Y` is run
   inside `U`.

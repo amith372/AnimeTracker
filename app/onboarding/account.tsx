@@ -39,7 +39,7 @@ import { isSyntheticMalEmail } from '@/domain/malAccountEmail';
 import { PasswordField } from '@/components/PasswordField';
 import { REPORT_EMAIL } from '@/domain/contact';
 import { useHasCompletedInitialImport, useLibrary } from '@/repositories/AnimeRepository';
-import { MAL_LINK_LOST_DETAIL, malLinkLost } from '@/domain/malLinkLoss';
+import { SWEEP_DROPOUT_DETAIL, droppedFromSweep } from '@/domain/sweepDropout';
 import { MAL_LINK_LOST_MESSAGE } from '@/repositories/errorMessage';
 import { layout, radii, spacing } from '@/theme/colors';
 import { dialogStyle } from '@/theme/dialog';
@@ -175,7 +175,7 @@ export default function AccountScreen() {
   const isGuest = useIsGuest();
   const [malLinked, refreshMalLinked] = useMalLinkStatus();
   // Plan 76 step 3 (`prd/62`, q3 = both surfaces): has the link STOPPED WORKING, as against never
-  // having existed? The predicate and the whole of the reasoning are in src/domain/malLinkLoss.ts.
+  // having existed? The predicate and the whole of the reasoning are in src/domain/sweepDropout.ts.
   //
   // **This screen is where the distinction was already being got wrong**, which is why q3 took it
   // as well as the Library. Both `malLinked === false` branches below are reached by two
@@ -188,7 +188,7 @@ export default function AccountScreen() {
   // shared query (AnimeRepository's useLibraryMetaValue), so mounting it here costs one request on
   // this screen rather than one per reader.
   const hasImported = useHasCompletedInitialImport();
-  const malLinkHasBeenLost = malLinkLost({ malLinked, hasCompletedInitialImport: hasImported });
+  const malLinkHasBeenLost = droppedFromSweep({ malLinked, hasCompletedInitialImport: hasImported });
   // Only so the delete dialog can name how many shows are at stake — see trackedCountLine below.
   const { series: librarySeries, isLoading: libraryLoading, error: libraryError } = useLibrary();
   const [email, setEmail] = useState('');
@@ -467,7 +467,7 @@ export default function AccountScreen() {
             only the fact the guest would otherwise have no way to learn. */}
         {malLinked === false && malLinkHasBeenLost && (
           <Text variant="bodySmall" style={styles.hint}>
-            {MAL_LINK_LOST_MESSAGE} {MAL_LINK_LOST_DETAIL}
+            {MAL_LINK_LOST_MESSAGE} {SWEEP_DROPOUT_DETAIL}
           </Text>
         )}
         {malLinked === false && (
@@ -569,7 +569,7 @@ export default function AccountScreen() {
                     {MAL_LINK_LOST_MESSAGE}
                   </Text>
                   <Text variant="bodySmall" style={styles.hint}>
-                    {MAL_LINK_LOST_DETAIL}
+                    {SWEEP_DROPOUT_DETAIL}
                   </Text>
                 </>
               ) : (

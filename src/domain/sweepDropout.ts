@@ -3,6 +3,17 @@
 // plan 76 step 1 / prd/62-the-sweep-that-forgets-you.md, signed off 2026-12-16 on q1 (a), q2 A,
 // q3 both, q4 persist, q5 no, q6 no, q7 accepted.
 //
+// ⚠️ **The name says "sweep dropout" and not "MAL link lost", and that is deliberate.** This file
+// was first written as `malLinkLoss.ts` with a `malLinkLost` predicate, next door to
+// `__tests__/malLinkLost.test.ts` — plan 52 step 5's test of a DIFFERENT thing: what the three MAL
+// actions do when one of them is pressed and the link turns out to be gone. Two filenames one
+// letter apart, over two halves of one subject, is the near-synonym defect `prd/86` exists to
+// describe (`last_sync_at` beside `last_swept_at`), and it was renamed rather than shipped. **The
+// two are genuinely different and the split is worth holding onto:** that file is the *pressed*
+// path, where the user has just done something and gets a Snackbar; this is the *standing* state,
+// where nobody pressed anything and the sweep has been skipping them. Grep `MAL_LINK_LOST_MESSAGE`
+// to find both.
+//
 // **The defect this exists for.** `mal_refresh_token_if_needed` deletes the whole `mal_accounts`
 // row when MAL refuses a refresh token (`20260807000002_mal_accounts.sql`'s 400/401 branch), and
 // the monthly sweep draws its cron work list from that table — so the account stops being swept
@@ -71,7 +82,7 @@
  * than widen this predicate. This comment is criterion 6, and it is the reason q2 took the
  * cheaper option with its eyes open.
  */
-export function malLinkLost(input: {
+export function droppedFromSweep(input: {
   /** `useMalLinkStatus()` — is there a `mal_accounts` row for this account? `null` = not known. */
   malLinked: boolean | null;
   /** `useHasCompletedInitialImport()` — is `initial_import_completed_at` non-null? `null` = not
@@ -100,5 +111,5 @@ export function malLinkLost(input: {
  * user. It also does not say *when* the link died: option A derives the fact and cannot know the
  * date, which is the trade q2 accepted.
  */
-export const MAL_LINK_LOST_DETAIL =
+export const SWEEP_DROPOUT_DETAIL =
   "New seasons aren't being checked for while it's disconnected. Link again to start the monthly check.";

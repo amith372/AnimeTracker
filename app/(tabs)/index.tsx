@@ -38,7 +38,7 @@ import { deleteSeries, flushPendingPrivacyConsent, refetchLibrary, useAcceptedNo
 import { useDeviceConsent } from '@/repositories/deviceConsent';
 import { consentDestination } from '@/domain/consentGate';
 import { MAL_LINK_LOST_MESSAGE, isMalNotLinkedError, isSessionError, userFacingMessage } from '@/repositories/errorMessage';
-import { malLinkLost } from '@/domain/malLinkLoss';
+import { droppedFromSweep } from '@/domain/sweepDropout';
 import { LoadFailure } from '@/components/LoadFailure';
 import { runMonthlySync } from '@/repositories/SyncRepository';
 import { PushInterruptedError, pushStatusesToMal } from '@/repositories/MalPushRepository';
@@ -217,7 +217,7 @@ export default function LibraryScreen() {
   //
   // **This step adds no query: it joins two reads that were already on this screen.** `malLinked`
   // is the `mal_link_status` view and `hasImported` is `initial_import_completed_at`, and the
-  // predicate in src/domain/malLinkLoss.ts is what decides what the pair means — including the
+  // predicate in src/domain/sweepDropout.ts is what decides what the pair means — including the
   // five tri-state rows, which are not a formality here: the gate below returns early whenever
   // `malLinked` is null, but with `malLinked === false` this screen renders with `hasImported`
   // still null (row 6), and answering "notice" there would tell every guest in the app that their
@@ -231,7 +231,7 @@ export default function LibraryScreen() {
   // screen is pushed on top of this one rather than replacing it, and a notice built on a stale
   // link status is the defect `prd/38` recorded one screen over — so a user who links from the
   // banner comes back to the Library and the banner is gone, with no dismiss needed (q4).
-  const malLinkHasBeenLost = malLinkLost({ malLinked, hasCompletedInitialImport: hasImported });
+  const malLinkHasBeenLost = droppedFromSweep({ malLinked, hasCompletedInitialImport: hasImported });
 
   // Per-status counts for the filter chips ("Watching 3") — cheap, same list already loaded.
   const filterCounts = useMemo(() => {
