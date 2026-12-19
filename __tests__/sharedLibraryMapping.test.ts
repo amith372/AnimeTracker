@@ -347,7 +347,13 @@ describe('toSharedLibrary', () => {
   });
 });
 
-// Plan 67 / prd/53 — the row key, and the two things it has to be.
+// Plan 67 / prd/53 — the row key, and the two things it has to be. **That PRD was deleted
+// 2026-11-22**, when plan 67's last check cleared, and it reads with
+// `git show d7f4397:prd/53-the-keys-that-deny-the-filters.md` — its final revision, 513 lines,
+// verified by content rather than by regenerating the sha. (Added by plan 90 step 2: this was the
+// one citation in the repo that resolved through neither of the two routes — no pointer here and
+// no row in build_plan.md's citation key — and the 2026-11-23 sweep built to catch exactly that
+// could not see it, its grep matching `prd/<n>-<name>.md` where this line names a bare number.)
 //
 // The defect: `app/s/[slug].tsx` keyed its FlatList by index into the **filtered** array while
 // three chip filters narrow that array, so removing one row re-keyed every row below it and handed
