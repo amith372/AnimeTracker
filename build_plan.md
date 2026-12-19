@@ -3388,6 +3388,40 @@ changed, which is a different repair.
 **The commit is the one before the deletion, so every pointer resolves at any later HEAD.** A
 future deletion adds its own rows with its own sha rather than re-pointing these.
 
+### What this table is, and what it is not — **measured 2026-12-19, plan 90 step 1**
+
+**Six rows is the whole table and that is correct: it is the route for deletions FROM 2026-11-27 ON,
+and the earlier ones are pointed at their citation sites instead** (plan 90 q3 (a)). The numbers,
+so the table stops reading as an incomplete census of something: **18 PRD files have ever been
+deleted; six are listed above; `prd/1` and `prd/29` are cited nowhere in the tree and need no route
+at all — so 16 need one, not 18.** The other ten are cited **50 times across 42 files**.
+
+**Those ten resolve at the citation site, under the convention this table replaced.** Its commits
+name themselves: *"Delete plan 14's PRD, and re-point what cited it"* (`8ba8fe9`, 2026-11-12),
+*"Re-point the thirteen citations to two PRDs deleted yesterday"* (`8c0efb0`, 2026-11-23), *"Point
+the twelve citations that named a deleted PRD with no pointer"* (`af0cb4f`, 2026-11-23), *"Delete
+three of the seven PRDs, 59 citations re-pointed first"* (`0beaee3`, 2026-11-23), *"Delete prd/54,
+the deletion plan 70 owed"* (`8e96143`, 2026-11-26). **This table arrived one day after the last of
+them**, to stop the *rewrite* they performed — and the pointers they had already written were
+correctly left where they were. **49 of the 50 citations carried one when this was measured on
+2026-12-19**, 47 within 12 lines of the number, **and step 2 points the fiftieth — so a reader of this
+paragraph after that step should expect 50.** **The superseded convention is the majority of the tree,
+and a rule naming only this table describes the minority**, which is why `CLAUDE.md`'s bullet names
+both as of the same day — and why the bullet states it as *"every such citation but one"* rather than
+as a count its own plan moves.
+
+⚠️ **A POINTER IS VERIFIED BY CONTENT, NEVER BY REGENERATING IT.** All nine of the inline pointers
+hash identically to the parent-of-deletion revision — **and five of the nine name a different commit
+and are correct anyway**, the file having been untouched between. An audit that recomputes these
+shas from `git log --diff-filter=D` would "fix" five working pointers, which is the trap for the next
+hand that tries to tidy them.
+
+⚠️ **ONE CITATION IN THE TREE RESOLVES NOWHERE** — `__tests__/sharedLibraryMapping.test.ts`:350's
+bare `prd/53` — and **`af0cb4f` above is the sweep for exactly that, naming `prd/53` in its own
+message.** It missed the site by construction: its instrument is *"every `prd/<n>-<name>.md` string
+in a tracked file"*, and a bare number has no `-<name>.md` to match. **Plan 90 step 2 is the one
+pointer that closes it**; step 3 is the arm that would have caught it.
+
 ### Three were held back, each for a reason already written down — **four as of 2026-12-19**
 
 - **`prd/87`** (plan 87, **finished 2026-12-19**) — `prd/89` is awaiting sign-off and *reasons about*
@@ -3410,6 +3444,50 @@ future deletion adds its own rows with its own sha rather than re-pointing these
 unbuilt.
 
 ## Standing lessons, kept because each was learned the expensive way
+
+> ### A sweep's INSTRUMENT decides what it can find, and two of this repo's cannot see a bare `prd/N` — **learned 2026-12-19, plan 90 q6 (a)**
+>
+> **The rule:** when a sweep comes back clean, or comes back with a count, **read what its instrument
+> can match before believing either.** A clean result from a grep that cannot express the defect's
+> shape is not evidence of absence; it is evidence about the grep.
+>
+> **Two cases, from one measurement, and they fail in the same direction.** `af0cb4f` (2026-11-23) is
+> this repo's sweep for citations of deleted PRDs, and its own commit message states its instrument:
+> *"every `prd/<n>-<name>.md` string in a tracked file, against `ls prd/`"*. It found five such PRDs
+> and pointed them — **including `prd/53`, which it names** — and still left
+> `__tests__/sharedLibraryMapping.test.ts`:350 dangling, because that citation is a **bare number**
+> and a bare number has no `-<name>.md` to match. **The sweep named the right PRD and missed one of
+> its sites**, which is the shape that makes this invisible: a partial hit reads like a complete one.
+> And `__tests__/specsPointers.test.ts`, the standing test that bans a comment citing a path that is
+> not there, opens its `PATH_CITATION` with `(?:src|app|supabase|__tests__)/` — **so no `prd/` path
+> has ever been in its 544-citation census.** The arm reports a clean tree over a class it never looks
+> at.
+>
+> **The corollary, which is the half worth having:** an exemption must be the thing that actually
+> discharges the obligation. `specsPointers`' `DELETION_MARKER` passes any sentence containing
+> *deleted*, *removed* or *gone* — correct for a source path, where saying the file is gone **is** the
+> repair, and **wrong for a `prd/N`**, where what resolves a citation is a pointer or a key row.
+> **A word is not a route**, and an arm that reused that exemption would pass the single real defect
+> it was written to catch.
+>
+> ### A measurement arguing FOR its subject is a hypothesis too — **learned 2026-12-19, plan 90 q6 (b), and it is the ninth form of the lesson below**
+>
+> **The rule:** the discipline already written here — re-measure a candidate's claim, cost, hazard,
+> deciding fact, a plan's trigger, a signed answer's premise, a PRD's account of its own inputs — is
+> usually invoked when a figure **undermines** a candidate. **It applies unchanged when the figure
+> supports it**, and that is the case nobody stops to check, because the measurement and the
+> conclusion agree.
+>
+> **The case.** Round fifty-two measured `CLAUDE.md`'s claim that a dangling `prd/N` citation
+> *"resolves through `build_plan.md`'s Deleted PRDs"* and found **50 citations, across 42 files,
+> naming ten PRDs with no row there**. **Every part of that count is correct**, and it was one pass
+> from being the plan's subject: a missing table, nine rows to write. **The second pass asked what
+> those 50 sites actually do, and 49 of them carry their own `git show` pointer** — so the count a
+> reader cannot follow is **one**, the subject is a misdescribed convention rather than a missing
+> table, and the nine rows would have duplicated what the comments already said.
+>
+> **The test is cheap and specific: ask what the thing you counted DOES, not just how many there
+> are.** A count of sites that match a pattern is not a count of defects until something has read one.
 
 > ### Re-verifying a pool entry means re-testing its CLAIM, not re-reading its subject — **learned 2026-11-29, round forty-four**
 >
@@ -4849,7 +4927,7 @@ nothing here repeats them. **A plan whose last check has cleared is compressed i
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
-# Plan 90 — The pointer the rule does not name · **SIGNED OFF 2026-12-19, ALL SEVEN QUESTIONS, EVERY ONE AS RECOMMENDED; written the same day.** Round fifty-two's pick, **brought by the round rather than inherited, and the first whose own headline figure collapsed under its second measurement — 50 citations to ten uncovered PRDs, of which 49 resolve anyway and ONE does not.** **q1 was asked ALONE first, as the gate requires, and answered (a):** a test over every `prd/N` citation **plus** the documentation, **(c) — the repair alone — having been offered as a live option and declined.** Then **q2 (a)** the one dangling citation takes an inline pointer like its 49 neighbours; **q3 (a)** the citation key stays at six rows with one sentence saying it is the route for deletions from 2026-11-27 on; **q4 (a)** the arm goes in `__tests__/specsPointers.test.ts`, where the hole is; **q5 (a)** `CLAUDE.md`'s *"Do not 'fix' such a citation by editing the comment"* is amended — substitution banned, adding a pointer permitted; **q6 (a) AND (b)**, both Standing-lessons entries; **q7 accepted — NO CHECK LETTER under any answer, so `CH` stays free.** **FIVE STEPS, NONE BUILT.** No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
+# Plan 90 — The pointer the rule does not name · **SIGNED OFF 2026-12-19, ALL SEVEN QUESTIONS, EVERY ONE AS RECOMMENDED; written the same day.** Round fifty-two's pick, **brought by the round rather than inherited, and the first whose own headline figure collapsed under its second measurement — 50 citations to ten uncovered PRDs, of which 49 resolve anyway and ONE does not.** **q1 was asked ALONE first, as the gate requires, and answered (a):** a test over every `prd/N` citation **plus** the documentation, **(c) — the repair alone — having been offered as a live option and declined.** Then **q2 (a)** the one dangling citation takes an inline pointer like its 49 neighbours; **q3 (a)** the citation key stays at six rows with one sentence saying it is the route for deletions from 2026-11-27 on; **q4 (a)** the arm goes in `__tests__/specsPointers.test.ts`, where the hole is; **q5 (a)** `CLAUDE.md`'s *"Do not 'fix' such a citation by editing the comment"* is amended — substitution banned, adding a pointer permitted; **q6 (a) AND (b)**, both Standing-lessons entries; **q7 accepted — NO CHECK LETTER under any answer, so `CH` stays free.** **STEP 1 LANDED 2026-12-19, the same day the plan was signed** — `CLAUDE.md`'s bullet now names **both** mechanisms (the citation site for deletions before 2026-11-27, the key for those from it on), bans renumbering by **substitution** while stating that **adding** a pointer is the repair, and carries the content-not-regeneration rule; `build_plan.md`'s key section gains the denominator (**18 deleted, six listed, `prd/1` and `prd/29` cited nowhere, so 16 need a route**), q3's sentence, the five commits that performed the superseded convention, and the one dangling citation with the reason `af0cb4f` could not see it. **Every figure was re-measured against the tree before the edit rather than copied from the PRD, and all of them held.** ⚠️ **ONE DEVIATION, RECORDED RATHER THAN HIDDEN: step 1 also took q6's TWO Standing-lessons entries**, which the implementation plan assigns to no step at all — documentation is step 1's subject, the lessons are documentation in this file, and a lesson about what a sweep's instrument can see is worth more before step 3's arm is written than after. **So step 5's bookkeeping is one item lighter.** **WHAT IS LEFT: step 2** (the one inline pointer, `__tests__/sharedLibraryMapping.test.ts`:350), **step 3** (the `prd/` arm in `specsPointers.test.ts`), **step 4** (its mutations, the fourth of which — a deletion word with no pointer — must FAIL) and **step 5**. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
 
 > ## What it is, in the three facts a sign-off needs
 >
