@@ -1694,6 +1694,87 @@ check the user runs, and stop.
 > other PRD and `build_plan.md` was written back as CRLF, both measured in **bytes**
 > (`d.count(b'\r\n')` against `d.count(b'\n')`).
 
+> ### A FIFTEENTH non-code sitting, 2026-12-19 — **asked for a planning stage and nothing else. The sweep came back empty for the fifteenth time, so a pick again; the user took round fifty-three's PRD, and FOUR of the six claims it measured HELD — the class is a hazard, not a condemnation**
+>
+> **Every `# Plan` heading was read in file order.** Plan 90 was the only plan in the file with an
+> unbuilt step, and **all three of its remaining steps were code** — step 3's `prd/` arm, step 4's
+> mutations, and step 5's bookkeeping gated behind both — so a session barred from code had nothing
+> to take from it. Plans 89, 88, 86, 75 and 73 await sign-off, which is the user's; 85, 84, 83, 82,
+> 81, 80, 79, 78, 77, 76, 74, 72, 60, 59, 57, 56, 53, 51, 50, 49 and 47 are each down to a check or a
+> device look; 87 is finished; 66's two are SQL-editor reads; 55's is a deploy; 54's step 5 is gated
+> on `BQ` and 42 on `AP`; 41's step 3 is a gate-line re-run; 37's step 3 is abandoned; 26 needs a
+> device; 3 is last. ⚠️ **PLAN 90 WAS FINISHED ENTIRE BY A CONCURRENT SESSION WHILE THIS PRD WAS
+> BEING WRITTEN** — `5b10a20`, `ac72966` and `76af65e` landed steps 3, 4 and 5 between the sweep and
+> the bookkeeping. **This is the fourteenth concurrent sitting and the seventh to notice by checking
+> rather than by colliding**: `git status` and `git log` were re-read in the working tree immediately
+> before this file was edited, which is the only reason the two blocks the step-5 commit might have
+> touched were re-read rather than overwritten. **It had touched neither**, so no edit was lost.
+>
+> **The user was offered three candidates and the sweep that produced them was a FIFTH SURFACE: a
+> figure a document writes about ITSELF.** The ninth sitting swept plan headings; the tenth, the
+> register; the eleventh, the pointer documents; the twelfth, the documents a *skill* reads. This one
+> asked what in the documentation is a **number about the documentation**, and found that nothing can
+> check one. A pointer is checkable by resolving it and a count of code is checkable by counting the
+> code; **a file's own size is checkable only by someone who thinks to run `git cat-file -s`.**
+>
+> ⚠️ **AND ROUND FIFTY-THREE'S PRD IS WRITTEN: `prd/91-the-figure-that-prices-the-next-cut.md`, plan
+> 91 — brought by the round rather than inherited, and FOUR of its six measured claims SURVIVED.**
+> The defect: `CLAUDE.md`'s `## Where the history went` says the archive was *"(trimmed 2026-12-10,
+> 50KB → ~43KB)"*, and **three independent sources contradict it**. The trim is `1ac13e3`, author and
+> commit date both **2026-12-11 01:22:24 +0200**; that commit's own subject line reads **"CLAUDE.md
+> 50KB to 36KB"**; and `build_plan.md`'s plan 83 heading states the cut as **28%**, which from 50,538
+> bytes lands at 36,387 and from ~43KB would be 15%. Measured: **50,538 → 36,421 bytes**, and 43,820
+> is what `CLAUDE.md` weighed on **2026-11-10** (`20a2535`), a month before the cut — **so the figure
+> is not a loose approximation of the right number, it is an accurate figure for the wrong date.**
+> **No second reading rescues it either**: the parenthetical attaches by position to the archive,
+> which is **25,847 bytes**, and `CLAUDE.md` is **37,561** today. The second defect is the `32KB`
+> given for `SPECS.md`, which was **34,443 bytes at birth** and is **52,939 now** — and it **lives in
+> two places, the second a TEST HEADER** (`__tests__/specsPointers.test.ts`), the shape plan 88 found
+> and `prd/36` is named for. A header asserts nothing, so no run goes red when it drifts.
+>
+> ⚠️ **FOUR CLAIMS HELD, AND ONE CANDIDATE DEFECT WAS WITHDRAWN — which is why this is a plan about
+> two sentences and not about six.** *"Took this file to 65KB once already"*, stated **twice**:
+> `fc4237f` is **65,522 bytes**, the maximum in the file's whole history. *"The nine feature specs"*,
+> also twice: `SPECS.md` holds exactly nine `### N.` headings. *"Almost exactly half the file"*: at
+> the split `CLAUDE.md` was **33,421** and `SPECS.md` **34,443**, so 50.8% — right, and only the
+> 32KB beside it is not. And the **85%** figure is **not unmethodical**: its whole derivation —
+> per-section byte sizes, the ~2.5KB narrative sweep, the 28% — is in plan 83's own heading in this
+> file, **one hop away with nothing pointing at it**, so the defect there is a missing pointer rather
+> than a missing measurement. **WITHDRAWN:** the heading *"The four documents this file points at"*
+> sits above a **five-row** table and reads as an off-by-one. It is not — `docs/research/` is a
+> directory with an index, not a document, and `__tests__/setupPointers.test.ts` **already holds both
+> halves knowingly**, quoting the "four documents" phrase and saying in the same sentence that the
+> table "names five destinations". **A round that corrected it would be regenerating a correct
+> pointer — `prd/90`'s five-working-shas finding in a second form.**
+>
+> ⚠️ **THE ROUND'S OWN FRAMING NEEDED CORRECTING TWICE, BOTH TIMES BY THE PASS THAT WROTE IT.** It
+> was drafted as *"five figures, none of them guarded"* and the second pass found four of six true;
+> then the 85% was written up as *"states no method"* until plan 83's heading was read, which states
+> the method in full. **That is the tenth form of the standing lesson** — after a candidate's
+> subject, claim, hazard, cost and deciding fact, a plan's named trigger, a signed answer's premise,
+> a PRD's account of its own inputs, and round fifty-two's headline figure. **The instrument lesson
+> `prd/90` added applies here too**: the question *"how many figures are unguarded"* counts sites,
+> and **a count of sites that match a pattern is not a count of defects until something has read
+> one.** Four reads turned six into two.
+>
+> **The remedy this plan recommends is one this repo has already taken three times and never applied
+> to a size**: write no number. `specsPointers.test.ts`'s header and `CLAUDE.md`'s citation paragraph
+> both say *"No count is stated here on purpose (`prd/36` step 2)"*, and this file's own open-check
+> block says *"the number in this heading is not maintained ... Read the list, not the number."*
+> **q1 (b) is that decision taken a fourth time, and q1 (d) — declining outright — is offered as a
+> live option**, this being by some distance the cheapest defect in the register.
+>
+> **NO LETTER, under any answer: the subject is one document and one test header, and every gate is
+> mechanical** — plan 83's precedent, `prd/89`'s and `prd/90`'s. **So `CH` stays free**, and the
+> letter line says so rather than being advanced. **SIX PRDs now await sign-off (73, 75, 86, 88, 89
+> and 91)**, and unlike the two rounds before it this one did **not** then spend itself on a
+> sign-off — the sitting was asked for a planning stage and nothing else, so the waiting list is
+> genuinely one longer rather than back where it started.
+> Gate: no source file touched, no test added, removed or renamed, so `npx jest` and `npx tsc
+> --noEmit` were not re-run and nothing in this sitting could have moved them. `prd/91` is LF like
+> every other PRD and `build_plan.md` was written back as CRLF, both measured in **bytes**
+> (`d.count(b'\r\n')` against `d.count(b'\n')`).
+
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -1823,7 +1904,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-three, 2026-12-19: `prd/91` claims NO LETTER under any answer to its q1**, its subject being one document and one test header and its every gate mechanical — `npx jest`, `npx tsc --noEmit` and a `git cat-file -s` (plan 83's precedent, `prd/89`'s and `prd/90`'s). — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -1958,8 +2039,17 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
-> **Round fifty-two is written: `prd/90`, plan 90, 2026-12-19.** So the next one to write is round
-> fifty-three's, and **FIVE PRDs await sign-off: 73, 75, 86, 88 and 89.**
+> **Round fifty-three is written: `prd/91`, plan 91, 2026-12-19.** So the next one to write is round
+> fifty-four's, and **SIX PRDs await sign-off: 73, 75, 86, 88, 89 and 91.**
+> ⚠️ **Round fifty-three claimed NO LETTER under any answer**, so `CH` is still free — the third
+> round running, after fifty-one and fifty-two. **The sitting that wrote it was asked for a planning
+> stage and nothing else**, so unlike the two rounds before it, it did not then spend itself on a
+> sign-off: the waiting list is genuinely one longer rather than back where it started.
+> (It read *"Round fifty-two is written: `prd/90`, plan 90"* and **FIVE** awaiting until 2026-12-19,
+> which was correct when written and went stale by the act of writing the next one — the thing this
+> block's own ⚠️ exists to catch. **Plan 90 was finished entire in between**, its steps 3, 4 and 5
+> landed by a CONCURRENT session while round fifty-three was being written, so it leaves the file by
+> being built rather than by this block being corrected.)
 > ⚠️ **It read "plus this round's 90, so six" for part of 2026-12-19, until PLAN 90 WAS SIGNED OFF
 > that same day — all seven questions, every one as recommended. That is this block's own argument
 > taken up in the same sitting that wrote the PRD: the round wrote one and then spent itself on
@@ -3753,6 +3843,38 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 
 ## What is still owed
 
+> ### The two candidates round fifty-three brought and the user did not pick — **added 2026-12-19,
+> measured rather than sketched, so round fifty-four need not sweep for them. Each one's CLAIM is what
+> a later round must re-test, not its subject.**
+>
+> - **The open-check block names sixteen where forty-one are open, and the two files state opposite
+>   answers to which of them is the authority.** Measured 2026-12-19: `CHECKS.md` holds **41 `- [ ]`
+>   and 51 `- [x]`**, against this file's *"Fourteen checks are open"* block, whose own list names
+>   **sixteen** (`AI`, `AL`, `AP`, `AQ`, `AR`, `AS`, `AT`, `AU`, `AV`, `AW`, `AX`, `AZ`, `BA`, `BB`,
+>   plus `BD` and `BE`). **State the limit before anyone prices this as drift: it is NOT drift.** Every
+>   open letter was cross-checked against this file's claims and **the two documents agree on every
+>   one** — nothing is ticked in one and open in the other, and the single flag the cross-check
+>   raised (`BC`) is a contradiction *inside* this file, which is `prd/89`'s class and not this one.
+>   **So the subject is the aggregate list plus an authority sentence**: `CLAUDE.md` says *"on a
+>   disagreement between the two, `build_plan.md` wins and `CHECKS.md` is corrected"*, while this
+>   file's own block says *"an open one exists only in `CHECKS.md`"* and *"`CHECKS.md` is the live
+>   list ... Read the list, not the number."* **Both cannot be the authority for check state**, and
+>   the block has already applied the write-no-number remedy to its count while leaving its list.
+>   ⚠️ **`prd/89` NAMED THIS AND SCOPED IT OUT** — *"`CHECKS.md`. Its trail has the same two-places
+>   shape ... but it is a second document"* — so a round taking it is writing the plan `prd/89`
+>   declined to be, **not** reopening a settled question. **The claim to re-test is the agreement**,
+>   because it is the thing that would make this urgent and today it holds.
+> - **`CHECKS.md`'s letter trail is the banner that was never cut.** One paragraph of **4,082 bytes**
+>   near the top of the file, a single unbroken run of superseded corrections — *"AND A SIXTEENTH"*,
+>   *"AND A SEVENTEENTH"*, *"CORRECTED ONCE MORE"* — each one a claim about which letter is next,
+>   almost all of them struck or overtaken. **This is the exact accretion the user ordered cut from
+>   `build_plan.md` on 2026-11-27**, when a 1,325-line running banner was replaced by the State-of-play
+>   block, and it is still standing in the sibling file. **What stops this being an obvious cleanup:**
+>   every ⚠️ on that trail records a **real collision** between two concurrent sessions, and the file
+>   says so in terms (*"the trail above is left as it was rather than rewritten, because each ⚠️ on it
+>   records a real collision"*). So the compression is not lossless by default, and `CLAUDE.md` says a
+>   cut of that size is the **user's** decision and not a session's. **Priced, not proposed.**
+
 > ### The three candidates round forty-five brought and the user did not pick — **added 2026-11-30,
 > reading already paid for, so round forty-six need not sweep. Each one's CLAIM is what a later round
 > must re-test, not its subject.**
@@ -4934,6 +5056,48 @@ a day. **Every ordering constraint is stated in the heading of the plan it binds
 nothing here repeats them. **A plan whose last check has cleared is compressed into "The finished
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
+
+# Plan 91 — The figure that prices the next cut · **AWAITING SIGN-OFF, written 2026-12-19.** Round fifty-three's pick, **brought by the round rather than inherited, and the first whose own class shrank from six claims to two under measurement — four of the six HELD and a fifth candidate defect was WITHDRAWN.** Seven questions, **q1 asked alone as a step-0 gate** — correct the figures, remove them, hold them with a test, or decline — and **q1 (d), declining, is a live option**, this being the cheapest defect the register has carried. **NO CHECK LETTER under any answer** (q7), the subject being one document and one test header and every gate mechanical, so **`CH` stays free**. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and no TypeScript at all under three of the four answers.
+
+`prd/91-the-figure-that-prices-the-next-cut.md`.
+
+**The defect in one sentence:** `CLAUDE.md` says the archive was *"(trimmed 2026-12-10, 50KB →
+~43KB)"* and **three independent sources contradict it** — the trim commit's own date, that commit's
+own subject line (*"CLAUDE.md 50KB to 36KB"*), and the **28%** this file states for the same cut,
+which only works from 36KB.
+
+**Read the ⚠️ block in the PRD before answering anything: four of the six claims in this class were
+measured and SURVIVED**, and a round that edits them is making `prd/90`'s mistake of regenerating a
+correct pointer. What holds: *"65KB once already"* (twice — `fc4237f` is 65,522 bytes, the
+maximum ever), *"the nine feature specs"* (twice — `SPECS.md` has exactly nine), *"almost exactly
+half the file"* (33,421 against 34,443 at the split, 50.8%), and the **85%**, whose method is in
+plan 83's heading in this file rather than beside the figure — a missing **pointer**, not a missing
+measurement. **WITHDRAWN:** the *"four documents this file points at"* heading over a five-row table,
+because `docs/research/` is a directory and `__tests__/setupPointers.test.ts` already records both
+halves in one sentence.
+
+**What is wrong, and it is two sentences.** The trim parenthetical, false under every reading
+available to it (the archive is 25,847 bytes; `CLAUDE.md` is 37,561 today; nothing was ever ~43KB at
+that moment). And the **32KB** given for `SPECS.md`, which was 34,443 at birth and is **52,939** now
+— **duplicated into `__tests__/specsPointers.test.ts`'s header**, where nothing can go red.
+
+**Why two wrong sentences are worth a plan:** both sit in the paragraph ending *"a decision for the
+user and not for a session"*. **The user is told to decide the next cut and handed a 7KB-wrong
+starting point to decide from** — off `"50KB → ~43KB"` the last cut looks like it recovered 7KB
+when it recovered 14.
+
+**The remedy already exists here and was never applied to a size.** `specsPointers.test.ts`'s header
+and `CLAUDE.md` both say *"No count is stated here on purpose (`prd/36` step 2): this header claimed
+47 and `CLAUDE.md` claimed 34, at most one was ever right"*, and this file's open-check block says
+*"the number in this heading is not maintained."* **Three precedents, none of them in scope of a
+byte count.** q1 (b) is that decision taken a fourth time.
+
+**What this plan must NOT touch:** the three true figures; the withdrawn heading; any count that
+describes the **tree** rather than a document (three of six columns, the 30-day TTL, the 60 s poll),
+which have their own guards; and **`CHECKS.md`'s open-check count**, measured the same sitting and
+left in the register as a candidate — `prd/89` named it and scoped it out, and nothing here reopens
+it. **Trimming `CLAUDE.md` further is not in scope either**: this plan makes that decision honest, it
+does not take it.
 
 # Plan 90 — The pointer the rule does not name · ✅ **FINISHED 2026-12-19, ALL FIVE STEPS IN ONE DAY — signed off, built and closed; NO CHECK UNDER ANY ANSWER (q7), so `CH` stays free.** Round fifty-two's pick, and **the first plan here whose headline figure collapsed twice: 50 dangling citations at the candidate stage, ONE once the sites were read, and then 42 of the 50 turned out to be the pointer rather than the citation.** Signed q1 (a) — a test over every `prd/N` citation plus the documentation, (c) declined — then q2 (a), q3 (a), q4 (a), q5 (a), q6 (a) AND (b), q7 accepted. **Step 1** (`258f345`, `1583e03`): `CLAUDE.md`'s bullet names both mechanisms, bans renumbering by *substitution* while stating that *adding* a pointer is the repair, and carries the content-not-regeneration rule; the key section gains the denominator (18 deleted, six listed, `prd/1` and `prd/29` cited nowhere, so **16** need a route) — **and it took q6's two Standing-lessons entries, which the implementation plan assigned to no step, leaving step 5 one item lighter.** **Step 2** (`cb63dd7`): `sharedLibraryMapping.test.ts`:350 gets `git show d7f4397:prd/53-…`, verified by content (hash-identical to `7b9ad6a^`, 513 lines), never by regenerating the sha. **Step 3** (`5b10a20`): the `prd/` arm — live file, same-file inline pointer, or key row, **the key's rows parsed out of this file so the next deletion extends the test by itself**, and `DELETION_MARKER` deliberately NOT consulted (criterion 3). **Step 4** (`ac72966`): six mutations, five caught, **M3 a survivor that must survive** — the arm asserts a route is PRESENT, never that a sha resolves, because five of the nine pointers name a commit that is not the parent of the deletion and are still right. ⚠️ **TWO CORRECTIONS THIS PLAN MADE TO ITSELF, both recorded in `__tests__/specsPointers.test.ts`'s header rather than only in a commit. (1) A POINTER IS NOT A CITATION, and step 3 overruled step 2's note to say so.** That note read *"a pointer is ITSELF a `prd/N-name.md` citation … the total went 50 → 51 … step 3's floor must be derived with that in mind"*; the arm instead **excludes** `<sha>:prd/N-` by lookbehind, because a pointer is the answer to a citation and resolves itself trivially. For **eight** numbers (`prd/2, 3, 4, 11, 14, 22, 25, 34`) every "citation" the PRD counted IS the pointer — `src/domain/series.ts`:118 cites *"plan 14"* by plan number and its only `prd/14` sits inside the `git show` string — **so the PRD's "49 of 50 carry an inline pointer" is circular for 42 of them.** The census is therefore **600 citations / 174 files / 54 numbers**, 547 live, and of the 53 dangling, 48 by key row and **5** by pointer; prd/90's 50 and this 53 differ by the three in `supabase/migrations` (+3, the skipped hole) and the 42 pointers (−42). **The PRD's q1–q7 and all six criteria stand — what is corrected is the count of citations there were to resolve, and the arm is sharper for it.** **(2) The arm cannot see its own PRD**: all eight `prd/90` citations live in `specsPointers.test.ts`, the one file the census exempts, so deleting `prd/90` would go uncaught — **which is moot and stays moot, because this plan's own Scope puts deleting any PRD out of scope, so `prd/90` is NOT deleted and that is a decision for the user rather than a session.** No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
 
