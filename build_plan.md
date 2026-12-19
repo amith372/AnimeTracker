@@ -1775,6 +1775,44 @@ check the user runs, and stop.
 > every other PRD and `build_plan.md` was written back as CRLF, both measured in **bytes**
 > (`d.count(b'\r\n')` against `d.count(b'\n')`).
 
+> ### Asked for a coding-only step, 2026-12-19 — **the sweep came back empty on the code side for the ELEVENTH sitting running, so the user signed PLAN 75 off and all of its buildable steps landed**
+>
+> **Every `# Plan` heading was read in file order, and the headings were read rather than the
+> banner's own survey** — which is the mistake five blocks above this one record. The finding is
+> unchanged: plans 91, 89, 88, 86, 73 awaited sign-off (75 no longer does); 90, 87 and 27 are
+> finished; 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 74, 72, 60, 59, 57, 56, 53, 51, 50, 49, 47, 41,
+> 36, 35, 34, 33, 32 and 31 are each down to a check or a device look; 66's two are SQL-editor reads;
+> 55's is a deploy; 54's step 5 is gated on `BQ`, 42 on `AP` and 37's step 3 on `K`; 26 needs a
+> device; 3 is last. **`grep -n 'not started|unbuilt|never started'` over the whole plan section was
+> run as a second instrument** and found only plan 37's and 42's known-gated steps — `prd/90`'s
+> lesson that a sweep's instrument decides what it can find, applied by using two.
+>
+> **So the route was the one this file has now taken eleven times: the user signs a PRD off and its
+> code lands the same sitting.** Of the six waiting, **only plan 75 was mostly code** — two
+> repository files and one test — against four documents-or-an-unpushed-migration and one (73) with a
+> vendor read in front of it. Signed **all seven as recommended, q1 (b)**: delete the probes outright
+> rather than capture their readings first, plan 37 step 3 being closed as **abandoned** rather than
+> deferred.
+>
+> ⚠️ **THE FIGURE THE SIGN-OFF DID NOT HAVE TO CORRECT, AND ONE IT DID.** For the first time in
+> several rounds the PRD's own findings all held — the four probe sites, the five `console.*` calls,
+> the zero-after-deletion count that makes the strong guard free, and `probeEntryRecs`'s single
+> consumer were each re-measured against the tree and each was right. **What was wrong was a figure
+> the plan does not mention:** `specsPointers.test.ts`'s `prd/N` census, which the deletion moved by
+> one dangling citation with nothing going red. Corrected in its own commit (`6bfc523`), derived from
+> the delta, and **explicitly not `prd/91` taken early** — that plan asks whether such a figure should
+> be written at all, which is still the user's to answer.
+>
+> **The step-5 bookkeeping also records the one thing a reader would otherwise lose:** q5's ordering
+> trap is **not** discharged by having built quickly. The deletion is committed and not installed, so
+> `BK`'s first clause can still read the baseline off the probe build on the device — and the probe
+> log lines are the check's own discriminator for whether that baseline exists at all.
+> Gate: `npx tsc --noEmit` clean, `npx jest` **2,012 in 124 suites green** (2,011 before step 3's one
+> assertion; the figure was 2,007 at plan 90's close and had already moved under this sitting).
+> `CHECKS.md` and `build_plan.md` were both re-read in the working tree immediately before being
+> edited — `git status` clean, `git log` holding nothing another session wrote — and the letter line
+> was re-read and **left at `CH`** rather than advanced, no new letter having been taken.
+
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -3851,6 +3889,24 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 
 
 ## What is still owed
+
+> ### The note plan 75 found while sizing something else — **added 2026-12-19, `prd/61` q6 (a). It is a NOTE, not work.**
+>
+> - **`sourceSeries` is the one uncapped stage of the recommendation pipeline.**
+>   `fetchRecommendations` takes every recommendation source in the library and makes a root `recs:`
+>   call for each, with no ceiling — where every other stage of that pipeline has one
+>   (`MAX_CANDIDATE_DETAILS`, `MAX_RECOMMENDATIONS`, `MAX_GENERATED_TITLES`, and the two concurrency
+>   constants). Found while plan 75 was pricing the probe's cost, which is why it is here rather than
+>   in a plan: the probe multiplied this number and the probe is gone, so **nothing changed about the
+>   live path and nothing is broken today**.
+>   ⚠️ **THE CLAIM A LATER ROUND MUST RE-TEST IS THAT IT MATTERS, and it is a hypothesis.** The calls
+>   go through the shared 30-day `api_cache` at concurrency 12, so no guardrail is in play; what is
+>   unmeasured is how many sources a real library has, and on this machine's test accounts it is two.
+>   `prd/61` scoped it out in as many words — *"it bounds live work too and changing it is a
+>   behaviour change"* — so a round taking this is **changing what the app recommends**, not tidying
+>   a constant, and the standing warning applies in full: **measure a real library before designing
+>   anything.** The same entry is also the one place a cap could make the list *worse* by starving a
+>   large library's pool, which is the direction `prd/39`'s own finding 2 went.
 
 > ### The two candidates round fifty-three brought and the user did not pick — **added 2026-12-19,
 > measured rather than sketched, so round fifty-four need not sweep for them. Each one's CLAIM is what
@@ -6009,7 +6065,7 @@ obtained through the API — the same §4(f) qualifier that already covers a `wa
 no `mal_username` to read any more, and re-requesting it to personalise a notice would be exactly the
 new category the guardrail reserves to the user.
 
-# Plan 75 — The probes whose gates closed · **AWAITING SIGN-OFF, written 2026-11-29, the second PRD of that sitting. Seven questions, q1 asked alone as a step-0 gate (it decides whether a user-run capture goes in front of the deletion), check `BK` claimed. Two repository files, one test assertion, two document lines. No migration, no Edge Function change, no new dependency, and nothing the recommendation pipeline USES is touched. **IT CORRECTS THIS FILE: line 804's assessment of these four sites is stale, and plan 75 step 4 is what fixes it**
+# Plan 75 — The probes whose gates closed · ✅ **SIGNED OFF AND BUILT 2026-12-19 — all seven questions as recommended, q1 (b), and every buildable step in one sitting. WHAT IS LEFT IS CHECK `BK` ALONE, and its FIRST CLAUSE must be read before anything is rebuilt.** **Step 2** (`452bbc5`): all four probes gone — the counter, its two mutation sites and the `[plan36 probe]` log in `GeneratedCandidateRepository.ts`; the whole `[plan37 probe]` block, the `[plan36 probe]` block and the `rows=/grouped=` line in `RecommendationRepository.ts` — **plus two imports the PRD's scope did not name** (`seedMalIds` and `isGroupableMediaType`, the latter's only use in that file having been the probe's own filter; the FUNCTION `seedMalIds` and its seven tests stay, being all that survives of plan 37 step 2). Output unchanged by construction: `probeEntryRecs` fed only a union that was computed and discarded, and `deterministicIds` was never touched. **Step 3** (`5da05f0`): q3 (a)'s strong guard in `__tests__/deadCode.test.ts` — no `console.log` in any walked `src/`/`app/` source, comments stripped — with **five mutations**, three red (both repositories, plus a `console.log` TRAILING live code, the one a line-based strip could hide) and two deliberately green (a whole-line comment naming `console.log`, and `ErrorBoundary.tsx`'s sanctioned `console.error`). **Step 4** (`5765715`): q4 (a), both document sentences. **Step 5** (`a3eb149` and this): check `BK`'s body, q6's pool entry, this heading. ⚠️ **ONE CORRECTION OUTSIDE THE PLAN, IN ITS OWN COMMIT** (`6bfc523`): the deleted blocks held `RecommendationRepository.ts`'s only two `prd/N` citations, so `specsPointers.test.ts`'s header census was wrong the moment step 2 landed and **no assertion went red** — dangling 53→52, key-resolved 48→47, `prd/21` x6→x5, derived from the delta rather than read off the arm. That is `prd/91`'s shape arriving by accident, and it is upkeep rather than that plan taken early. ⚠️ **AND THE THING WORTH CARRYING: q5's ordering trap was NOT discharged by building fast.** The "before" list can still be taken, because the deletion is committed but not installed — so `BK` clause 1 reads the CURRENTLY INSTALLED probe build and uses the probe log lines as its own discriminator. Had a device build gone in first, the baseline would have been lost exactly as plan 36 lost step 2's, which is the lesson this plan was written from. Previously: AWAITING SIGN-OFF, written 2026-11-29, the second PRD of that sitting. Seven questions, q1 asked alone as a step-0 gate (it decides whether a user-run capture goes in front of the deletion), check `BK` claimed. Two repository files, one test assertion, two document lines. No migration, no Edge Function change, no new dependency, and nothing the recommendation pipeline USES is touched. **IT CORRECTS THIS FILE: line 804's assessment of these four sites is stale, and plan 75 step 4 is what fixes it**
 
 `prd/61-the-probes-whose-gates-closed.md`. **Round forty-two's own candidate, and it exists because
 this file said it did not.**

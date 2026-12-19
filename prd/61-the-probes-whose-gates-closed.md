@@ -21,6 +21,42 @@ nobody runs, because the file says the answer is already known.
 
 ---
 
+## The sign-off, 2026-12-19 — **all seven as recommended, and for once nothing in the PRD needed correcting**
+
+Asked for a coding-only step when `build_plan.md`'s sweep came back empty again, the user signed this
+plan off and every buildable step landed the same day.
+
+- **q1 (b) — delete outright**, no capture in front of it. The recommendation's reasons were re-read
+  and all four still hold: plan 37 step 3 is closed as *abandoned*, `prd/21` is reachable only
+  through the citation key, finding 5's concurrency caveat makes the number least trustworthy on
+  exactly the library that would produce it, and a reading taken now describes today's library rather
+  than the one a revived plan would face. **So step 1 does not exist.**
+- **q2 (a) — all four sites.** (b) would have deleted the two cheap log lines and kept the expensive
+  half, which is the opposite of the point.
+- **q3 (a) — the strong guard**, no `console.log` in any walked `src/`/`app/` source. Finding 8 held
+  on re-measurement: five `console.*` in `src/` + `app/`, four of them these probes, the fifth
+  `ErrorBoundary.tsx`'s `console.error`, so the count after deletion is **zero** and the blanket form
+  costs nothing.
+- **q4 (a) — both documents.**
+- **q5 (a) — a user-run check**, check `BK`, with its shortfall named in the check itself.
+- **q6 (a) — `sourceSeries` logged as a pool entry**, as a note and not as work.
+- **q7 (a) — nothing about `prd/21`.** Confirmed by grep rather than assumed: the one comment citing
+  it went with the block that held it, and the `prd/21` citations that remain are in
+  `src/domain/recommendations.ts` and `__tests__/seedMalIds.test.ts`, both of which stay and both of
+  which resolve through the citation key.
+
+**Two things the build found that the PRD did not say.** The deleted blocks held two imports whose
+only consumers they were — `seedMalIds` and `isGroupableMediaType` — so both went with them, which
+`## Scope` does not name; and the same blocks held `RecommendationRepository.ts`'s **only two `prd/N`
+citations**, which moved `specsPointers.test.ts`'s header census with nothing going red. That
+correction was made in a commit of its own because it is outside this plan's scope.
+
+**q5's ordering trap survived the speed.** Building in one sitting did not spend the baseline: the
+deletion is committed and not installed, so `BK` clause 1 still reads the "before" list off the probe
+build on the device, and uses the probe log lines as its own test of whether that baseline exists.
+
+---
+
 ## What was verified in the sitting
 
 Eight findings. Three change the plan, and one of them supplies the enforcement.
