@@ -1253,7 +1253,7 @@ reason to read each of these for what it actually needs before assuming it needs
   errors, reasons that come back fewer than you chose, or a profile that stops updating. The point
   of the check is that dropping a column nothing reads should be invisible; anything you notice is
   the finding.
-- [ ] **CF. Plan 87 — the two documents no test can reach.** Letter claimed 2026-12-15 by
+- [x] **CF. Plan 87 — the two documents no test can reach.** ✅ **PASSED 2026-12-19** — all 7 tests green, `npx tsc --noEmit` clean, and the secrets table read against the dashboard and confirmed right. **Plan 87 is finished.** Letter claimed 2026-12-15 by
   `prd/87-the-two-documents-no-test-can-reach.md`, which was **SIGNED OFF 2026-12-16, all seven questions, q1 (a)**. **No body
   yet, and that is deliberate** — the same way `BK`, `BM`, `BN`, `BZ`, `CB`, `CC`, `CD` and `CE`
   were each carried until their plan was signed and built. **There is nothing for you to do on this
