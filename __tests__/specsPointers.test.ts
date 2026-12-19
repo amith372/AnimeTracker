@@ -26,6 +26,23 @@
 //      PLAN.md that it has not had since the 2026-11-08 split -- and the arm below is what stops
 //      the thirteenth and the eighth.
 //
+//   4. **A comment cites `prd/N` and that PRD has been deleted, by a route no document named.**
+//      Added by plan 90 step 3. CLAUDE.md said one mechanism -- build_plan.md's citation key -- and
+//      the tree used another in 49 of 50 places: an inline `git show <sha>:prd/N-name.md` pointer in
+//      the same file, the convention the key superseded on 2026-11-27 *going forward*. Neither
+//      instrument that was supposed to catch a dangling one could see the class: `af0cb4f`'s hand
+//      sweep greps for a `prd/<n>-<name>.md` string, so a bare `prd/53` has no `-<name>.md` to
+//      match, and this file's own PATH_CITATION opens `(?:src|app|supabase|__tests__)/`, so no
+//      `prd/` path has ever been in its census. **Two instruments blind in the same direction**, and
+//      the one site they both missed -- sharedLibraryMapping.test.ts's bare `prd/53` -- is what plan
+//      90 step 2 repaired.
+//
+//      ⚠️ **This arm does NOT reuse DELETION_MARKER, and that is the point of it** (prd/90
+//      criterion 3). A comment saying "this PRD was deleted" with no pointer and no key row
+//      satisfies that regex while resolving nowhere, so a word-based exemption here would pass the
+//      single real defect in the repo. **What resolves a `prd/N` citation is a pointer or a row,
+//      never a word.**
+//
 // **How the figures below were derived** (prd/36 step 3's instruction, and all of it by the same
 // extraction this file performs, re-run 2026-12-02): the comment prose of every .ts/.tsx/.sql file
 // under src, app, supabase and __tests__ holds **544** citations of a repo path -- **518** in
@@ -38,6 +55,46 @@
 // comments describe the schema at the moment it ran, so "this path does not exist today" is not the
 // same defect there that it is in live code. The two dangling citations in migrations were read by
 // hand instead of asserted over.
+//
+// **And the `prd/N` figures, derived on 2026-12-19 before the arm was written** (plan 90 step 3's
+// instruction -- on paper from the tree, never read off what the assertion returned): the comment
+// prose of the same file set holds **600** `prd/N` citations across **174** files naming **54**
+// distinct numbers. **547 name a prd/ file that is still on disk.** Of the **53** that do not:
+// **48** resolve through build_plan.md's citation key (prd/21 x6, prd/30 x2, prd/44 x4, prd/48 x6,
+// prd/55 x4, prd/57 x26) and **5** through an inline pointer in their own file (prd/54 x4, and
+// **prd/53 x1 -- sharedLibraryMapping.test.ts, the site plan 90 step 2 repaired**). **None is
+// unresolved**, which is true only as of that step; it was one before.
+//
+// ⚠️ **PRD/90 PUTS THE DANGLING COUNT AT 50 AND THIS ARM MEASURES 53, AND NEITHER NUMBER IS WRONG --
+// THEY COUNT DIFFERENT THINGS. Writing the arm is what separated them, and the difference matters
+// more than either figure.** Two causes, in opposite directions:
+//
+//   - **+3, the migrations hole.** prd/2 twice and prd/4 once sit in supabase/migrations, which this
+//     arm skips for the reason the paragraph above gives (edge case 3). Those are outside the census
+//     by design, not missed.
+//   - **-42, and this is the finding: a pointer is not a citation, and PRD_CITATION's lookbehind
+//     excludes `<sha>:prd/N-` for that reason.** prd/90's census counted the pointer strings
+//     themselves, so for eight numbers -- prd/2, 3, 4, 11, 14, 22, 25, 34 -- **every single
+//     "citation" it counted IS the pointer**. src/domain/series.ts:118 is the shape: the comment
+//     cites *"plan 14"* by plan number and the only `prd/14` in the file is inside
+//     `git show 00fbc8d:prd/14-what-the-owners-screens-dont-say.md`. There is nothing there for a
+//     reader to fail to follow. **So prd/90's "49 of 50 carry an inline pointer" is circular for 42
+//     of the 50** -- the citation and the pointer are one string -- and the eight numbers drop out of
+//     this census entirely rather than resolving. The five that remain are the genuine shape: a bare
+//     `prd/N` in prose, resolved by a pointer elsewhere in the same file.
+//
+// **The PRD's decisions are untouched by this** (its q1-q7 all stand, and criterion 6 still forbids
+// rewriting any of the nine pointers); what the measurement corrects is the account of how many
+// citations there were to resolve. **It makes the arm sharper, not weaker:** the one site the plan
+// exists for -- sharedLibraryMapping.test.ts's bare prd/53 -- is still in the census and is still
+// resolved by nothing but step 2's pointer, which the mutation below records.
+//
+// **Two things this arm cannot see, stated rather than assumed.** Edge case 2: a deleted number
+// later re-used by a new PRD would put a live file in front of the deleted one and this arm would
+// pass on the live file -- a sentence, not a mechanism, since the 18 deleted numbers and the live
+// prd/ files do not intersect today. Edge case 7: **this goes red the day a PRD is deleted, and
+// stays red until its route lands.** That is the intended red, the same cost prd/87 q4 took on for
+// docs/layout.md, and the next deletion will meet it.
 /// <reference types="node" />
 import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
@@ -45,6 +102,9 @@ import { join } from 'path';
 const repoRoot = join(__dirname, '..');
 const claudeMd = readFileSync(join(repoRoot, 'CLAUDE.md'), 'utf8');
 const specsMd = readFileSync(join(repoRoot, 'SPECS.md'), 'utf8');
+// The citation key for deleted PRDs lives here, and plan 90 step 3's arm parses its rows out
+// of the table rather than hardcoding them. CRLF on disk; nothing below depends on that.
+const buildPlanMd = readFileSync(join(repoRoot, 'build_plan.md'), 'utf8');
 
 /**
  * The anchors CLAUDE.md's "Where to read" table tells a session to grep for, read out of the table
@@ -241,5 +301,142 @@ describe('source comments cite paths that are there', () => {
       )
       .map(([file]) => file);
     expect(offenders).toEqual([]);
+  });
+});
+
+// A `prd/N` citation in a comment, in BOTH forms the tree uses: the path (`prd/53-the-keys-that-
+// deny-the-filters.md`) and the bare number (`prd/53`, `prd/48 q2(a)`, `prd/21`'s criterion 5).
+// Matching on the number alone is what makes the two one census -- a bare citation carries no
+// filename to compare, so the number is the only thing both forms share. The lookbehind keeps
+// `git show 0d91049:prd/21-...` from being counted as a citation of its own: a pointer is the
+// answer to a citation, not another one.
+const PRD_CITATION = /(?<![A-Za-z0-9/_:-])prd\/(\d+)/g;
+
+// An inline pointer, the convention the citation key superseded on 2026-11-27 and the one 49 of the
+// 50 dangling citations actually use. The sha is NOT checked against git here and must not be:
+// prd/90 criterion 6 and constraint 5 -- five of the nine pointers in the tree name a commit that
+// is not the parent of the deletion and are still correct, because the file was untouched in
+// between, so an audit that regenerates shas would "fix" five correct pointers. What a test can
+// honestly assert is that a route is present.
+const INLINE_POINTER = /git show\s+[0-9a-f]{7,40}:prd\/(\d+)-/g;
+
+/** Every `prd/N-name.md` on disk, by number -- the live half of the census. */
+function livePrdNumbers(): Set<string> {
+  const out = new Set<string>();
+  for (const name of readdirSync(join(repoRoot, 'prd'))) {
+    const m = /^(\d+)-/.exec(name);
+    if (m) out.add(m[1]);
+  }
+  return out;
+}
+
+/**
+ * The numbers build_plan.md's citation key carries a row for, parsed out of the table itself rather
+ * than hardcoded -- the same self-extending shape whereToReadAnchors() uses, so adding a row for a
+ * newly deleted PRD extends this test by itself. That is the whole economy the key claims ("one row
+ * here instead of a rewrite of every comment that names it"), and hardcoding the six would spend it.
+ *
+ * Each row is `| `prd/21` | plan 37 | `git show <sha>:prd/21-name.md` | what it was |`.
+ */
+function citationKeyNumbers(): string[] {
+  const section = buildPlanMd.slice(buildPlanMd.indexOf('## Deleted PRDs, and where to read them'));
+  const out: string[] = [];
+  for (const line of section.split('\n')) {
+    const cells = line.split('|').map((c) => c.trim());
+    // A data row is `| `prd/N` | plan | pointer | prose |` -> six cells with the empty ends.
+    if (cells.length !== 6 || !cells[1].startsWith('`prd/')) continue;
+    const m = /prd\/(\d+)/.exec(cells[1]);
+    if (m) out.push(m[1]);
+  }
+  return out;
+}
+
+interface PrdCitation {
+  file: string;
+  number: string;
+}
+
+/**
+ * Every `prd/N` citation in a comment, over the same file set the path census covers: .ts and .tsx,
+ * skipping supabase/migrations and this file. Scoped the same way on purpose -- a migration's
+ * citation is historical by nature (prd/90 edge case 3), and this file has to spell out the
+ * citations it reasons about.
+ */
+function prdCitations(): PrdCitation[] {
+  const out: PrdCitation[] = [];
+  for (const [file, body] of citableSourceFiles()) {
+    if (!/\.tsx?$/.test(file)) continue;
+    if (file.startsWith('supabase/migrations/')) continue;
+    if (file.endsWith('specsPointers.test.ts')) continue;
+    for (const sentence of commentSentences(body, false)) {
+      for (const [, number] of sentence.matchAll(PRD_CITATION)) {
+        out.push({ file, number });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The numbers a given file points at itself. **Same-file, never same-block** -- prd/90 edge case 5:
+ * announcedControls.test.ts cites a bare `prd/54` at :67 and :220 and carries the pointer in its
+ * header 60 and 213 lines up, and a reader of a test file has its header. A proximity rule would
+ * flag both as defects; they are not defects.
+ */
+function inlinePointersIn(body: string): Set<string> {
+  const out = new Set<string>();
+  for (const [, number] of body.matchAll(INLINE_POINTER)) out.add(number);
+  return out;
+}
+
+// **ONE MUTATION RUN AT STEP 3, as the non-vacuity proof this arm needs before it can be trusted**
+// (the full set is step 4's). Removing step 2's pointer from sharedLibraryMapping.test.ts -- the
+// backtick-quoted `git show d7f4397:...` replaced with the prose "the commit before its deletion" --
+// fails **one** assertion, "every cited PRD resolves", in this suite and no other, and the failure
+// names the site: `__tests__/sharedLibraryMapping.test.ts -> prd/53`. ⚠️ **It proves criterion 3 at
+// the same time**: the sentence it leaves behind still says *"That PRD was deleted 2026-11-22"*, so
+// DELETION_MARKER matches it and the citation fails anyway. A word is not a route.
+describe('source comments cite PRDs a reader can still reach', () => {
+  // Derived in the header: 600 on 2026-12-19. The floor sits well under it so ordinary churn never
+  // fails this, but a regex that silently stops matching does -- without it every assertion below
+  // would pass vacuously, which is the failure mode the eleven-anchor count exists to catch for the
+  // Where-to-read half of this file.
+  it('finds the census, not a fraction of it', () => {
+    expect(prdCitations().length).toBeGreaterThan(500);
+  });
+
+  // The same non-vacuity guard for the other input. If the table's shape changes and the parser
+  // matches nothing, every citation would resolve "by key row" through an empty set -- which fails
+  // open, so it is pinned to the six rows counted off the table by hand.
+  it('parses the citation key, not an empty table', () => {
+    expect(citationKeyNumbers()).toHaveLength(6);
+    expect(citationKeyNumbers()).toEqual(expect.arrayContaining(['21', '30', '44', '48', '55', '57']));
+  });
+
+  it('every cited PRD resolves: a live file, an inline pointer in the same file, or a key row', () => {
+    const live = livePrdNumbers();
+    const keyRows = new Set(citationKeyNumbers());
+    const pointersByFile = new Map<string, Set<string>>();
+    const offenders = prdCitations()
+      .filter(({ file, number }) => {
+        if (live.has(number) || keyRows.has(number)) return false;
+        if (!pointersByFile.has(file)) {
+          pointersByFile.set(file, inlinePointersIn(readFileSync(join(repoRoot, file), 'utf8')));
+        }
+        return !pointersByFile.get(file)!.has(number);
+      })
+      .map(({ file, number }) => `${file} -> prd/${number} (no live file, no pointer here, no key row)`);
+    expect(offenders).toEqual([]);
+  });
+
+  it('a deletion word is not a route', () => {
+    // prd/90 criterion 3, asserted directly rather than left to a mutation: the sentence below
+    // satisfies DELETION_MARKER and resolves nowhere, and the resolver above must not consult that
+    // regex. Were this arm written like the path arm, the one real defect in the repo would pass.
+    const wordOnly = 'prd/53 was deleted and is no longer in the tree.';
+    expect(DELETION_MARKER.test(wordOnly)).toBe(true);
+    expect(inlinePointersIn(wordOnly).size).toBe(0);
+    expect(livePrdNumbers().has('53')).toBe(false);
+    expect(citationKeyNumbers()).not.toContain('53');
   });
 });
