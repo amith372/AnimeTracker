@@ -34,10 +34,11 @@ export type DropReason =
  * `__tests__/dropReason.test.ts` reads the migration and holds the two together.
  *
  * **The authoritative constraint moved on 2026-11-25** (prd/26 step 2), from the single-code
- * `drop_reason` column to the `drop_reasons` jsonb array that replaced it. The old column and its
- * own `check` are still in the table, backfilled and no longer written, until a later migration
- * drops them (prd/26 q3) — so this list is held against the new file, which is the one a write
- * actually passes through.
+ * `drop_reason` column to the `drop_reasons` jsonb array that replaced it — so this list is held
+ * against the new file, which is the one a write actually passes through. **The old column and its
+ * own `check` were dropped on 2026-12-19** by `20261219000000_drop_series_drop_reason.sql` (plan
+ * 88); this sentence used to promise that drop "once the deployed web build has moved", a
+ * condition that could never arrive and that `prd/88` found repeated in three places.
  */
 export const DROP_REASONS: DropReason[] = [
   'BORING',

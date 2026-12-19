@@ -64,12 +64,25 @@ grant select, insert, update, delete on public.series to service_role;
 --
 -- `where drop_reasons is null` as well as `drop_reason is not null`, so a re-run of this file
 -- cannot overwrite a set the user has since edited with the stale single code sitting in the old
--- column. The old column is deliberately **left in place and no longer written** — it is dropped in
--- a later migration once the deployed web build has moved, which is a month behind and still reads
--- it. This repo already tolerates exactly that shape: `deleted_at` is a leftover column that
--- nothing writes (SPECS.md's Data model). It is not unread — shared-library filters `is null`
--- on it — but a filter on an always-null column is precisely the harmless residue this
--- paragraph compares itself to, so the analogy holds on the fact rather than on the wrong half.
+-- column. The old column is deliberately **left in place and no longer written** here.
+--
+-- ⚠️ **THE PROMISE THIS PARAGRAPH USED TO MAKE WAS KEPT, BUT ITS STATED CONDITION WAS FALSE FROM
+-- THE DAY IT WAS WRITTEN. Corrected in place 2026-12-19 — comment only, DDL untouched, per the rule
+-- 20260812000000:19-27 sets for an applied file.** It said the column "is dropped in a later
+-- migration once the deployed web build has moved, which is a month behind and still reads it".
+-- No code in this repo ever read the singular column after step 3 of this same plan — the web and
+-- native builds resolve one `AnimeRepository.ts`, changed for both at once — and there is no
+-- deployed web build at all, the Render static site being the one item still owed from Phase 12.
+-- So the condition could not arrive, and the drop was never written or tracked anywhere.
+-- **`20261219000000_drop_series_drop_reason.sql` is the file that drops it**, written 2026-12-19
+-- on the measurement in `prd/88-the-column-kept-for-a-reader-that-never-existed.md` rather than on
+-- the condition above. ⚠️ **That file must run after this one on any replay** — the backfill below
+-- reads `drop_reason`.
+--
+-- The paragraph also compared itself to `deleted_at`, a leftover column that nothing writes
+-- (SPECS.md's Data model). That analogy is retired with the promise: `deleted_at` **is** read —
+-- shared-library filters `is null` on it — so it is residue of a different kind, and six false
+-- sentences about it were fixed 2026-12-14 for exactly this reason.
 update public.series
   set drop_reasons = jsonb_build_array(drop_reason)
   where drop_reason is not null

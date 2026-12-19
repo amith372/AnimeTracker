@@ -1,0 +1,39 @@
+-- build_plan.md plan 88 step 1 (prd/88-the-column-kept-for-a-reader-that-never-existed.md, q1 (a))
+-- — the promise 20261125000000 made in prose, kept.
+--
+-- **What this column was.** `series.drop_reason` was added 2026-10-19
+-- (20261019020000_series_drop_reason.sql:33): one `text` column under
+-- `check (drop_reason in ('BORING', 'REPETITIVE', 'STORY', 'CHARACTERS', 'TOO_LONG',
+-- 'LOST_INTEREST'))`. Plan 40 replaced it on 2026-11-25 with `drop_reasons jsonb` — a non-empty,
+-- de-duplicated array — backfilled every single reason into a one-element set, and rewrote
+-- `add_series` to read `payload->'drop_reasons'`. It left the old column in place.
+--
+-- **Why it is dropped now, and not then.** That file's own prose said the column "is dropped in a
+-- later migration once the deployed web build has moved, which is a month behind and still reads
+-- it." Three things were wrong with that sentence and they compounded: no code in this repo reads
+-- the singular column (measured 2026-12-15 and again 2026-12-19 across `src/`, `app/` and
+-- `supabase/functions/` — zero hits once `drop_reasons` is excluded, the web and native builds
+-- resolving one `AnimeRepository.ts` that plan 40 step 3 changed for both at once); there is no
+-- deployed web build to be behind, the Render static site being the one item still owed from
+-- Phase 12; and the later migration was never written. So the condition the column waited on could
+-- not arrive. `prd/88` holds the whole measurement.
+--
+-- ⚠️ **THE ARGUMENT THAT NO DATA IS LOST IS A PAPER ARGUMENT, NAMED AS ONE (q2 (a)).** The
+-- backfill ran `where drop_reason is not null and drop_reasons is null`, so every value the column
+-- held was copied forward, and nothing has written it since — therefore no row can have acquired a
+-- value it did not already have. That reasoning is sound on paper and **was not verified against
+-- the database**: this project has no dev or staging database and no SQL editor
+-- (`build_plan.md`'s standing constraints), so whether the column still holds a value
+-- `drop_reasons` does not is unknowable from here. It would require a row written outside this
+-- repo. This header says so rather than implying a check that never happened.
+--
+-- ⚠️ **REPLAY DEPENDENCY (q6 (b)): THIS FILE MUST RUN AFTER 20261125000000_series_drop_reasons.sql.**
+-- That file's backfill reads `drop_reason`, so on a fresh-database replay from zero the backfill
+-- must execute before this drop. Filename order gives that today and `supabase db reset` replays
+-- in filename order — but anyone who reorders or squashes these files breaks it, and the failure
+-- is a replay that errors on a column that no longer exists. Nothing in this repo squashes
+-- migrations; this sentence is here so that staying true is a choice rather than an accident.
+--
+-- Irreversible, and deliberately so — `drop_reasons` is the field the app writes and reads.
+
+alter table public.series drop column if exists drop_reason;

@@ -1820,6 +1820,49 @@ check the user runs, and stop.
 > edited — `git status` clean, `git log` holding nothing another session wrote — and the letter line
 > was re-read and **left at `CH`** rather than advanced, no new letter having been taken.
 
+> ### Asked for code only, 2026-12-19 — **the sweep came back empty for the TWELFTH sitting running, so the user signed PLAN 88 off and all four of its steps landed**
+>
+> **Every `# Plan` heading was read in file order, and the headings rather than this banner's own
+> survey** — the mistake the blocks above record. Finding unchanged: 91, 90, 87, 77, 50 and 27 are
+> finished; 85, 84, 83, 82, 81, 80, 79, 78, 76, 75, 74, 72, 60, 59, 57, 56, 53, 51, 49, 47 and 31-36
+> are each down to a check or a device look; 66's two are SQL-editor reads, 55's is a deploy, 54's
+> step 5 is gated on `BQ`, 42's steps 3-7 on `AP`, 41's step 3 is a gate-line re-run, 37's step 3 is
+> closed as abandoned; 26 needs a device; 3 is last. **`grep` over the plan section for
+> `not started|unbuilt|never started` was run as the second instrument** (`prd/90`'s lesson) and
+> found only 42's and 37's known-gated steps.
+>
+> **Of the four PRDs awaiting sign-off, NONE is code** — 89 and 86 are documents, 73 has a TalkBack
+> gate in front of it, and 88 is the only one producing a non-prose file at all (a migration under
+> one answer out of three). **The user signed 88, which is the twelfth time this file has taken that
+> route.**
+>
+> ⚠️ **q1 HAD NO `Recommend` LINE AND WAS PUT BACK TO THE USER.** "Sign off as recommended" does
+> not answer a gate whose three options the PRD deliberately leaves open — and the three "share
+> almost no work", so guessing would have built the wrong plan entirely. The precedent is the
+> standing instruction to put a clash back rather than resolve it in the file.
+>
+> ⚠️ **TWO FIGURES AROUND THE PRD WERE WRONG AND ITS OWN PREMISES WERE ALL RIGHT** — the
+> opposite of the last several rounds. **The promise lives in THREE places, not two**: the PRD, its
+> register entry and `CHECKS.md` all said two (the migration and a test header), and
+> `src/domain/dropReason.ts`:36-40 is the third, **found by grepping the phrase rather than by
+> working the PRD's list**. **And q1 (a)'s stated cost was off by one** — "a fifth or later
+> migration pending" against five already pending, so this is the sixth; measured with
+> `npx supabase migration list --remote` **before** the question was put, so the answer was given
+> against the real number. **The lesson is the one `prd/90` wrote down**: the instrument decides
+> what a sweep can find, and a list in a PRD is an instrument too.
+>
+> **Scope → Out was overridden once, deliberately and in the open.** `src/domain/dropReason.ts` is
+> named Out because "the app has been correct since plan 40 step 3" — true of its code, silent about
+> a false sentence in its comment. `CLAUDE.md`'s "when you change how something works, the comments
+> that describe it are part of the change" decided it; criterion 5 holds, no behaviour moved, and
+> this is a comment edit in a file whose logic is untouched.
+>
+> Gate: `npx tsc --noEmit` clean, `npx jest` **2,012 in 124 suites green — the count did not move**,
+> which is this plan's own test for having stayed in scope. `CHECKS.md` and `build_plan.md` were
+> both re-read in the working tree immediately before being edited — `git status` holding only this
+> sitting's six files, `git log` nothing another session wrote — and the letter line was re-read and
+> **left at `CH`**: `CG` was claimed by the unsigned PRD on 2026-12-15 and only gained its body here.
+
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -4834,6 +4877,11 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   data-model authority tells a session to write it. **Read the PRD beside this entry, not instead of
   it**, and note what this entry does NOT claim: nothing is broken for a user, and declining is a
   live answer.
+  **✅ CLOSED 2026-12-19 — SIGNED OFF q1 (a) AND ALL FOUR STEPS BUILT. The column is dropped, the
+  promise is discharged in all THREE of its places, and `SPECS.md` names the live field.** The
+  entry's own count of two homes was one short: `src/domain/dropReason.ts`:36-40 repeated the same
+  promise and was corrected with the other two. What is left is check `CG`, which needs the
+  migration pushed — the sixth pending on the remote.
 - **Phase 13's finding 2 is ALREADY FIXED, and the entry above should not be read as live —
   measured 2026-11-29 by round forty-three.** `PLAN.md`:154-163 calls `useCatchUp` "unmemoized
   and the root cause of a bug already documented in-repo", and names it as the one finding to
@@ -5270,7 +5318,7 @@ does not take it.
 > narrated *citations* being exempt from `specsPointers`' bare-pointer sweep, and says nothing about
 > any other property of this file. The PRD's Scope → Out says so in those words.
 
-# Plan 88 — The column kept for a reader that never existed · **AWAITING SIGN-OFF, written 2026-12-15.** Round fifty's pick, reached by chasing a `GLOSSARY.md` sentence into `SPECS.md`'s Data model. Seven questions, **q1 asked alone as a step-0 gate** — drop the column, keep it as documented residue, or decline — and **q1 (c), declining, is a live option because this repo has twice decided an unread column on a user table is correct** (`deleted_at`, `privacy_notice_accepted_at`). Check `CG` claimed **conditionally: spent only under q1 (a), and it returns unspent under (b) and (c)**. No new dependency, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all** — a migration only under q1 (a), written and not pushed.
+# Plan 88 — The column kept for a reader that never existed · ✅ **SIGNED OFF AND BUILT 2026-12-19 — q1 (a), DROP THE COLUMN, and every other question as recommended; all four steps in one sitting. WHAT IS LEFT IS CHECK `CG` ALONE, and it needs the migration PUSHED — the sixth pending on the remote, and the only check on the list whose DDL is irreversible.** **q1 CARRIED NO `Recommend` LINE AND WAS PUT BACK TO THE USER RATHER THAN READ AS ONE** — its three answers share almost no work, and (c), declining, was offered as the live option the PRD says it is. The rest signed as written: **q2 (a)** the paper argument, named as one in the migration's header; **q3 (a)** the migration comment plus `SPECS.md`; **q4 (a)**, which the PRD recommends *specifically under q1 (a)* — describe `drop_reasons` alone, a sentence about a column that is gone being the dead-path citation `CLAUDE.md`'s convention bans; **q5 (b)** the fingerprint sentence says a *set* feeds the profile, verified against `tasteProfile.ts`:266/:358 rather than assumed; **q6 (b)** the replay dependency stated in the new file's header; **q7 (a)** so `CG` is SPENT and returns nothing. ⚠️ **EVERY PREMISE OF THE PRD HELD ON RE-MEASUREMENT, AND TWO FIGURES AROUND IT DID NOT.** The zero-readers count, the two `SPECS.md` sites and the verbatim prose at `20261125000000`:67-69 were each re-measured against the tree on 2026-12-19 and each was right. **But the promise lives in THREE places, not the two this PRD and its register entry both counted** — `src/domain/dropReason.ts`:36-40 repeats it verbatim (*"until a later migration drops them"*), found by grepping for the phrase rather than by working the PRD's list, which is the same instrument lesson `prd/90` wrote down. It was corrected with the other two. **That file is named in Scope → Out** — for the reason that the app has been correct since plan 40 step 3, which is true of its *code* and says nothing about a false sentence in its *comment*; criterion 5 is untouched, no behaviour moved, and `CLAUDE.md`'s "when you change how something works, the comments that describe it are part of the change" decided it. **And q1 (a)'s stated cost was off by one**: it reads "a fifth or later migration pending", where `npx supabase migration list --remote` says **five are already pending** (`20261210000000` through `20261215000000`), so this one is the sixth. Measured before the question was asked, so the user answered q1 against the real number. **Edge case 4 held exactly as verified**: `MIGRATION` already names the new file, so nothing the test reads changed. **Gate: `npx tsc --noEmit` clean, `npx jest` 2,012 in 124 suites green — the count did NOT move**, which is this plan's own gate for having stayed in scope (2,012 was also plan 75's closing figure). Previously: **AWAITING SIGN-OFF, written 2026-12-15.** Round fifty's pick, reached by chasing a `GLOSSARY.md` sentence into `SPECS.md`'s Data model. Seven questions, **q1 asked alone as a step-0 gate** — drop the column, keep it as documented residue, or decline — and **q1 (c), declining, is a live option because this repo has twice decided an unread column on a user table is correct** (`deleted_at`, `privacy_notice_accepted_at`). Check `CG` claimed **conditionally: spent only under q1 (a), and it returns unspent under (b) and (c)**. No new dependency, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all** — a migration only under q1 (a), written and not pushed.
 
 > ## What writing it measured, and the premise that failed twice
 >

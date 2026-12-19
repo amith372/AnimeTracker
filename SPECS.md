@@ -44,10 +44,17 @@ client-generated integers (a real, app-wide type change from the pre-cutover loc
   (When `NONE`, the effective status is derived from entries — see below.)
 - `liked: boolean` — user-set on watched series (Watched / Watched X/Y / Watched-forgot) via a
   toggle on the Detail screen; feeds into recommendation scoring (see Recommendations below).
-- `drop_reason` — one of six codes (`src/domain/dropReason.ts`, pinned to the migration's `check`
-  by `__tests__/dropReason.test.ts`), set from the chips on the Dropped path and deliberately
-  **not** cleared when the status moves off Dropped: it survives as a historical verdict, and
-  nothing reads it while the series is liked or finished. Feeds the taste profile only.
+- `drop_reasons: jsonb` — a **set** of drop reasons, not one code: any non-empty combination of the
+  six in `src/domain/dropReason.ts` is legal, pinned to the `check` in
+  `20261125000000_series_drop_reasons.sql` by `__tests__/dropReason.test.ts`. Held in
+  `DROP_REASONS` order — the order the chips are drawn in, canonicalised on the way in by
+  `canonicalDropReasons` so that selecting Boring then Too long stores the same value as the
+  reverse, and every reader may assume it. **`null` is the one spelling of "no reasons"**; the
+  constraint forbids `[]` outright, and `dropReasonsColumn` owns that inversion (the domain model
+  always uses an array and spells none `[]`). Set from the chips on the Dropped path and
+  deliberately **not** cleared when the status moves off Dropped: it survives as a historical
+  verdict, and nothing reads it while the series is liked or finished. Feeds the taste profile
+  only.
 - `reconcile_reviewed_at: timestamptz` — when the user last settled this show in the reconcile
   queue. Null is what puts a `WATCHED_PARTIAL` multi-entry series in the queue (§2).
 - `new_season_available: boolean`, `new_season_aired_at: timestamptz` — set by the monthly sync.
@@ -87,7 +94,8 @@ description: `profile jsonb`, `generated_at`, `source_fingerprint`. RLS is owner
 (`auth.uid() = user_id`) — it is a description of the reader, not of a show, and the most personal
 thing the app stores. The fingerprint is `src/domain/tasteProfile.ts`'s `tasteFingerprint` —
 which series are liked / finished / dropped, plus, for a dropped one, *why* and roughly how far in
-(`drop_reason` and a coarse drop point — four buckets, `none | early | half | most`,
+(the `drop_reasons` **set** — a dropped show can carry several, and all of them feed the profile —
+and a coarse drop point: four buckets, `none | early | half | most`,
 `src/domain/tasteProfile.ts`'s `DropPointBucket`) — and comparing it against the live library is
 what makes a profile stale. So a like, a drop, a *finishing* episode tick, a drop-reason chip, or a
 tick that crosses a third on a show already dropped each cost one model call, and every other tick

@@ -3,11 +3,18 @@
 // (prd/26-many-drop-reasons.md step 2).
 //
 // **Re-pointed 2026-11-25, from `20261019020000_series_drop_reason.sql` to
-// `20261125000000_series_drop_reasons.sql`.** The old single-code column is still in the table and
-// still has its own `check`, but it is no longer written by anything (prd/26 q3 — backfill, stop
-// writing, drop it in a later migration once the deployed web build has moved), so the constraint
-// that decides what the app may store is the new one. A test holding the TypeScript set against a
-// constraint nothing writes through would pass forever while the live one drifted.
+// `20261125000000_series_drop_reasons.sql`.** The reason this file is pinned to the new migration
+// is unchanged and is the whole point: the constraint that decides what the app may store is the
+// new one, and a test holding the TypeScript set against a constraint nothing writes through would
+// pass forever while the live one drifted.
+//
+// **The clause that used to follow was false and is gone (2026-12-19, plan 88).** It said the old
+// single-code column stays "until a later migration drops it once the deployed web build has
+// moved" — there was never a deployed web build and never a reader of that column after plan 40
+// step 3, so the condition could not arrive. ⚠️ **This is the harder shape to catch: the
+// conclusion was right and its stated reason was not.** The column was dropped outright in
+// `20261219000000_drop_series_drop_reason.sql`; nothing this file reads changes, since its
+// `MIGRATION` constant already names the new file.
 //
 // **What it is for, stated plainly so it is not mistaken for something else:** it does not check
 // that the six codes are the *right* six — that was a product decision taken with the user on

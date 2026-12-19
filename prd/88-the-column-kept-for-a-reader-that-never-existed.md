@@ -6,7 +6,31 @@ sideways: `GLOSSARY.md` said "**one** of six fixed codes" where the live field i
 that sentence into `SPECS.md` found the Data model saying the same thing — about a column nothing
 writes and nothing reads.
 
-**Status: AWAITING SIGN-OFF.** No code may be written against this file until every question below
+## SIGNED OFF 2026-12-19 — q1 (a), the rest as recommended
+
+**q1 (a) — drop it.** The one question here with no `Recommend` line, so it was **put back to the
+user rather than read as one**; (c), declining, was offered as the live option this file says it is.
+**q2 (a)** proceed on the paper argument, named as a paper argument in the migration's header.
+**q3 (a)** the migration comment and `SPECS.md`'s Data model entry. **q4 (a)** — which this file
+recommends *specifically under q1 (a)* — `drop_reasons` described alone, with no sentence about the
+column that is gone. **q5 (b)** the taste-fingerprint sentence says a *set* feeds the profile.
+**q6 (b)** the replay dependency stated in the new file's header. **q7 (a)** so `CG` is **spent**
+and returns nothing.
+
+**Every premise above held on re-measurement (2026-12-19) and two figures around it did not.**
+**The promise lives in THREE places, not the two the Problem section counts** — `src/domain/
+dropReason.ts`:36-40 repeats it verbatim, found by grepping the phrase rather than by working this
+file's list. It was corrected with the other two, notwithstanding Scope → Out, whose stated reason
+covers that file's *code* and not a false sentence in its *comment*; no behaviour moved, so
+criterion 5 holds. **And q1 (a)'s own cost figure was off by one** — five migrations were already
+pending on the remote, measured before the question was asked, so this one is the **sixth**.
+
+**All four steps landed the same day.** Gate: `npx tsc --noEmit` clean, `npx jest` **2,012 in 124
+suites green — the count did not move.** What is left is check `CG`.
+
+---
+
+**Status: SIGNED OFF AND BUILT. Originally: AWAITING SIGN-OFF.** No code may be written against this file until every question below
 is answered. Seven questions, **q1 asked alone as a step-0 gate**, and **q1 (c) — declining — is a
 live option rather than a formality**, because this repo has already decided twice that an unread
 column on a user table is correct.
