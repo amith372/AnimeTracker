@@ -389,13 +389,48 @@ function inlinePointersIn(body: string): Set<string> {
   return out;
 }
 
-// **ONE MUTATION RUN AT STEP 3, as the non-vacuity proof this arm needs before it can be trusted**
-// (the full set is step 4's). Removing step 2's pointer from sharedLibraryMapping.test.ts -- the
-// backtick-quoted `git show d7f4397:...` replaced with the prose "the commit before its deletion" --
-// fails **one** assertion, "every cited PRD resolves", in this suite and no other, and the failure
-// names the site: `__tests__/sharedLibraryMapping.test.ts -> prd/53`. ⚠️ **It proves criterion 3 at
-// the same time**: the sentence it leaves behind still says *"That PRD was deleted 2026-11-22"*, so
-// DELETION_MARKER matches it and the citation fails anyway. A word is not a route.
+// **THE MUTATION BAR -- SIX RUN AT PLAN 90 STEP 4, 2026-12-19, FIVE CAUGHT AND ONE SURVIVOR THAT IS
+// MEANT TO SURVIVE.** Each was applied alone, the suite run, and the file restored by raw bytes with
+// its sha256 compared before and after -- never `git checkout`, which core.autocrlf would rewrite
+// from LF to CRLF (build_plan.md was one of the files mutated, so this mattered).
+//
+//   **M1 -- delete step 2's inline pointer.** `git show d7f4397:prd/53-...` in
+//   sharedLibraryMapping.test.ts replaced with the prose "the commit before its deletion".
+//   **CAUGHT by "every cited PRD resolves", that assertion alone, in this suite and no other**, and
+//   the failure names the site: `__tests__/sharedLibraryMapping.test.ts -> prd/53`.
+//
+//   **M2 -- delete a key row.** prd/57's row in build_plan.md (the heaviest: 26 citations in nine
+//   files) made unparseable. **CAUGHT TWICE, which is the right answer**: "parses the citation key,
+//   not an empty table" (six rows become five) and "every cited PRD resolves" (26 offenders). The
+//   first is why that count is pinned -- a key parse that silently emptied would fail OPEN, every
+//   citation resolving through a set with nothing in it.
+//
+//   ⚠️ **M3 -- point a citation at a sha that does not contain the file.** `d7f4397` changed to
+//   `0000000`, which resolves to nothing. **SURVIVED, AND MUST.** This is prd/90 criterion 6 and
+//   constraint 5 working as written: five of the nine pointers in the tree name a commit that is not
+//   the parent of the deletion and are still correct, because the file was untouched in between, so
+//   an arm that verified shas would "fix" five correct pointers while an audit regenerating them
+//   would do the same. **What this test can honestly assert is that a route is PRESENT, not that it
+//   resolves** -- the shas were verified by content once, by hand, at plan 90's sitting, and that
+//   reading is the record. A reader who needs the guarantee checks the content, not this file.
+//
+//   **M4 -- the one the PRD says must fail, and it does.** A comment citing prd/11 (deleted
+//   2026-11-23, no key row) added to src/domain/consentGate.ts with a DELETION WORD and no pointer:
+//   "The reasoning was in prd/11, which has been deleted and is no longer in the tree." It satisfies
+//   DELETION_MARKER completely. **CAUGHT by "every cited PRD resolves"** -- because this arm does not
+//   consult that regex. Had it reused the path arm's exemption, this mutation would have passed and
+//   the arm would have reproduced the exact hole it was written to close.
+//
+//   **M5 -- empty the census.** PRD_CITATION pointed at `zzz/` instead of `prd/`. **CAUGHT by "finds
+//   the census, not a fraction of it"**, which is the only thing standing between a dead regex and
+//   every other assertion in this block passing vacuously.
+//
+//   **M6 -- not asked for by the PRD, and it is the one that proves the resolution is SAME-FILE.**
+//   A bare `prd/14` citation added to consentGate.ts, which carries no prd/14 pointer, while nine
+//   other files in the tree do. **CAUGHT by "every cited PRD resolves"** -- so the arm is not a
+//   disguised "this number is pointed somewhere in the repo" assertion, and edge case 5's rule is
+//   real in both directions: announcedControls.test.ts's bare prd/54 passes on its own header 60 and
+//   213 lines up, and a citation in a file with no header of its own does not.
 describe('source comments cite PRDs a reader can still reach', () => {
   // Derived in the header: 600 on 2026-12-19. The floor sits well under it so ordinary churn never
   // fails this, but a regex that silently stops matching does -- without it every assertion below
