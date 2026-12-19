@@ -11,10 +11,18 @@ with the tree, the tree is right and this file is what needs correcting.
 ⚠️ **It did go stale, and nothing noticed for five days** — corrected 2026-12-15 against the tree,
 after the map had been carrying a `src/context/` that does not exist, no `app/(tabs)/` group at all
 (so three of its six screen paths did not resolve), six missing routes including `s/[slug].tsx`,
-four missing `src/` directories, and a `__tests__/` claim of a 1:1 mirror where there are 120 test files to 39 domain modules. **No
-test reads this file** — plan 83 measured that and left it standing — so the only thing that keeps
-it true is a session measuring it, and the directory listings below are the measurement. **Every
-directory that exists is named here now, so an absent one is a real absence.**
+four missing `src/` directories, and a `__tests__/` claim of a 1:1 mirror where there were 120 test
+files to 39 domain modules. **Every directory that exists is named here now, so an absent one is a
+real absence.**
+
+✅ **A test reads this file as of 2026-12-19** — `__tests__/setupPointers.test.ts`, plan 87 step 4.
+Plan 83 measured that nothing did and left it standing; that is no longer true. It asserts **paths,
+in both directions**: every path the tree below names resolves, and every directory under `app/` and
+`src/` is named here. ⚠️ **It does NOT assert the counts** — "24 modules", "11 of 24", "124 files",
+"41 domain modules" — and those are therefore still held by a session measuring them, and still drift.
+They were measured again on 2026-12-19 and two of them had: 120 test files was 124, and 39 domain
+modules was 41. A count assertion was considered and left out, because it would go red on every test
+file added, which teaches a session to edit the test rather than the map.
 
 Reachable only because `CLAUDE.md`'s "Where to read" table points at it.
 
@@ -70,7 +78,8 @@ src/
 ├── hooks/                     // cross-screen React hooks — useWebLayout (the web layout gate), useBackDestination, useHover, usePressFeedback, useNoIndex
 ├── theme/                     // Paper theme, colours, fonts, status-chip labels/colours
 └── a11y/                      // webAria.ts — the three ARIA attributes RN does not type, and when each is emitted
-__tests__/                   // Jest — 120 files. Mostly src/domain/, but NOT a 1:1 mirror of it:
+__tests__/                   // Jest — 124 files (2026-12-19, not asserted). Mostly src/domain/,
+                             //   but NOT a 1:1 mirror of it — 41 domain modules:
                              //   several read migrations, SPECS.md, GLOSSARY.md, docs/agents/ and
                              //   supabase/functions/ as text (clientGrants, specsPointers,
                              //   agentPointers, kindDeclaration, deadCode, …)

@@ -32,6 +32,31 @@ injected by the platform. **No client file reads any of the four** — verified 
 every `Deno.env.get` in the repo, all thirteen of which are under `supabase/functions/` — so a `src/`
 file that *mentions* one of these names is a comment about it, never a read.
 
+**The asserted copy of that list is this table** — `__tests__/setupPointers.test.ts` parses it and
+checks it against every `Deno.env.get('<NAME>')` call site under `supabase/functions/`, in both
+directions. **If the prose below ever disagrees with the table, the prose is what is wrong**, because
+the table is the half a test can see. The three `EXPO_PUBLIC_` vars are deliberately **not** rows
+here: nothing under `supabase/functions/` reads them, they are listed in the `.env` block above, and
+putting them in would mean the test needed an exemption list — the hole q3 of `prd/87` exists to
+avoid.
+
+| Name | Kind | Read by |
+|---|---|---|
+| `CRON_SECRET` | Edge Function secret | `supabase/functions/mal-monthly-sync/index.ts` |
+| `GROQ_API_KEY` | Edge Function secret | `supabase/functions/taste-candidates/index.ts`, `supabase/functions/taste-profile/index.ts` |
+| `MAL_CLIENT_ID` | Edge Function secret | `supabase/functions/_shared/malAuth.ts`, `supabase/functions/_shared/malProxy.ts` |
+| `SITE_URL` | Edge Function secret | `supabase/functions/mal-oauth-callback/index.ts`, `supabase/functions/mal-oauth-start/index.ts` |
+| `SUPABASE_ANON_KEY` | platform-injected | `supabase/functions/_shared/supabaseAnon.ts` |
+| `SUPABASE_SERVICE_ROLE_KEY` | platform-injected | `supabase/functions/_shared/supabaseAdmin.ts` |
+| `SUPABASE_URL` | platform-injected | `supabase/functions/_shared/supabaseAdmin.ts`, `supabase/functions/_shared/supabaseAnon.ts`, `supabase/functions/mal-oauth-callback/index.ts`, `supabase/functions/mal-oauth-start/index.ts` |
+
+**"Read by" means the file holding the `Deno.env.get` call, not every file that uses the value**
+(`prd/87` edge case 2): `mal-oauth-start` *imports* `MAL_CLIENT_ID` from `_shared/malAuth.ts` and is a
+user of the secret, not a reader of the variable — the question this table answers is *where must
+this be set*, and the answer is the same either way. **Seven rows, not the six `prd/87` q3 predicted**:
+four Edge Function secrets plus three platform-injected is seven, and the PRD's arithmetic was one
+short. Thirteen call sites in all.
+
 ⚠️ **The reader lists below were wrong in four places until 2026-12-16** (plan 87 step 1), and all
 four were wrong the same way: this document named **fewer** readers than the tree has, three of them
 in the form "only X reads it", and `CRON_SECRET` was missing altogether. That is the shape to watch
