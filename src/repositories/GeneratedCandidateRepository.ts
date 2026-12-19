@@ -69,16 +69,6 @@ const NOTICE_NO_MATCHES = 'Showing standard recommendations — none of this rou
 // throttle a single user-triggered burst. A warm resolve cache makes most of these free anyway.
 const RESOLVE_CONCURRENCY = 6;
 
-// TEMPORARY PROBE — plan 36 step 3, removed together with RecommendationRepository's `[plan36
-// probe]` line once that step's check has been run.
-//
-// Why a second count exists at all: step 2's probe was never read, so there is no before-figure to
-// compare an after-figure to. `ungroupableGenerated=0` on its own cannot tell "the filter below is
-// working" from "the generator was never producing these", and those two readings close plan 36
-// with opposite conclusions. This counts the drops the filter actually makes, which answers it in a
-// single run. Counts only — no title, no id (CLAUDE.md: no secrets, tokens or PII in logs).
-let probeDroppedForMediaType = 0;
-
 /**
  * One MAL search, turned into the id the suggested title really means — or `null` when nothing
  * matched closely enough, or when what matched is a kind of entry this app cannot turn into a row.
@@ -131,7 +121,6 @@ async function resolveOne(title: string, bypassCache?: boolean): Promise<number 
   // Fails toward rejection, like the predicate itself: a hit MAL returned without a `media_type`
   // is dropped rather than guessed at.
   if (!isGroupableMediaType(mediaType)) {
-    probeDroppedForMediaType++; // TEMPORARY PROBE — see the counter's declaration above.
     return null;
   }
   return malId;
@@ -178,7 +167,6 @@ export async function fetchGeneratedCandidates(
 
     // Best-effort per title, exactly like the candidate-detail loop in RecommendationRepository: a
     // single search that fails or times out costs that one suggestion, not the whole round.
-    probeDroppedForMediaType = 0; // TEMPORARY PROBE — see the counter's declaration above.
     const resolved = await mapWithConcurrency(worthResolving, RESOLVE_CONCURRENCY, async (title) => {
       try {
         return await resolveOne(title, opts?.bypassCache);
@@ -186,11 +174,6 @@ export async function fetchGeneratedCandidates(
         return null;
       }
     });
-    // TEMPORARY PROBE — plan 36 step 3. Removed with the counter.
-    console.log(
-      `[plan36 probe] suggested=${worthResolving.length} resolved=${resolved.filter((id) => id !== null).length}` +
-        ` droppedNonGroupable=${probeDroppedForMediaType}`,
-    );
 
     // Deduped: two different suggestions can resolve to the same show, and MAL ids are what the
     // rest of the pipeline keys on.
