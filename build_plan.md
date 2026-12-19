@@ -2900,10 +2900,19 @@ check the user runs, and stop.
 > `supabase/migrations/` carries `alter table … enable row level security` (counted both ways —
 > 11 `create table`, 11 `enable row level security`, names matched), so there is no
 > RLS-forgotten-on-a-table class of defect; and the four `[plan36 probe]`/`[plan37 probe]` counters
-> and `console.log`s in `GeneratedCandidateRepository.ts` and `RecommendationRepository.ts` are
-> **deliberate, documented at their declarations, and gated on checks the user still owes** (check K
-> and plan 36 step 3's) — they are not leftovers, and the reason the earlier "no `TODO`/`FIXME`/
-> `XXX`/`HACK`" sweep did not see them is that none of those four words appears in them.
+> and `console.log`s in `GeneratedCandidateRepository.ts` and `RecommendationRepository.ts` were
+> **deliberate and documented at their declarations** — and the reason the earlier "no `TODO`/
+> `FIXME`/`XXX`/`HACK`" sweep did not see them is that none of those four words appears in them.
+> ⚠️ **BUT "gated on checks the user still owes" WAS THE WRONG CLEARANCE, AND IT IS WHAT HELD THEM
+> FOR THREE MORE ROUNDS — corrected here 2026-12-19, plan 75 step 4 (`prd/61` q4 (a)).** Both gates
+> had **closed**: plan 36 step 3 landed 2026-11-10 with check `I` ticked, and plan 37 step 3 was
+> closed as **abandoned** 2026-11-23. So from that date they were leftovers in the exact sense this
+> sweep was looking for, and the entry said the opposite. **The lesson is about the instrument, not
+> the probes:** a clearance that rests on a gate being open must name the gate *and re-read whether
+> it is still open*, because a cleared entry is re-read by later rounds as settled. **All four are
+> DELETED** (plan 75 step 2, `452bbc5`), and `__tests__/deadCode.test.ts` now holds the class — no
+> `console.log` in any walked `src/`/`app/` source — so the next probe cannot ship under a new label
+> the way these shipped under a documented one.
 >
 > The two older entries are in "What is still owed", which holds each one's full text; **round
 > thirty-two's two carry their full entries above rather than there**, since they were written in
@@ -5551,7 +5560,7 @@ holding MAL tokens in transit. It adds no new *category* under §3(c) — the to
 inventoried and disclosed — so it is a documentation follow-up rather than a decision, and it is
 recorded here instead of being done silently.
 
-# Plan 37 — the list that cannot fill itself · **STEP 3 CLOSED AS ABANDONED 2026-11-23. Check K — the probe reading that decided whether step 3 ships — was ticked without its numbers, so the measurement that would have justified building it does not exist. `prd/21` is KEPT rather than deleted: it is the only written form of what step 3 would be, and re-opening this means re-running the probe first.** Signed off and probed 2026-11-14**
+# Plan 37 — the list that cannot fill itself · **STEP 3 CLOSED AS ABANDONED 2026-11-23. Check K — the probe reading that decided whether step 3 ships — was ticked without its numbers, so the measurement that would have justified building it does not exist. `prd/21` is KEPT rather than deleted: it is the only written form of what step 3 would be, and re-opening this means **re-building** the probe and then running it — plan 75 deleted it 2026-12-19, so there is nothing left to run.** Signed off and probed 2026-11-14**
 
 `prd/21` (deleted — see the citation key). The carried "What is still owed" entry on `MAX_RECOMMENDATIONS`
 being a ceiling the pool cannot reach, taken by round twelve of the asking over arc tracking and the
@@ -5590,7 +5599,7 @@ rootIds=20 unionIds=21 pooled=20`, `rows=19/60`. **A hint, not a result:** 4 ext
 **one** new candidate id, which is the direction the PRD's finding 2 suspected. The decision needs
 the user's own library.
 
-**Step 3 — the union itself, NOT STARTED and gated on step 2's numbers** (owed check K below).
+**Step 3 — the union itself, NOT STARTED and gated on step 2's numbers** (owed check K below). **The probe that would produce those numbers is GONE as of 2026-12-19** (plan 75 step 2): step 2's code was deleted with plan 36's, so reviving this means re-building the probe before anything else. `seedMalIds` and its seven tests are what survive of step 2.
 Question 4's answer is that it does **not** ship if the measurement is flat.
 
 **Why the probe is its own step, and why its ordering is not negotiable this time.** Plan 36 paid for
