@@ -3,10 +3,10 @@
 // as a set, not of any render, and no screen can hold it.
 //
 // What it guards. Plan 2 (2026-11-08) moved the Data model, the status-derivation table and all
-// nine feature specs out of CLAUDE.md into SPECS.md -- 32KB, almost exactly half the file -- and
-// left behind a "Where to read" table of grep anchors, because the point of the split is that a
-// session reads the spec on demand instead of every time. That arrangement has two silent failure
-// modes, and both of them typecheck:
+// nine feature specs out of CLAUDE.md into SPECS.md -- almost exactly half the file as it then
+// stood, and 53KB as of 2026-12-19 -- and left behind a "Where to read" table of grep anchors,
+// because the point of the split is that a session reads the spec on demand instead of every time.
+// That arrangement has two silent failure modes, and both of them typecheck:
 //
 //   1. A heading in SPECS.md gets reworded, and every anchor pointing at it quietly stops landing.
 //      Nothing else in the repo notices: the table still reads plausibly, and `grep` just returns
@@ -18,7 +18,12 @@
 //      the next one from drifting back. **No count is stated here on purpose** (prd/36 step 2): this
 //      header claimed 47 and CLAUDE.md claimed 34, at most one was ever right, and neither was the
 //      count -- citations come and go with ordinary work, so the test is the census, not a number
-//      written beside it.
+//      written beside it. **The size above carries its date for the same family of reason** (plan
+//      91): this header and CLAUDE.md both said "32KB" where SPECS.md was 34,443 bytes at the split
+//      and 52,939 when it was measured on 2026-12-19. A header asserts nothing, so nothing went red
+//      -- and a file's own size is checkable only by someone who thinks to run `git cat-file -s`.
+//      Hence the rule in CLAUDE.md's "Three rules about this split": a size figure is written only
+//      with the date it was measured, while a ratio of a past edit needs none.
 //   3. **A comment cites a source path that is not there, or sends a reader to "the plan doc".**
 //      Added by prd/36 step 3 (plan 50). The same hazard as 1 and 2 and the same silence: nothing
 //      typechecks a path inside a comment, nothing greps it, and the sentence still reads
@@ -91,8 +96,11 @@
 // went x6 -> x5. **The arm's instrument did not change**; one of the things it counts was deleted.
 // Corrected here because a figure this file writes about its own census is wrong the moment an edit
 // moves it and no assertion goes red -- which is the shape prd/91 is about, not a decision taken
-// ahead of it: that plan asks whether such figures should be written at all, and this is only the
-// upkeep the existing one already implies.
+// ahead of it: this is only the upkeep the existing figure already implies. **Plan 91 was signed off
+// later the same day and it does NOT reach this census** -- its scope is a figure a document writes
+// about a document's own SIZE, and it excluded every other number by name. So these counts are
+// governed by prd/36's "no count is stated here on purpose" above, not by plan 91's dated-size rule,
+// and whether a census figure should be written here at all is still open.
 //
 // **The PRD's decisions are untouched by this** (its q1-q7 all stand, and criterion 6 still forbids
 // rewriting any of the nine pointers); what the measurement corrects is the account of how many

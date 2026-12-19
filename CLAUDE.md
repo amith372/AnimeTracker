@@ -135,19 +135,24 @@ them loads on its own, so this table is the only thing that makes them reachable
 | **A settled vendor fact** — what the MAL agreement or a vendor's docs actually say | `docs/research/`, via "Vendor facts" |
 | **Why a rule here reads the way it does** — the completed build phases, superseded wording | `docs/history/claude-md-archive.md` |
 
-**Two rules about this split.** A fact belongs in exactly one of these files, and a new decision
+**Three rules about this split.** A fact belongs in exactly one of these files, and a new decision
 **replaces** the old wording outright rather than being kept beside it — that accretion is what took
-this file to 65KB once already. And **`docs/setup.md` is the one a session is most likely to skip
-and most likely to need**: guardrail #1 stays here precisely because it must bind a session that
-never opens it.
+this file to 65KB once already. **A figure about one of these files' own size is written only with
+the date it was measured** (plan 91): nothing in this repo can check one — a pointer is checked by
+resolving it and a count of code by counting the code, but a file's own size only by someone who
+thinks to run `git cat-file -s`, and nobody does. The date is what tells the next reader it may have
+moved. **A ratio of a past edit needs none**, describing an event rather than a state. And
+**`docs/setup.md` is the one a session is most likely to skip and most likely to need**: guardrail
+#1 stays here precisely because it must bind a session that never opens it.
 
 ---
 
 ## Where to read — the product spec is in `SPECS.md`
 
 **The data model, the status-derivation table and all nine feature specs moved to `SPECS.md`**
-(plan 2, 2026-11-08) — 32KB of *what the app is*, read on demand, against the *how to build it*
-that stays here and loads every session. Nothing was reworded in the move.
+(plan 2, 2026-11-08) — almost exactly half the file as it then stood, and **53KB of *what the app
+is* as of 2026-12-19** — read on demand, against the *how to build it* that stays here and loads
+every session. Nothing was reworded in the move.
 
 Every anchor below is a literal heading in that file, so `grep -n '### 8. Push' SPECS.md` lands on
 the section rather than near it.
@@ -206,8 +211,9 @@ the two term pairs this repo distinguishes on purpose.
 ## Where the history went
 
 **`docs/history/claude-md-archive.md` holds the narrative this file used to carry** (trimmed
-2026-12-10, 50KB → ~43KB): the twelve completed build phases, and the dated accounts of what four
-passages here used to say before they were corrected. Read on demand, never automatically.
+2026-12-11, taking about 28% off **this** file): the twelve completed build phases, and the
+dated accounts of what four passages here used to say before they were corrected. Read on demand,
+never automatically.
 **This section is the only thing that makes it reachable** — nothing loads `docs/history/*.md` on
 its own, exactly as with `docs/research/` and `docs/agents/` below and above.
 
@@ -221,10 +227,13 @@ readings that `docs/research/` already owns, and anecdotes whose rule already na
 file, this file wins — and a rule that exists only there is a bug in the trim, not a decision.
 
 **Measured, so the next trim starts from a fact rather than an impression: about 85% of what is left
-is rules, prohibitions and the mechanisms behind them.** This file is long because the project is
-compliance-bound and has an expensive-mistake history, not because it is padded. A further large cut
-means deciding that specific hazards no longer need explaining, which is a decision for the user and
-not for a session — `build_plan.md` carries the candidate list.
+is rules, prohibitions and the mechanisms behind them** — **the derivation is plan 83's own heading
+in `build_plan.md`**, which carries the per-section byte sizes before the cut, the regex sweep that
+found only ~2.5KB of dated narrative in the whole file, and the 28% above. **A figure here is worth
+nothing without the route to how it was got**, which is the whole of plan 91. This file is long
+because the project is compliance-bound and has an expensive-mistake history, not because it is
+padded. A further large cut means deciding that specific hazards no longer need explaining, which
+is a decision for the user and not for a session — `build_plan.md` carries the candidate list.
 
 ---
 

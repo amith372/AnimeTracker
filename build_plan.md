@@ -1766,10 +1766,17 @@ check the user runs, and stop.
 >
 > **NO LETTER, under any answer: the subject is one document and one test header, and every gate is
 > mechanical** — plan 83's precedent, `prd/89`'s and `prd/90`'s. **So `CH` stays free**, and the
-> letter line says so rather than being advanced. **SIX PRDs now await sign-off (73, 75, 86, 88, 89
-> and 91)**, and unlike the two rounds before it this one did **not** then spend itself on a
-> sign-off — the sitting was asked for a planning stage and nothing else, so the waiting list is
-> genuinely one longer rather than back where it started.
+> letter line says so rather than being advanced.
+> ⚠️ **IT READ "SIX PRDs now await sign-off (73, 75, 86, 88, 89 and 91)" AND "unlike the two rounds
+> before it this one did NOT then spend itself on a sign-off" FOR UNDER AN HOUR.** The user asked
+> for **plan 91 to be signed off in the same sitting**, so it spent itself exactly as rounds
+> fifty-one and fifty-two did; and a **concurrent session signed off and built plan 75 entire** while
+> that happened. **FOUR await sign-off: 73, 86, 88 and 89.** **PLAN 91 IS SIGNED OFF AND BUILT —
+> see its own heading**: five of seven as recommended, q2 and q3 overridden, and **two contradictions
+> in the signed answers were put back to the user rather than resolved in the file** (q1 (b) against
+> q3 (b), then q6 (a)'s rule against what q3 (b) writes). **Steps 3 and 4 do not exist under q1 (b).**
+> ⚠️ **And the plan's own step 2 drafted a fabricated figure — "fourteen months" where the split was
+> six weeks earlier — caught before it landed. A plan about unchecked figures wrote one.**
 > Gate: no source file touched, no test added, removed or renamed, so `npx jest` and `npx tsc
 > --noEmit` were not re-run and nothing in this sitting could have moved them. `prd/91` is LF like
 > every other PRD and `build_plan.md` was written back as CRLF, both measured in **bytes**
@@ -1942,7 +1949,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-three, 2026-12-19: `prd/91` claims NO LETTER under any answer to its q1**, its subject being one document and one test header and its every gate mechanical — `npx jest`, `npx tsc --noEmit` and a `git cat-file -s` (plan 83's precedent, `prd/89`'s and `prd/90`'s). — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-three, 2026-12-19: `prd/91` claims NO LETTER under any answer to its q1 — CONFIRMED BY THE SIGN-OFF THE SAME DAY, q7 accepted as written, so plan 91 spends no letter and returns none**, its subject being one document and one test header and its every gate mechanical — `npx jest`, `npx tsc --noEmit` and a `git cat-file -s` (plan 83's precedent, `prd/89`'s and `prd/90`'s). — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -2070,6 +2077,12 @@ check the user runs, and stop.
 > - **Document-checks are dropped as a class**, and `prd/21`, `30`, `44`, `48`, `55`, `57` are
 >   deleted. `prd/31`, `prd/38`, `prd/56` and `prd/26` were held back, each for a reason recorded
 >   in that table. **The paperwork-shrinking offer is now TAKEN UP — do not re-offer it as open.**
+>   **`prd/91` joins them 2026-12-19, held back though its last step landed the same day**, for two
+>   reasons: `__tests__/specsPointers.test.ts` reasons about it in terms (the `prd/56` and `prd/87`
+>   shape), and **deleting it would need a key row in the same commit or plan 90's new `prd/` arm
+>   goes red** — which is that arm working, not an obstacle, but deletion was never in plan 91's
+>   scope and plan 90 set the precedent that deleting a PRD is the user's call. **So the held-back
+>   list is five.**
 >
 > ### One PRD per sitting, and the user picks
 >
@@ -2078,11 +2091,19 @@ check the user runs, and stop.
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
 > **Round fifty-three is written: `prd/91`, plan 91, 2026-12-19.** So the next one to write is round
-> fifty-four's, and **SIX PRDs await sign-off: 73, 75, 86, 88, 89 and 91.**
+> fifty-four's, and **FOUR PRDs await sign-off: 73, 86, 88 and 89.**
 > ⚠️ **Round fifty-three claimed NO LETTER under any answer**, so `CH` is still free — the third
-> round running, after fifty-one and fifty-two. **The sitting that wrote it was asked for a planning
-> stage and nothing else**, so unlike the two rounds before it, it did not then spend itself on a
-> sign-off: the waiting list is genuinely one longer rather than back where it started.
+> round running, after fifty-one and fifty-two.
+> ⚠️ **THIS BLOCK WENT STALE WITHIN THE HOUR, BY ITS OWN AUTHOR, AND BOTH HALVES OF WHAT IT SAID
+> ARE NOW WRONG.** It read *"the sitting that wrote it was asked for a planning stage and nothing
+> else, so unlike the two rounds before it, it did not then spend itself on a sign-off: the waiting
+> list is genuinely one longer."* **The user then asked for plan 91 to be signed off in the same
+> sitting**, so it spent itself exactly as fifty-one and fifty-two did — and a **concurrent session
+> signed off and built plan 75 entire** while that was happening, so the list went from six to
+> **four** rather than staying one longer. **This is the fifth time running that this block has been
+> stale at the moment a session read it, and the second time the staleness was its own author's
+> doing within the hour** — the rule below (update it in the same commit as the PRD) is necessary
+> and not sufficient, because a sitting can outlive its own bookkeeping.
 > (It read *"Round fifty-two is written: `prd/90`, plan 90"* and **FIVE** awaiting until 2026-12-19,
 > which was correct when written and went stale by the act of writing the next one — the thing this
 > block's own ⚠️ exists to catch. **Plan 90 was finished entire in between**, its steps 3, 4 and 5
@@ -3581,6 +3602,34 @@ pointer that closes it**; step 3 is the arm that would have caught it.
 unbuilt.
 
 ## Standing lessons, kept because each was learned the expensive way
+
+> ### A figure a document writes about ITSELF has no reader who can check it — **learned 2026-12-19, plan 91 q5 (a), and it is the FIFTH unswept surface**
+>
+> **The rule:** a figure about one of this repo's own documents — its size, its composition, how
+> much a trim removed — **is written only with the date it was measured**, and a ratio of a past
+> edit is preferred to a byte count because it describes an event rather than a state. A size with
+> no date is a claim nothing in this repo can check.
+>
+> **Why nothing catches it, which is the surface.** Every other class of documentary fact here has a
+> reader. A pointer is checked by resolving it (`specsPointers`, `agentPointers`, `setupPointers`).
+> A count of code is checked by counting the code. A citation count was removed outright because it
+> could not be (`prd/36`). **A file's own size is checkable only by someone who thinks to run
+> `git cat-file -s`, and nobody does** — so `CLAUDE.md` told every session for over a week that the
+> plan 83 trim took it *"50KB → ~43KB"* when its own commit's subject line said **36KB**, its own
+> 28% implied 36KB, and the bytes were 50,538 → 36,421. **Three sources against one, all of them in
+> this repo, and no instrument that reads any of them.**
+>
+> **The sweep chain this extends:** 9th sitting = plan headings → 10th = the register nobody sweeps
+> → 11th = the pointer documents → 12th = the documents a *skill* reads → **15th = the numbers a
+> document writes about the documentation.** Each surface was invisible because it had no reader,
+> and each was found by asking who the reader was rather than by sweeping harder.
+>
+> **The half that is a warning, not a licence: four of the six claims in this class HELD.** 65KB
+> (twice), the nine feature specs (twice), *"almost exactly half the file"*, and the 85% — whose
+> method turned out to be fully written down one file away. **A fifth, the *"four documents"*
+> heading over a five-row table, was measured and WITHDRAWN.** So the class is a hazard and not a
+> condemnation, and a round that sweeps it **must read each site rather than count them** — the
+> instrument lesson below, which was three days old when this one was learned.
 
 > ### A sweep's INSTRUMENT decides what it can find, and two of this repo's cannot see a bare `prd/N` — **learned 2026-12-19, plan 90 q6 (a)**
 >
@@ -5122,7 +5171,7 @@ nothing here repeats them. **A plan whose last check has cleared is compressed i
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
-# Plan 91 — The figure that prices the next cut · **AWAITING SIGN-OFF, written 2026-12-19.** Round fifty-three's pick, **brought by the round rather than inherited, and the first whose own class shrank from six claims to two under measurement — four of the six HELD and a fifth candidate defect was WITHDRAWN.** Seven questions, **q1 asked alone as a step-0 gate** — correct the figures, remove them, hold them with a test, or decline — and **q1 (d), declining, is a live option**, this being the cheapest defect the register has carried. **NO CHECK LETTER under any answer** (q7), the subject being one document and one test header and every gate mechanical, so **`CH` stays free**. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and no TypeScript at all under three of the four answers.
+# Plan 91 — The figure that prices the next cut · ✅ **SIGNED OFF AND BUILT 2026-12-19, THE SAME DAY IT WAS WRITTEN — every step this plan has, and it hands over NO CHECK (q7 accepted, so `CH` stays free).** **FIVE of seven answers as recommended; q2 and q3 were OVERRIDDEN and q6's wording was AMENDED at sign-off.** **q1 (b)** asked alone as the gate — the `prd/36` remedy a fourth time, write no number — with (d), declining outright, offered as a live option and not taken. Then **q2 (b)** the trim parenthetical takes the corrected date plus a **ratio of the event** rather than the recommended date alone; **q3 (b)** the 32KB is **corrected in both places rather than removed**; **q4 (a)** the 85% keeps its figure and gains a pointer to its derivation; **q5 (a)** one Standing-lessons entry; **q6 (a)** `CLAUDE.md` gains a rule. ⚠️ **q1 (b) AND q3 (b) DIRECTLY CONTRADICTED EACH OTHER AND THE CLASH WAS PUT BACK TO THE USER RATHER THAN RESOLVED IN THE FILE** — the gate says remove the size figures and q3 (b) keeps one; **the user ruled that q3 (b) governs**, so the gate reaches the trim parenthetical alone and `SPECS.md`'s figure survives, corrected. ⚠️ **AND q6 (a)'S RULE AS DRAFTED WOULD HAVE BANNED WHAT q3 (b) WRITES, IN THE SAME COMMIT** — it read *"a figure about one of these files' own size is not written here"* against a kept 53KB. **The contradiction was raised, not shipped**, and the user chose the wording that is true of what landed: **a size figure is written only with the date it was measured, while a ratio of a past edit needs none.** That is the plan's durable deliverable and it is stronger than the ban would have been, because the ban was the one thing the signed answers could not support. **STEPS 1 AND 2 LANDED IN ONE COMMIT**, q3 (b) being a single decision about one figure in two files: `CLAUDE.md`'s trim parenthetical now reads *"(trimmed 2026-12-11, taking about 28% off **this** file)"* — the date agreeing with its own commit and `build_plan.md` at last, and the ratio disambiguated to **this** file because *"28% of the file"* reproduced the very ambiguity the plan is about; the `SPECS.md` sentence carries **53KB as of 2026-12-19** beside the ratio that was always true; the 85% points at plan 83's heading, where its per-section byte sizes and ~2.5KB narrative sweep live; and *"Two rules about this split"* is now **three**. `__tests__/specsPointers.test.ts`'s header takes the same figure and the reason sits beside the `prd/36` *"no count is stated here on purpose"* note it is kin to. ⚠️ **ONE FABRICATED FIGURE WAS CAUGHT IN THIS PLAN'S OWN STEP 2 BEFORE IT LANDED**: the header draft said the 32KB had been wrong for *"fourteen months"* when the split was **six weeks** earlier. **A plan about unchecked figures wrote an unchecked figure**, which is the sharpest possible form of its own lesson. **STEPS 3 AND 4 DO NOT EXIST under q1 (b)** — they were the test arm and its mutation bar, and edge cases 2 and 3 are why the gate did not go that way. **STEP 5 IS THIS**, and it holds `prd/91` BACK rather than deleting it — `specsPointers.test.ts` reasons about the plan in terms, and a deletion would need a citation-key row in the same commit or plan 90's own new arm goes red; deletion was not in this plan's scope and plan 90 ruled it the user's call. ⚠️ **ONE THING THE SIGN-OFF SETTLED THAT A CONCURRENT SESSION HAD DEFERRED TO IT, AND THE ANSWER IS "NOT THIS PLAN":** `specsPointers.test.ts`:98 had just recorded its census correction as *"not `prd/91` taken early — that plan asks whether such a figure should be written at all, which is still the user's to answer."* **Plan 91 does not reach that census** — its scope is a figure about a document's own SIZE and it excluded every other number by name — so the comment is corrected here to say the census is governed by `prd/36`'s rule instead, **and whether a census figure belongs in that header at all is left open as a candidate rather than quietly folded in.** Gate: `npx tsc --noEmit` clean, `npx jest` **2,012 in 124 suites green** — up one from 2,011 and **the one is NOT this plan's**: a concurrent session signed off and built plan 75 entire while this was being written. No source file touched, no test added, removed or renamed. · Previously: **AWAITING SIGN-OFF, written 2026-12-19.** Round fifty-three's pick, **brought by the round rather than inherited, and the first whose own class shrank from six claims to two under measurement — four of the six HELD and a fifth candidate defect was WITHDRAWN.** Seven questions, **q1 asked alone as a step-0 gate** — correct the figures, remove them, hold them with a test, or decline — and **q1 (d), declining, is a live option**, this being the cheapest defect the register has carried. **NO CHECK LETTER under any answer** (q7), the subject being one document and one test header and every gate mechanical, so **`CH` stays free**. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and no TypeScript at all under three of the four answers.
 
 `prd/91-the-figure-that-prices-the-next-cut.md`.
 
