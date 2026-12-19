@@ -58,14 +58,14 @@
 //
 // **And the `prd/N` figures, derived on 2026-12-19 before the arm was written** (plan 90 step 3's
 // instruction -- on paper from the tree, never read off what the assertion returned): the comment
-// prose of the same file set holds **600** `prd/N` citations across **174** files naming **54**
-// distinct numbers. **547 name a prd/ file that is still on disk.** Of the **53** that do not:
-// **48** resolve through build_plan.md's citation key (prd/21 x6, prd/30 x2, prd/44 x4, prd/48 x6,
+// prose of the same file set holds **600** `prd/N` citations across **174** files naming **55**
+// distinct numbers. **548 name a prd/ file that is still on disk.** Of the **52** that do not:
+// **47** resolve through build_plan.md's citation key (prd/21 x5, prd/30 x2, prd/44 x4, prd/48 x6,
 // prd/55 x4, prd/57 x26) and **5** through an inline pointer in their own file (prd/54 x4, and
 // **prd/53 x1 -- sharedLibraryMapping.test.ts, the site plan 90 step 2 repaired**). **None is
 // unresolved**, which is true only as of that step; it was one before.
 //
-// ⚠️ **PRD/90 PUTS THE DANGLING COUNT AT 50 AND THIS ARM MEASURES 53, AND NEITHER NUMBER IS WRONG --
+// ⚠️ **PRD/90 PUTS THE DANGLING COUNT AT 50 AND THIS ARM MEASURES 52, AND NEITHER NUMBER IS WRONG --
 // THEY COUNT DIFFERENT THINGS. Writing the arm is what separated them, and the difference matters
 // more than either figure.** Two causes, in opposite directions:
 //
@@ -82,6 +82,17 @@
 //     of the 50** -- the citation and the pointer are one string -- and the eight numbers drop out of
 //     this census entirely rather than resolving. The five that remain are the genuine shape: a bare
 //     `prd/N` in prose, resolved by a pointer elsewhere in the same file.
+//
+// **These figures moved once since, on 2026-12-19, and by exactly one citation: plan 75 step 2**
+// (prd/61) deleted the probe blocks in RecommendationRepository.ts, which carried that file's only
+// two `prd/N` citations -- a live `prd/20` and the tree's last dangling `prd/21` in client code --
+// while the guard it added to deadCode.test.ts cites `prd/61` twice. So the file count and the
+// total are unchanged, the dangling count fell 53 -> 52 and the key-resolved 48 -> 47, and prd/21
+// went x6 -> x5. **The arm's instrument did not change**; one of the things it counts was deleted.
+// Corrected here because a figure this file writes about its own census is wrong the moment an edit
+// moves it and no assertion goes red -- which is the shape prd/91 is about, not a decision taken
+// ahead of it: that plan asks whether such figures should be written at all, and this is only the
+// upkeep the existing one already implies.
 //
 // **The PRD's decisions are untouched by this** (its q1-q7 all stand, and criterion 6 still forbids
 // rewriting any of the nine pointers); what the measurement corrects is the account of how many
