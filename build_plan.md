@@ -1682,8 +1682,12 @@ check the user runs, and stop.
 >
 > **NO LETTER, under any answer: the subject is two documents and one comment, and every gate is
 > mechanical** — plan 83's precedent, and `prd/89`'s. **So `CH` stays free**, and the letter line says
-> so rather than being advanced. **Six PRDs now await sign-off (73, 75, 86, 88, 89 and 90)**, which is
-> the standing argument for the next sitting spending itself on one.
+> so rather than being advanced. **It read "six PRDs now await sign-off (73, 75, 86, 88, 89 and 90)"
+> until PLAN 90 WAS SIGNED OFF the same sitting** — all seven questions, every one as recommended,
+> q1 (a) asked alone and (c) declined. **So FIVE await sign-off (73, 75, 86, 88, 89), and plan 90 has
+> five steps, none built.** The sign-off changed nothing in the PRD's reasoning and corrected nothing
+> in it, which is the first time in six rounds that has been true — every figure in the file had
+> already been re-measured once by the pass that collapsed 50 to 1.
 > Gate: `npx tsc --noEmit` clean, `npx jest` **2,007 in 124 suites green** (from 2,000 in 123 — the
 > seven and the suite are plan 87 step 3's `setupPointers.test.ts`, landed by the concurrent session,
 > not this one). No source file touched, no test added, removed or renamed; `prd/90` is LF like every
@@ -1819,7 +1823,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -1955,8 +1959,11 @@ check the user runs, and stop.
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
 > **Round fifty-two is written: `prd/90`, plan 90, 2026-12-19.** So the next one to write is round
-> fifty-three's, and **FIVE PRDs now await sign-off (73, 75, 86, 88 and 89) plus this round's 90, so
-> six** — which is the standing argument for a sitting spending itself on a sign-off instead.
+> fifty-three's, and **FIVE PRDs await sign-off: 73, 75, 86, 88 and 89.**
+> ⚠️ **It read "plus this round's 90, so six" for part of 2026-12-19, until PLAN 90 WAS SIGNED OFF
+> that same day — all seven questions, every one as recommended. That is this block's own argument
+> taken up in the same sitting that wrote the PRD: the round wrote one and then spent itself on
+> signing it, so the waiting list is where it was before the round rather than one longer.**
 > **Round fifty-two claimed no letter**, so `CH` is still free, the same as round fifty-one.
 > (It read "round fifty-one … `prd/89` … five" until 2026-12-19, which was correct when written and
 > went stale by the act of writing the next one — the thing this block's own ⚠️ exists to catch.
@@ -4842,7 +4849,7 @@ nothing here repeats them. **A plan whose last check has cleared is compressed i
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
-# Plan 90 — The pointer the rule does not name · **AWAITING SIGN-OFF, written 2026-12-19.** Round fifty-two's pick, **brought by the round rather than inherited, and the first whose own headline figure collapsed under its second measurement — 50 citations to ten uncovered PRDs, of which 49 resolve anyway and ONE does not.** Seven questions, **q1 asked alone as a step-0 gate** — a test over every `prd/N` citation, the documentation alone, or the one repair and nothing else — and **q1 (c), the repair alone, is a live option.** **NO CHECK LETTER under any answer** (q7): the subject is two documents and one comment and every gate is mechanical, so `CH` stays free. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all under two of the three answers**.
+# Plan 90 — The pointer the rule does not name · **SIGNED OFF 2026-12-19, ALL SEVEN QUESTIONS, EVERY ONE AS RECOMMENDED; written the same day.** Round fifty-two's pick, **brought by the round rather than inherited, and the first whose own headline figure collapsed under its second measurement — 50 citations to ten uncovered PRDs, of which 49 resolve anyway and ONE does not.** **q1 was asked ALONE first, as the gate requires, and answered (a):** a test over every `prd/N` citation **plus** the documentation, **(c) — the repair alone — having been offered as a live option and declined.** Then **q2 (a)** the one dangling citation takes an inline pointer like its 49 neighbours; **q3 (a)** the citation key stays at six rows with one sentence saying it is the route for deletions from 2026-11-27 on; **q4 (a)** the arm goes in `__tests__/specsPointers.test.ts`, where the hole is; **q5 (a)** `CLAUDE.md`'s *"Do not 'fix' such a citation by editing the comment"* is amended — substitution banned, adding a pointer permitted; **q6 (a) AND (b)**, both Standing-lessons entries; **q7 accepted — NO CHECK LETTER under any answer, so `CH` stays free.** **FIVE STEPS, NONE BUILT.** No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
 
 > ## What it is, in the three facts a sign-off needs
 >

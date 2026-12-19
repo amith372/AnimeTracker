@@ -1,12 +1,24 @@
 # prd/90 — The pointer the rule does not name
 
-**Round fifty-two's pick, written 2026-12-19. Awaiting sign-off.** Seven questions, **q1 asked alone
-as a step-0 gate** — it decides whether the route from a dangling `prd/N` citation to its document is
-held by a test, by a document, or by nothing — and **q1 (c), holding it by neither beyond the one
-repair, is a live option.** **No check letter is claimed under any answer** (q7): the subject is two
+**Round fifty-two's pick, written 2026-12-19. SIGNED OFF 2026-12-19, all seven questions, every one
+as recommended.**
+
+**q1 was asked ALONE first, as the step-0 gate requires, and answered (a):** the route from a
+dangling `prd/N` citation to its document is held by **a test over every such citation, plus the
+documentation** — not by the next hand sweep, which is the arrangement that produced the one defect.
+**(c), the repair alone, was offered as a live option and declined.** The other six then went as
+recommended: **q2 (a)** the one dangling citation takes an **inline pointer** in that test's comment,
+matching its 49 neighbours; **q3 (a)** the citation key **stays at six rows**, gaining one sentence
+saying it is the route for deletions from 2026-11-27 on; **q4 (a)** the arm lives **in
+`__tests__/specsPointers.test.ts`**, where the hole is; **q5 (a)** `CLAUDE.md`'s *"Do not 'fix' such a
+citation by editing the comment"* **is amended** — substitution banned explicitly, adding a pointer
+permitted; **q6 (a) and (b)** — **both** entries go into "Standing lessons", the instrument lesson and
+the ninth form; **q7 accepted** — **no check letter under any answer**, so **`CH` stays free**.
+
+**So every step below is live except that nothing is gated on a user-run check.** The subject is two
 documents and one comment, and every gate here is mechanical — plan 83's precedent, and `prd/89`'s.
 **No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic
-moved, and no TypeScript at all under two of the three answers.**
+moved.**
 
 > ## ⚠️ THE CANDIDATE'S HEADLINE FIGURE WAS 50 AND THE DEFECT IS 1. BOTH NUMBERS ARE THIS SITTING'S OWN, AND THE SECOND ONE IS WHY THIS FILE IS WORTH WRITING.
 >
