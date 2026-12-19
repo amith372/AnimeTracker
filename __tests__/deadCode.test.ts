@@ -92,3 +92,45 @@ describe('the cache exposes only the forms that are called', () => {
     }
   });
 });
+
+describe('no temporary probe ships in the client', () => {
+  // Plan 75 / prd/61. Four `[plan36 probe]` / `[plan37 probe]` log lines shipped in
+  // GeneratedCandidateRepository.ts and RecommendationRepository.ts for weeks after the steps that
+  // were to delete them had both resolved — each one labelled TEMPORARY, each naming the step that
+  // would remove it, and all four missed by three separate sweeps. The expensive half was not the
+  // logging: plan 37's probe also made one extra MAL `recs:` call per watched non-root entry, on
+  // every Recommendations run, to compute a union it deliberately threw away.
+  //
+  // So the guard is the strong form rather than a match on the probe labels. A label-matching
+  // assertion would have caught these four and missed the next probe written under a new one — and
+  // the next probe is the realistic failure, this class having already recurred once while
+  // documented and deliberate. After the deletion the count of `console.log` under src/ and app/ is
+  // ZERO, which is what makes the strong form available at no cost (prd/61 finding 8).
+  //
+  // WHAT IS STILL LEGAL, and where it is: `src/components/ErrorBoundary.tsx`'s `console.error`, the
+  // one sanctioned client log, pinned by __tests__/errorBoundary.test.ts. This assertion names
+  // `console.log` alone and deliberately does not reach `warn`/`error`/`debug` — a probe reports a
+  // count on the happy path, which is what `log` is for, and widening this to `console.error` would
+  // collide with that file.
+  //
+  // THE WALK IS src/ AND app/ ONLY, and that boundary is load-bearing exactly as it is for
+  // `deleted_at` above: supabase/functions/ logs on purpose (plan 66's per-run sweep summary), so
+  // widening the walk means excepting those files or losing the sweep's only record of itself.
+  //
+  // Comments are stripped before asserting — same filter as credentialFields.test.ts:31 — because a
+  // negative source assertion is falsified by prose about the code exactly as a positive one is
+  // satisfied by it. This very comment names `console.log` nine times; without the strip, the guard
+  // would fail on its own explanation. Whole-line comments only, so a `console.log` trailing live
+  // code is still caught, which is the direction that matters.
+  const codeLines = (body: string): string =>
+    body
+      .split(/\r?\n/)
+      .filter((line) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line))
+      .join(' ');
+
+  it('logs nothing from a client source file', () => {
+    for (const [path, source] of sources) {
+      expect([path, /\bconsole\s*\.\s*log\s*\(/.test(codeLines(source))]).toEqual([path, false]);
+    }
+  });
+});
