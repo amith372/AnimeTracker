@@ -2134,9 +2134,15 @@ check the user runs, and stop.
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
 > **Round fifty-three is written: `prd/91`, plan 91, 2026-12-19.** So the next one to write is round
-> fifty-four's, and **FOUR PRDs await sign-off: 73, 86, 88 and 89.**
+> fifty-four's, and **TWO PRDs await sign-off: 73 and 86.**
 > ⚠️ **Round fifty-three claimed NO LETTER under any answer**, so `CH` is still free — the third
-> round running, after fifty-one and fifty-two.
+> round running, after fifty-one and fifty-two. **Plan 89's sign-off on 2026-12-20 claimed none
+> either, so that is the fourth**; `CG` went to plan 88 and `CH` is untouched.
+> ⚠️ **THE WAITING LIST WENT FROM FOUR TO TWO ON 2026-12-20 WITHOUT A ROUND BEING WRITTEN.** Plan 88
+> was signed off and built **by a concurrent session** (`2b51ee5`), and plan 89 was signed off and
+> built in the sitting that is writing this line. Neither wrote a PRD, so **round fifty-four is still
+> the next one to write** — the list shrank by two sign-offs rather than by a round spending itself,
+> which is the first time that has happened twice in one day.
 > ⚠️ **THIS BLOCK WENT STALE WITHIN THE HOUR, BY ITS OWN AUTHOR, AND BOTH HALVES OF WHAT IT SAID
 > ARE NOW WRONG.** It read *"the sitting that wrote it was asked for a planning stage and nothing
 > else, so unlike the two rounds before it, it did not then spend itself on a sign-off: the waiting
@@ -3646,6 +3652,44 @@ unbuilt.
 
 ## Standing lessons, kept because each was learned the expensive way
 
+> ### A fact this repo keeps in two places goes stale in EITHER of them — **learned 2026-12-20, plan 89 q6, and it is the SIXTH unswept surface**
+>
+> **The rule:** `build_plan.md` records a plan's state twice — in its `# Plan N` heading and in the
+> register entry promoted into it — and **nothing made them agree. Which copy is rotten varies**, so
+> a reader cannot prefer one by rule and a repair cannot assume a direction. Held from 2026-12-20 by
+> `__tests__/specsPointers.test.ts`'s two arms, and drained going forward by q2 (b): a register entry
+> written from now on carries the pointer and **not** the state.
+>
+> **Twelve disagreements, and the count is the lesson.** `prd/89` measured eight on 2026-12-16; at
+> sign-off on 2026-12-20 it was twelve. One of the four added had been written **the previous day**,
+> by the session that closed the plan it describes — plan 90's entry said "awaiting sign-off" against
+> a heading reading ✅ FINISHED. **An entry can go stale within twenty-four hours of being written, by
+> its own author**, which is the whole case against holding this by diligence.
+>
+> ⚠️ **A WEAK INSTRUMENT ARGUED AGAINST ITS OWN SUBJECT, AND NEARLY WON.** `prd/89`'s first pass
+> scored the obvious detector at *"7 flagged, only 2 real"* and built an argument that a test here is
+> a trap. Re-run with a matcher that reads the headings' **state clause** instead of grepping the
+> whole heading, the same flags held **six** real contradictions. The first pattern missed
+> `all three steps done` and `STEP 8 BUILT`, so it scored four real defects as noise **and was about
+> to be cited as the reason not to build the detector**. A measurement that argues against its own
+> subject is the eighth form of this repo's standing lesson, and the only reason it is a correction
+> rather than a signed-off mistake is that the sitting re-ran it.
+>
+> ⚠️ **AND THE PRD'S OWN EDGE CASE WAS BACKWARDS — the most expensive finding of the sign-off.**
+> `prd/89` edge case 6 says a plan that is named but has no `# Plan N` heading must be scored
+> **"unknown, not a failure."** Measured against the tree, **every** plan the register called
+> awaiting-sign-off with no heading — 40, 44 and 45 — had **landed** and been compressed to a
+> one-liner. **A plan is headingless here precisely BECAUSE it finished.** The rule as written
+> discards three true positives and saves zero false ones, and the detector it describes is 9/12 by
+> construction. **The general form: a rule that says "if the evidence is absent, assume nothing"
+> needs to be asked why the evidence is absent** — here, absence was the strongest evidence there was.
+>
+> **Two mutations survived the first pass and both were the same shape:** a deleted sentence and a
+> blanked clause, each reading as "no problem" to arms written to compare two statements that are
+> both present. The exemption `prd/89` calls load-bearing was decoration until M5 proved it, and a
+> heading with no state clause silently disarmed the check for that plan until M6 did. **Where a test
+> compares two things, ask what it does when one of them is simply gone.**
+
 > ### A figure a document writes about ITSELF has no reader who can check it — **learned 2026-12-19, plan 91 q5 (a), and it is the FIFTH unswept surface**
 >
 > **The rule:** a figure about one of this repo's own documents — its size, its composition, how
@@ -3981,6 +4025,23 @@ in it is owed, and the lettered checks still open are in `CHECKS.md`, never here
 
 
 ## What is still owed
+
+**How to read this register — four conventions, written down 2026-12-20 by plan 89 q5 (b) because
+every one of them was previously inferred from a single sentence somewhere in 970 lines.**
+
+- **A bullet struck (`~~`) or closed (`✅`) at its opening is SPENT.** It is kept rather than deleted
+  because something elsewhere cites it and a reader arriving from there has to land somewhere.
+- **"PROMOTED" means a plan owns this entry now.** The entry stops being the authority at that point:
+  **it does not restate the plan's state** (q2 (b), 2026-12-20) — read that from the plan's own
+  `# Plan N` heading, or from `# The finished plans — one line each` if it has none, because a plan
+  is headingless here precisely when it landed and was compressed.
+- **An entry can be quoted twice on purpose.** The earlier copy ends by introducing the later one
+  ("The entry, as … left it:"), and that sentence is the only thing separating a deliberate pair from
+  a duplicate where one copy is spent and the other still offers the work. It is load-bearing prose:
+  `__tests__/specsPointers.test.ts` exempts a pair on it and goes red if it is removed.
+- **An abandoned plan is spent, not pickable.** Its PRD may be truthfully called "unsigned" — it was
+  never signed — so the entry must say CLOSED AS ABANDONED beside the word, or a round reads
+  "unsigned" as "available".
 
 > ### The note plan 75 found while sizing something else — **added 2026-12-19, `prd/61` q6 (a). It is a NOTE, not work.**
 >
@@ -4383,12 +4444,12 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   reach it. 200px is not a viewport anyone has, so this is a note rather than a defect.
 
 - **The shared list page reads too small — PROMOTED, 2026-11-14.** It is
-  `prd/27-share-page-scale.md` and **plan 41** now, written and awaiting sign-off; the row's real
+  `prd/27-share-page-scale.md` and **plan 41** now, whose own heading carries the state; the row's real
   278px measure, the status label that **already truncates at 12px**, the two things this entry had
   wrong (gate line 9 is **ticked**, since 2026-11-11) and the seven open questions are all there
   rather than here.
 - **The share row prints its figures twice for one status — PROMOTED, 2026-11-14.** It is
-  `prd/30` (deleted — see the citation key) and **plan 44** now, written and awaiting sign-off. Everything this
+  `prd/30` (deleted — see the citation key) and **plan 44** now, and it has since landed. Everything this
   entry used to say is in that file, corrected: it is a **contradiction** rather than a repetition
   (the two lines use two different counting rules and disagree on any show watched out of order),
   the fix direction is the **opposite** of what this entry prescribed (the wide Detail hero settled
@@ -4396,11 +4457,11 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   entanglement **does not arise** under that branch, and it closes `prd/27`'s measured truncation
   instead of being blocked by it. Seven open questions, each with a recommendation.
 - **A dropped show should take more than one reason — PROMOTED, 2026-11-14.** It is
-  `prd/26-many-drop-reasons.md` and **plan 40** now, written and awaiting sign-off; the eleven
+  `prd/26-many-drop-reasons.md` and **plan 40** now, and it has since landed; the eleven
   consumers, the storage decision (and the false claim this entry used to make about it), the
   `add_series` hazard and the seven open questions are all there rather than here.
 - **Arc tracking covers one show, and three more have the same shape — PROMOTED, 2026-11-14.** It is
-  `prd/28-more-arc-tracked-shows.md` and **plan 42** now, written and awaiting sign-off; the four
+  `prd/28-more-arc-tracked-shows.md` and **plan 42** now, whose own heading carries the state; the four
   consumers (one of which this entry named by a function that does not exist), the import path's
   live arc-set defect, the one-way door in the key space, the three things this entry had wrong and
   the seven open questions are all there rather than here.
@@ -4461,7 +4522,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   this item out of scope as "real but cosmetic, its own small piece of work", which is where the
   offer came from.
 - **The `@expo-google-fonts` barrels bundle every weight of every family. Now plan 33 /
-  `prd/17-font-payload.md`, written 2026-11-09, unsigned**, together with D2 below, since they are
+  `prd/17-font-payload.md`, written 2026-11-09; its own heading carries the state**, together with D2 below, since they are
   one file. Each package's
   `index.js` `require()`s all its weights unconditionally, so one named import pulls the lot:
   42 MB of Shippori Mincho (five weights, one drawn), 11 MB of Zen Kaku Gothic New (five, three
@@ -4559,7 +4620,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   guardrails #2-#5 are cited by number from four files in `app/`**, so #6 was appended rather than
   inserted and `__tests__/vendorFacts.test.ts` now pins the number-to-title mapping — a renumbering
   would otherwise re-point every one of those comments silently.
-- **§3(c) — now `prd/15-server-side-storage.md` and plan 31, written 2026-11-08, unsigned.** The
+- **§3(c) — now `prd/15-server-side-storage.md` and plan 31, written 2026-11-08; its own heading carries the state.** The
   clause bars maintaining, storing or processing MAL Content "that consists of personal information
   of MyAnimeList users or content generated by such users" on "the server-side of Your
   Applications", while expressly allowing client-side storage. Independently confirmed on a second
@@ -4630,7 +4691,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
       where that shortfall is stated, and plan 32 step 3 put it in the §4(b) notice too.
     - ~~**children/minimum age**~~ and ~~**policy-change notification**~~ — **BOTH PROMOTED
       2026-11-16, together, as round twenty-one's pick.** They are
-      `prd/35-an-age-and-a-version.md` and **plan 49**, written and awaiting sign-off, taken as one
+      `prd/35-an-age-and-a-version.md` and **plan 49**, whose own heading carries the state, taken as one
       plan because round sixteen's entanglement (the shared `deviceConsent.ts` format change) is
       joined by three more: the same notice screen, the same `consentDestination`, and one §4(f)
       comparison. Everything these two rows used to say is in that file, with five things they
@@ -4656,7 +4717,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
     a public route whose host does log requests. True today; false the day any first-party
     measurement is added, which is a thing to remember rather than to fix.
   - **§4(f)'s timing half — unmet, and nothing in this repo named it before 2026-11-08. Now plan
-    34 / `prd/18-consent-before-signup.md`, written 2026-11-09, unsigned.** The clause
+    34 / `prd/18-consent-before-signup.md`, written 2026-11-09; its own heading carries the state.** The clause
     requires the policy be "displayed and consented to" before "download, installation or sign up".
     `app/(tabs)/index.tsx` redirects on `!session` **before** it tests `privacyConsented`, so the
     account exists before the notice is shown on all three auth paths — sharpest on the MAL path,
@@ -4703,19 +4764,26 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   For the avoidance of a future false alarm: **"Development-level warnings: ON. Performance
   optimizations: OFF."** on a web dev run is react-native-web's normal dev banner, not a
   misconfiguration. A production export flips it.
-- **An account that linked MAL before 2026-10-14 and never signs in through MAL again has no
-  `mal_username`**, so its sidebar reads "Welcome back" rather than a name. This is the single case
-  plan 6's dropped step 2 (`mal-me`) would have covered. It cannot arise for an account created by
-  "Continue with MyAnimeList", since that path signs in through MAL by definition; it needs an
-  email/password account that linked MAL once, long ago. Worth a backfill function only if such an
-  account turns out to exist.
+- ~~**An account that linked MAL before 2026-10-14 and never signs in through MAL again has no
+  `mal_username`**~~ — **OBSOLETE, retired 2026-11-29. STRUCK HERE 2026-12-20 BY PLAN 89, which is
+  the only thing this repair adds: the entry was already struck further down this register, under
+  the same opening words, and live here.** The reason is on that copy and is not restated: plan 31
+  step 4 removed the field outright, so every account now reads "Welcome back", and **the backfill
+  this entry used to offer cannot be written without re-adding the §3(c) exposure guardrail #6
+  records removing.** Struck rather than deleted, for that copy's reason.
+  ⚠️ **This pair is what prd/89 was written about, and it is the one defect with teeth:** a round
+  reading in file order met a candidate guardrail #6 forbids **184 lines before the strike that
+  kills it** (187 when the PRD measured it on 2026-12-16; the gap moves with every insert, which is
+  why nothing here is anchored on a line number). It is also the shape the TENTH non-code sitting
+  found and fixed for `api_cache` — both copies struck — and did not notice a second time.
 - **`MAX_RECOMMENDATIONS` is a ceiling the list only reaches with a large enough library.** Step 8
   made the slice count real rows, but the pool is supply-limited: candidates come from one
   `anime/{rootMalId}?fields=recommendations` call per watched series, so a small library cannot
   fill 60 no matter what the budget is. Growing supply (second-degree recommendations, or every
   entry rather than each series' root) is a real option and its own piece of work.
   **Now plan 37 / `prd/21` (deleted — see the citation key), written 2026-11-10 by round twelve of the
-  asking, unsigned** — and the reading corrected the sentence above in the way that matters. "Every
+  asking, unsigned — and step 3 is CLOSED AS ABANDONED (2026-11-23), so this is spent work and not a
+  pickable candidate** — and the reading corrected the sentence above in the way that matters. "Every
   entry rather than each series' root" is **not** a parameter change: `selectCandidatePool` gives
   each source series **one turn per round** and `tallyMalRecommendations` **one vote**, both
   deliberately, so feeding entries as sources would hand a five-entry series five turns and five
@@ -4728,7 +4796,7 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   candidate rows with a field no candidate reads.
 - **`buildGenreAffinity`'s positive half cancels tag frequency rather than correcting for it —
   PROMOTED, 2026-11-14.** It is `prd/31-the-profile-that-says-presence.md` and **plan 45** now,
-  written and awaiting sign-off. Everything this entry said is in that file, and the two things it
+  and it has since landed. Everything this entry said is in that file, and the two things it
   got wrong are corrected there: **its prescription is the one thing the plan must not do**
   (`positive >= 1` is step 1 of `DROPPED_GENRE_WEIGHT`'s proof, so changing the positive half ships
   the `Shounen` wipe-out), and a real TF-IDF correction **is not available** because the only tag
@@ -4905,26 +4973,31 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   without re-adding the §3(c) exposure guardrail #6 records removing.** Not a defect and not a
   candidate. Struck rather than deleted, because "the sidebar greeting falls back to 'Welcome
   back'" is cited from guardrail #6 and a reader arriving from there needs to find this.
-- **This file records a plan's state in two places and nothing makes them agree — PROMOTED, 2026-12-16,
-  and the register it is about is this one.** It is `prd/89-the-fact-that-lives-in-two-places.md` and
-  **plan 89** now, round fifty-one's pick, awaiting sign-off. **Four measured disagreements**, and
-  the one that matters is read before its own strike: the `mal_username` backfill entry below is
-  struck at *"OBSOLETE, retired 2026-11-29"* **and live 187 lines earlier**, still offering a
-  backfill that guardrail #6 forbids. The other three are :3909 (*"unsigned"* against its own body),
-  :3733 (plan 41 *"awaiting sign-off"* 28 days after its heading says signed) and **:4922, where the
-  stale copy is the PLAN HEADING and the register is right** — which is what reframed the plan.
-  **Three things a later round needs from here rather than from the PRD.** The premise this entry
-  would otherwise have carried — *"the register goes stale"* — **is the half that was wrong**; the
-  defect has no direction. **The deciding measurement is a false-positive rate**: 42 of 54 bullets
-  name a `plan N` and 10 carry an unsigned/awaiting phrase, of which a naive cross-check flags 7 and
-  **only 2 are real**, so the obvious test is red on arrival against five healthy bullets. And
-  **:3611/:3625 is a duplicate on purpose** — the first ends *"The entry, as 2026-11-22 left it:"* —
-  so any detector keyed on duplication alone has a load-bearing false positive. **No letter**: the
-  subject is one document and every gate is mechanical.
+- ✅ **CLOSED 2026-12-20 — BUILT. This file records a plan's state in two places and nothing makes
+  them agree — PROMOTED, 2026-12-16, and the register it is about is this one.** It is
+  `prd/89-the-fact-that-lives-in-two-places.md` and **plan 89** now, round fifty-one's pick, and it
+  has since been signed off and built entire; its heading carries the state, per the legend above.
+  **Three things a later round needs from here rather than from the PRD.**
+  **First, this entry was itself a specimen of the defect, and that is why its old text is gone
+  rather than struck.** It asserted *"Four measured disagreements"* and a *"false-positive rate"* of
+  *"7 flagged, only 2 are real, so the obvious test is red on arrival against five healthy bullets"*
+  — under the words *"what a later round needs from here rather than from the PRD"*. **The PRD
+  retracted that rate in its own ⚠️ block and this entry was not corrected with it**, so for four
+  days the register handed a later round the exact number the PRD existed to overturn. The real
+  figures are **twelve disagreements** and **6/8 on the first pass's own flags**.
+  **Second, the fix is a test, in two arms, and the second arm is the one with teeth.** Arm 1
+  compares a register claim against a plan's state, reading the **state clause** of a heading rather
+  than grepping the whole heading — the distinction the weak first pass missed. Arm 2 compares an
+  entry with its own duplicate, which is where defect 1 lived: no claim about any plan is wrong in a
+  duplicated entry, so arm 1 is blind to it.
+  **Third, absence was the evidence.** `prd/89`'s edge case 6 told the detector to score a
+  headingless plan as *"unknown, not a failure"*; every such plan — 40, 44, 45 — had **landed**. Ask
+  why evidence is missing before deciding it means nothing. **No letter**: the subject is one
+  document and every gate was mechanical, so `CH` stays free.
 - **The rule for reading a deleted PRD names the mechanism the tree does not use — PROMOTED,
   2026-12-19, and the entry is written AFTER the figure it was going to rest on collapsed.** It is
   `prd/90-the-pointer-the-rule-does-not-name.md` and **plan 90** now, round fifty-two's pick,
-  awaiting sign-off. **The measurement, in the order it has to be read:** `CLAUDE.md` says a `prd/N`
+  and it has since finished. **The measurement, in the order it has to be read:** `CLAUDE.md` says a `prd/N`
   citation whose file is gone *"resolves through `build_plan.md`'s 'Deleted PRDs'"*; **18 PRDs have
   been deleted, six have a key row, two more are cited nowhere (so the denominator is 16), and 50
   citations across 42 files name ten with no row.** ⚠️ **That figure is correct and it is NOT the
@@ -5263,7 +5336,7 @@ does not take it.
 
 # Plan 90 — The pointer the rule does not name · ✅ **FINISHED 2026-12-19, ALL FIVE STEPS IN ONE DAY — signed off, built and closed; NO CHECK UNDER ANY ANSWER (q7), so `CH` stays free.** Round fifty-two's pick, and **the first plan here whose headline figure collapsed twice: 50 dangling citations at the candidate stage, ONE once the sites were read, and then 42 of the 50 turned out to be the pointer rather than the citation.** Signed q1 (a) — a test over every `prd/N` citation plus the documentation, (c) declined — then q2 (a), q3 (a), q4 (a), q5 (a), q6 (a) AND (b), q7 accepted. **Step 1** (`258f345`, `1583e03`): `CLAUDE.md`'s bullet names both mechanisms, bans renumbering by *substitution* while stating that *adding* a pointer is the repair, and carries the content-not-regeneration rule; the key section gains the denominator (18 deleted, six listed, `prd/1` and `prd/29` cited nowhere, so **16** need a route) — **and it took q6's two Standing-lessons entries, which the implementation plan assigned to no step, leaving step 5 one item lighter.** **Step 2** (`cb63dd7`): `sharedLibraryMapping.test.ts`:350 gets `git show d7f4397:prd/53-…`, verified by content (hash-identical to `7b9ad6a^`, 513 lines), never by regenerating the sha. **Step 3** (`5b10a20`): the `prd/` arm — live file, same-file inline pointer, or key row, **the key's rows parsed out of this file so the next deletion extends the test by itself**, and `DELETION_MARKER` deliberately NOT consulted (criterion 3). **Step 4** (`ac72966`): six mutations, five caught, **M3 a survivor that must survive** — the arm asserts a route is PRESENT, never that a sha resolves, because five of the nine pointers name a commit that is not the parent of the deletion and are still right. ⚠️ **TWO CORRECTIONS THIS PLAN MADE TO ITSELF, both recorded in `__tests__/specsPointers.test.ts`'s header rather than only in a commit. (1) A POINTER IS NOT A CITATION, and step 3 overruled step 2's note to say so.** That note read *"a pointer is ITSELF a `prd/N-name.md` citation … the total went 50 → 51 … step 3's floor must be derived with that in mind"*; the arm instead **excludes** `<sha>:prd/N-` by lookbehind, because a pointer is the answer to a citation and resolves itself trivially. For **eight** numbers (`prd/2, 3, 4, 11, 14, 22, 25, 34`) every "citation" the PRD counted IS the pointer — `src/domain/series.ts`:118 cites *"plan 14"* by plan number and its only `prd/14` sits inside the `git show` string — **so the PRD's "49 of 50 carry an inline pointer" is circular for 42 of them.** The census is therefore **600 citations / 174 files / 54 numbers**, 547 live, and of the 53 dangling, 48 by key row and **5** by pointer; prd/90's 50 and this 53 differ by the three in `supabase/migrations` (+3, the skipped hole) and the 42 pointers (−42). **The PRD's q1–q7 and all six criteria stand — what is corrected is the count of citations there were to resolve, and the arm is sharper for it.** **(2) The arm cannot see its own PRD**: all eight `prd/90` citations live in `specsPointers.test.ts`, the one file the census exempts, so deleting `prd/90` would go uncaught — **which is moot and stays moot, because this plan's own Scope puts deleting any PRD out of scope, so `prd/90` is NOT deleted and that is a decision for the user rather than a session.** No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
 
-# Plan 89 — The fact that lives in two places · **AWAITING SIGN-OFF, written 2026-12-16.** Round fifty-one's pick, and **the third running taken from a measured document rather than from "What is still owed"** — except that this one's subject *is* that register, and measuring it turned the premise round. Seven questions, **q1 asked alone as a step-0 gate** — a test that flags the disagreement, removing the duplication, or neither — and **q1 (c), holding it by neither, is a live option.** **NO CHECK LETTER under any answer**, the subject being one document and every gate mechanical (plan 83's precedent), so `CH` stays free. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all under two of the three answers**.
+# Plan 89 — The fact that lives in two places · ✅ **SIGNED OFF AND BUILT 2026-12-20 — all seven questions answered, EVERY STEP LANDED, and NO CHECK HANDED OVER (q7), so `CH` stays free.** **q1 (a) at the step-0 gate** — a test holds the agreement — with **(c), holding it by neither, offered as a live option and declined**, and a fourth option, deferring the sign-off, offered and not taken. The rest: **q2 (b)** a register entry written from now on carries the pointer and NOT the state, so the guarded population shrinks rather than grows; **q3 (b)** test first, red on arrival; **q4 (a)** plan 37's sentence corrected rather than struck; **q5 (b)** the register gains a four-line legend; **q6** all three lessons; **edge case 5 (a)** the register gains a word for an abandoned plan. ⚠️ **RE-MEASUREMENT AT SIGN-OFF MOVED THE PLAN AND THE PRD IS WRONG IN THREE PLACES AS A RESULT.** **(1) EIGHT disagreements is TWELVE** — plans 40, 44 and 45 are called "awaiting sign-off" by the register and sit in "The finished plans", and **plan 90's entry went stale within twenty-four hours of being written, by the session that closed the plan**. **(2) EDGE CASE 6 IS BACKWARDS, and it is the finding that cost the most**: it says a headingless plan is "unknown, not a failure", but a plan is headingless here *because* it landed and was compressed — so the rule discards three true positives, saves zero false ones, and the detector it describes is 9/12 by construction. **(3) "No test reads `build_plan.md`'s contents at all" is FALSE** — plan 90 landed a parser for it on 2026-12-19, which is why q1 (a) became a new `describe` in `__tests__/specsPointers.test.ts` rather than a new file, reusing that read and its self-extending-table idiom. **And the PRD's "write `build_plan.md` back as CRLF" is false against the tree**: this file is LF in the working tree AND in every committed blob reachable from here (`core.autocrlf=true` normalises on commit), so it was written back as **LF**; only `GLOSSARY.md` is still CRLF. ⚠️ **TWO MUTATIONS SURVIVED THE FIRST PASS AND BOTH WERE THE SAME SHAPE — a deleted sentence and a blanked clause, each reading as "no problem" to an arm written to compare two statements that are both present.** M5 deleted the sentence `prd/89` calls load-bearing and the pair stayed exempt, because the exemption matched a marker *anywhere* in the bullet; M6 blanked a heading's state clause and silently disarmed the check for that plan. Both fixed, then all six mutations re-run with no survivors. **A third hole was found by the test itself**: step 4's legend quotes "`# The finished plans — one line each`" in prose, and the arm's bare `indexOf` boundary then ended inside the legend, so every duplicate-pair assertion passed on a near-empty register. Both boundaries are line-anchored now. Gate: `npx tsc --noEmit` clean, full suite green. · Previously: **AWAITING SIGN-OFF, written 2026-12-16.** Round fifty-one's pick, and **the third running taken from a measured document rather than from "What is still owed"** — except that this one's subject *is* that register, and measuring it turned the premise round. Seven questions, **q1 asked alone as a step-0 gate** — a test that flags the disagreement, removing the duplication, or neither — and **q1 (c), holding it by neither, is a live option.** **NO CHECK LETTER under any answer**, the subject being one document and every gate mechanical (plan 83's precedent), so `CH` stays free. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all under two of the three answers**.
 
 > ## Written as "the register goes stale" — and the premise did not survive its own measurement
 >
@@ -5713,7 +5786,7 @@ holding MAL tokens in transit. It adds no new *category* under §3(c) — the to
 inventoried and disclosed — so it is a documentation follow-up rather than a decision, and it is
 recorded here instead of being done silently.
 
-# Plan 37 — the list that cannot fill itself · **STEP 3 CLOSED AS ABANDONED 2026-11-23. Check K — the probe reading that decided whether step 3 ships — was ticked without its numbers, so the measurement that would have justified building it does not exist. `prd/21` is KEPT rather than deleted: it is the only written form of what step 3 would be, and re-opening this means **re-building** the probe and then running it — plan 75 deleted it 2026-12-19, so there is nothing left to run.** Signed off and probed 2026-11-14**
+# Plan 37 — the list that cannot fill itself · **STEP 3 CLOSED AS ABANDONED 2026-11-23. Check K — the probe reading that decided whether step 3 ships — was ticked without its numbers, so the measurement that would have justified building it does not exist. `prd/21` was **deleted 2026-11-27** and is read with `git show 0d91049:prd/21-recommendation-supply.md`, which is still the only written form of what step 3 would be; re-opening this means **re-building** the probe and then running it — plan 75 deleted *the probe* on 2026-12-19, so there is nothing left to run. (Corrected 2026-12-20 by plan 89: this sentence said `prd/21` was KEPT, against the citation key, the banner and the disk, and it was the one defect where the stale copy was the HEADING.)** Signed off and probed 2026-11-14**
 
 `prd/21` (deleted — see the citation key). The carried "What is still owed" entry on `MAX_RECOMMENDATIONS`
 being a ceiling the pool cannot reach, taken by round twelve of the asking over arc tracking and the

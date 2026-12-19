@@ -1,6 +1,38 @@
 # prd/89 — The fact that lives in two places
 
-**Round fifty-one's pick, written 2026-12-16. Awaiting sign-off.** Seven questions, **q1 asked alone
+**Round fifty-one's pick, written 2026-12-16. ✅ SIGNED OFF AND BUILT 2026-12-20 — q1 (a), every
+step landed, no check handed over.** Answers: **q1 (a)** a test, with (c) declined and a fourth
+option (defer) offered and not taken; **q2 (b)** pointer-only entries from now on; **q3 (b)** test
+first; **q4 (a)** the sentence corrected; **q5 (b)** the legend; **q6** all three lessons; **q7**
+no letter, `CH` stays free; **edge case 5 (a)** the register gains a word for an abandoned plan.
+
+> ## ⚠️ THREE THINGS IN THIS FILE ARE WRONG AGAINST THE TREE, FOUND BY RE-MEASURING AT SIGN-OFF.
+>
+> **1. Eight disagreements is TWELVE.** Plans **40, 44 and 45** are called "written and awaiting
+> sign-off" by the register and sit in "The finished plans"; and **plan 90's entry went stale within
+> twenty-four hours of being written, by the session that closed the plan it describes.**
+>
+> **2. Edge case 6 is BACKWARDS, and it is the costliest finding here.** It says a named-but-
+> headingless plan must be scored *"unknown, not a failure"*. Measured against the tree, **every**
+> plan the register called awaiting-sign-off with no heading had **landed** and been compressed to a
+> one-liner — a plan is headingless here *because* it finished. The rule discards three true
+> positives, saves zero false ones, and the detector it describes is **9/12 by construction**. The
+> built arm reads `# The finished plans — one line each` as a second authority instead.
+>
+> **3. "No test reads `build_plan.md`'s contents at all" is FALSE**, and so is the Constraint that
+> **"`build_plan.md` is CRLF"**. Plan 90 landed a parser for this file on 2026-12-19, so q1 (a)
+> became a new `describe` in `__tests__/specsPointers.test.ts` rather than the new file this plan
+> specifies, reusing that read. And the file is **LF** in the working tree and in every committed
+> blob reachable from here (`core.autocrlf=true` normalises on commit) — writing it back as CRLF
+> would have rewritten 8,000 line endings for no committed effect. Only `GLOSSARY.md` is still CRLF.
+>
+> **Also settled: the q1 coherence risk this file names as a Constraint.** `prd/87` was signed
+> **2026-12-16 and finished 2026-12-19**, so this plan is the one signed second, as the Constraint
+> anticipated. 87's q1 (a) was *a machine-readable table a test reads*, expressly **not** *"a test
+> that parses prose"*. The answer here keeps faith with that by making the **authorities** structural
+> — the finished-plans list, and a heading's first bolded state clause — and leaving only the
+> register's **claim** as prose. Reading the whole heading instead of its clause is precisely what
+> made this plan's first pass score the detector at 2/7 and argue against building it. Seven questions, **q1 asked alone
 as a step-0 gate** — it decides whether agreement between `build_plan.md`'s two records of the same
 fact is held by a test, by removing the duplication, or by nothing — and **q1 (c), holding it by
 neither, is offered as a live option.** **No check letter is claimed under any answer** (q7): the

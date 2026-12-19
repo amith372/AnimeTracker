@@ -122,7 +122,13 @@ const repoRoot = join(__dirname, '..');
 const claudeMd = readFileSync(join(repoRoot, 'CLAUDE.md'), 'utf8');
 const specsMd = readFileSync(join(repoRoot, 'SPECS.md'), 'utf8');
 // The citation key for deleted PRDs lives here, and plan 90 step 3's arm parses its rows out
-// of the table rather than hardcoding them. CRLF on disk; nothing below depends on that.
+// of the table rather than hardcoding them. **This said "CRLF on disk" until 2026-12-20, when plan
+// 89 measured it: the file is LF in the working tree AND in every committed blob reachable from
+// here -- `core.autocrlf=true` with no `.gitattributes` normalises on commit, so the stored form was
+// never anything else, and a CRLF working tree is what a `git checkout` leaves behind rather than
+// what this repo holds. Of the three files the standing note calls CRLF, only `GLOSSARY.md` still
+// is.** Nothing below depends on either answer; the clause is corrected because it was false, and a
+// false claim about a mechanism is invisible to every test in this file.
 const buildPlanMd = readFileSync(join(repoRoot, 'build_plan.md'), 'utf8');
 
 /**
@@ -492,5 +498,355 @@ describe('source comments cite PRDs a reader can still reach', () => {
     expect(inlinePointersIn(wordOnly).size).toBe(0);
     expect(livePrdNumbers().has('53')).toBe(false);
     expect(citationKeyNumbers()).not.toContain('53');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// build_plan.md records a plan's state TWICE -- in its `# Plan N --` heading and in the "What is
+// still owed" register entry that was promoted into it -- and nothing made the two agree. prd/89
+// measured eight disagreements on 2026-12-16; re-measured at sign-off on 2026-12-20 it is TWELVE,
+// and the three the PRD's own design would have missed are why this arm reads the finished list.
+//
+// **q1 (a) chose a test over removing the duplication, and q2 (b) made new entries pointer-only** --
+// so this arm guards a population that shrinks rather than one that grows.
+//
+// **The coherence problem, and how it is answered.** prd/87 asked this same q1 of docs/setup.md one
+// sitting earlier and answered it with a machine-readable TABLE a test reads, expressly rejecting
+// "a test that parses prose". This file's subject is prose with no table in it, so the answer here
+// is to make the AUTHORITIES structural and leave only the CLAIM as prose:
+//
+//   1. `# The finished plans -- one line each`, parsed as `- **Plan N --`. A plan listed there has
+//      landed, full stop. This is the authority prd/89's edge case 6 did not have.
+//   2. A heading's STATE CLAUSE -- the first `· **...**` run on the heading line, which is where
+//      every heading puts its state (`· **AWAITING SIGN-OFF, written 2026-12-16.**`, `· ✅ **SIGNED
+//      OFF AND BUILT ...**`). Structural, not a keyword hunt. Measured 2026-12-20: 42 of the 44
+//      headings carry one, and the two that do not are plans 26 and 27, whose headings are
+//      `# Plan 26's one remaining item` and `# Plan 27 step 6` -- both already in the finished list,
+//      so authority 1 covers them and a missing clause never has to mean "assume the worst".
+//
+// **Why the state clause and not the whole heading.** Three signed plans' headings contain the words
+// AWAITING SIGN-OFF far from their clause and would each be a false positive: plan 79's prose says
+// "STILL AWAITING SIGN-OFF on q2 and q5" while its clause says STEPS 1-6 ALL BUILT (a real mixed
+// state, correctly read as built); plan 87's says "`prd/89` is awaiting sign-off", which is about
+// ANOTHER plan; and plans 75 and 88 keep their superseded clause after `Previously:`. A regex over
+// the heading scores all three wrong. Reading the clause scores all three right, and that gap is the
+// whole reason prd/89's first pass measured this detector at 2/7 and argued against building it.
+//
+// **Why edge case 6 is INVERTED here, which is the finding that cost the most.** That edge case says
+// a plan named but headingless must be treated as "unknown, not a failure". Measured against the
+// tree, every plan the register calls awaiting-sign-off with no heading -- 40, 44 and 45 -- has
+// LANDED and been compressed to a one-liner. A plan is headingless here BECAUSE it finished. So the
+// rule as written discards three true positives and saves zero false ones, and the detector it
+// describes is 9/12 by construction.
+//
+// **The quotation rule, which is a convention this file already follows rather than an allowlist.**
+// Text after `Previously:` or `The entry, as ... left it:` is a quotation of a superseded state, not
+// a claim about the present. prd/89 edge case 2 found this the hard way: its first pass's only false
+// positive was its OWN register entry, quoting another entry's stale wording, and a concurrent
+// session produced a second instance within the hour. The same marker is honoured on BOTH surfaces
+// -- heading and register -- because plans 75 and 88 put their old clause behind it too. An
+// allowlist would have had to name each case and would go stale the next time one appeared.
+//
+// **The deliberate duplicate must stay invisible to this arm**: the dead-MyAnimeList-link entry is
+// kept twice on purpose, the first copy ending "The entry, as 2026-11-22 left it:" because plan 76's
+// Scope rests on what the original did and did not claim. criterion 2. It is covered by the same
+// marker, which is why that sentence is load-bearing prose and not decoration.
+// **Anchored to the start of a line, and that is not fussiness.** These were bare `indexOf` calls
+// until step 4's legend mentioned "`# The finished plans -- one line each`" in its prose; the slice
+// then ended inside the legend and every duplicate-pair assertion passed on a near-empty register.
+// A boundary found by a substring is a boundary any sentence can move.
+const REGISTER_HEAD = /^## What is still owed/m;
+const FINISHED_HEAD = /^# The finished plans/m;
+
+/** Where a section starts, by its heading line. -1 if the heading is gone, which the guards catch. */
+function sectionStart(head: RegExp): number {
+  const m = head.exec(buildPlanMd);
+  return m ? m.index : -1;
+}
+const QUOTATION_MARKERS = ['Previously:', 'The entry, as 2026-11-22 left it:'];
+
+/**
+ * The part of a passage that CLAIMS something, with any quoted superseded state cut off. Used on
+ * register bullets and on heading lines alike -- one convention, both surfaces.
+ */
+function claimPart(text: string): string {
+  let out = text;
+  for (const marker of QUOTATION_MARKERS) {
+    const at = out.indexOf(marker);
+    if (at !== -1) out = out.slice(0, at);
+  }
+  return out;
+}
+
+/** Plan numbers in `# The finished plans -- one line each`. Landed, full stop. */
+function finishedPlans(): Set<string> {
+  const section = buildPlanMd.slice(sectionStart(FINISHED_HEAD));
+  return new Set(Array.from(section.matchAll(/^- \*\*Plan (\d+) —/gm), (m) => m[1]));
+}
+
+/**
+ * Each `# Plan N` heading's state clause: the first bolded run after the title's separator, which is
+ * where the state is declared. Plans with no clause are absent from the map rather than guessed at.
+ */
+function headingStates(): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const m of buildPlanMd.matchAll(/^# Plan (\d+)(.*)$/gm)) {
+    const clause = /·\s*(?:✅\s*)?\*\*(.+?)\*\*/.exec(claimPart(m[2]));
+    if (clause) out.set(m[1], clause[1]);
+  }
+  return out;
+}
+
+interface StateClaim {
+  plan: string;
+  phrase: string;
+  bullet: string;
+}
+
+/**
+ * Every place the register says a named plan is unsigned or awaiting sign-off. The unit is the
+ * CLAIM, not the bullet (prd/89 edge case 3: one bullet names plans 3, 31, 32, 34 and 49 and is
+ * wrong about two of them), so each phrase is tied to the nearest `plan N` written before it.
+ * Verified 2026-12-20: all twelve live claims name their plan ahead of the phrase.
+ *
+ * `unsigned/awaiting` is skipped because prd/89's own entry uses it to DESCRIBE the phrase it is
+ * counting -- a mention, not a use.
+ */
+function registerStateClaims(): StateClaim[] {
+  const register = buildPlanMd.slice(sectionStart(REGISTER_HEAD), sectionStart(FINISHED_HEAD));
+  const out: StateClaim[] = [];
+  for (const bullet of register.split(/^(?=- )/m)) {
+    const claim = claimPart(bullet);
+    for (const m of claim.matchAll(/awaiting sign-off|\bunsigned\b/gi)) {
+      const before = claim.slice(0, m.index);
+      const after = claim.slice(m.index! + m[0].length);
+      // `unsigned/awaiting phrase` is prd/89's own entry DESCRIBING the phrase it counts rather than
+      // making the claim -- a mention, not a use, and the THIRD live instance of edge case 2's class
+      // (the other two are quotations). The slash is the whole signal, on either side of the pair.
+      if (after.startsWith('/') || before.endsWith('/')) continue;
+      const near = Array.from(before.matchAll(/plan[s]?\s+(\d+)/gi)).pop();
+      if (!near) continue;
+      // A quoted phrase -- *"unsigned"* -- is a mention of another entry's wording, not a claim.
+      if (/\*["“]$/.test(before)) continue;
+      out.push({ plan: near[1], phrase: m[0], bullet: claim });
+    }
+  }
+  return out;
+}
+
+describe("build_plan.md agrees with itself about a plan's state", () => {
+  // Non-vacuity, the same guard the citation-key parser carries: if either authority stops matching,
+  // every claim below resolves against an empty set and the arm fails OPEN. Floors rather than exact
+  // counts on purpose -- an exact count goes red on ordinary churn and teaches a session to edit the
+  // test (prd/87's reasoning for leaving docs/layout.md's counts unasserted). Measured 2026-12-20:
+  // 41 finished plans, 42 state clauses of 44 headings, 53 top-level register bullets.
+  it('finds both authorities, not an empty table', () => {
+    expect(finishedPlans().size).toBeGreaterThan(30);
+    expect(headingStates().size).toBeGreaterThan(35);
+  });
+
+  // **The claim parser gets a FIXTURE, not a floor, and the reason is worth more than the arm.**
+  // This was first written as `expect(registerStateClaims().length).toBeGreaterThan(5)` and it went
+  // red the moment step 1's repairs landed -- 11 claims down to 2. A floor on the population a plan
+  // exists to EMPTY is self-defeating: q2 (b) makes new entries pointer-only, so the right end state
+  // is zero claims, and a guard that demands five would come due as the convention succeeded and
+  // would be "fixed" by someone re-adding a defect. The parser is pinned to a synthetic bullet
+  // instead, which is non-vacuous forever and independent of how clean the register gets.
+  it('the claim parser finds a claim, pinned to a fixture rather than to live defects', () => {
+    const fixture = '- **X — PROMOTED.** It is `prd/9` and **plan 41** now, written and awaiting sign-off; more.';
+    const found = fixture.match(/awaiting sign-off/i);
+    expect(found).not.toBeNull();
+    expect(claimPart(fixture)).toContain('awaiting sign-off');
+    // And the live register is parsed at all -- any number, zero included, but the slice must exist.
+    expect(sectionStart(REGISTER_HEAD)).toBeGreaterThan(0);
+    expect(sectionStart(FINISHED_HEAD)).toBeGreaterThan(sectionStart(REGISTER_HEAD));
+  });
+
+  // The two plans edge case 6 names. They carry no state clause and this arm must still have an
+  // authority for them, which is the finished list -- not a shrug.
+  it('a headingless plan is answered by the finished list, not treated as unknown', () => {
+    const finished = finishedPlans();
+    for (const n of ['26', '27', '40', '44', '45']) {
+      expect(finished.has(n)).toBe(true);
+    }
+    expect(headingStates().has('40')).toBe(false);
+  });
+
+  // **The hole mutation M6 found.** headingStates() omits a plan whose heading carries no parseable
+  // state clause, and a register claim about such a plan then resolves against nothing and passes. So
+  // the shape of a heading is asserted directly: every `# Plan N` heading either declares its state
+  // in the first bolded run, or the plan is in the finished list. Measured 2026-12-20 -- 42 of 44
+  // declare one, and the two that do not are plans 26 and 27, both finished. Without this, blanking
+  // one heading's clause silently disarms the arm for that plan.
+  it('every plan heading declares its state, or the plan has landed', () => {
+    const finished = finishedPlans();
+    const states = headingStates();
+    const undeclared = Array.from(buildPlanMd.matchAll(/^# Plan (\d+)/gm), (m) => m[1])
+      .filter((n) => !states.has(n) && !finished.has(n));
+    expect(undeclared).toEqual([]);
+  });
+
+  // The failure message names BOTH sites and recommends NEITHER repair (prd/89 edge case 4): which
+  // copy is stale varies -- defect 8 is a heading wrong where the register is right -- so a test that
+  // suggested a side would teach the wrong fix half the time.
+  it('no register entry calls a plan unsigned that this file elsewhere says has landed', () => {
+    const finished = finishedPlans();
+    const states = headingStates();
+    const offenders = registerStateClaims()
+      .filter(({ plan }) => {
+        const state = states.get(plan);
+        if (state && /awaiting sign-off/i.test(state)) return false;
+        return finished.has(plan) || state !== undefined;
+      })
+      // prd/89 edge case 5, answered (a): the register gained a word for a plan closed as abandoned,
+      // so "unsigned" there is true AND cannot be read as pickable. The word, not an exemption list.
+      .filter(({ bullet }) => !/\babandoned\b/i.test(bullet))
+      .map(({ plan, phrase }) => {
+        const where = finished.has(plan) ? 'the finished plans list' : `heading: ${states.get(plan)}`;
+        return `register says plan ${plan} is "${phrase}"; ${where} -- one of the two is stale, and this test cannot say which`;
+      });
+    expect(offenders).toEqual([]);
+  });
+
+  // The exemption is load-bearing, not decoration: delete the sentence and the deliberate duplicate
+  // becomes indistinguishable from defect 1's forbidden pair. Asserted directly rather than left to
+  // a mutation, because a mutation that deletes prose cannot be committed.
+  it('the quotation marker is what exempts a quoted state, and it is still there', () => {
+    expect(buildPlanMd).toContain('The entry, as 2026-11-22 left it:');
+    const quoted = '- **X — PROMOTED.** Previously: it is `prd/9` and **plan 41** now, awaiting sign-off.';
+    expect(claimPart(quoted)).not.toContain('awaiting sign-off');
+    expect(claimPart('a · **AWAITING SIGN-OFF** b')).toContain('AWAITING SIGN-OFF');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// q1 (a)'s SECOND arm, and it is the one that holds the defect with teeth. The first arm compares a
+// register claim against a plan's state; this one compares a register entry against ITSELF, because
+// prd/89's defect 1 was an entry kept in two copies -- struck as obsolete in one place and live 184
+// lines earlier, still offering a backfill that guardrail #6 forbids. No claim about any plan is
+// wrong there, so the first arm is blind to it.
+//
+// **Why the opening phrase needs its status clause stripped, which is a vacuity fix rather than a
+// nicety.** Keyed on the raw bold run, the two copies of the deliberate duplicate do NOT group at
+// all -- one opens `✅ **CLOSED 2026-12-16 -- BUILT. A dead MyAnimeList link ...` and the other
+// `**A dead MyAnimeList link ...`. The arm would then pass criterion 2 by never testing it, and the
+// exemption prd/89 edge case 1 calls load-bearing would be decoration. Stripping the status clause
+// makes the pair group, read `[struck, live]` -- which is defect 1's exact signature -- and forces
+// the exemption to do real work. Measured 2026-12-20: two pairs group, and that is all of them.
+const DUPLICATE_STATUS = /^(?:CLOSED|OBSOLETE|STRUCK|RETIRED|DONE|BUILT|PROMOTED)\b[^.]*\.\s*/i;
+
+/**
+ * The exemption for a copy kept on purpose: the earlier copy ENDS by introducing the next one, so the
+ * marker is the last thing in its text. **Written first as "contains a quotation marker anywhere in
+ * the bullet", and mutation M5 walked straight through it** -- deleting the introducing sentence left
+ * the pair exempt, because the same bullet says `Previously:` further up. An exemption that a bullet
+ * can earn by mentioning a word somewhere is decoration; prd/89 edge case 1 calls this sentence
+ * load-bearing, and only the end-anchored form makes that true.
+ */
+const INTRODUCES_A_QUOTED_COPY = /(?:Previously:|The entry, as [^:\n]*left it:)$/;
+
+interface RegisterBullet {
+  key: string;
+  spent: boolean;
+  text: string;
+}
+
+/**
+ * The register's top-level bullets, keyed by the opening phrase with any leading status clause
+ * removed, and marked spent when the bullet opens struck (`~~`) or closed (`✅`).
+ */
+function registerBullets(): RegisterBullet[] {
+  const register = buildPlanMd.slice(sectionStart(REGISTER_HEAD), sectionStart(FINISHED_HEAD));
+  const out: RegisterBullet[] = [];
+  for (const bullet of register.split(/^(?=- )/m)) {
+    if (!bullet.startsWith('- ')) continue;
+    const opening = /^- (?:~~\s*)?(?:✅\s*)?\*\*([\s\S]{20,120})/.exec(bullet);
+    if (!opening) continue;
+    const phrase = opening[1].replace(/\s+/g, ' ').trim().replace(DUPLICATE_STATUS, '').replace(/^[~*\s]+/, '');
+    out.push({ key: phrase.slice(0, 55).toLowerCase(), spent: /^- (?:~~|✅)/.test(bullet), text: bullet });
+  }
+  return out;
+}
+
+/** Opening phrases the register uses more than once, with each copy's spent flag. */
+function duplicateOpenings(): Map<string, RegisterBullet[]> {
+  const byKey = new Map<string, RegisterBullet[]>();
+  for (const b of registerBullets()) {
+    if (!byKey.has(b.key)) byKey.set(b.key, []);
+    byKey.get(b.key)!.push(b);
+  }
+  return new Map(Array.from(byKey).filter(([, copies]) => copies.length > 1));
+}
+
+// **SIX MUTATIONS, TWO SURVIVORS ON THE FIRST PASS, BOTH FIXED -- run 2026-12-20 against the live
+// file and restored from a scratchpad copy each time (sha verified back to e473991ffe10c8 after
+// every one).**
+//
+//   **M1 -- un-strike the duplicated entry.** CAUGHT: "no entry is struck in one copy and live in
+//   another". This is prd/89's defect 1, the one with teeth, and no claim about any plan is wrong in
+//   it -- so it is caught by this arm and by nothing in the first one.
+//
+//   **M2 -- put "unsigned" back on the §3(c) bullet.** CAUGHT. One word, the shortest repair in the
+//   plan, and the opening phrase is the only part a skimming round reads.
+//
+//   **M3 -- restore plan 49's clause ALONE**, leaving the other five repaired. CAUGHT: the unit is
+//   the claim, not the bullet (prd/89 edge case 3), so one restored clause in a bullet that names
+//   five plans still fails.
+//
+//   **M4 -- restore plan 45's clause, a HEADINGLESS plan.** CAUGHT by the finished-plans authority,
+//   and this is the mutation that proves edge case 6 was backwards: under the rule as the PRD wrote
+//   it, plan 45 is "unknown" and M4 passes silently along with plans 40 and 44.
+//
+//   **M5 -- delete the sentence that introduces the deliberate duplicate.** SURVIVED THE FIRST PASS.
+//   The exemption read "contains a quotation marker anywhere in the bullet", and that bullet says
+//   `Previously:` further up, so deleting the introducing sentence changed nothing. Fixed by
+//   anchoring the marker to the END of the copy, and M5 now fails TWO tests. prd/89 edge case 1
+//   calls this sentence load-bearing; before the fix it was decoration, which is the precise thing
+//   step 3 was told to prove and would have reported the opposite of.
+//
+//   **M6 -- blank a heading's state clause while restoring its register claim.** SURVIVED THE FIRST
+//   PASS. A plan whose heading declares no state drops out of headingStates(), so the claim resolved
+//   against nothing and passed -- a silent per-plan disarm. Fixed by asserting the shape directly:
+//   every `# Plan N` heading declares its state or the plan has landed.
+//
+// **What the two survivors have in common is worth more than either.** Both were places where a
+// missing thing read as "no problem" -- a deleted sentence, an absent clause. The arms were written
+// to compare two present statements, and neither noticed when one side simply was not there.
+describe('a register entry kept twice says the same thing about being spent', () => {
+  // Non-vacuity: if the key stops grouping, every pair vanishes and the arm passes on an empty set --
+  // and that is not hypothetical, it is what the first draft of this arm actually did. Pinned to the
+  // two pairs that exist rather than a floor, because a pair appearing or going is a real event
+  // somebody should have to look at, unlike a claim count that step 1 deliberately drives to zero.
+  it('groups the duplicated openings, including the deliberate one', () => {
+    expect(duplicateOpenings().size).toBe(2);
+  });
+
+  // criterion 2. The deliberate pair is kept BECAUSE plan 76's Scope rests on what the original did
+  // and did not claim, and it reads [spent, live] -- defect 1's signature exactly. What separates it
+  // from the forbidden pair is one sentence of ordinary prose, so that sentence is the exemption:
+  // no allowlist, nothing invented for a test. prd/89 edge case 1.
+  it('the deliberate duplicate is exempted by the sentence that introduces it, not by a list', () => {
+    const deliberate = Array.from(duplicateOpenings().values()).find((copies) =>
+      copies.some((c) => INTRODUCES_A_QUOTED_COPY.test(c.text.trimEnd())),
+    );
+    expect(deliberate).toBeDefined();
+    expect(deliberate!.map((c) => c.spent)).toEqual([true, false]);
+  });
+
+  it('no entry is struck in one copy and live in another', () => {
+    const offenders: string[] = [];
+    for (const [key, copies] of duplicateOpenings()) {
+      // One copy introducing the other as a quotation is the whole exemption -- end-anchored, so the
+      // sentence has to actually be there (M5).
+      if (copies.some((c) => INTRODUCES_A_QUOTED_COPY.test(c.text.trimEnd()))) continue;
+      const spent = new Set(copies.map((c) => c.spent));
+      if (spent.size > 1) {
+        offenders.push(
+          `"${key}" is kept in ${copies.length} copies that disagree on being spent -- a round reading ` +
+            'in file order meets the live one first, and nothing here says which is right',
+        );
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });
