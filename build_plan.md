@@ -1630,6 +1630,66 @@ check the user runs, and stop.
 > surgical string replace; their edits are intact and nothing of theirs was rewritten. **Their letter
 > line and this one agree: `prd/89` claims no letter, so `CH` is free from both directions.**
 
+> ### A FOURTEENTH non-code sitting, 2026-12-19 — **the sweep came back empty for the fourteenth time, so a pick again; the user took round fifty-two's PRD, and the candidate's own headline figure COLLAPSED FROM 50 TO 1 under measurement**
+>
+> **Every `# Plan` heading was read in file order and the finding is unchanged.** Plans 89, 88, 86,
+> 75 and 73 await sign-off, which is the user's; **plan 87 is FINISHED, its check `CF` passed the same
+> day**; 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 74, 72,
+> 60, 59, 57, 56, 53, 51, 50, 49 and 47 are each down to a check or a device look; 66's two are
+> SQL-editor reads; 55's is a deploy; 54's step 5 is gated on `BQ` and 42 on `AP`; 41's step 3 is a
+> gate-line re-run; 37's step 3 is abandoned; 26 needs a device; 3 is last. **The one unbuilt
+> non-code step in the file was plan 87's step 2, and a concurrent session was building it as this
+> sitting swept** — found by `docs/setup.md` carrying an uncommitted 25-line secrets table, modified
+> a minute before it was read. **That file was not touched here.** It has since landed entire:
+> `57690ea`, `83f0bfe` and `f57ea84` finish plan 87 through check `CF`. **This is the thirteenth
+> concurrent sitting and the sixth to notice by checking rather than by colliding.**
+>
+> ⚠️ **AND ROUND FIFTY-TWO'S PRD IS WRITTEN: `prd/90-the-pointer-the-rule-does-not-name.md`, plan 90
+> — brought by the round rather than inherited, and its headline figure did not survive its own
+> second pass.** `CLAUDE.md` says a `prd/N` citation whose file is gone *"resolves through
+> `build_plan.md`'s 'Deleted PRDs'"*. Measured: **18 PRD files have ever been deleted, six have a key
+> row, and 50 citations across 42 files name ten PRDs that have none.** That figure is correct and it
+> is not the defect. **49 of those 50 carry an inline `git show <sha>:prd/N-name.md` pointer in the
+> same file** — 47 of them within 12 lines of the citation — **so the count a reader cannot follow is
+> ONE**, and the subject moved from a missing table to **a rule that names the mechanism the tree does
+> not use**. The inline convention is the **older** one (`8ba8fe9` 2026-11-12 through `8e96143`
+> 2026-11-26) and the key superseded it on 2026-11-27 *going forward*, correctly leaving the existing
+> pointers alone; what is wrong is only the account of it. **All nine pointers were verified by
+> CONTENT, not by resolving** — `git show <inline>:<path>` hashes identically to the parent-of-deletion
+> revision for all nine, **and five of the nine name a different commit and are still right**, so an
+> audit that regenerates the shas would "fix" five correct pointers.
+>
+> ⚠️ **THE ONE REAL GAP, AND WHY THE SWEEP BUILT TO CATCH IT COULD NOT.**
+> `__tests__/sharedLibraryMapping.test.ts`:350 cites a bare `prd/53` — plan 67's, deleted 2026-11-22
+> (`7b9ad6a`), readable with `git show d7f4397:prd/53-the-keys-that-deny-the-filters.md`, 513 lines.
+> **`af0cb4f` IS the sweep for exactly this**, it ran 2026-11-23, and **its own commit message names
+> `prd/53` and gives that sha** — it pointed the `build_plan.md` sites and missed this one **by
+> construction**: the message states its instrument, *"every `prd/<n>-<name>.md` string in a tracked
+> file"*, and a bare `prd/53` has no `-<name>.md` to match. **And `specsPointers.test.ts` cannot see
+> the class at all**: its `PATH_CITATION` opens `(?:src|app|supabase|__tests__)/`, so no `prd/` path
+> has ever been in its 544-citation census — **two instruments blind in the same direction.** Worse,
+> its `DELETION_MARKER` exemption would be the **wrong** exemption here: a comment saying *"deleted"*
+> with no pointer and no row passes it while resolving nowhere, which is the single real defect in the
+> repo. **A `prd/` arm that reused that exemption would pass the thing it was written to catch.**
+>
+> ⚠️ **THE LESSON IS THE NINTH FORM OF THE STANDING ONE, AND IT IS THE INSTRUMENT POINTED THE OTHER
+> WAY.** `prd/89`'s sitting recorded that *a measurement arguing against its own subject is still a
+> hypothesis*. **A measurement arguing FOR its subject is one too** — 50 was the right count of the
+> wrong thing, and the way to test it was to ask what the sites it counted actually do, which cost one
+> extra pass and turned the plan round. After a candidate's subject, claim, hazard, cost and deciding
+> fact, a plan's named trigger, a signed answer's premise and a PRD's description of its own inputs:
+> **this time it was the round's own headline figure.**
+>
+> **NO LETTER, under any answer: the subject is two documents and one comment, and every gate is
+> mechanical** — plan 83's precedent, and `prd/89`'s. **So `CH` stays free**, and the letter line says
+> so rather than being advanced. **Six PRDs now await sign-off (73, 75, 86, 88, 89 and 90)**, which is
+> the standing argument for the next sitting spending itself on one.
+> Gate: `npx tsc --noEmit` clean, `npx jest` **2,007 in 124 suites green** (from 2,000 in 123 — the
+> seven and the suite are plan 87 step 3's `setupPointers.test.ts`, landed by the concurrent session,
+> not this one). No source file touched, no test added, removed or renamed; `prd/90` is LF like every
+> other PRD and `build_plan.md` was written back as CRLF, both measured in **bytes**
+> (`d.count(b'\r\n')` against `d.count(b'\n')`).
+
 > ### Asked for a coding-only step, 2026-12-02 — **plan 57 step 2 landed, and plan 54 step 4 is NOT it**
 
 > Plan 54 step 4 (the next thing in this file's own order) is a `SPECS.md` rewrite, so a request for
@@ -1759,7 +1819,7 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### Letter for the next check written: **`CH`** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -1894,9 +1954,14 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
-> **Round fifty-one is written: `prd/89`, plan 89, 2026-12-16.** So the next one to write is round
-> fifty-two's, and **FOUR PRDs now await sign-off (73, 75, 86 and 88) plus this round's 89, so
-> five** — which is the standing argument for a sitting spending itself on a sign-off instead.
+> **Round fifty-two is written: `prd/90`, plan 90, 2026-12-19.** So the next one to write is round
+> fifty-three's, and **FIVE PRDs now await sign-off (73, 75, 86, 88 and 89) plus this round's 90, so
+> six** — which is the standing argument for a sitting spending itself on a sign-off instead.
+> **Round fifty-two claimed no letter**, so `CH` is still free, the same as round fifty-one.
+> (It read "round fifty-one … `prd/89` … five" until 2026-12-19, which was correct when written and
+> went stale by the act of writing the next one — the thing this block's own ⚠️ exists to catch.
+> **Plan 87 was signed off AND finished through check `CF` in between**, 2026-12-16 to 2026-12-19,
+> so it leaves the waiting list by being built rather than by this block being corrected.)
 > ⚠️ **It read six for part of 2026-12-16, until PLAN 87 WAS SIGNED OFF that same day — all seven
 > questions, q1 (a). That is this sentence's own argument taken up rather than a staleness: the
 > sitting after the one that wrote `prd/89` spent itself on a sign-off instead of a tenth round.**
@@ -4479,6 +4544,27 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   **:3611/:3625 is a duplicate on purpose** — the first ends *"The entry, as 2026-11-22 left it:"* —
   so any detector keyed on duplication alone has a load-bearing false positive. **No letter**: the
   subject is one document and every gate is mechanical.
+- **The rule for reading a deleted PRD names the mechanism the tree does not use — PROMOTED,
+  2026-12-19, and the entry is written AFTER the figure it was going to rest on collapsed.** It is
+  `prd/90-the-pointer-the-rule-does-not-name.md` and **plan 90** now, round fifty-two's pick,
+  awaiting sign-off. **The measurement, in the order it has to be read:** `CLAUDE.md` says a `prd/N`
+  citation whose file is gone *"resolves through `build_plan.md`'s 'Deleted PRDs'"*; **18 PRDs have
+  been deleted, six have a key row, two more are cited nowhere (so the denominator is 16), and 50
+  citations across 42 files name ten with no row.** ⚠️ **That figure is correct and it is NOT the
+  defect** — **49 of the 50 carry an inline `git show <sha>:prd/N-name.md` pointer in the same file**,
+  47 within 12 lines, under a convention older than the key and superseded by it only going forward.
+  **So one citation resolves nowhere, not fifty**: `__tests__/sharedLibraryMapping.test.ts`:350's
+  bare `prd/53` (`git show d7f4397:prd/53-the-keys-that-deny-the-filters.md`).
+  **Three things a later round needs from here rather than from the PRD.** **The nine inline pointers
+  were verified by CONTENT, not by resolving** — five of the nine name a commit that is not the
+  parent of the deletion and are still right, so an audit that regenerates shas would "fix" five
+  correct pointers. **The survivor survived by regex shape, not by inattention**: `af0cb4f` is the
+  sweep for this, its message names `prd/53`, and its grep matches `prd/<n>-<name>.md` — which a bare
+  number cannot be; **`specsPointers.test.ts` is blind the same way**, its `PATH_CITATION` opening
+  `(?:src|app|supabase|__tests__)/`. And **its `DELETION_MARKER` exemption would pass the one real
+  defect**, because a word is not a route. **No letter**: two documents and one comment, every gate
+  mechanical.
+
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -4755,6 +4841,39 @@ a day. **Every ordering constraint is stated in the heading of the plan it binds
 nothing here repeats them. **A plan whose last check has cleared is compressed into "The finished
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
+
+# Plan 90 — The pointer the rule does not name · **AWAITING SIGN-OFF, written 2026-12-19.** Round fifty-two's pick, **brought by the round rather than inherited, and the first whose own headline figure collapsed under its second measurement — 50 citations to ten uncovered PRDs, of which 49 resolve anyway and ONE does not.** Seven questions, **q1 asked alone as a step-0 gate** — a test over every `prd/N` citation, the documentation alone, or the one repair and nothing else — and **q1 (c), the repair alone, is a live option.** **NO CHECK LETTER under any answer** (q7): the subject is two documents and one comment and every gate is mechanical, so `CH` stays free. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all under two of the three answers**.
+
+> ## What it is, in the three facts a sign-off needs
+>
+> **`CLAUDE.md` states one mechanism and the tree uses another in 49 of 50 places.** The rule says a
+> dangling `prd/N` citation *"resolves through `build_plan.md`'s 'Deleted PRDs, and where to read
+> them'"*. **18 PRD files have ever been deleted; six have a key row; two of the other twelve
+> (`prd/1`, `prd/29`) are cited nowhere and need no route — so the denominator is 16, which nothing
+> writes down.** The remaining ten are cited **50 times across 42 files**, and **49 of those
+> citations carry an inline `git show <sha>:prd/N-name.md` pointer in the same file**, 47 of them
+> within 12 lines. The inline convention is the **older** one, superseded by the key on 2026-11-27
+> *going forward*; the pointers already written were correctly left alone. **All nine were verified
+> by CONTENT this sitting** — identical hash to the parent-of-deletion revision — **and five of the
+> nine name a different commit and are still correct**, which is the trap for anyone auditing them by
+> regenerating shas.
+>
+> **One citation resolves nowhere: `__tests__/sharedLibraryMapping.test.ts`:350's bare `prd/53`**
+> (plan 67, deleted 2026-11-22, readable with `git show d7f4397:prd/53-the-keys-that-deny-the-filters.md`).
+> ⚠️ **`af0cb4f` is the 2026-11-23 sweep for exactly this and its own message names `prd/53`** — it
+> missed this site because its grep matches `prd/<n>-<name>.md` strings and this one is a bare number.
+> **`specsPointers.test.ts` cannot see the class either**: `PATH_CITATION` opens
+> `(?:src|app|supabase|__tests__)/`. **Two instruments blind in the same direction**, and its
+> `DELETION_MARKER` exemption would pass the one real defect, because what resolves a `prd/N`
+> citation is a pointer or a row and never a word.
+>
+> **The three things the sign-off decides**: whether a test holds this (q1), which route the one
+> dangling citation takes (q2 — an inline pointer like its 49 neighbours, or a key row like the rule
+> says), and whether `CLAUDE.md`'s *"Do not 'fix' such a citation by editing the comment"* is amended
+> (q5), since it is right about substitution and reads as forbidding the addition 49 comments already
+> carry. ⚠️ **q1 here, `prd/89`'s q1 and `prd/87`'s q1 are the same question asked of three documents,
+> and `prd/87` was signed (a) — a machine-readable table plus a test that reads it.** Answering this
+> one incompatibly with that is the risk, and it is Constraint 2 in the file rather than a hope.
 
 # Plan 89 — The fact that lives in two places · **AWAITING SIGN-OFF, written 2026-12-16.** Round fifty-one's pick, and **the third running taken from a measured document rather than from "What is still owed"** — except that this one's subject *is* that register, and measuring it turned the premise round. Seven questions, **q1 asked alone as a step-0 gate** — a test that flags the disagreement, removing the duplication, or neither — and **q1 (c), holding it by neither, is a live option.** **NO CHECK LETTER under any answer**, the subject being one document and every gate mechanical (plan 83's precedent), so `CH` stays free. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved, and **no TypeScript at all under two of the three answers**.
 
