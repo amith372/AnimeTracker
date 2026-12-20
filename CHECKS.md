@@ -3174,6 +3174,41 @@ reason to read each of these for what it actually needs before assuming it needs
   import and push all use the same client id. Do not leave it that way, and do not do other MAL work
   in the window.
 
+- [ ] **AK. Plan 73 — are the filter rows in a group at all?** Written 2026-12-20, when plan 73 was
+  signed off and built. Letter claimed 2026-11-25 by `prd/59-four-roles-with-no-container.md`, which
+  is why it sits out of order here: a letter is taken when a PRD claims it, not when the check is
+  written. **Two clauses, one sitting, and both are on web.**
+
+  **What changed.** Every `role="tab"` in this app used to sit in no group at all — there was no
+  `tablist` anywhere in the repo. ARIA requires one, at MUST level, so a screen reader met a tab
+  whose set did not exist. Three groups now have one: the Library sidebar's **Status** rows, its
+  **Count** rows, and Catch up's **kind tabs**.
+
+  **Clause 1 — the groups are there.** Open the Library on a **wide window (900px or more**, so the
+  sidebar is showing rather than the bottom tab bar), open your browser's devtools, and look at the
+  **Accessibility** tree (Chrome: Elements → Accessibility pane; Firefox: the Accessibility tab).
+  Find the sidebar's Status rows. **Pass:** they sit under a node reported as a **tablist** named
+  "Status", with the rows as its children. Then click **Watched (partial)** so the **Count** block
+  appears, and confirm it too is a `tablist`, named "Count", **beside** the Status one and not inside
+  it. **Failure looks like** rows with no group above them, one group swallowing both sets, or a
+  group with no name.
+
+  **Clause 2 — and this is the half a regression would actually show.** Nothing should have **moved**.
+  Compare the sidebar to how you remember it: the gap between the Status rows should be unchanged,
+  and the Count block should sit where it did. Then look at **Catch up**'s tab strip. **Failure looks
+  like** the filter rows bunching up flush against each other, or the strip shifting. Both groups
+  gained a wrapper element to carry the role, and a wrapper is exactly the thing that can quietly
+  eat a row gap — it is the one mistake the test suite could not see until an assertion was added
+  for it.
+
+  ⚠️ **What this check CANNOT tell you, stated rather than discovered.** It does not tell you what a
+  screen reader says. No device here can install TalkBack, and nothing in this repo has ever observed
+  a screen reader, so the spoken result of this change is **unverified and is not claimed anywhere**.
+  The argument that these roles are correct comes from the ARIA specification
+  (`docs/research/aria-state-attributes.md`, three readings), not from hearing it. If you ever do get
+  a device that can run TalkBack, Catch up's tab strip is the one of the three groups that renders on
+  a phone at all — the other two are web-only.
+
 - [ ] **AL. Plan 64 step 3 — the spec clause. Written 2026-11-25. A read, like `AG` was: no
   device, no server, no terminal.**
 

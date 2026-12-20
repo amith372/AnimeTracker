@@ -905,6 +905,32 @@ function CatchUpKindTabs({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      // **This carries `tablist` because the chips below carry `tab`, and that is a MUST.** `tab`'s
+      // Required Context Role is `tablist` at MUST level — `docs/research/aria-state-attributes.md`
+      // §8, which is the authority for every ARIA claim here; before plan 73 there was no `tablist`
+      // anywhere in the repo, so every `tab` in the app sat in no set at all.
+      //
+      // ⚠️ **The tabs are GRANDCHILDREN of this node, not children, and that is fine.** A horizontal
+      // ScrollView emits a scroll element plus a separate contentContainer, so the chips sit one
+      // level further down. §5.2.7 asks that a `tab` be "contained inside (or owned by)" a
+      // `tablist`, and ARIA 1.2 §2 defines an owned element as "any DOM descendant of the element"
+      // — descendant, not child. Third reading, finding 18, which went looking for an ambiguity
+      // here and found the spec answers it outright. **What WOULD break it is a conflicting role on
+      // an intervening wrapper, not the absence of one**, so do not add a role to this ScrollView's
+      // contentContainer. `aria-owns` is not the escape: the spec says "SHOULD NOT use aria-owns as
+      // a replacement for the DOM hierarchy".
+      //
+      // **These tabs control no `tabpanel`, and under ARIA 1.2 that is conformant** — `tab` has no
+      // Required States and Properties row at all and panel association is a SHOULD (finding 17).
+      // ⚠️ **ARIA 1.3 is a Working Draft and NON-NORMATIVE, so it is not why this is written this
+      // way — but it adds a MUST that an active `tab` have a rendered `tabpanel`.** If 1.3 lands
+      // with that sentence, `tab` becomes the wrong role for a chip that switches a visible section
+      // rather than the right role under-decorated. Recorded 2026-12-20, not acted on.
+      accessibilityRole="tablist"
+      // Named because the group has no visible heading beside it, unlike the Library's two — so
+      // this adds a boundary a screen reader has no other way to learn. ARIA requires no name here
+      // (`tablist` has no Accessible Name Required row, finding 16); this is authoring practice.
+      accessibilityLabel="Catch up sections"
       // flexGrow/flexShrink/minHeight are load-bearing next to a long list: RN's horizontal
       // ScrollView defaults to flexShrink:1, so a tall sibling list squeezes it to a sliver and
       // clips the chips. Same guard, same reason, as the Library's filter row.

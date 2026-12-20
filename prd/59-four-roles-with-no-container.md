@@ -1,5 +1,48 @@
 # prd/59 — Four roles with no container
 
+**✅ SIGNED OFF AND BUILT 2026-12-20 — q1 (a), the STEP 0 GATE RAN IN THE SAME SITTING, and every
+step this plan has under that answer. Check `AK` handed over.** q1 (a) the MUST-level `tab` sites
+only (three groups, two files); q2 (a) keep `tab`, add `tablist` — answerable only after the gate;
+q3 (a) each container named; q4 (a) Count its own sibling `tablist`; q5 (a) a mutation-gated
+source-text test; q6 moot; q7 the accessibility tree plus a look at the layout.
+
+> ## ⚠️ THE GATE ANSWERED ALL THREE QUESTIONS, AND TWO WENT AGAINST THIS FILE'S EXPECTATIONS.
+> Third reading, findings 16-18, `docs/research/aria-state-attributes.md`, 2026-12-20.
+>
+> **1. The rule finding 4 and q4 assume does NOT EXIST.** ARIA 1.2 §5.2.6 carries no requirement, at
+> MUST or SHOULD, that a `tablist`'s other children be absent — its only author MUST is the
+> `aria-busy` one, about owned elements being *missing*. **So "a tablist cannot go on that View — it
+> would own a heading, a nested group and a prose paragraph" (finding 4) is not a conformance
+> argument at all.** Both Library groups still get their own wrapper, but for q4 (a)'s reason — two
+> independent single-choice sets must not be announced as one — not for finding 4's. **The code was
+> right and the reason was wrong**, which no passing test would have caught.
+>
+> **2. §5.2.7 containment through an intervening roleless element is NOT underdetermined** (finding 5
+> and step 0 called it unsettled). ARIA 1.2 §2 defines an owned element as *"any DOM descendant of the
+> element"* — descendant, not child — so `recommend.tsx`'s `ScrollView` can carry the role with the
+> tabs as grandchildren. **What would break it is a CONFLICTING role on an intervening wrapper, not
+> the absence of one.** Edge case 5 is confirmed as a dead end from the other direction: the spec says
+> *"If the relationship is represented in the DOM, do not use aria-owns."*
+>
+> **3. Finding 9's worry is answered: `tab` is conformant with no `tabpanel`.** It has **no Required
+> States and Properties row at all**; association is a SHOULD. So q2 (b)'s re-roling was not needed.
+> ⚠️ **But ARIA 1.3 WD adds a MUST that an active `tab` have a rendered `tabpanel`** — non-normative,
+> and not cited in the source per this repo's rule, **yet if 1.3 lands with that sentence q2 (b)
+> becomes the right answer and these three containers become the wrong shape.** 1.3 also adds the
+> child-roles MUST from (1). Both are recorded as dated notes, not acted on.
+>
+> **Also: q5 (a)'s own proposal could not have cleared q5 (a)'s bar.** "Every file containing
+> `accessibilityRole="tab"` must also contain `tablist`" cannot fail on each container removed
+> separately, because `index.tsx` holds two groups and only ONE `tab` literal (the shared
+> `WebFilterRow`). The test pairs each container with the name q3 (a) gave it instead. **One mutation
+> survived — dropping the wrapper's `gap: 2`, criterion 4's hazard — and an arm was added asserting
+> the wrapper's gap equals its parent's.**
+>
+> **Plan 70 landed 2026-11-26**, so finding 6's ordering constraint and q6 are discharged — but it
+> **declined** to hide Paper's inner radio, so edge case 4 is permanent rather than pending, which is
+> part of why q1 (a) and not (b). Every line number here had drifted: 1171→1336, 763→920, 580→644,
+> 333→360. Finding 2 re-verified and now pinned to **react-native-web 0.21.2**.
+
 Round forty, 2026-11-25. **Second PRD of the sitting**, written after `prd/58` at the user's
 instruction ("continue to another once youre done") — the standing one-per-sitting rule relaxed by
 the user for this sitting only, not amended. **Inherited candidate**, left by round thirty-eight with

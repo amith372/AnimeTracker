@@ -1831,9 +1831,17 @@ check the user runs, and stop.
 > `not started|unbuilt|never started` was run as the second instrument** (`prd/90`'s lesson) and
 > found only 42's and 37's known-gated steps.
 >
-> **Of the four PRDs awaiting sign-off, NONE is code** — 89 and 86 are documents, 73 has a TalkBack
-> gate in front of it, and 88 is the only one producing a non-prose file at all (a migration under
-> one answer out of three). **The user signed 88, which is the twelfth time this file has taken that
+> **Of the four PRDs awaiting sign-off, NONE is code** — 89 and 86 are documents, 73 has a **cited
+> reading** in front of it, and 88 is the only one producing a non-prose file at all (a migration
+> under one answer out of three).
+> ⚠️ **CORRECTED 2026-12-20: this line said 73 "has a TalkBack gate in front of it" and that was
+> FALSE.** `prd/59`'s step 0 is a reading of ARIA 1.2 via the `research` skill; its finding 8 says
+> the opposite of a TalkBack gate — **no device here can install TalkBack, so no check in that plan
+> may require it.** The TalkBack step belongs to a different and still-unwritten candidate
+> ("re-examine plan 61's premise"), recorded elsewhere in this file. **The two were conflated here
+> and the error then propagated**: it was repeated to the user as fact and written into this file a
+> second time before anyone opened the PRD. **A claim about what a plan contains is checked by
+> opening that plan**, which is the whole of the lesson. **The user signed 88, which is the twelfth time this file has taken that
 > route.**
 >
 > ⚠️ **q1 HAD NO `Recommend` LINE AND WAS PUT BACK TO THE USER.** "Sign off as recommended" does
@@ -2134,7 +2142,11 @@ check the user runs, and stop.
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
 > **Round fifty-three is written: `prd/91`, plan 91, 2026-12-19.** So the next one to write is round
-> fifty-four's, and **ONE PRD awaits sign-off: 73 — the last one on the list.**
+> fifty-four's, and **NO PRD AWAITS SIGN-OFF — the list is EMPTY for the first time since it began.**
+> Plan 73 was signed off and built 2026-12-20, and its STEP 0 GATE ran in the same sitting, so round
+> fifty-four's PRD is the only thing standing between this file and an idle sweep. **A session told
+> to "continue" now has no buildable step and no plan to sign: it writes round fifty-four's PRD, and
+> the user picks which candidate from the register.**
 > ⚠️ **Round fifty-three claimed NO LETTER under any answer**, so `CH` is still free — the third
 > round running, after fifty-one and fifty-two. **Plan 89's sign-off on 2026-12-20 claimed none
 > either, so that is the fourth**; `CG` went to plan 88 and `CH` is untouched.
@@ -2146,9 +2158,16 @@ check the user runs, and stop.
 > the same sitting as 89, taking the list from four to ONE in a day without a single round being
 > written.** Plan 86 claimed `CE` and struck it (q1 (b) changes nothing a user can see), so **`CE` is
 > spent as a claim with no body** — the `BN` precedent — and `CH` is still the next free letter.
-> ⚠️ **`prd/73` is the last one waiting, and it is NOT like the three just signed:** its step 0 is a
-> TalkBack run, which is an act of the user's, so it cannot be signed and built inside one sitting
-> the way three documents-and-comments plans were.
+> ⚠️ **FOUR PRDs WERE SIGNED OFF ON 2026-12-20 — 88 (by a concurrent session), then 86, 89 and 73 —
+> and the waiting list went from four to ZERO in a day without one round being written.** Three of the
+> four also BUILT entire in the same sitting as their sign-off. `CG` went to 88 and `AK` gained its
+> body from 73; `CE` was struck; **no new letter was taken all day, so `CH` is still the next free
+> one.** The letter line was re-read in the working tree before each claim.
+> ⚠️ **`prd/73` was the last one waiting, and its step 0 was a CITED READING, not a TalkBack run.**
+> This line claimed the latter on 2026-12-20 and was wrong within the hour of being written — it
+> inherited the error from plan 88's banner above rather than from `prd/59`, which says in finding 8
+> that **no check in that plan may require TalkBack because no device here can install one.** Signed
+> 2026-12-20 on q1 (a); the gate ran in the same sitting.
 > ⚠️ **THIS BLOCK WENT STALE WITHIN THE HOUR, BY ITS OWN AUTHOR, AND BOTH HALVES OF WHAT IT SAID
 > ARE NOW WRONG.** It read *"the sitting that wrote it was asked for a planning stage and nothing
 > else, so unlike the two rounds before it, it did not then spend itself on a sign-off: the waiting
@@ -2563,7 +2582,10 @@ check the user runs, and stop.
 > ("continue to another once youre done"), and the inherited entry it took was wrong in four places
 > at once.** It is `prd/59-four-roles-with-no-container.md` and **plan 73**, **awaiting sign-off:
 > seven questions, q1 asked alone, a STEP 0 GATE on the two ARIA facts the existing reading does not
-> settle, check `AK` claimed.** The four corrections are in the pool entry above and the nine findings
+> settle, check `AK` claimed.** (Signed off and built 2026-12-20 on q1 (a); its heading carries the
+> state. **The gate ran in the same sitting and answered all three questions — two against this
+> plan's expectations**, including that the child-limiting rule it went looking for does not exist in
+> ARIA 1.2 at all.) The four corrections are in the pool entry above and the nine findings
 > are in the file. **The one-per-sitting rule is relaxed for this sitting only and is NOT amended** —
 > the user asked for the second PRD explicitly.
 >
@@ -6340,7 +6362,7 @@ eleven `check-*.mjs` scripts, both having survived the 2026-11-27 deletion of `.
 is pixel-identical to today.** This is a bug fix, not a redesign, and a change visible at a height
 that already works is a regression whatever else it improves.
 
-# Plan 73 — Four roles with no container · **AWAITING SIGN-OFF, written 2026-11-25. Seven questions, q1 asked alone, plus a STEP 0 GATE — two ARIA facts the existing reading explicitly does not settle, and q2 is unanswerable before it lands. Check `AK` is claimed. No migration, no deploy, no new dependency. REBASES ON PLAN 70: four shared files, and its `AddSeriesDialog` step must land after plan 70's or the two disagree about what that row announces**
+# Plan 73 — Four roles with no container · ✅ **SIGNED OFF AND BUILT 2026-12-20 — q1 (a), the STEP 0 GATE RAN IN THE SAME SITTING, and every step this plan has under that answer. CHECK `AK` IS HANDED OVER and has gained its body; no new letter, so `CH` stays free.** **q1 (a)** the MUST-level `tab` sites only — the Library's **Status** and **Count** groups and Catch up's **kind tabs**, three groups in two files. The two `radio` sites are left as a recorded SHOULD-level shortfall. Then **q2 (a)** keep `tab` and add `tablist`, **answerable only after the gate**; **q3 (a)** each container named with `accessibilityLabel`; **q4 (a)** Count gets its own second `tablist`, sibling to Status; **q5 (a)** a source-text test, mutation-gated; **q6** moot, plan 70 having landed; **q7** the accessibility tree plus a look at the layout. ⚠️ **THE GATE ANSWERED ALL THREE QUESTIONS AND TWO OF THEM WENT AGAINST THIS PLAN'S OWN EXPECTATIONS** — third reading, findings 16-18, `docs/research/aria-state-attributes.md`. **(1) The decisive one, §5.2.7 containment through an intervening roleless element, is NOT ambiguous and resolves in the app's favour:** ARIA 1.2 §2 defines an owned element as *"any DOM descendant of the element"* — descendant, not child — so `recommend.tsx`'s tabs being grandchildren of the `ScrollView` that carries the role is fine. **What would break it is a CONFLICTING role on an intervening wrapper, not the absence of one.** `aria-owns` is expressly the wrong route (*"SHOULD NOT use aria-owns as a replacement for the DOM hierarchy"*). **(2) `tab` does NOT require `aria-controls` or a `tabpanel`** — it has no Required States and Properties row at all, and association is a SHOULD — so both panel-less tab sets are conformant as tabs and q2 (b)'s re-roling was not needed. **(3) The rule this plan expected to find does NOT EXIST:** §5.2.6 carries no requirement, at MUST or SHOULD, that a `tablist`'s other children be absent, so a container holding a heading and prose violates nothing. **That falsified a finding made during this very sign-off** — the pre-build reading had concluded both Library groups *needed* new wrappers for conformance reasons; they get them, but for q4 (a)'s two-sets-are-not-one reason instead. **The code was right and the stated reason was wrong, which is the half a passing test would never have caught.** ⚠️ **TWO ARIA 1.3 DIVERGENCES, RECORDED AND DELIBERATELY NOT ACTED ON.** The draft adds the missing child-roles MUST, and adds a MUST that an active `tab` have a rendered `tabpanel` — **which would make `tab` the WRONG ROLE for a filter chip rather than an under-decorated one.** 1.3 is a Working Draft with no normative standing and this directory's own rule is not to cite it for anything 1.2 settles, so it is a dated note in the source and not a deviation. **If 1.3 lands with that sentence, q2 (b) — re-roling the Library filters as a `radiogroup` — becomes the right answer and this plan's three containers become the wrong shape.** ⚠️ **FIVE MUTATIONS, ONE SURVIVOR, AND IT WAS CLOSED.** Each of the three containers removed separately fails the test — which is the bar q5 (a) attached (plan 53 q6), and **the containment form the PRD proposed could not have cleared it**: `index.tsx` holds two groups but only ONE `accessibilityRole="tab"` literal, in the shared `WebFilterRow`, so deleting the Count container would have left the file still "having a tablist". Pairing each container with the name q3 (a) gave it is what makes all three independently falsifiable. A fourth mutation (colliding labels, nesting's signature) is caught. **The survivor was dropping the wrapper's `gap: 2`** — criterion 4's layout hazard, invisible to every assertion because nothing else reads a style — and an arm was added asserting the wrapper's gap EQUALS its parent's, which is the real invariant. **Every line number in the PRD had drifted:** 1171→1336, 763→920, 580→644, 333→360. **Finding 2 re-verified and now PINNED:** react-native-web **0.21.2**'s `roleComponents` holds 19 entries and neither role is among them, so no DOM element changes — the PRD never pinned that version. **Two of the four sites are now `AppChip`s** rather than bare Pressables, plan 70's doing. Gate: `npx tsc --noEmit` clean, full suite green; `grep -rn "tablist\|radiogroup" app/ src/` returns exactly three lines of code, matching q1 (a). · Previously: **AWAITING SIGN-OFF, written 2026-11-25. Seven questions, q1 asked alone, plus a STEP 0 GATE — two ARIA facts the existing reading explicitly does not settle, and q2 is unanswerable before it lands. Check `AK` is claimed. No migration, no deploy, no new dependency. REBASES ON PLAN 70: four shared files, and its `AddSeriesDialog` step must land after plan 70's or the two disagree about what that row announces**
 
 `prd/59-four-roles-with-no-container.md`. Round forty's pick, inherited from round thirty-eight,
 where `prd/56` finding 7 recorded it and scoped it out of plan 70 on purpose.

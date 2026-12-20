@@ -1185,3 +1185,423 @@ So the next session does not over-read it, in the same spirit as the first readi
    `Last modified: $Date: 2023/05/24 15:07:30 $`. **That predates [CORE-AAM12]'s 05 November 2026
    publication by over three years and so says nothing about it** — a living specification does not
    accumulate errata, it is edited in place, which is a different and less auditable thing.
+
+---
+
+# Third reading, **2026-12-20** — does a `tablist` constrain its children, must a `tab` control a `tabpanel`, and does a roleless `div` in between break containment?
+
+Read for **plan 73 / `prd/59` step 0**, which is the PRD's own gate: four `role="tab"`/`role="radio"`
+sites in this repo sit with no `tablist`/`radiogroup` anywhere in the tree, and the step that adds the
+containers cannot be specified until three things are known — whether `tablist` constrains what else
+may sit inside it, whether a `tab` that controls no `tabpanel` is a `tab` at all, and whether
+`role="tab"` elements that are **grandchildren** of the `tablist` (a React Native Web horizontal
+`ScrollView` emits a scroll `div` plus a `contentContainer` `div`) satisfy §5.2.7. The third decides
+one of the three groups outright, so it is the one this reading exists for.
+
+**§8 of the first reading already settled the predicate** — `tab` has `Required Context Role: tablist`
+at **MUST** level, `radio` has no required context at all and its grouping is a **SHOULD** — and that
+is **cited here, not re-derived**. This reading starts where §8 stops: at what the MUST actually
+demands of the markup.
+
+## Answers first
+
+1. **`tablist`'s `Required Owned Elements` row is `tab`, and ARIA 1.2 imposes no requirement
+   whatsoever that the other children be absent.** §5.2.6's only RFC-2119 author requirement is the
+   `aria-busy` one, which is about *missing* owned elements, not extra ones. **So a `tablist`
+   containing a heading, a nested group and a prose paragraph is not non-conformant under ARIA 1.2 at
+   either MUST or SHOULD level — there is no clause to violate.** The question's premise fails.
+   **ARIA 1.3 WD adds exactly that MUST, and this is the single biggest divergence this reading
+   found** (non-normative; flagged inline). → finding 16.
+2. **`aria-controls` is *not* required on `tab`. `tab`'s characteristics table has no
+   `Required States and Properties` row at all**, and `aria-controls` reaches it only as an
+   *Inherited* (i.e. global) property. Associating a `tabpanel` is a **SHOULD** (`tabpanel`'s prose),
+   and `tabpanel` itself has **no required context role and no required owner**. **So a `tab` that
+   controls no `tabpanel` is conformant as a `tab` under ARIA 1.2.** → finding 17.
+3. **The spec ANSWERS this, and it answers it in the app's favour: any DOM descendant counts.**
+   [ARIA12] §2 defines an owned element as "any DOM descendant of the element", and §5.2.7's
+   requirement is "contained inside (or **owned by**)". **An intervening roleless `div` does not break
+   §5.2.7 containment.** This is **not** underdetermined, and it does not rest on inference — the
+   definition is a definition, and ARIA 1.3 WD prints the case as a worked example captioned "DOM
+   child with generics intervening". **`aria-owns` is therefore not needed here, and the spec
+   affirmatively tells you not to reach for it**: "If the relationship is represented in the DOM, do
+   not use aria-owns." → finding 18.
+
+**So the gate's outcome is: the containers may hold other content, the tabs need no tabpanel, and the
+ScrollView wrappers are harmless.** Of the three questions the PRD expected to be hard, the third —
+the one it called decisive — is the cleanest.
+
+- **Sources, all fetched and read in full:**
+  1. https://www.w3.org/TR/wai-aria-1.2/ — **Accessible Rich Internet Applications (WAI-ARIA) 1.2**,
+     the current W3C Recommendation. **Normative.** Cited as **[ARIA12]**, same as both readings
+     above. **Re-fetched**: 1,410,696 B, byte-identical in size to the 2026-11-23 and 2026-11-30
+     fetches, same `last-modified`. Every answer above rests on this document alone.
+  2. https://www.w3.org/TR/wai-aria-1.3/ — **WAI-ARIA 1.3**, **W3C Working Draft**.
+     **Non-normative; no standing.** Cited as **[ARIA13-WD]**, on the footing the first reading set,
+     and **every claim drawn from it is labelled inline as a draft claim**. Read only to record
+     agreement or divergence with 1.2 — and it diverges on two of the three questions, which is
+     why it is quoted at length rather than dismissed.
+  3. https://www.w3.org/TR/core-aam-1.1/ — **Core Accessibility API Mappings 1.1**, the current
+     **W3C Recommendation** on that track. Cited as **[CORE-AAM11]**. Read **to confirm it does not
+     answer question 3**, which it does not: it contains the string "generic" **zero times** (ARIA 1.1
+     had no `generic` role to map).
+  4. https://www.w3.org/TR/core-aam-1.2/ — **Core Accessibility API Mappings 1.2**,
+     **Candidate Recommendation Draft**. Cited as **[CORE-AAM12]**, labelled inline. Read for one
+     fact only: what a platform does with the intervening `div` itself (§3.4.3.29).
+- **Not read, deliberately:** the **ARIA Authoring Practices Guide** — it is non-normative author
+  guidance and it is where the "a tab set has tabpanels" expectation actually comes from, so citing it
+  would answer question 2 with the thing question 2 is testing. **[HTML-AAM]** (what role a bare
+  `<div>` gets is HTML's subject), and the **errata page** — the first reading established it records
+  "No substantive errata at present." and this directory's rule is to cite that rather than re-fetch.
+- **Read:** 2026-12-20
+- **Each source's own stated version, status and date, verbatim:**
+  - **[ARIA12]** masthead: `W3C Recommendation 06 June 2023`, `This version:
+    https://www.w3.org/TR/2023/REC-wai-aria-1.2-20230606/`. HTTP `last-modified: Thu, 01 Jun 2023
+    16:15:37 GMT`. Unchanged from both readings above.
+  - **[ARIA13-WD]** masthead: `W3C Working Draft 04 June 2026`, `This version:
+    https://www.w3.org/TR/2026/WD-wai-aria-1.3-20260604/`, `Latest published version:
+    https://www.w3.org/TR/wai-aria-1.3/`. HTTP `last-modified: Tue, 02 Jun 2026 14:01:45 GMT` —
+    two days *before* the date the masthead states. Governed by the `18 August 2025 W3C Process
+    Document`. **Status of This Document**, verbatim: "It is inappropriate to cite this document as
+    other than a work in progress." 1,930,266 B as served.
+  - **[CORE-AAM11]** masthead: `W3C Recommendation 14 December 2017`, `This version:
+    https://www.w3.org/TR/2017/REC-core-aam-1.1-20171214/`. HTTP `last-modified: Mon, 24 Jul 2023
+    06:17:52 GMT`. Identical to the second reading's record. 495,455 B.
+  - **[CORE-AAM12]** masthead: `W3C Candidate Recommendation Draft 16 December 2026`, `This version:
+    https://www.w3.org/TR/2026/CRD-core-aam-1.2-20261216/`. HTTP `last-modified: Wed, 16 Dec 2026
+    08:29:22 GMT`. 814,176 B. **This is not the document the second reading read twenty days ago** —
+    that one was `CRD-core-aam-1.2-20261105`, 815,705 B. **A living specification moved under us
+    inside one month**, which is the second reading's "did not settle" item 4 happening in practice,
+    and is recorded here as evidence for it.
+
+**How it was read, and its limitations.** Same method as the two readings above, deliberately.
+
+1. **Four `curl` fetches, four distinct documents, no redirects followed.** **No `WebFetch`
+   summarisation was used and no model-written paraphrase was carried forward** — every page was
+   de-tagged locally and read as text ([ARIA12] 452,573 B of text, [ARIA13-WD] 516,077 B,
+   [CORE-AAM11] 188,415 B, [CORE-AAM12] 199,314 B).
+2. **Quotation is byte-exact**, from those de-tagged bytes. Emphasis inside a quote is added here and
+   said to be added.
+3. **Every RFC-2119 strength below was verified by its `class="rfc2119"` marker in the raw HTML**,
+   per [ARIA12] §3's own convention, exactly as the second reading did — and for this reading that
+   check is load-bearing twice over, because **the whole of finding 16 is the absence of such a
+   marker**, and finding 17 turns on a row that is absent from a table rather than on prose.
+4. **Characteristics rows were read out of the raw `<th>` cells**, not out of the de-tagged prose, so
+   "`tab` has no `Required States and Properties` row" is a statement about the table's structure and
+   not about what a text dump happened to show.
+5. **Every "the spec is silent" claim came from a search over the whole downloaded file**, with the
+   searched term and its hit count named where it matters.
+6. **Nothing was run in a browser and no screen reader was used, and for question 3 that limit has a
+   specific shape worth naming.** Conformance is argued **from the spec text only**. Whether a given
+   browser's accessibility tree or a given screen reader follows the `tablist` → `tab` relationship
+   through an exposed `generic` object is **a behavioural question this file cannot answer and does
+   not try to** — see finding 18's second half and the closing list. **react-native-web's output was
+   not read either**, so "a scroll `div` plus a `contentContainer` `div`, both roleless" remains an
+   unverified repo-side premise here, as it was in the second reading.
+
+## 16. Finding — `tablist`'s `Required Owned Elements` row is `tab`; **the rule the question expects does not exist in ARIA 1.2. PARTLY — confirmed on the row, FALSIFIED on the requirement.**
+
+**The row, verbatim**, from [ARIA12] §5.4 `tablist role`'s characteristics table:
+
+> | Required Owned Elements: | tab |
+
+(The full table, in the order the spec prints it: `Superclass Role: composite`, `Required Owned
+Elements: tab`, `Supported States and Properties: aria-multiselectable, aria-orientation`,
+`Inherited States and Properties:` [21 entries], `Name From: author`, `Implicit Value for Role:
+Default for aria-orientation is horizontal.`)
+
+**Now what ARIA 1.2 requires of an element that has required owned elements.** §5.2.6
+"Required Owned Elements", quoted whole, because the answer is what is *not* in it:
+
+> Any element that will be owned by the element with this role. For example, an element with the role
+> list will own at least one element with the role listitem.
+>
+> When multiple roles are specified as required owned elements for a role, at least one instance of
+> one required owned element is expected. This specification does not require an instance of each of
+> the listed owned roles. For example, a menu should have at least one instance of a menuitem,
+> menuitemcheckbox, or menuitemradio. The menu role does not require one instance of each.
+>
+> There may be times that required owned elements are missing, for example, while editing or while
+> loading a data set. When a widget is missing required owned elements due to script execution or
+> loading, authors **MUST** mark a containing element with aria-busy equal to true. For example,
+> until a page is fully initialized and complete, an author could mark the document element as busy.
+
+Plus its three notes, verbatim:
+
+> A role that has 'required owned elements' does not imply the reverse relationship. While processing
+> of a role may be incomplete without elements of given roles present as descendants, elements with
+> roles in this list do not always have to be found within elements of the given role. See required
+> context role for requirements about the context where elements of a given role will be contained.
+>
+> An element with a subclass role of the 'required owned element' does not fulfill this requirement.
+> For example, the listbox role requires ownership of an element using the option or group role.
+> Although the group role is the superclass of row, adding an owned element with a role of row will
+> not fulfill the requirement that listbox owns an option or a group.
+>
+> An element with the appropriate implicit WAI-ARIA semantic fulfills this requirement.
+
+**That is the entire section.** It carries **exactly one** RFC-2119 author requirement — the
+`aria-busy` MUST — and that requirement is about owned elements being **missing**, not about other
+content being **present**. The section's own framing is capability and processing ("will own at least
+one", "processing of a role may be incomplete without"), never exclusivity. **Searched: §5.2.6
+contains no "only", no "MUST NOT", and no RFC-2119 keyword other than that one MUST** (verified
+against `class="rfc2119"` in the raw HTML, not against capitalisation).
+
+**So the direct answer to question 1: a `tablist` that contains a heading, a nested group and a prose
+paragraph alongside its tabs violates nothing in ARIA 1.2 — not at MUST level, not at SHOULD level.**
+The requirement runs one way only: at least one `tab` must be owned. The extra children are
+unregulated.
+
+**Two pieces of corroboration, both of the kind finding 8 used.**
+
+- **The spec shows it knows how to limit children when it means to, and it does so by naming the
+  limit in the role's own prose.** [ARIA12] §5.4 `group role`, verbatim: "Authors **SHOULD** use a
+  group to form a logical collection of items in a widget, such as children in a tree widget forming
+  a collection of siblings in a hierarchy. However, when a group is used in the context of a listbox,
+  authors **MUST** limit its children to option elements." (Emphasis in the keywords only, which is
+  the spec's own.) **A child-limiting MUST exists in ARIA 1.2, it is written in prose beside the
+  role, and `tablist` does not have one** — `tablist`'s prose is three SHOULDs about focus management
+  and hiding `tabpanel`s, and nothing else.
+- **Nothing validates it either way.** §9.2's list of what user agents are *not* responsible for
+  includes "Elements that do not correctly observe required child / parent role relationships" — this
+  file's **finding 8** quotes that passage in full and it is cited rather than re-quoted here.
+
+**[ARIA13-WD] — non-normative, and this is where the answer would change.** The draft **renames the
+characteristic** and **adds the missing MUST**. §5.2.6, no longer "Required Owned Elements" but
+**"Allowed Accessibility Child Roles"**, verbatim from the draft:
+
+> A list of roles which are allowed on an accessibility child of the element with this role. If the
+> list is not empty, authors **MUST** only add accessibility children with allowed roles. For example,
+> an element with the role list allows accessibility children with the role listitem, but does not
+> allow accessibility children with the role option. If the list is empty, then there are no
+> restrictions on accessibility child roles.
+>
+> Descendants which are not children of an element ancestor are not constrained by allowed
+> accessibility child roles. For example, an image is not an allowed accessibility child of a list,
+> but it is a valid descendant if it is also a descendant of the list's allowed accessibility child
+> listitem.
+
+and the draft's `tablist` table reads `| Allowed Accessibility Child Roles: | tab |`. **Read together
+that is a MUST that a `tablist` have no accessibility children other than `tab`s** — the exact rule
+ARIA 1.2 lacks. **It is a Working Draft and binds nothing today**, and it is recorded here for one
+practical reason: a `tablist` built now with a heading inside it is conformant under the
+Recommendation and would become non-conformant under the draft as it currently stands. That is a
+design input, not a requirement.
+
+**Adjacent fact, recorded because the table was open.** **`tablist` has no `Accessible Name Required`
+row** in either [ARIA12] or [ARIA13-WD] — its rows are as listed above, `Name From: author`, and no
+name-required characteristic. `tabpanel` does have `Accessible Name Required: True`; `tab` has it in
+**[ARIA13-WD] but not in [ARIA12]**. **So naming a `tablist` container is not something ARIA 1.2
+requires**; where this repo names one it is doing so on authoring-practice grounds, and the comment
+should say so rather than cite the spec for a requirement that is not there.
+
+## 17. Finding — `aria-controls` is **not required on `tab`**; associating a `tabpanel` is a **SHOULD**, and a `tab` that controls nothing is conformant as a `tab`. **CONFIRMED.**
+
+**`tab`'s characteristics table, by its rows, read out of the raw `<th>` cells** — [ARIA12] §5.4:
+
+> | Characteristic | Value |
+> | Superclass Role: | sectionhead, widget |
+> | Required Context Role: | tablist |
+> | Supported States and Properties: | aria-disabled, aria-expanded, aria-haspopup, aria-posinset, aria-selected, aria-setsize |
+> | Inherited States and Properties: | [21 entries, including aria-controls] |
+> | Name From: | contents, author |
+> | Children Presentational: | True |
+> | Implicit Value for Role: | Default for aria-selected is false. |
+
+**There is no `Required States and Properties` row.** Not an empty one — the row is absent from the
+table. `tab` requires no state or property at all, and the only thing §5.2.2 ("Content authors
+**MUST** provide a non-empty value for required states and properties") could bite on is an empty
+list. **`aria-controls` appears on `tab` only under `Inherited States and Properties`**, which is the
+global grant: `aria-controls` is one of the 21 global attributes this file's **finding 9** lists, and
+its own characteristics table reads `| Used in Roles: | All elements of the base markup |` with
+**no RFC-2119 requirement anywhere in its definition**. Supported — in the plainest sense, merely
+allowed on everything — not required.
+
+**What the spec does ask for, and at what strength.** [ARIA12] §5.4 `tabpanel role`, verbatim:
+
+> Authors **SHOULD** associate a tabpanel element with its tab, either by using the aria-controls
+> attribute on the tab to reference the tab panel, or by using the aria-labelledby attribute on the
+> tab panel to reference the tab.
+
+and `tab`'s own prose, verbatim: "Authors **SHOULD** ensure the tabpanel associated with the
+currently active tab is perceivable to the user." **Both SHOULD, and the first is satisfiable two
+ways**, only one of which is `aria-controls`.
+
+**And the relationship is not required in the other direction either.** **`tabpanel`'s characteristics
+table has no `Required Context Role` row and no `Required Owned Elements` row** — its rows are
+`Superclass Role: section`, `Inherited States and Properties:`, `Name From: author`,
+`Accessible Name Required: True`, and nothing else. **So ARIA 1.2 does not require a `tabpanel` to
+live in or be owned by anything, and does not require a `tab` to point at one.** Searched: every
+RFC-2119 occurrence of "tabpanel" in [ARIA12] is a SHOULD (five hits, all quoted or cited above).
+
+**So the practical answer the plan needs: yes — under ARIA 1.2, a `role="tab"` that filters a grid in
+place, or switches which section of one list is shown, and controls no `tabpanel`, is a conformant
+`tab`.** The MUST on it is §8's required context, and nothing more. Note what this does *not* say:
+`tab`'s description ("A grouping label providing a mechanism for selecting the tab content that is to
+be rendered to the user") plainly imagines a panel, but a description is not a requirement and this
+file does not promote one to a requirement.
+
+**[ARIA13-WD] — non-normative, and it diverges here too, more sharply than at finding 16.** The draft
+adds to `tab`'s prose, verbatim:
+
+> Authors **MUST** ensure that if a tab is active, a corresponding tabpanel that represents the
+> active tab is rendered.
+
+**That is a new MUST with no counterpart in the Recommendation**, and it is the one that would make
+these two sets of tabs non-conformant as tabs. The draft also softens the association clause's "or"
+to "and/or" ("by using the aria-controls attribute on the tab to reference the tab panel, and/or by
+using the aria-labelledby attribute on the tab panel to reference the tab") and keeps it a SHOULD, and
+**still has no `Required States and Properties` row on `tab`** — so even in the draft `aria-controls`
+is not required. **Today's answer is unchanged: conformant.** But a reader of this repo in two years
+should know that the standard is moving against a panel-less tab, and that if 1.3 reaches
+Recommendation with that sentence intact, `role="tab"` becomes the wrong role for a filter chip
+rather than merely an under-decorated one.
+
+## 18. Finding — §5.2.7 containment **is satisfied through an intervening roleless element**. The spec answers this; it is **CONFIRMED, not underdetermined** — but only as a matter of conformance.
+
+**§5.2.7 "Required Context Role", verbatim and whole** ([ARIA12]):
+
+> The required context role defines the owning container where this role is allowed. If a role has a
+> required context, authors **MUST** ensure that an element with the role is contained inside (or
+> owned by) an element with the required context role. For example, an element with role listitem is
+> only meaningful when contained inside (or owned by) an element with role list.
+
+with its two notes, verbatim:
+
+> A role that has 'required context role' does not imply the reverse relationship. While an element
+> with the given role needs to appear within an element of the listed role(s) in order to be
+> meaningful, elements of the listed roles do not always need descendant elements of the given role in
+> order to be meaningful. See required owned elements for requirements about elements that require
+> presence of a given descendant to be processed properly.
+>
+> An element with the appropriate implicit WAI-ARIA semantic fulfills this requirement.
+
+**The decisive text is not in §5.2.7 — it is the definition §5.2.7 uses.** [ARIA12] §2
+"Important Terms", verbatim, both halves of the pair:
+
+> **Owned Element**
+> An 'owned element' is any DOM descendant of the element, any element specified as a child via
+> aria-owns, or any DOM descendant of the owned child.
+>
+> **Owning Element**
+> An 'owning element' is any DOM ancestor of the element, or any element with an aria-owns attribute
+> which references the ID of the element.
+
+(Emphasis on the term names is the spec's own formatting; the sentences are verbatim.) **"Any DOM
+descendant", not "child". "Any DOM ancestor", not "parent".** §5.2.7's "contained inside (or owned
+by)" is therefore satisfied by descent at any depth, and the parenthetical is not a narrowing — it is
+the clause that *adds* `aria-owns` to a relationship the DOM already gives.
+
+**So: the `role="tab"` elements in `recommend.tsx` that are grandchildren of the `tablist`, with a
+React Native Web scroll `div` and a `contentContainer` `div` in between, satisfy the MUST — provided
+those wrappers are genuinely roleless.** One caveat stated precisely rather than hedged: the
+definition is about DOM descent and nothing else, so **the only thing that could break it is a
+wrapper that carries a conflicting role, not a wrapper that carries none**. Searched: [ARIA12]
+contains no clause anywhere making a required context role contingent on directness, no use of
+"direct child" or "immediate" in §5.2.6 or §5.2.7, and the only MUST about structure in the vicinity
+is the `aria-owns` uniqueness one quoted below.
+
+**[ARIA13-WD] prints the case as a worked example — non-normative, and it is the clearest statement
+of the answer in either document.** Under the renamed §5.2.6, after "Examples of valid ways to mark up
+allowed accessibility child roles include:", the draft gives four, captioned in its own words:
+"Direct DOM child" (Example 5), **"DOM child with generics intervening"** (Example 6), "Direct
+aria-owns relationship" (Example 7), and "aria-owns relationship with generics intervening"
+(Example 8). Example 6, verbatim:
+
+> ```
+> <div role="listbox">
+>   <div>
+>     <div role="option">option text</div>
+>   </div>
+> </div>
+> ```
+
+**The draft calls that valid in a caption it wrote for the purpose.** It is a Working Draft and proves
+nothing about ARIA 1.2 — but ARIA 1.2's own definition already says the same thing, and the draft's
+agreement is worth recording precisely because findings 16 and 17 record the draft *disagreeing*.
+
+**`aria-owns`, the alternative route, and why not to take it.** [ARIA12] §6.7, `aria-owns property`,
+verbatim:
+
+> Identifies an element (or elements) in order to define a visual, functional, or contextual
+> parent/child relationship between DOM elements where the DOM hierarchy cannot be used to represent
+> the relationship. See related aria-controls.
+>
+> The value of the aria-owns attribute is a space-separated ID reference list that references one or
+> more elements in the document by ID. The reason for adding aria-owns is to expose a parent/child
+> contextual relationship to assistive technologies that is otherwise impossible to infer from the
+> DOM.
+>
+> If an element has both aria-owns and DOM children then the order of the child elements with respect
+> to the parent/child relationship is the DOM children first, then the elements referenced in
+> aria-owns. If the author intends that the DOM children are not first, then list the DOM children in
+> aria-owns in the desired order. Authors **SHOULD NOT** use aria-owns as a replacement for the DOM
+> hierarchy. If the relationship is represented in the DOM, do not use aria-owns. Authors **MUST**
+> ensure that an element's ID is not specified in more than one other element's aria-owns attribute at
+> any time. In other words, an element can have only one explicit owner.
+
+**"If the relationship is represented in the DOM, do not use aria-owns" is not advice this repo can
+take or leave** — it sits beside a SHOULD NOT, it would require inventing stable IDs for every tab,
+and on React Native Web those IDs would have to survive re-render. **The route exists and is the wrong
+one here.**
+
+**The half the spec does not answer, stated as its own thing.** Conformance is settled; **exposure is
+not**. The intervening `div` is not pruned from the platform tree — [CORE-AAM12] §3.4.3.29 maps the
+`generic` role to `Role: ROLE_SYSTEM_GROUPING` / `Role: IA2_ROLE_SECTION` and `Control Type: Group`
+(CR Draft, labelled), and [ARIA12]'s own `generic role` prose says so in terms, verbatim: "unlike
+elements with role presentation, generic elements are exposed in accessibility APIs so that assistive
+technologies can gather certain properties such as layout and bounds." **So in the platform tree the
+`tab` is a grandchild of the `tablist` with a group object in between, and whether a given screen
+reader reports "tab 1 of 3" through that is a question no specification here answers** —
+[CORE-AAM11] contains "generic" **zero times**, and [CORE-AAM12] maps the role without saying
+anything about relationships computed across it. **This reading declines to reason to an answer on
+that**, in the same terms the second reading declined item 3 of its own list. **The markup is
+conformant; the announcement is unverified.**
+
+---
+
+## What this third reading did **not** settle
+
+So the next session does not over-read it, in the same spirit as the two lists above:
+
+1. **Whether any screen reader announces set position through the intervening `generic`.** Finding 18
+   settles conformance and says so; it does not say what NVDA, VoiceOver or TalkBack reports for a
+   `tab` whose platform-tree parent is a group object rather than the tab list. **No specification
+   answers this**, [CORE-AAM11] has nothing to map and [CORE-AAM12] maps the role without saying
+   anything about relationships across it. **The only thing that would settle it is a measurement** —
+   a browser's own accessibility-tree inspector at minimum, a real screen reader properly. **No device
+   here can install TalkBack**, which the second reading already recorded, so this cannot become a
+   check the user runs on Android.
+2. **What react-native-web actually emits for a horizontal `ScrollView`.** "A scroll `div` plus a
+   `contentContainer` `div`, both with no `role` and no conflicting ARIA attribute" is the premise
+   finding 18 is conditioned on, and **it was not verified** — it is a repo question, not a spec
+   question, and it belongs to the plan. **If either wrapper carries a role**, finding 18's one
+   caveat applies and the answer changes; if either carries only a global attribute, nothing in
+   §5.2.7 cares.
+3. **The `radio`/`radiogroup` half was not re-read, by design.** §8 settles that `radio` has no
+   required context role and that grouping it is a **SHOULD**, and plan 73's q1 answer scoped the step
+   to the MUST-level `tab` sites. **So nothing here speaks to whether `radiogroup` constrains its
+   children** — its `Required Owned Elements` row was not opened, and finding 16's reasoning about
+   §5.2.6 is general but its quoted row is `tablist`'s. **Do not assume the radio sites inherit
+   finding 16** without reading `radiogroup`'s own table.
+4. **[ARIA13-WD]'s "accessibility child" is not defined in its terminology section.** §2 of the draft
+   says "While some terms are defined in place, the following definitions are used throughout this
+   document", and **"accessibility child", "accessibility parent" and "accessibility descendant" are
+   not among the terms it then lists** — the draft has **dropped** [ARIA12]'s "Owned Element" and
+   "Owning Element" definitions entirely (searched: zero hits outside its own change log) and replaced
+   them with a term it illustrates by example rather than defines. **So how a generic, a `presentation`
+   element or an `aria-hidden` subtree figures in computing an accessibility child is, in the draft,
+   genuinely underdetermined**, and this reading does not guess. It matters only if 1.3 advances; under
+   ARIA 1.2 the DOM-descendant definition in finding 18 is unambiguous and governs.
+5. **Only `tab`, `tablist`, `tabpanel`, `group` and `generic` had their characteristics tables
+   opened.** Finding 16's claim that §5.2.6 imposes no exclusivity requirement is a claim about
+   §5.2.6, verified there; **no other role's prose was searched for a child-limiting sentence of the
+   kind `group` carries**, so "only `group` has one" is **not** claimed here and must not be read out
+   of it.
+6. **[CORE-AAM12] moved between the second reading and this one** — `20261105` → `20261216`, 815,705 B
+   → 814,176 B — and **the diff was not read**. The one fact taken from it here (§3.4.3.29's `generic`
+   mappings) was read in the current version only. This is the second reading's own warning about
+   living specifications arriving twenty days later; **a Core-AAM citation in this repo should be
+   re-resolved, not trusted by section number.**
+7. **The errata were not re-fetched**, on the directory's standing rule — the first reading
+   established "No substantive errata at present.", and that record is as old as the second reading
+   says it is.

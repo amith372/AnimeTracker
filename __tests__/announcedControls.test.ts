@@ -513,3 +513,140 @@ describe('what plan 68 must not have touched', () => {
     expect(read(DETAIL)).toContain('Cover art and summary for ');
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// Plan 73 (prd/59-four-roles-with-no-container.md), q1 (a) and q5 (a): every `role="tab"` in the app
+// sat with NO container role anywhere in the repo -- `grep -rn "tablist\|radiogroup" app/ src/`
+// returned nothing. `tab`'s Required Context Role is `tablist` at **MUST** level, so these were a
+// conformance failure rather than an omission; docs/research/aria-state-attributes.md §8 owns that,
+// and the third reading (findings 16-18, 2026-12-20) settled the three things §8 did not.
+//
+// **Only the `tab` sites are contained. The two `radio` sites are deliberately left**, their
+// grouping being a SHOULD rather than a MUST (§8 again) and `AddSeriesDialog`'s rows each already
+// announcing two radios -- a `radiogroup` there would own both, and plan 70 looked at hiding Paper's
+// inner one and declined. q1 (a); the shortfall is recorded, not fixed.
+//
+// **Why the assertion is (file, LABEL) pairs and not "a file with a tab also has a tablist".** The
+// containment form cannot clear q5 (a)'s bar, which is plan 53 q6's rule: the test is not written
+// unless it fails on **each site's container removed separately**. `index.tsx` holds TWO groups but
+// only one `accessibilityRole="tab"` literal, in the shared `WebFilterRow` -- so under the
+// containment form, deleting the Count container leaves the Status one and the file still "has a
+// tablist". One of the three mutations would survive and the test would be reporting on two sites
+// while appearing to cover three. Pairing each container with the name q3 (a) gave it is what makes
+// all three independently falsifiable, and it is not prd/59 q5 (c)'s pinned count either: it names
+// WHICH groups must exist, so adding a fourth screen does not make it red.
+//
+// **`read()` strips comments, and here that is load-bearing rather than hygiene:** the three source
+// comments this plan wrote say "tablist" about a dozen times between them, so against raw text every
+// assertion below would pass on prose alone.
+const RECOMMEND = 'app/(tabs)/recommend.tsx';
+
+/** The three groups plan 73 contains, each as [file, accessible name]. Derived from the screens, not
+ * from the PRD, which undercounted: prd/59 finding 4 says four sites and the fifth group -- the
+ * Library's conditionally-mounted Count set -- is the one it missed. */
+const EXPECTED_TABLISTS: ReadonlyArray<readonly [string, string]> = [
+  [LIBRARY, 'Status'],
+  [LIBRARY, 'Count'],
+  [RECOMMEND, 'Catch up sections'],
+];
+
+/**
+ * The opening JSX tag that each `accessibilityRole="tablist"` sits in, so a container can be read
+ * together with its label. Expands back to the `<` and forward to the matching `>`, tracking brace
+ * depth so a `style={{...}}` or an arrow function in the same tag cannot end it early.
+ */
+function tablistTags(source: string): string[] {
+  const out: string[] = [];
+  for (const m of source.matchAll(/accessibilityRole="tablist"/g)) {
+    const open = source.lastIndexOf('<', m.index);
+    let depth = 0;
+    let end = m.index!;
+    for (let i = open; i < source.length; i++) {
+      const c = source[i];
+      if (c === '{') depth++;
+      else if (c === '}') depth--;
+      else if (c === '>' && depth === 0) {
+        end = i;
+        break;
+      }
+    }
+    out.push(source.slice(open, end + 1));
+  }
+  return out;
+}
+
+describe('every role="tab" in the app sits inside a tablist', () => {
+  // Non-vacuity before anything else: if the walk or the comment-stripper stopped working, every
+  // assertion below would pass over an empty set. prd/56's own census guard, same reason.
+  it('reads the screens at all', () => {
+    expect(allSources().length).toBeGreaterThan(20);
+    expect(read(LIBRARY)).toContain('WebFilterRow');
+    expect(read(RECOMMEND)).toContain('CatchUpKindTabs');
+  });
+
+  // The three containers, each identified by the name q3 (a) gave it. This is the arm that makes
+  // each site independently falsifiable -- see the header for why containment alone cannot.
+  it('the three containers exist, each with its own accessible name', () => {
+    const found = new Set<string>();
+    for (const [file] of EXPECTED_TABLISTS) {
+      for (const tag of tablistTags(read(file))) {
+        const label = /accessibilityLabel="([^"]+)"/.exec(tag);
+        if (label) found.add(`${file} :: ${label[1]}`);
+      }
+    }
+    expect([...found].sort()).toEqual(EXPECTED_TABLISTS.map(([f, l]) => `${f} :: ${l}`).sort());
+  });
+
+  // The tree-wide invariant, over the walk rather than a hand-list, so a NEW screen that adds a tab
+  // role is caught too. This is the claim prd/59's criterion 2 actually makes.
+  it('no file carries a tab role without a tablist', () => {
+    const offenders = allSources()
+      .filter(([, src]) => src.includes('accessibilityRole="tab"') && !src.includes('"tablist"'))
+      .map(([path]) => `${path} has role="tab" and no tablist -- tab's required context is a MUST`);
+    expect(offenders).toEqual([]);
+  });
+
+  // prd/59 edge case 3: the two Library groups are SIBLINGS, and getting the Status wrapper's
+  // boundary wrong nests one tablist inside the other -- which would claim the Count set is part of
+  // the Status set. Proven by there being a closing tag between them.
+  it('the Library\'s two tablists are siblings, not nested', () => {
+    const src = read(LIBRARY);
+    const status = src.indexOf('accessibilityLabel="Status"');
+    const count = src.indexOf('accessibilityLabel="Count"');
+    expect(status).toBeGreaterThan(-1);
+    expect(count).toBeGreaterThan(status);
+    expect(src.slice(status, count)).toContain('</View>');
+  });
+
+  // **Criterion 4, and this arm exists because a mutation survived without it.** Adding a wrapper to
+  // carry a role must not change the layout, and the Status rows took their 2px spacing from
+  // `webFilterColumnContent` when they were its direct children. Wrapping them moved that spacing to
+  // `webFilterTablist`, so the two have to stay equal -- and dropping the wrapper's `gap` was
+  // invisible to every other assertion here, since nothing else reads a style. The claim is the
+  // EQUALITY rather than the literal: a repo-wide restyle may change both, and should.
+  it('the Status tablist keeps the row spacing it took over from its parent', () => {
+    const src = read(LIBRARY);
+    const parent = /webFilterColumnContent: \{[^}]*gap: (\d+)/.exec(src);
+    const wrapper = /webFilterTablist: \{[^}]*gap: (\d+)/.exec(src);
+    expect(parent).not.toBeNull();
+    expect(wrapper).not.toBeNull();
+    expect(wrapper![1]).toBe(parent![1]);
+  });
+
+  // Criterion 3: no DOM element may change. react-native-web picks the element from the role via
+  // `roleComponents`, and neither of these roles is in it -- 19 entries, measured 2026-12-20 against
+  // the installed react-native-web 0.21.2 (modules/AccessibilityUtil/propsToAccessibilityComponent).
+  // So a `View` with role="tablist" stays a div carrying an attribute. Asserted here because the
+  // claim is the whole reason this plan could add a container role without a visual review, and
+  // prd/59 finding 2 records it as the entry's named hazard FALSIFIED.
+  it('neither container role is one react-native-web swaps the element for', () => {
+    const rnw = readFileSync(
+      join(repoRoot, 'node_modules/react-native-web/dist/modules/AccessibilityUtil/propsToAccessibilityComponent.js'),
+      'utf8',
+    );
+    const table = rnw.slice(rnw.indexOf('var roleComponents'), rnw.indexOf('var emptyObject'));
+    expect(table).toContain('listitem');
+    expect(table).not.toContain('tablist');
+    expect(table).not.toContain('radiogroup');
+  });
+});
