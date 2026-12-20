@@ -2134,7 +2134,7 @@ check the user runs, and stop.
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
 > **Round fifty-three is written: `prd/91`, plan 91, 2026-12-19.** So the next one to write is round
-> fifty-four's, and **TWO PRDs await sign-off: 73 and 86.**
+> fifty-four's, and **ONE PRD awaits sign-off: 73 — the last one on the list.**
 > ⚠️ **Round fifty-three claimed NO LETTER under any answer**, so `CH` is still free — the third
 > round running, after fifty-one and fifty-two. **Plan 89's sign-off on 2026-12-20 claimed none
 > either, so that is the fourth**; `CG` went to plan 88 and `CH` is untouched.
@@ -2142,7 +2142,13 @@ check the user runs, and stop.
 > was signed off and built **by a concurrent session** (`2b51ee5`), and plan 89 was signed off and
 > built in the sitting that is writing this line. Neither wrote a PRD, so **round fifty-four is still
 > the next one to write** — the list shrank by two sign-offs rather than by a round spending itself,
-> which is the first time that has happened twice in one day.
+> which is the first time that has happened twice in one day. **THEN PLAN 86 WENT THE SAME WAY, in
+> the same sitting as 89, taking the list from four to ONE in a day without a single round being
+> written.** Plan 86 claimed `CE` and struck it (q1 (b) changes nothing a user can see), so **`CE` is
+> spent as a claim with no body** — the `BN` precedent — and `CH` is still the next free letter.
+> ⚠️ **`prd/73` is the last one waiting, and it is NOT like the three just signed:** its step 0 is a
+> TalkBack run, which is an act of the user's, so it cannot be signed and built inside one sitting
+> the way three documents-and-comments plans were.
 > ⚠️ **THIS BLOCK WENT STALE WITHIN THE HOUR, BY ITS OWN AUTHOR, AND BOTH HALVES OF WHAT IT SAID
 > ARE NOW WRONG.** It read *"the sitting that wrote it was asked for a planning stage and nothing
 > else, so unlike the two rounds before it, it did not then spend itself on a sign-off: the waiting
@@ -4894,40 +4900,38 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   and `browse:` was scoped out because poisoning it reaches one screen rather than *stored* state.
   **Read `20261126000000`'s header before widening those policies**; it is written for exactly that
   reader.
-- **`user_library_meta.last_sync_at` is written in two places and read in none — found by round
-  forty-three, 2026-11-29, deliberately NOT folded into plan 76. RE-MEASURED 2026-12-14 (round
-  forty-eight) and it STILL HOLDS, which is why it was promoted rather than struck** — see the
-  figures below for what moved. `AnimeRepository.ts`:**620** (`markInitialImportComplete`) and
-  :**794** (the additive sync's bookkeeping) both write it; a full-repo grep returns **ten** hits and
-  **not one of them is a read** — the other eight are the column definition
-  (`20260812000000_direct_postgres.sql`:114), the two writes' own comments (:614, :786),
-  `SPECS.md`:**81**, and three in `prd/62`, which is the PRD that found it and did not take it.
-  ⚠️ **Every figure in the original sentence had drifted** — both line numbers by ~160 lines, the
-  grep count from six to ten, and `SPECS.md`:72 to :81 — **and not one of the drifts changes the
-  finding**, which is the distinction worth keeping: a stale citation is a repair, a stale *fact* is
-  a retirement, and these are the first kind. **This is the same shape as the
-  error guardrail #6 records in as many words** about `user_metadata.mal_user_id` ("written in
-  four places and read in none"), which is the precedent for what to do about it. It is also
-  **misnamed for the one job anyone would want it for**: it means "when the user last pressed
-  Check for new seasons", never "when the sweep last ran".
-  ⚠️ **THE CLAUSE THAT FOLLOWED THAT ONE IS NOW FALSE, and its correction is what makes this entry
-  worth a PRD rather than a line.** It said *"the cron path writes no timestamp anywhere, which is
-  why `prd/52` q1 (has the monthly-sync cron ever fired at all?) cannot be answered from this
-  machine"*. **`20261211000000_sweep_rotation.sql` (plan 81, 2026-12-11) added
-  `mal_accounts.last_swept_at` and `series.last_swept_at`, and `mal-monthly-sync` stamps both**
-  (`index.ts`:330 and :355) — so the cron now records exactly when it last looked at each account,
-  and that migration's own header says in terms that "when was this account last looked at" is a
-  question worth being able to answer. `prd/52` q1's conclusion survives, but **for a different
-  reason**: the fact is recorded and the obstacle is that reading it needs the SQL editor nobody
-  here has, not that nothing writes it.
-  **So the shape changed while this entry sat still.** There is now a column on `mal_accounts` that
-  genuinely means "when the sweep last ran", and `user_library_meta.last_sync_at` is a
-  similar-sounding neighbour that means something else and has no reader — which is a sharper
-  defect than "written twice, read never", and a worse one to leave for whoever next needs a sync
-  time.
-  **Kept out of plan 76 on purpose:** it reaches a client
-  repository, a migration and `SPECS.md` §6, and folding it would make a one-screen plan a
-  three-layer one — the standing lesson. Plan 76's q5 can pull it in; the default is no.
+- ✅ **CLOSED 2026-12-20 — BUILT. `user_library_meta.last_sync_at` is written in two places and read
+  in none — found by round forty-three, 2026-11-29, deliberately NOT folded into plan 76, promoted
+  2026-12-14 after a re-measure that held.** It is `prd/86-the-timestamp-nobody-reads.md` and
+  **plan 86**, round forty-eight's pick, and it has since been signed off and built; its heading
+  carries the state, per the legend above.
+  **Three things a later round needs from here rather than from the PRD.**
+  **First, the answer was (b) — the column stays, written on purpose and read by nothing on
+  purpose**, the `privacy_notice_accepted_at` precedent on this same table. So "written and never
+  read" is now twice-decided here and is **not** by itself a defect to sweep; a future round finding
+  a third such column should expect to argue, not assume.
+  **Second, the real defect was the NEAR-SYNONYM, not the dangling write, and it is demonstrated
+  rather than hypothetical.** `mal_accounts.last_swept_at` (plan 81) means "when the sweep last ran"
+  and is *ordered by* in `mal-monthly-sync` to choose each run's work list; this one means "when the
+  user last pressed a button". **Plan 76 step 1 then shipped `malLinkLoss.ts` one letter from an
+  existing `malLinkLost.test.ts` and was renamed rather than committed — caught only because this
+  PRD had been read the day before.** Both write sites and `SPECS.md` now name the other column by
+  path.
+  **Third, `prd/52` q1 (has the cron ever fired) survives for a DIFFERENT reason than this entry
+  used to give.** It is no longer "nothing writes it" — the fact is recorded; the obstacle is that
+  reading it needs the SQL editor nobody here has.
+  **No check**: `CE` was claimed by this PRD on 2026-12-14 and is **spent as a claim with no body
+  ever written**, the `BN` precedent exactly — not returned to the pool, since `CF` and `CG` were
+  claimed after it. `CH` is still the next free letter.
+- **`user_library_meta.updated_at` is `not null default now()` and read by nothing — RECORDED
+  2026-12-20 by plan 86 q6, EXPLICITLY UNMEASURED.** The column exists
+  (`20260812000000_direct_postgres.sql`:115) and no code in `src/` or `app/` selects it, which is as
+  far as this line goes. **It is deliberately not plan 86's subject**: folding a second column into a
+  one-column plan is how a plan becomes a schema audit, the standing lesson, and plan 88 is the
+  demonstration that a second dead column deserves its own measurement rather than a ride on the
+  first. **Whoever takes it must measure it from scratch** — in particular whether Postgres or
+  PostgREST maintains it, which nobody has checked, and which would make "unread by our code"
+  the wrong question.
   **PROMOTED 2026-12-14 — it is `prd/86-the-timestamp-nobody-reads.md` and plan 86 now, round
   forty-eight's pick. Read the PRD's findings beside this entry, not instead of it: three of its
   clauses did not survive measurement, and they are corrected above rather than deleted.**
@@ -5436,7 +5440,7 @@ does not take it.
 ⚠️ **The PRD corrects plan 83's own measurement, in the direction that strengthens it.** That grep over `__tests__/` returned nothing on 2026-12-11 and returns one hit now: `__tests__/malAccountPassword.test.ts`:82 **depends on** `docs/setup.md`'s record that "Confirm email" is off, which is a test's correctness resting on an unguarded document. It landed the same day the grep was measured empty.
 
 
-# Plan 86 — The timestamp nobody reads · **AWAITING SIGN-OFF, written 2026-12-14.** Round forty-eight's pick. Seven questions, **q1 asked alone as a step-0 gate** — it decides whether this is a deletion, a documented records value, a decline or a new screen reader, and **q1 (c) is DECLINING, offered as a live option because this repo has already decided once that an unread column on this very table is correct.** Check `CE` claimed. No new dependency, no Edge Function touched, no domain logic moved, and under three of the four answers no screen changes at all. A migration only under q1 (a), written and not pushed.
+# Plan 86 — The timestamp nobody reads · ✅ **SIGNED OFF AND BUILT 2026-12-20 — all seven questions as recommended, q1 (b), and every step this plan has under that answer. NO CHECK, so `CE` is spent as a claim with no body ever written.** **q1 (b)** at the step-0 gate: `user_library_meta.last_sync_at` stays, **written on purpose and read by nothing on purpose** — the `privacy_notice_accepted_at` precedent on this same table applied a second time. **(a) dropping it, (c) declining outright and (d) giving it a reader were each offered as live options and none was taken**; (c) in particular is not a formality here, the repo having already decided once that an unread column on this table is correct. Then **q3 option 3** the disambiguation lands in BOTH the code and the spec, different halves for different readers; **q4** `SPECS.md` corrected; **q5 no test**; **q6** `updated_at` stays out as an explicitly unmeasured pool line; **q7 option 1** no check. No migration, no new dependency, no Edge Function touched, no domain logic moved, no screen changed, and the test count did not move — which is this plan's own gate for having stayed in scope. ⚠️ **THE DEFECT IS THE NEAR-SYNONYM, NOT THE DANGLING WRITE — AND IT IS DEMONSTRATED, WHICH THE PRD COULD NOT YET SAY.** `mal_accounts.last_swept_at` (plan 81) means "when the sweep last ran" and is **ordered by** in `mal-monthly-sync` to choose each run's work list; `last_sync_at` means "when the user last pressed a button" and has no reader. **Two days after this PRD was written, plan 76 step 1 shipped `src/domain/malLinkLoss.ts` ONE LETTER from the existing `__tests__/malLinkLost.test.ts` and was renamed rather than committed — caught only because this PRD had been read the day before**, and `src/domain/sweepDropout.ts`:11 cites `prd/86` by name for the class. So criterion 2 was the right thing to insist on under every answer, including the decline. ⚠️ **AND `SPECS.md`'s BULLET WAS WRONG IN BOTH DIRECTIONS, WHICH q4 AS WRITTEN DID NOT REACH.** It named `last_sync_at` — the one column nothing reads — and named **neither `privacy_consented_at` nor `privacy_notice_version`**, the two every privacy gate compares, anywhere in the file. The bullet now lists all seven columns by whether anything reads them. ⚠️ **Three of the PRD's figures had drifted AGAIN, the third drift this entry has had, and none changes the finding:** the writes are `AnimeRepository.ts`:**646** and :**820** (not :620/:794), the spec sentence was `SPECS.md`:**88** (not :81), and the records-value precedent is at **:632-633** (not :604-607). **A fourth figure is now false rather than drifted:** a migration under (a) would have been the **seventh** pending, not the "first" this file's register entry claimed — six are unpushed since the 26/26 push of 2026-12-06, including plan 88's own DROP, whose check `CG` is push-gated too. **That changed (a)'s price and is one reason (b) reads better now than it did on 2026-12-14.** **Plan 88 is NOT the precedent it looks like**: `prd/88` separates the cases in terms — its column was *neither written nor read*, this one is written twice. Gate: `npx tsc --noEmit` clean, full suite green, and `__tests__/persistedQueries.test.ts`'s three pinned `LibraryMeta` keys did not have to move, which is the evidence the column really was outside the persisted shape. · Previously: **AWAITING SIGN-OFF, written 2026-12-14.** Round forty-eight's pick. Seven questions, **q1 asked alone as a step-0 gate** — it decides whether this is a deletion, a documented records value, a decline or a new screen reader, and **q1 (c) is DECLINING, offered as a live option because this repo has already decided once that an unread column on this very table is correct.** Check `CE` claimed. No new dependency, no Edge Function touched, no domain logic moved, and under three of the four answers no screen changes at all. A migration only under q1 (a), written and not pushed.
 
 `prd/86-the-timestamp-nobody-reads.md`. ⚠️ **IT CORRECTS THE POOL ENTRY IT CAME FROM — THE FIFTH ROUND RUNNING AN INHERITED ENTRY NEEDED CORRECTING RATHER THAN BUILDING FROM.** The core finding holds (`user_library_meta.last_sync_at` is written at `AnimeRepository.ts`:620 and :794 and read by nothing — `fetchLibraryMeta`:573 names three columns and this is not one of them). Three things around it did not hold.
 

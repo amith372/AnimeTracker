@@ -84,10 +84,29 @@ client-generated integers (a real, app-wide type change from the pre-cutover loc
 - `watched_arc_keys: jsonb` — per-arc watched state for the one entry that has arcs (One Piece); see `src/domain/arcs.ts`.
 - `unique(series_id, mal_id)`
 
-**`user_library_meta`** — singleton row per account, `initial_import_completed_at`,
-`last_sync_at`. Replaces the old per-device "has this device imported yet" flag — being per-account
-rather than per-device is what lets signing into an already-imported account on a second device (or
-browser) skip straight to the Library instead of re-running onboarding.
+**`user_library_meta`** — singleton row per account. Replaces the old per-device "has this device
+imported yet" flag — being per-account rather than per-device is what lets signing into an
+already-imported account on a second device (or browser) skip straight to the Library instead of
+re-running onboarding. **Seven columns, and which of them anything READS is the part worth knowing**
+(corrected 2026-12-20, plan 86 q4: this bullet named only the one column nothing reads and neither of
+the two every privacy gate compares).
+
+- **Read:** `initial_import_completed_at` (the Library-vs-Reconcile onboarding gate),
+  `privacy_consented_at` (the earliest acceptance, never overwritten) and `privacy_notice_version`
+  (what every consent gate compares). These three, and only these, are what `fetchLibraryMeta`
+  selects and what the `LibraryMeta` domain type carries.
+- **Written and deliberately never read:** `privacy_notice_accepted_at`, a records value — selecting
+  a column no gate consults would only invite one — and `last_sync_at`.
+- ⚠️ **`last_sync_at` is not the sync timestamp you are looking for.** It means *"when the user last
+  pressed a button that read their list"* — stamped at the end of onboarding import and by "Check for
+  new seasons", read by nothing. **The column that means "when the sweep last ran" is
+  `mal_accounts.last_swept_at`**, which the monthly-sync function stamps *and orders by* to choose
+  each run's work list. Two similar names over two different facts, one load-bearing and one not;
+  reaching for the wrong one is a real hazard rather than a hypothetical, having already cost a
+  rename once. `last_sync_at`'s own history is also not trustworthy: null means any of "no sync
+  recorded", "a guest" or "predates the column".
+- `updated_at` — `not null default now()`, and also read by nothing. Not measured by plan 86 and
+  explicitly not its subject.
 
 **`taste_profiles`** — one row per account (`user_id` PK), holding the model-generated taste
 description: `profile jsonb`, `generated_at`, `source_fingerprint`. RLS is owner-only

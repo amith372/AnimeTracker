@@ -637,7 +637,28 @@ export interface LibraryMeta {
 
 /** Marks onboarding import as done — see supabase/migrations/20260812000000_direct_postgres.sql's
  * user_library_meta table, the server-side (per-account, not per-device) replacement for the old
- * local-only sync_meta. Also stamps last_sync_at, matching what the old recordSyncRun did. */
+ * local-only sync_meta. Also stamps last_sync_at, matching what the old recordSyncRun did.
+ *
+ * ⚠️ **`last_sync_at` is written here and in markLastSync() below, and READ BY NOTHING. That is
+ * deliberate** (plan 86, q1 (b), 2026-12-20): it is a records value, the same call this repo
+ * already made for `privacy_notice_accepted_at` — see LibraryMeta's note on why that column is not
+ * selected back, which is the precedent rather than a thing to copy. fetchLibraryMeta() selects
+ * three columns and this is not one of them.
+ *
+ * ⚠️ **It does NOT mean "when this library was last checked against MAL". It means "when the user
+ * last pressed a button that read their list".** The column that means what the first sentence says
+ * is `mal_accounts.last_swept_at` (supabase/migrations/20261211000000_sweep_rotation.sql), stamped
+ * by supabase/functions/mal-monthly-sync/index.ts and ORDERED BY there to pick each run's work
+ * list — so it is load-bearing, where this one is not. **Reaching for the wrong one of the two is
+ * the near-synonym defect plan 86 exists to describe, and it has already happened once:** plan 76
+ * step 1 shipped `malLinkLoss.ts` one letter from an existing `malLinkLost.test.ts` and was renamed
+ * rather than committed. Grep `last_swept_at` before using either name.
+ *
+ * **And the history here is not trustworthy, which matters if anyone ever gives it a reader.** Null
+ * has three meanings — no sync recorded, a guest (whose row exists from the consent write but whose
+ * MAL paths are unreachable), or an account predating the column, since it is nullable with no
+ * default and nothing backfills it. A non-null value equal to initial_import_completed_at means
+ * "we imported", not "we checked just now": both are written from the same `now` below. */
 export async function markInitialImportComplete(): Promise<void> {
   const userId = await requireLibraryUserId();
   const now = new Date().toISOString();
@@ -813,7 +834,12 @@ export async function getAcceptedNoticeVersionOnce(): Promise<number | null> {
  * Deliberately not markInitialImportComplete(), which also writes initial_import_completed_at —
  * that column is the Library-vs-Reconcile onboarding gate and must keep its original timestamp.
  * Best-effort: failing to record when we last looked must not fail a sync that already inserted.
- */
+ *
+ * ⚠️ **Nothing reads what this writes, on purpose** — plan 86 q1 (b), 2026-12-20; the reasoning and
+ * the three meanings of null are on markInitialImportComplete() above, the other write, and are not
+ * repeated here. **The column you want if you are looking for when the SWEEP last ran is
+ * `mal_accounts.last_swept_at`, not this one.** This is "when the user last pressed Check for new
+ * seasons"; that one drives the cron's rotation order. */
 export async function markLastSync(): Promise<void> {
   const userId = await currentUserId();
   if (!userId) return;

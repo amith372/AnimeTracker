@@ -1349,25 +1349,23 @@ reason to read each of these for what it actually needs before assuming it needs
   and nothing in this check needs one.
 
 
-- [ ] **CE. Plan 86 — the timestamp nobody reads.** Letter claimed 2026-12-14 by
-  `prd/86-the-timestamp-nobody-reads.md`, which is **awaiting your sign-off**. **No body yet, and
-  that is deliberate** — the same way `BK`, `BM`, `BN`, `BZ`, `CB`, `CC` and `CD` were each carried
-  until their plan was signed and built. **There is nothing for you to do on this line today.**
+- ~~**CE. Plan 86 — the timestamp nobody reads.**~~ — **STRUCK 2026-12-20. Plan 86 was signed off and
+  built on q1 (b), and this line's own text said what that means: "the subject is two comments and a
+  spec sentence, so by this repo's own rule no check is written and the line is struck as well."
+  There is nothing here for you to do, now or later.**
 
-  **Why the letter exists before the check does:** the plan's q1 offers four shapes and they do not
-  share a check. Under **(c), declining**, there is nothing to check and this line is struck. Under
-  **(b), the recommended answer**, the subject is two comments and a spec sentence, so by this
-  repo's own rule no check is written and the line is struck as well. Under **(a), dropping the
-  column**, the check is real but **cannot run until you push a migration**. Under **(d)**, it is a
-  screen check. So what this asks of you is not knowable until q1 is answered; it is reserved so two
-  sessions cannot claim the same letter.
+  **`CE` is spent as a claim with no body ever written** — the `BN` precedent exactly. It does **not**
+  return to the pool, because `CF` and `CG` were claimed after it, so it stays a permanent gap in the
+  sequence. **`CH` is still the next free letter.**
 
-  **What it will be under (a), the only building answer that needs you:** after the migration is
-  pushed, run an onboarding import (or "Check for new seasons" on an account that has already
-  imported) and confirm it still completes. **Failure looks like** an error at the end of the import
-  rather than a wrong number — a write naming a dropped column is a hard PostgREST rejection, not a
-  silent no-op, which is why the plan's edge case 4 insists the code change ships before the push
-  and never after.
+  What it would have asked, had q1 gone (a) — dropping the column — is kept here for one reason: it
+  is the only answer whose check depended on an act of yours, and the ordering it turns on is worth
+  not losing. After the migration was pushed you would have run an onboarding import, or "Check for
+  new seasons" on an account that had already imported, and confirmed it still completed; failure
+  would have been a hard error at the end of the import rather than a wrong number, since a write
+  naming a dropped column is a PostgREST rejection and not a silent no-op. **That is why the plan's
+  edge case 4 insists the code change ships before the push and never after** — the dangerous order
+  being the opposite of the usual one.
 
 - [ ] **CD. Plan 85 — the public MyAnimeList proxies get a bound.** Signed off and built
   2026-12-15 (q1 (c), and every other question as recommended), so this line now has a body. It

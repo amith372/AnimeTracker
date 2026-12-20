@@ -1,6 +1,39 @@
 # prd/86 — the timestamp nobody reads
 
-**Round forty-eight's pick, written 2026-12-14. Awaiting sign-off.** Seven questions, **q1 asked
+**Round forty-eight's pick, written 2026-12-14. ✅ SIGNED OFF AND BUILT 2026-12-20 — q1 (b), all
+seven questions as recommended, every step this plan has under that answer.** The column stays,
+written on purpose and read by nothing on purpose. **(a) dropping it, (c) declining and (d) giving
+it a reader were each live and none was taken.** q3 option 3 (both code and spec), q4 yes, q5 no
+test, q6 `updated_at` out as an unmeasured pool line, q7 option 1 — **no check, so `CE` is spent as
+a claim with no body ever written**, the `BN` precedent, and `CH` stays the next free letter.
+
+> ## ⚠️ FOUR THINGS MOVED BETWEEN WRITING AND SIGN-OFF. THE CORE FINDING HELD; ONE CLAIM BECAME FALSE.
+>
+> **1. The near-synonym stopped being hypothetical — two days after this file was written.** Plan 76
+> step 1 shipped `src/domain/malLinkLoss.ts` **one letter** from the existing
+> `__tests__/malLinkLost.test.ts`, and was renamed rather than committed **only because this PRD had
+> been read the day before**; `src/domain/sweepDropout.ts`:11 now cites `prd/86` by name for the
+> class. So criterion 2 — the one thing this plan "must not finish without" — was right to be
+> insisted on under every answer, the decline included.
+>
+> **2. `SPECS.md`'s bullet was wrong in BOTH directions, which q4 as written did not reach.** It
+> named `last_sync_at`, the one column nothing reads, and named **neither `privacy_consented_at` nor
+> `privacy_notice_version`** — the two every privacy gate compares — anywhere in the file. The
+> corrected bullet lists all seven columns by whether anything reads them.
+>
+> **3. "A migration here would be the FIRST pending" is now FALSE — it would have been the SEVENTH.**
+> Six are unpushed since the 26/26 push of 2026-12-06, including plan 88's own DROP migration, whose
+> check `CG` is push-gated as well. **This materially changed (a)'s price**, since (a) was the only
+> answer whose check depended on an act of the user's, and it would have stacked behind another.
+>
+> **4. Three figures drifted for the third time, and none changes the finding** — the writes are
+> `AnimeRepository.ts`:**646** and :**820**, the spec sentence was :**88**, the records-value
+> precedent is at :**632-633**. A stale citation is a repair; a stale fact is a retirement; these
+> stayed the first kind, three times running.
+>
+> **Also: plan 88 is not the precedent it appears to be.** It dropped a dead column on 2026-12-19
+> and `prd/88` separates the cases in terms — that column was *neither written nor read*, this one is
+> written twice with a live write path to decide about. Seven questions, **q1 asked
 alone as a step-0 gate** — it decides whether this is a deletion, a rename, a documented records
 value or a new screen reader, and those four do not overlap. **q1 (c) is DECLINING, offered as a
 live option rather than a formality**, because this repo has already decided once that a write-only
