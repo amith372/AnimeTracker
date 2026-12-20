@@ -3619,17 +3619,21 @@ changed, which is a different repair.
 | `prd/48` | plan 62 | `git show 0d91049:prd/48-the-rows-the-sweep-does-not-name.md` | The two tables `delete-account` never swept. Built entire 2026-11-27. |
 | `prd/55` | plan 69 | `git show 0d91049:prd/55-the-cover-from-the-entry-before.md` | The entry popup drawing the previous season's cover. Built entire 2026-11-26. |
 | `prd/57` | plan 71 | `git show 0d91049:prd/57-the-failure-that-reads-as-an-absence.md` | A load failure rendering as an empty space. Built entire 2026-11-26. |
+| `prd/59` | plan 73 | `git show 1b6225b:prd/59-four-roles-with-no-container.md` | Four roles with no container. Built entire 2026-12-20; check `AK` passed the same day. **Its step-0 reading lives on in `docs/research/aria-state-attributes.md`, third reading** — that is where the ARIA argument is, not here. |
 
 **The commit is the one before the deletion, so every pointer resolves at any later HEAD.** A
 future deletion adds its own rows with its own sha rather than re-pointing these.
 
 ### What this table is, and what it is not — **measured 2026-12-19, plan 90 step 1**
 
-**Six rows is the whole table and that is correct: it is the route for deletions FROM 2026-11-27 ON,
+**Seven rows is the whole table and that is correct: it is the route for deletions FROM 2026-11-27 ON,
 and the earlier ones are pointed at their citation sites instead** (plan 90 q3 (a)). The numbers,
-so the table stops reading as an incomplete census of something: **18 PRD files have ever been
-deleted; six are listed above; `prd/1` and `prd/29` are cited nowhere in the tree and need no route
-at all — so 16 need one, not 18.** The other ten are cited **50 times across 42 files**.
+so the table stops reading as an incomplete census of something: **19 PRD files have ever been
+deleted; seven are listed above; `prd/1` and `prd/29` are cited nowhere in the tree and need no route
+at all — so 17 need one, not 19.** The other ten are cited **50 times across 42 files**.
+**The seventh row is `prd/59`, added 2026-12-20** when plan 73 finished — the first row this table has
+gained since it was measured, so the six-row figures below are the state on 2026-12-19 and the row
+count is the one thing in this section that has moved since.
 
 **Those ten resolve at the citation site, under the convention this table replaced.** Its commits
 name themselves: *"Delete plan 14's PRD, and re-point what cited it"* (`8ba8fe9`, 2026-11-12),
@@ -3657,19 +3661,27 @@ message.** It missed the site by construction: its instrument is *"every `prd/<n
 in a tracked file"*, and a bare number has no `-<name>.md` to match. **Plan 90 step 2 is the one
 pointer that closes it**; step 3 is the arm that would have caught it.
 
-### Three were held back, each for a reason already written down — **four as of 2026-12-19**
+### Three were held back, each for a reason already written down — **four as of 2026-12-19, and TWO OF
+THE FOUR REASONS LAPSED ON 2026-12-20** (`prd/87`’s and `prd/56`’s, both struck below). Still four files;
+two of them are now held by nothing but the cost of touching their citations.
 
 - **`prd/87`** (plan 87, **finished 2026-12-19**) — `prd/89` is awaiting sign-off and *reasons about*
   its q1, in terms: "`prd/89`'s q1 and `prd/87`'s q1 are the same question asked of two documents",
   with (a) there argued to be the coherent answer *because* (a) was taken here. It is also cited
   seven times in live files — three in `docs/setup.md`, four in `__tests__/setupPointers.test.ts`.
-  **The `prd/56` shape exactly: a PRD about to be reasoned from is the worst one to churn.** Delete
-  it, with its row, once plan 89 is decided.
+  **The `prd/56` shape exactly: a PRD about to be reasoned from is the worst one to churn.** ~~Delete
+  it, with its row, once plan 89 is decided.~~ ⚠️ **PLAN 89 WAS DECIDED 2026-12-20** — signed off and
+  built — so this condition is MET and `prd/87` is DELETABLE. It has NOT been deleted; the seven live
+  citations are now the only reason left for care.
 - **`prd/31`** (plan 45, built) — `prd/42` cites it **six times** and *reasons about it*, including
   an open question on build order against plan 45. Not a background reference.
-- **`prd/56`** (plan 70, built) — `prd/59` tells its builder in as many words to **"read `prd/56`
-  finding 5’s role/attribute table before designing"**, and plan 73 is awaiting sign-off. This is
-  exactly the `prd/26` shape: a PRD about to be built from is the worst document to churn.
+- **`prd/56`** (plan 70, built) — ~~`prd/59` tells its builder in as many words to **"read `prd/56`
+  finding 5’s role/attribute table before designing"**, and plan 73 is awaiting sign-off.~~ ⚠️ **THAT
+  REASON LAPSED 2026-12-20**: plan 73 was signed off, built and checked, and `prd/59` has been deleted,
+  so no document is about to be built from this one. **`prd/56` is now DELETABLE and has NOT been
+  deleted** — the hold is recorded as spent rather than left reading as live, which is plan 89's whole
+  lesson applied to the register that caused it. Plan 70's check `AB` is still open, which is a
+  separate thing from this PRD's churn risk.
 - **`prd/38`** (plan 52, built) — **sixteen citations across six source files**, naming specific
   numbered items (`success criterion 5`, `constraint 6`, `q2`’s "both" half), plus two in
   `prd/15`, the §3(c) document. 451 lines is not worth touching the OAuth callback and that file
