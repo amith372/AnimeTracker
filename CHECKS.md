@@ -3174,7 +3174,7 @@ reason to read each of these for what it actually needs before assuming it needs
   import and push all use the same client id. Do not leave it that way, and do not do other MAL work
   in the window.
 
-- [ ] **AK. Plan 73 — are the filter rows in a group at all?** Written 2026-12-20, when plan 73 was
+- [x] **AK. Plan 73 — are the filter rows in a group at all? PASSED 2026-12-20, both clauses — the three named tablists are in the tree and nothing moved.** Written 2026-12-20, when plan 73 was
   signed off and built. Letter claimed 2026-11-25 by `prd/59-four-roles-with-no-container.md`, which
   is why it sits out of order here: a letter is taken when a PRD claims it, not when the check is
   written. **Two clauses, one sitting, and both are on web.**
