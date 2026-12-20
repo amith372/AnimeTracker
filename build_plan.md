@@ -3620,20 +3620,30 @@ changed, which is a different repair.
 | `prd/55` | plan 69 | `git show 0d91049:prd/55-the-cover-from-the-entry-before.md` | The entry popup drawing the previous season's cover. Built entire 2026-11-26. |
 | `prd/57` | plan 71 | `git show 0d91049:prd/57-the-failure-that-reads-as-an-absence.md` | A load failure rendering as an empty space. Built entire 2026-11-26. |
 | `prd/59` | plan 73 | `git show 1b6225b:prd/59-four-roles-with-no-container.md` | Four roles with no container. Built entire 2026-12-20; check `AK` passed the same day. **Its step-0 reading lives on in `docs/research/aria-state-attributes.md`, third reading** — that is where the ARIA argument is, not here. |
+| `prd/56` | plan 70 | `git show 8e3e1f8:prd/56-the-props-that-stop-at-the-allowlist.md` | The props that stop at the allowlist. Built entire 2026-11-26; **check `AB` is still open**, which is why this row matters more than most — its finding 5 role/attribute table is cited 15 times. |
+| `prd/87` | plan 87 | `git show 8e3e1f8:prd/87-the-two-documents-no-test-can-reach.md` | The two documents no test can reach. Finished 2026-12-19; check `CF` passed. Its q1 (a) is what `prd/89` reasoned from, and plan 89 landed 2026-12-20. |
 
 **The commit is the one before the deletion, so every pointer resolves at any later HEAD.** A
 future deletion adds its own rows with its own sha rather than re-pointing these.
 
 ### What this table is, and what it is not — **measured 2026-12-19, plan 90 step 1**
 
-**Seven rows is the whole table and that is correct: it is the route for deletions FROM 2026-11-27 ON,
+**Nine rows is the whole table and that is correct: it is the route for deletions FROM 2026-11-27 ON,
 and the earlier ones are pointed at their citation sites instead** (plan 90 q3 (a)). The numbers,
-so the table stops reading as an incomplete census of something: **19 PRD files have ever been
-deleted; seven are listed above; `prd/1` and `prd/29` are cited nowhere in the tree and need no route
-at all — so 17 need one, not 19.** The other ten are cited **50 times across 42 files**.
-**The seventh row is `prd/59`, added 2026-12-20** when plan 73 finished — the first row this table has
-gained since it was measured, so the six-row figures below are the state on 2026-12-19 and the row
-count is the one thing in this section that has moved since.
+so the table stops reading as an incomplete census of something: **21 PRD files have ever been
+deleted; nine are listed above; `prd/1` and `prd/29` are cited nowhere in the tree and need no route
+at all — so 19 need one, not 21.** The other ten are cited **50 times across 42 files**, and that
+figure is about the pre-2026-11-27 deletions only, so none of the three rows added on 2026-12-20 moves it.
+**Three rows were added on 2026-12-20** — `prd/59` when plan 73 finished, then `prd/56` and `prd/87`
+once their holds were measured as spent. They are the first rows this table has gained since it was
+measured, **so the six-row figures below are the state on 2026-12-19 and the row count is the one
+thing in this section that has moved since.** `prd/56` is the largest route this table carries: **15
+citations across 8 live files**, seven of them in `__tests__/announcedControls.test.ts` alone.
+⚠️ **`prd/87`’s count was understated in the held-back list at SEVEN and is TEN** — three in
+`docs/setup.md`, four in `__tests__/setupPointers.test.ts`, **and three more in
+`__tests__/specsPointers.test.ts` added by plans 89 and 90 after the figure was written.** The entry
+aged by being correct when written and never re-measured, which is the same failure plan 89 catalogued
+one section up — and the count was re-derived here rather than copied forward.
 
 **Those ten resolve at the citation site, under the convention this table replaced.** Its commits
 name themselves: *"Delete plan 14's PRD, and re-point what cited it"* (`8ba8fe9`, 2026-11-12),
@@ -3661,31 +3671,30 @@ message.** It missed the site by construction: its instrument is *"every `prd/<n
 in a tracked file"*, and a bare number has no `-<name>.md` to match. **Plan 90 step 2 is the one
 pointer that closes it**; step 3 is the arm that would have caught it.
 
-### Three were held back, each for a reason already written down — **four as of 2026-12-19, and TWO OF
-THE FOUR REASONS LAPSED ON 2026-12-20** (`prd/87`’s and `prd/56`’s, both struck below). Still four files;
-two of them are now held by nothing but the cost of touching their citations.
+### Two are held back, each for a reason already written down — **four as of 2026-12-19, and TWO OF
+THOSE FOUR WERE DELETED ON 2026-12-20** once their reasons were measured as spent. `prd/87` and
+`prd/56` are **gone, with rows in the table above**; `prd/31` and `prd/38` remain, and neither of their
+reasons has lapsed. **The heading was "Three", then "four as of 2026-12-19", and is now "Two" — it is
+rewritten rather than appended to, which is this file's rule for a count that moved.**
 
-- **`prd/87`** (plan 87, **finished 2026-12-19**) — `prd/89` is awaiting sign-off and *reasons about*
-  its q1, in terms: "`prd/89`'s q1 and `prd/87`'s q1 are the same question asked of two documents",
-  with (a) there argued to be the coherent answer *because* (a) was taken here. It is also cited
-  seven times in live files — three in `docs/setup.md`, four in `__tests__/setupPointers.test.ts`.
-  **The `prd/56` shape exactly: a PRD about to be reasoned from is the worst one to churn.** ~~Delete
-  it, with its row, once plan 89 is decided.~~ ⚠️ **PLAN 89 WAS DECIDED 2026-12-20** — signed off and
-  built — so this condition is MET and `prd/87` is DELETABLE. It has NOT been deleted; the seven live
-  citations are now the only reason left for care.
 - **`prd/31`** (plan 45, built) — `prd/42` cites it **six times** and *reasons about it*, including
-  an open question on build order against plan 45. Not a background reference.
-- **`prd/56`** (plan 70, built) — ~~`prd/59` tells its builder in as many words to **"read `prd/56`
-  finding 5’s role/attribute table before designing"**, and plan 73 is awaiting sign-off.~~ ⚠️ **THAT
-  REASON LAPSED 2026-12-20**: plan 73 was signed off, built and checked, and `prd/59` has been deleted,
-  so no document is about to be built from this one. **`prd/56` is now DELETABLE and has NOT been
-  deleted** — the hold is recorded as spent rather than left reading as live, which is plan 89's whole
-  lesson applied to the register that caused it. Plan 70's check `AB` is still open, which is a
-  separate thing from this PRD's churn risk.
+  an open question on build order against plan 45. Not a background reference. **Still held: `prd/42`
+  is unbuilt, so this is the one remaining hold of the original shape** — a PRD about to be reasoned
+  from — rather than a hold about citation cost.
 - **`prd/38`** (plan 52, built) — **sixteen citations across six source files**, naming specific
   numbered items (`success criterion 5`, `constraint 6`, `q2`’s "both" half), plus two in
   `prd/15`, the §3(c) document. 451 lines is not worth touching the OAuth callback and that file
-  in one sitting. Deferred, not declined.
+  in one sitting. Deferred, not declined. **Still held, and the reason is unchanged** — it was never
+  about another document reasoning from it, so nothing that happened on 2026-12-20 touches it.
+
+**What the two deletions settled, written here because the lesson is about this list and not about
+those files.** Both were held by a *condition*: `prd/87` "once plan 89 is decided", `prd/56` "while
+plan 73 is awaiting sign-off". **Both conditions were met and neither entry said so** — plan 89 landed
+and plan 73 finished within a day of each other, and this list went on reading as live. A hold stated
+as a condition is a hold that goes stale silently, because nothing re-reads it when the condition
+resolves; `prd/31`'s and `prd/38`'s holds are stated as *costs* instead, which is why neither has
+aged. **If a future hold is written as a condition, the entry that writes it owes a re-read the day
+the condition could resolve, and nothing in this repo will issue that reminder.**
 
 **And `prd/26` stays, unchanged from the 2026-11-23 answer**: `prd/28` cites it and plan 42 is
 unbuilt.
@@ -5289,8 +5298,11 @@ one found and decided is in `git log` and in the code's comments; the sections t
 - **Plan 70 — The props that stop at the allowlist** · built entire 2026-11-26, steps 1–7 in one
   sitting, step 0 having landed 2026-11-23 — and **step 0's gate FIRED**:
   `docs/research/aria-state-attributes.md` corrected or qualified six of the nine ARIA claims, which
-  re-opened two questions and restated two rules before any code. **Check `AB` open.** PRD held
-  back from deletion: `prd/59` tells its builder to read finding 5's role/attribute table first.
+  re-opened two questions and restated two rules before any code. **Check `AB` open.** ~~PRD held
+  back from deletion: `prd/59` tells its builder to read finding 5's role/attribute table first.~~
+  **PRD DELETED 2026-12-20: see the citation key.** That reason went when plan 73 finished and `prd/59`
+  was deleted with it. **`AB` being open is not itself a reason to keep a PRD** — the check is written
+  out in `CHECKS.md` and does not send its reader to the PRD.
 - **Plan 71 — The failure that reads as an absence** · built entire 2026-11-26, steps 1–6 in one
   sitting. A load failure now renders as a failure rather than as empty space. **Check `AC` open.**
   PRD deleted: see the citation key.
@@ -5465,7 +5477,7 @@ does not take it.
 > PRD, as a one-sentence documentation fix needing no PRD, and listed under Scope → Out so it is not
 > fixed twice (`prd/41`'s rule).
 
-# Plan 87 — The two documents no test can reach · ✅ **FINISHED 2026-12-19 — every step built and CHECK `CF` PASSED** (7 tests green, typecheck clean, and the secrets table read against the Supabase dashboard and confirmed complete, which is the half no test can reach). **`prd/87` is HELD BACK rather than deleted** — see the "Three were held back" list under the citation key: `prd/89` is awaiting sign-off and *reasons about* this plan's q1, calling it the same question asked of two documents, so this is the `prd/56` shape exactly. Delete it once plan 89 is decided. · **SIGNED OFF 2026-12-16, ALL SEVEN QUESTIONS; written 2026-12-15.** Round forty-nine's pick, and **the first since round forty-one taken from a measured document rather than from "What is still owed"**. **q1 was asked ALONE first, as the gate requires, and answered (a):** the facts are held by a machine-readable secrets table in `docs/setup.md` **and a test that reads it** — not by a test that parses prose, and not by the next session's diligence. **(c), holding them by neither, was offered as a live option and was declined.** The other six then went **as recommended**: q2 one test file (`__tests__/setupPointers.test.ts`, two `describe`s), q3 the three platform-injected Supabase vars listed and marked as such so there is **NO exemption list at all**, **q4 YES to the tree→document direction on `docs/layout.md` — a red the day someone adds `src/anything/` is correct rather than noise, which is the one answer here that buys a recurring cost on purpose**, q5 the corrections land first in their own commit and the test after, q6 no `SPECS.md` §6 sentence for `CRON_SECRET`, q7 check `CF` as two commands and one read. **`CF` IS THEREFORE SPENT UNCONDITIONALLY** — the only clause that would have returned the letter was q1 (c). **STEP 1 LANDED 2026-12-16, the same day the plan was signed** — the four `docs/setup.md` corrections, in their own commit as q5 requires, taking NO check (its subject is one document). The figures were **re-measured against the tree before the edit rather than copied from the PRD**, and all four held with their line numbers unchanged: `MAL_CLIENT_ID` 2 readers, `GROQ_API_KEY` 2, `SITE_URL` 2, `CRON_SECRET` 1 and absent from the document. The document now also carries the **count** (four Edge Function secrets, plus three platform-injected names that must NOT be set by hand) and the fact that **no client file reads any of them**, which is the orienting line whose absence let a missing secret go unnoticed. **Criterion 1 was verified mechanically in both directions after the edit** — every `Deno.env.get` name and every reader file named, and no secret named that the code does not read — but **that verification was a one-off script, not a test: steps 2-5 are what make it repeatable, and they are not built.** **STEPS 2, 3 AND 4 LANDED 2026-12-19, in one commit — so that verification IS repeatable now and the plan is DOWN TO CHECK `CF` ALONE.** Step 2 is a **seven-row** table, not the six q3 predicted (four Edge Function secrets plus three platform-injected is seven; the PRD's arithmetic was one short), with the `EXPO_PUBLIC_` three deliberately left out so the test needs no exemption list — which is what q3 actually wanted. Steps 3 and 4 are `__tests__/setupPointers.test.ts`, two `describe`s per q2, **both arms asserting both directions**; figures derived from the grep before the file existed (13 call sites under `supabase/functions/` and none elsewhere in the repo, 7 names, 13 directories under `app/` and `src/`). **Six mutations, no survivors** — and the four document ones all land on the *same* assertion, which is the finding rather than a weakness: all four of step 1's defects were one defect, a reader list shorter than the tree. The map parser was dumped once before any mutation ran — 51 paths, every one real — so neither map assertion is passing over an empty list. **Two things beyond the plan, both in `docs/layout.md` and both stated rather than slipped in.** Its ⚠️ block still said *"no test reads this file"* (plan 83's measurement, true when written); it now says what the test holds — **paths, both directions** — and what it pointedly does not. And **its own counts had drifted**: 120 test files is 124, 39 domain modules is 41. **A count assertion was considered and left out on measured grounds**, because it would go red on every test file added and teach a session to edit the test rather than the map — the same reasoning `prd/86` q5 used to decline a test. **Step 5 is therefore discharged (the mutations are in the test's own header) and step 6 is this line plus `CF`'s body**, which `CHECKS.md` now carries: two commands and one read, the read being the dashboard half no test will ever reach. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
+# Plan 87 — The two documents no test can reach · ✅ **FINISHED 2026-12-19 — every step built and CHECK `CF` PASSED** (7 tests green, typecheck clean, and the secrets table read against the Supabase dashboard and confirmed complete, which is the half no test can reach). ~~**`prd/87` is HELD BACK rather than deleted**~~ — **DELETED 2026-12-20, with a row in the citation key.** It was held because `prd/89` was awaiting sign-off and *reasoned about* this plan's q1, calling it the same question asked of two documents — the `prd/56` shape exactly. **Plan 89 was signed off and built 2026-12-20, so the condition was met that day.** Its **ten** live citations — not the seven the held-back list claimed: three in `docs/setup.md`, four in `__tests__/setupPointers.test.ts`, and three in `__tests__/specsPointers.test.ts` that plans 89 and 90 added after the figure was written — all resolve through that row. · **SIGNED OFF 2026-12-16, ALL SEVEN QUESTIONS; written 2026-12-15.** Round forty-nine's pick, and **the first since round forty-one taken from a measured document rather than from "What is still owed"**. **q1 was asked ALONE first, as the gate requires, and answered (a):** the facts are held by a machine-readable secrets table in `docs/setup.md` **and a test that reads it** — not by a test that parses prose, and not by the next session's diligence. **(c), holding them by neither, was offered as a live option and was declined.** The other six then went **as recommended**: q2 one test file (`__tests__/setupPointers.test.ts`, two `describe`s), q3 the three platform-injected Supabase vars listed and marked as such so there is **NO exemption list at all**, **q4 YES to the tree→document direction on `docs/layout.md` — a red the day someone adds `src/anything/` is correct rather than noise, which is the one answer here that buys a recurring cost on purpose**, q5 the corrections land first in their own commit and the test after, q6 no `SPECS.md` §6 sentence for `CRON_SECRET`, q7 check `CF` as two commands and one read. **`CF` IS THEREFORE SPENT UNCONDITIONALLY** — the only clause that would have returned the letter was q1 (c). **STEP 1 LANDED 2026-12-16, the same day the plan was signed** — the four `docs/setup.md` corrections, in their own commit as q5 requires, taking NO check (its subject is one document). The figures were **re-measured against the tree before the edit rather than copied from the PRD**, and all four held with their line numbers unchanged: `MAL_CLIENT_ID` 2 readers, `GROQ_API_KEY` 2, `SITE_URL` 2, `CRON_SECRET` 1 and absent from the document. The document now also carries the **count** (four Edge Function secrets, plus three platform-injected names that must NOT be set by hand) and the fact that **no client file reads any of them**, which is the orienting line whose absence let a missing secret go unnoticed. **Criterion 1 was verified mechanically in both directions after the edit** — every `Deno.env.get` name and every reader file named, and no secret named that the code does not read — but **that verification was a one-off script, not a test: steps 2-5 are what make it repeatable, and they are not built.** **STEPS 2, 3 AND 4 LANDED 2026-12-19, in one commit — so that verification IS repeatable now and the plan is DOWN TO CHECK `CF` ALONE.** Step 2 is a **seven-row** table, not the six q3 predicted (four Edge Function secrets plus three platform-injected is seven; the PRD's arithmetic was one short), with the `EXPO_PUBLIC_` three deliberately left out so the test needs no exemption list — which is what q3 actually wanted. Steps 3 and 4 are `__tests__/setupPointers.test.ts`, two `describe`s per q2, **both arms asserting both directions**; figures derived from the grep before the file existed (13 call sites under `supabase/functions/` and none elsewhere in the repo, 7 names, 13 directories under `app/` and `src/`). **Six mutations, no survivors** — and the four document ones all land on the *same* assertion, which is the finding rather than a weakness: all four of step 1's defects were one defect, a reader list shorter than the tree. The map parser was dumped once before any mutation ran — 51 paths, every one real — so neither map assertion is passing over an empty list. **Two things beyond the plan, both in `docs/layout.md` and both stated rather than slipped in.** Its ⚠️ block still said *"no test reads this file"* (plan 83's measurement, true when written); it now says what the test holds — **paths, both directions** — and what it pointedly does not. And **its own counts had drifted**: 120 test files is 124, 39 domain modules is 41. **A count assertion was considered and left out on measured grounds**, because it would go red on every test file added and teach a session to edit the test rather than the map — the same reasoning `prd/86` q5 used to decline a test. **Step 5 is therefore discharged (the mutations are in the test's own header) and step 6 is this line plus `CF`'s body**, which `CHECKS.md` now carries: two commands and one read, the read being the dashboard half no test will ever reach. No new dependency, no migration, no Edge Function touched, no screen changed, no domain logic moved.
 
 **Three of the five destinations in `CLAUDE.md`'s pointer table carry a mechanical guard and two carry none.** `docs/layout.md` was found wrong in seven places on 2026-12-15 and **repaired the same sitting**; `docs/setup.md` is wrong in **four**, and every one is a secret — `MAL_CLIENT_ID` and `GROQ_API_KEY` and `SITE_URL` each name one reader where the tree has two, and **`CRON_SECRET` is absent from the file entirely**, documented only in a migration comment. All four understate; three take the "only X reads it" form. **Guardrail #1 is intact** — no client file reads any of them, verified over every `Deno.env.get` in the repo — so the defect is documentary, which is exactly why nothing catches it.
 

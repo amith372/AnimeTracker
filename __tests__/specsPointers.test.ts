@@ -469,9 +469,9 @@ describe('source comments cite PRDs a reader can still reach', () => {
   // matches nothing, every citation would resolve "by key row" through an empty set -- which fails
   // open, so it is pinned to the six rows counted off the table by hand.
   it('parses the citation key, not an empty table', () => {
-    expect(citationKeyNumbers()).toHaveLength(7);
+    expect(citationKeyNumbers()).toHaveLength(9);
     expect(citationKeyNumbers()).toEqual(
-      expect.arrayContaining(['21', '30', '44', '48', '55', '57', '59']),
+      expect.arrayContaining(['21', '30', '44', '48', '55', '56', '57', '59', '87']),
     );
   });
 
