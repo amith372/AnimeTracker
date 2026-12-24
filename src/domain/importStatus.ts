@@ -1,4 +1,6 @@
-import type { ManualStatus } from './types';
+import { isTickableOnAdd } from './addChoice';
+import type { ReconcileEntry } from './reconcileSeries';
+import type { ManualStatus, WatchState } from './types';
 
 /**
  * What a single imported MAL list entry means for the app. `completed` doesn't map to a
@@ -23,6 +25,33 @@ export function mapMalListStatus(malStatus: string): ImportedEntryStatus {
     default:
       return { kind: 'MANUAL', status: 'PLAN' };
   }
+}
+
+/**
+ * What watch state an imported entry gets written with.
+ *
+ * `completed` on MAL means the user has seen the whole entry, so it ticks — EXCEPT for an
+ * arc-tracked entry, whose watch state is derived from its per-arc checkboxes and not stored
+ * directly. Without that exclusion an imported-complete One Piece lands as a WATCHED season over
+ * twelve unticked arcs, and the first arc tap recomputes the entry from the resulting key set and
+ * sends the series *backwards* to unwatched. That is the same lie `isTickableOnAdd` already
+ * prevents on the Add path, the reconcile row and the "Mark all" control, so this asks the same
+ * question through the same predicate rather than restating the rule — four paths, one rule
+ * (prd/28 q5, answered "guard it" rather than "fill the arc set", which would have needed a
+ * migration to carry watched_arc_keys through add_series).
+ *
+ * The cost is deliberate and was signed off as such: someone who finished Bleach years ago imports
+ * it unwatched and ticks its arcs by hand once. An arc-tracked entry that is anything other than
+ * `completed` needs nothing — it was already UNWATCHED with an empty arc list, which is right.
+ *
+ * `undefined` means the entry is not on the user's list at all: it reached the import only through
+ * the relation closure, so there is nothing to tick.
+ */
+export function importedWatchState(
+  imported: ImportedEntryStatus | undefined,
+  entry: Pick<ReconcileEntry, 'malId'>,
+): WatchState {
+  return imported?.kind === 'COMPLETED' && isTickableOnAdd(entry) ? 'WATCHED' : 'UNWATCHED';
 }
 
 /**

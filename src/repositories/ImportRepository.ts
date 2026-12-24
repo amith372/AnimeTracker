@@ -25,7 +25,7 @@
 // the app needs the second entry point at all.
 import { callMalImportDetails, callMalImportList } from '@/api/edgeFunctions';
 import type { AnimeDetailDto } from '@/api/malDataApi';
-import { mapMalListStatus, mergeSeriesManualStatus } from '@/domain/importStatus';
+import { importedWatchState, mapMalListStatus, mergeSeriesManualStatus } from '@/domain/importStatus';
 import { mapAiringStatus, type ReconcileEntry, type ReconcileSeries } from '@/domain/reconcileSeries';
 import {
   groupIntoSeries,
@@ -348,8 +348,10 @@ function toReconcileSeries(
       episodeCount: entry.episodeCount,
       airingStatus: mapAiringStatus(detailById.get(entry.malId)?.status),
       // MAL has no "won't watch" equivalent, so an import only ever produces these two — the user
-      // adds the third state later, on the Detail screen.
-      watchState: imported?.kind === 'COMPLETED' ? 'WATCHED' : 'UNWATCHED',
+      // adds the third state later, on the Detail screen. The COMPLETED test is not inline because
+      // it is not the whole rule: see importedWatchState for the arc-tracked exclusion it carries,
+      // which this path was missing and which the Add path has always had.
+      watchState: importedWatchState(imported, entry),
     };
   });
 
