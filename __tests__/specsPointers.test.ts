@@ -64,6 +64,15 @@
 //      single real defect in the repo. **What resolves a `prd/N` citation is a pointer or a row,
 //      never a word.**
 //
+//   6. **A document orders a tick in a place that holds nothing to tick, or an aggregate list of open
+//      checks freezes, or the two state documents disagree.** Added by plan 92 step 3, three arms in
+//      one describe at the foot of this file. CLAUDE.md told every session for 24 days to record a
+//      pass "in `CHECKS.md` and in `build_plan.md`'s gate together" after `cd147a8` compressed all 39
+//      of that gate's checkbox lines away, and two PRDs carried the same dead instruction -- one of
+//      them blocking plan 41's last step, whose first sentence named nothing. **An instruction is
+//      prose and the place it names can stop existing in another file's commit**, which is why this
+//      is the sixth silent failure mode and not a documentation tidy-up.
+//
 // **How the figures below were derived** (prd/36 step 3's instruction, and all of it by the same
 // extraction this file performs, re-run 2026-12-02): the comment prose of every .ts/.tsx/.sql file
 // under src, app, supabase and __tests__ holds **544** citations of a repo path -- **518** in
@@ -989,5 +998,370 @@ describe('no sentence in CHECKS.md says which check is newest', () => {
 
   it('holds none of the three forms, anywhere in the file', () => {
     expect(superlativeLines()).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// prd/92 q3 (a) -- the three arms over WHERE A CHECK'S STATE LIVES. This is the SEVENTH describe in
+// this file and prd/92 constraint 5 predicted a sixth: the constraint was written on 2026-12-21
+// against five, and plan 93's arm landed between the sign-off and this step. The miscount is left
+// standing in the PRD and corrected here, which is the direction this repo's own rule runs.
+//
+// **What the three arms hold.** Plan 92 made CHECKS.md the single authority for a check's state and
+// left build_plan.md recording a pass as prose in the owning plan's heading. Three claims keep that
+// arrangement honest and none of them typechecks:
+//
+//   1. **No document instructs a tick where nothing can be ticked** (success criterion 2). CLAUDE.md
+//      told a session to tick a pass "in `CHECKS.md` and in `build_plan.md`'s gate together" for the
+//      24 days after `cd147a8` compressed all 39 of build_plan.md's checkbox lines away, and
+//      prd/27:375 and prd/41:442 carried the same dead instruction. **Nothing could go red: an
+//      instruction is prose and the place it names simply stopped existing.**
+//   2. **An aggregate list of open letters is complete or it is not there** (criterion 4). Three such
+//      lists existed and no two agreed; the two headline ones were frozen subsets, right about every
+//      letter they named and 28 and 26 letters short.
+//   3. **The two files agree** (criterion 5). The Problem section rests on "no open letter is claimed
+//      passed anywhere in build_plan.md", which was swept by hand once. This asserts it.
+//
+// ⚠️ **ARM 1 IS NOT THE SENTENCE-LEVEL DETECTOR prd/92 SPECIFIES, AND THE DEVIATION IS THE WHOLE
+// REASON THIS HEADER IS LONG.** The PRD says: "If any of CLAUDE.md, build_plan.md, CHECKS.md or any
+// prd/*.md contains a sentence naming `build_plan.md` together with tick/untick, then build_plan.md
+// must hold at least one line-anchored `- [ ]`/`- [x]`." **Built literally, that is red on fourteen
+// sentences today and would be red forever**, because the documents that DESCRIBE this defect name
+// build_plan.md and a tick word in the same breath as the defect itself -- prd/92's own Problem
+// section, its success criterion 2, its own description of this arm, and build_plan.md's plan 92
+// heading quoting all of it. **A plan cannot write a test that its own text fails.** So the arm
+// detects the DIRECTIVE FORM instead -- a bare `tick`/`untick` with a pronoun object and an `in`/
+// `into` destination that is build_plan.md -- which is the shape all three real defect sentences
+// had and none of the fourteen descriptions has. Same class of move as prd/93 q4 (b): forbid a form,
+// because the semantic class is not mechanically decidable.
+//
+// **Three exemptions, each earned by a site in the tree, and each is "the quotation marks the
+// instruction as not being given here" -- the DELETION_MARKER idiom above, applied to a directive.**
+//   - *The verb sits inside a double-quoted span* (odd count of `"` before it in the paragraph).
+//     build_plan.md:2039's `CLAUDE.md`:64-65's "tick it in `build_plan.md`'s gate" is this one.
+//   - *The destination is quoted but the verb is not* (a `"` inside the match). build_plan.md:5518's
+//     "`prd/27`:375 says to untick it *"in `build_plan.md` ..."*" is reported speech, and the quote
+//     opens after the verb rather than before it.
+//   - *The paragraph is a blockquote AND the file is a PRD.* prd/92:24 and :60 quote CLAUDE.md:64-65
+//     and prd/27:375 verbatim in `> ` blocks with no quotation marks at all. **Restricted to PRDs on
+//     purpose: build_plan.md's entire State-of-play banner is `> `-prefixed**, so the unrestricted
+//     form would exempt every directive ever written into the banner -- which is where a session is
+//     most likely to write one.
+//
+// **Three limits, stated rather than discovered.** A directive whose object is a noun phrase ("tick
+// the passed check in build_plan.md") is not caught -- the object list is `it`/`them`/`that`. A
+// directive that puts a quotation mark between its verb and its destination is exempt, so
+// `tick it in `build_plan.md`'s "gate"` would pass. And the arm reads paragraphs, not sentences, so
+// a paragraph that both quotes the dead rule and issues a live one is exempt on the quotation.
+//
+// **Arm 1 is conditional in both directions** (edge case 5): it asserts a directive implies a
+// checkbox line, so the day a plan rebuilds a tickable gate in build_plan.md the arm goes green on
+// its own rather than needing an edit. The consequent is line-anchored (`^[ \t]*(?:> ?)*- \[[ x]\]`)
+// because ten places in build_plan.md discuss `- [x]` lines in prose without being one -- edge case
+// 6, and an arm that grepped for the bare string would read every one of them as a pass.
+//
+// **Arm 2 detects a RUN, not a letter** -- two or more backticked letters joined by commas or "and".
+// prd/92 priced the general detector itself: a letter-mention detector matches banner prose such as
+// "`BK`, `BM`, `BN`, `BZ` and `CB` all set" and is wrong far more often than right. The live
+// consequence is that the one letter the repaired heading still names -- `AY`, in the parenthetical
+// recording where that pass actually went -- is correctly not a list. **Its limit is edge case 8 and
+// it is not solved: a fresh stale list written into a document this arm does not read is not caught.**
+//
+// **Arm 3's pass-claim reader is the prose-matching one.** It takes a backticked letter within 60
+// characters of a pass word with no backtick and no newline between them; the newline bound is
+// measured in M6 below rather than assumed.
+//
+// **Figures, derived from the tree on 2026-12-24 before the arms were written, by a grep and a
+// Python pass that are not this parser** (prd/92 step 3's instruction): CHECKS.md holds **41 open
+// and 44 ticked LETTERED** checkbox lines, plus 8 numbered and 3 unlettered ticked ones (96 lines,
+// 55 ticked). 85 distinct letters, **no duplicates and no letter both open and ticked**; `A`..`CI` is
+// 87 and the two with no line are `BN` and `CE`, struck without a body. build_plan.md holds **zero**
+// line-anchored checkbox lines and 10 prose mentions of one. **Twelve letters are claimed passed in
+// build_plan.md** -- AF AG AK AO AY BC BF BH BM CB CC CF -- and all twelve are ticked.
+//
+// **The arms are GREEN ON ARRIVAL and prd/92 step 3 asked for red.** Steps 1 and 2 had already
+// landed when this step was reached, by the plan's own instruction to defer it to a coding sitting,
+// so the three defect sentences were already repaired. The honest substitute is the mutation bar,
+// run against the live documents and restored from byte copies each time -- the same answer plan 93
+// step 3 reached three commits earlier, for the same reason.
+//
+// **NINE MUTATIONS, NO SURVIVORS, TWO WRONG PREDICTIONS -- run 2026-12-24.** The table below was
+// written out in full BEFORE any of it was run and then corrected from the runs (prd/92 step 3: "a
+// mutation table written first and corrected afterwards is worth more than one that was right"), so
+// the two wrong predictions are recorded as predictions rather than quietly rewritten. Each mutation
+// was written into the live file, `npx jest __tests__/specsPointers.test.ts` run, and the file
+// restored from a byte copy taken before the edit, with its length, `\r\n` count and SHA-256 prefix
+// re-measured every time: CLAUDE.md (38,542 B, 0 CRLF), build_plan.md (922,703 B, 0 CRLF) and
+// CHECKS.md (302,687 B, 0 CRLF) are LF, and **prd/27 is CRLF (389 of them in 28,238 B)**, which is
+// prd/92 constraint 3's point and the reason M2 was written through a byte-mode read and write.
+//
+//   **M1 -- restore CLAUDE.md:64's original directive** ("tick it **in `CHECKS.md` and in
+//   `build_plan.md`'s gate together**"). Predicted caught by arm 1; **CAUGHT.** The defect in the
+//   file every session loads, and the one the plan exists for.
+//   ⚠️ **WRONG PREDICTION, AND IT WAS THIS ARM'S NON-VACUITY TEST RATHER THAN THE ARM.** The first
+//   run failed TWO tests, because the non-vacuity test asserted that every directive found is
+//   exempt. **That restates arm 1 unconditionally, and arm 1 is conditional** -- so on the day
+//   build_plan.md regains a gate and a live directive is legitimately written, the arm would have
+//   gone green and its own non-vacuity test red, which is edge case 5 defeated from inside. It now
+//   counts the exempt sites alone. **Same shape as plan 93's wrong prediction three commits
+//   earlier**: a non-vacuity assertion pinned to a state the project is allowed to leave.
+//   **M2 -- restore prd/27:375's "Untick it in `build_plan.md` and `CHECKS.md` together"** as a bare
+//   line rather than inside the quotation the repair put it in. Predicted caught; **CAUGHT**, which
+//   is the measurement that the quotation -- not the file, not the date, not the repair's prose --
+//   is what exempts the repaired text.
+//   **M3 -- drop the `isPrd` restriction from the blockquote exemption** and put M1's directive into
+//   build_plan.md's banner as a `> ` line. Predicted to survive unrestricted and be caught with the
+//   restriction; **SURVIVED unrestricted, CAUGHT with it.** This is the whole justification for the
+//   restriction: the banner is a blockquote from end to end.
+//   **M4 -- re-add a `- [x]` line to build_plan.md** with M1 in place. Predicted green; **GREEN**,
+//   and that is the required direction (edge case 5) rather than a miss.
+//   **M5 -- demote that line to prose** ("It went - [x] **9. Gate line 9** in that commit, and
+//   - [x] indented here too"), M1 still in place. Predicted still red; **still RED.** A mention does
+//   not satisfy the consequent, which is edge case 6, and the indented second copy is the form an
+//   unanchored grep would have read as a pass.
+//   **M6 -- remove the newline bound from arm 3's pass-claim window.** Predicted to survive as a
+//   red; **SURVIVED as a red, returning exactly `BT` and `BG`** -- both open -- from
+//   "passed with no record of why. / > / > **`BT`**" and "PASSED (17 tests ...), / > `BG`". In a
+//   hard-wrapped document the thing nearest a sentence's end is the start of an unrelated one, so
+//   without the bound this arm would have been red on arrival on two false positives.
+//   **M7 -- mark an open letter passed in build_plan.md** ("Check `AP` PASSED 2026-12-24,
+//   user-reported"). Predicted caught; **CAUGHT**, returning `AP`. This is the disagreement the
+//   Problem section swept for by hand and nothing re-tested.
+//   **M8 -- restore CHECKS.md's fourteen-letter run** as it stood at `ea16fc6^`, then re-run with all
+//   41 open letters. Predicted caught, then green; **CAUGHT, then GREEN** -- so the arm really does
+//   permit "complete" and not only "absent".
+//   ⚠️ **THE SECOND WRONG PREDICTION, AND M8's SECOND HALF IS WHAT FOUND IT.** The region test
+//   bounded the heading at "fewer than five backticked letters", to prove it had not swallowed the
+//   body. With 41 letters written into the heading, arm 2 went green and **that bound went red** --
+//   a non-vacuity assertion forbidding the very state its own arm permits, so the compliant answer
+//   was unreachable without editing this test. It is bounded structurally now (line count, and the
+//   absence of a checkbox line). **Two wrong predictions, one shape**: both were non-vacuity
+//   assertions over-fitted to the tree as it stood this morning.
+//   **M9 -- duplicate a letter (`BL` twice), and separately flip one open line to `- [x]`.** Both
+//   predicted caught; **both CAUGHT**, at "BL at 663, 665" and "BL:665". The duplicate matters
+//   because a letter with two entries is how a tick lands on the wrong one; the flip matters because
+//   it is the state two concurrent sessions can produce, which prd/92 constraint 4 says has happened
+//   twelve times on other plans.
+describe("the documents agree about where a check's state lives", () => {
+  /** Every document a tick directive could be written into: the three roots plus every PRD. */
+  const stateDocuments = (): Array<[string, string]> => {
+    const out: Array<[string, string]> = [
+      ['CLAUDE.md', claudeMd],
+      ['build_plan.md', buildPlanMd],
+      ['CHECKS.md', checksMd],
+    ];
+    for (const name of readdirSync(join(repoRoot, 'prd')).sort()) {
+      if (name.endsWith('.md')) {
+        out.push([`prd/${name}`, readFileSync(join(repoRoot, 'prd', name), 'utf8')]);
+      }
+    }
+    return out;
+  };
+
+  // The directive form, not the semantic class -- see the header. A bare `tick`/`untick` (never
+  // `ticked`/`ticking`, which are records rather than orders), a pronoun object, optional markdown
+  // emphasis, then an `in`/`into` whose destination within the same paragraph is build_plan.md.
+  const TICK_DIRECTIVE =
+    /\b(?:un)?tick\s+(?:it|them|that)\s*[*_"'`]*\s*(?:in|into)\b[^\n]{0,120}?build_plan\.md/gi;
+
+  // A checkbox line, anchored, blockquote prefix tolerated. Edge case 6: ten places in
+  // build_plan.md talk about `- [x]` lines without being one, and all ten fail this anchor.
+  const CHECKBOX_LINE = /^[ \t]*(?:> ?)*- \[[ x]\]/;
+
+  /** Paragraphs, unwrapped: these documents are hard-wrapped, so a directive spans lines. */
+  type Paragraph = { text: string; line: number; blockquote: boolean };
+  const paragraphsOf = (body: string): Paragraph[] => {
+    const out: Paragraph[] = [];
+    let buf: string[] = [];
+    let start = 1;
+    let blockquote = false;
+    const flush = (): void => {
+      if (buf.length) out.push({ text: buf.join(' '), line: start, blockquote });
+      buf = [];
+      blockquote = false;
+    };
+    body.split('\n').forEach((raw, i) => {
+      if (!raw.trim()) {
+        flush();
+        return;
+      }
+      if (!buf.length) start = i + 1;
+      if (/^\s*>/.test(raw)) blockquote = true;
+      buf.push(raw.replace(/^[\s>]+/, ''));
+    });
+    flush();
+    return out;
+  };
+
+  type Directive = { where: string; text: string; exempt: boolean };
+
+  /**
+   * Every tick directive naming build_plan.md, with the exemption decided per site. Returns the
+   * exempt ones too, so the non-vacuity assertion can prove the detector is finding anything at all
+   * -- the live sites are all exemptions, so a census of unexempt hits alone would be an empty set
+   * whether the detector worked or not.
+   */
+  const tickDirectives = (): Directive[] => {
+    const out: Directive[] = [];
+    for (const [where, body] of stateDocuments()) {
+      const isPrd = where.startsWith('prd/');
+      for (const para of paragraphsOf(body)) {
+        TICK_DIRECTIVE.lastIndex = 0;
+        let m: RegExpExecArray | null;
+        while ((m = TICK_DIRECTIVE.exec(para.text)) !== null) {
+          const quotesBefore = (para.text.slice(0, m.index).match(/"/g) ?? []).length;
+          const verbInsideQuote = quotesBefore % 2 === 1;
+          const destinationQuoted = m[0].includes('"');
+          out.push({
+            where: `${where}:${para.line}`,
+            text: m[0],
+            exempt: verbInsideQuote || destinationQuoted || (isPrd && para.blockquote),
+          });
+        }
+      }
+    }
+    return out;
+  };
+
+  // Non-vacuity for arm 1. Several directives are in the tree today, every one of them a quotation
+  // of the three that were repaired; if the detector broke, this drops and the arm below would pass
+  // on a file full of defects.
+  it('finds the tick directives that are there, exemptions included', () => {
+    // Counted over the EXEMPT ones alone, deliberately. Asserting that every site is exempt would
+    // restate arm 1 unconditionally, and arm 1 is conditional -- so the day build_plan.md regains a
+    // gate and a live directive is written, this would go red where edge case 5 says it must not.
+    const found = tickDirectives();
+    expect(found.filter((d) => d.exempt).length).toBeGreaterThanOrEqual(4);
+    // And it reads the directive form rather than co-occurrence: these two name build_plan.md and a
+    // tick word and are a record and a report, not an order. Both are live sentences in the tree.
+    const notDirectives = [
+      'They were ticked here and in `build_plan.md` on the user\u2019s report,',
+      '`CLAUDE.md`:64 tells a session to tick a passed check in `build_plan.md`',
+    ];
+    for (const s of notDirectives) {
+      TICK_DIRECTIVE.lastIndex = 0;
+      expect(TICK_DIRECTIVE.test(s)).toBe(false);
+    }
+    // While the form itself still matches, in both spellings. M1 and M2 in miniature.
+    for (const s of [
+      'When they report a pass, tick it **in `CHECKS.md` and in `build_plan.md`\u2019s gate together**',
+      'Untick it in `build_plan.md` and `CHECKS.md` together and run it',
+    ]) {
+      TICK_DIRECTIVE.lastIndex = 0;
+      expect(TICK_DIRECTIVE.test(s)).toBe(true);
+    }
+  });
+
+  // ARM 1, conditional in both directions: a live directive is allowed only while build_plan.md
+  // actually holds a line somebody could tick. Zero such lines today, so the antecedent must be
+  // empty; the day a plan rebuilds the gate, this passes without an edit.
+  it('no document orders a tick in build_plan.md while it holds no checkbox line', () => {
+    const tickable = buildPlanMd.split('\n').filter((l) => CHECKBOX_LINE.test(l));
+    if (tickable.length > 0) return;
+    expect(tickDirectives().filter((d) => !d.exempt)).toEqual([]);
+  });
+
+  // ---- the letters CHECKS.md holds, read at test time (prd/92 constraint 4) ------------------
+  // A lettered checkbox line. Edge case 3: the 8 numbered and 3 unlettered ticked lines have no
+  // letter and must not be counted. Edge case 4: `{1,2}` because A..Z all exist and a two-letter-only
+  // pattern would miss 26 lines and look like it worked.
+  const LETTERED_CHECKBOX = /^[ \t]*(?:> ?)*- \[([ x])\] \*\*([A-Z]{1,2})\./;
+
+  type LetterLine = { letter: string; ticked: boolean; line: number };
+  const letterLines = (): LetterLine[] =>
+    checksMd
+      .split('\n')
+      .map((l, i): LetterLine | null => {
+        const m = LETTERED_CHECKBOX.exec(l);
+        return m ? { letter: m[2], ticked: m[1] === 'x', line: i + 1 } : null;
+      })
+      .filter((x): x is LetterLine => x !== null);
+
+  const openLetters = (): string[] => letterLines().filter((l) => !l.ticked).map((l) => l.letter);
+
+  // ---- arm 2: an aggregate list in the "What is left" heading is complete or absent -----------
+  // A RUN of letters, which is the list form -- two or more joined by commas or "and". A single
+  // backticked letter is a mention, and the repaired heading has exactly one (`AY`, recording where
+  // that pass went). See the header for why the general detector was priced and rejected.
+  const LETTER_RUN = /`[A-Z]{1,2}`(?:\s*(?:,|and)\s*`[A-Z]{1,2}`)+/g;
+
+  /** The heading's own prose: from "# What is left" to the first check blurb under it. */
+  const whatIsLeftHeading = (): string => {
+    const lines = checksMd.split('\n');
+    const head = lines.findIndex((l) => /^# What is left\b/.test(l));
+    expect(head).toBeGreaterThan(-1);
+    let end = head + 1;
+    while (end < lines.length && !/^\*\*`[A-Z]{1,2}`/.test(lines[end])) end++;
+    return lines.slice(head, end).join('\n');
+  };
+
+  it('finds the heading and the first blurb under it, not the whole file', () => {
+    const region = whatIsLeftHeading();
+    expect(region).toContain('# What is left');
+    // Bounded STRUCTURALLY, not by letter count: a region that swallowed the body would make the arm
+    // below vacuous in the direction that reads as a pass. ⚠️ **This was a bound of "fewer than five
+    // backticked letters" until M8b measured what that costs**: arm 2's own "names every open letter"
+    // branch writes 41 of them into this region, so the complete-list answer the arm permits was
+    // unreachable without editing this test -- a non-vacuity assertion that forbids the compliant
+    // state, which is how an arm gets disarmed by the next person to meet it.
+    expect(region.split('\n').length).toBeLessThan(20);
+    expect(region).not.toContain('- [ ] **');
+    // The run detector itself works, on the list plan 92 step 1 deleted and on a two-letter minimum.
+    LETTER_RUN.lastIndex = 0;
+    expect(LETTER_RUN.test('**`BB`**, `BA`, `AZ`, `AX`, `AW`, `AV` and `AU` are open')).toBe(true);
+    LETTER_RUN.lastIndex = 0;
+    expect(LETTER_RUN.test('(`AY`, the one pass that parenthetical recorded, is where')).toBe(false);
+    LETTER_RUN.lastIndex = 0;
+  });
+
+  it('the "What is left" heading names every open letter or none', () => {
+    const runs = whatIsLeftHeading().match(LETTER_RUN) ?? [];
+    if (runs.length === 0) return;
+    const named = new Set(runs.flatMap((r) => r.match(/[A-Z]{1,2}/g) ?? []));
+    expect([...named].sort()).toEqual([...new Set(openLetters())].sort());
+  });
+
+  // ---- arm 3: the two files agree -------------------------------------------------------------
+  // A pass claim in build_plan.md: a backticked letter within 60 characters of a pass word, with no
+  // backtick and no newline between them. M6 is the measurement of the newline bound.
+  const PASS_WORD = 'PASSED|PASSES|[Pp]assed|[Pp]asses';
+  const claimedPassed = (): Set<string> => {
+    const out = new Set<string>();
+    for (const m of buildPlanMd.matchAll(/`([A-Z]{1,2})`([^`\n]{0,60})/g)) {
+      if (new RegExp(PASS_WORD).test(m[2])) out.add(m[1]);
+    }
+    const reverse = new RegExp(`(?:${PASS_WORD})([^\`\\n]{0,60})\`([A-Z]{1,2})\``, 'g');
+    for (const m of buildPlanMd.matchAll(reverse)) out.add(m[2]);
+    return out;
+  };
+
+  // Non-vacuity for arm 3, both halves. A FLOOR on the letter lines, not the count -- plan 93's arm
+  // records why: ticking a check, writing a letter and closing a plan all move it by design, and a
+  // pinned count goes red for a reason that has nothing to do with this arm. 85 lettered lines and
+  // 12 pass claims on 2026-12-24.
+  it('is reading both files, not two empty strings', () => {
+    expect(letterLines().length).toBeGreaterThan(70);
+    expect(claimedPassed().size).toBeGreaterThan(8);
+    expect(checksMd).toContain('# CHECKS.md');
+    expect(buildPlanMd).toContain('# build_plan.md');
+  });
+
+  it('no letter open in CHECKS.md is claimed passed in build_plan.md', () => {
+    const claimed = claimedPassed();
+    expect(openLetters().filter((L) => claimed.has(L))).toEqual([]);
+  });
+
+  it('no letter is both open and ticked', () => {
+    const lines = letterLines();
+    const ticked = new Set(lines.filter((l) => l.ticked).map((l) => l.letter));
+    const both = lines.filter((l) => !l.ticked && ticked.has(l.letter));
+    expect(both.map((l) => `${l.letter}:${l.line}`)).toEqual([]);
+  });
+
+  it('no letter has two checkbox lines', () => {
+    const seen = new Map<string, number[]>();
+    for (const l of letterLines()) seen.set(l.letter, [...(seen.get(l.letter) ?? []), l.line]);
+    const twice = [...seen.entries()].filter(([, at]) => at.length > 1);
+    expect(twice.map(([letter, at]) => `${letter} at ${at.join(', ')}`)).toEqual([]);
   });
 });
