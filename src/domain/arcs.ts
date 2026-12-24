@@ -1,8 +1,10 @@
-// Hardcoded story-arc breakdown for the one series that needs arc-level tracking instead of
+// Hardcoded story-arc breakdowns for the series that need arc-level tracking instead of
 // season-level: One Piece (MAL id 21) is a single 1000+ episode TV_SEASON entry with no real
-// season splits on MAL, so a single "Season 1" checkbox is not useful. This is deliberately a
-// hardcoded, single-entry lookup, not a general per-series configuration mechanism; see
-// app/series/[id].tsx for the one place it is consulted.
+// season splits on MAL, so a single "Season 1" checkbox is not useful. MAL has no arc data of any
+// kind, so every breakdown here is hand-sourced and hardcoded — a fixed registry (ARC_REGISTRY
+// below), not a general per-series configuration mechanism and not anything a sync can refresh.
+// Three callers consult it, all through arcsForMalId: src/domain/addChoice.ts,
+// src/repositories/seriesMapping.ts and app/series/[id].tsx.
 //
 // Episode ranges are NOT sourced from any MAL field (MAL has no arc data) — cross-checked by hand
 // against api.api-onepiece.com (East Blue through Dressrosa) and animefillerguide.com plus dated
@@ -43,8 +45,21 @@ export const ONE_PIECE_ARCS: Arc[] = [
   { key: 'elbaf', title: 'Elbaf Arc', episodeStart: 1156, episodeEnd: 9999 },
 ];
 
-// Looks up the arc breakdown for an entry's MAL id, returns undefined for every entry except the
-// one this feature targets. The only entry point app/series/[id].tsx needs.
+// The registry of arc-tracked shows, keyed by MAL id. ONE entry today, and deliberately a map
+// rather than the `malId === ONE_PIECE_MAL_ID` comparison it replaced (plan 42 step 3, prd/28
+// criterion 2). Two things that comparison could not do: a second show arrives as a row here
+// instead of a new branch in the function below, and __tests__/arcs.test.ts's structural
+// invariants — ascending non-overlapping ranges, unique keys, a non-empty list — can iterate
+// every registered show instead of naming ONE_PIECE_ARCS, so a show added later cannot ship with
+// a malformed list and still pass the suite in full. Behaviour is unchanged by the swap: the same
+// array reference comes back for id 21, and undefined for every other id.
+export const ARC_REGISTRY: ReadonlyMap<number, Arc[]> = new Map([
+  [ONE_PIECE_MAL_ID, ONE_PIECE_ARCS],
+]);
+
+// Looks up the arc breakdown for an entry's MAL id, returns undefined for every entry that is not
+// arc-tracked — which is all of them but one today. This is the entry point all three callers
+// use; nothing outside this file reads ARC_REGISTRY directly except the invariant tests.
 export function arcsForMalId(malId: number): Arc[] | undefined {
-  return malId === ONE_PIECE_MAL_ID ? ONE_PIECE_ARCS : undefined;
+  return ARC_REGISTRY.get(malId);
 }

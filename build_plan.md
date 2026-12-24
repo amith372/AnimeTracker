@@ -2025,7 +2025,34 @@ check the user runs, and stop.
 > accepted ~26px column rise. **A tick that overstates what was reported is the same defect as `K`'s**,
 > one degree smaller, and the wording is the guard against it.
 
-> ### Letter for the next check written: **`CH`** — **STILL `CH` after round fifty-four, 2026-12-21: `prd/92` claims NO LETTER under any answer but its q4 (a)**, the subject being three documents, two PRD sentences and one test file and its every gate mechanical; q4 (a) would spend `CH` on plan 41's gate-line re-run, and q4 (b) — the recommendation — reports that re-run inside check `AR` instead and returns the letter. The read was of the working tree twice over: this line and `CHECKS.md`'s own trail, and both said `CH` free. — **STILL `CH` after round fifty-three, 2026-12-19: `prd/91` claims NO LETTER under any answer to its q1 — CONFIRMED BY THE SIGN-OFF THE SAME DAY, q7 accepted as written, so plan 91 spends no letter and returns none**, its subject being one document and one test header and its every gate mechanical — `npx jest`, `npx tsc --noEmit` and a `git cat-file -s` (plan 83's precedent, `prd/89`'s and `prd/90`'s). — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Asked for code only, 2026-12-24 — **PLAN 42 STEP 3 LANDED, and the sweep came back empty for the THIRTEENTH sitting running until a PRD was read against the plan that cites it**
+>
+> **Every `# Plan` heading was read in file order and the result was the familiar one**: plans 47 to
+> 91 are each down to a check, a deploy, a SQL-editor read or a device look; 37's step 3 is abandoned
+> and plan 75 deleted the probe that would have fed it; 26 needs a device; 3 is last; and **92 awaits
+> sign-off, which is planning and was excluded by the request.** `grep -n 'not started|unbuilt|never
+> started'` was run as the second instrument (`prd/90`'s lesson) and found only plan 42's steps 3-7.
+>
+> ⚠️ **AND PLAN 42's GATE TURNED OUT TO BE THIS FILE'S PARAPHRASE RATHER THAN THE PRD'S RULE.** This
+> file said "everything from step 3 on is gated on `AP`"; `prd/28` gates **step 6** by name and
+> attaches a **stop condition**, and step 5 needs the measurement in substance. Steps 3 and 4 read
+> nothing from it. **`CLAUDE.md` says the PRD wins and the plan is corrected**, so it is — see plan
+> 42's own heading. **The user was asked before any of it was acted on**, and chose step 3 alone.
+>
+> **The lesson is a new one, and it is sharper than "read every heading".** Fourteen sweeps in a row
+> reported no buildable code while this step sat signed off and ungated, because **each sweep read
+> the gate off `build_plan.md` and none opened `prd/28` to check it.** A gate stated in this file is
+> a *claim about* a PRD, and this repo's own rule says the PRD outranks it — so **the instrument has
+> to be the PRD whenever a heading says a step is gated**, exactly as a citation is verified by
+> content rather than regenerated. The standing lesson said a plan is unbuildable only when its own
+> heading says why; this adds that **the heading saying why is not the end of the read.**
+>
+> **Step 3 built, check `CH`, 2030 tests green and the typecheck clean. Nothing is pushed.** The
+> three 2026-12-21 ticks the previous sitting left uncommitted went in first, under their own message,
+> rather than riding along inside this one — the seventh collision's lesson about two unrelated
+> changes under one heading.
+
+> ### Letter for the next check written: **`CI`** — **`CH` WENT TO PLAN 42 STEP 3 on 2026-12-24**, the arc registry generalized, **so the next one takes `CI`.** Both reads were of the working tree — this line and `CHECKS.md`'s own trail — and both said `CH` free; `git status` held only this sitting's two source files and `git log` nothing another session wrote. This file's letter line was advanced in the SAME edit that spent the letter, which is the rule the 2026-12-14 sitting broke by its own hand. — **STILL `CH` after round fifty-four, 2026-12-21: `prd/92` claims NO LETTER under any answer but its q4 (a)**, the subject being three documents, two PRD sentences and one test file and its every gate mechanical; q4 (a) would spend `CH` on plan 41's gate-line re-run, and q4 (b) — the recommendation — reports that re-run inside check `AR` instead and returns the letter. The read was of the working tree twice over: this line and `CHECKS.md`'s own trail, and both said `CH` free. — **STILL `CH` after round fifty-three, 2026-12-19: `prd/91` claims NO LETTER under any answer to its q1 — CONFIRMED BY THE SIGN-OFF THE SAME DAY, q7 accepted as written, so plan 91 spends no letter and returns none**, its subject being one document and one test header and its every gate mechanical — `npx jest`, `npx tsc --noEmit` and a `git cat-file -s` (plan 83's precedent, `prd/89`'s and `prd/90`'s). — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CH`~~ ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -6034,7 +6061,65 @@ which reopens the `WATCHED_FORGOT` "meter under no counts" hole that `DESIGN.md`
 the only surface to close — and closes "by accident of structure". It may arrive on its own the
 moment step 2's check puts a readable row in front of the user.
 
-# Plan 42 — Arc tracking for three more shows · **STEP 2 HANDED OVER 2026-11-25 — check `AP`, a measurement with NO CODE, and everything from step 3 on is gated on it. SIGNED OFF 2026-11-18, all seven as recommended. Seven steps, one show each with its own check, HxH → Naruto → Bleach. Needs no migration**
+# Plan 42 — Arc tracking for three more shows · **STEP 3 BUILT 2026-12-24 — the registry generalized, check `CH`. STEP 2 HANDED OVER 2026-11-25 — check `AP`, a measurement with NO CODE. SIGNED OFF 2026-11-18, all seven as recommended. Seven steps, one show each with its own check, HxH → Naruto → Bleach. Needs no migration**
+
+> ## ⚠️ THE GATE THIS HEADING USED TO STATE WAS WIDER THAN `prd/28`'S OWN, and it is corrected rather than worked around — 2026-12-24
+>
+> This heading said *"everything from step 3 on is gated on it"*, meaning check `AP`. **`prd/28`
+> does not say that.** Read against the PRD itself, the measurement gates exactly two things: **step
+> 6** (*"written only after step 2 has said what else is in that group"*, its own sentence) and the
+> **stop condition** — if the HxH preview shows the 1999 series as a season, `alternative_version`
+> is reaching the chain and the plan stops until that is understood. **Step 5** needs step 2 in
+> substance too, since HxH's real episode count is question 3's answer and `prd/28` says twice it
+> must be read off MAL rather than taken from any file. **Steps 3 and 4 read nothing from the
+> measurement at all** — step 3 adds no show and changes no behaviour, and step 4 is a guard on the
+> import path that fires for One Piece today.
+>
+> `CLAUDE.md` says the PRD wins on exactly this kind of conflict and the plan is corrected, which is
+> what this block does. **The widening was this file's 2026-11-25 paraphrase, not a decision**, and
+> it had kept an ungated step out of fourteen consecutive "nothing is buildable" sweeps. **The user
+> was asked before it was acted on** rather than having the reading applied silently.
+>
+> **What is still gated: steps 5, 6 and 7.** **Step 4 is NOT**, and it is the next buildable thing
+> in this plan — `ImportRepository.ts`'s unguarded `WATCHED` write, which is a live defect rather
+> than a feature.
+
+> ## Step 3 landed 2026-12-24 — one map with one row, and four mutants killed with a fifth left standing
+>
+> **`arcsForMalId`'s `malId === ONE_PIECE_MAL_ID` comparison is now `ARC_REGISTRY.get(malId)`**, over
+> a `ReadonlyMap<number, Arc[]>` holding exactly one row. No new show, no behaviour change: the same
+> array *reference* comes back for id 21, which is why `arcs.test.ts`'s existing `toBe(ONE_PIECE_ARCS)`
+> identity assertion still holds untouched — `seriesMapping.ts` and `app/series/[id].tsx` both rely
+> on getting the registry's own array rather than a copy, so that assertion is now commented as the
+> thing it pins.
+>
+> **The three invariants moved onto the map**, registered by a loop over its entries rather than
+> written against `ONE_PIECE_ARCS` by name: ascending non-overlapping ranges, unique keys, a
+> non-empty list, each in a `describe` named for its `malId` so a failure says which show broke.
+> **Figures derived on paper from `arcs.ts`, not read off a run: 1 registered show, 12 arcs.**
+> `arcs.test.ts` goes 8 tests → 11; the suite **124 suites / 2030 tests green**, from 2027, and
+> `npx tsc --noEmit` clean.
+>
+> **The mutation `prd/28` step 3 asks for was run and it fails on BOTH counts separately**, which is
+> the condition the step attached: a throwaway second show carrying a duplicate key *and* an
+> overlapping range turns `malId 99 > has a unique key for every arc` and
+> `malId 99 > has its arcs in ascending, non-overlapping episode order` red independently. Three more
+> were run and all three are caught — a second show with an **empty** list (the non-empty invariant),
+> an **empty registry** (the vacuity case), and **One Piece losing an arc** (the 12 figure).
+>
+> ⚠️ **ONE MUTANT PROVABLY SURVIVES, and it is written into the test's own header rather than
+> papered over** — plan 55 step 5's precedent. Reverting `arcsForMalId`'s body to the old ternary
+> **while leaving `ARC_REGISTRY` in place** passes all 11. With a one-entry registry the two forms
+> are indistinguishable by any observation, so no test can kill it; what it would really cost is a
+> **second show the invariants validate and the lookup never serves**. The guard for that is a new
+> `is reachable through arcsForMalId` assertion, **vacuous today by exactly the same argument** and
+> red the moment a second row is added — which is when the hazard becomes real.
+>
+> **The file header was false in a second way and is fixed in the same commit**: it said the lookup
+> is consulted in *"the one place"*, `app/series/[id].tsx`. There are **three** callers —
+> `src/domain/addChoice.ts`, `src/repositories/seriesMapping.ts` and that screen — and the claim
+> predates two of them. `CLAUDE.md`'s rule is that when you change how something works, the comments
+> describing it are part of the change.
 
 > **Where this plan stands, 2026-11-25.**
 >
@@ -6043,8 +6128,10 @@ moment step 2's check puts a readable row in front of the user.
 >   step 3 on may be written until it reports back: step 6 (Naruto) is written *only after* step 2
 >   says what else is in that group, and the whole plan **stops** if the HxH preview shows the 1999
 >   series as a season.
-> - **Steps 3–7 — not started.** Registry generalized, the import defect, then HxH → Naruto →
->   Bleach.
+> - **Step 3 — the registry generalized. BUILT 2026-12-24**, check `CH`. See the block above for
+>   the mutation result and for the gate correction that made it buildable.
+> - **Steps 4–7 — not started.** The import defect, then HxH → Naruto → Bleach. **Step 4 is
+>   ungated**; 5, 6 and 7 wait on `AP`.
 >
 > ⚠️ **STEP 2 COULD NOT BE RUN AS SIGNED, AND `prd/28` IS CORRECTED RATHER THAN WORKED AROUND.**
 > It said to open `app/series/preview.tsx` from Discover. **That route does not exist**: the only
