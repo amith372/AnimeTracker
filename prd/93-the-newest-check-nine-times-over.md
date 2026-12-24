@@ -140,8 +140,9 @@ and that is what `CLAUDE.md` tells a session to do.
 2. **No frozen subset of the open set survives in this file.** :17-19's *"the two lettered checks
    OPEN"* is gone or is marked as a record of its date, matching what plan 92 did to the other two.
 3. **The letter trail's current tail is still readable, and every collision record on it survives.**
-   Whatever q2 decides, the thirty-seventh and thirty-eighth entries and all three ⚠️ markers remain
-   findable — in this file or through a named pointer.
+   Whatever q2 decides, the thirty-seventh and thirty-eighth entries and all **ten** ⚠️ markers remain
+   findable — in this file or through a named pointer. (This read **three** until step 2 measured the
+   split: three are in the head, seven in the tail.)
 4. **A reader arriving at the top of `CHECKS.md` reaches the live list without passing a claim that
    contradicts it.**
 5. **No check is ticked, unticked, reworded or re-run by this plan**, and the 41/55 split is
@@ -224,7 +225,7 @@ and that is what `CLAUDE.md` tells a session to do.
 4. **The trail's tail is written to by two sessions on the same day.** It was today. Any edit to lines
    14-28 risks landing on top of an append made minutes earlier, and `git log` will not show it — the
    ninth collision's lesson is that only a read of the *tree* catches this.
-5. **A collision record reachable only through the trail.** Three ⚠️ markers are on it. If q2 deletes,
+5. **A collision record reachable only through the trail.** **Ten ⚠️ markers are on it — three in the head and seven in the tail** (corrected 2026-12-24 while building step 2; this PRD said three, which was the head alone). If q2 deletes,
    each must have a pointer written in the same commit, or the record is gone — `build_plan.md`'s
    "Deleted PRDs, and where to read them" is the shape that exists for this, and nothing equivalent
    exists for a deleted paragraph.

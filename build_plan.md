@@ -2232,13 +2232,19 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
-> **Round fifty-five is written: `prd/93`, plan 93, 2026-12-24 — and plan 92 was SIGNED OFF the same
-> day, all seven questions, with its steps 1, 2 and 4 built.** So the next one to write is round
-> fifty-six's, and **ONE PRD AWAITS SIGN-OFF — `prd/93`**, which went from zero to one by a round
-> spending itself rather than by a sign-off landing — the same way round fifty-four did.
-> **A session told to "continue" is handed plan 92's STEP 3**, the `specsPointers.test.ts` arm, which
-> is CODE; **asked for a NON-CODE step it offers plan 93's STEP 0 GATE (q1 alone, five live options
-> including declining) and does not write another PRD** — one per sitting, and the user picks.
+> **Round fifty-five is written: `prd/93`, plan 93, 2026-12-24 — and it was SIGNED OFF THE SAME DAY,
+> all seven questions, with steps 1, 2 and 4 built; plan 92 went the same way the same day.** So the
+> next one to write is round fifty-six's, and **NO PRD AWAITS SIGN-OFF.** Two rounds were written and
+> both spent themselves on their own sign-off within the day, which is the third and fourth time that
+> has happened and the first time it has happened twice in one sitting.
+> ⚠️ **"Continue" now means a TEST, and there are TWO of them owed — both deferred by the same
+> standing instruction that this sitting do no code.** Plan 92's **step 3** (a seventh `describe` in
+> `__tests__/specsPointers.test.ts`, arms 1-3) and plan 93's **step 3** (the strict no-superlative arm,
+> q4 (b), whose home is still open between that file and a new `checksPointers.test.ts`). **Neither is
+> blocked on anything** — no device, no migration, no deploy — and **plan 93's would be GREEN on
+> arrival**, `CHECKS.md` holding zero of the three banned forms after step 1. **Asked for a NON-CODE
+> step, the sweep is empty**: no plan in this file holds an unbuilt non-code step, so such a sitting
+> writes round fifty-six's PRD or the user picks — one per sitting, and the user picks.
 > **Round fifty-five emptied round fifty-three's pool**: it took that round's second candidate, the
 > letter trail, and folded it with a finding of its own. ⚠️ **The trail's figure was wrong by 4.2× in
 > the entry that carried it for five days** — 17,149 bytes in two paragraphs, not 4,082 in one — so
@@ -3801,6 +3807,32 @@ unbuilt.
 
 ## Standing lessons, kept because each was learned the expensive way
 
+> ### Prose that is appended to is a claim nobody retracts — **learned 2026-12-24, plan 93 q6 (a), and it is the EIGHTH unswept surface**
+>
+> **The rule:** when a true statement is added above the last one and the last one is left standing,
+> the document accumulates claims that were each correct when written and are collectively
+> contradictory. **Nothing goes red, because every sentence in it was true once.**
+>
+> **Measured, in one file, on one day.** `CHECKS.md` answered *"which check is newest"* **ten times,
+> naming eight different answers**, six of them inside one fifteen-line stretch and three inside one
+> section — so that section contradicted itself twice without leaving it. The same file carried a
+> **17,149-byte letter trail** in two paragraphs, an ordering chain built by prepending each new batch,
+> and a frozen subset of the open set; `build_plan.md` and `CHECKS.md` carried an aggregate list each,
+> deleted by plan 92 the same morning. **Four surfaces, one file, one mechanism.**
+>
+> **This is the SEVENTH entry's mirror, which is why it is a separate lesson and not a repeat:** that
+> one is about a **deletion** leaving writers behind — `cd147a8` removed a gate and left four
+> sentences instructing writes to it. This one is about an **append** leaving readers behind. The two
+> are the same hazard approached from opposite ends, and **neither is visible to a test that reads
+> only what a sentence asserts**, because each sentence asserts something that was true.
+>
+> ⚠️ **The remedy that worked is not "keep it current" — it is to delete the FORM.** q1 (a) removed the
+> superlative clause at all ten sites and kept the date that was already beside it in nine of them:
+> **the defective clause was pure redundancy**, which is the condition that makes deletion free. Where
+> that condition does not hold, the answer is a pointer (q2 (a)) or a date (q3 (a)) — and
+> **regenerating the claim was declined twice in one day**, by plan 92 for two lists and by this plan
+> for a superlative, on the same ground: nothing in this repo would keep it current.
+
 > ### A compression owes a sweep of the documents that name what it deleted — **learned 2026-12-24, plan 92 q5 (a), and it is the SEVENTH unswept surface**
 >
 > **The rule:** deleting a structure wholesale does not delete the sentences that tell someone to
@@ -4259,7 +4291,7 @@ every one of them was previously inferred from a single sentence somewhere in 97
 >   almost all of them struck or overtaken. **This is the exact accretion the user ordered cut from
 >   `build_plan.md` on 2026-11-27**, when a 1,325-line running banner was replaced by the State-of-play
 >   block, and it is still standing in the sibling file. **What stops this being an obvious cleanup:**
->   every ⚠️ on that trail records a **real collision** between two concurrent sessions, and the file
+>   every ⚠️ on that trail — **ten, measured 2026-12-24: three in the head and seven in the tail** — records a **real collision** between two concurrent sessions, and the file
 >   says so in terms (*"the trail above is left as it was rather than rewritten, because each ⚠️ on it
 >   records a real collision"*). So the compression is not lossless by default, and `CLAUDE.md` says a
 >   cut of that size is the **user's** decision and not a session's. **Priced, not proposed.**
@@ -5464,7 +5496,7 @@ nothing here repeats them. **A plan whose last check has cleared is compressed i
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
-# Plan 93 — The newest check, nine times over · **AWAITING SIGN-OFF, written 2026-12-24.** Round fifty-five's pick, chosen by the user from **four candidates the round measured** — this one, the letter trail alone, the superlatives alone, and Phase 13's `React.memo` finding — and **the fifth running taken from a measured document rather than from "What is still owed"**. Subject: **how `CHECKS.md` orients a reader**, in the file plan 92 made the authority for check state nine hours earlier the same day. Seven questions, **q1 asked alone as a step-0 gate** — it decides the remedy for a *form of sentence* rather than ten edits — and **(e), declining outright, is a live option**, because nothing is broken for a user and a reader who scrolls past the prose reaches a correct list. **NO LETTER UNDER ANY ANSWER, and this heading names none** (q7, and plan 92's heading says why): the subject is one document and every gate is mechanical. No migration, no deploy, no dependency, no Edge Function, no screen, no domain logic, and no source file outside `__tests__/`.
+# Plan 93 — The newest check, nine times over · ✅ **SIGNED OFF 2026-12-24, ALL SEVEN QUESTIONS AS RECOMMENDED, AND STEPS 1, 2 AND 4 BUILT THE SAME DAY — WHAT IS LEFT IS STEP 3, WHICH IS CODE. NO LETTER TAKEN AND THIS HEADING NAMES NONE** (plan 92's says why). **q1 (a)** at the step-0 gate, put to the user alone — delete the superlative clause and keep the sentence, at all ten sites — with **(e), declining, live and not taken.** Then **q2 (a)** the trail is SPLIT rather than cut; **q3 (a)** the frozen subset is dated, not deleted; **q4 (b)** the STRICT arm, no superlative at all; **q5 (a)** the ordering stays and is named; **q6 (a)** one Standing-lessons entry; **q7** accepted. **`CHECKS.md` now holds ZERO of the three banned forms** — `newest`, `most recent`, `latest` — measured after the edit, so step 3's arm would be green on arrival rather than needing the file fixed under it. ⚠️ **THE RULE'S OWN ANNOUNCING SENTENCE TRIPPED THE RULE, AND WAS REWORDED RATHER THAN EXEMPTED.** q5 (a)'s new sentence first read *"They are listed newest-first … no sentence here says which is newest"* — a MENTION of the banned form, not a use, and exactly the mention-vs-use case `prd/92`'s own parser had to carve an exemption for. It now reads *"listed in reverse order of when they were written"* and says in terms that it avoids the form it is retiring, **because an exemption carved for the sentence announcing a rule is the first crack in it.** ⚠️ **AND THIS PRD'S ⚠️ COUNT WAS WRONG BY SEVEN, FOUND WHILE BUILDING STEP 2:** it said the trail carries **three** collision records; it carries **ten** — three in the 4,081-byte head, **seven in the 11,870-byte tail** — and the three was the head alone, the same scoping error that made the trail "4,082 bytes" in the first place. **It strengthens q2 (a) rather than weakening it:** the split leaves seven of the ten in the file and puts three behind a pointer, where a full cut would have moved all ten. **The head is retired to `git show 7b3bd05:CHECKS.md`, a pointer verified by CONTENT** (`CLAUDE.md`'s rule), not regenerated from `git log`. **One boundary call is left alone and named rather than taken silently:** the *"CORRECTED 2026-11-30"* note sits between head and tail and is superseded too, but q2 (a) named the head precisely and this is not it. · Previously: **AWAITING SIGN-OFF, written 2026-12-24.** Round fifty-five's pick, chosen by the user from **four candidates the round measured** — this one, the letter trail alone, the superlatives alone, and Phase 13's `React.memo` finding — and **the fifth running taken from a measured document rather than from "What is still owed"**. Subject: **how `CHECKS.md` orients a reader**, in the file plan 92 made the authority for check state nine hours earlier the same day. Seven questions, **q1 asked alone as a step-0 gate** — it decides the remedy for a *form of sentence* rather than ten edits — and **(e), declining outright, is a live option**, because nothing is broken for a user and a reader who scrolls past the prose reaches a correct list. **NO LETTER UNDER ANY ANSWER, and this heading names none** (q7, and plan 92's heading says why): the subject is one document and every gate is mechanical. No migration, no deploy, no dependency, no Edge Function, no screen, no domain logic, and no source file outside `__tests__/`.
 
 **THE CANDIDATE NOTE WAS WRONG BY 4.2× ON ITS HEADLINE FIGURE, AND THE CAUSE IS THE INSTRUMENT.** Round fifty-three recorded the letter trail as *"one paragraph of **4,082 bytes**"*. It is **two** paragraphs — line 21 at **4,081 bytes**, which is the one it measured, and **line 28 at 11,870**, which it never saw — so lines 14-28 come to **17,149 bytes**. **And the trail is not uniformly stale, which is what decides the remedy:** its tail was written TODAY and records `CH`, `CI` and the ninth collision correctly, so a wholesale cut would delete working records. Its ordinals run sixteenth to thirty-eighth with none missing and **one inversion** — the thirty-fourth is written before the thirty-third.
 

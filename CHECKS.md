@@ -16,11 +16,12 @@ the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and
 2026-11-24** — AD and AE passed, **AF passed on its first measurement with its second NOT RUN**
 (recorded as a shortfall, not rounded up). **`AG`, plan 63 step 4's, PASSED 2026-11-25**, which
 closes plan 63 entire — so **`AI` (plan 64 step 2's, written 2026-11-24) and **`AL`** (step 3's,
-written 2026-11-25) are the two lettered checks OPEN**. **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
+written 2026-11-25) were the two lettered checks open AS OF 2026-11-25**, which is why both carry
+such low letters. *(Dated 2026-12-24, `prd/93` q3 (a) — 41 are open now, and this sentence is wrong
+about neither letter it names: both are still open. It is a frozen subset, the same shape as the two
+aggregate lists deleted from this file and from `build_plan.md` earlier the same day.)* **`AH`, plan 64 step 1's, was written and PASSED on 2026-11-24**, deploy confirmed at
 version 9. All six are under
-"Not part of the gate" below. ~~**The next check written takes `AJ`**~~ ~~**CORRECTED 2026-11-25: the next one takes `AL`**~~ ~~**CORRECTED AGAIN THE SAME DAY: `AL` went to plan 64 step 3 when that step landed, so the next one takes `AM`**~~ **CORRECTED ONCE MORE, 2026-11-25: `AM` went to plan 40 step 2 when that step landed, so the next one takes `AN`**~~ **AND ONCE MORE THE SAME DAY: `AM` PASSED and `AN` went to plan 40 step 3, so the next one takes `AO`**~~ **AND A FOURTH TIME THE SAME DAY: `AN` PASSED and `AO` went to plan 40 step 4 — which also passed — so the next one takes `AP`**~~ **AND A FIFTH TIME: `AP` went to plan 42 step 2, so the next one takes `AQ`**~~ **AND A SIXTH, 2026-11-25: `AQ` went to plan 44 step 2, so the next one takes `AR`**~~ **AND A SEVENTH, 2026-11-26: `AR` went to plan 41 step 2, so the next one takes `AS`**~~ **AND AN EIGHTH, THE SAME DAY: `AS` went to plan 45, so the next one takes `AT`**~~ ~~**AND A NINTH, 2026-11-26: `AT` went to plan 69, so the next one takes `AU`**~~ ~~**AND A TENTH, THE SAME DAY: `AU` went to plan 66 step 2, so the next one takes `AV`**~~ ~~**AND AN ELEVENTH, THE SAME DAY: `AV` went to plan 66 step 3, so the next one takes `AW`**~~ ~~**AND A TWELFTH, THE SAME DAY: `AW` went to plan 65, so the next one takes `AX`**~~ ~~**AND A THIRTEENTH, THE SAME DAY: `AX` went to plan 61 step 1, so the next one takes `AY`**~~ ~~**AND A FOURTEENTH, THE SAME DAY: `AY` went to plan 66 step 5, so the next one takes `AZ`**~~ **AND A FIFTEENTH, THE SAME DAY: `AZ` went to plan 61 steps 4+5, so the next one takes `BA` — A–AZ is now spent. ⚠️ Both of those were claimed within minutes of each other by TWO sessions committing to this repo at once, and both first wrote `AY`; the earlier commit kept it. Re-read this line in the working tree immediately before claiming a letter.** ~~**AND A SIXTEENTH, 2026-11-27: `BA` went to plan 53 step 2a, so the next one takes `BB`.**~~ ~~**AND A SEVENTEENTH, THE SAME DAY: `BB` went to plan 62, so the next one takes `BC`.**~~ **AND AN EIGHTEENTH, 2026-11-29: `BC`, `BD` AND `BE` ALL WENT TO PLAN 60 IN ONE SITTING — step 1's test run, step 2's deploy, step 3's curl — so the next one takes `BF`. ⚠️ `BA` was claimed by a CONCURRENT SESSION while this one was mid-build — the third time in two days that two sessions have worked this repo at once. Re-reading this line in the working tree is what caught it; the session that wrote `BB` had read "the next one takes `BA`" an hour earlier and would have collided.** ~~**AND A NINETEENTH, THE SAME DAY: `BF` went to plan 59 step 1, so the next one takes `BG`.**~~ ~~**AND A TWENTIETH, THE SAME DAY: `BG` went to plan 59 step 2, so the next one takes `BH`.**~~ ~~**AND A TWENTY-FIRST, THE SAME DAY: `BH` went to plan 74 (`prd/60`), claimed by a CONCURRENT SESSION — the fourth time in three days — so the next one takes `BI`.**~~ ~~**AND A TWENTY-SECOND, THE SAME DAY: `BI` went to plan 59 step 3, so the next one takes `BJ`.**~~ ~~**AND A TWENTY-THIRD, THE SAME DAY: `BJ` went to plan 59 step 4, so the next one takes `BK`.**~~ ~~**AND A TWENTY-FOURTH, THE SAME DAY: `BK` went to plan 75 (`prd/61`), so the next one takes `BL`.**~~ **`BH` GAINED ITS BODY 2026-12-14**, plan 74 having been signed off and built that day — it took no new letter, so `CE` stays free; the precedent is `BZ`, `CB` and `CC`. **AND A TWENTY-FIFTH, THE SAME DAY: `BL` went to plan 56 step 2, so the next one takes `BM`. ⚠️ That session had read "the next one takes `BH`" an hour earlier and re-read the line before claiming, which is the only reason it did not collide. Re-read it immediately before claiming AND again before writing the claim into a file.** — `AI` is plan 64 step 2's (written 2026-11-24), and **`AJ` and `AK` were claimed the same day by plans 72 and 73** (`prd/58` and `prd/59`, both awaiting sign-off, so neither check is runnable yet and neither appears below). A–Z are spent, AA is gone, **AB and AC are already taken by plans 70 and 71**. A letter is taken when a PRD claims it, not when the check is run
-(each claimed in that plan's own PRD, neither built yet — `prd/56` records that both of those
-sittings claimed AB and that plan 71 moved to AC), and AD/AE are now spent the same way.
+"Not part of the gate" below. **The letter trail's superseded head was retired here on 2026-12-24** (`prd/93` q2 (a)). It was **4,081 bytes** — a single unbroken run of corrections, *"AND A SIXTEENTH"* through *"AND A TWENTY-FIFTH"*, each a claim about which letter was next and almost all struck or overtaken, which is the accretion the user ordered cut from `build_plan.md` on 2026-11-27. **It is read with `git show 7b3bd05:CHECKS.md`**, where it begins *"The next check written takes `AJ`"*. **Three of its sentences were ⚠️ records of a real collision between two concurrent sessions, and those three are the reason it was retired behind a pointer rather than deleted** — the seven later ones are in the live paragraph below, which was not touched. The practice they all evidence is the live rule, and it is the paragraph after next.
 **A letter is spent when a PRD claims it, not when the check is run.**
 
 **CORRECTED 2026-11-30 — this trail had fallen five letters behind, and `build_plan.md` is right: `BM` went to plan 76, `BN` to plan 77, `BO` to plan 78, and `BP` is plan 54 step 2's, written 2026-11-30 and below. `BQ` went to plan 54 step 3 the same day.**
@@ -127,21 +128,21 @@ this repo would have kept it current — the same reason the count in `build_pla
 block was abandoned before it. **Scroll; do not trust a heading.** (`AY`, the one pass that
 parenthetical recorded, is where every other pass is: in `build_plan.md`, on plan 66's heading.)
 
-**`BB` is the newest** (plan 62, 2026-11-27) — **one migration push, and it is the SAME push `AX` already asks you for**, now carrying a third file. Read `AX` first; the two are one action and one report.
+**`BB`** (plan 62, 2026-11-27) — **one migration push, and it is the SAME push `AX` already asks you for**, now carrying a third file. Read `AX` first; the two are one action and one report.
 
 **`BA`** (plan 53 step 2a, 2026-11-27) — **a read of two documents and nothing else**, and the only check here where nothing about the app changed at all. It is the cheapest thing on this list.
 
-**`AZ` is the newest** (plan 61 steps 4+5, 2026-11-26) — three Edge Function deploys and then ordinary use of Discover and "For you". **It and `AX` are the same plan and can go in one sitting**, in either order.
+**`AZ`** (plan 61 steps 4+5, 2026-11-26) — three Edge Function deploys and then ordinary use of Discover and "For you". **It and `AX` are the same plan and can go in one sitting**, in either order.
 
-**`AX` is the newest** (plan 61 step 1, 2026-11-26) — a migration to push, and **it asks you to decide *when*** rather than only to report what happened. Read it before pushing anything.
+**`AX`** (plan 61 step 1, 2026-11-26) — a migration to push, and **it asks you to decide *when*** rather than only to report what happened. Read it before pushing anything.
 
-**`AW` is the newest** (plan 65, 2026-11-26) — **five idle minutes with a browser network panel open**, and it is the only check here that needs your dev server. It asks you to watch for requests that should no longer happen.
+**`AW`** (plan 65, 2026-11-26) — **five idle minutes with a browser network panel open**, and it is the only check here that needs your dev server. It asks you to watch for requests that should no longer happen.
 
-**`AV` and `AU` are the two newest** (plan 66, 2026-11-26) **and they are one sitting**: both are the same button, and `AV`’s first press *is* `AU`. Do them together, in that order, and read `AV` before you deploy anything.
+**`AV` and `AU`** (plan 66, 2026-11-26) **and they are one sitting**: both are the same button, and `AV`’s first press *is* `AU`. Do them together, in that order, and read `AV` before you deploy anything.
 
 **`AU`** (plan 66 step 2, 2026-11-26) — a deploy and one button press, and it is the only check here that **asks you to confirm nothing changed**. Read its last paragraph: the check it replaces needed the SQL editor, so there is a question in it for you.
 
-**`AT` is the newest** (plan 69, 2026-11-26) — two taps and a reload on Series Detail, and it is
+**`AT`** (plan 69, 2026-11-26) — two taps and a reload on Series Detail, and it is
 the one check here where **the test is the stronger evidence**: the defect is near-invisible,
 because Paper animates the dialog in over the stale frame. Watch the moment it opens.
 
@@ -535,7 +536,13 @@ unverified, and what still nets each one, is recorded under the same heading in
 
 # Not part of the gate, but still owed
 
-These do not block the region move. Clear them whenever — **the newest is `BU`
+These do not block the region move. Clear them whenever. **They are listed in reverse order of when they
+were written, and the date in each entry is the authority for that — no sentence here asserts which
+one came last** (2026-12-24, `prd/93` q1 (a) and q5 (a)): ten sentences in this file did assert it and
+named eight different answers, so the form is gone and the dates stay. **This sentence is deliberately
+worded to avoid the form it is retiring**, rather than earning an exemption from the rule it states. **Where two must be run in a given order, the entry says so** —
+`AV` before `AU`, `BD` before `BE`, `BP` before `BQ` — and that ordering is not the same thing as
+which was written last. **`BU`**
 (2026-12-02, plan 51 step 3): two commands, two reads, and a fourth clause that needs the Supabase
 SQL editor and may not be runnable — say so if it is not.** Then **`BT`
 (2026-12-02, plan 50 step 4, which finished that plan): five short comments to read and one command,
@@ -556,7 +563,7 @@ check, it is the measurement `prd/40` has been waiting six rounds of asking for,
 decides whether the rest of plan 54 is worth building at all.** — **plan 59's code is COMPLETE as of
 2026-11-29 (its step 5 turned out to be already built by plans 71 and 57, so it was closed rather
 than rebuilt — no check, nothing changed), which means these three are all that plan is waiting
-on.** **The three newest are plan 59's `BG`,
+on.** **Plan 59's `BG`,
 `BI` and `BJ` (2026-11-29), and they are ONE sitting in that order: the same build, the same
 device, your network off. `BG`'s "before" is the bug itself — a screen that spins forever — `BI` is
 the opposite, a screen that must stay quiet, and `BJ` is the one where a sentence finally appears.
@@ -567,7 +574,7 @@ Function deploy, then four looks at Discover) and `BE` (two curls, which mean no
 `BD`'s deploy has happened) — in that order, one sitting** — then **the two with low letters,
 both reserved on 2026-11-23: `AB` (plan 70, 2026-11-26 — a browser and DevTools, no code to touch,
 and "nothing changed on screen" is one of its clauses) and `AC` (plan 71, 2026-11-26 — the one check
-here that asks you to add a line of code and then undo it)**, **`AZ` is the newest of all (plan 61 steps 4+5, 2026-11-26: three Edge Function deploys, then
+here that asks you to add a line of code and then undo it)**, **`AZ` (plan 61 steps 4+5, 2026-11-26: three Edge Function deploys, then
 ordinary use of Discover and For you — one sitting with `AX`, either order)**, then **`AX` (plan 61 step 1,
 2026-11-26: a migration to push, and it asks you to decide WHEN — read it first)**, then **`AW` (plan 65, 2026-11-26: five idle
 minutes with a network panel open, and it needs your dev server — ask me to start it or start it
@@ -2172,7 +2179,7 @@ reason to read each of these for what it actually needs before assuming it needs
   SQL, no deploy. (The fix lands at four places; the fourth cannot be opened by hand — step 4.)
 
   ⚠️ **The low letter is not a mistake.** `AC` was reserved for this plan on 2026-11-23, before
-  `AD`–`AT` were written; it is the newest check here despite sorting near the top.
+  `AD`–`AT` were written, which is why it sorts near the top of a list its date does not match.
 
   ⚠️ **This one cannot be run by turning the network off, and that was checked rather than
   assumed.** Going offline makes the *whole* Series Detail screen say "Couldn't load your library."
