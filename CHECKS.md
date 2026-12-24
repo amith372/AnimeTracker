@@ -1019,8 +1019,11 @@ reason to read each of these for what it actually needs before assuming it needs
   nothing here tests offline support, because there is none: this is a read cache the app already
   had, and no write is served from disk.
 
-- [ ] **BH. Plan 74 — the login screen in a short window: can you still press "Create an account
-  or log in"?** Written 2026-12-14 (the letter was claimed 2026-11-29 by `prd/60` and carried no
+- [x] **BH. PASSED 2026-12-21, user-reported.** ~~Plan 74 — the login screen in a short window:
+  can you still press "Create an account or log in"?~~ Reported as part of a batch of three the user
+  ran together (`CB`, `BH`, `CC`), with no clause-by-clause detail given, so the ~26px column rise
+  this plan accepted on purpose is recorded as unobjected-to rather than as separately confirmed.
+  **Plan 74 is finished.** Written 2026-12-14 (the letter was claimed 2026-11-29 by `prd/60` and carried no
   body until the PRD was signed off and the code landed — the precedent `BZ`, `CB` and `CC` set).
   **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY** — one screen's layout and one new script, so a cleared
   dev server is the whole of the setup.
@@ -1090,7 +1093,11 @@ reason to read each of these for what it actually needs before assuming it needs
   were run in the sitting — **1,943 tests in 120 suites green, unchanged, and the typecheck clean**
   — and they prove only that nothing else broke.
 
-- [ ] **CC. Plan 84 — your MyAnimeList account can have a password of its own.** Written
+- [x] **CC. PASSED 2026-12-21, user-reported.** ~~Plan 84 — your MyAnimeList account can have a
+  password of its own.~~ Reported as part of a batch of three the user ran together (`CB`, `BH`,
+  `CC`), with no clause-by-clause detail given — including the silent-failure clause this entry
+  flags, that the library must still be there afterwards, which is recorded as unobjected-to rather
+  than as separately confirmed. **Plan 84 is finished.** Written
   2026-12-11 (the letter was claimed earlier the same day by `prd/84`, which was then signed off and
   built in the same sitting). **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY** — client code only, so a
   Metro reload or a web deploy is the whole setup, same as `CB`.
@@ -1167,8 +1174,11 @@ reason to read each of these for what it actually needs before assuming it needs
   behaviour that makes a password manager offer to save the credential — whether your manager
   actually prompts is its own business and not something this app can assert.
 
-- [ ] **CB. Plan 82 — Discover's search takes you to a show you already track, instead of refusing
-  to.** Written 2026-12-11 (the letter was claimed 2026-12-10 by `prd/82` and carried no body until
+- [x] **CB. PASSED 2026-12-21, user-reported.** ~~Plan 82 — Discover's search takes you to a show
+  you already track, instead of refusing to.~~ Reported as part of a batch of three the user ran
+  together (`CB`, `BH`, `CC`), with no clause-by-clause detail given, so the later-season link
+  target — the one clause this entry says is worth doing deliberately — is recorded as
+  unobjected-to rather than as separately confirmed. **Plan 82 is finished.** Written 2026-12-11 (the letter was claimed 2026-12-10 by `prd/82` and carried no body until
   the PRD was signed and the code landed). **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY — this is the
   cheapest check on this list.** Everything changed is client code, so a Metro reload on the device
   or a web deploy is the whole of the setup.
