@@ -1,9 +1,11 @@
 # CHECKS.md — the list to work through
 
-**This is a readable view of `build_plan.md`'s check gate, not a second source of truth.** When a
-check passes, tell Claude and it gets ticked **here and in `build_plan.md`** in the same sitting. If
-the two ever disagree, `build_plan.md` is right — and it also holds the full text of every line,
-including the reasoning this file compresses away.
+**This file is where a check's state lives, and it is the single authority for it** (2026-12-24,
+`prd/92` q1 (a)). When a check passes, tell Claude and it gets ticked **here and nowhere else** — a
+pass is recorded once. `build_plan.md` stays the authority for what each check *is* and which plan
+owes it, and notes a pass as prose in that plan's own heading: prose, not a tickable line, so the two
+files have no state to disagree about. It also holds the full text of every line, including the
+reasoning this file compresses away.
 
 **THE GATE IS EMPTY — 34 of 34, 2026-11-23.** The last three lines (13, 14, 35) were run by the
 user and reported passed in one sitting, together with every outstanding lettered check. Nothing is
@@ -117,7 +119,13 @@ than ticked, and that is the system working.
 
 ---
 
-# What is left — **`BB`, `BA`, `AZ`, `AX`, `AW`, `AV`, `AU`, `AT`, `AS`, `AR`, `AQ`, `AP`, `AI` AND `AL`** · *(`AY` passed 2026-11-26, the day it was written)*
+# What is left — **the list is the body of this file, and this heading does not name it**
+
+**A fourteen-letter run stood here and is deleted rather than regenerated** (2026-12-24, `prd/92`
+q2 (a)). It was frozen at 2026-11-27 and read as current for the 27 days after, because nothing in
+this repo would have kept it current — the same reason the count in `build_plan.md`'s open-check
+block was abandoned before it. **Scroll; do not trust a heading.** (`AY`, the one pass that
+parenthetical recorded, is where every other pass is: in `build_plan.md`, on plan 66's heading.)
 
 **`BB` is the newest** (plan 62, 2026-11-27) — **one migration push, and it is the SAME push `AX` already asks you for**, now carrying a third file. Read `AX` first; the two are one action and one report.
 

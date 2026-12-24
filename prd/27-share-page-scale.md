@@ -372,7 +372,13 @@ title clipped mid-word at two lines on a show whose title fit before, or a horiz
 Then shrink the window below 900 and confirm the phone-shaped layout reads at the same sizes with
 nothing cut — rows there are expected to be taller than before, which is not a failure.
 
-**Step 3 — gate line 9, re-run.** Untick it in `build_plan.md` and `CHECKS.md` together and run it
+**Step 3 — gate line 9, re-run.** **There is nothing left to untick in either file, and the line is
+read through its archive pointer: `git show fbd945d:build_plan.md`, gate line 9.** The check gate was
+compressed out of `build_plan.md` on 2026-11-27, so the instruction this step carried until
+2026-12-24 — *"Untick it in `build_plan.md` and `CHECKS.md` together"* — named nothing in either
+place. **Report the result inside check `AR`** (2026-12-24, `prd/92` q4 (b)): `AR` is already the same
+page at the same two browser widths, so the re-run is the same sitting and this step takes no letter
+of its own. Run it
 again: `/s/<slug>` beside your own Library, with **one show and with fifty**, both halves of the
 subheading, and the `Watched (forgot details)` clause. **Its stated numbers do not need amending**
 under question 3's recommended answer — the measure is still ~920 and the thumb still 64×90 — which

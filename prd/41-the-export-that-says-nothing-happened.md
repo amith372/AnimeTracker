@@ -439,7 +439,9 @@ genuinely sets statuses on MAL.
 **Recommendation:** start the export, and turn the device's network off while the spinner is up.
 Read the sentence that appears and confirm it does not say your list was unchanged.
 
-Both go into `CHECKS.md` and into this plan's gate line together, per the standing rule.
+Both go into `CHECKS.md`, which is where a check's state lives. **This plan has no gate line** — it
+never had one and `build_plan.md` has held no tickable line since 2026-11-27 — so a pass is recorded
+there once and noted as prose on this plan's heading (2026-12-24, `prd/92` q1 (a)).
 
 ---
 

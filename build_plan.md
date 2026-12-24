@@ -1916,20 +1916,27 @@ check the user runs, and stop.
 > sign-off** (`prd/58`, `prd/59`; 73 has a step-0 gate). Plan 3's region move is unblocked and is
 > still scheduled last.
 >
-> ### Fourteen checks are open, and `CHECKS.md` is where they are written
+> ### The open checks live in `CHECKS.md`, and this block names none of them
 >
-> **`BS` joined them 2026-12-02 (plan 50 step 3), and the number in this heading is not
-> maintained** — `CHECKS.md` is the live list, and a count written here is the same kind of fact
-> `prd/36` step 2 had to delete twice. Read the list, not the number.
+> **Neither a count nor a list of them is maintained here** (2026-12-24, `prd/92` q1 (a) and q2 (a)).
+> `CHECKS.md` is the authority for a check's **state**; this file is the authority for what a check
+> *is* and which plan owes it, and it records a pass as **prose** on the owning plan's heading. Told
+> "continue the checks", read that file and give the user the first unticked one.
 >
-> `AI`, `AL`, `AP`, `AQ`, `AR`, `AS`, `AT`, `AU`, `AV`, `AW`, `AX`, `AZ`, `BA`, `BB` — **and
-> `BD` and `BE` as of 2026-11-29, plan 60's, so sixteen. `BC` was written and PASSED the same
-> day** (61 tests, the count its commit named). `BD` is one Edge Function deploy plus four looks at
-> Discover, `BE` is two curls that mean nothing until `BD`'s deploy has happened, and they go in
-> that order in one sitting. **Nothing in
-> *this* file is an open check** — every `- [x]` here is a pass already reported, and an open one
-> exists only in `CHECKS.md`. Told "continue the checks", read that file and give the user the
-> first unticked one.
+> **A sixteen-letter list stood here and is deleted rather than regenerated.** Written 2026-11-29, it
+> still read as current on 2026-12-21, by which time it omitted **twenty-six** open checks — and the
+> heading above it had *already* abandoned its own count for exactly that reason (*"the number in this
+> heading is not maintained … Read the list, not the number"*) while leaving standing the list the
+> number was about. `prd/36`'s write-no-number remedy applies to a list as it does to a count, and
+> regenerating it was declined because nothing in this repo would keep it current.
+>
+> ⚠️ **This block said *"every `- [x]` here is a pass already reported, and an open one exists only in
+> `CHECKS.md`"* until 2026-12-24.** It was true when written and stopped being true on **2026-11-27**,
+> three lines of heading above it, in this same file: `cd147a8` compressed the check gate and took all
+> **39** of this file's `- [ ]`/`- [x]` lines with it. **There are none here at all now.** The
+> sentence then stood for 27 days, because nothing in this repo can check a claim a file makes about
+> itself — which is the lesson in "A compression owes a sweep of the documents that name what it
+> deleted", below.
 >
 > **Four of them go together in one sitting:** `AX`, `BB` and `AM`'s re-run are **one migration
 > push** (three pending files), and `AZ` is the same plan as `AX`. **`AR` and `AQ` are the same
@@ -2052,7 +2059,7 @@ check the user runs, and stop.
 > rather than riding along inside this one — the seventh collision's lesson about two unrelated
 > changes under one heading.
 
-> ### Letter for the next check written: **`CI`** — **`CH` WENT TO PLAN 42 STEP 3 on 2026-12-24**, the arc registry generalized, **so the next one takes `CI`.** Both reads were of the working tree — this line and `CHECKS.md`'s own trail — and both said `CH` free; `git status` held only this sitting's two source files and `git log` nothing another session wrote. This file's letter line was advanced in the SAME edit that spent the letter, which is the rule the 2026-12-14 sitting broke by its own hand. — **STILL `CH` after round fifty-four, 2026-12-21: `prd/92` claims NO LETTER under any answer but its q4 (a)**, the subject being three documents, two PRD sentences and one test file and its every gate mechanical; q4 (a) would spend `CH` on plan 41's gate-line re-run, and q4 (b) — the recommendation — reports that re-run inside check `AR` instead and returns the letter. The read was of the working tree twice over: this line and `CHECKS.md`'s own trail, and both said `CH` free. — **STILL `CH` after round fifty-three, 2026-12-19: `prd/91` claims NO LETTER under any answer to its q1 — CONFIRMED BY THE SIGN-OFF THE SAME DAY, q7 accepted as written, so plan 91 spends no letter and returns none**, its subject being one document and one test header and its every gate mechanical — `npx jest`, `npx tsc --noEmit` and a `git cat-file -s` (plan 83's precedent, `prd/89`'s and `prd/90`'s). — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CH`~~ ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CI`** — **PLAN 92'S SIGN-OFF TOOK NONE, 2026-12-24: q4 (b) reports plan 41 step 3's re-run inside `AR` rather than spending a letter on it, and q7 was accepted as written — so the letter this plan returns unspent is `CI`, NOT the `CH` its own heading and `prd/92` both name.** The PRD was written 2026-12-21, when `CH` was free; a concurrent session spent it on plan 42 step 3 hours before the sign-off, which is the fifth time a figure in this file has been overtaken by another session mid-sitting. **`prd/92`'s text is left saying `CH`**, because it records what was true when it was written and this line is the authority for which letter is next. — **`CH` WENT TO PLAN 42 STEP 3 on 2026-12-24**, the arc registry generalized, **so the next one takes `CI`.** Both reads were of the working tree — this line and `CHECKS.md`'s own trail — and both said `CH` free; `git status` held only this sitting's two source files and `git log` nothing another session wrote. This file's letter line was advanced in the SAME edit that spent the letter, which is the rule the 2026-12-14 sitting broke by its own hand. — **STILL `CH` after round fifty-four, 2026-12-21: `prd/92` claims NO LETTER under any answer but its q4 (a)**, the subject being three documents, two PRD sentences and one test file and its every gate mechanical; q4 (a) would spend `CH` on plan 41's gate-line re-run, and q4 (b) — the recommendation — reports that re-run inside check `AR` instead and returns the letter. The read was of the working tree twice over: this line and `CHECKS.md`'s own trail, and both said `CH` free. — **STILL `CH` after round fifty-three, 2026-12-19: `prd/91` claims NO LETTER under any answer to its q1 — CONFIRMED BY THE SIGN-OFF THE SAME DAY, q7 accepted as written, so plan 91 spends no letter and returns none**, its subject being one document and one test header and its every gate mechanical — `npx jest`, `npx tsc --noEmit` and a `git cat-file -s` (plan 83's precedent, `prd/89`'s and `prd/90`'s). — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CH`~~ ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
 >
 > **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
 > over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
@@ -2193,11 +2200,13 @@ check the user runs, and stop.
 > leaves this block telling the next session to write the next one — **it does not stack a new
 > banner.** Any feature or setup change these two files do not already describe starts with a PRD,
 > signed off before code; a fix, or a step the plan already names, needs none.
-> **Round fifty-four is written: `prd/92`, plan 92, 2026-12-21.** So the next one to write is round
-> fifty-five's, and **ONE PRD AWAITS SIGN-OFF — `prd/92`**, which went from empty to one by a round
-> spending itself rather than by a sign-off landing. **A session told to "continue" now has no
-> buildable step: it offers plan 92's STEP 0 GATE (q1 alone, four live options including declining)
-> and does not write another PRD — one per sitting, and the user picks.** Round fifty-four took the
+> **Round fifty-four is written: `prd/92`, plan 92, 2026-12-21 — and it was SIGNED OFF 2026-12-24,
+> all seven questions, with steps 1, 2 and 4 built the same day.** So the next one to write is still
+> round fifty-five's, and **NO PRD AWAITS SIGN-OFF.** **What plan 92 leaves buildable is its STEP 3,
+> the `specsPointers.test.ts` arm, which is CODE** — deferred at the user's instruction, this sitting
+> being non-code by request. **Asked for a NON-CODE step, the sweep is empty again**: every heading
+> was read in file order and no plan holds an unbuilt non-code step, so such a sitting writes round
+> fifty-five's PRD or the user picks — one per sitting, and the user picks. Round fifty-four took the
 > **first** of the two candidates round fifty-three measured, so **`CHECKS.md`'s 4,082-byte letter
 > trail is still live and unpicked**, with its own argument against cutting it intact.
 > ⚠️ **Round fifty-three claimed NO LETTER under any answer**, so `CH` is still free — the third
@@ -3754,6 +3763,28 @@ unbuilt.
 
 ## Standing lessons, kept because each was learned the expensive way
 
+> ### A compression owes a sweep of the documents that name what it deleted — **learned 2026-12-24, plan 92 q5 (a), and it is the SEVENTH unswept surface**
+>
+> **The rule:** deleting a structure wholesale does not delete the sentences that tell someone to
+> write to it. `cd147a8` compressed this file's check gate on 2026-11-27 and took all **39** of its
+> `- [ ]`/`- [x]` lines; **four sentences in three documents and two PRDs went on instructing a tick
+> or an untick in it for the 27 days after**, each one syntactically perfect and none of them red.
+> `CLAUDE.md`:64 named the gate as the authority a disagreement is settled by; `CHECKS.md`:3 called
+> itself a view of it; `prd/27`:375 and `prd/41`:442 each said to untick a line in it. **A compression
+> is the one edit whose damage is entirely outside the file it edits.**
+>
+> **What makes this the same shape as the sixth surface below, and the same shape as a hold worded as
+> a condition (2026-12-20):** nothing in this repo issues the reminder, so the sweep happens only if
+> the person doing the deleting thinks to do it, and the cost of not doing it is invisible rather
+> than red. **The three cases differ only in what goes stale** — a duplicated fact, a condition, a
+> write target — and in every one of them the staleness reads as current.
+>
+> ⚠️ **And this plan found its own fourth site by sweeping rather than from its PRD's Scope list**,
+> which is the rule proving itself inside the sitting that wrote it: `prd/92` had measured three
+> sentences and named `CHECKS.md`:120, and the `CHECKS.md`:3 header — the first thing a user reads in
+> that file — was found only because the phrase was grepped for. **A PRD's Scope list is a sweep that
+> has already happened once; it is not the sweep.**
+
 > ### A fact this repo keeps in two places goes stale in EITHER of them — **learned 2026-12-20, plan 89 q6, and it is the SIXTH unswept surface**
 >
 > **The rule:** `build_plan.md` records a plan's state twice — in its `# Plan N` heading and in the
@@ -4168,7 +4199,7 @@ every one of them was previously inferred from a single sentence somewhere in 97
 > a later round must re-test, not its subject.**
 >
 > - **The open-check block names sixteen where forty-one are open, and the two files state opposite
->   answers to which of them is the authority — TAKEN, 2026-12-21.** It is `prd/92-the-tick-with-nowhere-to-land.md` and **plan 92** now, round fifty-four's pick; read that plan's heading for what measuring it turned up, including the two things this entry does not say — the tick target `CLAUDE.md` names was compressed away on 2026-11-27, and `CHECKS.md`:120 is a **third** aggregate list, the one a user reads first. Its figures have also moved: **42 open / 52 ticked**, not 41/51. Measured 2026-12-19: `CHECKS.md` holds **41 `- [ ]`
+>   answers to which of them is the authority — TAKEN, 2026-12-21.** It is `prd/92-the-tick-with-nowhere-to-land.md` and **plan 92** now, round fifty-four's pick; **SIGNED OFF 2026-12-24, steps 1, 2 and 4 built, step 3 owed** — and **the heading is the authority for that, not this bullet** (plan 89 q2 (b)): read it for what measuring the entry turned up, including the two things this entry does not say — the tick target `CLAUDE.md` names was compressed away on 2026-11-27, and `CHECKS.md`:120 is a **third** aggregate list, the one a user reads first. **No open/ticked figure is restated here any more**, because this bullet has gone stale on exactly that figure twice; the heading carries the measurement and its date. Measured 2026-12-19: `CHECKS.md` holds **41 `- [ ]`
 >   and 51 `- [x]`**, against this file's *"Fourteen checks are open"* block, whose own list names
 >   **sixteen** (`AI`, `AL`, `AP`, `AQ`, `AR`, `AS`, `AT`, `AU`, `AV`, `AW`, `AX`, `AZ`, `BA`, `BB`,
 >   plus `BD` and `BE`). **State the limit before anyone prices this as drift: it is NOT drift.** Every
@@ -5395,7 +5426,7 @@ nothing here repeats them. **A plan whose last check has cleared is compressed i
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
-# Plan 92 — The tick with nowhere to land · **AWAITING SIGN-OFF, written 2026-12-21.** Round fifty-four's pick, taken from the two candidates round fifty-three measured and left, and **the fourth running taken from a measured document rather than from "What is still owed"**. Seven questions, **q1 asked alone as a step-0 gate** — it decides which document is the authority for check state, and **(d), declining outright, is a live option** because nothing here is broken for a user and the two files agree on every letter today. **NO LETTER under any answer but q4 (a)**, the subject being three documents, two PRD sentences and one test file, and every gate mechanical (`npx jest`, `npx tsc --noEmit`, `git cat-file -s`) — plan 83's precedent, and `prd/87`'s, `prd/89`'s, `prd/90`'s and `prd/91`'s. So `CH` stays free unless q4 (a) spends it. No migration, no deploy, no new dependency, no Edge Function, no screen, no domain logic, and no source file at all outside `__tests__/`.
+# Plan 92 — The tick with nowhere to land · ✅ **SIGNED OFF 2026-12-24, ALL SEVEN QUESTIONS AS RECOMMENDED, AND STEPS 1, 2 AND 4 BUILT THE SAME DAY — WHAT IS LEFT IS STEP 3, WHICH IS CODE. NO LETTER TAKEN, and `CH` is no longer the one it would have returned: a concurrent session spent `CH` on plan 42 step 3 hours before this sign-off, so what plan 92 returns unspent is `CI`.** **q1 (a)** at the step-0 gate, put to the user alone — `CHECKS.md` is the single authority for a check's **state**, `build_plan.md` for what a check *is* and which plan owes it, recorded as prose; **(d), declining, was live and was not taken.** Then **q2 (a)** both headline lists lose their letters rather than being regenerated; **q3 (a)** a sixth `describe` in `__tests__/specsPointers.test.ts` with arms 1-3 and arm 4 declined; **q4 (b)** plan 41 step 3 is cited through its archive pointer and reported inside `AR`; **q5 (a)** one Standing-lessons entry; **q6 (a)** the false self-description corrected in place and dated, not struck; **q7** accepted. ⚠️ **A FOURTH SITE OF THE DEFECT WAS FOUND BY SWEEPING AND IS NOT IN THIS PRD'S SCOPE LIST:** `CHECKS.md`:3-6 called itself *"a readable view of `build_plan.md`'s check gate, not a second source of truth"* and told a reader a pass *"gets ticked here and in `build_plan.md`"*. The Scope section names `CHECKS.md`:120 alone; **success criterion 2 reaches this one**, and it is the first thing a user reads in the file this plan makes the authority — **q5's own lesson, applied in the sitting that signed q5 off.** ⚠️ **AND ONE SCOPE-OUT ITEM WAS ALREADY DONE:** the stale register entry this PRD calls *"still carrying no PROMOTED marker"* at `build_plan.md`:4388 now reads *"✅ CLOSED 2026-12-16 — BUILT"* with the promotion note kept behind `Previously:`, so step 4's last bullet was discharged by someone else before it was reached. ⚠️ **TWO OF THIS PRD'S OWN FIGURES HAD MOVED BY THE SIGN-OFF, AND BOTH BY ORDINARY WORK RATHER THAN DRIFT:** `CHECKS.md` is **40 open / 55 ticked**, not 42/52 — three ticks landed 2026-12-24 (`CB`, `BH`, `CC`, `b79e0b4`) and `CH` was written the same day — and `__tests__/specsPointers.test.ts` already holds **six** `describe`s, not the five Constraint 5 states, so step 3's arm is a **seventh**. **Step 3 is deferred to a coding sitting at the user's instruction**, this one being non-code by request. **Steps 1, 2 and 4 are three commits**, as the PRD's own step split requires — step 2's being one edit across `build_plan.md` and `prd/27` together, because the PRD governs on a conflict and repairing only the plan heading would leave the dead instruction in force. · Previously: **AWAITING SIGN-OFF, written 2026-12-21.** Round fifty-four's pick, taken from the two candidates round fifty-three measured and left, and **the fourth running taken from a measured document rather than from "What is still owed"**. Seven questions, **q1 asked alone as a step-0 gate** — it decides which document is the authority for check state, and **(d), declining outright, is a live option** because nothing here is broken for a user and the two files agree on every letter today. **NO LETTER under any answer but q4 (a)**, the subject being three documents, two PRD sentences and one test file, and every gate mechanical (`npx jest`, `npx tsc --noEmit`, `git cat-file -s`) — plan 83's precedent, and `prd/87`'s, `prd/89`'s, `prd/90`'s and `prd/91`'s. So `CH` stays free unless q4 (a) spends it. No migration, no deploy, no new dependency, no Edge Function, no screen, no domain logic, and no source file at all outside `__tests__/`.
 
 **THE FINDING THE CANDIDATE NOTE DID NOT HAVE: `CLAUDE.md`:64 tells a session to tick a passed check "in `CHECKS.md` and in `build_plan.md`'s gate together", and that gate has held no tickable line since 2026-11-27.** The sentence was written 2026-11-10 (`20a2535`) when this file held **39** `- [ ]`/`- [x]` lines; `cd147a8` compressed the gate and took all 39 with it, and this file holds **zero** today, 24 days on. So the rule is unexecutable in its first half, and its second half — *"`build_plan.md` wins and `CHECKS.md` is corrected"* — names as authority a file with no check state in the form the rule is written over. What this file actually records is a pass **in prose**, in the owning plan's heading, which no rule here describes.
 
@@ -5952,7 +5983,7 @@ into `DETAIL_FIELDS`. The compliance side is quiet: no new column, no new catego
 user data, `RECS_CACHE_VERSION` unmoved, and one extra cached call per non-root entry against a
 30-day TTL.
 
-# Plan 41 — The shared list page reads too small · **STEP 2 BUILT AND HANDED OVER 2026-11-26 — check `AR`, the same page and the same two browser widths as `AQ`, so the two go in one sitting. STEP 3 (gate line 9, re-run) IS WHAT IS LEFT. SIGNED OFF 2026-11-18 — six as recommended, q3 CHANGED and q6 closed, both by plan 44 landing first. It is now purely the type-scale change**
+# Plan 41 — The shared list page reads too small · **STEP 2 BUILT AND HANDED OVER 2026-11-26 — check `AR`, the same page and the same two browser widths as `AQ`, so the two go in one sitting. STEP 3 (gate line 9, re-run — the line is read through `git show fbd945d:build_plan.md`, since the gate was compressed out of this file on 2026-11-27, and its result is reported inside `AR`, so it takes no letter: 2026-12-24, `prd/92` q4 (b)) IS WHAT IS LEFT. SIGNED OFF 2026-11-18 — six as recommended, q3 CHANGED and q6 closed, both by plan 44 landing first. It is now purely the type-scale change**
 
 > ## Step 2 landed 2026-11-26 — three variant props, one comment, and eleven mutants
 >
