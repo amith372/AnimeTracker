@@ -2007,24 +2007,28 @@ check the user runs, and stop.
 > mention. The mid-sitting red in `the docs/research index stays complete` was that file arriving
 > before its index line, and it was green again before the commit.
 >
-> ### ⚠️ The SEVENTH concurrent collision, 2026-12-24 — **it went the other way, and the "safe form" is only safe for the committer**
+> ### ⚠️ The NINTH concurrent collision, 2026-12-24 — **the SEVENTH's mirror: this time the shared file was taken FROM the pathspec committer, not BY it**
 >
 > **`44f2f91` — *"Plan 42 steps 3 and 4 recorded, and check `CI` claimed"* — carries four corrections
 > that sitting never wrote**, all of them plan 92's: the `ONE commit` fix to its own heading, the
 > heading's withdrawal of any letter claim, the quotation marker on the 2026-12-21 tick block, and
-> `CHECKS.md`:212's past-tense marker. **This is the sixth collision inverted.** The plan 92 sitting
+> `CHECKS.md`:212's past-tense marker. ⚠️ **This block said SEVENTH for the length of one commit and was corrected by its own author: the seventh and eighth are already recorded above, 2026-12-05 and at :1617.** **This one is the SEVENTH's mirror rather than a new mechanism** — same cause, a pathspec naming a shared FILE, with the sides swapped: there the committer took the other session's edits to `build_plan.md`, here the other session took the committer's. The plan 92 sitting
 > did everything the lesson above prescribes — `git commit --only -F - -- <paths>` throughout, never a
 > bare `git add` — and its work was taken anyway, because **a pathspec commit protects you from
 > taking someone else's work; nothing protects your work from being taken by theirs.** The index is
 > shared, but the *working tree* is the thing that actually leaks: both sessions were editing the same
 > two Markdown files, and whichever commits first commits both sets of edits.
 >
-> **So the standing lesson is complete only when stated in both directions.** `git commit --only --
-> <paths>` is still the form to use; what it buys is a commit whose *message is true of its own
-> changes*, not isolation. **Where two sessions hold the same file, the second one to commit will find
-> its work already in `HEAD` under a message that does not mention it** — which is why this block
-> exists, and why the fifth collision's rule holds: the log is where a correction goes, not a history
-> rewrite under a live session. Nothing was rewritten here either.
+> **So the standing lesson is complete only when stated in both directions**, and the half this one
+> adds is small: the seventh collision already established that a pathspec names a file and takes that
+> file whole. What it did not say is that **the exposure is symmetric** — `git commit --only --
+> <paths>` is still the form to use, and what it buys is a commit whose *message is true of its own
+> changes*, not isolation. **Where two sessions hold the same file, the second one to commit finds its
+> work already in `HEAD` under a message that does not mention it.** The seventh's own remedy — read
+> `git diff -- <that file>` immediately before committing — **would not have helped here**, because the
+> race was lost before the diff could be read. Why this block exists, and why the fifth collision's
+> rule holds: the log is where a correction goes, not a history rewrite under a live session. Nothing
+> was rewritten here either.
 >
 > ⚠️ **It was also caught by `index.lock`, not by a read.** The plan 92 sitting's own commit of those
 > four corrections failed with *"Unable to create .git/index.lock"* — the other session was committing
