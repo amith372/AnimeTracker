@@ -42,6 +42,22 @@
 //      the one site they both missed -- sharedLibraryMapping.test.ts's bare `prd/53` -- is what plan
 //      90 step 2 repaired.
 //
+//   5. **A sentence in CHECKS.md asserts which check is newest.** Added by plan 93 step 3, and it
+//      is the first arm in this file to open CHECKS.md at all -- the file plan 92 made the single
+//      authority for check state nine hours before prd/93 was written. prd/93 measured **ten** such
+//      sentences giving **eight different answers**, six of them inside one fifteen-line stretch and
+//      three inside a single section, so the file contradicted itself twice without a reader ever
+//      leaving one screen. Nothing could go red: a superlative is prose, and the live list below it
+//      was correct the whole time.
+//
+//      ⚠️ **The one of the ten that was arguably RIGHT is why this arm bans a FORM rather than
+//      checking a fact.** "the newest is `BU`" was true of its own section and false of the file,
+//      and the sentence did not say which it meant -- **a superlative with an unstated scope is not
+//      a fact that went stale, it is a fact that was never checkable.** So there is nothing here for
+//      an arm to verify, and the only mechanical remedy is to forbid the sentence shape (prd/93 q4
+//      (b), the strict arm, against q4 (a)'s dated-superlative variant, which q1 (a) made moot by
+//      deleting the clauses outright instead of dating them).
+//
 //      ⚠️ **This arm does NOT reuse DELETION_MARKER, and that is the point of it** (prd/90
 //      criterion 3). A comment saying "this PRD was deleted" with no pointer and no key row
 //      satisfies that regex while resolving nowhere, so a word-based exemption here would pass the
@@ -130,6 +146,15 @@ const specsMd = readFileSync(join(repoRoot, 'SPECS.md'), 'utf8');
 // is.** Nothing below depends on either answer; the clause is corrected because it was false, and a
 // false claim about a mechanism is invisible to every test in this file.
 const buildPlanMd = readFileSync(join(repoRoot, 'build_plan.md'), 'utf8');
+
+// The authority for check state since 2026-12-24 (prd/92 q1 (a)), and the corpus of arm 5. Read here
+// rather than listed anywhere: prd/93 constraint 4 says a test written over this file must read it at
+// test time, because two concurrent sessions tick checks and append to its letter trail on the same
+// day -- it happened twice on the day prd/93 was written -- and a baked-in list of lines would be a
+// measurement of whatever the tree held when somebody typed it. **LF, 0 CRLF in 302,687 bytes,
+// measured 2026-12-24** (plan 91's dated-size rule); two PRDs in this repo call it CRLF and both are
+// wrong.
+const checksMd = readFileSync(join(repoRoot, 'CHECKS.md'), 'utf8');
 
 /**
  * The anchors CLAUDE.md's "Where to read" table tells a session to grep for, read out of the table
@@ -850,5 +875,119 @@ describe('a register entry kept twice says the same thing about being spent', ()
       }
     }
     expect(offenders).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// prd/93 q4 (b) -- the STRICT arm: no sentence in CHECKS.md says which check is newest.
+//
+// **What it holds, and why it is a word list rather than a judgment.** prd/93 q1 (a) deleted ten
+// superlative clauses from CHECKS.md and kept every sentence they sat in. Nothing stops an eleventh
+// being written -- edge case 6, and ten is the measured rate -- so this arm is the only thing that
+// does. It bans three FORMS (`newest`, `most recent`, `latest`) anywhere in the file, which is
+// deliberately wider than "a superlative about a check": a general detector for the semantic class
+// would have to decide what a sentence is about, and prd/92 already measured what that costs when it
+// tried to detect a run of backticked letters and matched ordinary banner prose.
+//
+// **The price of the extra width is named rather than discovered.** A future check body that says
+// "pull the latest build" goes red and has to be reworded. That is the trade q4 (b) took over q4 (a):
+// (a) would have allowed a superlative carrying a four-digit year in the same sentence, and it was
+// recommended only under q1 (b)/(c), where dated superlatives were to be the end state. q1 (a)
+// deleted them instead, so a dated one has nothing left to be consistent with.
+//
+// **The rule's own announcing sentence was REWORDED, not exempted, and this arm is why that
+// mattered.** CHECKS.md:539-542's new sentence first read "They are listed newest-first ... no
+// sentence here says which is newest" -- a *mention* of the banned form, not a use, and it would have
+// made this arm red on arrival unless an exemption were carved for it. It now reads "listed in
+// reverse order of when they were written" and says in terms that it avoids the form it retires,
+// **because an exemption carved for the sentence announcing a rule is the first crack in it.** There
+// is therefore no exemption list here at all, which is the second thing separating this arm from
+// every other one in this file.
+//
+// **The arm is GREEN ON ARRIVAL and that is not a weakness here** (prd/93's step-3 instruction says
+// red-on-arrival; steps 1 and 2 had already landed when it was reached, so the honest form of
+// "derive the expected set on paper" is the mutation bar below, run against the live file). The ten
+// sites were at CHECKS.md:130, :134, :136, :138, :140, :144, :538, :559, :570 and :2175 when prd/93
+// measured them on 2026-12-24; `grep -ci` over the file after step 1 returns **0** for all three
+// forms, and the figure the arm pins is the floor of the corpus it reads, not that zero.
+//
+// **FIVE MUTATIONS, ONE WRONG PREDICTION, NO SURVIVORS -- run 2026-12-24 against the live CHECKS.md,
+// restored from a scratchpad byte copy after each one (hash verified back to 01e15b2 every time, and
+// the 0-CRLF count re-measured, because this file is LF and a careless write-back would flip it).**
+//
+//   **M1 -- add an undated superlative to a blurb** ("**`CJ`** ... is the newest check here").
+//   CAUGHT. This is the defect in its plainest form and the thing that happened ten times.
+//
+//   **M2 -- add a DATED superlative** ("as of 2026-12-24, `CI` is the newest"). CAUGHT, which is
+//   q4 (b)'s whole difference from q4 (a): under (a) this line would have been green, and under q1
+//   (a) it is a form that should not come back dated either.
+//
+//   **M3 -- reword M1 to "most recent"**. CAUGHT. The word list is this arm's weak point and this is
+//   the mutation that measures it: prd/93's own round first counted seven superlatives with
+//   `grep -c 'is the newest'` and missed three, so the arm greps the three forms independently and
+//   not one phrase.
+//
+//   **M4 -- put a superlative inside a check body explaining a letter's age** (`AC`:2181's "the low
+//   letter is not a mistake" sentence, with "which is why it sorts above the newest" appended).
+//   CAUGHT, **and prd/93 edge case 2 says this one must be DECIDED rather than discovered: it is a
+//   red on purpose.** The sentence does real work -- a reader genuinely needs to know why `AC` sorts
+//   near the top of a list its date does not match -- but it does that work with its DATE
+//   ("reserved for this plan on 2026-11-23"), which is checkable, and not with a superlative, which
+//   is not. The remedy for a red here is to say the date, which that sentence already does.
+//
+//   **M5 -- delete all ten (the shipped state)**. GREEN.
+//
+//   ⚠️ **THE WRONG PREDICTION WAS ABOUT THE NON-VACUITY ARM, NOT THE DETECTOR.** It was first
+//   written to pin the checkbox count at 96 exactly, on the reasoning that a changed count is a real
+//   event somebody should look at -- the register-duplicate arm's rule two describes above. **That
+//   is right for a pair that groups and wrong for a count the project is supposed to move:** plan 92
+//   made this file the place a tick lands, so every passing check now edits one of those 96 lines and
+//   every new letter adds one. A pinned 96 would go red on the next check written, for a reason with
+//   nothing to do with superlatives, and the fix would be to edit this test -- which is how an arm
+//   gets disarmed. It pins a FLOOR instead, and the floor is what proves the reader is holding
+//   CHECKS.md rather than an empty string.
+describe('no sentence in CHECKS.md says which check is newest', () => {
+  // The three forms prd/93 retired. Case-insensitive and word-bounded; `most[\s-]recent` because the
+  // hyphenated spelling is the same sentence and a reader would not notice the difference.
+  const CHECK_SUPERLATIVE = /\b(?:newest|most[\s-]recent|latest)\b/i;
+
+  /** Every line of CHECKS.md carrying one of the three forms, with its line number and the hit. */
+  const superlativeLines = (): string[] =>
+    checksMd
+      .split('\n')
+      .map((line, i): string | null => {
+        const hit = CHECK_SUPERLATIVE.exec(line);
+        return hit ? `CHECKS.md:${i + 1} says "${hit[0]}"` : null;
+      })
+      .filter((x): x is string => x !== null);
+
+  // Non-vacuity, part one: the detector works. Without this, a regex that matched nothing at all
+  // would pass the arm below on any file, including the one prd/93 measured ten defects in. All four
+  // strings are the mutations M1-M4 in miniature, including the dated one q4 (a) would have allowed.
+  it('fires on each of the three forms, dated or not', () => {
+    const shouldMatch = [
+      '**`CJ`** (plan 94, 2026-12-25) — it is the newest check here.',
+      'As of 2026-12-24, `CI` is the newest check on this list.',
+      'The most recent check is `CI`, and the most-recent before it was `CH`.',
+      'which is why it sorts above the latest of them',
+    ];
+    expect(shouldMatch.filter((s) => !CHECK_SUPERLATIVE.test(s))).toEqual([]);
+    // And it does not fire on the form that replaced them: a date, or an ordering stated without a
+    // superlative. CHECKS.md:539-542 is the live example of the second.
+    expect(CHECK_SUPERLATIVE.test('listed in reverse order of when they were written')).toBe(false);
+    expect(CHECK_SUPERLATIVE.test('`CI` went to plan 42 step 4 on 2026-12-24')).toBe(false);
+  });
+
+  // Non-vacuity, part two: the corpus is really CHECKS.md. A FLOOR, not the count -- see the wrong
+  // prediction above. 96 checkbox lines on 2026-12-24 (41 open, 55 ticked), and the floor is set well
+  // under that because ticking a check, writing a letter and closing a plan all move it by design.
+  it('is reading CHECKS.md, not an empty string', () => {
+    const checkboxLines = checksMd.split('\n').filter((l) => /^\s*- \[[ x]\]/.test(l));
+    expect(checkboxLines.length).toBeGreaterThan(50);
+    expect(checksMd).toContain('# CHECKS.md — the list to work through');
+  });
+
+  it('holds none of the three forms, anywhere in the file', () => {
+    expect(superlativeLines()).toEqual([]);
   });
 });
