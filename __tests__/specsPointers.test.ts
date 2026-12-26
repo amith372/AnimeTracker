@@ -1380,3 +1380,105 @@ describe("the documents agree about where a check's state lives", () => {
     expect(twice.map(([letter, at]) => `${letter} at ${at.join(', ')}`)).toEqual([]);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// Arm 9 -- THE HEADER NAMES EVERY DOCUMENT THIS FILE OPENS. Added by plan 95 step 2 (prd/95 q4 (a)),
+// and it is the only arm here whose subject is this file.
+//
+// Why it exists. Line 1 said "Reads CLAUDE.md, SPECS.md and the source tree" from 2026-11-08 until
+// 2026-12-26 -- correct when written with two documents, wrong about the third for seven days and
+// the fourth for two, across eight commits that touched this file. **Nothing could go red: a header
+// asserts nothing.** That is the hazard CLAUDE.md states as "a false claim about a mechanism is
+// invisible to any test", and this arm is that claim turned into a test for the one part of it a
+// parse can reach.
+//
+// ⚠️ **What this arm can check and what it cannot, stated rather than assumed.** A file's claim
+// about its own SIZE is uncheckable (plan 91 -- nothing re-derives it, hence the dated-figure rule),
+// and a superlative with an unstated scope was never a fact at all (prd/93 q4 (b)). But *"which
+// files do you open"* is a parse away: the four reads below are top-level `const`s at column 0 with
+// a literal path, so the set is extractable without running anything. **This arm asserts naming, not
+// prose**, and over the SCOPE SENTENCE rather than the whole block: a substring, so the sentence can
+// be reworded freely. prd/87 q2 (b) names the failure mode
+// being avoided -- "a test that teaches sessions not to improve the prose".
+//
+// **The non-vacuity assertion is a FLOOR, never a pin** (prd/95 constraint 5). Plan 92 and plan 93
+// each shipped a wrong prediction in exactly this half, both of them an assertion over-fitted to the
+// tree as it stood that morning: one restated a conditional arm unconditionally, the other forbade
+// the very state its own arm permits. A ninth arm reading a fifth document is ordinary work this
+// plan must not make red -- only *failing to name it* is the defect -- so the floor is four and the
+// count is free to rise.
+//
+// **Scope: top-level reads only, and that is deliberate** (prd/95 edge case 3). `prd/` files and
+// individual source files are read per-call inside helpers, indented, and a census that counted
+// those would flag every file in the tree. The header names those two corpora in prose instead,
+// which is all a reader needs.
+describe('the header names every document this file opens', () => {
+  /** This file's own source. `__filename` rather than a literal path, so the arm follows a rename. */
+  const ownSource = readFileSync(__filename, 'utf8');
+
+  /**
+   * The SCOPE CLAIM alone -- the `// Reads …` paragraph at the top, ending at the first blank comment
+   * line -- and NOT the whole header block.
+   *
+   * ⚠️ **This started as the whole header and the mutation bar caught it, which is why the narrower
+   * window is the arm.** Taking everything above the first `import` left M1 and M2 GREEN: deleting
+   * `CHECKS.md` from the opening sentence, and misspelling `SPECS.md` in it, both passed, because the
+   * numbered entries further down the block name every document in prose. The arm would have gone on
+   * passing while line 1 went stale again -- **the exact defect it was written for, surviving its own
+   * detector.** The scope claim is the sentence a reader trusts, so it is the sentence under test.
+   *
+   * ⚠️ **And it is anchored at index 0 rather than found with `indexOf`, which the bar also forced.**
+   * The comment you are reading contains the string `// Reads` too, so under M3 -- the whole header
+   * deleted -- `indexOf` fell through to THIS paragraph and the non-vacuity assertion passed on the
+   * arm's own prose. **A sentinel a test searches for must not appear in the test that searches for
+   * it.** The scope claim is the file's first paragraph, so `startsWith` says exactly that and cannot
+   * be satisfied from anywhere else.
+   */
+  const scopeClaim = ownSource.startsWith('// Reads ')
+    ? ownSource.slice(0, ownSource.indexOf('\n//\n'))
+    : '';
+
+  /**
+   * Every document opened as a top-level constant: `const x = readFileSync(join(repoRoot, 'y'), …)`
+   * anchored at column 0, which is what makes it top-level rather than a per-call read in a helper.
+   *
+   * ⚠️ **The `^` anchor is INSURANCE, not active protection, and the mutation bar proved it rather
+   * than the reverse.** M6 removed the anchor and the suite stayed GREEN: the three per-call reads in
+   * this file all pass a *variable* (`rel`, `file`) or a multi-segment path (`join(repoRoot, 'prd',
+   * name)`), so none of them matches `join(repoRoot, '<literal>')` with or without the anchor. **Do
+   * not "simplify" it away on that evidence** -- it is what keeps an indented literal read, the day
+   * someone writes one inside a helper, out of a census that is supposed to be the top-level four.
+   * This is plan 90's lesson in a second form: a thing that is correct and currently unexercised
+   * looks exactly like a thing that is unnecessary.
+   */
+  function documentsOpened(): string[] {
+    const out: string[] = [];
+    for (const m of ownSource.matchAll(/^const \w+ = readFileSync\(join\(repoRoot, '([^']+)'\)/gm)) {
+      out.push(m[1]);
+    }
+    return out;
+  }
+
+  it('is reading this file and found its scope claim, not an empty string', () => {
+    expect(ownSource).toContain('the header names every document this file opens');
+    expect(scopeClaim).toContain('// Reads ');
+    // Bounded at both ends: long enough to be the sentence, short enough not to be the whole block.
+    expect(scopeClaim.length).toBeGreaterThan(80);
+    expect(scopeClaim.length).toBeLessThan(600);
+  });
+
+  it('finds at least the four documents known to be opened', () => {
+    // A FLOOR, not a pin: a fifth read is ordinary work and must not go red here.
+    const opened = documentsOpened();
+    expect(opened.length).toBeGreaterThanOrEqual(4);
+    for (const doc of ['CLAUDE.md', 'SPECS.md', 'build_plan.md', 'CHECKS.md']) {
+      expect(opened).toContain(doc);
+    }
+  });
+
+  it('names each of them in the header', () => {
+    const unnamed = documentsOpened().filter((doc) => !scopeClaim.includes(doc));
+    // The failure message names the documents, so the repair is to the sentence and is obvious.
+    expect(unnamed).toEqual([]);
+  });
+});
