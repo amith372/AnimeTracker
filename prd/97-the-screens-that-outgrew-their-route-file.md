@@ -196,8 +196,17 @@ cut through a 51-key object**, which is q4 and the reason this plan is not "move
 
 ## 3. Success criteria
 
-1. **No component function in `app/` exceeds 400 lines of code**, counted by §2's instrument, with the
-   figure and its date written into the step that lands it.
+1. ~~**No component function in `app/` exceeds 400 lines of code**~~ ✅ **RESTATED 2026-12-26 BY STEP 1,
+   AT THE USER'S DECISION — the 400 was unreachable by the steps this plan actually has.** Step 1 measured
+   `LibraryScreen` at **680 code lines decomposing exactly**, of which steps 2-4 remove **99** (the gate's
+   72 and the derivation's 27) and step 3 removes **zero**, all four of its targets already being sibling
+   functions outside the component. **The remaining mass is 332 code lines of JSX in two render branches
+   that no step in §8 names** — 49% of the component. **So the criterion is: `LibraryScreen` comes out of
+   steps 2-4 at or under 600 code lines**, counted by §2's instrument, with the figure and its date written
+   into the step that lands it. The expected landing is **581**. **The two render branches are NOT folded
+   in** — they are a named, unbuilt candidate in `build_plan.md`'s *"What is still owed"*, so the next
+   round inherits a measurement rather than a sweep. ⚠️ **This is a criterion weakened to what the work
+   reaches, and it is recorded as that rather than as a target met.**
 2. **The login-and-consent gate is readable without the Library screen around it** — whatever q1
    decides, a reader looking for "what decides where a cold start lands" opens one named thing.
 3. **The pure derivation that moves is tested.** Every function extracted to `src/domain/` gains Jest
@@ -359,7 +368,17 @@ The part of criterion 3 that turns a weak check into a real one.
 - **(c) (a) plus a screenshot pair.** Cost: no baseline exists and this machine cannot make one after
   the fact (edge case 4).
 
-### q6 — ✅ ANSWERED (a). Does a test hold criterion 1's line ceiling?
+### q6 — ✅ ANSWERED (a), AND ITS ARM'S SHAPE DECIDED 2026-12-26 BY STEP 1. Does a test hold criterion 1's line ceiling?
+
+⚠️ **Step 1 found that (a) as worded could not be written green.** The census of all **56** component
+functions in `app/` returns **four over 400** — `LibraryScreen` **680**, `SeriesDetailScreen` **488**,
+`RecommendScreen` **486** and **`AccountScreen` 462** (`app/onboarding/account.tsx`:164), the last of which
+this PRD never measured because §2 ranked by **file** and that file is 38,812 bytes / 764 lines, under half
+the biggest, while holding **60% of itself in one component**. q2 (a) scoped the work to `index.tsx` alone,
+so three of the four were never in scope to fix. **The user's decision: the arm asserts a floor over
+today's four, NAMED** — no *new* `app/` component goes over 400, and the four current ones are listed as
+dated exceptions that **may only shrink**. Green on landing, and each exception is a standing record of
+unfinished work rather than a number the arm quietly tolerates.
 
 Edge case 6: nothing counts component lines, so criterion 1 decays silently the day it lands.
 
@@ -412,7 +431,12 @@ the claim that `web/` already licensed it. Ends with `npx tsc --noEmit`.
 than a tidy: `index.tsx`:397-435, the login-and-consent gate. **Only if step 1's prop count says it is
 worth it** — edge case 1, where six props means the extraction has made things worse.
 
-**Step 5 — the test, under q6 (a).** `__tests__/componentSize.test.ts`, floor-shaped.
+**Step 5 — the test, under q6 (a), in the shape step 1's census forced.** `__tests__/componentSize.test.ts`:
+no *new* component function in `app/` over **400** code lines, with today's four — `LibraryScreen`,
+`SeriesDetailScreen` **488**, `RecommendScreen` **486**, `AccountScreen` **462** — named as dated exceptions
+that may only shrink. **Floor-shaped in both halves**: the 400 cannot be relaxed and an exception cannot
+grow. The span parser is real code and can be wrong, so **prove it by mutation** (plan 95's bar), and give
+it a non-vacuity assertion anchored at index 0, not one a JSDoc can satisfy.
 
 **Step 6 — the check (q5), and the bookkeeping.** Hand over `CJ` with the ordering trap in its first
 sentence. Compress plan 97 to its heading, advance the letter line, and update the State-of-play block
@@ -422,9 +446,18 @@ and "One PRD per sitting" in the same commit.
 
 ## 9. What this PRD does not know
 
-- **Whether any seam is worth cutting.** Step 1 is a measurement precisely because this is unknown, and
-  **"step 1 found nothing worth moving" is an acceptable outcome** that closes the plan.
-- **How much of the derivation is genuinely screen-local** (edge case 3).
+- ~~**Whether any seam is worth cutting.** Step 1 is a measurement precisely because this is unknown, and
+  **"step 1 found nothing worth moving" is an acceptable outcome** that closes the plan.~~ ✅ **ANSWERED
+  2026-12-26 BY STEP 1, AND NOT THAT WAY: three seams are worth cutting and the plan still could not reach
+  its own criterion 1.** The gate costs **zero props in and three values out** (`session` crosses zero
+  times; `malLinked` crosses only because `useMalLinkStatus` is not TanStack-cached), **3 of 63 style keys**
+  cross a boundary and all three are one-liners, and `WebFilterRow`'s six are sole-owned. The honest
+  outcome was neither "nothing worth moving" nor the criterion met — it was **cheap seams and a ceiling
+  181 lines away**, which §9 had no word for.
+- ~~**How much of the derivation is genuinely screen-local** (edge case 3).~~ ✅ **MEASURED: three functions,
+  27 code lines** — `filteredList` 12, `gridColumns` 10, `filterCounts` 5. Four of the nine derivations are
+  one-line wrappers over tested `src/domain/` code and `destination` is a fifth, so edge case 3's warning
+  was right and q3 (a)'s own worst case (*"two functions, 30 lines"*) is met almost exactly.
 - ~~**Whether `src/components/web/` is a precedent or a mistake nobody has revisited.**~~ ✅ **ANSWERED
   2026-12-26, BEFORE q1 WAS PUT: it is neither — all three members are genuinely shared by 2+ screens**
   (importers in §2.3), so it never licensed a single-screen component and the precedent argument was
