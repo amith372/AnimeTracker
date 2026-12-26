@@ -10,8 +10,8 @@
 // the fourth for **two**. **Eight further commits touched this file in that window** and none of them
 // read line 1. Nothing went red, because a header asserts nothing; the note on buildPlanMd's own read
 // below says the same thing about a different clause -- "a false claim about a mechanism is invisible
-// to every test in this file" -- which is how plan 95 found this one. **Arm 9, at the foot of this
-// file, is what makes the sentence checkable**: it parses every top-level
+// to every test in this file" -- which is how plan 95 found this one. **Arm 9 is what makes the
+// sentence checkable**: it parses every top-level
 // `readFileSync(join(repoRoot, '<doc>'))` and requires each name to appear here, so the next arm to
 // open a fifth document cannot leave this line behind (prd/95 q4 (a)).
 //
@@ -20,7 +20,7 @@
 // stood, and 53KB as of 2026-12-19 -- and left behind a "Where to read" table of grep anchors,
 // because the point of the split is that a session reads the spec on demand instead of every time.
 //
-// That arrangement had two silent failure modes, and both of them typechecked. **There are now NINE
+// That arrangement had two silent failure modes, and both of them typechecked. **There are now TEN
 // arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
 // numbered essay and now sits beside the arm it describes, because a reader editing an arm is looking
 // at the arm. **The list below is one line each and nothing else; the "why" is at the arm.**
@@ -34,6 +34,7 @@
 //   7. A sentence in CHECKS.md asserts which check is newest.
 //   8. A document orders a tick where nothing can be ticked, or the two state documents disagree.
 //   9. This file opens a document its own opening sentence does not name.
+//  10. build_plan.md names what to build twice over, and the live answer is not the one on top.
 //
 // ⚠️ **Two of the six numbered entries were a SECOND HOME for an explanation that already existed.**
 // Entries 5 and 6 of the old list (arms 7 and 8) each duplicated a full banner comment sitting above
@@ -1540,5 +1541,197 @@ describe('the header names every document this file opens', () => {
     const unnamed = documentsOpened().filter((doc) => !scopeClaim.includes(doc));
     // The failure message names the documents, so the repair is to the sentence and is obvious.
     expect(unnamed).toEqual([]);
+  });
+});
+// ---------------------------------------------------------------------------------------------
+// Arm 10.
+// Arm 10 -- THE BLOCK NAMES WHAT TO BUILD IN ONE PLACE. Added by plan 94 step 5 (prd/94 q6 (a)),
+// and the one arm here whose subject is build_plan.md's SHAPE rather than its contents.
+//
+// Why it exists. build_plan.md's State-of-play block is the first thing a session told "continue"
+// reads, and it is supposed to carry exactly one answer. By 2026-12-26 it carried **seven** -- six of
+// them superseded -- and **the live one sat 2,219 lines below the first**, which was an undated
+// heading naming plan 59. A session that read from the top and stopped at the first answer it found
+// was told to build a plan that had landed weeks earlier. **Nothing could go red: every one of the
+// seven was a true statement on the day it was written**, and prose that is appended to is a claim
+// nobody retracts (build_plan.md's eighth standing lesson, which this is the arm for).
+//
+// plan 94 q2 (a) deleted the six and moved the live one into the preamble. This arm is what keeps it
+// to one.
+//
+// ⚠️ **It bans a FORM, it does not bound a SIZE, and that choice is the whole of q6.** q6 (b) was a
+// byte ceiling on the block -- it would enforce criterion 2 directly and it was declined, because
+// prd/94 edge case 8 says it comes due on the next legitimate paragraph and then gets "fixed" by
+// editing the test, which is how an arm gets disarmed. Plan 91 declined a test over a document's own
+// size figures for the same reason. **A form is independent of how long the block gets**, and the
+// form is precisely what made the block unreadable.
+//
+// ⚠️ **"At most one", never "exactly one", and the difference is deliberate.** q6 (a) says *at most*
+// one claim of the form. A preamble that names what to build without using the three verbs -- "→
+// **PLAN 96 STEP 1**, and nothing else is live" -- is a perfectly good answer and this arm must not
+// make it red. **Only a SECOND claim, or a claim outside the preamble, is the defect.** The arm
+// therefore proves nothing about whether an answer exists; `CHECKS.md` and the plan headings are
+// where a session goes when the preamble is silent.
+//
+// ⚠️ **THERE IS NO MENTION EXEMPTION, and that is plan 93's precedent taken on purpose** (arm 7 above
+// records it). A sentence *about* the retired form -- the compression record's *"collectively they
+// answered 'what does continue mean' seven times"* at the head of the block -- survives this arm
+// because it is not the form, not because anything here lets it through. The one in the pre-cut file
+// was worded *"every superseded 'continue now means X'"* and **would have fired**; it was reworded by
+// plan 94 step 3 before this arm existed. **A future sitting writing about the rule must word its
+// mention so it is not a use**, exactly as prd/93's announcing sentence was reworded rather than
+// exempted, because an exemption carved for the sentence announcing a rule is the first crack in it.
+//
+// **Scope: the State-of-play block alone, and everything below it is out.** plan 94's own heading in
+// `# The plans with work left` quotes the form twice while explaining the cut, and `prd/94` does the
+// same -- those are records of a decision, not instructions to a session, and they are nowhere a
+// reader looking for "what do I build" would stop. The block is where the instruction lives, so the
+// block is the corpus.
+//
+// **SEVEN MUTATIONS, SIX CAUGHT, ONE SURVIVOR RECORDED -- run 2026-12-26 against the live
+// build_plan.md, restored from a scratchpad byte copy after each one (sha256 verified back to
+// 665,124 bytes and 0 CRLF every time, because this file is LF and `core.autocrlf=true` would flip it
+// on a careless write-back).**
+//
+//   **M1 -- restore the superseded plan-59 heading to the top of the block** (`> ### "Continue" means
+//   **plan 59**`). CAUGHT, two ways at once: two claims, and the second one outside the preamble. This
+//   is the defect in the exact shape it had, and it is the mutation the arm exists for.
+//
+//   **M2 -- move the live claim OUT of the preamble**, into the "What is still owed" pointer section
+//   near the foot of the block, leaving the count at one. CAUGHT by the preamble half alone, which is
+//   the half M1 cannot isolate. **This is the state the block spent 29 days in** -- one live answer,
+//   2,219 lines down -- and a count-only arm would have passed it.
+//
+//   **M3 -- reword a second claim to "moved to" instead of "means"** (`> ### Then "continue" moved to
+//   **plan 54**`). CAUGHT. The verb list is this arm's weak point and this is the mutation that
+//   measures it: the six historical claims used three different verbs, and prd/94 q6 (a) names all
+//   three rather than the one that happens to be live.
+//
+//   **M4 -- a second claim in lower case with no quotes and no emphasis** ("continue now means plan
+//   42 step 5"). CAUGHT. The quoting and emphasis around the word are optional in the pattern for
+//   this reason -- six of the seven carried `**`, `~~` or `"` and the seventh would not have.
+//
+//   **M5 -- delete the preamble heading entirely**, leaving the block with no claim at all. GREEN,
+//   and that is "at most one" working as specified rather than a hole. A block that names nothing is
+//   a different defect, with a different remedy, and no test in this repo claims it.
+//
+//   **M6 -- rename the `> ## State of play` heading**, so the preamble boundary cannot be found.
+//   CAUGHT, and ⚠️ **the prediction about WHICH HALF caught it was wrong, which is the one wrong
+//   prediction in this bar.** It was written as "caught by the non-vacuity arm, not by the
+//   assertion". **Both went red**, and the second is the `-1` fallback doing its job: with no
+//   boundary, `at < -1` is false for every claim, so the live and legitimate claim reads as "outside
+//   the preamble" and the assertion fails too. The fallback was written as a guard against a silent
+//   half-disarm and it turns out to be the louder of the two signals. **The non-vacuity arm is still
+//   what names the CAUSE** -- "found its preamble" is a readable failure where "not in the preamble"
+//   sends a reader hunting a claim that is where it belongs. Had the fallback been `text.length`
+//   instead, M6 would have been caught by the non-vacuity arm alone, which is the arm as predicted
+//   and a worse arm than the one here.
+//
+//   ⚠️ **M7 -- the SURVIVOR, recorded rather than fixed. Put a claim in the unquoted region BELOW the
+//   block** (immediately under `## Current state, 2026-11-07`). GREEN, and correctly so under the
+//   scope paragraph above -- but it is worth knowing that the scope is an assumption about where a
+//   reader stops, not a mechanism. A seventh claim written there would be invisible to this arm. The
+//   reason not to widen it is plan 94's own heading and `prd/94`, which both quote the form
+//   legitimately and would go red. **This is plan 90's lesson in a third form: the boundary that
+//   makes an arm quiet is the boundary that makes it correct, and the two cannot be told apart from
+//   inside.**
+describe('build_plan.md names what to build in one place', () => {
+  // The form prd/94 q6 (a) retired: the word `continue` -- in any quoting or emphasis the six
+  // historical claims used -- followed by one of three verbs. Word-bounded so `continueAsGuest` is
+  // not a hit, and `now\s+` optional so "now means" and "means" are one pattern rather than two.
+  const CONTINUE_CLAIM = /["*_~]*\bcontinue\b["*_~]*\s*(?:now\s+)?(?:means|is\s+now|moved\s+to)\b/gi;
+
+  /**
+   * The State-of-play block, and the offset where its preamble ends.
+   *
+   * Delimited by shape, not by its own text: from the file's FIRST `> ## ` heading to the first
+   * unquoted `## ` heading. Both ends are stable under the cut -- the block is the one blockquoted
+   * region above `## Current state, 2026-11-07` and has been since 2026-11-27 -- and neither end is
+   * the sentence under test, which would be circular. The preamble ends at `> ## State of play`,
+   * the second of the block's headings.
+   */
+  function stateOfPlayBlock(): { text: string; firstLine: number; preambleEnd: number } {
+    const start = buildPlanMd.indexOf('\n> ## ') + 1;
+    const below = buildPlanMd.slice(start).search(/^## /m);
+    const text = buildPlanMd.slice(start, below < 0 ? undefined : start + below);
+    const preambleEnd = text.indexOf('\n> ## State of play');
+    return {
+      text,
+      firstLine: buildPlanMd.slice(0, start).split('\n').length,
+      // -1 would make every claim "in the preamble" and quietly half-disarm the arm; M6 is the
+      // mutation that found it. The non-vacuity arm below is what refuses the fallback.
+      preambleEnd: preambleEnd < 0 ? -1 : preambleEnd,
+    };
+  }
+
+  /** Every claim of the retired form in the block, with its line in the file and whether it is home. */
+  function continueClaims(): Array<{ at: string; inPreamble: boolean }> {
+    const { text, firstLine, preambleEnd } = stateOfPlayBlock();
+    const out: Array<{ at: string; inPreamble: boolean }> = [];
+    for (const m of text.matchAll(CONTINUE_CLAIM)) {
+      const at = m.index ?? 0;
+      const line = firstLine + text.slice(0, at).split('\n').length - 1;
+      out.push({ at: `build_plan.md:${line} says "${m[0]}"`, inPreamble: at < preambleEnd });
+    }
+    return out;
+  }
+
+  // Non-vacuity, part one: the detector works. The six strings below are the six claims the block
+  // actually carried, read verbatim out of `git show 919a14e:build_plan.md` -- the commit before plan
+  // 94 step 3's cut, verified by reading it rather than by regenerating a sha from `git log`
+  // (CLAUDE.md's rule) -- and they are the mutations M1, M3 and M4 in their original wording. Three
+  // verbs across six sentences is why q6 (a) names three.
+  it('fires on each of the six claims the block carried', () => {
+    const wereThere = [
+      '> ### "Continue" means **plan 59** — ~~plan 60~~',
+      '> ### CORRECTED 2026-11-29 — and twice: **"continue" is now PLAN 55 STEP 3**, two headings down',
+      '> ### Then "continue" moved to **plan 55**, and its step 2 landed the same day',
+      '> ### Then "continue" moved to **plan 54**, and its step 2 landed 2026-11-30',
+      '> ~~**"Continue" is now plan 78 step 1**~~ — **BUILT 2026-12-02**',
+      '> ⚠️ ~~**"Continue" now means a TEST, and there are TWO of them owed**~~',
+      // M4's lower-case, unquoted, unemphasised variant, which none of the six was and the seventh
+      // would not have been.
+      'continue now means plan 42 step 5',
+    ];
+    expect(wereThere.filter((s) => !new RegExp(CONTINUE_CLAIM.source, 'i').test(s))).toEqual([]);
+  });
+
+  // Non-vacuity, part two: and it does NOT fire on the sentences that legitimately say the word.
+  // Every one of these is real -- the first two are in the block today, the rest were in the pre-cut
+  // file -- and the last is a button label a user presses, which no test may ever make red.
+  it('does not fire on a mention, an instruction, or a button', () => {
+    const areFine = [
+      '> "continue the checks", read that file and give the user the first unticked one.',
+      '> written; collectively they answered *"what does continue mean"* seven times and buried',
+      '**Tell a session "continue" and this is the file it reads**',
+      '**So a coding "continue" was a PICK again** — offered as the four this',
+      '> it is the answer to the next "continue" that asks for code.',
+      '`src/account/guestMode.ts` claimed `continueAsGuest` "resumes, if one is already active"',
+      'sign out, press "Continue with MyAnimeList" — it costs the MAL tokens',
+    ];
+    expect(areFine.filter((s) => new RegExp(CONTINUE_CLAIM.source, 'i').test(s))).toEqual([]);
+  });
+
+  // Non-vacuity, part three: the corpus really is the block, and its preamble really was found. The
+  // size assertions are FLOORS and deliberately slack (prd/95 constraint 5, and plan 92's and plan
+  // 93's wrong predictions were both in this half) -- the block was 21,080 bytes across 243 lines on
+  // 2026-12-26, down from 313,283 across 3,532, and **plan 94's whole purpose is to drive it down
+  // further**, so a floor here is set at the point below which the block is no longer a block at all.
+  // M6 is the mutation this arm catches and the assertion one catches nothing of.
+  it('is reading the State-of-play block, and found its preamble', () => {
+    const { text, preambleEnd } = stateOfPlayBlock();
+    expect(text.length).toBeGreaterThan(1000);
+    expect(text).toContain('> ## State of play');
+    expect(text).toContain('> ### Letter for the next check written');
+    // The preamble is a real prefix of the block, at both ends: found, and not the whole thing.
+    expect(preambleEnd).toBeGreaterThan(200);
+    expect(preambleEnd).toBeLessThan(text.length);
+  });
+
+  it('holds at most one claim of the retired form, in the preamble', () => {
+    const claims = continueClaims();
+    // Named in the failure message, so the repair is to the sentence and needs no second reading.
+    expect(claims.map((c) => c.at).slice(1)).toEqual([]);
+    expect(claims.filter((c) => !c.inPreamble).map((c) => c.at)).toEqual([]);
   });
 });
