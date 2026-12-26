@@ -1,5 +1,47 @@
 # PRD 95 — The eight rules under one name
 
+> ## SIGNED OFF AND BUILT 2026-12-26 — **q1 (c), and all six steps the same day**
+>
+> **q1 was put to the user alone, as a step-0 gate, with all four shapes and their costs** — split by
+> document family, rename, fix-what-is-false-and-write-the-home-rule, decline. **The answer is (c),
+> the recommendation, and (d) was live and not taken.** The other six as recommended: **q2 (a)**
+> `CLAUDE.md`'s Conventions; **q3 (b)** the index; **q4 (a)** one arm; **q5 (b)** dated floors;
+> **q6** one Standing-lessons entry; **q7** accepted, so no letter and `CJ` is untouched.
+>
+> **Every success criterion met.** The scope sentence names all four documents and arm 9 keeps it that
+> way (1); the home rule is in the file every session loads (2); no arm was deleted and no assertion
+> weakened, the suite rising from 2,047 to **2,050** — exactly arm 9's three `it`s (3); every size
+> figure written carries its date and its route (4); `npx tsc --noEmit` clean and no source file
+> outside `__tests__/` touched but `CLAUDE.md` itself (5).
+>
+> ⚠️ **TWO OF THIS PRD'S OWN FIGURES WERE FALSIFIED BY BUILDING IT, and both are left standing here
+> and corrected in the tree** — this document records what was believed when it was written.
+> - **q3 (b) priced the header move at "a ~13 KB move".** The numbered list is **5,476 bytes**; the 13
+>   KB was the whole header, most of which is the census prose that step 4 governs instead. The index
+>   that replaced it is 1,655 bytes.
+> - **The Problem section's "it reads four documents" is right, but this sitting's first draft of the
+>   step-1 note credited the third and fourth reads to plans 89 and 92.** The blobs say **plan 90 step
+>   3 (`5b10a203`, 2026-12-19)** and **plan 93 step 3 (`efd14540`, 2026-12-24)**. Corrected before the
+>   commit, which is why the note says "measured from the blobs rather than recalled".
+>
+> ⚠️ **The mutation bar caught two defects in the arm itself, and the first is this plan's defect
+> surviving its own detector.** Over the whole header, dropping `CHECKS.md` from the opening sentence
+> and misspelling `SPECS.md` in it were **both green**, because the numbered entries name every
+> document in prose — so line 1 could go stale again and arm 9 would pass. Narrowed to the scope
+> sentence, both are red. And the sentinel appeared in the test that searched for it: with the header
+> gone, `indexOf('// Reads ')` fell through to the arm's own JSDoc and the non-vacuity assertion
+> passed on the arm's own prose. **Both found by running the bar, neither by reading the arm.**
+>
+> **One survivor, left standing: M6**, the `^` anchor on the census regex, removable with the suite
+> staying green because no per-call read in this file passes a literal path. **Insurance, not active
+> protection** — plan 90's lesson, and written into the arm so nobody "fixes" it.
+>
+> **Edge case 3 turned out to matter more than scoped.** Step 4 nearly re-derived the censuses with a
+> second instrument that returned 671/208 against 544/11. **The instrument was wrong, not the
+> figures**, and the header now says they are not re-derivable by inspection.
+>
+> **It unblocks plan 94 step 5**, which that plan's heading gates on this q1.
+
 **Plan 95. Written 2026-12-26 by round fifty-seven of the asking. NOT SIGNED OFF — seven questions,
 each with a recommendation. q1 is to be asked and answered alone, as a step-0 gate, because the four
 shapes it chooses between cost one comment, one rename across 96 sites, and a pattern this repo has
