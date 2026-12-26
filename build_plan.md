@@ -113,117 +113,37 @@ check the user runs, and stop.
 > again.** `prd/52` q1's open question — whether the monthly-sync cron has ever fired at all — is
 > the same gap.
 >
-> ### Letter for the next check written: **`CJ`** — **ROUND FIFTY-SEVEN CLAIMS NO LETTER, 2026-12-26: `prd/95` takes none under ANY answer to any of its seven questions**, the subject being one test file and at most two documents and every gate mechanical (`npx jest`, `npx tsc --noEmit`, `git cat-file -s`), so `CJ` is untouched by it. Like `prd/93` and `prd/94` there is no answer that could spend one, nothing in it having a user-visible surface at all. Read in the working tree twice over, this line and `CHECKS.md`'s own trail, and both said `CJ` free — and **a concurrent session committed plan 94's sign-off (`6f9ef2e`) between this sitting's first read of this file and its second**, which is why both were made and why the round-56 paragraph two sections up had to be re-read before it was replaced. — **ROUND FIFTY-SIX CLAIMS NO LETTER, 2026-12-24: **CONFIRMED BY THE SIGN-OFF, 2026-12-26: q7 was accepted as written, so plan 94 spends no letter and returns none — the conditional is resolved rather than carried.** `prd/94` takes none under ANY answer to any of its seven questions**, the subject being one document — this file's own State-of-play block — and every gate mechanical (`npx jest`, `npx tsc --noEmit`, `git cat-file -s`), so `CJ` is untouched by it. Like `prd/93` and unlike `prd/92` there is no answer that could spend one, nothing in it having a user-visible surface at all. Read in the working tree twice over, this line and `CHECKS.md`'s own trail, and `git status` held only this sitting's new PRD — and a concurrent session committed plan 93 step 3 between the two reads, which is why both were made. — **ROUND FIFTY-FIVE CLAIMS NO LETTER, 2026-12-24: `prd/93` takes none under ANY answer to any of its seven questions**, the subject being one document and every gate mechanical, so `CJ` is untouched by it — and unlike `prd/92` there is no answer that could spend one, nothing in it having a user-visible surface at all. Read in the working tree twice over, this line and `CHECKS.md`'s own trail, and `git status` held only this sitting's new PRD. — **`CI` WENT TO PLAN 42 STEP 4 on 2026-12-24**, the import path's unguarded `WATCHED` write, **so the next one takes `CJ`.** Claimed from the working tree, and the read that settled it was of the tree rather than the log: `git log` held nothing another session wrote, **but five files from a concurrent session executing plan 92 sat uncommitted** — `CLAUDE.md`, both of these documents and two PRDs — and that session had already corrected this line from `CH` to `CI` after watching plan 42 step 3 spend `CH` hours earlier. **Two sessions edited this one line in the same hour and neither clobbered the other, because both re-read it on disk immediately before writing.** — **PLAN 92'S SIGN-OFF TOOK NONE, 2026-12-24: q4 (b) reports plan 41 step 3's re-run inside `AR` rather than spending a letter on it, and q7 was accepted as written — so the letter this plan returns unspent is `CI`, NOT the `CH` its own heading and `prd/92` both name.** The PRD was written 2026-12-21, when `CH` was free; a concurrent session spent it on plan 42 step 3 hours before the sign-off, which is the fifth time a figure in this file has been overtaken by another session mid-sitting. **`prd/92`'s text is left saying `CH`**, because it records what was true when it was written and this line is the authority for which letter is next. — **`CH` WENT TO PLAN 42 STEP 3 on 2026-12-24**, the arc registry generalized, **so the next one takes `CI`.** Both reads were of the working tree — this line and `CHECKS.md`'s own trail — and both said `CH` free; `git status` held only this sitting's two source files and `git log` nothing another session wrote. This file's letter line was advanced in the SAME edit that spent the letter, which is the rule the 2026-12-14 sitting broke by its own hand. — **STILL `CH` after round fifty-four, 2026-12-21: `prd/92` claims NO LETTER under any answer but its q4 (a)**, the subject being three documents, two PRD sentences and one test file and its every gate mechanical; q4 (a) would spend `CH` on plan 41's gate-line re-run, and q4 (b) — the recommendation — reports that re-run inside check `AR` instead and returns the letter. The read was of the working tree twice over: this line and `CHECKS.md`'s own trail, and both said `CH` free. — **STILL `CH` after round fifty-three, 2026-12-19: `prd/91` claims NO LETTER under any answer to its q1 — CONFIRMED BY THE SIGN-OFF THE SAME DAY, q7 accepted as written, so plan 91 spends no letter and returns none**, its subject being one document and one test header and its every gate mechanical — `npx jest`, `npx tsc --noEmit` and a `git cat-file -s` (plan 83's precedent, `prd/89`'s and `prd/90`'s). — **STILL `CH` after round fifty-two, 2026-12-19: `prd/90` claims NO LETTER under any answer to its q1**, its subject being two documents and one comment and its every gate mechanical (plan 83's precedent, and `prd/89`'s). **CONFIRMED BY THE SIGN-OFF THE SAME DAY — q7 was accepted as written, so the conditional is resolved rather than carried: plan 90 spends no letter and returns none.** — **STILL `CH` after plan 87 steps 2-4, 2026-12-19: `CF` GAINED ITS BODY and NO NEW LETTER WAS TAKEN**, the precedent `BW`, `BZ`, `CB`, `CC`, `CD` and `BM` each set — and step 2's table and step 4's map arm each took none of their own, their subjects being documents. — **STILL `CH` after round fifty-one, 2026-12-16: `prd/89` claims NO LETTER under any answer to its q1**, its subject being one document and its every gate mechanical (plan 83's precedent), so unlike `prd/88` it advances nothing. — ~~`CI`~~ ~~`CH`~~ ~~`CG`~~ ~~`CF`~~ ~~`CE`~~ ~~`CD`~~ ~~`CC`~~ ~~`CB`~~ ~~`CA`~~ ~~`BZ`~~ ~~`BY`~~ ~~`BX`~~ ~~`BW`~~ ~~`BV`~~ ~~`BU`~~ ~~`BT`~~ ~~`BS`~~ ~~`BR`~~ ~~`BQ`~~ ~~`BP`~~ ~~`BO`~~ ~~`BN`~~ ~~`BM`~~ ~~`BL`~~ ~~`BK`~~ ~~`BJ`~~ ~~`BI`~~ ~~`BH`~~ ~~`BG`~~ ~~`BF`~~ ~~`BC`~~
+> ### Letter for the next check written: **`CJ`** — **ROUND FIFTY-SEVEN CLAIMS NO LETTER, 2026-12-26: `prd/95` takes none under ANY answer to any of its seven questions**, the subject being one test file and at most two documents and every gate mechanical (`npx jest`, `npx tsc --noEmit`, `git cat-file -s`), so `CJ` is untouched by it. Like `prd/93` and `prd/94` there is no answer that could spend one, nothing in it having a user-visible surface at all. Read in the working tree twice over, this line and `CHECKS.md`'s own trail, and both said `CJ` free — and **a concurrent session committed plan 94's sign-off (`6f9ef2e`) between this sitting's first read of this file and its second**, which is why both were made and why the round-56 paragraph two sections up had to be re-read before it was replaced. — **ROUND FIFTY-SIX CLAIMS NO LETTER, 2026-12-24: **CONFIRMED BY THE SIGN-OFF, 2026-12-26: q7 was accepted as written, so plan 94 spends no letter and returns none — the conditional is resolved rather than carried.** `prd/94` takes none under ANY answer to any of its seven questions**, the subject being one document — this file's own State-of-play block — and every gate mechanical (`npx jest`, `npx tsc --noEmit`, `git cat-file -s`), so `CJ` is untouched by it. Like `prd/93` and unlike `prd/92` there is no answer that could spend one, nothing in it having a user-visible surface at all. Read in the working tree twice over, this line and `CHECKS.md`'s own trail, and `git status` held only this sitting's new PRD — and a concurrent session committed plan 93 step 3 between the two reads, which is why both were made. — **ROUND FIFTY-FIVE CLAIMS NO LETTER, 2026-12-24: `prd/93` takes none under ANY answer to any of its seven questions**, the subject being one document and every gate mechanical, so `CJ` is untouched by it — and unlike `prd/92` there is no answer that could spend one, nothing in it having a user-visible surface at all. Read in the working tree twice over, this line and `CHECKS.md`'s own trail, and `git status` held only this sitting's new PRD.
 >
-> **`BX` went to plan 49 step 7 on 2026-12-05**, and it is the first check this plan has handed
-> over since `BV`: steps 4, 6 and this one's two siblings could not be run from here at all, and what
-> makes step 7 different is that **its whole subject sits in front of the session** — the notice's new
-> words, and a device record going through real storage. **Both reads agreed, and both were of the
-> tree**: this line and `CHECKS.md`'s trail each read `BX` free, and the only uncommitted work was
-> this sitting's own. ⚠️ **It also records that `BV`'s clause 2 is no longer runnable** — "start the
-> app as you normally do and land in the Library" stopped being possible when step 6 made the
-> library-meta read name a column that is pending on the remote. That is the agreed cost of steps 6
-> and 7, not a new defect, and `BX` says so in its own closing paragraph rather than leaving the user
-> to discover it.
+> ⚠️ **SPLIT 2026-12-26, plan 94 q3 (a) — the same remedy plan 93 applied to `CHECKS.md`'s trail on
+> 2026-12-24, and for the same reason.** This section was **15,592 bytes across 111 lines**, of which the
+> heading line alone was **5,969 bytes** carrying **31 struck letters** and a chain of superseded claims,
+> plus **16 per-letter paragraphs** for `BH` through `BX`, each an account of a claim that is spent. **The
+> operative content of all of it was one word.** What is kept is the live claim, the rules, and the
+> collisions; what is retired is every spent claim.
 >
-> **`BW` went to plan 79 (`prd/65`) on 2026-12-05**, round forty-six's PRD. **Two reads, both
-> `BW`, and the second one paid in a new way:** `git log` held nothing a session here did not
-> write, but the shared working tree held **six modified source files and an untracked
-> `supabase/functions/_shared/privacyNotice.ts`** that this sitting did not author — a concurrent
-> session mid-way through plan 49 step 6 — so the log would have said "clear" either way. **The
-> second read has to be of the tree, and this is the second time that is what caught it.** The
-> letter is claimed by the PRD and **no body goes into `CHECKS.md` yet**, which is the precedent
-> `BK`, `BM` and `BN` set: a letter claimed by an unsigned plan gets a trail line and nothing more.
+> **Read the full trail with `git show 05e45a2:build_plan.md`** — verified by reading it there, not by
+> regenerating a sha from `git log` (`CLAUDE.md`'s rule, and five of this repo's nine pointers name a
+> commit that is not the parent of the deletion and are right anyway).
 >
-> **`BV` went to plan 49 step 5 on 2026-12-03.** **Both reads agreed** — this line and `CHECKS.md`'s
-> trail both had `BV` free — and the only uncommitted work in the tree was this sitting's plus one
-> untracked research file a concurrent session had not indexed yet. It is written even though the
-> step changes no behaviour on purpose, because what it changed is the function that decides whether
-> anyone sees the privacy notice: the suite can read the decision and only a person can see which
-> screen it produced. Its own last paragraph says what it cannot reach — nothing writes or reads a
-> version yet, so the comparison is not exercised by anything pressable until steps 6 and 7.
+> **The rules, which are the part that is not state:**
 >
-> **`BU` went to plan 51 step 3 on 2026-12-02**, the third letter claimed in one day. **Both reads
-> agreed** — this line and `CHECKS.md`'s trail — and `git log` held nothing a session here did not
-> write. **It is the fifth check to hit the no-SQL limit**, after `AU`, `AX`, `BB` and plan 66's
-> two: clauses 1-3 are runnable here and confirm the repo is self-consistent, and clause 4 is the
-> only evidence about the deployed grants. It is written as optional and asks the user to say
-> plainly if they cannot run it, rather than leaving the check half-passed with no record of why.
+> - **A letter is taken when a PRD claims it, not when the check is run.** A–Z, AA–AZ, `BA`–`CI` are spent.
+> - ⚠️ **Re-read this line in the working tree immediately before claiming a letter, and again immediately
+>   before writing the claim into a file** — and again if `git log` shows a commit you did not make. The
+>   two-read rule exists because **two sessions have claimed the same letter within minutes** (plan 66 step
+>   5 and plan 61 steps 4+5 both claimed `AY`; the earlier commit kept it) and because **`BA` was taken by
+>   another session mid-build.** It held again on 2026-12-24, when two sessions edited this one line in the
+>   same hour and neither clobbered the other, and on 2026-12-26, when a concurrent session committed plan
+>   94's sign-off between this sitting's two reads.
+> - **A line number is not a way to find this line.** A `sed -n '150p'` read found it at 150 once and at
+>   153 an hour later. Grep the heading text.
+> - **Advance this line in the SAME edit that spends the letter.** The 2026-12-14 sitting broke that by its
+>   own hand, correcting the line to `CE` and then claiming `CE` in the same sitting.
 >
-> **`BT` went to plan 50 step 4 on 2026-12-02**, the same day as `BS` and from the same plan,
-> which step 4 finished. **Two reads before claiming, and they disagreed**: this line said `BT`,
-> and so did `CHECKS.md`'s trail — but an older banner block in this file still read "`BS` is
-> still the next free letter", left there by the sitting that wrote it. **A stale sentence inside
-> a dated block is not a competing claim**, which is the distinction worth keeping: this line and
-> the trail are the two records to read, and a narrative paragraph records what was true when it
-> was written. The check is a read, which this file's own rule normally says is not written — but
-> its subject is five source comments and whether each is true of the running app, not a document,
-> so it is written.
->
-> **`BS` went to plan 50 step 3 on 2026-12-02**, when that step landed — the first check this plan has ever had, since its steps 1 and 2 both ended in mechanical gates. **Two reads before claiming, and both said `BS`**: this line, and `CHECKS.md`'s trail, which for the second sitting running was ahead of or level with this file rather than behind it. The check is two commands and one read, and its second command is a deliberate mutation the user runs themselves — `prd/36`'s definition of a failed check here is "an assertion that would still pass with the defect present", which nobody can confirm by reading.
->
-> **`BR` went to plans 47 step 5 AND 57 step 5 on 2026-12-02** — one folded check for two plans, which is what `prd/43` q6 asked for, and it is the only thing either plan is still waiting on. **THIS HEADING WAS ONE BEHIND WHEN THE CLAIM WAS MADE**: it still read `BQ` after plan 54 step 3 had taken that letter on 2026-11-30, while three other places in this file — the banner, and both the plan 55 and plan 54 headings — already said `BR` was next. So the two-read rule caught a **stale** heading rather than a concurrent claim this time. **A letter line can be wrong by going unupdated, not only by being overtaken**, and the check against that is to read what the file says about the letter everywhere, not only on this line. `CHECKS.md`’s trail was right and is where the correction came from — the first time it has been ahead of this file rather than behind it.
->
-> **`BP` went to plan 54 step 2 on 2026-11-30**, when that step landed. Two reads, and both said
-> `BP` — but the line had moved from `BO` between the previous sitting and this one, a
-> concurrent session having committed plan 78 while plan 54 step 2 was being built. **The
-> correction that cost nothing this time: `CHECKS.md`'s own trail was FIVE letters behind
-> (`BM`), and it is a view — it was corrected from here, not consulted.**
->
-> **`BO` went to plan 78 (`prd/64`) on 2026-11-30**, round forty-five's PRD. **The two-read rule
-> paid for the sixth time, and in a new way:** both reads said `BO` and both were right, but between
-> them a concurrent session committed plan 55 step 5 and this heading moved from line 150 to line
-> **153**. **So a line number is not a way to find this line** — the first read's `sed -n '150p'`
-> came back holding a sentence about `prd/52`. Grep for the heading, never seek to its line.
->
-> **`BN` went to plan 77 (`prd/63`) on 2026-11-29**, round forty-four's PRD and the second of
-> that sitting at the user's instruction. Two reads, the second against the working tree; the
-> line had not moved, though a concurrent session committed plan 56 step 3 and plan 55 step 3
-> between them.
->
-> **`BM` went to plan 76 (`prd/62`) on 2026-11-29**, round forty-three's PRD. **The two-read rule
-> paid for the fifth time, and this is the clearest case of it yet:** the first read said `BL`, and
-> by the second — taken immediately before writing this claim — a concurrent session had taken `BL`
-> for plan 56 step 2 and advanced the line to `BM`. That session's work was still **uncommitted** at
-> that moment, so `git log` would not have caught it either. **So the second read has to be of the
-> working tree, not of the log.**
->
-> **`BL` went to plan 56 step 2 on 2026-11-29**, the depth weight. The line was re-read twice,
-> as the rule below requires — once before claiming and once immediately before writing the
-> claim into this file — and `git log` showed no commit this session did not make.
->
-> **`BK` went to plan 75 (`prd/61`) on 2026-11-29**, round forty-two's PRD, the second of that
-> sitting at the user's instruction. The line was re-read **twice** — once before claiming and
-> once immediately before writing the claim into the file — which is the practice `prd/60`
-> arrived at an hour earlier after losing `BG` between those two moments. **That is the rule now:
-> two reads, not one.**
->
-> **`BJ` went to plan 59 step 4 on 2026-11-29**, the fourth letter that plan has taken in one
-> sitting. Plan 74's `prd/60` is committed as of that sitting, so `BH` is spent rather than
-> pending.
->
-> **`BI` went to plan 59 step 3 on 2026-11-29.** The session building it read this line expecting
-> `BH` to be free, found plan 74 had taken it in the meantime, and took `BI` — the fourth
-> concurrent claim in three days, and the second one the re-read caught rather than the commit log.
->
-> **`BH` went to plan 74 (`prd/60`) on 2026-11-29**, round forty-one's PRD, written in a sitting
-> that ran alongside the one building plan 59. It is the first claim here that needed the line
-> read **twice**: `BG` was drafted into that PRD and corrected to `BH` when the line was re-read
-> before the claim was written down, the parallel sitting having taken `BF` and `BG` in between.
-> **So the rule below is right but incomplete — re-read immediately before claiming, and again
-> immediately before writing the claim into a file.**
->
-> `BC`, `BD` and `BE` all went to plan 60 on 2026-11-29, in one sitting. **`BF` and `BG` went to
-> plan 59 steps 1 and 2 later the same day** — `BF` PASSED (17 tests, the count its commit named),
-> `BG` is open. The letter line in the working tree was re-read immediately before each claim, and
-> `git log` showed no commit this session did not make.
->
-> A–Z, AA–AZ and `BA`/`BB` are spent. **A letter is taken when a PRD claims it, not when the check
-> is run.** ⚠️ **Re-read this line in the working tree immediately before claiming one, and again
-> if `git log` shows a commit you did not make.** Two sessions have worked this repo at once three
-> times in two days: plan 66 step 5 and plan 61 steps 4+5 both claimed `AY` within minutes (the
-> earlier commit kept it), and `BA` was taken by another session while this one was mid-build.
->
+> **The wider form of all of this is now `CLAUDE.md`'s "Committing" section and the ninth standing
+> lesson**, which index all nine collisions to their commits. This section keeps only what is specific to
+> claiming a letter.
 > ### Standing constraints on what a check may ask for
 >
 > - **No SQL** — see above.
@@ -286,399 +206,48 @@ check the user runs, and stop.
 > 3 would be: `git show 0d91049:prd/21-recommendation-supply.md`.**
 >
 
-> ### The older candidates, carried unchanged — **neither is an answer: the gated entry and the twice-declined note.** *(Round thirty-one's one inherited candidate became plan 61 on 2026-11-20, and the `NaN`/`Infinity` fix note found its home in that plan's step 4. Round twenty-nine's two were resolved on 2026-11-19: `mal-discover` became plan 60, and the CORS fold was declined a second time. Full entries in "What is still owed".)*
+> ### The rounds-13-to-36 candidate pool — **RETIRED 2026-12-26, plan 94 q4 (a): 34,716 bytes, and it said itself it was empty**
 >
-> - ~~**`api_cache` rows can be overwritten with arbitrary values by any signed-in account**~~ —
->   **TAKEN 2026-11-20 as `prd/47`, plan 61.** The defect verified exactly as the entry described
->   it, and **the entry's prescription — "the only honest fixes are Postgres-side" — was FALSE**:
->   no Postgres-side mechanism can validate provenance at all. The honest fix is that the write must
->   be authored by something holding the MAL credential, and the grant turns out to be expressible
->   **per key space**. The stale "a guest's cache write always fails" comment is confirmed stale and
->   the correction was already in `apiCache.ts`:33-41. See plan 61's commits (section compressed 2026-11-27 — `git show fbd945d:build_plan.md`).
-> - **Map ONA/OVA/special by role** (`prd/40` q1 option 1, deferred 2026-11-18). **Gated on data,
->   not on a decision:** plan 54 ships the import report first, and this becomes a PRD only if the
->   count of untrackable entries in the user's own list turns out to be worth it. The design is
->   already settled in `prd/40` q3 — ONA chain-forming, OVA/special attaching, labels unchanged,
->   with the "an OVA reads 'Movie 2'" cost accepted and written into `SPECS.md`. **Do not write this
->   before the number exists**; that is the whole reason option 1 was not taken on the day.
-> - **`_shared/cors.ts`'s wildcard origin — a note, and now a TWICE-declined one.** Offered as a fold
->   on 2026-11-19 (round twenty-nine) and again on 2026-11-19 (round thirty), declined both times in
->   favour of the narrow plan. It becomes a candidate only beside a plan already in that file, and a
->   round offering it again should say "declined twice".
-> - ~~**Not a candidate, a fix:** the two sibling proxies' `typeof id` check admits
->   `NaN`/`Infinity`~~ — **HOMED 2026-11-20.** It rides in **plan 61 step 4**, which gives
->   `mal-anime-detail` and `mal-recommendations` a cache and so touches exactly those two files.
->   Still one line each, still no PRD of its own.
+> It closed with *"So round thirty-six inherits NOTHING — the pool is empty"*, written for a round that was
+> **twenty-one rounds ago**, and almost every entry in it was struck. **Read it with
+> `git show 05e45a2:build_plan.md`** — verified by reading the section there and comparing it byte for byte
+> with the working tree (34,716 bytes, identical), not by regenerating a sha from `git log`.
 >
-> **So round thirty-six inherits NOTHING — the pool is empty.** The gated entry cannot be written
-> and the CORS note has been declined twice, so neither makes an option at all. **Round thirty-four
-> tried to find one and came back empty** — its sweep's one find was already `prd/48` — so the two
-> obvious directions are now exhausted: sweep `app/` and `src/components/`, not the Edge Functions
-> and not the repositories. Twelve of the last sixteen rounds were carried by a candidate the round
-> found itself. **Three sweeps already paid for
-> and recorded as CLEARED, so do not re-run them:** `api_cache` fields, the persisted-cache version,
-> and accessibility labels on every `IconButton`. **Round thirty cleared three more, which are also
-> not to be re-run:** every exported `src/domain/` function has a test (ten checked by name, all ten
-> covered, so the "`__tests__/` mirrors `src/domain/` 1:1" layout rule holds by *function* and not by
-> filename — three modules have no same-named test file and that is not a gap); `app/`'s async loads
-> all reach a `catch` except `recommend.tsx`:234, which is plan 59's; and there is **no `TODO`,
-> `FIXME`, `XXX` or `HACK` anywhere** in `src/`, `app/`, `supabase/functions/` or `__tests__/`.
-> **Round thirty-one cleared two more, also not to be re-run:** there is exactly **one**
-> `security definer` function in the repo (`model_call_consume`,
-> `20261011020000_model_call_quota.sql`:47) and it is correct — `set search_path = public`, with
-> `execute` revoked from `public`, `anon` and `authenticated` and granted only to `service_role`, so
-> the Supabase-linter class of defect is absent; and the share link's slug is
-> `replace(gen_random_uuid()::text, '-', '')` written by a column default the client has no grant to
-> set (`20261015010000_shared_libraries.sql`:29), so a shared library is not enumerable.
-> **Round thirty-four cleared two more, also not to be re-run:** **every one of the 11 tables** in
-> `supabase/migrations/` carries `alter table … enable row level security` (counted both ways —
-> 11 `create table`, 11 `enable row level security`, names matched), so there is no
-> RLS-forgotten-on-a-table class of defect; and the four `[plan36 probe]`/`[plan37 probe]` counters
-> and `console.log`s in `GeneratedCandidateRepository.ts` and `RecommendationRepository.ts` were
-> **deliberate and documented at their declarations** — and the reason the earlier "no `TODO`/
-> `FIXME`/`XXX`/`HACK`" sweep did not see them is that none of those four words appears in them.
-> ⚠️ **BUT "gated on checks the user still owes" WAS THE WRONG CLEARANCE, AND IT IS WHAT HELD THEM
-> FOR THREE MORE ROUNDS — corrected here 2026-12-19, plan 75 step 4 (`prd/61` q4 (a)).** Both gates
-> had **closed**: plan 36 step 3 landed 2026-11-10 with check `I` ticked, and plan 37 step 3 was
-> closed as **abandoned** 2026-11-23. So from that date they were leftovers in the exact sense this
-> sweep was looking for, and the entry said the opposite. **The lesson is about the instrument, not
-> the probes:** a clearance that rests on a gate being open must name the gate *and re-read whether
-> it is still open*, because a cleared entry is re-read by later rounds as settled. **All four are
-> DELETED** (plan 75 step 2, `452bbc5`), and `__tests__/deadCode.test.ts` now holds the class — no
-> `console.log` in any walked `src/`/`app/` source — so the next probe cannot ship under a new label
-> the way these shipped under a documented one.
+> **Its two unspent entries moved to `## What is still owed`**, which is where candidate state belongs and
+> is the one place a round looks: the **gated ONA/OVA/special mapping** and the **twice-declined CORS
+> wildcard note**. They are not copied here — a candidate's state is recorded once.
 >
-> The two older entries are in "What is still owed", which holds each one's full text; **round
-> thirty-two's two carry their full entries above rather than there**, since they were written in
-> the same sitting as the reading that verified them and nothing would be gained by a second copy. **These entries keep turning
-> out to be factually wrong or incomplete when read closely — nine rounds running, and round thirty
-> was the first whose *own widening* was the thing that turned out to be wrong rather than the
-> inherited entry — so check the claims against the repo, and against the other plans, before
-> designing from them. **Round sixteen is the one to copy: the entry
-> it picked described a repetition and prescribed a fix, and reading the code showed it was a
-> *contradiction* and that the repo had already decided the identical case the other way round. An
-> entry can be wrong about the defect and wrong about the fix in the same sentence.****
+> **What is kept here instead, because it is live negative knowledge and not candidate state: the sweeps
+> already paid for. DO NOT RE-RUN THESE.** A round that re-runs one spends its sitting confirming a
+> clearance.
 >
+> - `api_cache` fields; the persisted-cache version; accessibility labels on every `IconButton`.
+> - **Every exported `src/domain/` function has a test** — ten checked by name, all ten covered. The
+>   *"`__tests__/` mirrors `src/domain/` 1:1"* layout rule holds **by function, not by filename**: three
+>   modules have no same-named test file and that is not a gap.
+> - **`app/`'s async loads all reach a `catch`** (the one exception, `recommend.tsx`:234, was plan 59's and
+>   has landed).
+> - **No `TODO`, `FIXME`, `XXX` or `HACK`** anywhere in `src/`, `app/`, `supabase/functions/` or
+>   `__tests__/`.
+> - **Exactly one `security definer` function in the repo** — `model_call_consume`
+>   (`20261011020000_model_call_quota.sql`:47) — **and it is correct**: `set search_path = public`, `execute`
+>   revoked from `public`/`anon`/`authenticated` and granted to `service_role` alone. The Supabase-linter
+>   class of defect is absent.
+> - **The share slug is not enumerable** — `replace(gen_random_uuid()::text, '-', '')`, written by a column
+>   default the client has no grant to set (`20261015010000_shared_libraries.sql`:29).
+> - **Every table carries RLS** — counted both ways in `supabase/migrations/`, 11 `create table` against 11
+>   `enable row level security`, names matched. No RLS-forgotten-on-a-table defect exists.
+> - **The two obvious sweep directions are exhausted:** sweep `app/` and `src/components/`, not the Edge
+>   Functions and not the repositories.
 >
-> - ~~**Arc tracking for three more shows**~~ (round fourteen → `prd/28`, plan 42) and
->   ~~**the × should land you where you were last**~~ (round fifteen → `prd/29`, plan 43) — both
->   **promoted 2026-11-14**, both written and awaiting sign-off. What each round found is in its PRD
->   rather than here, which is what keeps this banner from growing a paragraph per round.
-> - ~~**The share row prints its figures twice for `WATCHED_PARTIAL`**~~ — **promoted 2026-11-14,
->   round sixteen's pick. It is `prd/30` (deleted — see the citation key) and plan 44**, written and awaiting
->   sign-off. **Both halves of the entry were wrong, which is why this round is the one to copy.**
->   It is not a repetition but a **contradiction** — `statusLabel` prints the consecutive run from
->   season 1, the line beneath prints the plain tally, so seasons 1 and 3 watched reads
->   "Watched 1/3 seasons" above "2/3 seasons". And the prescribed fix was backwards: the **wide
->   Detail hero already decided this identical case the other way** (plan 28 step 9 — the status
->   *pill* dropped to the kind, the figures stayed), so no `DESIGN.md` bullet moves, the meter's gate
->   does not move either, and `prd/27`'s measured truncation closes for free. Round fifteen's "two
->   `DESIGN.md` bullets move" was right **only for the branch that is not recommended**.
-> - ~~**The selected Catch-up kind tab has no label**~~ — **FIXED 2026-11-15, the same day it was
->   raised, as a fix rather than a PRD.** It never reached a round: it was a defect, not a want, and
->   the sweep that confirmed it also sized it. See the banner above.
-> - **§4(f)'s minimum-age gap** — the one open compliance row that is a product decision. *Round
->   thirteen's finding:* the entry predates plan 34, which shipped the exact mechanism it needs (a
->   pre-session notice held in `src/repositories/deviceConsent.ts`, flushed onto the account), and an
->   age is content generated here, so guardrail #6 does not reach it. *Round fifteen's finding,
->   verified in code:* **that gate is auth-path-agnostic** — `consentDestination` fires on
->   no-session-no-device-record before `/onboarding/login`, i.e. on **all three** auth paths — so
->   "open on email/password and guest only" is a **decision about where to ask, not something the
->   mechanism gives you.** An age field riding the existing notice reaches the MAL path too unless
->   the screen branches, and it has no other reason to.
-> - **§4(f)'s policy-change version** — needs a migration. *Round thirteen's finding, re-verified in
->   round fifteen:* `taste-candidates/index.ts:194` and `taste-profile/index.ts:146` **both** gate
->   server-side on `privacy_consented_at` as a bare presence check, so a version has to reach two
->   Edge Functions as well; and `deviceConsent.ts` stores a bare ISO string (`recordDeviceConsent`
->   writes `new Date().toISOString()`), so that format would have to migrate too. Round ten declined
->   this one on exactly that cost — it is the most expensive of the three left. *Round sixteen's
->   finding:* it wants **the same `deviceConsent.ts` format change the minimum-age gap wants** (one
->   key holding one bare ISO string, which neither a version nor an age fits beside), so the two
->   §4(f) rows are cheaper taken together than apart — an entanglement neither entry names.
-> - ~~**The taste profile's positive half flattens to 1.0**~~ — **promoted 2026-11-14, round
->   sixteen's second pick** (the user asked for a second PRD the same sitting). It is
->   `prd/31-the-profile-that-says-presence.md` and **plan 45**, written and awaiting sign-off.
->   **Round sixteen's own finding was overstated and `prd/31` corrects it**: "tag count becomes the
->   discriminator" is too strong — the score becomes the *fraction* of a candidate's tags the library
->   has met, so the axis degrades from a **preference** measure to a **familiarity** one rather than
->   stopping. And the entry's prescription ("a behaviour change to the positive half") is the one
->   thing the plan must not do: `positive >= 1` is **step 1 of `DROPPED_GENRE_WEIGHT`'s proof**, so
->   lowering it ships the `Shounen` wipe-out the negative half was built to prevent.
->
-> **Round eighteen ran 2026-11-15 and promoted a candidate it brought rather than one it
-> inherited** — the first time that has happened. Checking the three entries left on the list turned
-> up a fourth that none of them named: **`AtLogoMark` `require()`s the 2048×2048, 4.28 MB store icon
-> to draw a 34px mark**, which the web export measures at **16.5% of 25.88 MB and 99.3% of all its
-> image bytes**. It is `prd/32-the-mark-that-weighs-four-megabytes.md` and **plan 46**. **Two of my
-> own claims about it were wrong and the export caught both** — the favicon is converted to a 14.5 KB
-> `.ico` and costs nothing at runtime, and the 19 MB of fonts is plan 33's intended "drawn" set to
-> the kilobyte, not a second finding. The round also corrected the **"Let the mark be large"** entry,
-> which says 96px where the login mark is `size={76}`, and found **`assets/splash-icon.png`** — 4.28
-> MB, byte-identical to three other files, referenced by nothing in the repo.
->
-> **Round nineteen ran 2026-11-16 and, like eighteen, promoted a candidate it brought rather than
-> one it inherited** — the second time running. Checking the list turned up **the Android adaptive
-> icon**: `android-icon-foreground.png` is a byte-identical copy of the store icon, full-bleed and
-> opaque at every pixel, in the one slot that must have transparency. It is `prd/33` and **plan
-> 47**. **The other three claims on the list were checked in code first and all three held** —
-> `deviceConsent.ts` does store one bare ISO string under one key, both Edge Functions do gate on a
-> bare presence check, and the "let the mark be large" entry's correction from round eighteen is
-> right. That is unusual and worth noting: the standing warning is that these entries are wrong, and
-> this round the errors were all in *my own* candidate description instead (`prd/32`'s "96px", its
-> favicon claim, its font claim).
->
-> **Round twenty ran 2026-11-16 and took an inherited candidate — "let the mark be large" — then
-> found the thing that changes its conclusion.** It is `prd/34-one-mark-six-roundnesses.md` and
-> **plan 48**. The user chose it from four, over the two §4(f) rows and the third `EntryKind`, and
-> over a narrower version of the same finding. **Three claims in the entry were wrong, and the entry
-> was the one round nineteen had just corrected:**
-> - **"Any size up to 170 is a one-line change"** — the line is
->   `borderRadius: size * (radii.md / 40)`, so the one line changes the **corner radius** too, at a
->   fixed 0.3 of the side. At a drawn 150 that is **45px**, against the 16 a banded rule gives and
->   against `DESIGN.md`:318's two sanctioned one-offs of 30 and 20. It would be the largest radius in
->   the app, decided by nobody.
-> - **"four draw sites at three sizes"** — there are **seven sites at six sizes** (76, 64, 48, 36,
->   36, 34, 26), and the two the entry omits are on the **share page**, the one surface a stranger
->   lands on. Not one of the six radii the formula yields (7.8, 10.2, 10.8, 14.4, 19.2, 22.8) is on
->   the `radii` scale, which is the **Scale-First Rule** (`DESIGN.md`:321) broken six times.
-> - **`DESIGN.md`:318 is itself false** — *"two observed one-offs sit outside the scale"*. There are
->   **eight**. A design review reads rendered screens, and this radius is never written down to be
->   read; it is a multiplication.
->
-> **The measurement that makes it a decision rather than an opinion**, derived from the asset and not
-> from the implementation: of 29,955 ink pixels in `mark.webp`, radius fractions 0.08 / 0.107 / 0.158
-> / 0.20 / 0.25 clip **zero**, and **0.30 — the current formula — clips 48**, all in the bottom-left
-> corner. **The formula sits at the one value tested that cuts the artwork at all**, and its 0.3 is
-> `radii.md / 40` where **40 is `AtLogoMark`'s default `size`, which no call site passes.** The
-> fraction is anchored to a number the app never draws. Three constraints the PRD found and nothing
-> else named: `imagePayload.test.ts` asserts **exactly one** bundled image (so a damped dark variant
-> fails a test), `consentBeforeSignup.test.ts`:194 **pins `size={64}`** on the privacy notice, and
-> the login screen **does not scroll** — a plain centred `View` with no `ScrollView`, whose lowest
-> control is already approaching an absolutely-positioned attribution that intercepts pointer events.
->
-> **Round twenty-one ran 2026-11-16 and took the two §4(f) rows together**, the user's choice over a
-> third `EntryKind` and over a `kind`-collision rename the round brought. It is
-> `prd/35-an-age-and-a-version.md` and **plan 49**. Both carried entries were **accurate** in code —
-> `deviceConsent.ts` does hold one bare ISO string under one key, both Edge Functions do gate on a
-> bare presence check — and the round's work was all in what they **omit**:
-> - **Five presence checks, not two.** Also `candidateGenerator.ts`:98, `tasteProfile.ts`:214, and
->   **`consentDestination` itself**, which takes `accountConsented: boolean` on purpose.
-> - **§14's "data already collected stays under the rules in force when it was collected"** is the
->   clause that makes a version necessary, and nothing in this repo had cited it.
-> - **The consent date has never been displayed to anyone** — `privacy.tsx`:225 shows the fact, not
->   the date, and no date formatter exists in `app/` or `src/`. A **records** value, not a UI one,
->   which is why round ten's cost estimate was high. `consentGate.ts`'s comment claiming otherwise is
->   stale; `index.tsx`:298 has it right.
-> - **§14's email half is unavailable for two of three account kinds** — the MAL path's address is
->   synthetic at a domain this project does not own, and a guest has none.
-> - **Round fifteen's open question is answered by the floor itself**: a floor means asking on all
->   three paths is compliant, and branching would create a path that asks nothing.
->
-> **Round twenty-two ran 2026-11-16 and brought its own candidate too, the user choosing it over
-> both of the two left on the list.** It is `prd/36-the-comments-that-cite-deleted-code.md` and
-> **plan 50**. **Both inherited entries were checked in code first and both held** — `GLOSSARY.md`:114
-> does reserve "kind" for `EntryKind` while `seriesStatus.ts`:15 discriminates the status union on a
-> field of that name, and `EntryKind` is still literally two values with `shared-library/index.ts`:55
-> typing it as a bare `string`. One figure moved: the collision entry says **10** non-test files carry
-> `status.kind` or its literals; there are **11**.
-> **What the round found instead, and the measurement is what makes it a plan:** of **527** source-path
-> citations in comments across the `.ts`/`.tsx` tree, **12 name a file that is not there** — and the
-> half that matters was in neither entry nor in my own candidate description. **Seven comments send a
-> reader to "the plan doc's §1" or "§4", and `PLAN.md` has had neither section since plan 2 moved them
-> to `SPECS.md` on 2026-11-08.** They slipped under `specsPointers.test.ts` — which does work, finding
-> zero `CLAUDE.md §N` offenders today and correctly declining to flag `displayName.ts`:6 — **because
-> all seven name no file at all**, and `CLAUDE.md` uses the same "plan doc" nickname twice itself.
-> **The triage is the deliverable, not the count:** of the 12 paths, 2 were never right, 4 name a
-> deletion in the present tense, **5 name one and say so and are exemplary**, and **1 is correct and
-> must not be flagged** (postgrest-js's own path at a pinned version). Same shape in the SQLite half:
-> **8 of 12 mentions are correct history it would be a regression to delete, 4 are false** — which is
-> why that criterion carries a **floor** rather than a target.
-> **Six rounds running have been carried by what the reading turned up rather than by the list** —
-> eighteen and nineteen brought their candidates outright, twenty brought the finding that reversed
-> its inherited one, twenty-one found five omissions in two entries that were otherwise correct,
-> twenty-two found a whole class the list did not name, and twenty-three found a non-negotiable
-> guardrail misdescribing its own security mechanism. **That is now the expected shape of a round,
-> not a run of luck**, and it has a corollary worth stating: **the two entries still on the list have
-> each been offered three times and passed over three times**, so the next round should treat its own
-> reading as the source and those two as the floor.
->
-> **Round twenty-three ran 2026-11-16, the second PRD of the sitting at the user's request, and also
-> brought its own candidate — the sixth time running.** It is
-> `prd/37-the-grant-guardrail-2-does-not-mention.md` and **plan 51**. The user chose it over the same
-> two, which have now been passed over three times each. **The round's reading also cleared four
-> things it had suspected**, and they are recorded so they are not re-derived: `AnimeRepository.ts`'s
-> optimistic-write machinery is sound (`rollbackLibrary`'s `undefined` branch is deliberate, with the
-> `query-core` line number that makes it necessary); `addSeries` is non-optimistic on purpose, since
-> it needs the server-assigned id; the `api_cache` policies are sound, with **no delete policy at
-> all** so one user can never wipe a shared cache; and the four tables that withhold `delete` from
-> `authenticated` (`api_cache`, `user_library_meta`, `taste_profiles`, `recommendation_lists`) do all
-> withhold it, exactly as `shared_libraries`' comment claims. **The grant surface is one designed
-> boundary across seven tables and no test reads any of it.**
->
-> **Round twenty-four ran 2026-11-16 and brought its own candidate too — the seventh time
-> running.** It is `prd/38-the-link-that-deletes-the-way-back.md` and **plan 52**. The user chose it
-> over the same two, now passed over four times each. The round's reading started from the MAL
-> failure paths — guardrail #5's "handle expired tokens, surface a retry" — and what it found was
-> **not an error-handling gap but an identity one**: the refresh-token death path deletes the only
-> record that resolves a MAL identity to a Supabase account, and the field guardrail #6 credits with
-> that job (`user_metadata.mal_user_id`) is **written in four places and read in none**, with both
-> writes deliberately best-effort. **This is the third round running where a non-negotiable
-> guardrail was found misdescribing its own mechanism** — #2's grant in round twenty-three, #6's
-> identity field here — which is worth stating as a pattern: the guardrails were written when the
-> code was younger, and the sentences that explain *why* a thing is safe have aged worse than the
-> things themselves.
-> **Four things the round checked and cleared, recorded so they are not re-derived:** the client and
-> server `api_cache` halves still share one `DETAIL_FIELDS` constant, so the silent divergence
-> `CLAUDE.md`'s Conventions warn about has not happened; `PERSISTED_CACHE_VERSION` is still correct
-> at `v1`, since no commit has changed the stored `Series` shape since `persistedQueries.ts` landed;
-> every one of the 19 `IconButton` sites carries an `accessibilityLabel`; and the 403 bodies for an
-> unlinked account are user-facing by status and correctly worded. **One thing it noticed and did not
-> file:** `Access-Control-Allow-Origin: '*'` on every Edge Function (`_shared/cors.ts`:4), which is
-> not exploitable as things stand — no cookie auth, and a JWT in `AsyncStorage`/`localStorage` is not
-> reachable cross-origin — but which sits oddly beside `oauthOrigin.ts`'s "never a wildcard host"
-> rule. **Recorded here as a note, not as a candidate**, exactly as the tab-bar entry is.
->
-> **Round twenty-five ran 2026-11-16 and took an inherited candidate — the first in seven
-> rounds.** It is `prd/39-the-word-that-names-two-unions.md` and **plan 53**; the user chose the
-> `kind` collision over the one other entry left. **The entry was accurate and incomplete, in that
-> order** — the reservation at `GLOSSARY.md`:114 is real, `seriesStatus.ts`:15 does collide with it,
-> and the documented error it cites holds. What it misses: **the two unions share their values, not
-> just the word** (four of `ManualStatus`'s five strings are character-identical to four of
-> `SeriesStatus['kind']`'s six), which is why its "148 occurrences" measures nothing; and **the
-> glossary already owns the word** (:71's **Status** headword) *and* already answered this question
-> the other way (its header declares *Watched* as one word in two namespaces). **The asymmetry is
-> the thing to carry forward:** the status discriminant is never persisted, so it is the only
-> renameable side — and `type` and `state` are both taken, so it is also the side with no better
-> name. **A round can be carried by an entry that was right, if the reading finds what the entry
-> left out.**
->
-> **Round twenty-six ran 2026-11-16 and took the last inherited candidate, emptying the list.** It
-> is `prd/40-a-third-entry-kind.md` and **plan 54**. **Both of the entry's framings were wrong in the
-> same direction — they understated it.** The cost is at **import**, not in recommendations (whose
-> yield argument plan 36 disproved and `SPECS.md`:166 still repeats); the dropped set is **five and
-> open-ended**, not the four the spec names, because the mechanism is an allowlist of two; and the
-> entry's own proposal — add the third kind — **cannot be done safely today**, since all fifteen kind
-> sites are boolean `===` tests, so a third value compiles clean and derives `WATCHED` for a series
-> with an unticked entry in it. **The one genuinely new reading is that the two kinds are roles, not
-> media** (chain-forming vs attaching), which is why ONA/OVA/special may need no third kind at all.
-> **Two sweeps are now paid for and should not be re-run:** the fifteen-site kind census and the
-> two-halves vocabulary radius (9 non-test, 14 test files).
->
-> **Round twenty-seven ran 2026-11-18 and brought its own candidate — the eighth time in nine
-> rounds.** It is `prd/41-the-export-that-says-nothing-happened.md` and **plan 55**. The user chose
-> it over all three inherited entries. The reading started from `SPECS.md` §8, the app's one write
-> path, and what it found is **not a compliance finding but a plain false statement to the user**:
-> - **`mal-push`'s loop writes as it goes**, so every PUT that returned before the invocation died
->   has already changed the user's real MAL list — yet `index.tsx`:266's catch-all says
->   *"Couldn't export to MyAnimeList. Your list wasn't changed."* **It is reachable with no crafted
->   input**: a dropped connection mid-call leaves the function running to completion at Supabase
->   while the client resolves to an error, so the push can **fully succeed** and the user be told
->   nothing happened. On the one action in the app that edits state outside it.
-> - **The census is the other half, and it is a clean inversion.** Of the thirteen Edge Functions,
->   **`mal-push` is the only one that reads a client body and validates nothing** — its
->   `const { targets }: { targets: PushTarget[] } = await req.json()` is a type annotation, erased
->   at build. Both sibling *read* proxies guard their single field (`typeof id !== 'number'` → 400);
->   `taste-profile` and `taste-candidates` have 7- and 9-branch `readPayload` gates. The one *write*
->   proxy guards none of its three fields, and `malPutAuthed` interpolates its path raw.
-> - **What that reaches was deliberately understated in the PRD, and the sign-off should keep it
->   that way.** The caller holds their own OAuth grant against their own list, so it is **not**
->   privilege escalation; and `manga/{id}/my_list_status` and `dropped` are both *documented*, so
->   §3(a)(xii) does not collapse the moment one is sent. The real bite is **where a promise lives**:
->   §8:205/:207/:211 describe the scope as a property of the application, and it is a property of one
->   client-side function the Edge Function's own header says it does not consult.
-> - **One thing the round cleared:** the *field set* is already enforced server-side — `malPutAuthed`
->   is handed `{ status }` and nothing else — so §8:205's "never touches score, dates, episode
->   counts, tags, or comments" holds and needs no new mechanism. **The value and the path are the
->   unguarded parts**, which is what keeps the plan to two steps plus trimmings.
-> - **Found and deliberately left out: `mal-discover` is unvalidated too** (`body.year`/`body.season`
->   straight into a path, `rankingType`/`query` into params). It is a public read proxy with no
->   token and no write, so it is `prd/41` **q6**, recommended out of scope with its own owed entry —
->   recorded here so the finding survives whichever way q6 goes.
-> - **Its q1 is a vendor read asked alone, the fifth in a row to be shaped that way**: whether a
->   serial loop of N PUTs at up to 20s each can hit a Supabase execution ceiling. Nothing in
->   `docs/research/` covers it. **It forks the plan's shape** — two steps if unreachable, three or
->   four plus success criterion 7 if not — and **its other half is the user's**: what N the Export
->   dialog shows on their own library.
->
-> **What round twenty-two's own candidate got wrong, recorded because the standing warning is about
-> the list and this is the third round running where the error was mine instead.** The description I
-> put up for the user named the 12 dangling paths and the 4 false SQLite claims and **missed Class A
-> entirely** — the seven "plan doc" citations, which on reading turned out to be the largest
-> reader-facing half of the three. It was found only after the user had already chosen, by following
-> one more citation in a file I was reading for a different reason. **The pick was right for a reason
-> the pitch did not contain.**
->
-> **`prd/32` q5's duplicate-icon cleanup is no longer a candidate of its own — plan 47 absorbed
-> it.** It was blocked on one unread vendor fact (what Expo and the two stores require of an icon),
-> which is exactly `prd/33` q1; `prd/33` q6 recommends `favicon.png`, the third 4.28 MB copy, as a
-> follow-up to be named the day plan 47 lands.
->
-> **Not a PRD candidate: the tab-bar label clipping.** Measurement has not reproduced it at any
-> height from 900 down to 240, so what it needs is the user's own `window.innerWidth/innerHeight`
-> and zoom level — ask for those, do not design a fix.
-> ~~**a sign-off, and there are now two waiting.**~~
-> ~~**plan 40 step 1 — put `prd/26`'s seven questions to the user.**~~
-> **Owed check N is 8 of its 9 clauses already cleared by script** — only the Recommended grid is
-> left, which needs the user's own MAL-linked library.
-> ~~nothing — go to `CHECKS.md`.~~ **Plan 39 (`prd/25-even-gutters.md`) was signed off and built out entire that day**,
-> both steps: the column arithmetic as a pure function (`src/domain/cardGrid.ts`) and the capped,
-> centred column wired into both wide-web grids. **Owed check N is the user's**, and it is the only
-> thing plan 39 has left. Its step 2 was briefly blocked on a decision the PRD's chosen mechanism
-> had got wrong — capping a left-aligned box renders pixel-for-pixel what an uncapped one does —
-> and that decision was taken the same day (cap and centre the column; the Catch up band narrows
-> itself).
-> ~~**nothing — go to `CHECKS.md`.**~~
-> `prd/22` step 2b (the any/all toggle) **landed 2026-11-14**, and it was the last step anyone could
-> take without a decision first. Plan 38 is now complete in code; `prd/22` has no step left.
-> **Everything else that landed 2026-11-14, for context:** `plan 38 step 1` (the genre dialog's
-> missing `ScrollView`) landed and **its check J passed the same day**, by script on a guest and
-> mutation-checked against the broken code (9 of 9 fixed, 4 of 9 broken).
-> **Plan 37 steps 1 and 2 also landed 2026-11-14** — the sign-off (four answers in `prd/21`, Q3
-> taken *against* the recommendation) and the `[plan37 probe]`. **Step 3 is gated on the user
-> reading the probe's numbers off their own library: owed check K.** Plan 38 steps 2 and 3
-> (genre search, an any/all toggle) have their PRD — **`prd/22-genre-dialog.md`, signed off
-> 2026-11-14, all seven answers as recommended.** Its **step 2a (the search box) is built**; owed
-> check L is the user's. **Its step 2b (the mode toggle) is built** — owed check M, also the
-> user's. It **amended a recorded OR decision**, as *adding* the second meaning with OR still the
-> default, so a library that never touches the toggle sees exactly the list it saw before.
-> **Then the checks, and all six remaining ones are blocked on the user.** `CHECKS.md`’s "What is
-> left" names the four things only they can do, cheapest first: restore the real `GROQ_API_KEY`
-> (unblocks owed **A** and **I**, which then run unattended), push (unblocks **35**), add an
-> untracked show to their MAL list (unblocks **13** and half of **14**), or sign in to MAL in a
-> browser (the other half of **14**). **If they have just done one, run what it unblocks and nothing
-> else; if they have not said, name the four and ask — do not pick one.** Owed **H**’s hearing clause
-> is on none of those lists: `Samsung_Galaxy_S21` has no Play Store, so TalkBack cannot be installed.
-> **The five things the user raised on 2026-11-10/12 are all in "What is still owed"** — the ×
-> landing where you were last, the share page reading too small, multiple drop reasons per show,
-> "For you"’s uneven grid gutters, and the tab-bar label clipping that measurement has **not**
-> reproduced. **None is scheduled, and that is deliberate, not forgotten**: each needs a PRD or a
-> decision before it becomes a step. Only the genre dialog was promoted to a plan, because it was a
-> plain defect with its cause in the code.
-
-**How this file is kept.** It holds only work that is **not yet done**, plus the debts a finished
-step handed forward. **A step that lands is compressed to one line the same day** — its name, its
-date, nothing else. What it found, what its tests would catch, and the check the user ran belong in
-the code, the tests, the PRD or the commit message, each read by whoever needs it rather than by
-everyone. Anything a finished step left **unfinished** is the one thing that survives it, and moves
-to "What is still owed" or into the step that will pay it. This file is read whole by every session
-that asks what to build next, so a paragraph about work already done is charged to every future
-session.
-
-**It is tracked, unlike EaseSalary's.** That project keeps its build plan untracked because it means
-nothing outside one working copy; here there is one developer and one machine, and a file that
-survives a fresh clone is worth more than the tidiness. Gitignore it if that stops being true.
-
-**The ordering principle:** get a correct, verifiable result as early as possible, then make it
-touchable. Everything that works without a model ships and is verified before any model exists, so
-each feature is complete and useful even if the steps after it are never built.
-
-**Two standing rules, from `CLAUDE.md` and the practices adopted 2026-10-11.** Every step ends with
-a check the user runs — written as what to open or press and what failure looks like — and nothing
-is pushed until they confirm it. Every expected test figure is derived on paper from the inputs,
-never read off what the implementation returned.
-
----
-
+> ⚠️ **One clearance in that list was WRONG for three rounds, and the lesson is about the instrument.**
+> The four `[plan36 probe]`/`[plan37 probe]` counters were cleared as *"gated on checks the user still
+> owes"* when **both gates had already closed** — check `I` ticked 2026-11-10, plan 37 step 3 abandoned
+> 2026-11-23 — so they were leftovers in exactly the sense the sweep was looking for and the entry said the
+> opposite. **A clearance resting on a gate being open must name the gate AND re-read whether it is still
+> open**, because later rounds read a cleared entry as settled. All four are deleted (plan 75 step 2,
+> `452bbc5`) and `__tests__/deadCode.test.ts` now holds the class, so the next probe cannot ship under a new
+> label the way these shipped under a documented one.
 ## Current state, 2026-11-07, with 2026-11-08 on top of it
 
 > **This file was compressed on 2026-11-07, from 305KB to roughly a third of that**, because the
@@ -1517,6 +1086,26 @@ every one of them was previously inferred from a single sentence somewhere in 97
   never signed — so the entry must say CLOSED AS ABANDONED beside the word, or a round reads
   "unsigned" as "available".
 
+> ### The two entries rehomed from the rounds-13-to-36 pool — **moved 2026-12-26, plan 94 q4 (a); neither is an answer today**
+>
+> They were the only unspent entries in a 34,716-byte pool that declared itself empty. **Each one's CLAIM
+> is what a later round must re-test, not its subject** — the standing rule for an inherited candidate, and
+> round fifty-five's trail figure (wrong by 4.2×) and round fifty-six's own candidate note (*"three
+> candidates"*, naming two) are the two most recent reasons to apply it.
+>
+> - **Map ONA/OVA/special by role** (`prd/40` q1 option 1, deferred 2026-11-18). **Gated on data, not on a
+>   decision:** plan 54 shipped the import report first, and this becomes a PRD only if the count of
+>   untrackable entries in the user's own list turns out to be worth it. The design is already settled in
+>   `prd/40` q3 — ONA chain-forming, OVA/special attaching, labels unchanged, with the *"an OVA reads 'Movie
+>   2'"* cost accepted and written into `SPECS.md`. **Do not write this before the number exists**; that is
+>   the whole reason option 1 was not taken on the day. **The number comes from check `BQ`**, which is plan
+>   54's and is the user's to run.
+> - **`_shared/cors.ts`'s wildcard origin — a note, and a TWICE-DECLINED one.** Offered as a fold on
+>   2026-11-19 (round twenty-nine) and again the same day (round thirty), declined both times in favour of
+>   the narrow plan. **It becomes a candidate only beside a plan already in that file, and a round offering
+>   it again must say "declined twice".** State the limit before anyone prices it as a breach: **CORS is
+>   not access control** — curl ignores it — so the header is not itself an exposure, and plan 85 scoped it
+>   out on that exact ground while fixing what sat under it.
 > ### The note plan 75 found while sizing something else — **added 2026-12-19, `prd/61` q6 (a). It is a NOTE, not work.**
 >
 > - **`sourceSeries` is the one uncapped stage of the recommendation pipeline.**
@@ -2769,7 +2358,7 @@ in `git log`, in its PRD while that PRD lives, and in the code's comments.
 
 # Plan 95 — The eight rules under one name · **AWAITING SIGN-OFF, written 2026-12-26.** Round fifty-seven's pick, chosen by the user from two candidates the round measured — this one and Phase 13's finding 1, the carried entry, re-measured the same day and holding exactly (zero `React.memo` in `app/` or `src/` against **13** inline `renderItem={` closures in **8** files). **Brought by the round rather than inherited, the seventh running**, and **the first in three rounds whose subject is a test file rather than a document.** Subject: **`__tests__/specsPointers.test.ts`**, born 2026-11-08 at **5,760 bytes with two arms**, both about `CLAUDE.md`'s "Where to read" table landing in `SPECS.md`. **Measured 2026-12-26: 84,724 bytes / 1,367 lines / 8 `describe`s / 33 tests — the LARGEST TEST FILE IN THE REPO**, ahead of `recommendations.test.ts` at 72,650, which tests the recommendation algorithm. **×14.7 in bytes and ×4 in arms in 48 days, and 55,478 bytes — 65.5% — landed in the five days 2026-12-19 to 24.** **Two of the eight arms are about the thing its name says** (6,041 bytes, **7.1%**); the header alone is **15,166 bytes across 208 lines, 17.9% of the file**. **It reads FOUR documents** (`CLAUDE.md`:147, `SPECS.md`:148, `build_plan.md`:157, `CHECKS.md`:166) plus the `prd/` directory and the source tree, **where every sibling reads one family** (`agentPointers` 4,830 B, `kindDeclaration` 6,888 B, `setupPointers` 11,442 B, `vendorFacts` 16,176 B). ⚠️ **AND ITS OPENING SENTENCE IS FALSE** — *"Reads CLAUDE.md, SPECS.md and the source tree"* — in the file whose own line 146 says *"a false claim about a mechanism is invisible to every test in this file."* **THE COST IS NOT THE SIZE, IT IS A HOME QUESTION RE-LITIGATED FIVE PLANS RUNNING WITH TWO PRECEDENTS POINTING OPPOSITE WAYS:** `prd/36` q3, `prd/87` q2 (which chose **a new file**), plan 89, `prd/90` q4, `prd/92` q3 and `prd/93` q4 — the last *"left open between plan 89's precedent and plan 87's"*. **The repo DOES state the convention** (`prd/87` q2: *"the existing guards are each one file per document family"*, and `build_plan.md`:1150 naming the three pairs) **and this file is its first named example and no longer satisfies it** — and ⚠️ **that sentence sits inside the State-of-play block PLAN 94 PROPOSES TO COMPRESS**, so the one written record of the rule could be deleted by the plan ahead of this one. **SECOND FINDING: its size has been written stale in THREE PRDs RUNNING** — `prd/92`:185 said *"50,959 bytes and five `describe`s"* (it held six), `prd/93`:329 corrected it to six and the file hit **seven** and then **eight** the same day, plan 92's heading said seventh then EIGHTH, and `prd/94`:127 says *"five `build_plan.md` anchors"* and lists **four**. **This is `prd/91`'s class and plan 91 SCOPED IT OUT BY NAME** — its scope is a figure a document writes about a *document's* own size — **so the rule was written 2026-12-19 and stops at the `.md` boundary**, which is q6's entry. **Seven questions, q1 asked ALONE as a step-0 gate** — split by document family, rename, fix-what-is-false-and-write-the-home-rule, or decline — **and (d), declining, is live**: nothing is red (33 passed in 2.671 s, 2026-12-26), nothing is broken for a user. **Recommendation is (c)**, because neither a split nor a rename pays the measured cost: a split separates the two helpers arms 1-3 share and needs **the first shared helper module in `__tests__/`** (124 files, all `.test.ts`, zero directories, zero non-test files), and a rename puts **96 citations** of the path in the tree — 94 across 15 Markdown files, 2 in sibling test headers — which is the plausible wrong edit in the repo whose rule is *"cite a file that exists"*. **NO CHECK LETTER under any answer** (q7), so `CJ` stays free — plan 83's precedent and `prd/87`'s, `prd/89`'s, `prd/90`'s, `prd/91`'s, `prd/92`'s, `prd/93`'s and `prd/94`'s. **No arm is deleted and no assertion weakened under any answer** (criterion 3, a floor of 2,047 tests and never a pin). No migration, no deploy, no dependency, no Edge Function, no screen, no domain logic, and no source file outside `__tests__/`.
 
-# Plan 94 — The banner that grew back · ✅ **SIGNED OFF 2026-12-26, ALL SEVEN QUESTIONS AS RECOMMENDED — and STEP 1 RAN the same day. NO LETTER TAKEN** (q7), so `CJ` stays free. **q1 (a)** at the step-0 gate, put to the user alone — compress the dated sitting logs the way 2026-11-27 did — with **(d), declining outright, live and not taken.** Then **q2 (a)** six "continue means" claims deleted and the live one moved into the preamble; **q3 (a)** the letter trail SPLIT as plan 93 split `CHECKS.md`'s, not cut; **q4 (a)** the pool's two live notes rehomed to "What is still owed" and the section retired to a pointer; **q5 (a)** the "One PRD per sitting" block stripped to its live state plus one Standing-lessons entry; **q6 (a)** a test that bans a FORM, not a bound on a SIZE; **q7** accepted.
+# Plan 94 — The banner that grew back · ✅ **SIGNED OFF 2026-12-26, ALL SEVEN QUESTIONS AS RECOMMENDED, AND STEPS 1, 2, 3 AND 4 ALL BUILT THE SAME DAY — WHAT IS LEFT IS STEP 5's TEST ARM, WHICH IS CODE AND IS GATED ON PLAN 95's q1.** **THE CUT LANDED: the State-of-play block is 20,771 bytes / 241 lines / 9 sections, from 313,283 / 3,532 / 65 — a 93.4% reduction**, and `build_plan.md` is **656,213 bytes**, from 929,052. **Criterion 2 is met with room: the block is now a tenth of the 198,248-byte banner it was created to replace, and under a quarter of the 90,613 it started at.** What went: **57 dated sitting sections (247,146 bytes)**, the **34,716-byte candidate pool that declared itself empty**, **11,191 bytes of spent letter trail**, and **10,570 bytes of the "One PRD per sitting" block**. What stayed: the live answer, the rules, and every clearance. **Six of the seven "continue means" claims are gone and the one that remains is the first thing in the file**, which is criterion 1. · ⚠️ **STEP 4 LANDED AS ONE COMMIT, NOT THE TWO THE PRD ASKED FOR, and it is named rather than quietly merged**: q3 and q4 are edits to adjacent sections of one file with a concurrent session live in the tree, which is the identical ground plan 92 gave for landing its steps 1, 2 and 4 together. The seventh collision's rule — two *unrelated* changes do not share a heading — is not breached, because both are the same decision applied to two spent structures. · ⚠️ **STEP 4 ALSO SWEPT THE POOL, WHICH STEP 1 DID NOT, AND FOUND A THIRD CLASS q4 (a) DOES NOT NAME.** That answer said "move the two live notes and retire the section"; the section also held **eight sweeps already paid for and recorded as CLEARED** — `security definer` (exactly one, and correct), RLS on all 11 tables, the share slug's non-enumerability, no `TODO`/`FIXME`/`XXX`/`HACK`, every exported `src/domain/` function tested, and more. **That is live negative knowledge, not candidate state**, so it is kept in the retired section's replacement rather than moved or deleted — a round that re-runs one of those spends its sitting confirming a clearance. **A PRD's Scope list is a sweep that has already happened once; it is not the sweep** (the seventh standing lesson, proving itself inside the plan that cites it). · **SIGNED OFF 2026-12-26, ALL SEVEN QUESTIONS AS RECOMMENDED — and STEP 1 RAN the same day. NO LETTER TAKEN** (q7), so `CJ` stays free. **q1 (a)** at the step-0 gate, put to the user alone — compress the dated sitting logs the way 2026-11-27 did — with **(d), declining outright, live and not taken.** Then **q2 (a)** six "continue means" claims deleted and the live one moved into the preamble; **q3 (a)** the letter trail SPLIT as plan 93 split `CHECKS.md`'s, not cut; **q4 (a)** the pool's two live notes rehomed to "What is still owed" and the section retired to a pointer; **q5 (a)** the "One PRD per sitting" block stripped to its live state plus one Standing-lessons entry; **q6 (a)** a test that bans a FORM, not a bound on a SIZE; **q7** accepted.
 ⚠️ **THE PREMISE STRENGTHENED DURING ITS OWN SIGN-OFF, measured rather than asserted.** Re-read at `97d90d3` on 2026-12-26, two days after the PRD was written: the block is **313,283 bytes / 3,532 lines / 65 sections / 93 ⚠️**, up **5,736 bytes, 49 lines and one whole section**, and `build_plan.md` is **929,052 bytes**, up 12,335. **The PRD's own log figures are therefore stale by two days and are corrected here: 57 log sections / 247,146 bytes / 73 ⚠️**, against the 56 / 243,737 it states, with live at 7 / 30,711 and the pool unchanged at 34,716. A figure in a document about accretion accreted; **re-measure before step 3 rather than working from either number.**
 ⚠️ **STEP 1 FOUND THE ONE THING THAT GATES STEP 3, AND IT IS EXACTLY WHAT EDGE CASE 1 WAS WRITTEN FOR: THIS REPO'S ENTIRE CONCURRENT-WRITE PROTOCOL LIVES IN THE BLOCK AND NOWHERE ELSE.** Counted across the whole file: **`pathspec` 10 occurrences, `--only` 9, `git add -A` 5, `git commit -F - --` 3 — every single one inside the State-of-play block, ZERO anywhere else in this file, and ZERO in `CLAUDE.md`** (which mentions neither `git add`, nor a pathspec, nor a concurrent session). **Nine collisions paid for that protocol** and q1 (a) as written would delete the only statement of it. What is at risk is not narrative: that `git add -A` is unsafe here (5th); that **`git add <your own paths>` into a SHARED index is also unsafe**, which is the counterintuitive half (6th); that the safe form is a pathspec commit (6th); that **the pathspec form protects the committer and not the file**, so it fails in the other direction too (7th and 9th); that a shared file a step does not need should be left out of the commit entirely (8th sitting); that shared history is not rewritten under a live session (the `a0f0f8e` precedent); and the 9th's quietest form, that **a grep of a file another session holds open returns a plausible number rather than an error**. **So step 3 is GATED on promoting this, and WHERE it goes — `## Standing lessons` or `CLAUDE.md` — is a decision for the user, not a session**, q5's single lesson being spoken for by the One-PRD block.
 **A second sole-home item, smaller and real:** the measurement trap that **`awk` under Git Bash STRIPS CR, so it cannot measure line endings** — one occurrence, banner only. Standing lessons' source-text-test entry covers CRLF **inside a test**, not how to measure a file, and `CLAUDE.md` says nothing about either.
