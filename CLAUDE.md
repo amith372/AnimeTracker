@@ -285,6 +285,39 @@ re-read rather than assumed.
 
 ---
 
+## Committing — two sessions work this repo at once
+
+**Nine concurrent collisions have been recorded here, and every one of them cost a commit that mixed
+two sessions' work or lost one session's.** The cases are in `build_plan.md`'s Standing lessons; the
+rules are here because they must bind a session that never opens that file — the same reason
+guardrail #1 and the no-MAL-response-to-the-model convention sit in this file rather than in
+`docs/setup.md`. **Promoted 2026-12-26 by plan 94 step 1**, which found that every statement of them
+lived in one block of `build_plan.md` that the same plan deletes, and nowhere else in the repo.
+
+- **Never `git add -A`, and never `git add` your own paths either.** The index is *shared*. `git add -A`
+  stages the other session's working tree; `git add <your own paths>` puts your files into that shared
+  index, where the other session's next `git commit` takes them. **Both have happened.** The second is
+  the counterintuitive one and it is why "commit only your own paths" is not enough on its own.
+- **Commit with a pathspec, which ignores the index:** `git commit -F - -- <paths>` (or `--only`).
+  **It protects the committer, not the file** — it keeps your commit clean and does nothing to stop
+  another session taking a shared file *from* you. That is the seventh collision and the ninth, which
+  is its mirror. There is no form that makes a shared file safe; there is only re-reading it.
+- **Re-read a shared file on disk immediately before writing to it**, and again before committing
+  (`git diff -- <file>`). `build_plan.md` and `CHECKS.md` are the shared files. Two sessions have
+  edited the same line in one hour without clobbering each other, and that is the only reason why.
+- **A read of a file another session holds open returns a plausible number, not an error.** A count
+  grepped mid-write is a measurement of a half-written state and looks exactly like a measurement.
+  This is the quietest form of the hazard and the one no protocol prevents — re-measure, don't trust.
+- **A step that does not need a shared file leaves it out of the commit entirely.** The cheapest
+  avoidance there is; prefer it whenever a step can be finished without touching one.
+- **Never rewrite shared history under a live session.** A wrong commit message is better than a
+  rebase under someone else's feet; record the correction in the next message instead.
+- **Measure line endings by reading bytes** (`python -c` in binary mode), never with `grep -c $'\r'`
+  or `awk` — **`awk` under Git Bash strips CR and reports 0 for a pure-CRLF file.** `core.autocrlf=true`
+  here, so never `git checkout` a source file to undo a change: it rewrites LF→CRLF on the way out.
+
+---
+
 ## Build phases — done, and the one thing still owed
 
 **Phases 1 to 12 are complete and live-verified on Android.** They built the skeleton and domain
