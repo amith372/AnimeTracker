@@ -40,6 +40,29 @@
 // the arm itself -- prd/89's own two-places shape, in the file that holds plan 89's arms. They are
 // MOVED DOWN AND JOINED TO THOSE BANNERS rather than deleted, so no sentence is lost and the
 // duplication is resolved by colocation instead of by a judgment about which copy was better.
+// **THE CENSUS FIGURES BELOW ARE FLOORS, READ THROUGH ONE INSTRUMENT, AND EACH CARRIES THE DATE IT
+// WAS MEASURED** (prd/95 q5 (b)). Three things a reader needs before using any of them:
+//
+//   - **Which rule governs them, because two of this repo's point opposite ways and the question was
+//     left open here until 2026-12-26.** prd/36 says "no count is stated here on purpose" and plan 91
+//     says a size figure is written only with its date. **prd/36's rule is about a count written
+//     INSTEAD OF a test; these are written BESIDE the arm that computes them, with the derivation
+//     attached, so plan 91's is the one that applies.** Deleting them would delete the route, and
+//     plan 91's whole finding is that a figure is worth nothing without the route to how it was got
+//     -- it is what let prd/90's 50 and this arm's 52 be reconciled rather than "corrected".
+//   - **They are floors.** Citations are added and removed by ordinary work, so a figure here is a
+//     lower bound on the day named and not a quantity anyone maintains. The arm is the census; these
+//     are the reasoning that priced it.
+//   - ⚠️ **They are only meaningful under THIS FILE'S OWN extraction, which plan 95 step 4 verified
+//     the expensive way.** A fresh instrument written alongside -- a plainer comment-stripper and a
+//     looser path regex -- returned **671** path citations and **208** dangling against the 544 and
+//     11 below, and **783** prd/N citations against 600. **The second instrument was the wrong one,
+//     not the figures**: it swept whole non-comment lines and ignored PATH_CITATION's lookbehind and
+//     PRD_CITATION's `:` exclusion. So these numbers are not re-derivable by inspection, and a later
+//     round that "re-measures" them with anything but commentSentences + PATH_CITATION/PRD_CITATION
+//     is measuring a different thing -- prd/90's 50-vs-52 lesson, met a second time while writing
+//     this paragraph.
+//
 // **How the figures below were derived** (prd/36 step 3's instruction, and all of it by the same
 // extraction this file performs, re-run 2026-12-02): the comment prose of every .ts/.tsx/.sql file
 // under src, app, supabase and __tests__ holds **544** citations of a repo path -- **518** in
@@ -90,9 +113,14 @@
 // moves it and no assertion goes red -- which is the shape prd/91 is about, not a decision taken
 // ahead of it: this is only the upkeep the existing figure already implies. **Plan 91 was signed off
 // later the same day and it does NOT reach this census** -- its scope is a figure a document writes
-// about a document's own SIZE, and it excluded every other number by name. So these counts are
-// governed by prd/36's "no count is stated here on purpose" above, not by plan 91's dated-size rule,
-// and whether a census figure should be written here at all is still open.
+// about a document's own SIZE, and it excluded every other number by name.
+// **ANSWERED 2026-12-26 BY plan 95 step 4, and the answer is the other way round from the guess this
+// sentence used to make.** It read: "these counts are governed by prd/36's 'no count is stated here
+// on purpose' above, not by plan 91's dated-size rule, and whether a census figure should be written
+// here at all is still open." **prd/95 q5 (b) settles it as plan 91's rule** -- see the FLOORS block
+// at the top of this header for why: prd/36 bars a count written INSTEAD OF a test, and every count
+// here is written BESIDE the arm that computes it. The question is closed; the figures stay, dated
+// and marked as floors.
 //
 // **The PRD's decisions are untouched by this** (its q1-q7 all stand, and criterion 6 still forbids
 // rewriting any of the nine pointers); what the measurement corrects is the account of how many
