@@ -32,6 +32,19 @@ Use the `AskUserQuestion` tool when a decision comes down to a few clear options
 - **`prd/N-name.md` holds what a step *is* and why** — decisions, reasoning, constraints, edge
   cases. Read on demand, never auto-loaded. On any conflict with `build_plan.md`, the PRD wins and
   the plan is corrected. The file is deleted once its last step lands.
+- **`N` in `prd/N` is the FILE's number, not the plan's** (plan 96, measured 2026-12-26). Three
+  sequences run here — the **round** that produced a PRD, the **file** it was written to, and the
+  **plan** it specifies — and no two agree before `prd/80`, where the file and plan numbers converged.
+  **29 of the 56 PRD files on disk have a number that names a real but DIFFERENT plan**: `prd/47` is
+  plan 61 while `# Plan 47` is `prd/33`'s plan, and `prd/61` is plan 75 while `# Plan 61` is
+  `prd/47`'s — the two mis-resolve into each other, with a real title, date and state at the
+  destination and **no error state anywhere**. **So map a PRD to its plan by its TITLE against
+  `build_plan.md`'s `# Plan N —` headings**, never by its number, and never by a regex over the PRD's
+  own head, which reads `prd/86` as *"Plan 76"*. **Arm 4 of `__tests__/specsPointers.test.ts` cannot
+  catch this** — it asks whether a citation *resolves*, and a number that reaches the wrong plan
+  resolves. ⚠️ **A session that reads only the recent PRDs learns the wrong rule**, every one of those
+  being aligned, and a sweep that assumes the number is the plan returns a plausible wrong list: that
+  is how this was found, and the round's own pitch for it was false in the same direction.
 - **A `prd/N` citation whose file is gone resolves TWO ways, and the comment usually carries it
   (plan 90, measured 2026-12-19).** **Deletions before 2026-11-27 were pointed at the citation
   site** — `git show <sha>:prd/N-name.md` written beside the number — which is how **every such

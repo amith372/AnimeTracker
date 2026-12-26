@@ -2,7 +2,44 @@
 
 **Plan 96. Round fifty-eight's pick, chosen by the user 2026-12-26** from three candidates the round
 measured: this one, `build_plan.md`'s 48 plan sections at 68.1% of the file, and Phase 13's finding 1
-carried in the pool. **Awaiting sign-off.** Seven questions, **q1 asked alone as a step-0 gate**,
+carried in the pool.
+
+> ## ✅ SIGNED OFF 2026-12-26, the day it was written — **q1 (a), and every other question as recommended**
+>
+> **q1 was put to the user alone as a step-0 gate, all four options, and answered (a): `CLAUDE.md`.**
+> **(d), declining, was live and not taken.** Then **q2 (a)** one arm in `__tests__/specsPointers.test.ts`;
+> **q3 (a)** no backfill of the 33 silent PRDs; **q4 (a)** the rule and not the 29-row list; **q5 (a)** no
+> fourth term pair in `docs/agents/domain.md`; **q6 (a)** one `## Standing lessons` entry; **q7** accepted,
+> so **no letter — `CJ` stays free.**
+>
+> **STEPS 1, 4 AND 5 BUILT THE SAME DAY. STEP 2 — the arm — IS THE ONLY THING LEFT AND IT IS CODE**, held
+> over at the user's instruction that this sitting build no code step. Step 3 does not arise under q3 (a).
+>
+> **Step 1 landed in `CLAUDE.md`'s "What to build next, and where the plan lives"**, immediately above the
+> deleted-citation paragraph that uses the notation most heavily — `42,145 → 43,434` bytes, +1,289
+> (`git cat-file -s`, 2026-12-26). It states all three sequences, names the convergence at `prd/80` so
+> edge case 4 does not fire, gives the route (title against the headings) and says why arm 4 is blind to
+> this. **Phrased as "29 of 56 name a different real plan" with its date**, not as an absolute, per
+> constraint 2 and edge case 3.
+>
+> ⚠️ **ONE FIGURE IN THIS PRD IS CORRECTED BY BUILDING IT, AND IT IS LEFT STANDING ABOVE.** §5 priced the
+> edit against *"`CLAUDE.md` is already 42,145 bytes"* and called for *"sentences, not a section"*; the
+> sentences came to **1,289 bytes, a 3.1% increase**, which is within the constraint but is a paragraph
+> rather than the "two or three sentences" q1 (a) proposed. **Named rather than quietly reconciled**, which
+> is this plan's own subject applied to its own prose.
+>
+> **Step 4's entry is the TWELFTH unswept surface**, and its sharper half is not the notation but the
+> round's falsified pitch: *a confidently wrong rule is worse than no rule*, produced in the act of
+> reporting the problem. **It is distinguished from the eleventh in the entry itself** — the eleventh is a
+> rule whose scope stopped at a file extension, this one is a notation that had no rule at all.
+>
+> **Step 5 recorded the unpicked candidate in "What is still owed"** with its figures and their date, so
+> round fifty-nine inherits a measurement rather than a sweep, and rewrote the file's "Continue means"
+> heading **in place** — the one place that names what to build — to point at step 2.
+>
+> **Gates: `npx jest` 2,054 in 124 suites, `npx tsc --noEmit` clean, all files LF measured in bytes.**
+> Criterion 5 held as a floor and not a pin: no arm deleted, no assertion weakened, and step 2 will only
+> add. Nothing pushed. Seven questions, **q1 asked alone as a step-0 gate**,
 **(d) declining is live** — nothing is red, nothing is broken for a user, and every citation in the tree
 resolves to *something*. **NO CHECK LETTER under any answer** (q7), so `CJ` stays free.
 
