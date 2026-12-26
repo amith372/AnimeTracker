@@ -7,87 +7,39 @@
 // naming two of the four documents. **Measured from the blobs rather than recalled:** buildPlanMd
 // arrived with plan 90 step 3 (`5b10a203`, 2026-12-19) and checksMd with plan 93 step 3
 // (`efd14540`, 2026-12-24), so the sentence was wrong about the third for **seven days** and about
-// the fourth for **two**. **Eight further commits touched this file in that window** and none of
-// them read line 1.
-// Nothing went red, because a header
-// asserts nothing; the note on buildPlanMd's own read below says the same thing about a different
-// clause -- "a false claim about a mechanism is invisible to every test in this file" -- which is
-// how plan 95 found this one. **The arm at the foot of this file is what makes the sentence
-// checkable**: it
-// parses every top-level `readFileSync(join(repoRoot, '<doc>'))` and requires each name to appear
-// here, so the next arm to open a fifth document cannot leave this line behind (prd/95 q4 (a)).
+// the fourth for **two**. **Eight further commits touched this file in that window** and none of them
+// read line 1. Nothing went red, because a header asserts nothing; the note on buildPlanMd's own read
+// below says the same thing about a different clause -- "a false claim about a mechanism is invisible
+// to every test in this file" -- which is how plan 95 found this one. **Arm 9, at the foot of this
+// file, is what makes the sentence checkable**: it parses every top-level
+// `readFileSync(join(repoRoot, '<doc>'))` and requires each name to appear here, so the next arm to
+// open a fifth document cannot leave this line behind (prd/95 q4 (a)).
 //
 // What it guards. Plan 2 (2026-11-08) moved the Data model, the status-derivation table and all
 // nine feature specs out of CLAUDE.md into SPECS.md -- almost exactly half the file as it then
 // stood, and 53KB as of 2026-12-19 -- and left behind a "Where to read" table of grep anchors,
 // because the point of the split is that a session reads the spec on demand instead of every time.
-// That arrangement has two silent failure modes, and both of them typecheck:
 //
-//   1. A heading in SPECS.md gets reworded, and every anchor pointing at it quietly stops landing.
-//      Nothing else in the repo notices: the table still reads plausibly, and `grep` just returns
-//      nothing. This is the same hazard build_plan.md's standing lesson records about the 19 source
-//      comments citing prd/5 and prd/6 by path.
-//   2. A new comment cites `CLAUDE.md §N`. Those section numbers do not exist in CLAUDE.md any
-//      more -- they are SPECS.md's -- so the citation names a place its target has never been. The
-//      existing citations were all re-pointed in the commit that moved the text; this is what keeps
-//      the next one from drifting back. **No count is stated here on purpose** (prd/36 step 2): this
-//      header claimed 47 and CLAUDE.md claimed 34, at most one was ever right, and neither was the
-//      count -- citations come and go with ordinary work, so the test is the census, not a number
-//      written beside it. **The size above carries its date for the same family of reason** (plan
-//      91): this header and CLAUDE.md both said "32KB" where SPECS.md was 34,443 bytes at the split
-//      and 52,939 when it was measured on 2026-12-19. A header asserts nothing, so nothing went red
-//      -- and a file's own size is checkable only by someone who thinks to run `git cat-file -s`.
-//      Hence the rule in CLAUDE.md's "Three rules about this split": a size figure is written only
-//      with the date it was measured, while a ratio of a past edit needs none.
-//   3. **A comment cites a source path that is not there, or sends a reader to "the plan doc".**
-//      Added by prd/36 step 3 (plan 50). The same hazard as 1 and 2 and the same silence: nothing
-//      typechecks a path inside a comment, nothing greps it, and the sentence still reads
-//      plausibly. prd/36 measured 12 dangling citations and seven comments pointing at sections of
-//      PLAN.md that it has not had since the 2026-11-08 split -- and the arm below is what stops
-//      the thirteenth and the eighth.
+// That arrangement had two silent failure modes, and both of them typechecked. **There are now NINE
+// arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
+// numbered essay and now sits beside the arm it describes, because a reader editing an arm is looking
+// at the arm. **The list below is one line each and nothing else; the "why" is at the arm.**
 //
-//   4. **A comment cites `prd/N` and that PRD has been deleted, by a route no document named.**
-//      Added by plan 90 step 3. CLAUDE.md said one mechanism -- build_plan.md's citation key -- and
-//      the tree used another in 49 of 50 places: an inline `git show <sha>:prd/N-name.md` pointer in
-//      the same file, the convention the key superseded on 2026-11-27 *going forward*. Neither
-//      instrument that was supposed to catch a dangling one could see the class: `af0cb4f`'s hand
-//      sweep greps for a `prd/<n>-<name>.md` string, so a bare `prd/53` has no `-<name>.md` to
-//      match, and this file's own PATH_CITATION opens `(?:src|app|supabase|__tests__)/`, so no
-//      `prd/` path has ever been in its census. **Two instruments blind in the same direction**, and
-//      the one site they both missed -- sharedLibraryMapping.test.ts's bare `prd/53` -- is what plan
-//      90 step 2 repaired.
+//   1. A SPECS.md heading is reworded and every "Where to read" anchor stops landing.
+//   2. A comment cites `CLAUDE.md §N` for a section that moved to SPECS.md in the 2026-11-08 split.
+//   3. A comment cites a source path that is not there, or sends a reader to "the plan doc".
+//   4. A comment cites a `prd/N` that has been deleted, by a route no document named.
+//   5. build_plan.md states a plan's state in a heading and in the register, and they disagree.
+//   6. A register entry kept twice says different things about being spent.
+//   7. A sentence in CHECKS.md asserts which check is newest.
+//   8. A document orders a tick where nothing can be ticked, or the two state documents disagree.
+//   9. This file opens a document its own opening sentence does not name.
 //
-//   5. **A sentence in CHECKS.md asserts which check is newest.** Added by plan 93 step 3, and it
-//      is the first arm in this file to open CHECKS.md at all -- the file plan 92 made the single
-//      authority for check state nine hours before prd/93 was written. prd/93 measured **ten** such
-//      sentences giving **eight different answers**, six of them inside one fifteen-line stretch and
-//      three inside a single section, so the file contradicted itself twice without a reader ever
-//      leaving one screen. Nothing could go red: a superlative is prose, and the live list below it
-//      was correct the whole time.
-//
-//      ⚠️ **The one of the ten that was arguably RIGHT is why this arm bans a FORM rather than
-//      checking a fact.** "the newest is `BU`" was true of its own section and false of the file,
-//      and the sentence did not say which it meant -- **a superlative with an unstated scope is not
-//      a fact that went stale, it is a fact that was never checkable.** So there is nothing here for
-//      an arm to verify, and the only mechanical remedy is to forbid the sentence shape (prd/93 q4
-//      (b), the strict arm, against q4 (a)'s dated-superlative variant, which q1 (a) made moot by
-//      deleting the clauses outright instead of dating them).
-//
-//      ⚠️ **This arm does NOT reuse DELETION_MARKER, and that is the point of it** (prd/90
-//      criterion 3). A comment saying "this PRD was deleted" with no pointer and no key row
-//      satisfies that regex while resolving nowhere, so a word-based exemption here would pass the
-//      single real defect in the repo. **What resolves a `prd/N` citation is a pointer or a row,
-//      never a word.**
-//
-//   6. **A document orders a tick in a place that holds nothing to tick, or an aggregate list of open
-//      checks freezes, or the two state documents disagree.** Added by plan 92 step 3, three arms in
-//      one describe at the foot of this file. CLAUDE.md told every session for 24 days to record a
-//      pass "in `CHECKS.md` and in `build_plan.md`'s gate together" after `cd147a8` compressed all 39
-//      of that gate's checkbox lines away, and two PRDs carried the same dead instruction -- one of
-//      them blocking plan 41's last step, whose first sentence named nothing. **An instruction is
-//      prose and the place it names can stop existing in another file's commit**, which is why this
-//      is the sixth silent failure mode and not a documentation tidy-up.
-//
+// ⚠️ **Two of the six numbered entries were a SECOND HOME for an explanation that already existed.**
+// Entries 5 and 6 of the old list (arms 7 and 8) each duplicated a full banner comment sitting above
+// the arm itself -- prd/89's own two-places shape, in the file that holds plan 89's arms. They are
+// MOVED DOWN AND JOINED TO THOSE BANNERS rather than deleted, so no sentence is lost and the
+// duplication is resolved by colocation instead of by a judgment about which copy was better.
 // **How the figures below were derived** (prd/36 step 3's instruction, and all of it by the same
 // extraction this file performs, re-run 2026-12-02): the comment prose of every .ts/.tsx/.sql file
 // under src, app, supabase and __tests__ holds **544** citations of a repo path -- **518** in
@@ -221,6 +173,12 @@ function citableSourceFiles(): Array<[string, string]> {
   return out;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Arm 1.
+// A heading in SPECS.md gets reworded, and every anchor pointing at it quietly stops landing.
+// Nothing else in the repo notices: the table still reads plausibly, and `grep` just returns
+// nothing. This is the same hazard build_plan.md's standing lesson records about the 19 source
+// comments citing prd/5 and prd/6 by path.
 describe("CLAUDE.md's pointers into SPECS.md", () => {
   // Eleven rows were written by hand on 2026-11-08: Data model, Status derivation, and one per
   // feature spec 1-9. Counted off the table, not off what the parser returned -- if the parser
@@ -246,6 +204,20 @@ describe("CLAUDE.md's pointers into SPECS.md", () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// Arm 2.
+// A new comment cites `CLAUDE.md §N`. Those section numbers do not exist in CLAUDE.md any
+// more -- they are SPECS.md's -- so the citation names a place its target has never been. The
+// existing citations were all re-pointed in the commit that moved the text; this is what keeps
+// the next one from drifting back. **No count is stated here on purpose** (prd/36 step 2): this
+// header claimed 47 and CLAUDE.md claimed 34, at most one was ever right, and neither was the
+// count -- citations come and go with ordinary work, so the test is the census, not a number
+// written beside it. **The size above carries its date for the same family of reason** (plan
+// 91): this header and CLAUDE.md both said "32KB" where SPECS.md was 34,443 bytes at the split
+// and 52,939 when it was measured on 2026-12-19. A header asserts nothing, so nothing went red
+// -- and a file's own size is checkable only by someone who thinks to run `git cat-file -s`.
+// Hence the rule in CLAUDE.md's "Three rules about this split": a size figure is written only
+// with the date it was measured, while a ratio of a past edit needs none.
 describe('the moved sections are cited where they now live', () => {
   it('no source comment cites a CLAUDE.md section number', () => {
     // Section numbers belong to SPECS.md now. This file is exempt by necessity: it has to name the
@@ -346,6 +318,14 @@ function pathCitations(): PathCitation[] {
   return out;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Arm 3.
+// **A comment cites a source path that is not there, or sends a reader to "the plan doc".**
+// Added by prd/36 step 3 (plan 50). The same hazard as 1 and 2 and the same silence: nothing
+// typechecks a path inside a comment, nothing greps it, and the sentence still reads
+// plausibly. prd/36 measured 12 dangling citations and seven comments pointing at sections of
+// PLAN.md that it has not had since the 2026-11-08 split -- and the arm below is what stops
+// the thirteenth and the eighth.
 describe('source comments cite paths that are there', () => {
   // Derived in the header: 518 in .ts/.tsx on 2026-12-02. The floor is well under that so ordinary
   // deletion never fails this, but a regex that silently stops matching does -- without it every
@@ -463,6 +443,18 @@ function inlinePointersIn(body: string): Set<string> {
   return out;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Arm 4.
+// **A comment cites `prd/N` and that PRD has been deleted, by a route no document named.**
+// Added by plan 90 step 3. CLAUDE.md said one mechanism -- build_plan.md's citation key -- and
+// the tree used another in 49 of 50 places: an inline `git show <sha>:prd/N-name.md` pointer in
+// the same file, the convention the key superseded on 2026-11-27 *going forward*. Neither
+// instrument that was supposed to catch a dangling one could see the class: `af0cb4f`'s hand
+// sweep greps for a `prd/<n>-<name>.md` string, so a bare `prd/53` has no `-<name>.md` to
+// match, and this file's own PATH_CITATION opens `(?:src|app|supabase|__tests__)/`, so no
+// `prd/` path has ever been in its census. **Two instruments blind in the same direction**, and
+// the one site they both missed -- sharedLibraryMapping.test.ts's bare `prd/53` -- is what plan
+// 90 step 2 repaired.
 // **THE MUTATION BAR -- SIX RUN AT PLAN 90 STEP 4, 2026-12-19, FIVE CAUGHT AND ONE SURVIVOR THAT IS
 // MEANT TO SURVIVE.** Each was applied alone, the suite run, and the file restored by raw bytes with
 // its sha256 compared before and after -- never `git checkout`, which core.autocrlf would rewrite
@@ -553,6 +545,7 @@ describe('source comments cite PRDs a reader can still reach', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Arm 5.
 // build_plan.md records a plan's state TWICE -- in its `# Plan N --` heading and in the "What is
 // still owed" register entry that was promoted into it -- and nothing made the two agree. prd/89
 // measured eight disagreements on 2026-12-16; re-measured at sign-off on 2026-12-20 it is TWELVE,
@@ -771,6 +764,7 @@ describe("build_plan.md agrees with itself about a plan's state", () => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Arm 6.
 // q1 (a)'s SECOND arm, and it is the one that holds the defect with teeth. The first arm compares a
 // register claim against a plan's state; this one compares a register entry against ITSELF, because
 // prd/89's defect 1 was an entry kept in two copies -- struck as obsolete in one place and live 184
@@ -903,6 +897,7 @@ describe('a register entry kept twice says the same thing about being spent', ()
 });
 
 // ---------------------------------------------------------------------------------------------
+// Arm 7.
 // prd/93 q4 (b) -- the STRICT arm: no sentence in CHECKS.md says which check is newest.
 //
 // **What it holds, and why it is a word list rather than a judgment.** prd/93 q1 (a) deleted ten
@@ -970,6 +965,30 @@ describe('a register entry kept twice says the same thing about being spent', ()
 //   nothing to do with superlatives, and the fix would be to edit this test -- which is how an arm
 //   gets disarmed. It pins a FLOOR instead, and the floor is what proves the reader is holding
 //   CHECKS.md rather than an empty string.
+//
+// **The old header entry for this arm, moved here by plan 95 step 3 -- it was a second home for
+// what the banner above already says** (prd/95 q3 (b)):
+// **A sentence in CHECKS.md asserts which check is newest.** Added by plan 93 step 3, and it
+// is the first arm in this file to open CHECKS.md at all -- the file plan 92 made the single
+// authority for check state nine hours before prd/93 was written. prd/93 measured **ten** such
+// sentences giving **eight different answers**, six of them inside one fifteen-line stretch and
+// three inside a single section, so the file contradicted itself twice without a reader ever
+// leaving one screen. Nothing could go red: a superlative is prose, and the live list below it
+// was correct the whole time.
+//
+// ⚠️ **The one of the ten that was arguably RIGHT is why this arm bans a FORM rather than
+// checking a fact.** "the newest is `BU`" was true of its own section and false of the file,
+// and the sentence did not say which it meant -- **a superlative with an unstated scope is not
+// a fact that went stale, it is a fact that was never checkable.** So there is nothing here for
+// an arm to verify, and the only mechanical remedy is to forbid the sentence shape (prd/93 q4
+// (b), the strict arm, against q4 (a)'s dated-superlative variant, which q1 (a) made moot by
+// deleting the clauses outright instead of dating them).
+//
+// ⚠️ **This arm does NOT reuse DELETION_MARKER, and that is the point of it** (prd/90
+// criterion 3). A comment saying "this PRD was deleted" with no pointer and no key row
+// satisfies that regex while resolving nowhere, so a word-based exemption here would pass the
+// single real defect in the repo. **What resolves a `prd/N` citation is a pointer or a row,
+// never a word.**
 describe('no sentence in CHECKS.md says which check is newest', () => {
   // The three forms prd/93 retired. Case-insensitive and word-bounded; `most[\s-]recent` because the
   // hyphenated spelling is the same sentence and a reader would not notice the difference.
@@ -1017,6 +1036,7 @@ describe('no sentence in CHECKS.md says which check is newest', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Arm 8.
 // prd/92 q3 (a) -- the three arms over WHERE A CHECK'S STATE LIVES. This is the SEVENTH describe in
 // this file and prd/92 constraint 5 predicted a sixth: the constraint was written on 2026-12-21
 // against five, and plan 93's arm landed between the sign-off and this step. The miscount is left
@@ -1157,6 +1177,17 @@ describe('no sentence in CHECKS.md says which check is newest', () => {
 //   because a letter with two entries is how a tick lands on the wrong one; the flip matters because
 //   it is the state two concurrent sessions can produce, which prd/92 constraint 4 says has happened
 //   twelve times on other plans.
+//
+// **The old header entry for this arm, moved here by plan 95 step 3 -- it was a second home for
+// what the banner above already says** (prd/95 q3 (b)):
+// **A document orders a tick in a place that holds nothing to tick, or an aggregate list of open
+// checks freezes, or the two state documents disagree.** Added by plan 92 step 3, three arms in
+// one describe at the foot of this file. CLAUDE.md told every session for 24 days to record a
+// pass "in `CHECKS.md` and in `build_plan.md`'s gate together" after `cd147a8` compressed all 39
+// of that gate's checkbox lines away, and two PRDs carried the same dead instruction -- one of
+// them blocking plan 41's last step, whose first sentence named nothing. **An instruction is
+// prose and the place it names can stop existing in another file's commit**, which is why this
+// is the sixth silent failure mode and not a documentation tidy-up.
 describe("the documents agree about where a check's state lives", () => {
   /** Every document a tick directive could be written into: the three roots plus every PRD. */
   const stateDocuments = (): Array<[string, string]> => {
@@ -1382,6 +1413,7 @@ describe("the documents agree about where a check's state lives", () => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Arm 9.
 // Arm 9 -- THE HEADER NAMES EVERY DOCUMENT THIS FILE OPENS. Added by plan 95 step 2 (prd/95 q4 (a)),
 // and it is the only arm here whose subject is this file.
 //
