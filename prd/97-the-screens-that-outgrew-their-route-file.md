@@ -4,11 +4,22 @@
 measured: this one (fresh), Phase 13's finding 1 carried in the pool, and `build_plan.md`'s 49 plan
 sections at 67.8% of the file.
 
-> ## ⏳ AWAITING SIGN-OFF — written 2026-12-26, no code
+> ## ✅ SIGNED OFF 2026-12-26, the day it was written — **all seven questions as recommended, and NOTHING BUILT**
 >
-> **Seven questions, q1 asked as a step-0 gate.** Nothing is built until they are answered: this is a
-> refactor with no behaviour change, which is the kind of plan that is cheapest to get wrong and
-> hardest to check, so the shape is decided before anything moves.
+> **q1 (a)** `src/components/<screen>/`; **q2 (a)** `app/(tabs)/index.tsx` alone as a pilot; **q3 (a)** the
+> pure derivation moves to `src/domain/` first; **q4 (a)** each extracted component gets its own
+> `makeStyles`; **q5 (a)** a device walk with the "before" read off the installed app; **q6 (a)** a new
+> `__tests__/componentSize.test.ts` holding a floor; **q7** resolved by q5 (a), so **`CJ` is spent** — the
+> first letter to move in five rounds.
+>
+> **q1 was put to the user ALONE as a step-0 gate, all four options, and (d) — declining and closing this
+> plan — was live and not taken.** ⚠️ **It was asked with a correction attached: §2.3's precedent claim for
+> (a) was false and was withdrawn before the question went out**, which strengthened (b) rather than (a).
+> The user chose (a) anyway, on the grouping argument alone. See §2.3.
+>
+> **STEPS 1-6 ARE ALL BUILDABLE AND NONE IS BUILT** — the signing sitting was a non-code sitting by the
+> user's instruction. **Step 1 is a measurement, not a refactor**, and *"step 1 found nothing worth moving"*
+> closes the plan (§9).
 >
 > ⚠️ **THIS PRD CORRECTS ITS OWN ROUND'S PITCH, AND THE CORRECTION IS IN §2.** The candidate was put
 > to the user as *"973, 781 and 750 lines"*. Those are the component spans and they are right, but
@@ -110,9 +121,19 @@ And `docs/layout.md` says what `src/components/` is for:
 **A component extracted from one screen is not shared by two.** That is q1, and it is a gate rather
 than a detail: it decides every path in every step.
 
-**The one precedent that already bends it:** `src/components/web/` — `WebShell.tsx`, `WebSidebar.tsx`,
-`DetailHeroCard.tsx` — a subdirectory under `components/` whose members are not "small UI pieces shared
-by 2+ screens" either, and `docs/layout.md` gives it its own line in the map.
+⚠️ **THE PRECEDENT THIS PRD FIRST CLAIMED FOR `src/components/web/` IS FALSE, measured 2026-12-26 while
+asking q1.** The first draft of this section called `web/` *"a subdirectory whose members are not 'shared
+by 2+ screens' either"*. **They all are.** Importers, by grep: `WebShell` → `app/series/preview.tsx` and
+`app/series/[id].tsx`; `DetailHeroCard` → the same two; `WebSidebar` → `app/(tabs)/_layout.tsx` and
+`WebShell` itself. **Every member satisfies the 2+ rule**, so `web/` is a precedent for **grouping by
+concern inside `components/`** — which is real, and carries its own line in `docs/layout.md`'s map — and
+**not** a precedent for a single-screen component living there.
+
+**This changes the shape of q1 and the change is not cosmetic.** (a) and (c) both require the *same*
+relaxation of the `2+ screens` rule; they differ only in grouping versus flat. **(b) is now the only
+option that leaves that rule intact**, which is a point in its favour this PRD did not originally give it.
+The recommendation below is kept at (a) on the grouping argument alone, with the precedent claim
+withdrawn — stated rather than quietly reconciled, which is the discipline this PRD's own §2 opens with.
 
 ### 2.4 What is already extractable, measured
 
@@ -262,21 +283,27 @@ cut through a 51-key object**, which is q4 and the reason this plan is not "move
 
 ## 7. Open questions
 
-### q1 — asked ALONE, as a step-0 gate. Where does an extracted single-screen component live?
+### q1 — ✅ ANSWERED (a). Asked ALONE, as a step-0 gate. Where does an extracted single-screen component live?
 
 `src/components/` is documented as *"small UI pieces shared by 2+ screens"*; nothing can sit beside a
 route file (§2.3). Every later step depends on the answer, so it is asked first and alone.
 
-- **(a) `src/components/<screen>/` — a subdirectory per screen, on `src/components/web/`'s precedent. ← recommended.**
-  `web/` already exists under `components/` holding things that are not "shared by 2+ screens", and it
-  carries its own line in `docs/layout.md`'s map. Cost: one line in the map per subdirectory —
-  **test-enforced per constraint 2, so it cannot be silently skipped** — and the `2+ screens` sentence
-  gains a clause, which is prose and is not enforced. No new top-level concept, no route risk, and a component that
-  later *does* get a second caller moves up one directory rather than across the tree.
+- **(a) `src/components/<screen>/` — a subdirectory per screen. ← recommended, on the grouping argument alone.**
+  ⚠️ **THE PRECEDENT ARGUMENT FOR THIS OPTION IS WITHDRAWN — see §2.3.** `src/components/web/` groups by
+  concern, but all three of its members are genuinely shared by 2+ screens, so it does **not** license a
+  single-screen component under `components/`. What survives is narrower and still true: **a subdirectory
+  under `components/` is an established shape**, with its own line in the map. Cost: one line in the map per
+  subdirectory — **test-enforced per constraint 2, so it cannot be silently skipped** — **plus the same
+  relaxation of the `2+ screens` sentence that (c) needs**, which is prose and is not enforced. The case
+  over (c) is inventory: 13 extractions from `recommend.tsx` landing flat would take `src/components/` from
+  28 files to 41 with nothing saying which screen each belongs to. No new top-level concept, no route risk,
+  and a component that later *does* get a second caller moves up one directory rather than across the tree.
 - **(b) `src/screens/<screen>/` — a new top-level directory; the route file becomes a thin shell that
   re-exports.** Architecturally the cleanest for a 973-line screen and the usual Expo Router answer.
-  Cost: a new top-level concept in `src/`, a `docs/layout.md` section rather than a line, and 17 route
-  files that now all lie about where their screen is — a half-migration is worse than either end.
+  ✅ **STRENGTHENED by §2.3's correction: it is the ONLY option that leaves `src/components/`'s `2+ screens`
+  rule intact**, because it never puts a single-screen component under `components/` at all. Cost: a new
+  top-level concept in `src/`, a `docs/layout.md` section rather than a line, and 17 route files that now
+  all lie about where their screen is — a half-migration is worse than either end.
 - **(c) Flat in `src/components/`, and relax the rule to "shared by 2+ screens, or extracted from a
   screen that outgrew one file".** Smallest edit. Cost: `src/components/` is already 28 files and this
   removes the only thing keeping it from being 60; the rule is the only inventory control there is.
@@ -284,7 +311,7 @@ route file (§2.3). Every later step depends on the answer, so it is asked first
   comprehensively commented and the app works; "too long to read" is a judgment, not a defect, and §2's
   own correction cut the headline figure by 1.4×.
 
-### q2 — one screen or three, and which first?
+### q2 — ✅ ANSWERED (a). One screen or three, and which first?
 
 - **(a) `app/(tabs)/index.tsx` alone, as a pilot, with its own check; then re-decide. ← recommended.**
   The worst of the three by code count (680) and the only one holding a second screen (§1). Constraint 5
@@ -295,7 +322,7 @@ route file (§2.3). Every later step depends on the answer, so it is asked first
 - **(c) `recommend.tsx` first** — 13 siblings already shaped like exports, so it moves most per step.
   Cost: it is the *easy* one, and the gate (the actual finding) waits.
 
-### q3 — does pure derivation move to `src/domain/`, where a test can hold it?
+### q3 — ✅ ANSWERED (a). Does pure derivation move to `src/domain/`, where a test can hold it?
 
 The part of criterion 3 that turns a weak check into a real one.
 
@@ -308,7 +335,7 @@ The part of criterion 3 that turns a weak check into a real one.
   the weakest possible check and gains nothing a test can hold.
 - **(c) Both, in one step.** Cost: a step that moves logic *and* JSX has no reviewable middle.
 
-### q4 — what happens to the shared `makeStyles` object?
+### q4 — ✅ ANSWERED (a). What happens to the shared `makeStyles` object?
 
 51/63/54 keys, 11/5/4 call sites (§2.5).
 
@@ -321,7 +348,7 @@ The part of criterion 3 that turns a weak check into a real one.
 - **(c) One shared `makeStyles` module per screen directory, imported by parent and children.** Cost:
   the object stays 51 keys and moves one file over; nothing is actually cut.
 
-### q5 — the check
+### q5 — ✅ ANSWERED (a). The check
 
 - **(a) A device walk of the Library screen, every control and every empty state, with the "before"
   read off the INSTALLED app first and the ordering trap stated in the first sentence. ← recommended.**
@@ -332,7 +359,7 @@ The part of criterion 3 that turns a weak check into a real one.
 - **(c) (a) plus a screenshot pair.** Cost: no baseline exists and this machine cannot make one after
   the fact (edge case 4).
 
-### q6 — does a test hold criterion 1's line ceiling?
+### q6 — ✅ ANSWERED (a). Does a test hold criterion 1's line ceiling?
 
 Edge case 6: nothing counts component lines, so criterion 1 decays silently the day it lands.
 
@@ -346,18 +373,26 @@ Edge case 6: nothing counts component lines, so criterion 1 decays silently the 
 - **(c) Fold the arm into `__tests__/deadCode.test.ts`.** Cost: that file's subject is leftovers, not
   size; one file per family (plan 95) and this is a different family.
 
-### q7 — check letter?
+### q7 — ✅ RESOLVED BY q5 (a): `CJ` IS SPENT. Check letter?
 
-**`CJ` under q5 (a) or (c); none under q5 (b).** Re-read in the working tree twice this sitting and
-`CJ` is free both times; `git status` was clean and `git log` showed no commit this session did not
-make. **Claimed conditionally** — if q5 (b) is taken this plan spends no letter and `CJ` returns
-untouched.
+**`CJ` under q5 (a) or (c); none under q5 (b).** Re-read in the working tree twice before the claim and
+`CJ` was free both times; `git status` held only this PRD and `git log` showed no commit this session did
+not make. **Claimed conditionally** — if q5 (b) were taken this plan would spend no letter.
+
+✅ **RESOLVED THE SAME DAY: q5 was answered (a), so `CJ` IS SPENT** and `build_plan.md`'s letter line
+advanced to **`CK`** in the same edit that spent it. **`CJ` belongs to step 6** and is deliberately **not
+yet written into `CHECKS.md`** — a check is written there when its step lands, not when its letter is
+taken, and `build_plan.md` is the authority for what a check *is* until then.
+
+⚠️ **This is the first letter to move in five rounds** (`prd/93`, `94`, `95` and `96` each claimed none),
+which matters for one reason: **four rounds running have read this line expecting it to be unchanged.**
+The next round must re-read it rather than carry `CJ` forward from memory.
 
 ---
 
 ## 8. Implementation plan
 
-**Step 0 — q1, asked alone.** No code, no files. All four options including (d).
+**Step 0 — q1, asked alone.** ✅ **DONE 2026-12-26.** All four options put, including (d); answered **(a)**, with §2.3's correction attached. No code, no files.
 
 **Step 1 — measure the seam before cutting it.** For the screen q2 picks: count what actually crosses
 each candidate boundary (edge case 1's prop count, edge case 3's already-pure derivation, q4's key
@@ -367,12 +402,15 @@ and if it says a seam costs more than it saves, that seam is dropped and the ste
 **Step 2 — the derivation, under q3 (a).** Move what step 1 found to `src/domain/`, with Jest cases
 derived on paper. Ends with `npx jest` and `npx tsc --noEmit`. No device check; nothing user-visible moved.
 
-**Step 3 — the components, under q1's answer.** Move them to the destination q1 names, with q4's key
-rule applied and the duplicated-key count reported. Edit `docs/layout.md` in the same commit
-(constraint 2). Ends with `npx tsc --noEmit`.
+**Step 3 — the components, into `src/components/library/` (q1 (a)).** Move them there, with q4 (a)'s key
+rule applied and the duplicated-key count reported as a finding. **Edit `docs/layout.md` in the same
+commit** — constraint 2, and `setupPointers` goes red otherwise, which is the enforcement working. **Also
+relax `components/`'s `2+ screens` sentence in that same edit**, since q1 (a) needs it and §2.3 withdrew
+the claim that `web/` already licensed it. Ends with `npx tsc --noEmit`.
 
-**Step 4 — the gate, if q2 (a).** The one extraction that is a finding rather than a tidy. Only if step
-1's prop count says it is worth it.
+**Step 4 — the gate (q2 (a) is taken, so this step exists).** The one extraction that is a finding rather
+than a tidy: `index.tsx`:397-435, the login-and-consent gate. **Only if step 1's prop count says it is
+worth it** — edge case 1, where six props means the extraction has made things worse.
 
 **Step 5 — the test, under q6 (a).** `__tests__/componentSize.test.ts`, floor-shaped.
 
@@ -387,6 +425,10 @@ and "One PRD per sitting" in the same commit.
 - **Whether any seam is worth cutting.** Step 1 is a measurement precisely because this is unknown, and
   **"step 1 found nothing worth moving" is an acceptable outcome** that closes the plan.
 - **How much of the derivation is genuinely screen-local** (edge case 3).
+- ~~**Whether `src/components/web/` is a precedent or a mistake nobody has revisited.**~~ ✅ **ANSWERED
+  2026-12-26, BEFORE q1 WAS PUT: it is neither — all three members are genuinely shared by 2+ screens**
+  (importers in §2.3), so it never licensed a single-screen component and the precedent argument was
+  withdrawn. q1 (a) was chosen on grouping alone. The entry as written:
 - **Whether `src/components/web/` is a precedent or a mistake nobody has revisited.** q1 (a) rests on it
   being a precedent; the user may know it was neither considered nor liked.
 - **What a real library does to these screens.** Phase 13's finding 1 is in the pool for that reason,
