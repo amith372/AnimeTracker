@@ -1,6 +1,21 @@
-// Reads CLAUDE.md, SPECS.md and the source tree, the same way __tests__/sectionLabel.test.ts and
-// __tests__/noLibraryWipe.test.ts do and for the same reason: the claim is a property of the files
-// as a set, not of any render, and no screen can hold it.
+// Reads CLAUDE.md, SPECS.md, build_plan.md, CHECKS.md, the prd/ directory and the source tree, the
+// same way __tests__/sectionLabel.test.ts and __tests__/noLibraryWipe.test.ts do and for the same
+// reason: the claim is a property of the files as a set, not of any render, and no screen can hold
+// it.
+//
+// **This sentence said "CLAUDE.md, SPECS.md and the source tree" until 2026-12-26** -- three things,
+// naming two of the four documents. **Measured from the blobs rather than recalled:** buildPlanMd
+// arrived with plan 90 step 3 (`5b10a203`, 2026-12-19) and checksMd with plan 93 step 3
+// (`efd14540`, 2026-12-24), so the sentence was wrong about the third for **seven days** and about
+// the fourth for **two**. **Eight further commits touched this file in that window** and none of
+// them read line 1.
+// Nothing went red, because a header
+// asserts nothing; the note on buildPlanMd's own read below says the same thing about a different
+// clause -- "a false claim about a mechanism is invisible to every test in this file" -- which is
+// how plan 95 found this one. **The arm at the foot of this file is what makes the sentence
+// checkable**: it
+// parses every top-level `readFileSync(join(repoRoot, '<doc>'))` and requires each name to appear
+// here, so the next arm to open a fifth document cannot leave this line behind (prd/95 q4 (a)).
 //
 // What it guards. Plan 2 (2026-11-08) moved the Data model, the status-derivation table and all
 // nine feature specs out of CLAUDE.md into SPECS.md -- almost exactly half the file as it then
