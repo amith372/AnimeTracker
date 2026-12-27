@@ -9,12 +9,18 @@
 // Constraints — cited twice in this file — resolve with
 // `git show 0475847:prd/25-even-gutters.md`, its final revision.
 //
-// **Not shared with the Library's grid**, which does its own column arithmetic inline
-// (app/(tabs)/index.tsx's `gridColumns`) and answers a different question: how many columns a
-// FlatList should be given, discounted by a scrollbar allowance, with flexible cards dividing up
-// whatever slack is left. That was asked and decided 2026-11-14 — a new function for the wrapped
-// grid, the Library's left alone — because threading that allowance and that card flex through one
-// signature buys a single definition of two different things.
+// **Both grids' arithmetic now lives here, in TWO functions, and that is a correction of this
+// sentence rather than a change of mind about it.** It read: *"Not shared with the Library's grid,
+// which does its own column arithmetic inline (app/(tabs)/index.tsx's `gridColumns`)"* — asked and
+// decided 2026-11-14, on the ground that threading a scrollbar allowance and a card flex through
+// **one** signature buys a single definition of two different things. **That reasoning stands and
+// is why `gridColumnsForCards` is a second function and not a parameter on the first**: the two
+// answer different questions — how wide a wrapping grid's box should be, versus how many columns a
+// FlatList should be given — and neither is expressible as the other with a flag. What changed is
+// only where the Library's half is written: plan 97 step 2 (`prd/97` q3 (a), 2026-12-27) moved it
+// out of a 680-code-line component, where no test could reach it, into the file that already held
+// its sibling. **The claim that it is not shared was true when written and is corrected here
+// because a comment that describes a mechanism is part of the change to it** (`CLAUDE.md`).
 
 /**
  * The widest a wrapping row of `cardWidth` cards separated by `gap` can be while still being made
@@ -46,4 +52,44 @@ export function gridWidthForCards(availableWidth: number, cardWidth: number, gap
   const pitch = cardWidth + gap;
   const columns = Math.max(1, Math.floor((availableWidth + gap) / pitch));
   return pitch * columns - gap;
+}
+
+/**
+ * How many whole `cardWidth` cards fit across a measured grid, at `gap` between them, inside
+ * `padding` either side and less a `scrollbarAllowance` — the Library's wide-web grid
+ * (app/(tabs)/index.tsx), where `FlatList` takes a fixed `numColumns` rather than CSS'
+ * `repeat(auto-fill, minmax(…))` auto-fill keyword. The cards then divide up whatever slack is
+ * left, so the result is a **column target** rather than a claim about an exact fit.
+ *
+ * **The arithmetic is `gridWidthForCards`' own, read for the count instead of the width.** A row of
+ * `n` cards costs `n` cards and `n − 1` gaps, so adding one phantom gap to both sides turns the fit
+ * into `n·pitch ≤ room + gap` — which is why the `+ gap` is in the division rather than being an
+ * off-by-one someone added to make a column come out right.
+ *
+ * **`scrollbarAllowance` is a discount, not a measurement**, and it is the one argument here that is
+ * not geometry. Desktop Chrome's classic vertical scrollbar is ~15px and the cards are laid out in
+ * the FlatList's *content* box — narrower than the View that was measured by exactly that much — so
+ * a `floor()` over a 206px pitch only has to be a pixel out to claim a column that cannot fit.
+ * Where there is no scrollbar (overlay scrollbars, or a library too short to scroll) this errs one
+ * column low in a narrow band of widths, which with flexible cards costs a little gutter on the
+ * right rather than a broken row.
+ *
+ * **Five arguments for one expression, and that is deliberate** — see the sibling's note: the style
+ * that draws the cards is the only thing that knows its width, gap and padding, and a second copy
+ * of those numbers in this file would drift silently.
+ *
+ * **Floored at one column**, same as the sibling and for the same reason: below one card the
+ * division yields zero or less, and a `numColumns` of 0 is not something a FlatList can render.
+ * A measurement of 0 — what a first paint hands in before `onLayout` has fired — therefore returns
+ * one column rather than a negative.
+ */
+export function gridColumnsForCards(
+  availableWidth: number,
+  cardWidth: number,
+  gap: number,
+  padding: number,
+  scrollbarAllowance: number,
+): number {
+  const room = availableWidth - scrollbarAllowance - padding * 2;
+  return Math.max(1, Math.floor((room + gap) / (cardWidth + gap)));
 }

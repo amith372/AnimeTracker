@@ -62,11 +62,14 @@ import { fontFamilies } from '@/theme/fonts';
 import { useIsWideWeb } from '@/hooks/useWebLayout';
 import { useHover } from '@/hooks/useHover';
 import { usePressFeedback } from '@/hooks/usePressFeedback';
-import { deriveScopedSeriesStatus, type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
+import { type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
+// The chip/search/lens arithmetic, and the chip's own counts, as of plan 97 step 2 (`prd/97`
+// q3 (a)) — they were two `useMemo` bodies in this component and `StatusFilter` was declared
+// here. `__tests__/libraryFilter.test.ts` is what can now reach them.
+import { countByStatus, filterLibrary, type StatusFilter } from '@/domain/libraryFilter';
+import { gridColumnsForCards } from '@/domain/cardGrid';
 import { meterAnnouncement, scopedProgressHalves } from '@/domain/progressMeter';
 import { ProgressMeter } from '@/components/ProgressMeter';
-
-type StatusFilter = SeriesStatus['kind'] | 'ALL';
 
 // The Watched X/Y tab's "count what?" lens — see deriveScopedSeriesStatus for why this is a view
 // toggle rather than a stored setting.
@@ -159,18 +162,13 @@ export default function LibraryScreen() {
   );
 
   // How many 184px cards fit across the measured grid width at the fixed 22px gap/28px padding,
-  // less the scrollbar the cards are actually laid out inside of — same arithmetic a CSS
-  // repeat(auto-fill, minmax(184px,1fr)) grid would do, since FlatList only takes a fixed
-  // numColumns rather than an auto-fill keyword. The cards divide up whatever slack this leaves, so
-  // the result is a column target rather than a claim about an exact fit.
+  // less the scrollbar the cards are actually laid out inside of. **The arithmetic moved to
+  // src/domain/cardGrid.ts beside `gridWidthForCards` in plan 97 step 2** — that file's header had
+  // named this expression as the one it deliberately did not share, and correcting that sentence
+  // was part of the move. The four numbers stay here because the styles below are the only thing
+  // that knows them (that file's own `arguments, not constants` rule).
   const gridColumns = useMemo(
-    () =>
-      Math.max(
-        1,
-        Math.floor(
-          (gridWidth - GRID_SCROLLBAR_ALLOWANCE - GRID_PADDING * 2 + GRID_GAP) / (GRID_CARD_WIDTH + GRID_GAP),
-        ),
-      ),
+    () => gridColumnsForCards(gridWidth, GRID_CARD_WIDTH, GRID_GAP, GRID_PADDING, GRID_SCROLLBAR_ALLOWANCE),
     [gridWidth],
   );
 
@@ -190,22 +188,15 @@ export default function LibraryScreen() {
   // re-derivation below and by every row's meter, so the two cannot narrow differently.
   const effectiveScope: CountScope = statusFilter === 'WATCHED_PARTIAL' ? countScope : 'ALL';
 
-  const filteredList = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    const matching = seriesList.filter((s) => {
-      if (statusFilter !== 'ALL' && s.status.kind !== statusFilter) return false;
-      if (query && !s.title.toLowerCase().includes(query)) return false;
-      return true;
-    });
-    if (effectiveScope === 'ALL') return matching;
-    // Re-derive each row's status counting only the chosen half, then drop anything that's no
-    // longer partial *through that lens* — a show with every season watched and an unfinished film
-    // reads (and counts as) Watched under "Seasons only", so it leaves this tab. Purely a view:
-    // nothing is written, and switching back to All restores every row and label untouched.
-    return matching
-      .map((s) => ({ ...s, status: deriveScopedSeriesStatus(s.manualStatus, s.entries, effectiveScope) }))
-      .filter((s) => s.status.kind === 'WATCHED_PARTIAL');
-  }, [seriesList, searchQuery, statusFilter, effectiveScope]);
+  // The rows to draw: the chip, the query and the lens applied together, in src/domain/libraryFilter.ts
+  // since plan 97 step 2. The lens re-derives each row and can drop it — a show with every season
+  // watched and an unfinished film reads Watched under "Seasons only" and leaves this tab — and the
+  // ordering of the two passes is load-bearing, which is why it is stated at the function rather
+  // than here. `effectiveScope`, not `countScope`: the resolution above is the authority.
+  const filteredList = useMemo(
+    () => filterLibrary(seriesList, { statusFilter, searchQuery, scope: effectiveScope }),
+    [seriesList, searchQuery, statusFilter, effectiveScope],
+  );
 
   // How many shows still look like they were never fully marked — the banner's number. Read
   // through reconcileQueue rather than counted here, so this figure and the rows the review
@@ -233,12 +224,10 @@ export default function LibraryScreen() {
   // banner comes back to the Library and the banner is gone, with no dismiss needed (q4).
   const malLinkHasBeenLost = droppedFromSweep({ malLinked, hasCompletedInitialImport: hasImported });
 
-  // Per-status counts for the filter chips ("Watching 3") — cheap, same list already loaded.
-  const filterCounts = useMemo(() => {
-    const counts: Partial<Record<StatusFilter, number>> = { ALL: seriesList.length };
-    for (const s of seriesList) counts[s.status.kind] = (counts[s.status.kind] ?? 0) + 1;
-    return counts;
-  }, [seriesList]);
+  // Per-status counts for the filter chips ("Watching 3") — cheap, same list already loaded, and
+  // counted over the whole library rather than over `filteredList` so a chip says what pressing it
+  // would show (src/domain/libraryFilter.ts, plan 97 step 2).
+  const filterCounts = useMemo(() => countByStatus(seriesList), [seriesList]);
 
   // Purely local — computed straight from the already-loaded library, no MAL call — so the
   // confirmation dialog can tell the user exactly how many MAL entries a push will touch before

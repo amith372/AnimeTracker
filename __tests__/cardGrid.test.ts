@@ -1,4 +1,4 @@
-import { gridWidthForCards } from '@/domain/cardGrid';
+import { gridColumnsForCards, gridWidthForCards } from '@/domain/cardGrid';
 
 // The wide-web recommendation card's real numbers, so the figures below are the ones the screen
 // actually runs: `webCard`'s width is the 158px cover column plus a 10px gutter each side, and
@@ -85,6 +85,71 @@ describe('gridWidthForCards', () => {
       expect(width).toBeLessThanOrEqual(available);
       expect(available - width).toBeLessThan(PITCH);
       expect((width + GAP) % PITCH).toBe(0);
+    }
+  });
+});
+
+// The Library's wide-web grid, which asks the other question this module answers: not how wide the
+// box should be, but how many columns a `FlatList` should be given. Arrived here from
+// app/(tabs)/index.tsx with plan 97 step 2 (`prd/97` q3 (a), 2026-12-27) — see this module's header
+// for why the two are separate functions, and for the 2026-11-14 decision this move corrected.
+//
+// The Library's real numbers, so every figure below is the one the screen runs: a 184px grid card,
+// a 22px gap, 28px of padding either side and a 16px scrollbar discount (`GRID_CARD_WIDTH`,
+// `GRID_GAP`, `GRID_PADDING`, `GRID_SCROLLBAR_ALLOWANCE`). **Every expectation is derived on paper
+// from those four**, by the fit `n·card + (n−1)·gap ≤ width − allowance − 2·padding`.
+const LIB_CARD = 184;
+const LIB_GAP = 22;
+const LIB_PADDING = 28;
+const LIB_ALLOWANCE = 16;
+// 184 + 22. A column is worth this much of the room, with one gap's worth handed back at the end.
+const LIB_PITCH = LIB_CARD + LIB_GAP;
+
+function libraryColumns(measuredWidth: number): number {
+  return gridColumnsForCards(measuredWidth, LIB_CARD, LIB_GAP, LIB_PADDING, LIB_ALLOWANCE);
+}
+
+describe('gridColumnsForCards', () => {
+  test('takes the last column at the width where it fits flush', () => {
+    // Paper: five cards cost 5 x 184 = 920 plus 4 x 22 = 88, which is 1008 of content. The content
+    // box is the measurement less 16 of scrollbar and 2 x 28 of padding, so 1008 needs a measured
+    // 1008 + 72 = 1080 exactly. One pixel under that and the fifth column cannot fit.
+    expect(libraryColumns(1080)).toBe(5);
+    expect(libraryColumns(1079)).toBe(4);
+    // And a pixel over changes nothing but the slack, which the flexible cards absorb.
+    expect(libraryColumns(1081)).toBe(5);
+  });
+
+  test('the scrollbar discount is what refuses a column the raw measurement would allow', () => {
+    // Paper: at a measured 1070 the content box is 1070 − 16 − 56 = 998, and five columns need 1008,
+    // so four. Without the 16px discount the box would read 1014 and five would "fit" — which is the
+    // broken row the allowance exists to prevent, and the one thing in this function that is a
+    // discount rather than geometry.
+    expect(libraryColumns(1070)).toBe(4);
+    expect(gridColumnsForCards(1070, LIB_CARD, LIB_GAP, LIB_PADDING, 0)).toBe(5);
+  });
+
+  test('floors at one column below a single card, and for a first paint of zero', () => {
+    // Paper: one card needs 184 of content, so a measured 184 + 72 = 256. At 255 the division is
+    // floor(205 / 206) = 0, and at a measured 0 it is floor(−50 / 206) = −1 — a `numColumns` of 0 or
+    // −1 is not something a FlatList can render, so both are floored to one overflowing column.
+    expect(libraryColumns(256)).toBe(1);
+    expect(libraryColumns(255)).toBe(1);
+    expect(libraryColumns(0)).toBe(1);
+    expect(libraryColumns(-1000)).toBe(1);
+  });
+
+  test('agrees with the width function about where a column boundary is', () => {
+    // A property over every width the breakpoint allows, stated as the relationship between the two
+    // functions rather than as a sample: the columns this hands a FlatList are exactly the columns
+    // the box arithmetic would lay out in the same content box, for every measurement from the
+    // 900px breakpoint to 2560px. If one ever gains an off-by-one the other has not, this is red.
+    for (let measured = 900; measured <= 2560; measured++) {
+      const room = measured - LIB_ALLOWANCE - LIB_PADDING * 2;
+      const columns = libraryColumns(measured);
+      expect((gridWidthForCards(room, LIB_CARD, LIB_GAP) + LIB_GAP) / LIB_PITCH).toBe(columns);
+      // And the columns it claims really do fit the room it was given.
+      expect(columns * LIB_CARD + (columns - 1) * LIB_GAP).toBeLessThanOrEqual(room);
     }
   });
 });
