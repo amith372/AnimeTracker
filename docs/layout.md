@@ -80,7 +80,7 @@ src/
 ├── hooks/                     // cross-screen React hooks — useWebLayout (the web layout gate), useBackDestination, useHover, usePressFeedback, useNoIndex
 ├── theme/                     // Paper theme, colours, fonts, status-chip labels/colours
 └── a11y/                      // webAria.ts — the three ARIA attributes RN does not type, and when each is emitted
-__tests__/                   // Jest — 125 files (2026-12-27, not asserted). Mostly src/domain/,
+__tests__/                   // Jest — 126 files (2026-12-27, not asserted). Mostly src/domain/,
                              //   but NOT a 1:1 mirror of it — 42 domain modules:
                              //   several read migrations, SPECS.md, GLOSSARY.md, docs/agents/ and
                              //   supabase/functions/ as text (clientGrants, specsPointers,
