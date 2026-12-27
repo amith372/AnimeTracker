@@ -12,7 +12,7 @@
 import { buildAppUrl } from './appUrl';
 
 /** The route a shared list renders on: `app/s/[slug].tsx`, built in step 3. Outside the tabs group
- * on purpose — the login-and-consent gate lives in `app/(tabs)/index.tsx`, so a top-level route is
+ * on purpose — the login-and-consent gate runs on `app/(tabs)/index.tsx`, so a top-level route is
  * what lets a viewer with no session land here without being redirected to a login screen. */
 export const SHARE_PATH_PREFIX = '/s/';
 

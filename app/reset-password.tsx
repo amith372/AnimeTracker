@@ -1,8 +1,10 @@
 // Where an emailed password-reset link lands — plan 21 step 3, D5. (That plan's PRD was deleted
 // 2026-11-23; its D-numbers resolve with `git show 2bcecd9:prd/11-forgot-password.md`.)
 //
-// **Outside `app/(tabs)/`, and that is load-bearing.** The login-and-consent gate lives in
-// `app/(tabs)/index.tsx`, and someone arriving here came from an email with no session yet: a
+// **Outside `app/(tabs)/`, and that is load-bearing.** The login-and-consent gate RUNS ON
+// `app/(tabs)/index.tsx` — it is defined in `src/components/library/useLibraryGate.tsx` since plan
+// 97 step 4, but the route is what matters here — and someone arriving came from an email with no
+// session yet: a
 // route inside that group would bounce them to the screen they cannot get past, which is the exact
 // dead end the whole plan exists to remove. `app/s/[slug].tsx` sits outside for the same reason.
 //

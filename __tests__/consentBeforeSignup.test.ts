@@ -3,7 +3,9 @@
 // This is prd/18-consent-before-signup.md criterion 1, and it is a *reachability* claim about
 // screens, so it is read as source rather than unit-tested: Jest cannot mount `app/(tabs)/index.tsx`
 // (Expo Router, Supabase, AsyncStorage), and the property that matters is not what one function
-// returns but which routes can be arrived at before the gate has answered. Same technique and same
+// returns but which routes can be arrived at before the gate has answered. **The gate itself is
+// `src/components/library/useLibraryGate.tsx` since plan 97 step 4 (2026-12-27), not
+// `app/(tabs)/index.tsx`** — the screen now only checks the answer. Same technique and same
 // reason as `__tests__/deadCode.test.ts` and `__tests__/shareRepository.test.ts`.
 //
 // **Every expectation is derived from the PRD**, not from the code under it: criterion 1 (no
@@ -96,8 +98,10 @@ describe('no account is created ahead of the notice', () => {
       .map(([path]) => path);
     expect(routers.sort()).toEqual(
       [
-        // The gate itself, and only on `destination === 'login'` — asserted below.
-        'app/(tabs)/index.tsx',
+        // The gate itself, and only on `destination === 'login'` — asserted below. Its own file
+        // since plan 97 step 4; the screen it was cut out of no longer names the route at all,
+        // which is why this entry MOVED rather than gaining a fifth alongside it.
+        'src/components/library/useLibraryGate.tsx',
         // Where Accept sends a pre-session user: the notice has just been displayed and accepted.
         'app/onboarding/privacy.tsx',
         // The MAL OAuth landing, reporting an exchange that failed. Reached only by someone who
@@ -111,7 +115,10 @@ describe('no account is created ahead of the notice', () => {
 });
 
 describe('the gate', () => {
-  const gate = read('app/(tabs)/index.tsx');
+  // One named thing, which is `prd/97` criterion 2 — and every assertion in this block was already
+  // written about the gate rather than about the screen, so re-pointing the read is the whole of
+  // what step 4 cost here.
+  const gate = read('src/components/library/useLibraryGate.tsx');
 
   test('decides through consentDestination, not through its own conditions', () => {
     // The ordering *is* the compliance property (prd/18 criterion 6), so it lives in one tested

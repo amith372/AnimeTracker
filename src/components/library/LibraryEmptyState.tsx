@@ -2,9 +2,10 @@
 // single-screen components under `src/components/<screen>/` rather than flat in `src/components/`:
 // nothing can sit beside a route file, every file under `app/` being a route.
 //
-// `empty` is the one key this file and `app/(tabs)/index.tsx` both define, and the duplication is
-// deliberate under q4 (a): the screen's own login-and-consent gate centres its spinner with it, so
-// the key has two owners and no shared home worth making for one flex-centring rule.
+// `empty` is the flex-centring every spinner on this screen shares, and it has THREE owners since
+// plan 97 step 4 — this file, `useLibraryGate.tsx` (its own spinners went with it) and
+// `app/(tabs)/index.tsx` (the spinner while the library's first read is in flight). Deliberate
+// under q4 (a): one line each, with no shared home worth making for one flex-centring rule.
 import { View } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import { layout, radii, spacing } from '@/theme/colors';

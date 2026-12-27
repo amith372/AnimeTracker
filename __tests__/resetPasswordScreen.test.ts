@@ -20,7 +20,7 @@ const rootLayout = read('app/_layout.tsx');
 
 describe('the route is reachable with no session', () => {
   test('it sits outside the tabs group, where the login gate is', () => {
-    // plan 21's Constraints: the login-and-consent gate lives in app/(tabs)/index.tsx, and someone
+    // plan 21's Constraints: the login-and-consent gate runs on app/(tabs)/index.tsx, and someone
     // arriving from an email has no session. A route inside that group would redirect them to the
     // screen they cannot get past — the exact dead end this plan exists to remove — and it would
     // do so only for people who had actually lost their password.

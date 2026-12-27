@@ -20,8 +20,8 @@
 // poster-card grid + a vertical status-filter column, both driven by the exact same
 // filteredList/filterCounts/statusFilter/searchQuery state and handlers as the mobile branch below
 // — see LibraryScreen's isWideWeb branch near the bottom of the render.
-import { Redirect, useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -29,12 +29,8 @@ import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, 
 import { SectionLabel } from '@/components/SectionLabel';
 import { AppChip } from '@/components/AppChip';
 import { AppSearchbar } from '@/components/AppSearchbar';
-import { useIsGuest } from '@/account/guestMode';
-import { useAccountSession } from '@/account/accountRepository';
 import { useMalLinkStatus } from '@/account/malLinkRepository';
-import { deleteSeries, flushPendingPrivacyConsent, refetchLibrary, useAcceptedNoticeVersion, useHasCompletedInitialImport, useLibrary } from '@/repositories/AnimeRepository';
-import { useDeviceConsent } from '@/repositories/deviceConsent';
-import { consentDestination } from '@/domain/consentGate';
+import { deleteSeries, refetchLibrary, useLibrary } from '@/repositories/AnimeRepository';
 import { MAL_LINK_LOST_MESSAGE, isMalNotLinkedError, isSessionError, userFacingMessage } from '@/repositories/errorMessage';
 import { droppedFromSweep } from '@/domain/sweepDropout';
 import { LoadFailure } from '@/components/LoadFailure';
@@ -68,6 +64,7 @@ import { gridColumnsForCards } from '@/domain/cardGrid';
 import { LibraryEmptyState } from '@/components/library/LibraryEmptyState';
 import { GRID_CARD_WIDTH, LibraryGridCard } from '@/components/library/LibraryGridCard';
 import { SeriesRow } from '@/components/library/SeriesRow';
+import { useLibraryGate } from '@/components/library/useLibraryGate';
 import { WebFilterRow } from '@/components/library/WebFilterRow';
 
 // The Watched X/Y tab's "count what?" lens — see deriveScopedSeriesStatus for why this is a view
@@ -100,21 +97,16 @@ export default function LibraryScreen() {
   const styles = useStyles();
   const colors = useThemeColors();
   const menuPress = usePressFeedback('row');
-  const { session, loading: sessionLoading } = useAccountSession();
-  const isGuest = useIsGuest();
-  const [malLinked, refreshMalLinked] = useMalLinkStatus();
-  const hasImported = useHasCompletedInitialImport();
-  // Reads the same user_library_meta row as hasImported, in the same request — see
-  // AnimeRepository's useLibraryMetaValue.
-  const acceptedNoticeVersion = useAcceptedNoticeVersion();
-  // The acceptance held on *this device*, for the window before an account exists — plan 34 step 3
-  // / prd/18, and a record with a notice version in it since plan 49 step 7. `undefined` means the
-  // AsyncStorage read is still in flight.
-  const deviceConsent = useDeviceConsent();
-  // Set when the flush below fails (offline, typically). The account then still has no stamp, so
-  // the user goes to the notice and Accept writes it directly and reports its own error — which is
-  // the behaviour this screen already had, and the reason the flush needs no error UI of its own.
-  const [flushFailed, setFlushFailed] = useState(false);
+  // Where this cold start goes, and the three values the gate reads that this screen also needs —
+  // `src/components/library/useLibraryGate.tsx`, extracted by plan 97 step 4. `malLinked` comes from
+  // there rather than from a second `useMalLinkStatus()` here because that hook is not
+  // TanStack-cached and fires a read per call site.
+  // Four values cross this seam, not the three step 1's census found: `hasImported` feeds the
+  // dead-link banner's `droppedFromSweep` below. All four come from the gate, which is the
+  // consistency argument rather than a cost one — `hasImported` would have been free to re-read
+  // here, being a TanStack query over the `user_library_meta` row the gate already fetches, where a
+  // second `useMalLinkStatus()` would be a second round trip per mount. See `useLibraryGate`.
+  const { redirect, malLinked, refreshMalLinked, isGuest, hasImported } = useLibraryGate();
   const { series: seriesList, isLoading: libraryLoading, error: libraryError } = useLibrary();
   const router = useRouter();
   const isWideWeb = useIsWideWeb();
@@ -143,22 +135,6 @@ export default function LibraryScreen() {
   // per-row button: removal is rare next to the tapping this list exists for, and a delete affordance
   // on every row is one mis-tap away from losing a show's whole watch history.
   const [pendingRemoval, setPendingRemoval] = useState<Series | null>(null);
-
-  // Re-read whether MyAnimeList is linked every time this screen comes back into focus.
-  //
-  // useMalLinkStatus fetches once per mount (there's no realtime source to subscribe to for it),
-  // but linking happens on the Account screen, which is *pushed on top* of this one — so the
-  // Library never unmounts and never re-fetched. The result was that someone who had just linked
-  // their account came back to a Library still convinced they hadn't: the import gate below didn't
-  // fire, so their MyAnimeList list was never offered for import, and all three MyAnimeList actions
-  // in the more-menu stayed hidden, until the app was restarted outright. Worst on web, where a
-  // brand-new account is most likely to link MyAnimeList as its first action and "just relaunch the
-  // app" isn't an instinct.
-  useFocusEffect(
-    useCallback(() => {
-      refreshMalLinked();
-    }, [refreshMalLinked]),
-  );
 
   // How many 184px cards fit across the measured grid width at the fixed 22px gap/28px padding,
   // less the scrollbar the cards are actually laid out inside of. **The arithmetic moved to
@@ -357,120 +333,12 @@ export default function LibraryScreen() {
     }
   }
 
-  // Where this cold start goes as far as the privacy notice is concerned — plan 34 step 3 / prd/18.
-  //
-  // **The ordering is the compliance property, so it is not spelled out here**: `consentDestination`
-  // (src/domain/consentGate.ts) owns the whole table and is what the tests read. MAL's §4(f) wants
-  // the policy displayed and consented to *before* sign-up, and until this branch existed the gate
-  // tested `session` first — so on all three auth paths the account was created, and on the MAL
-  // path both tokens were already in `mal_accounts`, before the user saw a word of the notice.
-  //
-  // `null` while any input is still unknown, which renders as the same spinner as the gates below
-  // rather than guessing. The account's answer collapses the hook's tri-state only once `session`
-  // is present *and* that tri-state has resolved, which is what the second clause is for — without
-  // it, a signed-in user with a device record would read as `flush` for the frames before their
-  // row arrives.
-  //
-  // **Both versions are now read rather than assumed — plan 49 step 6 for the account, step 7 for
-  // the device, and neither line derives one from the other's presence any more.**
-  // `consentDestination` asks which version of the notice each side accepted (§14: data stays under
-  // the rules in force when it was collected). The account answers with
-  // `user_library_meta.privacy_notice_version` through `useAcceptedNoticeVersion()`, where
-  // `undefined` is "not known yet" and `null` is an account carrying no version — behind, which
-  // every account that predates `20261203000000_privacy_notice_version.sql` is. The device answers
-  // with the `version` in its own structured record, where `null` is the same thing: a record
-  // written before step 7's format change, which is behind rather than absent (prd/35's second edge
-  // case). Both nulls are clearable, which is the whole of what steps 6 and 7 bought — the notice is
-  // shown, and Accept writes a version on both sides without disturbing the earliest consent date.
-  const consentInputsKnown =
-    !sessionLoading && deviceConsent !== undefined && (!session || acceptedNoticeVersion !== undefined);
-  const destination = consentInputsKnown
-    ? consentDestination({
-        hasSession: !!session,
-        deviceAcceptedAt: deviceConsent?.at ?? null,
-        deviceAcceptedVersion: deviceConsent?.version ?? null,
-        accountAcceptedVersion: acceptedNoticeVersion ?? null,
-      })
-    : null;
+  // The gate's answer, checked exactly where its own branch chain used to sit: before any of this
+  // screen's states, and after every hook either of them owns. Privacy consent is settled before
+  // anything else the app would do with this account's data — the MAL import included — and that
+  // ordering is a compliance property (MAL §4(f)), not a preference. See `useLibraryGate`.
+  if (redirect) return redirect;
 
-  // The pending acceptance becoming the account's own, once. Deliberately conditional on the
-  // *account* not being at the current notice version (which is what `destination === 'flush'`
-  // means) and not on the device having a record: markPrivacyConsent() upserts `now`, so a flush on
-  // every sign-in would replace the original consent date with today's — invisibly, since nothing
-  // on screen shows that date. On success the meta cache updates and `destination` becomes 'app',
-  // so this runs at most once; on failure nothing retries it here and the user is sent to the
-  // notice instead.
-  useEffect(() => {
-    if (destination !== 'flush') return;
-    let cancelled = false;
-    // The account's own version, read off the column since plan 49 step 6. `null` — an account
-    // carrying none — is still the common case and the only one that reaches a flush today, since
-    // the device side cannot yet report a version of its own; the gate re-decides on it rather than
-    // trusting this screen's reading of it.
-    flushPendingPrivacyConsent(acceptedNoticeVersion ?? null).catch(() => {
-      if (!cancelled) setFlushFailed(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [destination]);
-
-  if (sessionLoading || isGuest === null || malLinked === null || destination === null) {
-    return (
-      <View style={styles.empty}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-  // Privacy consent comes before everything else the app would do with this account's data (plan 1
-  // step 5½) — including the MAL import below, which is itself a bulk read of the user's list — and
-  // as of plan 34 before the account exists at all. A guest hits this gate too: nothing
-  // special-cases an anonymous session, because every reason the notice exists applies to them
-  // unchanged.
-  //
-  // Both ways to the notice are here. `destination === 'notice'` is the new pre-session case *and*
-  // the old post-session backstop, which plan 34 keeps rather than replaces — an account made
-  // before that plan, or signed into from a second device with no local record, still gets the
-  // notice. `flushFailed` is the offline case: the write threw, the account has no stamp, so the
-  // notice is where Accept writes it directly and reports its own error.
-  if (destination === 'notice' || flushFailed) {
-    return <Redirect href="/onboarding/privacy" />;
-  }
-  // No session, but the notice has been displayed and accepted on this device -> on to the
-  // login/account/guest choices. A guest is itself a session now (anonymous auth, see
-  // guestMode.ts), so this only catches someone who hasn't made any choice yet.
-  if (destination === 'login') {
-    return <Redirect href="/onboarding/login" />;
-  }
-  // 'flush' — the effect above is writing the pending acceptance onto the account. One round trip,
-  // then `destination` becomes 'app'; the notice is deliberately *not* shown again in the meantime.
-  if (destination === 'flush' || !session) {
-    return (
-      <View style={styles.empty}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-  // Neither a guest nor an account with no MAL linked ever has a MAL list to import, so both skip
-  // straight to the (possibly empty) library instead of onboarding/import — only a MAL-linked
-  // account needs that gate.
-  //
-  // This is now the *whole* of what the import stands in front of: one fetch with a progress bar,
-  // which saves itself and comes straight back. Nothing is asked of the user on the way through,
-  // so there is no longer a pass to abandon here — the shows that look mismarked are waited for
-  // on this screen instead, via the banner below.
-  if (malLinked) {
-    if (hasImported === null) {
-      return (
-        <View style={styles.empty}>
-          <ActivityIndicator size="large" />
-        </View>
-      );
-    }
-    if (!hasImported) {
-      return <Redirect href="/onboarding/import" />;
-    }
-  }
   // Avoids a flash of "Nothing here yet" while the library's first fetch is still in flight —
   // useAllSeries()/useLibrary() can genuinely be loading now (a network read), unlike the old
   // SQLite-backed version.
@@ -820,9 +688,16 @@ export default function LibraryScreen() {
               style={styles.webBanner}
             />
             {filteredList.length === 0 ? (
+              // `malLinked === true`, not `malLinked`, and this is the one thing the extraction
+              // cost: inside one function the gate's own `malLinked === null` branch NARROWED the
+              // tri-state for everything below it, and TypeScript cannot carry that narrowing across
+              // a hook boundary. The gate still guarantees it — `redirect` is null only once every
+              // input it reads has resolved — so the comparison states a fact the compiler can no
+              // longer derive rather than changing what is drawn. Named here rather than widened in
+              // `LibraryEmptyState`, whose `boolean` prop is the honest one.
               <LibraryEmptyState
                 libraryIsEmpty={seriesList.length === 0}
-                malLinked={malLinked}
+                malLinked={malLinked === true}
                 onFindShows={() => router.push('/discover')}
                 onImport={() => router.push('/onboarding/account')}
                 onClearFilters={clearFilters}
@@ -1020,9 +895,10 @@ export default function LibraryScreen() {
               />
             )}
             ListEmptyComponent={
+              // `=== true` for the reason given at the wide-web register's call site above.
               <LibraryEmptyState
                 libraryIsEmpty={seriesList.length === 0}
-                malLinked={malLinked}
+                malLinked={malLinked === true}
                 onFindShows={() => router.push('/discover')}
                 onImport={() => router.push('/onboarding/account')}
                 onClearFilters={clearFilters}

@@ -168,7 +168,8 @@ export default function RootLayout() {
                 {/* Plan 4's public page. headerShown:false because a viewer has no app around this
                     screen — a native header would offer a back button to nothing and label the page
                     as part of an app they don't have. It draws its own heading instead. Outside
-                    (tabs) deliberately: the login-and-consent gate lives there, and a stranger must
+                    (tabs) deliberately: the login-and-consent gate runs on that group's index route,
+                    and a stranger must
                     reach this with no session and no redirect. */}
                 {/* Plan 21 step 3's password-reset landing. headerShown:false and outside
                     (tabs) for the same two reasons s/[slug] is: the person arriving has no session

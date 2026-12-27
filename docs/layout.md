@@ -33,7 +33,8 @@ app/                        // Expo Router routes — file path = screen
 ├── (tabs)/                   // the 3 primary screens as a bottom tab group; wide web swaps the bar
 │   │                         //   for a left sidebar (src/hooks/useWebLayout.ts)
 │   ├── _layout.tsx             // the tab group itself
-│   ├── index.tsx               // Library screen — AND the login-and-consent gate
+│   ├── index.tsx               // Library screen — AND the route the login-and-consent gate runs on
+│   │                         //   (the gate itself: src/components/library/useLibraryGate.tsx)
 │   ├── discover.tsx            // search/browse to add unwatched anime
 │   └── recommend.tsx           // recommendations + "catch up"
 ├── series/[id].tsx            // Series Detail — tap-to-mark
@@ -45,7 +46,7 @@ app/                        // Expo Router routes — file path = screen
 ├── reset-password.tsx         // where an emailed reset link lands
 └── s/[slug].tsx                // the public share page a stranger opens (SPECS.md §9)
                                //   the last four, and series/*, sit OUTSIDE (tabs)/ on purpose:
-                               //   the gate is in (tabs)/index.tsx and would bounce them
+                               //   the gate runs on (tabs)/index.tsx and would bounce them
 src/
 ├── api/                      // MAL DTOs + Edge Function client (≈ old data/remote)
 │   ├── malDataApi.ts           // typed MAL DTOs — implementation calls edgeFunctions.ts, not MAL directly
@@ -75,7 +76,7 @@ src/
 │   └── bindingSecretStore(.web).ts // the OAuth binding secret, same platform split
 ├── components/                // UI pieces below the route level — those shared by 2+ screens (poster tile, add-status dialog, ShareListDialog), AND one subdirectory per screen for the pieces only that screen draws (plan 97 q1 (a), 2026-12-27: every file under app/ is a route, so nothing can sit beside the route file that uses it)
 │   ├── web/                     // wide-web chrome: WebShell (sidebar + inset) for the routes outside (tabs)/, WebSidebar, DetailHeroCard
-│   └── library/                 // app/(tabs)/index.tsx's own pieces: SeriesRow (phone list), LibraryGridCard (wide-web grid tile + GRID_CARD_WIDTH), LibraryEmptyState, WebFilterRow
+│   └── library/                 // app/(tabs)/index.tsx's own pieces: SeriesRow (phone list), LibraryGridCard (wide-web grid tile + GRID_CARD_WIDTH), LibraryEmptyState, WebFilterRow, and useLibraryGate — a HOOK rather than a component, because the login-and-consent gate hands three values back to the screen behind it (plan 97 step 4); single-screen, so not in hooks/
 ├── hooks/                     // cross-screen React hooks — useWebLayout (the web layout gate), useBackDestination, useHover, usePressFeedback, useNoIndex
 ├── theme/                     // Paper theme, colours, fonts, status-chip labels/colours
 └── a11y/                      // webAria.ts — the three ARIA attributes RN does not type, and when each is emitted

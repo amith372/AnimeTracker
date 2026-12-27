@@ -40,7 +40,7 @@ export function buildAppUrl(origin: string | null | undefined, path: string): st
 }
 
 /** The route the emailed reset link lands on: `app/reset-password.tsx`, built in plan 21 step 3.
- * Outside the tabs group for the same reason `/s/` is — the login gate lives in
+ * Outside the tabs group for the same reason `/s/` is — the login gate runs on
  * `app/(tabs)/index.tsx`, and someone arriving from an email has no session yet, so a route inside
  * that group would bounce them to the screen they cannot get past (plan 21, Constraints). */
 export const RESET_PASSWORD_PATH = '/reset-password';

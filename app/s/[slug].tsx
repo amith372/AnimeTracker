@@ -3,8 +3,10 @@
 // The only screen in the app written for someone who is not a user: no account, no app, quite
 // possibly no idea what MyAnimeList is. Everything that follows from that is deliberate:
 //
-//  - **It lives outside `app/(tabs)/`.** The login-and-consent gate is in `app/(tabs)/index.tsx`,
-//    not the root layout, so a top-level route is reached with no session and without redirecting
+//  - **It lives outside `app/(tabs)/`.** The login-and-consent gate runs on `app/(tabs)/index.tsx`
+//    (defined in `src/components/library/useLibraryGate.tsx` since plan 97 step 4; the ROUTE is the
+//    load-bearing half here), not in the root layout, so a top-level route is reached with no
+//    session and without redirecting
 //    anyone. Inside the tabs group this would bounce every viewer to a login screen and hand them
 //    a tab bar for an app they do not have.
 //  - **Nothing asks the viewer for anything.** No sign-in prompt, no consent banner, no "open in
