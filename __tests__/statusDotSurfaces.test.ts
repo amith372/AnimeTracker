@@ -52,7 +52,11 @@ describe('where a status dot is drawn', () => {
   });
 
   test('the Library filter control carries its dot in both layouts', () => {
-    const library = read('app/(tabs)/index.tsx');
+    // Two files since plan 97 step 3 (2026-12-27): the screen still draws the phone chip row, and
+    // the wide column's row moved to `src/components/library/WebFilterRow.tsx` with its own styles.
+    // The claim is about the control, not about the file, so both are read and the pair asserted
+    // across them — one control in two layouts is the thing, wherever the two halves now live.
+    const library = read('app/(tabs)/index.tsx') + read('src/components/library/WebFilterRow.tsx');
     // The wide column's row, and the phone chip row's function icon source — one control, one
     // encoding, against DESIGN.md:104's "one system wearing two layouts".
     expect(library).toContain('<View style={[styles.webFilterDot');

@@ -244,23 +244,31 @@ describe('the count lens narrows the announcement exactly as it narrows the labe
 });
 
 // The placement claim, read off the source the way __tests__/statusDotSurfaces.test.ts reads it:
-// "the counts reach assistive technology on all six call sites" is a property of five files at
+// "the counts reach assistive technology on all six call sites" is a property of six files at
 // once, and the drift it guards against is exactly how this hole arose — the component was hidden
 // on a warrant about its surroundings, and two surfaces were later added that do not hold it.
 describe('where the announcement is wired, and where it must not be', () => {
-  /** The three labels that replace the meter's subtree, so the phrase is its only channel. */
-  const WIRED = ['app/(tabs)/index.tsx', 'app/reconcile.tsx'];
+  /** The three labels that replace the meter's subtree, so the phrase is its only channel.
+   * The Library's two are their own files since plan 97 step 3 (2026-12-27) moved them out of
+   * `app/(tabs)/index.tsx`, which now draws no meter itself — one label per file, which is why
+   * the per-file count below no longer needs a special case for the screen that held both. */
+  const WIRED = [
+    'src/components/library/SeriesRow.tsx',
+    'src/components/library/LibraryGridCard.tsx',
+    'app/reconcile.tsx',
+  ];
   /** The three call sites that already announce through a <Text> of their own. */
   const ALREADY_SPOKEN = ['app/s/[slug].tsx', 'app/series/[id].tsx'];
 
-  test('six call sites draw the meter, across four files', () => {
+  test('six call sites draw the meter, across five files', () => {
     // The number ProgressMeter.tsx's comment now states. Two on the Library (list row and grid
     // card), two on Series Detail (section counter and the wide hero's figures), one on the
     // reconcile row, one on the share page. A seventh appearing here is a surface nobody has
     // decided the announcement question for.
     const counts = [...WIRED, ...ALREADY_SPOKEN].map((f) => [f, read(f).split('<ProgressMeter').length - 1]);
     expect(counts).toEqual([
-      ['app/(tabs)/index.tsx', 2],
+      ['src/components/library/SeriesRow.tsx', 1],
+      ['src/components/library/LibraryGridCard.tsx', 1],
       ['app/reconcile.tsx', 1],
       ['app/s/[slug].tsx', 1],
       ['app/series/[id].tsx', 2],
@@ -276,7 +284,7 @@ describe('where the announcement is wired, and where it must not be', () => {
       expect([file, source.includes("from '@/domain/progressMeter'")]).toEqual([file, true]);
       expect([file, source.split('meterAnnouncement(series.status, halves)').length - 1]).toEqual([
         file,
-        file === 'app/(tabs)/index.tsx' ? 2 : 1,
+        1,
       ]);
     }
   });

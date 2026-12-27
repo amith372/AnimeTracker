@@ -128,6 +128,12 @@ const EXPANDED_SITES = [DETAIL, NEW_SHOWS, RECONCILE];
 const APP_CHIP = 'src/components/AppChip.tsx';
 const SIDEBAR = 'src/components/web/WebSidebar.tsx';
 const LIBRARY = 'app/(tabs)/index.tsx';
+/** The Library's own pieces, moved out of the screen by plan 97 step 3 (`prd/97` q1 (a),
+ * 2026-12-27). Every claim below that was about a *control* rather than about the screen follows
+ * the control to its file; the screen keeps the two tablist containers and the phone chip row. */
+const LIBRARY_ROW = 'src/components/library/SeriesRow.tsx';
+const LIBRARY_CARD = 'src/components/library/LibraryGridCard.tsx';
+const LIBRARY_FILTER = 'src/components/library/WebFilterRow.tsx';
 
 /** The five sites whose role requires `aria-checked`, with the expression each binds it to.
  * Derived from prd/56 finding 5's table, re-measured against the files on 2026-11-26. */
@@ -168,6 +174,9 @@ const PROP_SITES = [
   NEW_SHOWS,
   RECONCILE,
   'app/(tabs)/index.tsx',
+  LIBRARY_ROW,
+  LIBRARY_CARD,
+  LIBRARY_FILTER,
   'app/(tabs)/recommend.tsx',
   'app/(tabs)/discover.tsx',
   'src/components/EntryRow.tsx',
@@ -342,7 +351,8 @@ describe('plan 70 — the two attributes that are omitted when false', () => {
     // The rule is the reason: `tab` carries an implicit default of false, so an explicit `false`
     // adds nothing — and `aria-selected={active}` inline would emit it. Routing through the helper
     // is what keeps that rule, and its citation, in one place instead of at each site.
-    expect(read(LIBRARY)).toContain('{...webAria({ selected: active })}');
+    expect(read(LIBRARY_FILTER)).toContain('{...webAria({ selected: active })}');
+    expect(read(LIBRARY_FILTER)).not.toContain('aria-selected={');
     expect(read(LIBRARY)).not.toContain('aria-selected={');
     expect(read(APP_CHIP)).toContain('webAria({ selected })');
     expect(read(APP_CHIP)).not.toContain('aria-selected={');
@@ -379,9 +389,14 @@ describe('plan 70 — the two attributes that are omitted when false', () => {
 describe('plan 70 — the five actions that moved from a hint into a label', () => {
   test('the Library list row and grid card carry the identical clause', () => {
     // prd/56 edge case 7, and the reason it is an assertion rather than a note: the same gesture on
-    // two surfaces, so two wordings would teach a user that the announcement is unreliable. Twice
-    // in one file, counted.
-    expect(read(LIBRARY).match(/'long press to remove'/g)).toHaveLength(2);
+    // two surfaces, so two wordings would teach a user that the announcement is unreliable. **One
+    // file each since plan 97 step 3, which is why the count moved from two-in-one-file to
+    // one-in-each**: the pair is still the claim, and a surface that dropped its clause or reworded
+    // it fails on its own file rather than on a total that another file could make up.
+    expect(read(LIBRARY_ROW).match(/'long press to remove'/g)).toHaveLength(1);
+    expect(read(LIBRARY_CARD).match(/'long press to remove'/g)).toHaveLength(1);
+    // And the screen itself no longer announces the gesture at all, both surfaces having left it.
+    expect(read(LIBRARY)).not.toContain('long press to remove');
   });
 
   test('each of the other three carries its own shortened clause', () => {
@@ -406,7 +421,9 @@ describe('plan 70 — the five actions that moved from a hint into a label', () 
     // The ten-word hint said "Opens the series. Long press to remove it from your library." A
     // label is the name read on every focus, on a row a user arrows past fifty times, so the
     // "Opens the series" half was dropped rather than folded in.
-    expect(read(LIBRARY)).not.toContain('Opens the series');
+    for (const file of [LIBRARY, LIBRARY_ROW, LIBRARY_CARD]) {
+      expect([file, read(file).includes('Opens the series')]).toEqual([file, false]);
+    }
   });
 });
 
@@ -416,8 +433,8 @@ describe('plan 70 — the five actions that moved from a hint into a label', () 
  * drifted three times across the rounds that looked at it (1058 → 1085 → 1121). */
 const HIDDEN_SITES: ReadonlyArray<readonly [string, string]> = [
   ['src/components/ProgressMeter.tsx', '<View style={[styles.stack, style]}'],
-  [LIBRARY, '<Chip compact style={styles.newBadge}'],
-  [LIBRARY, '<View style={styles.gridNewBadge}'],
+  [LIBRARY_ROW, '<Chip compact style={styles.newBadge}'],
+  [LIBRARY_CARD, '<View style={styles.gridNewBadge}'],
 ];
 
 describe('plan 78 — the subtree hidden with one attribute both platforms read', () => {
@@ -429,9 +446,12 @@ describe('plan 78 — the subtree hidden with one attribute both platforms read'
     // provided here before plan 78 — strictly worse than the status quo, with nothing in the
     // toolchain saying a word. This assertion is the only guard there is.
     //
-    // Asserted on the ELEMENT, not on the file: two of the three sites are in `index.tsx` twenty
-    // lines apart, so "the file contains the attribute" would pass with one of them bare — which is
-    // how the grid card came to be the one surface of the two that hid nothing at all.
+    // Asserted on the ELEMENT, not on the file: the two Library sites sat in `index.tsx` twenty
+    // lines apart until plan 97 step 3 split them, so "the file contains the attribute" would have
+    // passed with one of them bare — which is how the grid card came to be the one surface of the
+    // two that hid nothing at all. One file each now makes the per-element anchor cheap rather than
+    // necessary, and it stays: the claim is about the element, and a second badge in either file
+    // would satisfy a per-file form while leaving the named one unhidden.
     expect(block(read(file), anchor, '>')).toContain('aria-hidden={true}');
   });
 
@@ -449,7 +469,7 @@ describe('plan 78 — the subtree hidden with one attribute both platforms read'
     }
   });
 
-  test('exactly these three files hide anything, and the Library hides exactly twice', () => {
+  test('exactly these four files hide anything, and each Library surface hides once', () => {
     // Counted for the reason plan 70's counts are: a site appearing unnoticed is a subtree muted on
     // both platforms by whoever read this convention as "hide the decorations". Growing the list is
     // a decision, which is what `prd/64` q4 was.
@@ -460,14 +480,20 @@ describe('plan 78 — the subtree hidden with one attribute both platforms read'
     // announced would repeat it, which is the case the test below distinguishes from hiding visible
     // text that is part of the content. **It hides once**, and the count is asserted so a second
     // site cannot appear in that file unexamined.
+    //
+    // **Three files became four on 2026-12-27 without a surface being added**: plan 97 step 3 moved
+    // the Library's list row and grid tile into files of their own, so the two hides that were one
+    // file's are now one file's each. The count that matters is still two Library surfaces, and it
+    // is asserted per file for the reason the element anchors above are.
     const carrying = allSources()
       .filter(([, source]) => source.includes('aria-hidden'))
       .map(([path]) => path)
       .sort();
     expect(carrying).toEqual(
-      [LIBRARY, 'src/components/ProgressMeter.tsx', 'src/components/PosterTile.tsx'].sort(),
+      [LIBRARY_ROW, LIBRARY_CARD, 'src/components/ProgressMeter.tsx', 'src/components/PosterTile.tsx'].sort(),
     );
-    expect(read(LIBRARY).match(/aria-hidden=\{true\}/g)).toHaveLength(2);
+    expect(read(LIBRARY_ROW).match(/aria-hidden=\{true\}/g)).toHaveLength(1);
+    expect(read(LIBRARY_CARD).match(/aria-hidden=\{true\}/g)).toHaveLength(1);
     expect(read('src/components/PosterTile.tsx').match(/aria-hidden=\{true\}/g)).toHaveLength(1);
   });
 
@@ -491,7 +517,7 @@ describe('plan 78 — the subtree hidden with one attribute both platforms read'
     // **The badge is separable because it is decoration layered ON the content rather than part of
     // it.** Hiding visible text a sighted user reads is a different decision, and it is not this
     // one's.
-    expect(block(read(LIBRARY), '<Text variant="bodyMedium" style={styles.statusText}', '>')).not.toContain(
+    expect(block(read(LIBRARY_ROW), '<Text variant="bodyMedium" style={styles.statusText}', '>')).not.toContain(
       'aria-hidden',
     );
   });
@@ -599,11 +625,37 @@ describe('every role="tab" in the app sits inside a tablist', () => {
 
   // The tree-wide invariant, over the walk rather than a hand-list, so a NEW screen that adds a tab
   // role is caught too. This is the claim prd/59's criterion 2 actually makes.
-  it('no file carries a tab role without a tablist', () => {
-    const offenders = allSources()
+  // ⚠️ **The container and the tab can now be in DIFFERENT FILES, and the invariant had to be
+  // restated rather than relaxed** (plan 97 step 3, 2026-12-27). `WebFilterRow` left
+  // `app/(tabs)/index.tsx` carrying the only `accessibilityRole="tab"` literal in the app, while both
+  // tablist containers stayed with the screen that mounts it -- so the old form, *a file with a tab
+  // has a tablist*, went red on a move that changed no rendered tree at all. The restatement: a file
+  // satisfies the MUST either by carrying a tablist itself, or by being a component whose EVERY
+  // importer does. An importerless file with a bare tab role is still an offender, so the arm cannot
+  // be satisfied by extracting the tab into a file nobody uses.
+  it('no file carries a tab role without a tablist, in it or in every file that mounts it', () => {
+    const sources = allSources();
+    /** Files importing `path`, matched on the module's own basename: every import in this repo is
+     * either `@/...` or relative, and both end in the file name without its extension. */
+    const importersOf = (path: string): string[] => {
+      const moduleName = path.replace(/^.*\//, '').replace(/\.tsx?$/, '');
+      return sources
+        .filter(([other, src]) => other !== path && new RegExp(`from '[^']*/${moduleName}'`).test(src))
+        .map(([other]) => other);
+    };
+    const offenders = sources
       .filter(([, src]) => src.includes('accessibilityRole="tab"') && !src.includes('"tablist"'))
+      .filter(([path]) => {
+        const importers = importersOf(path);
+        return importers.length === 0 || !importers.every((i) => read(i).includes('"tablist"'));
+      })
       .map(([path]) => `${path} has role="tab" and no tablist -- tab's required context is a MUST`);
     expect(offenders).toEqual([]);
+    // Non-vacuity: the restatement is only sound while the exemption it opens is actually in use,
+    // and on a tree where no file took it this arm would be the old one wearing new code.
+    expect(importersOf(LIBRARY_FILTER)).toEqual([LIBRARY]);
+    expect(read(LIBRARY_FILTER)).toContain('accessibilityRole="tab"');
+    expect(read(LIBRARY_FILTER)).not.toContain('"tablist"');
   });
 
   // prd/59 edge case 3: the two Library groups are SIBLINGS, and getting the Status wrapper's

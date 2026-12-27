@@ -26,10 +26,8 @@ import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Button, Chip, Dialog, IconButton, Portal, Snackbar, Text } from 'react-native-paper';
-import { CoverImage } from '@/components/CoverImage';
 import { SectionLabel } from '@/components/SectionLabel';
 import { AppChip } from '@/components/AppChip';
-import { webAria } from '@/a11y/webAria';
 import { AppSearchbar } from '@/components/AppSearchbar';
 import { useIsGuest } from '@/account/guestMode';
 import { useAccountSession } from '@/account/accountRepository';
@@ -44,18 +42,17 @@ import { runMonthlySync } from '@/repositories/SyncRepository';
 import { PushInterruptedError, pushStatusesToMal } from '@/repositories/MalPushRepository';
 import { MalAttribution } from '@/components/MalAttribution';
 import { AtLogoMark } from '@/components/AtLogoMark';
-import { SeriesTitleText } from '@/components/SeriesTitleText';
 import { ShareListDialog } from '@/components/ShareListDialog';
 import { ReconcileBanner } from '@/components/ReconcileBanner';
 import { MalLinkLostBanner } from '@/components/MalLinkLostBanner';
-import { STATUS_FILTER_KINDS, progressPhrase, statusKindLabel, statusLabel } from '@/domain/statusLabel';
-import { entryProgress, hasVisibleNewSeasonAlert, libraryTotals, type Series } from '@/domain/series';
+import { STATUS_FILTER_KINDS, progressPhrase, statusKindLabel } from '@/domain/statusLabel';
+import { libraryTotals, type Series } from '@/domain/series';
 import { reconcileQueue } from '@/domain/reconcileQueue';
 import { describeSyncRun } from '@/domain/syncResult';
 import { PUSH_INTERRUPTED_FALLBACK, PUSH_NOT_STARTED_MESSAGE, describePush } from '@/domain/pushResult';
 import { buildPushTargets } from '@/domain/malPush';
 import { statusDotColor } from '@/theme/statusColors';
-import { depth, layout, minTouchTarget, radii, spacing } from '@/theme/colors';
+import { layout, minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
 import { dialogStyle } from '@/theme/dialog';
 import { fontFamilies } from '@/theme/fonts';
@@ -68,8 +65,10 @@ import { type CountScope, type SeriesStatus } from '@/domain/seriesStatus';
 // here. `__tests__/libraryFilter.test.ts` is what can now reach them.
 import { countByStatus, filterLibrary, type StatusFilter } from '@/domain/libraryFilter';
 import { gridColumnsForCards } from '@/domain/cardGrid';
-import { meterAnnouncement, scopedProgressHalves } from '@/domain/progressMeter';
-import { ProgressMeter } from '@/components/ProgressMeter';
+import { LibraryEmptyState } from '@/components/library/LibraryEmptyState';
+import { GRID_CARD_WIDTH, LibraryGridCard } from '@/components/library/LibraryGridCard';
+import { SeriesRow } from '@/components/library/SeriesRow';
+import { WebFilterRow } from '@/components/library/WebFilterRow';
 
 // The Watched X/Y tab's "count what?" lens — see deriveScopedSeriesStatus for why this is a view
 // toggle rather than a stored setting.
@@ -84,9 +83,9 @@ const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   ...STATUS_FILTER_KINDS.map((kind) => ({ value: kind as StatusFilter, label: statusKindLabel(kind) })),
 ];
 
-// Matches the grid card's width and webGridRow's gap below — kept as constants because the
-// column-count math needs the same numbers the styles use.
-const GRID_CARD_WIDTH = 184;
+// The grid *container*'s numbers — the gutter, the padding and the scrollbar allowance — kept as
+// constants because the column-count math needs the same numbers the styles use. The card's own
+// width is not here: it moved with the card, to src/components/library/LibraryGridCard.tsx.
 const GRID_GAP = 22;
 const GRID_PADDING = 28;
 // Desktop Chrome's classic vertical scrollbar is ~15px wide, and the cards are laid out in the
@@ -1040,329 +1039,6 @@ export default function LibraryScreen() {
   );
 }
 
-/**
- * What the Library says when it has nothing to list. Two cases, and they are deliberately
- * different kinds of thing:
- *
- *  - **An empty library** is the first screen every guest and every email signup meets, and the
- *    bare "Nothing here yet" it used to show was a dead end: the three things that could fix it
- *    were one tab away and two levels inside the ⋯ overflow. So this case is an onboarding card
- *    with the action on it — one line of purpose, then somewhere to go.
- *  - **A filtered-empty library** is not a dead end at all; the shows are there and a chip or the
- *    search box is hiding them. So it gets the one control that undoes that, and nothing else.
- *    This case can only be reached with a filter or a query actually set — with neither, the
- *    filtered list *is* the library — so the button is never offered for nothing to do.
- *
- * Both registers render this rather than keeping two copies of the same copy; the wide-web grid
- * and the phone list differ in layout, not in what the screen has to say.
- */
-function LibraryEmptyState({
-  libraryIsEmpty,
-  malLinked,
-  onFindShows,
-  onImport,
-  onClearFilters,
-}: {
-  libraryIsEmpty: boolean;
-  malLinked: boolean;
-  onFindShows: () => void;
-  onImport: () => void;
-  onClearFilters: () => void;
-}) {
-  const styles = useStyles();
-  const colors = useThemeColors();
-
-  if (!libraryIsEmpty) {
-    return (
-      <View style={styles.empty}>
-        <Text variant="bodyLarge" style={styles.emptyTitle}>
-          No series match your search/filter
-        </Text>
-        <Button mode="text" onPress={onClearFilters} textColor={colors.primary}>
-          Clear filters
-        </Button>
-      </View>
-    );
-  }
-
-  return (
-    <View style={styles.empty}>
-      <View style={styles.emptyCard}>
-        <Text variant="titleMedium" style={styles.emptyTitle}>
-          Nothing here yet
-        </Text>
-        {/* Says what the app is *for*, not what the screen is missing — this is the one place a
-            new account learns that tracking seasons is what makes the rest of it work. */}
-        <Text variant="bodyMedium" style={styles.emptyBody}>
-          Add the shows you&apos;re watching, tick off the seasons and films you&apos;ve seen, and
-          AnimeTracker keeps track of what&apos;s left and what to try next.
-        </Text>
-        <Button mode="contained" buttonColor={colors.primary} onPress={onFindShows} style={styles.emptyButton}>
-          Find shows to track
-        </Button>
-        {/* Only offered when MyAnimeList *isn't* linked, which is not backwards: once it is, the
-            import gate above this screen has already run, so there is no list left to offer. The
-            button goes to Account because linking comes first — and that is all it has to do,
-            since returning here re-reads the link status and the gate then redirects straight to
-            the import (see the useFocusEffect at the top of this file). */}
-        {!malLinked && (
-          <>
-            <Button mode="outlined" onPress={onImport} style={styles.emptyButton} textColor={colors.primary}>
-              Import from MyAnimeList
-            </Button>
-            <Text variant="bodySmall" style={styles.emptyNote}>
-              Links your MyAnimeList account first.
-            </Text>
-          </>
-        )}
-      </View>
-    </View>
-  );
-}
-
-function SeriesRow({
-  series,
-  scope,
-  onPress,
-  onLongPress,
-}: {
-  series: Series;
-  /** The COUNT lens as it applies right now — narrows the meter exactly as it narrowed the label. */
-  scope: CountScope;
-  onPress: () => void;
-  onLongPress: () => void;
-}) {
-  const styles = useStyles();
-  const colors = useThemeColors();
-  const press = usePressFeedback('row');
-  const isNew = hasVisibleNewSeasonAlert(series);
-  // The meter's own numbers. Not read off `series.status`: that counts seasons as the consecutive
-  // run from season 1, while the track draws the plain tally, which is the split
-  // src/domain/progressMeter.ts documents and __tests__/progressMeter.test.ts pins.
-  const halves = scopedProgressHalves(entryProgress(series.entries), scope);
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.card, pressed && press]}
-      onPress={onPress}
-      onLongPress={onLongPress}
-      delayLongPress={500}
-      // **The action is in the LABEL, not in an `accessibilityHint`, which is what this was until
-      // 2026-11-26.** `accessibilityHint` is absent from react-native-web's forwarded-prop
-      // allowlist, exactly as `accessibilityState` is, so on web the hint was dropped and the
-      // long-press affordance — the only place in the app it is ever stated — was announced
-      // nowhere. The precedent is `preview.tsx`'s own row, which put its action clause in the label
-      // for this reason four days earlier, and which `__tests__/announcedControls.test.ts` pins
-      // with a negative assertion.
-      //
-      // **Shortened from "Opens the series. Long press to remove it from your library." to four
-      // words, and the shortening is the point rather than a tidy-up.** A hint is announced late
-      // and often optionally; a label is the control's *name*, read on every focus. This row
-      // already carries title, status, progress and sometimes "New season available", and a user
-      // arrows past fifty of them — so folding ten words of instruction in verbatim would be a real
-      // native regression. "Opens the series" is already implied by `role="button"` on a row named
-      // for the series, so the clause carries only what is not obvious (`prd/56` q4(a)).
-      accessibilityRole="button"
-      // The meter below is hidden from assistive tech, and this label *replaces* the subtree's
-      // announcement — so the counts it draws reach a screen reader only from here.
-      // `meterAnnouncement` decides whether there is anything to say and returns '' when there is
-      // not, which `.filter(Boolean)` drops like the absent alert (prd/19-the-track-nobody-hears.md).
-      // Third of four, so the row reads title → status → progress → alert.
-      accessibilityLabel={[
-        series.title,
-        statusLabel(series.status),
-        meterAnnouncement(series.status, halves),
-        isNew ? 'New season available' : null,
-        // Last, after the facts: the action clause belongs at the end of a name, where a screen
-        // reader reaching it has already said what the row is. Character for character the same
-        // string as the grid card's below — one gesture on two surfaces, so one wording.
-        'long press to remove',
-      ]
-        .filter(Boolean)
-        .join(', ')}
-    >
-      <CoverImage url={series.coverUrl} width={56} height={80} />
-      <View style={styles.cardText}>
-        <SeriesTitleText variant="titleMedium" numberOfLines={1}>
-          {series.title}
-        </SeriesTitleText>
-        <View style={styles.statusRow}>
-          <View style={[styles.statusDot, { backgroundColor: statusDotColor(series.status.kind) }]} />
-          <Text variant="bodyMedium" style={styles.statusText}>
-            {statusLabel(series.status)}
-          </Text>
-        </View>
-        <ProgressMeter halves={halves} color={statusDotColor(series.status.kind)} />
-        {isNew && (
-          // The badge is decoration for a screen reader — the row's own accessibilityLabel already
-          // says "New season available", so letting this announce again just repeats it.
-          //
-          // **`aria-hidden` replaces the two props that said this before** (plan 78, `prd/64` q2):
-          // React Native maps it onto both of them (`View.js`:71-76), and react-native-web forwards
-          // it where neither of them survives its allowlist — so this is the one spelling both
-          // platforms read. **It lands on `Surface`, not on `Chip`**: Paper spreads `...rest` from
-          // Chip onto Surface (`Chip.js`:166) and Surface spreads its own onto the *inner* of two
-          // nested `Animated.View`s (`Surface.js`:115-119), which is the view holding the label
-          // text. The outer wrapper stays unhidden and holds no text of its own; if a Paper upgrade
-          // ever moved the label out there, the hiding would stop covering it silently and only a
-          // devtools read would see it. The two props took this identical path, so the exposure is
-          // not new.
-          <Chip compact style={styles.newBadge} textStyle={styles.newBadgeText} aria-hidden={true}>
-            New season!
-          </Chip>
-        )}
-      </View>
-      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textFaint} />
-    </Pressable>
-  );
-}
-
-/** Wide-web poster-card grid tile — cover, title, status dot + label, matching the design doc's
- * Library grid card. Same data/onPress as SeriesRow above, just a different shape.
- *
- * `flexible` picks which of the two width styles the card wears, and it has to be told rather than
- * worked out here: at one column FlatList gives a cell no row wrapper at all, so the card's parent
- * is laid out in `column` direction, where a flexGrow would stretch the card's *height* down the
- * page instead of its width across one. */
-function LibraryGridCard({
-  series,
-  scope,
-  onPress,
-  onLongPress,
-  flexible,
-}: {
-  series: Series;
-  /** The COUNT lens as it applies right now — see SeriesRow. */
-  scope: CountScope;
-  onPress: () => void;
-  onLongPress: () => void;
-  flexible: boolean;
-}) {
-  const styles = useStyles();
-  const isNew = hasVisibleNewSeasonAlert(series);
-  const [hovered, hoverHandlers] = useHover();
-  const press = usePressFeedback('card');
-  const halves = scopedProgressHalves(entryProgress(series.entries), scope);
-  return (
-    <Pressable
-      style={({ pressed }) => [flexible ? styles.gridCardFlexible : styles.gridCard, hovered && styles.gridCardHovered, pressed && press]}
-      onPress={onPress}
-      onLongPress={onLongPress}
-      delayLongPress={500}
-      // **The action is in the LABEL, not in an `accessibilityHint`, which is what this was until
-      // 2026-11-26.** `accessibilityHint` is absent from react-native-web's forwarded-prop
-      // allowlist, exactly as `accessibilityState` is, so on web the hint was dropped and the
-      // long-press affordance — the only place in the app it is ever stated — was announced
-      // nowhere. The precedent is `preview.tsx`'s own row, which put its action clause in the label
-      // for this reason four days earlier, and which `__tests__/announcedControls.test.ts` pins
-      // with a negative assertion.
-      //
-      // **Shortened from "Opens the series. Long press to remove it from your library." to four
-      // words, and the shortening is the point rather than a tidy-up.** A hint is announced late
-      // and often optionally; a label is the control's *name*, read on every focus. This row
-      // already carries title, status, progress and sometimes "New season available", and a user
-      // arrows past fifty of them — so folding ten words of instruction in verbatim would be a real
-      // native regression. "Opens the series" is already implied by `role="button"` on a row named
-      // for the series, so the clause carries only what is not obvious (`prd/56` q4(a)).
-      accessibilityRole="button"
-      // The status, the progress track and the new-season badge are all visual; spelling them into
-      // the label is what makes the card say the same thing to a screen reader that it says on
-      // screen. The track's own counts come from `meterAnnouncement` for the reason given on the
-      // list row above — same function, same position, same '' when there is nothing to add.
-      accessibilityLabel={[
-        series.title,
-        statusLabel(series.status),
-        meterAnnouncement(series.status, halves),
-        isNew ? 'New season available' : null,
-        // Character for character the list row's clause, per `prd/56` edge case 7: the same
-        // gesture does the same thing on both surfaces, and two wordings for one gesture is how a
-        // user learns to distrust the announcement.
-        'long press to remove',
-      ]
-        .filter(Boolean)
-        .join(', ')}
-      {...hoverHandlers}
-    >
-      <View style={styles.gridCoverWrap}>
-        <CoverImage url={series.coverUrl} width="100%" height="100%" radius={0} />
-        {isNew && (
-          // Hidden for the same reason as the list row's badge twenty lines up, and from the same
-          // flag: this card's own accessibilityLabel already ends "New season available", so the
-          // badge would announce the string twice. **This site carried NO hiding at all** — not
-          // the pair the Chip wrote, not anything — so unlike its twin this is a behaviour change
-          // on native as well as on web (plan 78, `prd/64` finding 6 and q4). Two Library surfaces
-          // drew the same flag with the same warrant and only one of them acted on it.
-          // `View.js`:71-76 is the native mapping; react-native-web's allowlist is the web half.
-          <View style={styles.gridNewBadge} aria-hidden={true}>
-            {/* maxFontSizeMultiplier is a visual guard on a badge that cannot grow, and has
-                nothing to do with the hiding above it. */}
-            <Text style={styles.gridNewBadgeText} maxFontSizeMultiplier={1.3}>
-              New season!
-            </Text>
-          </View>
-        )}
-      </View>
-      <SeriesTitleText numberOfLines={1} style={styles.gridCardTitle}>
-        {series.title}
-      </SeriesTitleText>
-      <View style={styles.statusRow}>
-        <View style={[styles.statusDot, { backgroundColor: statusDotColor(series.status.kind) }]} />
-        <Text style={styles.gridCardStatus}>{statusLabel(series.status)}</Text>
-      </View>
-      <ProgressMeter halves={halves} color={statusDotColor(series.status.kind)} style={styles.gridCardMeter} />
-    </Pressable>
-  );
-}
-
-/** One vertical STATUS filter row in the wide-web sidebar-adjacent column — same active/onPress
- * logic as the mobile filter chips, with hover feedback added since a mouse is reliably present
- * whenever this branch renders (see the restrained colorize pass, colors.hoverWash). */
-function WebFilterRow({
-  label,
-  count,
-  dotColor,
-  active,
-  onPress,
-}: {
-  label: string;
-  /** Omitted by the COUNT scope rows below the status list — a lens has no tally of its own. */
-  count?: number;
-  dotColor: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  const styles = useStyles();
-  const colors = useThemeColors();
-  const [hovered, hoverHandlers] = useHover();
-  const press = usePressFeedback('row');
-  return (
-    <Pressable
-      onPress={onPress}
-      {...hoverHandlers}
-      // `webAria`, not `accessibilityState={{ selected }}`, which this was until 2026-11-26:
-      // `accessibilityState` is dropped by react-native-web's forwarded-prop allowlist before it
-      // reaches the DOM, so this tab's selected state was announced nowhere on web. React Native
-      // merges `aria-*` into `accessibilityState` natively, so one form serves both.
-      //
-      // **Through the helper rather than written inline, although `aria-selected` IS typed by RN —
-      // because the rule is the interesting part.** It is emitted **only when true**: `tab` carries
-      // `Implicit Value for Role: Default for aria-selected is false`, so an inactive tab with no
-      // attribute is already false rather than undefined. That rule lives in one place
-      // (`src/a11y/webAria.ts`) with its citation and its one recorded failure condition, instead of
-      // being re-derived at each site. See `docs/research/aria-state-attributes.md`.
-      accessibilityRole="tab"
-      {...webAria({ selected: active })}
-      // Without the count folded in, the screen reader announces "Watching 3" as one flat string
-      // with no hint that the 3 is a tally rather than part of the name.
-      accessibilityLabel={count === undefined ? label : `${label}, ${count} series`}
-      style={({ pressed }) => [styles.webFilterRow, active && styles.webFilterRowActive, !active && hovered && styles.webFilterRowHovered, !active && pressed && press]}
-    >
-      <View style={[styles.webFilterDot, { backgroundColor: dotColor }]} />
-      <Text style={[styles.webFilterLabel, { color: active ? colors.textPrimary : colors.textMuted }]}>{label}</Text>
-      {count !== undefined && <Text style={styles.webFilterCount}>{count}</Text>}
-    </Pressable>
-  );
-}
-
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
@@ -1401,47 +1077,7 @@ const useStyles = makeStyles((colors) => ({
   moreMenuRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouchTarget, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, borderRadius: radii.sm },
   list: { flex: 1 },
   listContent: { padding: spacing.lg, gap: spacing.sm, flexGrow: 1 },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    backgroundColor: colors.shadows.sm.ground,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
-    ...depth(colors.shadows.sm),
-  },
-  cardText: { flex: 1, gap: spacing.xs },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  statusDot: { width: 8, height: 8, borderRadius: 4 },
-  statusText: { fontFamily: fontFamilies.bodyRegular, color: colors.textMuted },
-  // minHeight, not height: a fixed height crops its own label the moment system text scaling grows
-  // it. The chip can get taller; the text must not be cut.
-  newBadge: { alignSelf: 'flex-start', backgroundColor: colors.amberTint, minHeight: 24 },
-  newBadgeText: { fontFamily: fontFamilies.bodySemiBold, color: colors.amber, fontSize: 11, lineHeight: 14 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80, paddingHorizontal: spacing.lg },
-  // The onboarding card the empty library shows. Capped at the same measure as the onboarding
-  // screens and for the same reason — it is a short paragraph at bodyMedium's 14px plus a column
-  // of pill buttons, which is exactly the shape that number was settled for (see layout in
-  // theme/colors.ts). Not a fifth unrelated width, and on a phone the cap simply never binds.
-  emptyCard: {
-    width: '100%',
-    maxWidth: layout.onboardingColumn,
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.xl,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  emptyTitle: { color: colors.textPrimary, fontFamily: fontFamilies.bodySemiBold, textAlign: 'center' },
-  emptyBody: { color: colors.textMuted, textAlign: 'center' },
-  emptyButton: { alignSelf: 'stretch' },
-  // Sits directly under the Import button it qualifies, so the gap above it is closed — otherwise
-  // the card's own `gap` reads it as a third, unrelated line.
-  emptyNote: { color: colors.textMuted, textAlign: 'center', marginTop: -spacing.sm },
 
   // --- Wide web ---
   webContainer: { flex: 1, backgroundColor: colors.background },
@@ -1460,18 +1096,6 @@ const useStyles = makeStyles((colors) => ({
   webScopeBlock: { marginTop: spacing.lg },
   webScopeHint: { fontFamily: fontFamilies.bodyRegular, fontSize: 12, lineHeight: 17, color: colors.textMuted, marginTop: spacing.sm },
   webFilterHeading: { marginBottom: spacing.sm },
-  // Not an AppChip, deliberately: this row carries no border and no fill at rest, and takes a wash
-  // rather than a Control Blue fill when active, so routing it through the chip would be a redesign
-  // of the wide filter column rather than a touch-target fix. It names the floor instead.
-  webFilterRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: minTouchTarget, paddingHorizontal: 10, borderRadius: radii.sm },
-  webFilterRowActive: { backgroundColor: colors.hoverWash },
-  // Distinct from the active state. These used to share one style, so a mouse user genuinely could
-  // not tell which filter was applied from the one merely under the cursor — and with selection
-  // conveyed by background alone, that made the current filter unknowable.
-  webFilterRowHovered: { backgroundColor: colors.coverPlaceholder },
-  webFilterDot: { width: 7, height: 7, borderRadius: 4, flexShrink: 0 },
-  webFilterLabel: { flex: 1, fontFamily: fontFamilies.bodyMedium, fontSize: 13.5 },
-  webFilterCount: { fontFamily: fontFamilies.bodySemiBold, fontSize: 12, color: colors.textFaint },
   webGrid: { flex: 1 },
   // width:'100%' is load-bearing on react-native-web: without it, a vertical ScrollView's
   // contentContainerStyle doesn't reliably stretch to the scrollview's own cross-axis width inside
@@ -1491,32 +1115,5 @@ const useStyles = makeStyles((colors) => ({
   // own — rather than as something obviously wrong. A single non-wrapping row of shrinkable cards
   // cannot produce a row break at all, so the miscount has nowhere to show up.
   webGridRow: { flexDirection: 'row', gap: GRID_GAP },
-  // The one-column fallback: a fixed card, since there is no row to share slack with.
-  gridCard: { width: GRID_CARD_WIDTH },
-  // Every wider case: the cards divide the row between them, capped at the design's 184 so a short
-  // last row leaves a gutter instead of stretching into banners, and shrinkable so a count one too
-  // high costs a few pixels a card rather than a wrap. minWidth:0 because the title text would
-  // otherwise hold each card open at its min-content width and defeat the shrink.
-  gridCardFlexible: { flexGrow: 1, flexShrink: 1, flexBasis: 0, maxWidth: GRID_CARD_WIDTH, minWidth: 0 },
-  // Opacity dip on hover rather than a background wash — this precedent comes straight from the
-  // approved design mockup (poster-grid cards there use style-hover="opacity:.92"); a wash would
-  // mean padding the card, which shifts the cover art off its exact 184px spec.
-  gridCardHovered: { opacity: 0.92 },
-  // The shadow goes on the cover wrapper, not the card: the card is a transparent column with the
-  // title below it, so a shadow there would outline the text block too. Shadowing the artwork is
-  // what makes a poster grid read as objects on a surface.
-  gridCoverWrap: { aspectRatio: 3 / 4, borderRadius: radii.lg, backgroundColor: colors.coverPlaceholder, overflow: 'hidden', ...depth(colors.shadows.md) },
-  gridNewBadge: { position: 'absolute', top: 10, left: 10, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 6, backgroundColor: colors.primary },
-  // 10px is already at the platform floor, so this one caps its scaling rather than growing: it's a
-  // short overlay badge sitting on cover art, and it has nowhere to grow into. The card's
-  // accessibilityLabel carries the same information for anyone who needs the text larger.
-  // Wording matches the mobile row's chip ("New season!") rather than an all-caps variant — the
-  // same nudge shouldn't be phrased two ways depending on which layout you happen to be looking at.
-  gridNewBadgeText: { fontFamily: fontFamilies.bodyBold, fontSize: 10, letterSpacing: 0.4, color: colors.onPrimary },
-  gridCardTitle: { fontSize: 14.5, marginTop: 11, color: colors.textPrimary },
-  gridCardStatus: { fontFamily: fontFamilies.bodySemiBold, fontSize: 12.5, color: colors.textMuted },
-  // The card is a plain column with no gap of its own (the title sets its own marginTop), so the
-  // meter buys its own breathing room the same way.
-  gridCardMeter: { marginTop: 7 },
   webToast: { alignSelf: 'center', borderRadius: radii.lg, backgroundColor: colors.primaryDark },
 }));

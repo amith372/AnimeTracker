@@ -73,8 +73,9 @@ src/
 │   ├── malLinkRepository.ts    // native OAuth trigger (signInWithMal/linkMalAccount)
 │   ├── malLinkRepository.web.ts // web OAuth trigger — Metro picks this over the .ts on web builds
 │   └── bindingSecretStore(.web).ts // the OAuth binding secret, same platform split
-├── components/                // small UI pieces shared by 2+ screens (poster tile, add-status dialog), plus ShareListDialog (the owner's share controls, off the Library's three-dot menu)
-│   └── web/                     // wide-web chrome: WebShell (sidebar + inset) for the routes outside (tabs)/, WebSidebar, DetailHeroCard
+├── components/                // UI pieces below the route level — those shared by 2+ screens (poster tile, add-status dialog, ShareListDialog), AND one subdirectory per screen for the pieces only that screen draws (plan 97 q1 (a), 2026-12-27: every file under app/ is a route, so nothing can sit beside the route file that uses it)
+│   ├── web/                     // wide-web chrome: WebShell (sidebar + inset) for the routes outside (tabs)/, WebSidebar, DetailHeroCard
+│   └── library/                 // app/(tabs)/index.tsx's own pieces: SeriesRow (phone list), LibraryGridCard (wide-web grid tile + GRID_CARD_WIDTH), LibraryEmptyState, WebFilterRow
 ├── hooks/                     // cross-screen React hooks — useWebLayout (the web layout gate), useBackDestination, useHover, usePressFeedback, useNoIndex
 ├── theme/                     // Paper theme, colours, fonts, status-chip labels/colours
 └── a11y/                      // webAria.ts — the three ARIA attributes RN does not type, and when each is emitted

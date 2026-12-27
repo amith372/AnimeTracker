@@ -13,7 +13,9 @@
 // `spacing` token, and the 278px measure and the 196px status line are *derived* — the arithmetic
 // is the thing under test.
 //
-// **The scale is the Library's, not a new one** (`prd/27` q1). `app/(tabs)/index.tsx`'s list row is
+// **The scale is the Library's, not a new one** (`prd/27` q1). The Library's list row —
+// `src/components/library/SeriesRow.tsx`, which plan 97 step 3 moved out of `app/(tabs)/index.tsx`
+// on 2026-12-27 — is
 // `titleMedium` over `bodyMedium` beside a 56x80 cover; this page was `titleSmall` over `bodySmall`
 // beside a *bigger* 64x90 cover, while carrying two more lines than that row does. That comparison
 // is the whole argument, so this file asserts both pages and would fail if the Library moved.
@@ -37,7 +39,7 @@ function stripComments(source: string): string {
 }
 
 const SHARE = read('app/s/[slug].tsx');
-const LIBRARY = read('app/(tabs)/index.tsx');
+const LIBRARY_ROW = read('src/components/library/SeriesRow.tsx');
 
 /** One `name: <number>` out of a style sheet or a module constant, as a number. */
 function num(source: string, pattern: RegExp): number {
@@ -49,13 +51,13 @@ function num(source: string, pattern: RegExp): number {
 describe('the share row is set at the Library list row scale', () => {
   test('the row title is titleMedium, as the Library row title is', () => {
     expect(SHARE).toContain('<SeriesTitleText variant="titleMedium" numberOfLines={2} style={styles.rowTitle}>');
-    expect(LIBRARY).toContain('<SeriesTitleText variant="titleMedium" numberOfLines={1}>');
+    expect(LIBRARY_ROW).toContain('<SeriesTitleText variant="titleMedium" numberOfLines={1}>');
   });
 
   test('the status line and the figures line are bodyMedium, as the Library status is', () => {
     expect(SHARE).toContain('<Text variant="bodyMedium" style={styles.statusText} numberOfLines={1}>');
     expect(SHARE).toContain('<Text variant="bodyMedium" style={styles.countsText} numberOfLines={1}>');
-    expect(LIBRARY).toContain('<Text variant="bodyMedium" style={styles.statusText}>');
+    expect(LIBRARY_ROW).toContain('<Text variant="bodyMedium" style={styles.statusText}>');
   });
 
   test('the genre line stays bodySmall — the one line that does not move', () => {

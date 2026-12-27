@@ -66,7 +66,9 @@ describe('one section-label treatment', () => {
       'src/components/SectionLabel.tsx',
       'src/components/web/WebSidebar.tsx',
       'app/s/[slug].tsx',
-      'app/(tabs)/index.tsx',
+      // The badge, not the screen: plan 97 step 3 moved the Library's grid tile and its styles to
+      // this file on 2026-12-27, and `app/(tabs)/index.tsx` now tracks out nothing at all.
+      'src/components/library/LibraryGridCard.tsx',
     ]);
     const offenders = sources
       .filter(([path]) => !allowed.has(path))

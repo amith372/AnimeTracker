@@ -132,7 +132,8 @@ describe('the scope DESIGN.md states — twelve style objects, in two groups', (
     ['src/components/web/WebSidebar.tsx', 'navRow'],
     ['app/(tabs)/discover.tsx', 'viewAllTarget'],
     ['app/(tabs)/index.tsx', 'moreMenuRow'],
-    ['app/(tabs)/index.tsx', 'webFilterRow'],
+    // Its own file since plan 97 step 3 (2026-12-27); the count and the split are unchanged.
+    ['src/components/library/WebFilterRow.tsx', 'webFilterRow'],
   ] as const;
 
   // The same five the next describe measures; listed here so the two groups add up to the total.
@@ -247,10 +248,11 @@ describe('AppChip is the one thing that draws a chip', () => {
       .filter(([path]) => path !== 'src/components/AppChip.tsx')
       .filter(([, source]) => source.includes('<Chip'))
       .map(([path]) => path);
-    expect(callers).toEqual(['app/(tabs)/index.tsx']);
-    const library = read('app/(tabs)/index.tsx');
-    expect(library).toContain('<Chip compact style={styles.newBadge}');
-    expect(library.match(/<Chip/g)).toHaveLength(1);
+    // The badge is in the row's own file since plan 97 step 3 (2026-12-27), not in the screen's.
+    expect(callers).toEqual(['src/components/library/SeriesRow.tsx']);
+    const row = read('src/components/library/SeriesRow.tsx');
+    expect(row).toContain('<Chip compact style={styles.newBadge}');
+    expect(row.match(/<Chip/g)).toHaveLength(1);
   });
 });
 
@@ -340,7 +342,7 @@ describe('the targets that are not chips name the constant', () => {
   // they are here because "one number" is only true if they stop writing their own.
   const targets: Array<[string, string]> = [
     ['app/(tabs)/discover.tsx', 'viewAllTarget'],
-    ['app/(tabs)/index.tsx', 'webFilterRow'],
+    ['src/components/library/WebFilterRow.tsx', 'webFilterRow'],
     ['app/(tabs)/index.tsx', 'moreMenuRow'],
     ['src/components/web/WebSidebar.tsx', 'navRow'],
     ['src/components/EntryRow.tsx', 'compact'],
