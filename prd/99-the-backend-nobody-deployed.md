@@ -335,7 +335,47 @@ migration.
 
 ### q5 — Does a mechanism hold any of this, or only the prose?
 
-Edge case 2 bounds this hard: **no test can see production.**
+⚠️ **RESTATED 2026-12-27, after the sign-off and after steps 1 and 2 landed: q5 (a) is TWO arms, not
+one, and the third is declined in terms.** As signed off, this question counted the rules **its own
+answer mentioned** rather than the rules **the plan writes**, and that is the defect. The plan writes
+three: the deploy-order rule into `docs/setup.md` (q4 (a)), the repo-vs-deployed subject rule into
+`CLAUDE.md` (q1 (a)), and the write-no-number rule into `build_plan.md` (q3 (a)). Constraint 4 and
+`CLAUDE.md`'s Conventions route the first to `__tests__/setupPointers.test.ts` and **the other two to
+`__tests__/specsPointers.test.ts`**. **Step 3 builds the first two and declines the third.** The
+general form, for the next PRD that asks this question: **count the rules a plan writes, not the
+rules its test question mentions.**
+
+**The two that are built:**
+
+1. **`setupPointers`** — the deploy-order rule is stated in `docs/setup.md`: the order, and edge case
+   3's destructive-migration carve-out with it. The carve-out is the half a session would drop.
+2. **`specsPointers`** — `CLAUDE.md`'s document-split section states the repo-vs-deployed rule and
+   names `CHECKS.md` as where a deployed fact goes. **Anchored to the "Four rules about this split"
+   paragraph** so a quotation elsewhere in the tree cannot satisfy it (plan 95's sentinel, and plan
+   96 arm 11's shape), non-vacuity as a dated floor, and proved by mutation.
+
+**The third is declined on a MECHANICAL ground, not on cost.** An arm over `build_plan.md`'s count
+cannot distinguish a **live** count from a **quoted** or a **dated historical** one — and that
+distinction is the whole of the rule, since plan 91 expressly permits a figure carrying its reading
+date. The file holds **four** count sites as of 2026-12-27 and **all four are legitimate**: two
+quotations of the retired *"three pending files"* (the check-grouping bullet, and round sixty-one's
+register entry) and two dated readings (*"six were pending"* beside the rule itself, and *"six
+migrations unapplied"* in plan 99's own heading). A negative arm fires on every one of them.
+Narrowing it to an *undated, unquoted* count needs a quotation exemption plus a proximity test for a
+date, and the exemption it would most need is one for **the rule's own announcement** — the carve-out
+plans 93 and 94 both refused, on the ground that one carved for a rule's own announcement is the
+first crack in it.
+
+⚠️ **The same finding forced a wording fix to the rule itself, which is step 3's other half.** *"No
+count of the pending migrations is written **here**"* read **file-wide**, under which `build_plan.md`
+broke its own rule twice over. **"Here" is narrowed to the check-grouping bullet**, which leaves a
+dated reading legal elsewhere — exactly what plan 91 permits and what `CHECKS.md`:1388 did right.
+**A rule nothing can hold is still worth writing; a rule the file itself breaks is not.**
+
+Edge case 2 bounds all of this hard: **no test can see production.** Both arms hold that a rule is
+*written*, never that it is *followed*, and they say so.
+
+**The options as signed off, kept for the record:**
 
 - **(a) One arm asserting the deploy-order rule is stated where q4 put it, floor-shaped and
   mutation-proved. ← recommended.** Honest about the limit: it holds that the rule is *written*, not
@@ -347,6 +387,27 @@ Edge case 2 bounds this hard: **no test can see production.**
 - **(c) A `hooks/` pre-push reminder.** Advisory, fires at the moment of risk. Cost: this repo has one
   hook doing two things, nothing currently hooks push, and advisory output is what a session learns to
   ignore — the same objection `prd/98` q3 (c) carried.
+
+⚠️ **ANSWERED (a) AND THEN AMENDED, 2026-12-27, in the non-code sitting after the one that built
+steps 1 and 2 — because (a) as written named ONE arm and the plan as signed off wrote THREE rules.**
+q5 asked only about q4's deploy-order rule, in `docs/setup.md`, which constraint 4 routes to
+`__tests__/setupPointers.test.ts`. But q1 (a) put a subject rule into `CLAUDE.md`:159 and q3 (a) put a
+write-no-number clause into `build_plan.md`:142, and **the same constraint routes both of those to
+`__tests__/specsPointers.test.ts`** — so the signed answer under-counted its own consequence. The
+sitting that found it recorded it rather than building three arms on its own authority, since the PRD
+wins on what a step *is* and a change to q5 belongs here.
+
+**The amendment, chosen by the user: TWO arms, the two POSITIVE rules.** One in
+`__tests__/setupPointers.test.ts` for the deploy-order rule; one in `__tests__/specsPointers.test.ts`
+for `CLAUDE.md`:159's subject rule. Both are affirmative statements, so both can be floor-shaped,
+anchored against satisfaction by a quotation, and mutation-proved.
+
+**`build_plan.md`:142's clause is deliberately LEFT UNHELD, and the reason is the shape of the
+assertion rather than its worth.** It is a claim about the *absence* of a number from one prose block
+— which goes red on the next legitimate dated figure written anywhere near it, and is then "fixed" by
+editing the test. That is edge case 1's hazard and `prd/94` q6 (b)'s declined byte ceiling in a third
+form. **Criterion 4 is satisfied for it by this paragraph**, which is the recorded decline the
+criterion asks for, not by silence.
 
 ### q6 — One Standing-lessons entry, and what is it about?
 
@@ -387,9 +448,14 @@ first use).
 **Step 2 — `GLOSSARY.md`:188 (q2) and `build_plan.md`:137 (q3).** One edit each. `build_plan.md` is
 shared: re-read on disk immediately before writing and `git diff` it before committing.
 
-**Step 3 — q5's arm, or its recorded decline.** Under (a), one arm in the file constraint 4 selects,
-proved by mutation and anchored so a JSDoc cannot satisfy it (plan 95's sentinel). Ends with
-`npx jest`. Under (b) this is not a step and the reason goes into step 4's entry.
+**Step 3 — q5's TWO arms, as amended 2026-12-27.** Not one: q5's amendment above. **(i)
+`__tests__/setupPointers.test.ts`** — the deploy-order rule is stated in `docs/setup.md`, including
+edge case 3's destructive-migration carve-out, which is the half a session would drop first. **(ii)
+`__tests__/specsPointers.test.ts`** — `CLAUDE.md` states which backend a document describes. Each one
+floor-shaped, anchored so a quotation of the rule elsewhere cannot satisfy it (plan 95's sentinel),
+and proved by mutation with every mutation and every survivor recorded. **`build_plan.md`:142's clause
+gets no arm and its decline is already written**, in q5 rather than deferred to step 4's entry. Ends
+with `npx jest`.
 
 **Step 4 — the Standing-lessons entry (q6) and the bookkeeping.** Compress plan 99 to its heading,
 return or advance the letter line, and update the State-of-play block and "One PRD per sitting" in
