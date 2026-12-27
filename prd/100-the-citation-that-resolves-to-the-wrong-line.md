@@ -5,9 +5,29 @@ this one fresh and hand-verified in the sitting that offered it, the other three
 missing route (fresh), `build_plan.md`'s 52 plan sections (carried, re-measured) and the comment
 convention's missing check (carried, **not** re-measured).
 
-**Status: AWAITING SIGN-OFF.** No code has been written. **q1 is a step-0 gate to be asked ALONE
-before any other question is put**, and **(d), declining outright, is live** — §7 states its real
-argument rather than softening it.
+**Status: ✅ SIGNED OFF 2026-12-27, the day it was written — ALL SEVEN QUESTIONS AS RECOMMENDED.**
+**q1 (a)** fix all sixteen *and* write the rule as one sentence; **q2 (a)** one arm that bans the
+**form**, four exemptions enumerated; **q3 (a)** fix the two copied numbers in test comments and
+state the propagation as the finding; **q4 (a)** leave `pressFeedback.test.ts`:75 and name it in the
+exemption *with its reason*; **q5 (a)** fix `bd5e609`'s deferred off-by-one and rewrite its
+parenthetical in the same edit; **q6 (a)** one Standing-lessons entry about the class; **q7** no
+letter, so **`CK` is returned untouched and stays next.** **ALL SIX STEPS OF §8 ARISE** — no
+recommended answer here is a step-removing one, where plan 98 lost two steps to its answers and plan
+99's step 3 doubled. **Nothing is built.**
+
+⚠️ **THE q1 GATE WAS NOT PUT AS A SEPARATE QUESTION, AND THAT IS A DEVIATION FROM §8 STEP 0 — recorded
+here rather than smoothed over.** The user signed all seven in one instruction, with this PRD in front
+of them and (d)'s argument stated in its own terms. **The gate's purpose was served and its form was
+not**: declining was visibly priced, but it was never put and refused in isolation, so a later reader
+must not read this status line as evidence that (d) was weighed alone. A blanket sign-off is the
+user's to give; mischaracterising it is not this file's to do.
+
+✅ **The premise was re-verified at `HEAD` (`505632c`, tree clean) before this line was written**, not
+taken from §2: `src/domain/recomputeNotice.ts`:100-103 still cites `recommend.tsx`:411-414 for the
+spinner condition, `app/(tabs)/recommend.tsx`:411 still reads
+`return Array.from(new Set(source.flat())).sort();`, and `docs/agents/domain.md`:65 still carries
+q5's `EntryStatusInput`:30. The sweep itself needed no re-run — the only commit since it ran is the
+one that wrote this file.
 
 > ⚠️ **THE TITLE IS A DELIBERATE ECHO OF PLAN 96 AND THE SHAPE IS THE SAME ONE LEVEL DOWN.** Plan 96
 > was *"the citation that resolves to the wrong plan"*: a `prd/N` number that reaches a real file
