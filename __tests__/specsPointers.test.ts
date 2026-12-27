@@ -20,8 +20,8 @@
 // stood, and 53KB as of 2026-12-19 -- and left behind a "Where to read" table of grep anchors,
 // because the point of the split is that a session reads the spec on demand instead of every time.
 //
-// That arrangement had two silent failure modes, and both of them typechecked. **There are now TEN
-// arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
+// That arrangement had two silent failure modes, and both of them typechecked. **There are now
+// ELEVEN arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
 // numbered essay and now sits beside the arm it describes, because a reader editing an arm is looking
 // at the arm. **The list below is one line each and nothing else; the "why" is at the arm.**
 //
@@ -35,6 +35,7 @@
 //   8. A document orders a tick where nothing can be ticked, or the two state documents disagree.
 //   9. This file opens a document its own opening sentence does not name.
 //  10. build_plan.md names what to build twice over, and the live answer is not the one on top.
+//  11. CLAUDE.md stops saying what the `N` in `prd/N` is, or says it twice.
 //
 // ⚠️ **Two of the six numbered entries were a SECOND HOME for an explanation that already existed.**
 // Entries 5 and 6 of the old list (arms 7 and 8) each duplicated a full banner comment sitting above
@@ -1733,5 +1734,155 @@ describe('build_plan.md names what to build in one place', () => {
     // Named in the failure message, so the repair is to the sentence and needs no second reading.
     expect(claims.map((c) => c.at).slice(1)).toEqual([]);
     expect(claims.filter((c) => !c.inPreamble).map((c) => c.at)).toEqual([]);
+  });
+});
+
+// **Arm 11 — the notation statement (prd/96 q2 (a), 2026-12-27).** plan 96 step 1 wrote into
+// CLAUDE.md's "What to build next, and where the plan lives" the one thing no document in this repo
+// had ever said: what the `N` in `prd/N` actually is. **Three sequences run here** — the round that
+// produced a PRD, the file it was written to, and the plan it specifies — and **29 of the 56 PRD
+// files on disk carry a number that names a real but DIFFERENT plan** (measured 2026-12-26, a floor
+// and not a pin). `prd/47` is plan 61 while `# Plan 47` is `prd/33`'s plan, and `prd/61` is plan 75
+// while `# Plan 61` is `prd/47`'s, so the two mis-resolve into each other with a real title, date and
+// state at the destination. **Arm 4 above is structurally blind to this**: it asks whether a citation
+// *resolves*, and a number that reaches the wrong plan resolves.
+//
+// **What this arm holds, and what it cannot.** It cannot check the mapping itself — that needs a
+// title match against `build_plan.md`'s headings read by a person (prd/96 edge case 1: a regex over a
+// PRD's own head reads `prd/86` as *"Plan 76"*, and six of the oldest PRDs have titles that drifted
+// from their plans'). What it holds is that **the statement is still there, in that section, once**,
+// and that it still carries the three things criteria 2 and 3 asked of it: all three sequences, the
+// route, and the convergence at `prd/80` that makes a reader of the recent files see aligned numbers
+// and infer the wrong rule.
+//
+// ⚠️ **The read is ANCHORED, and that is prd/96 edge case 6 taken from plan 95's scar.** Plan 95's
+// non-vacuity assertion searched `indexOf('// Reads ')` and fell through to the arm's own JSDoc,
+// which quoted the string — the sentinel appeared in the test that searched for it, and the
+// assertion passed on the test's own prose. **`^- \*\*` pins this to the start of a top-level
+// bullet**, so a sentence elsewhere that quotes the rule (plan 96's heading in build_plan.md does,
+// and so does this comment) cannot satisfy it. The corpus is CLAUDE.md alone for the same reason.
+//
+// **"Exactly one, in the section", on arm 10's shape.** A second copy is the defect plan 89 is
+// about, and the section test is what catches a copy that drifts out of the section it was put in --
+// so the two halves catch M4 and M5 respectively and neither catches the other's.
+//
+// **FIVE MUTATIONS, ALL FIVE CAUGHT — run 2026-12-27 against the live CLAUDE.md, restored from a
+// scratchpad byte copy after each one (43,434 bytes and 0 CRLF verified back every time; this file
+// is LF and `core.autocrlf=true` would flip it on a careless write-back).**
+//
+//   **M1 — delete the bullet outright.** CAUGHT, and **by BOTH halves, where this note first
+//   predicted the count alone** — `toHaveLength(1)` fails on zero sites and the content assertion
+//   fails on an empty bullet, so the one defect reads as two failures. That is noise rather than a
+//   hole and it is recorded instead of smoothed, on plan 94 M6's precedent: a wrong prediction about
+//   which half fires is the thing a mutation bar is for. This is the defect the arm exists for: the
+//   statement is prose, nothing imports it, and plan 83 cut 28% off this file on the ground that a
+//   further cut is available.
+//
+//   **M2 — delete the word `round` from the three-sequences sentence**, leaving two named. CAUGHT by
+//   the content assertion. **This is the mutation that matters most**, because criterion 2 says
+//   naming two is worse than naming none: the round's own pitch for this plan named two and was
+//   confidently wrong in the direction that made the problem look smaller.
+//
+//   **M3 — delete the route sentence** ("map a PRD to its plan by its TITLE..."). CAUGHT by the
+//   content assertion. A statement of the wrong route without the right one leaves a reader holding
+//   `prd/47` with nowhere to go, which is criterion 3.
+//
+//   **M4 — move the bullet, verbatim, into "The four documents this file points at"**, two sections
+//   down. GREEN on the count, CAUGHT by the in-section half. The section is where the notation is
+//   used most heavily and is the home q1 (a) picked; a reader of the deleted-citation paragraph two
+//   bullets below is the reader this is for.
+//
+//   **M5 — a second copy of the bullet lower in the same section.** CAUGHT by the count, with both
+//   line numbers in the failure message. prd/96 constraint 1 is that this adds sentences and not a
+//   section, and two copies is how a sentence becomes a section.
+describe("CLAUDE.md says what `N` in `prd/N` is, in one place", () => {
+  // Anchored to a top-level bullet opener, never a bare `indexOf` of the sentence (edge case 6).
+  // The emphasis is part of the pattern because every bullet in this section carries it, and the
+  // backticks are what make the token a notation rather than a letter.
+  const NOTATION_CLAIM = /^- \*\*`N` in `prd\/N`/gm;
+
+  /**
+   * The section plan 96 q1 (a) chose, delimited by shape: from its own `### ` heading to the next
+   * `---` rule, both of which are structure rather than the sentence under test. Returns byte
+   * offsets into CLAUDE.md so a claim's position can be tested against them without re-slicing.
+   */
+  function planLivesSection(): { text: string; start: number; end: number } {
+    const start = claudeMd.indexOf('\n### What to build next, and where the plan lives') + 1;
+    const below = claudeMd.slice(start).search(/^---$/m);
+    const end = below < 0 ? claudeMd.length : start + below;
+    return { text: claudeMd.slice(start, end), start, end };
+  }
+
+  /** Every anchored notation claim in CLAUDE.md, with its line, its bullet, and whether it is home. */
+  function notationClaims(): Array<{ at: string; bullet: string; inSection: boolean }> {
+    const { start, end } = planLivesSection();
+    const out: Array<{ at: string; bullet: string; inSection: boolean }> = [];
+    for (const m of claudeMd.matchAll(NOTATION_CLAIM)) {
+      const at = m.index ?? 0;
+      // A bullet runs to the next top-level bullet, or to the end of the file for the last one.
+      const rest = claudeMd.slice(at);
+      const next = rest.slice(1).search(/^- /m);
+      out.push({
+        at: `CLAUDE.md:${claudeMd.slice(0, at).split('\n').length}`,
+        bullet: next < 0 ? rest : rest.slice(0, next + 1),
+        inSection: at >= start && at < end,
+      });
+    }
+    return out;
+  }
+
+  // Non-vacuity, part one: the detector fires on the opener as written and on the rewordings a
+  // later edit might plausibly make, and NOT on a sentence that merely quotes it. The last three are
+  // the shapes plan 95's sentinel took -- indented, mid-sentence, and inside a comment -- and every
+  // one of them would have satisfied an unanchored read.
+  it('fires on a bullet and not on a quotation of one', () => {
+    const areClaims = [
+      "- **`N` in `prd/N` is the FILE's number, not the plan's** (plan 96, measured 2026-12-26). Three",
+      '- **`N` in `prd/N` names the file it was written to**, and three sequences run here',
+    ];
+    const areNot = [
+      "  - **`N` in `prd/N` is the FILE's number** -- a nested bullet, which is not the statement",
+      "CLAUDE.md says **`N` in `prd/N` is the FILE's number, not the plan's**, and the route is a title",
+      "// **`N` in `prd/N` is the FILE's number, not the plan's** -- quoted in a test's own header",
+      '> - **`N` in `prd/N` is the FILE\'s number** -- a blockquoted copy in build_plan.md',
+    ];
+    const fire = (s: string) => new RegExp(NOTATION_CLAIM.source, 'm').test(s);
+    expect(areClaims.filter((s) => !fire(s))).toEqual([]);
+    expect(areNot.filter(fire)).toEqual([]);
+  });
+
+  // Non-vacuity, part two: the corpus really is that section. The size assertions are FLOORS and
+  // deliberately slack (prd/95 constraint 5, and plan 92's and plan 93's wrong predictions were both
+  // in this half) -- the section was 5,559 characters / 5,599 bytes on 2026-12-27, measured by this
+  // arm's own slice, and the floor sits where it would no longer be the section at all. Both ends are named, so a renamed heading or a deleted rule is a
+  // readable failure rather than a silently empty corpus.
+  it('is reading the section the statement was put in', () => {
+    const { text, start, end } = planLivesSection();
+    expect(text.length).toBeGreaterThan(3000);
+    expect(end).toBeGreaterThan(start);
+    expect(text).toContain('### What to build next, and where the plan lives');
+    expect(text).toContain('`prd/N-name.md` holds what a step *is* and why');
+  });
+
+  it('states it once, in that section', () => {
+    const claims = notationClaims();
+    // Named in the failure message, so a second copy is repaired without a second reading.
+    expect(claims.map((c) => c.at).slice(1)).toEqual([]);
+    expect(claims.map((c) => c.at)).toHaveLength(1);
+    expect(claims.filter((c) => !c.inSection).map((c) => c.at)).toEqual([]);
+  });
+
+  it('names all three sequences, the route, and the convergence', () => {
+    const [claim] = notationClaims();
+    const bullet = claim?.bullet ?? '';
+    // Criterion 2: all three, because naming two is confidently wrong. Criterion 3: the right route,
+    // not only the wrong one. Constraint 2: the convergence, so a reader of the aligned recent files
+    // does not conclude their authors erred.
+    expect(bullet).toContain('**round**');
+    expect(bullet).toContain('**file**');
+    expect(bullet).toContain('**plan**');
+    expect(bullet).toMatch(/by its TITLE against/);
+    expect(bullet).toContain('`# Plan N —`');
+    expect(bullet).toContain('`prd/80`');
   });
 });
