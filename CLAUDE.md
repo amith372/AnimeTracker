@@ -159,9 +159,11 @@ moved. **A ratio of a past edit needs none**, describing an event rather than a 
 **a document here describes the REPO, never the deployed project** (plan 99 q1 (a), 2026-12-27): a
 schema or behaviour claim in `SPECS.md`, `GLOSSARY.md`, `DESIGN.md` or `docs/layout.md` is a claim
 about the tree, and a claim about what is *deployed* — which migrations are applied, which functions
-are live — belongs in `CHECKS.md`, carrying the date it was read. **`GLOSSARY.md`:188 is what forced
-this**: it said the dropped `series.drop_reason` column *"still exists unwritten"*, which was **true
-of production and false of the repo**, and until this rule existed neither reading was wrong. **The
+are live — belongs in `CHECKS.md`, carrying the date it was read. **`GLOSSARY.md`'s *Drop
+reasons* entry is what forced this**: it said the dropped `series.drop_reason` column *"still exists
+unwritten"*, which was **true of production and false of the repo** — so until this rule existed
+neither reading was wrong. **That clause is deleted** (plan 99 step 2); the entry's *Avoid* guidance
+stays. **The
 deploy order the rule implies lives in `docs/setup.md`** — which is also **the file a session is most
 likely to skip and most likely to need**: guardrail #1 stays here precisely because it must bind a
 session that never opens it.

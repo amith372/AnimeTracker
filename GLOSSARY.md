@@ -184,8 +184,7 @@ Why a show was abandoned: a **set** of fixed codes, never free text and never ju
 exist and any non-empty combination of them is a legal answer, de-duplicated and held in the codes'
 own drawing order rather than alphabetically (`src/domain/dropReason.ts`). Stored as
 `series.drop_reasons`, a jsonb array. They reach the taste profile and never the ranker.
-_Avoid_: drop reason, singular (it was one code until plan 40, 2026-11-25, and the old
-`series.drop_reason` column still exists unwritten)
+_Avoid_: drop reason, singular.
 
 **Drop point**:
 A coarse bucket for how far in a show was abandoned — none, early, half, most. Coarse on purpose,

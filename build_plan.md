@@ -137,10 +137,14 @@ check the user runs, and stop.
 > deleted", below.
 >
 > **Four of them go together in one sitting:** `AX`, `BB` and `AM`'s re-run are **one migration
-> push** (three pending files), and `AZ` is the same plan as `AX`. **`AR` and `AQ` are the same
-> page at the same two widths.** **`AS` has an ordering trap** — its "before" must be read off the
-> **installed** app before a rebuild, because the old ranking exists nowhere else; say so first,
-> not last. **`AW` is the opposite trap**: its "before" can no longer be measured at all, so it
+> push**, and `AZ` is the same plan as `AX`. ⚠️ **No count of the pending migrations is written
+> here** (plan 99 q3 (a), 2026-12-27) — it is a figure about the *remote*, which goes wrong without
+> anyone touching this repo. Read it with `npx supabase migration list --remote`; `CHECKS.md` holds
+> the last dated reading, and `docs/setup.md`'s *Deploy order* section holds the order. This line
+> said *"three pending files"* from 2026-11-27 until today, by which time **six** were pending.
+> **`AR` and `AQ` are the same page at the same two widths.** **`AS` has an ordering trap** — its
+> "before" must be read off the **installed** app before a rebuild, because the old ranking exists
+> nowhere else; say so first, not last. **`AW` is the opposite trap**: its "before" can no longer be measured at all, so it
 > asks only for the after.
 >
 > ### The open question nobody should keep working around
