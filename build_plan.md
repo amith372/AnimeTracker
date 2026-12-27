@@ -41,7 +41,8 @@ check the user runs, and stop.
 > **PLAN 98 IS NOW THE THIRD LIVE ANSWER — SIGNED OFF 2026-12-27, ALL SEVEN QUESTIONS AS RECOMMENDED**, its
 > step-0 gate (q1) having been asked **alone** as `prd/98` §8 requires, and the premise re-verified in the
 > working tree before it was put. q1 (a) correct `SPECS.md` §2's mapping bullet **and** state the arc-tick
-> rule once in §2, naming `isTickableOnAdd` as the single predicate; q2 (a) one arm in
+> rule once in §2, naming `isTickableOnAdd` — which q1 and criterion 2 both called *“the single
+> predicate”* and **step 1 found is one of THREE**, the rule being a capability rule; q2 (a) one arm in
 > `__tests__/specsPointers.test.ts` asserting that the bullet and `importStatus.ts` name the same
 > predicate; q3 (a) **no mechanism** — §2.1's two-command instrument is recorded in the Standing-lessons
 > entry instead; q4 (a) leave `SPECS.md`:84 alone; q5 (a) accessibility stays out of `SPECS.md`'s scope;
