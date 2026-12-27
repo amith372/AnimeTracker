@@ -134,6 +134,8 @@ is there.
 
 ### 2.3 The cut that predicts it, and it is not the citing file
 
+⚠️ **FALSIFIED BY §8 STEP 1, 2026-12-27 — READ THIS SECTION AS THE REASONING THAT PRODUCED THE RULE, NOT AS A LIVE FINDING.** On the complete 94-citation population **six wrong citations have an append-only target**, so *“not one of the sixteen has an append-only target”* below is true only of the 36 this section measured. **The cut survives as a tendency and fails as a rule**, and q1's amended wording no longer depends on it. The figures here are left unedited on purpose: they are what was measured, and the correction belongs beside them rather than over them.
+
 **Sort by what is being cited rather than by who is citing, and the finding becomes a rule.**
 
 - **Target is an append-only file (a migration): 5 citations, 5 correct.** A migration is never
@@ -339,6 +341,12 @@ the working tree after the landing and is still free** (q7).
 ### q1 — ASKED ALONE, as a step-0 gate. What is fixed, and does a rule come with it?
 
 The decision this plan turns on, and the only one that changes whether there is a plan.
+
+⚠️ **AMENDED 2026-12-27, AFTER THE SIGN-OFF AND AFTER STEP 1 LANDED: (a)'s RULE IS RESTATED, BECAUSE STEP 1 FALSIFIED THE PREMISE IT WAS BUILT ON.** The signed rule was *“a citation whose target is edited in place carries no line number; a citation into an append-only file may”*, resting on §2.3's cut. **The completed sweep found six wrong citations with an append-only target**, and that the premise fails twice over: append-only protects a line from *drifting*, never from being wrong **when written**, and this repo's migrations are not append-only in their comments (`20260807000000_series_schema.sql`: five commits; one is titled *“three citations in migrations, fixed in place”*). **The amended rule is target-independent and self-verifying:**
+
+> **A citation names what it points at — an identifier, a quoted phrase, a heading. A line number may ride along as an aid to finding it, but is never the identification itself.**
+
+**Why this one and not a flat ban:** it catches all 52, the six append-only ones included, *and* it leaves §9's case alive — a session citing one exact line of a 900-line screen may still do so, provided the sentence says what is there. A reader who finds the name at a different line learns the number drifted; a reader given a bare number learns nothing. **It is also what makes an arm possible**: q2's arm looks for an adjacent *name*, not for a number, so it does not go stale with the line — which was constraint 3's whole objection. **Step 3 writes this sentence; the options below are the text as signed off, kept for the record.**
 
 - **(a) Fix all sixteen, and write the rule as one sentence. ← recommended.** Repair by *describing*
   where the name alone identifies the thing (edge case 8), and by re-pointing where the line is
