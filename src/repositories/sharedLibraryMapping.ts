@@ -121,7 +121,7 @@ export function sharedLibraryHeading(displayName: string | null | undefined): st
  *
  * It also stamps each row's `key`, which is the one piece of information in a `SharedSeries` that
  * is not in the payload. **What makes a position usable as an identity is that the server orders:**
- * `supabase/functions/shared-library/index.ts`:122 ends the series select with `.order('title')`,
+ * `supabase/functions/shared-library/index.ts` ends the series select with `.order('title')`,
  * so the same library yields the same order on every call. That matters rather than being academic
  * — `useSharedLibrary` sets no `refetchOnWindowFocus` override and so inherits the `true` in
  * `queryClient.ts`, meaning this page really does re-fetch while someone is reading it. **If that

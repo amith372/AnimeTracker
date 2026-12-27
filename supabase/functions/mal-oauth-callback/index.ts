@@ -166,8 +166,8 @@ Deno.serve(async (req) => {
 
   // **The two sentences this function is allowed to fail with** (plan 52 step 3, prd/38 success
   // criterion 3). Whatever `finishError` is handed is shown to the user *verbatim*: it rides the
-  // redirect as a URL parameter, app/auth.tsx:34 forwards it to the login screen as `error`, and
-  // login.tsx:76 renders that string as-is. That path is the one failure in the whole app that
+  // redirect as a URL parameter, app/auth.tsx's `router.replace` forwards it to the login screen as
+  // `error`, and login.tsx renders that string as-is in its error `<Text>`. That path is the one failure in the whole app that
   // bypasses src/repositories/errorMessage.ts' rule — a backend `message` is written for a
   // developer, tells the user nothing they can act on, and leaks schema detail into the UI —
   // because a URL parameter never passes through userFacingMessage().

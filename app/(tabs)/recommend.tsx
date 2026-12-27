@@ -168,7 +168,8 @@ export default function RecommendScreen() {
   //
   // "Reuse the existing notice slot" (q2(a)) read literally means writing this sentence into
   // `recomputeMessage`, and that would have re-created the symptom the plan exists to remove: the
-  // header renders a spinner for as long as `recomputeMessage` is non-null (:474-478), so a
+  // header renders a spinner for as long as `recomputeMessage` is non-null (its own
+  // `state.kind === 'LOADING' || recomputeMessage !== null` branch), so a
   // *persistent* failure line there keeps a spinner where the refresh button belongs until the
   // next load — and under q5(a) a failure notice is persistent by design. **The slot is shared;
   // the state is not.** Nothing but this separation makes criterion 2 reachable.
@@ -216,7 +217,7 @@ export default function RecommendScreen() {
    * nothing at all: no `FAILED` event, no handler here, and no global rejection handler anywhere in
    * the app. A first load therefore sat on "Loading..." forever with no retry, and a refresh left
    * the header's `ActivityIndicator` permanently where the refresh button belongs, because the
-   * spinner is rendered for as long as `recomputeMessage` is non-null (:411-414) and only the
+   * spinner is rendered for as long as `recomputeMessage` is non-null (the header branch below) and only the
    * `READY`/`FAILED` branches ever cleared it. The screen could not be retried without navigating
    * away from it.
    *

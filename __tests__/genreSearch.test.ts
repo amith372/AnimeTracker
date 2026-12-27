@@ -54,7 +54,7 @@ describe('filterGenres', () => {
 
   it('returns the same array identity for an empty or whitespace query', () => {
     // Identity, not equality: the screen's stale-selection effect keys on `genreOptions`, and a
-    // fresh array every render is how a no-op becomes a re-render loop (recommend.tsx:278-283).
+    // fresh array every render is how a no-op becomes a re-render loop (recommend.tsx's stale-selection effect).
     expect(filterGenres(genres, '')).toBe(genres);
     expect(filterGenres(genres, '   ')).toBe(genres);
   });

@@ -162,7 +162,7 @@ export const colors = {
   bandTint: 'rgba(87,66,45,0.05)',
   // The app icon's own gradient, as the wordmark draws it (src/components/web/WebSidebar.tsx).
   // **Pinned in both appearances on purpose**: this is the mark, and the mark is the app icon
-  // (DESIGN.md:146 use 1) — an icon that changes with the system appearance is a different icon.
+  // (DESIGN.md's **Control Blue** entry, use 1) — an icon that changes with the system appearance is a different icon.
   // The "AT" mark itself is assets/mark.webp - the store icon's own artwork, cut to drawn size
   // (src/components/AtLogoMark.tsx) - and cannot drift at all; this token is the wordmark beside
   // it, which has to match it.

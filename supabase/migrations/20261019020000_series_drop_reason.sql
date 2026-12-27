@@ -16,7 +16,8 @@
 --  - LOST_INTEREST is the honest common case that is *no verdict on the show*. Without it people
 --    pick BORING for it, and BORING stops meaning anything.
 --
--- `text` + `check`, matching manual_status's own shape (20260807000000_series_schema.sql:24) rather
+-- `text` + `check`, matching manual_status's own `text` + `check` in
+-- 20260807000000_series_schema.sql rather
 -- than a Postgres enum, which would need a migration per added value. The check rides on the
 -- `add column if not exists`, so re-running this file skips both together — and the constraint is
 -- unnamed for the same reason manual_status's is: consistency with the column it is modelled on.
@@ -42,7 +43,8 @@ alter table public.series
 grant select, insert, update, delete on public.series to authenticated;
 grant select, insert, update, delete on public.series to service_role;
 
--- add_series enumerates its insert columns by name (20260812000000_direct_postgres.sql:127), so a
+-- add_series enumerates its insert columns by name (its `insert into public.series` in
+-- 20260812000000_direct_postgres.sql), so a
 -- reason chosen in the Add dialog's Dropped path would be dropped on the floor without this —
 -- which is precisely the half of step 5 most likely to fail silently, since the row would insert
 -- successfully and simply arrive with no reason on it.

@@ -735,7 +735,7 @@ export default function SeriesDetailScreen() {
           indicator hidden on top of that.
           Two fixes, deliberately not a third: scroll the active chip into view on mount, and show
           the scroll indicator (`persistentScrollbar` matches the Library's filter row, which
-          solved the same problem at app/(tabs)/index.tsx:602-607). **Not** reordering the choices
+          solved the same problem with the same prop in app/(tabs)/index.tsx). **Not** reordering the choices
           to put the active one first — that re-opens what statusChipLabels.ts argues, moves a
           control the user has learned, and would change the wide register too, where all five
           render as a stacked column with nothing clipped and the order is a reading order. */}

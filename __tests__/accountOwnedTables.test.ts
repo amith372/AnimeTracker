@@ -68,7 +68,7 @@ const EXCLUDED: Readonly<Record<string, string>> = {
  */
 const NULLABLE_USER_ID: Readonly<Record<string, string>> = {
   mal_oauth_sessions:
-    'Null for the "sign in with MAL" variant — there is no Supabase session yet when that flow starts (20260807000002_mal_accounts.sql:46-48). Those rows cascade from nothing and match no `.eq(\'user_id\', …)`, so no account deletion can ever reach them. The `prune-oauth-transients` cron job is what removes them, on age rather than on ownership.',
+    'Null for the "sign in with MAL" variant — there is no Supabase session yet when that flow starts (see the nullable `user_id` on `mal_oauth_sessions` in 20260807000002_mal_accounts.sql). Those rows cascade from nothing and match no `.eq(\'user_id\', …)`, so no account deletion can ever reach them. The `prune-oauth-transients` cron job is what removes them, on age rather than on ownership.',
 };
 
 /** One `create table` the migrations declare, and whether it carries a sweepable `user_id`. */

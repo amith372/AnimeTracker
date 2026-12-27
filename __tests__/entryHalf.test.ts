@@ -50,7 +50,7 @@ describe('entryHalf', () => {
     expect(entryHalf('MOVIE')).toBe('movies');
   });
 
-  // The fail-soft arm, and why it does not throw: `supabase/functions/shared-library/index.ts`:55
+  // The fail-soft arm, and why it does not throw: `supabase/functions/shared-library/index.ts`
   // sends `kind` as a bare `string` out of Postgres, while the payload type on the client calls it
   // an `EntryKind`. So a stranger reading a shared library can be handed a kind this build has
   // never heard of, and `prd/40`'s edge case says that must not crash their page.

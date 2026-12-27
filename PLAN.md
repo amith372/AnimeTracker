@@ -163,7 +163,7 @@ and may have drifted a few lines; re-check on pickup rather than trusting them e
      currently re-renders every visible row.
 2. ~~**`useCatchUp()` is unmemoized and is the root cause of a bug already documented in-repo**~~
    — **FIXED, and this entry is kept only because the Suggested order below sent four months of
-   readers to it.** The `useMemo` is at `RecommendationRepository.ts`:106. The finding as written was
+   readers to it.** The `useMemo` is in `useCatchUp`, in `RecommendationRepository.ts`. The finding as written was
    right; it is simply no longer true. Original text:
    `src/repositories/RecommendationRepository.ts`'s `useCatchUp` calls `getCatchUpEntries(allSeries)`
    directly in the render body with no `useMemo`, producing a new array reference every render even
@@ -197,7 +197,7 @@ native-stack-backed `Stack`/`Tabs`. `Pressable` used consistently, never `Toucha
 
 ### Suggested order
 ⚠️ **#2 IS ALREADY FIXED — do not start here.** `useCatchUp` memoizes
-(`src/repositories/RecommendationRepository.ts`:106, `useMemo(() => getCatchUpEntries(series), [series])`,
+(`useCatchUp` in `src/repositories/RecommendationRepository.ts`, `useMemo(() => getCatchUpEntries(series), [series])`,
 with the bug named in its own comment), and `build_plan.md`'s register has recorded it as fixed for
 weeks while this paragraph went on recommending it — the two documents disagreed, which is the whole
 reason this file was swept on 2026-12-15. **Start at #1 instead.** The original order read: fix #2

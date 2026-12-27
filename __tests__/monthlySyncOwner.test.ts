@@ -8,7 +8,8 @@
 //
 // Plan 63 step 2, prd/49-the-season-that-cannot-be-written.md q5(a). What it guards:
 // `mal-monthly-sync`'s new-season insert built nine keys and no `user_id`, against a column that
-// is `not null` with no default (20260807000000_series_schema.sql:40) and no trigger to fill it —
+// is `not null` with no default (`series.user_id`, in 20260807000000_series_schema.sql) and no
+// trigger to fill it —
 // so the one write that feature performs raised 23502 every time, and the `NEW` badge
 // (`new_season_available = true`, written only on the line *after* that insert) had never once
 // been drawn from real data. **It is the only server-authored library write in the app**: every

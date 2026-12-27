@@ -33,7 +33,7 @@ export type EntryHalf = 'seasons' | 'movies';
  * for the episode-count sites as well as the counting ones.
  *
  * Deliberately **not** a third half: `prd/40` q1 took "report only", and a third `EntryKind` was
- * declined there (it makes `GLOSSARY.md`:110's headword false, turns `WATCHED_PARTIAL`'s four
+ * declined there (it makes `GLOSSARY.md`'s **Watched** headword false, turns `WATCHED_PARTIAL`'s four
  * numbers into six across nine files, and needs a migration this machine cannot read back).
  */
 export function entryHalf(kind: EntryKind): EntryHalf {
@@ -54,7 +54,7 @@ export function entryHalf(kind: EntryKind): EntryHalf {
  *
  * At runtime it **fails soft rather than throwing**, and that is deliberate. A kind can reach the
  * domain from outside the type system: the share page's payload types `kind` as `EntryKind`, but
- * `supabase/functions/shared-library/index.ts`:55 sends a bare `string` straight out of Postgres,
+ * `supabase/functions/shared-library/index.ts` declares `EntryRow.kind` a bare `string` out of Postgres,
  * so a column value this build has never heard of lands in a stranger's browser. `prd/40`'s edge
  * case is explicit that it "must not crash a stranger's page". Counting it with the seasons is
  * **exactly what every one of the fifteen sites did before this function existed** (`kind !==

@@ -31,8 +31,8 @@
 const SEASONS: string[] = ['winter', 'spring', 'summer', 'fall'];
 
 /**
- * The one ranking type this app sends. `app/(tabs)/discover.tsx`:70 is the only `RANKING` call
- * site and it sends `'all'`; nothing else produces one. Deliberately an allowlist of what we ask
+ * The one ranking type this app sends. `app/(tabs)/discover.tsx`'s `ranking-all` section is the
+ * only `RANKING` call site and it sends `'all'`; nothing else produces one. Deliberately an allowlist of what we ask
  * for rather than MAL's documented set, which `docs/research/` does not record at all.
  */
 const RANKING_TYPES: string[] = ['all'];

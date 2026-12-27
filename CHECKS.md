@@ -379,12 +379,13 @@ does not track — and 14 got a MAL password typed at a keyboard. Both are the u
   **Left: `import` and `new-shows`.** 2026-11-12 reached `new-shows` on the emulator, but only in
   its **empty** state (see check 13), which is not what this line is about — and this is a
   **full-width** check, so it belongs in a browser anyway. `import` stays unreachable on an account
-  that has already imported: `app/(tabs)/index.tsx:345` routes it straight past.
+  that has already imported: the library gate's `!hasImported` redirect (now
+  `src/components/library/useLibraryGate.tsx`) routes it straight past.
   *(The line said "four screens" and there are five. Corrected 2026-11-12 to name them: a count
   cannot say which screen it is short of.)*
 
   **2026-11-13, one thing settled and one ruled out.** Both routes **are** reachable by URL on the
-  web build (`/onboarding/import`, `/onboarding/new-shows`) — `app/(tabs)/index.tsx:348` only
+  web build (`/onboarding/import`, `/onboarding/new-shows`) — the library gate only
   decides where a *cold start* goes, it does not block the route — so this check does not need the
   router to cooperate, just a session with a MAL list. On a **guest** both render the error state
   cleanly: "Error while fetching your list: MyAnimeList is not linked to this account." with a
@@ -463,7 +464,7 @@ unverified, and what still nets each one, is recorded under the same heading in
   The key-swap half: with `GROQ_API_KEY=invalid` and both model functions redeployed, **“For you”
   showed “The model provider refused the request (401).”** — the function’s own sentence carrying
   the provider’s status, not a generic error. It reaches the screen because both functions return
-  **502** for a provider refusal and `isUserFacingEdgeStatus` (`src/repositories/errorMessage.ts:76`)
+  **502** for a provider refusal and `isUserFacingEdgeStatus` (`src/repositories/errorMessage.ts`)
   passes every 4xx/5xx but 500 through verbatim. The stored profile stayed drawn above it, which is
   the degrade path working rather than a stale card. **Worth carrying forward:** *unsetting* the key
   is a different path with a different sentence and no status (“no model key is configured”, 503),
@@ -501,7 +502,8 @@ unverified, and what still nets each one, is recorded under the same heading in
   (narrow) after only ~400–480ms of empty body, while `series`/`series_entries` were not even issued
   until **60.4s** (the `PERIODIC_MS` backstop) and answered at **66.8s** — i.e. it **painted ~65s
   before the network answered, then refreshed**. Two things worth carrying forward: the brief
-  spinner is the **MAL-link gate** (`index.tsx:312`, not on the allowlist, one round trip per cold
+  spinner is the **MAL-link gate** (`useMalLinkStatus`, now read by
+  `src/components/library/useLibraryGate.tsx`; not on the allowlist, one round trip per cold
   start), and **a run that watches less than 60s will wrongly report "never refreshes"**, because
   `staleTime: Infinity` means nothing refetches on mount.
   **Phase two, both widths:** guest #1 (6 shows + a live share link) → guest exit → guest #2, text
@@ -1943,9 +1945,9 @@ reason to read each of these for what it actually needs before assuming it needs
   is now vague where it used to be specific. Being wrong is the defect; being empty is not the fix.
 
   **Two more that rode along, worth a glance but not the point.**
-  [src/account/accountRepository.ts:167](src/account/accountRepository.ts#L167) and
-  [src/account/guestMode.ts:32](src/account/guestMode.ts#L32) are supposed to agree with each other
-  about `useIsGuest` now — one of them used to call it reactive and the other called it not, with the
+  [src/account/accountRepository.ts](src/account/accountRepository.ts)'s note on the session-derived
+  hook and [src/account/guestMode.ts](src/account/guestMode.ts)'s `useIsGuest` are supposed to agree
+  with each other now — one of them used to call it reactive and the other called it not, with the
   "not" resting on a storage API this app stopped using. And
   [supabase/migrations/20260807000000_series_schema.sql:3-11](supabase/migrations/20260807000000_series_schema.sql#L3-L11)
   is corrected in place, which is allowed for a comment and never for DDL.
@@ -3083,7 +3085,8 @@ reason to read each of these for what it actually needs before assuming it needs
   - **Pass:** *"1 series have new seasons"*, the season back in the list, **and a `NEW` badge on the
     tile** — all three. The badge matters as much as the row: it is written on the line *after* the
     insert that was failing, so it has never fired from real data. And because the app's library
-    read is itself owner-scoped (`AnimeRepository.ts`:49-50), the season merely *appearing* proves
+    read is itself owner-scoped (both `.eq('user_id', userId)` calls in `AnimeRepository.ts`), the season merely
+    *appearing* proves
     the id written is yours — **no confirming `select` belongs in this check**, and none should be
     run.
   - **Fail:** *"Couldn't check for new seasons. Try again."* — today's symptom, unchanged.
@@ -3107,7 +3110,8 @@ reason to read each of these for what it actually needs before assuming it needs
   matches nothing in this repo.
 
   **The mutation half, if you want it yourself** (Claude already ran it): delete the
-  `user_id: userId` line at `supabase/functions/mal-monthly-sync/index.ts`:131, re-run, and the
+  `user_id: userId` line from the new-season insert in
+  `supabase/functions/mal-monthly-sync/index.ts`, re-run, and the
   failure should print `["series_id", "mal_id", "kind", "order_index", "title", "episode_count",
   "watch_state", "airing_status", "updated_by_device_id"]` — the nine keys of the original defect,
   verbatim — then `git checkout` the file. **Failure is a red suite on the unmodified tree, or a
@@ -3452,15 +3456,16 @@ reason to read each of these for what it actually needs before assuming it needs
   report: *"the filter is no longer selected, its back to all, the search is empty and its back to
   the top of the library with no filters basically"*.
 
-  **That contradicts the code.** `app/(tabs)/index.tsx:134-143` documents, with a shipped bug as its
-  evidence, that the Library stays mounted when a screen opens over it — so its filter and search
+  **That contradicts the code.** `app/(tabs)/index.tsx`'s own comment documented then, with a shipped
+  bug as its evidence, that the Library stays mounted when a screen opens over it — so its filter and search
   should have survived. They did not. **Plan 43's central premise is overturned and scroll
   restoration is off the table**: putting someone back at row 200 of a list that has lost its filter
   is worse than leaving it alone. Plan 43 step 2a (check P) is what picks the cause.
 
   *The count lens was deliberately left out of this check, though plan 43 step 2 listed it: the
   "Count" control only renders when the status filter is `WATCHED_PARTIAL`
-  (`app/(tabs)/index.tsx`:590 and :770), so including it would have forced the filter to one
+  (its two `statusFilter === 'WATCHED_PARTIAL'` guards in `app/(tabs)/index.tsx`), so including it
+  would have forced the filter to one
   specific value for no extra information.*
 
 - [x] **P. RUN 2026-11-15 — "everything comes back."** The browser's Back button restores the

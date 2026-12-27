@@ -3,14 +3,15 @@
 --
 -- **What had no constraint.** `series_entries.user_id` is denormalized from `series.user_id` so
 -- that RLS on the table is a flat `auth.uid() = user_id` check with no join
--- (20260807000000_series_schema.sql:39-41). Nothing tied the two together. The column pointed at
+-- (20260807000000_series_schema.sql says exactly that, on the column itself). Nothing tied the two together. The column pointed at
 -- `auth.users` and the row pointed at its parent series, and no constraint said those two had to
 -- agree about who owns the row.
 --
 -- **Why that is worse than an inconsistency.** The app's library read is owner-scoped — both
--- tables filtered `.eq('user_id', userId)` (src/repositories/AnimeRepository.ts:49-50). The public
+-- tables filtered `.eq('user_id', userId)` (both `.eq` calls in src/repositories/AnimeRepository.ts's library read). The public
 -- share page reads entries through a PostgREST **embed**, `series_entries(kind, order_index, …)`
--- hung off the series select (supabase/functions/shared-library/index.ts:50-52), which resolves on
+-- hung off the series select (`LIBRARY_SELECT` in supabase/functions/shared-library/index.ts), which
+-- resolves on
 -- the `series_id` foreign key and **never consults the entry's `user_id` at all**. So a row whose
 -- two owners disagree is **invisible to its owner and visible to strangers** — the share page would
 -- show an entry that its own owner cannot see in the app. The two readers disagreed about which

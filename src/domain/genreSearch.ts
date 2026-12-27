@@ -41,8 +41,8 @@ export function showsGenreSearch(genreCount: number): boolean {
  * An empty or whitespace-only query returns the input **array identity unchanged**, not a copy.
  * `GenreFilterControl` maps over this, and the screen's stale-selection effect depends on
  * `genreOptions`, so handing back a fresh array on every keystroke-free render is the kind of thing
- * that turns a no-op into a re-render — the same `Object.is` bail-out `recommend.tsx`:278-283
- * already relies on.
+ * that turns a no-op into a re-render — the same `Object.is` bail-out
+ * `recommend.tsx`'s stale-selection effect already relies on.
  */
 export function filterGenres(genres: string[], query: string): string[] {
   const needle = query.trim().toLowerCase();

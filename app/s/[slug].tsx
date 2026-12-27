@@ -159,7 +159,7 @@ function SharedListPage() {
     }
     // The whole library's two backlogs, accumulated **within** each half and never across them.
     // This line read "7 of 18 seasons and films watched" until 2026-10-21 — one fraction over both
-    // halves, which is the collapse DESIGN.md:416 bans and the meter below it was fixed for on
+    // halves, which is the collapse DESIGN.md's two-headed-halves rule bans and the meter below it was fixed for on
     // 2026-10-18. A stranger reading a summed figure cannot tell five finished seasons with three
     // outstanding films from a show abandoned half way, and this page is the one surface a
     // stranger sees. Worded by `progressPhrase`, the same function every other rollup in the app

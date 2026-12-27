@@ -20,8 +20,8 @@
 --     -- so once the grant was in place the write raised 23502 instead, and the run still 500'd.
 --     Fixed by plan 63 step 1 in `mal-monthly-sync/index.ts`, deployed 2026-11-23 and verified
 --     2026-11-24: that was the first time the feature ever wrote a row. **The comment is edited and
---     the DDL is not**, which is this repo's rule for an applied migration (the precedent is
---     `src/repositories/apiCache.ts`:19-27).
+--     the DDL is not**, which is this repo's rule for an applied migration (the precedent is the
+--     corrected header on `src/repositories/apiCache.ts`' generic cache-first read).
 --
 --     **The lesson worth more than the fix:** the button completed cleanly on 2026-10-18 and that
 --     was read as proof. It was not -- a run that discovers no new season never reaches the insert

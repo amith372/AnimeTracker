@@ -24,7 +24,7 @@
  * pre-filter*. That is the right condition for the standing clause — a filtered-to-nothing list
  * still **has** a previous list, and filter emptiness has its own `EmptyList` with "Clear
  * filters" — but it cannot also decide the terminal case, because `fetchRecommendations` stores an
- * empty list deliberately (`recommend.tsx`:122-123) and renders it READY. An empty-but-honest
+ * empty list deliberately and renders it READY. An empty-but-honest
  * READY list and a first load with nothing on screen both have a count of zero, and edge case 4
  * says the first of those must never become an error view. One tri-state says both facts once
  * (decided with the user, 2026-11-29); two booleans would have admitted a combination that cannot
@@ -88,19 +88,20 @@ export const LIST_FROM_LAST_TIME = 'This is the list from last time.';
  *    behaviour the `FAILED` branch already had for `!keepVisible`. This is the one case where
  *    `requested` is deliberately ignored, and ignoring it is what keeps a cold tab from sitting on
  *    "Loading..." forever.
- * 2. **An unrequested run never speaks** (q3(a)). The staleness recompute at `recommend.tsx`:238
+ * 2. **An unrequested run never speaks** (q3(a)). The staleness recompute `recommend.tsx` makes on arrival
  *    runs underneath a stored list nobody asked to refresh; greeting a user who has just opened
  *    the screen with an error about work they did not ask for is chrome they cannot act on, and the
  *    list they came for is rendered and usable.
  * 3. **A requested run that had a list says so in one line, and the list stays.** `keepVisible`
  *    exists because "the list that is there is still the best answer we have until a better one
- *    arrives" (`recommend.tsx`:181-185), so nothing here may replace it — which is why the answer
+ *    arrives" (quoting `recommend.tsx`), so nothing here may replace it — which is why the answer
  *    is a notice rather than the `LoadFailure` component that already exists.
  *
  * The caller renders a `NOTICE` in its **own** state, in the slot `recomputeMessage` shares
  * (`prd/45`'s finding 1): the header shows a spinner for as long as `recomputeMessage` is non-null
- * (`recommend.tsx`:411-414), so writing a persistent sentence into that variable would keep a
- * spinner where the refresh button belongs and re-create the symptom this plan exists to remove.
+ * (`recommend.tsx`'s header branch on `recomputeMessage !== null`), so writing a persistent
+ * sentence into that variable would keep a spinner where the refresh button belongs and
+ * re-create the symptom this plan exists to remove.
  *
  * Returning a value rather than writing anything is also what makes edge case 1 free: a rejection
  * and a `FAILED` event for the same run both compute a notice, the second writer wins, and no line

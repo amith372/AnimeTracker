@@ -218,7 +218,7 @@ describe('the figure the Library header replaced does not come back', () => {
 
   it('no longer tallies watched entries across both halves', () => {
     // "136 entries watched": one number over seasons and films together, with no denominator at
-    // all — the collapse DESIGN.md:416 bans, and the figure the share page itself was fixed for on
+    // all — the collapse DESIGN.md's two-headed-halves rule bans, and the figure the share page itself was fixed for on
     // 2026-10-21. `libraryTotals` + `progressPhrase` answer for it now.
     expect(library.includes('watchedEntryCount')).toBe(false);
     expect(library.includes('entries watched')).toBe(false);

@@ -3,7 +3,8 @@
 --
 -- `api_cache_key_shape` (20260812000000_direct_postgres.sql:28) allows exactly
 -- `^(detail|recs):v[0-9]+:[0-9]+$`. `getTitleResolutionCached` writes
--- `resolve:v1:<normalized title>` (src/repositories/apiCache.ts:257), which matches neither the
+-- `resolve:v1:<normalized title>` (`getTitleResolutionCached` in src/repositories/apiCache.ts; the
+-- version segment has since gone to v2), which matches neither the
 -- prefix alternation nor the trailing digits — so **every** title-resolution write has been
 -- rejected with a 23514 since the day that cache was added, and the table has never held one
 -- `resolve:` row.

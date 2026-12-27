@@ -58,7 +58,7 @@ describe('where a status dot is drawn', () => {
     // across them — one control in two layouts is the thing, wherever the two halves now live.
     const library = read('app/(tabs)/index.tsx') + read('src/components/library/WebFilterRow.tsx');
     // The wide column's row, and the phone chip row's function icon source — one control, one
-    // encoding, against DESIGN.md:104's "one system wearing two layouts".
+    // encoding, against DESIGN.md's "one system wearing two layouts".
     expect(library).toContain('<View style={[styles.webFilterDot');
     expect(library).toContain('styles.filterChipDot');
     // Both read the same hue from the same function, and both give `All` the unchecked grey rather

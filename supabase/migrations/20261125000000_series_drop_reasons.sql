@@ -88,7 +88,8 @@ update public.series
   where drop_reason is not null
     and drop_reasons is null;
 
--- add_series enumerates its insert columns by name (20260812000000_direct_postgres.sql:127), which
+-- add_series enumerates its insert columns by name (its `insert into public.series` in
+-- 20260812000000_direct_postgres.sql), which
 -- is why 20261019020000 already had to replace this whole body once. Left alone it would insert a
 -- row **successfully, with no reasons on it** — the one failure in this step with no symptom at
 -- all, which is why __tests__/dropReason.test.ts carries a clause for it rather than trusting this

@@ -159,7 +159,8 @@ export function acceptedCurrentVersion(version: number | null): boolean {
  * the earliest stamp protects is the §4(b) records duty (prd/18 criterion 2, prd/35 criterion 3),
  * not a line on a screen. That is also why losing it would go unnoticed. This comment said "the
  * very screen that reports that date back to the user" until plan 49 measured it;
- * app/(tabs)/index.tsx:375, the call site, had it right. Making the flush conditional on the
+ * the call site had it right (`app/(tabs)/index.tsx` then,
+ * `src/components/library/useLibraryGate.tsx` since plan 97 step 4 moved the gate into a hook). Making the flush conditional on the
  * *account* not being at the current version, rather than on the device having a record, is the
  * difference.
  *

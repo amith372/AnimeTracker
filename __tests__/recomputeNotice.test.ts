@@ -59,7 +59,7 @@ describe('recomputeNotice — the six states', () => {
     // A Retry press from the ERROR view: requested, and still nothing on screen to protect.
     [true, 'NONE', { kind: 'TERMINAL', message: CAUSE }, 'Retry pressed from the error view'],
 
-    // q3(a). The staleness recompute at recommend.tsx:238 runs underneath a stored list nobody
+    // q3(a). The staleness recompute recommend.tsx makes on arrival runs underneath a stored list nobody
     // asked to refresh. Edge case 4 is the EMPTY half: a valid empty READY list stays an empty
     // list, not an error view, when a recompute underneath it fails.
     [false, 'EMPTY', { kind: 'SILENT' }, 'nobody asked, and an empty list is a true answer'],

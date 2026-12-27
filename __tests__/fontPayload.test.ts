@@ -192,7 +192,8 @@ describe('first paint waits on the title face and nothing else', () => {
 
   it('every face SeriesTitleText can draw is in the blocking map', () => {
     // This is criterion 4 in executable form, and it reads the component rather than trusting the
-    // family names: DESIGN.md:243 says any text naming a show renders through SeriesTitleText, so
+    // family names: DESIGN.md's Title Font Rule says any text naming a show renders through
+    // SeriesTitleText, so
     // whichever families *it* uses are the ones that must be right at the first frame. A failure
     // here means either the gate was split the wrong way round or the Title Font Rule was broken.
     const families = familyMap();

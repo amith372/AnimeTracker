@@ -220,7 +220,7 @@ export default function LibraryScreen() {
   // those two).
   //
   // It replaced "136 entries watched" — one tally across both halves, with no denominator at all.
-  // That is the collapse DESIGN.md:416 bans and that the share page itself was fixed for on
+  // That is the collapse DESIGN.md's two-headed-halves rule bans and that the share page itself was fixed for on
   // 2026-10-21: a single number cannot tell five finished seasons with three outstanding films
   // from a show abandoned half way, and without a total it cannot say how far through anything you
   // are either. (plan 14 §1b described this header as having no rollup. It had the wrong one, which
@@ -811,7 +811,7 @@ export default function LibraryScreen() {
             tone="primaryDark"
             // The same dot the wide layout's filter column carries, on the same control. This is
             // one control with two layouts, and it was encoding its statuses two different ways
-            // 900px apart — colour on a monitor, words alone on a phone — against DESIGN.md:104's
+            // 900px apart — colour on a monitor, words alone on a phone — against DESIGN.md's
             // "one system wearing two layouts". `All` takes the unchecked grey the wide column
             // gives it, since "everything" is not a status with a hue.
             //

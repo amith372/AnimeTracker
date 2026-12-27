@@ -945,7 +945,7 @@ describe('a register entry kept twice says the same thing about being spent', ()
 // deleted them instead, so a dated one has nothing left to be consistent with.
 //
 // **The rule's own announcing sentence was REWORDED, not exempted, and this arm is why that
-// mattered.** CHECKS.md:539-542's new sentence first read "They are listed newest-first ... no
+// mattered.** CHECKS.md's new sentence first read "They are listed newest-first ... no
 // sentence here says which is newest" -- a *mention* of the banned form, not a use, and it would have
 // made this arm red on arrival unless an exemption were carved for it. It now reads "listed in
 // reverse order of when they were written" and says in terms that it avoids the form it retires,
@@ -1046,7 +1046,8 @@ describe('no sentence in CHECKS.md says which check is newest', () => {
     ];
     expect(shouldMatch.filter((s) => !CHECK_SUPERLATIVE.test(s))).toEqual([]);
     // And it does not fire on the form that replaced them: a date, or an ordering stated without a
-    // superlative. CHECKS.md:539-542 is the live example of the second.
+    // superlative. CHECKS.md's "listed in reverse order of when they were written" is the live
+    // example of the second.
     expect(CHECK_SUPERLATIVE.test('listed in reverse order of when they were written')).toBe(false);
     expect(CHECK_SUPERLATIVE.test('`CI` went to plan 42 step 4 on 2026-12-24')).toBe(false);
   });
@@ -1103,11 +1104,11 @@ describe('no sentence in CHECKS.md says which check is newest', () => {
 // **Three exemptions, each earned by a site in the tree, and each is "the quotation marks the
 // instruction as not being given here" -- the DELETION_MARKER idiom above, applied to a directive.**
 //   - *The verb sits inside a double-quoted span* (odd count of `"` before it in the paragraph).
-//     build_plan.md:2039's `CLAUDE.md`:64-65's "tick it in `build_plan.md`'s gate" is this one.
-//   - *The destination is quoted but the verb is not* (a `"` inside the match). build_plan.md:5518's
+//     build_plan.md's quotation of `CLAUDE.md`'s "tick it in `build_plan.md`'s gate" is this one.
+//   - *The destination is quoted but the verb is not* (a `"` inside the match). build_plan.md's
 //     "`prd/27`:375 says to untick it *"in `build_plan.md` ..."*" is reported speech, and the quote
 //     opens after the verb rather than before it.
-//   - *The paragraph is a blockquote AND the file is a PRD.* prd/92:24 and :60 quote CLAUDE.md:64-65
+//   - *The paragraph is a blockquote AND the file is a PRD.* prd/92:24 and :60 quote CLAUDE.md's tick directive
 //     and prd/27:375 verbatim in `> ` blocks with no quotation marks at all. **Restricted to PRDs on
 //     purpose: build_plan.md's entire State-of-play banner is `> `-prefixed**, so the unrestricted
 //     form would exempt every directive ever written into the banner -- which is where a session is
@@ -1160,7 +1161,7 @@ describe('no sentence in CHECKS.md says which check is newest', () => {
 // CHECKS.md (302,687 B, 0 CRLF) are LF, and **prd/27 is CRLF (389 of them in 28,238 B)**, which is
 // prd/92 constraint 3's point and the reason M2 was written through a byte-mode read and write.
 //
-//   **M1 -- restore CLAUDE.md:64's original directive** ("tick it **in `CHECKS.md` and in
+//   **M1 -- restore CLAUDE.md's original tick directive** ("tick it **in `CHECKS.md` and in
 //   `build_plan.md`'s gate together**"). Predicted caught by arm 1; **CAUGHT.** The defect in the
 //   file every session loads, and the one the plan exists for.
 //   ⚠️ **WRONG PREDICTION, AND IT WAS THIS ARM'S NON-VACUITY TEST RATHER THAN THE ARM.** The first
@@ -1312,7 +1313,7 @@ describe("the documents agree about where a check's state lives", () => {
     // tick word and are a record and a report, not an order. Both are live sentences in the tree.
     const notDirectives = [
       'They were ticked here and in `build_plan.md` on the user\u2019s report,',
-      '`CLAUDE.md`:64 tells a session to tick a passed check in `build_plan.md`',
+      '`CLAUDE.md` tells a session to tick a passed check in `build_plan.md`',
     ];
     for (const s of notDirectives) {
       TICK_DIRECTIVE.lastIndex = 0;

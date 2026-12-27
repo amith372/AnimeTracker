@@ -2,8 +2,8 @@
 -- — the promise 20261125000000 made in prose, kept.
 --
 -- **What this column was.** `series.drop_reason` was added 2026-10-19
--- (20261019020000_series_drop_reason.sql:33): one `text` column under
--- `check (drop_reason in ('BORING', 'REPETITIVE', 'STORY', 'CHARACTERS', 'TOO_LONG',
+-- (20261019020000_series_drop_reason.sql's `add column if not exists drop_reason text`), one
+-- `text` column under `check (drop_reason in ('BORING', 'REPETITIVE', 'STORY', 'CHARACTERS', 'TOO_LONG',
 -- 'LOST_INTEREST'))`. Plan 40 replaced it on 2026-11-25 with `drop_reasons jsonb` — a non-empty,
 -- de-duplicated array — backfilled every single reason into a one-element set, and rewrote
 -- `add_series` to read `payload->'drop_reasons'`. It left the old column in place.

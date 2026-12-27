@@ -73,7 +73,8 @@
 // green run is not mistaken for covering them:
 //
 //   • **q4 option 4 — that `CLAUDE.md`'s guardrail #2 and the migration agree.** Left out by the
-//     sign-off, and for a stated reason: q3 reduced `SPECS.md`:145 to a pointer, so there is one
+//     sign-off, and for a stated reason: `prd/37` q3 chose to reduce `SPECS.md`'s `shared_libraries`
+//     grant sentence to a pointer, so there would be one
 //     description of this mechanism instead of two and the drift option 4 guards against has had
 //     its source removed. The sign-off adds that if q3 is ever reversed, option 4 comes back.
 //   • **`mal_oauth_sessions` and `mal_session_handoffs`, which are deny-all.** They carry no client
