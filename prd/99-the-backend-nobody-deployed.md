@@ -4,7 +4,7 @@
 this one fresh, the other three carried in the register (`LibraryScreen`'s two render branches, the
 comment convention's missing check, Phase 13's finding 1).
 
-**Status: SIGNED OFF 2026-12-27, all seven questions as recommended** — q1 asked alone as the step-0 gate, per §8. **Steps 1 and 2 are built**, both document edits, in the same non-code sitting as the sign-off. **Steps 3 and 4 remain.** ⚠️ **q5 is underspecified**: it names one arm, and the plan writes two further rules into `CLAUDE.md` and `build_plan.md`, which constraint 4 and `CLAUDE.md`'s Conventions route to `__tests__/specsPointers.test.ts`. **Settling that is a change to q5 and belongs here, not in `build_plan.md`.** No code has been written.
+**Status: SIGNED OFF 2026-12-27, all seven questions as recommended** — q1 asked alone as the step-0 gate, per §8. **Steps 1 and 2 are built**, both document edits, in the same non-code sitting as the sign-off. **Steps 3 and 4 remain.** ✅ **q5 WAS UNDERSPECIFIED AND IS NOW AMENDED, 2026-12-27** (`3c920b5`): it named **one** arm, while the plan writes rules into `docs/setup.md`, `CLAUDE.md` and `build_plan.md`. **Step 3 is TWO arms** — the deploy-order rule in `__tests__/setupPointers.test.ts`, `CLAUDE.md`'s repo-vs-deployed rule in `__tests__/specsPointers.test.ts` — and **`build_plan.md`'s write-no-number clause is left unheld**, on the shape of the assertion rather than its worth. **Read q5 and §8 step 3; this line is not the record.** No code has been written.
 
 > ⚠️ **READ §2.6 BEFORE PRICING ANYTHING.** This round's own pitch was wrong twice in the same
 > sitting, once in each direction, and both corrections are recorded there rather than hidden. The

@@ -145,11 +145,20 @@ check the user runs, and stop.
 > deleted", below.
 >
 > **Four of them go together in one sitting:** `AX`, `BB` and `AM`'s re-run are **one migration
-> push**, and `AZ` is the same plan as `AX`. ⚠️ **No count of the pending migrations is written
-> here** (plan 99 q3 (a), 2026-12-27) — it is a figure about the *remote*, which goes wrong without
-> anyone touching this repo. Read it with `npx supabase migration list --remote`; `CHECKS.md` holds
-> the last dated reading, and `docs/setup.md`'s *Deploy order* section holds the order. This line
-> said *"three pending files"* from 2026-11-27 until today, by which time **six** were pending.
+> push**, and `AZ` is the same plan as `AX`. ⚠️ **This bullet states no count of the pending
+> migrations** (plan 99 q3 (a), 2026-12-27) — it is a figure about the *remote*, which goes wrong
+> without anyone touching this repo. Read it with `npx supabase migration list --remote`;
+> `CHECKS.md` holds the last dated reading, and `docs/setup.md`'s *Deploy order* section holds the
+> order. This bullet said *"three pending files"* from 2026-11-27 until today, by which time **six**
+> were pending. ⚠️ **The scope is this bullet, not the file, and that was settled the same day the
+> rule was written** — it read *"is written **here**"*, which a reader takes file-wide, and under
+> which this file breaks its own rule twice. **A count carrying its reading date stays legal
+> everywhere**, which is plan 91's rule and what `CHECKS.md`:1388 did right; what is banned is an
+> undated figure a session reads to size the push. The four count sites this file holds are all
+> legitimate on that test — two quotations of the retired form (this bullet and round sixty-one's
+> register entry) and two dated readings (the previous sentence, and plan 99's own heading) — **which
+> is also why `prd/99` q5 declines to put an arm over this clause**: nothing mechanical separates a
+> live count from a quoted or dated one.
 > **`AR` and `AQ` are the same page at the same two widths.** **`AS` has an ordering trap** — its
 > "before" must be read off the **installed** app before a rebuild, because the old ranking exists
 > nowhere else; say so first, not last. **`AW` is the opposite trap**: its "before" can no longer be measured at all, so it
