@@ -14,6 +14,53 @@ guardrail and stayed in `CLAUDE.md`, because it has to bind a session that never
 
 Reachable only because `CLAUDE.md`'s "Where to read" table points at it.
 
+---
+
+## Deploy order — migrations first, except when the migration drops something
+
+**Push migrations, then deploy functions.** `npx supabase db push --remote --yes`, then
+`npx supabase functions deploy <slugs> --use-api --yes` (`--remote` because `db push` now defaults to
+the local stack and fails with `ECONNREFUSED 127.0.0.1:54322` without it; `--use-api` because there is
+no Docker on this machine; `--yes` because an agent run has no TTY to confirm at).
+
+**The order matters because the cheap half is the dangerous one.** A function deploy needs no database
+decision, so it is the command a session reaches for first — and a function deployed ahead of its
+migration calls a table that is not there.
+
+**The live instance is not hypothetical, as of 2026-12-27.**
+`supabase/functions/mal-oauth-callback/index.ts`:225 inserts into `mal_pending_links` with
+`if (error) throw error`, and `20261211010000_mal_pending_links.sql` is unapplied on the remote.
+**Deploying the functions alone today would make MAL account linking wholly non-functional in
+production.** It fails closed, as `prd/80` q4 intended, so the failure would be total and visible
+rather than silent. Nothing is broken right now only because **both halves are behind by the same four
+plans' work** (80, 81, 85, 88) and the deployed callback predates that write by 33 days — **the safety
+is an accident of consistency, not a property of the system.**
+
+⚠️ **The one exception, and it is not optional: a migration that DROPS something a deployed function
+still reads is safe only AFTER that function's deploy, or in neither order.**
+`20261219000000_drop_series_drop_reason.sql` is exactly that shape — pushing it first removes a column
+from under whatever is live. It happens to be safe here because plan 88's own header establishes that
+no code reads the singular column, **which is a finding about that one migration and not a general
+licence**. For a destructive migration, read what the deployed function actually reads before choosing
+an order. A flat "migrations always first" is wrong for this case, and a session that follows it
+blindly will break something.
+
+**Read the current gap rather than trusting any number written here** — the remote changes without
+anyone touching this repo:
+
+```
+npx supabase migration list --remote   # a migration with an empty remote column is unapplied
+npx supabase functions list            # updated_at is the deploy time, epoch ms
+```
+
+Both are read-only. ⚠️ **Their limit, which bounds every claim either can support: they report the
+control plane, not the schema.** They say which migration files the remote has recorded as applied,
+never that the column shapes match — and this project has no SQL editor and no dev or staging
+database, so nothing here can check the schema itself.
+
+**Whether to push at all is the user's call**, and was declined once (2026-12-02). `CHECKS.md` is
+where the deployed state is recorded, each reading carrying its date.
+
 `.env` (gitignored — **verify `.env` itself, not just `.env*.local`, is in `.gitignore`**; Expo's default template only ignores the latter, which does *not* cover a plain `.env` file — this was a near-miss caught during the Phase 1 rewrite):
 ```
 EXPO_PUBLIC_SUPABASE_URL=YOUR_PROJECT_URL

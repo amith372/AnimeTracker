@@ -149,15 +149,22 @@ them loads on its own, so this table is the only thing that makes them reachable
 | **A settled vendor fact** — what the MAL agreement or a vendor's docs actually say | `docs/research/`, via "Vendor facts" |
 | **Why a rule here reads the way it does** — the completed build phases, superseded wording | `docs/history/claude-md-archive.md` |
 
-**Three rules about this split.** A fact belongs in exactly one of these files, and a new decision
+**Four rules about this split.** A fact belongs in exactly one of these files, and a new decision
 **replaces** the old wording outright rather than being kept beside it — that accretion is what took
 this file to 65KB once already. **A figure about one of these files' own size is written only with
 the date it was measured** (plan 91): nothing in this repo can check one — a pointer is checked by
 resolving it and a count of code by counting the code, but a file's own size only by someone who
 thinks to run `git cat-file -s`, and nobody does. The date is what tells the next reader it may have
 moved. **A ratio of a past edit needs none**, describing an event rather than a state. And
-**`docs/setup.md` is the one a session is most likely to skip and most likely to need**: guardrail
-#1 stays here precisely because it must bind a session that never opens it.
+**a document here describes the REPO, never the deployed project** (plan 99 q1 (a), 2026-12-27): a
+schema or behaviour claim in `SPECS.md`, `GLOSSARY.md`, `DESIGN.md` or `docs/layout.md` is a claim
+about the tree, and a claim about what is *deployed* — which migrations are applied, which functions
+are live — belongs in `CHECKS.md`, carrying the date it was read. **`GLOSSARY.md`:188 is what forced
+this**: it said the dropped `series.drop_reason` column *"still exists unwritten"*, which was **true
+of production and false of the repo**, and until this rule existed neither reading was wrong. **The
+deploy order the rule implies lives in `docs/setup.md`** — which is also **the file a session is most
+likely to skip and most likely to need**: guardrail #1 stays here precisely because it must bind a
+session that never opens it.
 
 ---
 

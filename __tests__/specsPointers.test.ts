@@ -246,7 +246,7 @@ describe("CLAUDE.md's pointers into SPECS.md", () => {
 // 91): this header and CLAUDE.md both said "32KB" where SPECS.md was 34,443 bytes at the split
 // and 52,939 when it was measured on 2026-12-19. A header asserts nothing, so nothing went red
 // -- and a file's own size is checkable only by someone who thinks to run `git cat-file -s`.
-// Hence the rule in CLAUDE.md's "Three rules about this split": a size figure is written only
+// Hence the rule in CLAUDE.md's "Four rules about this split": a size figure is written only
 // with the date it was measured, while a ratio of a past edit needs none.
 describe('the moved sections are cited where they now live', () => {
   it('no source comment cites a CLAUDE.md section number', () => {
