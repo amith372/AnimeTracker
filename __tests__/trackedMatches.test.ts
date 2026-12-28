@@ -180,11 +180,24 @@ describe('the screen renders the matches, and reaches the series page by local i
     expect(branch.slice(0, 900)).toContain('{allTrackedMessage}');
   });
 
-  it('marks the tile and renames its action, so it does not offer to add what you own', () => {
-    const branch = code(screen).slice(code(screen).indexOf('data={state.trackedMatches}'));
-    expect(branch.slice(0, 900)).toContain('badge="In your library"');
-    expect(branch.slice(0, 900)).toContain('actionLabel="opens it in your library"');
-    expect(branch.slice(0, 900)).toContain('onPress={() => onOpenTracked(item)}');
+  // ⚠️ **Restated 2026-12-28, plan 101 step 4, and it is STRONGER than the form it replaces.** This
+  // branch now renders TWO cards — `WebPosterCard` above the 900px breakpoint and `PosterTile`
+  // below it — so the three properties have to hold twice, and the old `slice(0, 900)` character
+  // window went red simply because the branch got longer. A window is the wrong instrument for a
+  // claim about a branch: the branch is sliced to its own end (the next `return (`) and each
+  // property is COUNTED, so a card added here without a badge is caught, which is the failure a
+  // longer window would have let through.
+  it('marks both cards and renames their action, so it does not offer to add what you own', () => {
+    const source = code(screen);
+    const from = source.indexOf('data={state.trackedMatches}');
+    const branch = source.slice(from, source.indexOf('return (', from));
+    expect(branch.match(/badge="In your library"/g)).toHaveLength(2);
+    expect(branch.match(/actionLabel="opens it in your library"/g)).toHaveLength(2);
+    expect(branch.match(/onPress=\{\(\) => onOpenTracked\(item\)\}/g)).toHaveLength(2);
+    // Non-vacuity: the slice is a branch and not the whole file, and it holds both card elements.
+    expect(branch).toContain('<WebPosterCard');
+    expect(branch).toContain('<PosterTile');
+    expect(branch.length).toBeLessThan(source.length / 4);
   });
 
   // q1(a): badged, NOT dimmed. A dimmed control conventionally means "you cannot press this", which

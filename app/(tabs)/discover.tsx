@@ -3,7 +3,7 @@
 // sectioned home view, a single expanded "View All" grid, or search results — switching between
 // them is just local state, so the poster tile and Add dialog only need to exist once.
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BackHandler, FlatList, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,6 +14,7 @@ import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { AddSeriesDialog } from '@/components/AddSeriesDialog';
 import { MalAttribution } from '@/components/MalAttribution';
 import { PosterTile } from '@/components/PosterTile';
+import { WebPosterCard, WEB_CARD_GAP, WEB_CARD_WIDTH } from '@/components/WebPosterCard';
 import { useTrackedSeriesIdByMalId } from '@/repositories/AnimeRepository';
 import {
   addDiscoveredSeries,
@@ -23,6 +24,8 @@ import {
   type DiscoverState,
 } from '@/repositories/DiscoverRepository';
 import { userFacingMessage } from '@/repositories/errorMessage';
+import { gridColumnsForCards, gridWidthForCards } from '@/domain/cardGrid';
+import { seriesShapeLabel } from '@/domain/seriesShape';
 import { currentSeason, nextSeason } from '@/domain/seasonTiming';
 import { depth, minTouchTarget, radii, spacing } from '@/theme/colors';
 import { makeStyles, useThemeColors } from '@/theme/useTheme';
@@ -324,6 +327,22 @@ function SectionRow({ section, onViewAll, onAdd }: { section: Section; onViewAll
   );
 }
 
+/**
+ * The two numbers this screen brings to `gridColumnsForCards`, the card's own width and gap coming
+ * from `WebPosterCard` (that module's rule: the thing that draws the card owns its geometry).
+ *
+ * `WEB_GRID_PADDING` is `webGrid`'s own padding, named rather than typed twice — the grid is
+ * already inside `webContainer`'s 24px gutter, and this is the inset within it.
+ * `WEB_GRID_SCROLLBAR_ALLOWANCE` is **a discount, not a measurement** (the Library's number, and
+ * its reason): the cards are laid out in the `FlatList`'s content box, narrower than the box that
+ * was measured by whatever a classic desktop scrollbar costs, so a `floor()` over a 194px pitch
+ * only has to be a pixel out to claim a column that cannot fit. Where there is no scrollbar this
+ * errs one column low in a narrow band of widths, which with flexible cards costs a little gutter
+ * on the right rather than a broken row.
+ */
+const WEB_GRID_PADDING = 4;
+const WEB_GRID_SCROLLBAR_ALLOWANCE = 16;
+
 function ResultsGrid({
   state,
   onAdd,
@@ -360,6 +379,69 @@ function ResultsGrid({
 }) {
   const styles = useStyles();
   const isWideWeb = useIsWideWeb();
+  // Measured off the grid's own wrapping View on wide web, which is what lets a fixed `numColumns`
+  // behave like CSS auto-fill: the count is re-derived whenever the window changes, instead of
+  // being the constant 6 this screen used from 2026-08-12 until plan 101 (`3f17f95`'s own comment
+  // called it "a coarse step rather than true CSS auto-fill"). Below the breakpoint nothing reads
+  // it — the mobile grid keeps its fixed 3 columns and its 110px tiles, which `prd/101` section 4
+  // puts explicitly out of scope.
+  const [gridWidth, setGridWidth] = useState(0);
+  // How many 178px cards fit the measured width at For you's 16px gap (`prd/101` q2 (a)), inside
+  // this grid's own padding and less the scrollbar the cards are really laid out inside of. The
+  // Library's grid is the precedent in every part of this; `gridColumnsForCards` is shared with it.
+  const gridColumns = useMemo(
+    () => gridColumnsForCards(gridWidth, WEB_CARD_WIDTH, WEB_CARD_GAP, WEB_GRID_PADDING, WEB_GRID_SCROLLBAR_ALLOWANCE),
+    [gridWidth],
+  );
+  // The count the grids are actually given. Below the breakpoint it is the fixed 3 the mobile grid
+  // has always had; above it, the derived one.
+  const columns = isWideWeb ? gridColumns : 3;
+  /**
+   * The widest box made entirely of whole columns, which the grid is capped to and centred in —
+   * **this is the half that makes the grid end where For you's does**, and it is For you's own
+   * mechanism (`useCappedGridWidth` in `app/(tabs)/recommend.tsx`), not a second one.
+   *
+   * Deriving the count alone is not enough, and the arithmetic says why: the cards are capped at
+   * `WEB_CARD_WIDTH`, so a left-aligned row of them leaves every pixel the `floor()` discarded on
+   * the right — up to one whole pitch, 193px. That is the user's original complaint in miniature.
+   * Capping the box to `pitch x n - gap` and centring it splits the remainder between the two
+   * sides instead, and the cards then fill their row exactly.
+   *
+   * `+ WEB_GRID_PADDING * 2` because the cap is a maxWidth for the content *box*, which carries
+   * that padding, while the room was measured inside it.
+   */
+  const gridBoxWidth = useMemo(
+    () =>
+      gridWidthForCards(
+        gridWidth - WEB_GRID_SCROLLBAR_ALLOWANCE - WEB_GRID_PADDING * 2,
+        WEB_CARD_WIDTH,
+        WEB_CARD_GAP,
+      ) +
+      WEB_GRID_PADDING * 2,
+    [gridWidth],
+  );
+  /**
+   * Puts a wide-web grid inside the View whose width decides its column count, and withholds it
+   * until that width exists.
+   *
+   * **Both halves are constraint 9.** `gridColumnsForCards` floors at one column, so a grid rendered
+   * against the 0 of a first paint would flash a single column before the measurement arrived — and
+   * because `key` is the count, that flash would also be a remount. Waiting one frame costs nothing
+   * here (the data is already in state) and the Library's grid makes the same trade.
+   *
+   * **The wrapper, not the list's own `onLayout`.** A FlatList measuring itself would work, but the
+   * width it reports is its *box*, which is what this View reports anyway, and a wrapper is what
+   * lets the list be withheld. Below the breakpoint no wrapper is added at all, so the mobile tree
+   * is exactly the one it was.
+   */
+  const webGridMeasure = (grid: ReactNode): ReactNode =>
+    isWideWeb ? (
+      <View style={styles.webGridMeasure} onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}>
+        {gridWidth > 0 ? grid : null}
+      </View>
+    ) : (
+      grid
+    );
   if (state.kind === 'LOADING') {
     return (
       <View style={styles.center}>
@@ -390,27 +472,45 @@ function ResultsGrid({
     // out-of-scope list). `emptyMessage` names a mistyped search and `notGroupableMessage` names a
     // limit of this app; neither has any matches to list, and neither becomes a list.
     if (state.allTracked && state.trackedMatches.length > 0) {
-      return (
+      // ⚠️ **Its `key` used to be the BREAKPOINT and had to become the count** (`prd/101`
+      // constraint 2). `isWideWeb ? 'tracked-wide' : 'tracked'` was correct while the count was a
+      // constant per breakpoint; with a derived count it would hold one `numColumns` across every
+      // window width above 900, which is a FlatList that silently keeps its old row shape. This is
+      // the smaller of the two grids and the one a fix forgets (edge case 4).
+      return webGridMeasure(
         <FlatList
           data={state.trackedMatches}
-          numColumns={isWideWeb ? 6 : 3}
-          key={isWideWeb ? 'tracked-wide' : 'tracked'}
+          numColumns={columns}
+          key={columns}
           keyExtractor={(s) => String(s.rootMalId)}
-          contentContainerStyle={[styles.grid, isWideWeb && styles.webGrid]}
+          contentContainerStyle={[styles.grid, isWideWeb && styles.webGrid, isWideWeb && { maxWidth: gridBoxWidth }]}
+          columnWrapperStyle={isWideWeb && columns > 1 ? styles.webGridRow : undefined}
           ListHeaderComponent={
             <Text variant="bodyLarge" style={styles.trackedHeading}>
               {allTrackedMessage}
             </Text>
           }
-          renderItem={({ item }) => (
-            <PosterTile
-              series={item}
-              badge="In your library"
-              actionLabel="opens it in your library"
-              onPress={() => onOpenTracked(item)}
-            />
-          )}
-        />
+          renderItem={({ item }) =>
+            isWideWeb ? (
+              <WebPosterCard
+                coverUrl={item.coverUrl}
+                title={item.title}
+                meta={[seriesShapeLabel(item), item.seasonLabel].filter(Boolean).join(' · ')}
+                badge="In your library"
+                actionLabel="opens it in your library"
+                flexible={columns > 1}
+                onPress={() => onOpenTracked(item)}
+              />
+            ) : (
+              <PosterTile
+                series={item}
+                badge="In your library"
+                actionLabel="opens it in your library"
+                onPress={() => onOpenTracked(item)}
+              />
+            )
+          }
+        />,
       );
     }
     return (
@@ -421,24 +521,40 @@ function ResultsGrid({
       </View>
     );
   }
-  // Wide web gets a denser grid to match the design doc's bigger canvas — same data/paging, just
-  // more columns. numColumns must stay a fixed number (FlatList requirement), so this is a coarse
-  // step rather than true CSS auto-fill, but it tracks the isWideWeb breakpoint closely enough.
-  const numColumns = isWideWeb ? 6 : 3;
-  return (
+  return webGridMeasure(
     <FlatList
       data={state.series}
-      numColumns={numColumns}
-      key={numColumns}
+      numColumns={columns}
+      key={columns}
       keyExtractor={(s) => String(s.rootMalId)}
-      contentContainerStyle={[styles.grid, isWideWeb && styles.webGrid]}
-      renderItem={({ item }) => <PosterTile series={item} onPress={() => onAdd(item)} />}
+      contentContainerStyle={[styles.grid, isWideWeb && styles.webGrid, isWideWeb && { maxWidth: gridBoxWidth }]}
+      // undefined at one column, which is not a nicety: a single-column FlatList gives its cells no
+      // row wrapper at all, so a flexDirection:'row' style applied there has nothing to apply to
+      // (`prd/101` constraint 3, and the Library's own gate).
+      columnWrapperStyle={isWideWeb && columns > 1 ? styles.webGridRow : undefined}
+      renderItem={({ item }) =>
+        isWideWeb ? (
+          <WebPosterCard
+            coverUrl={item.coverUrl}
+            title={item.title}
+            // Discover has no score and no genres on a `ReconcileSeries`, so the shape line is all
+            // there is for `meta` — the same string `PosterTile` draws as its subtitle below the
+            // mobile tile. `genres` is left off rather than passed empty, which is what makes an
+            // absent line collapse instead of leaving a gap (`prd/101` edge case 7).
+            meta={[seriesShapeLabel(item), item.seasonLabel].filter(Boolean).join(' · ')}
+            flexible={columns > 1}
+            onPress={() => onAdd(item)}
+          />
+        ) : (
+          <PosterTile series={item} onPress={() => onAdd(item)} />
+        )
+      }
       onEndReached={onEndReached}
       // Default is 2 screens ahead, which fires almost immediately on a short grid and pulls
       // pages the user may never scroll to. Half a screen keeps the fetch close to the intent.
       onEndReachedThreshold={0.5}
       ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footerLoading} /> : null}
-    />
+    />,
   );
 }
 
@@ -519,5 +635,21 @@ const useStyles = makeStyles((colors) => ({
   webSectionHeader: { paddingHorizontal: 4 },
   webSectionTitle: { fontFamily: fontFamilies.bodyBold, fontSize: 17 },
   webSectionList2: { paddingHorizontal: 4, gap: 18 },
-  webGrid: { padding: 4, gap: 18 },
+  // `width: '100%'` is load-bearing and is the Library's hard-won note: without it a vertical
+  // ScrollView's contentContainerStyle does not reliably stretch to the scrollview's own cross-axis
+  // width, and each row never gets the width it needs to hold more than its first few columns.
+  // `alignSelf: 'center'` is what actually moves the leftover — capping a left-aligned box renders
+  // pixel-for-pixel what an uncapped one does, since the cards sit at the same x positions and the
+  // box draws nothing. The two together are what `useCappedGridWidth`'s callers wear (plan 39), and
+  // the maxWidth itself is passed inline because it is measured.
+  webGrid: { padding: WEB_GRID_PADDING, width: '100%', alignSelf: 'center', rowGap: WEB_CARD_GAP },
+  // flex:1 so the list inside it still owns the scroll — the wrapper exists to be measured, and
+  // adding it must not change what scrolls (`webGrid` is the Library's name for the same thing).
+  webGridMeasure: { flex: 1 },
+  // rowGap above spaces the ROWS; this spaces the cards within one, which `columnWrapperStyle`
+  // cannot reach between. Deliberately *not* flexWrap, which is the Library's hard-won note: a
+  // wrapping row lets a column count one too high render as a plausible ragged grid instead of as
+  // something obviously wrong, where a single non-wrapping row of shrinkable cards cannot produce
+  // a row break at all and so has nowhere to hide the miscount.
+  webGridRow: { flexDirection: 'row', gap: WEB_CARD_GAP },
 }));
