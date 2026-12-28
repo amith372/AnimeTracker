@@ -324,7 +324,7 @@ export type DiscoverState =
   // empty `series`, and saying "everything's already in your library" to someone who mistyped a
   // title names a cause that had nothing to do with it (plan 22e).
   // `noneGroupable` is the third cause (plan 36 step 5): MAL returned results and not one of them
-  // is a `tv` or a `movie`, so grouping produced nothing and "No results — check the spelling"
+  // is a type the allowlist admits, so grouping produced nothing and "No results — check the spelling"
   // blamed the user's typing for a limit of the app. Both flags are derived from
   // `discoverEmptyCause`, which owns the precedence between them — they can never both be true.
   // `trackedMatches` carries the results that were filtered OUT for being in the library already

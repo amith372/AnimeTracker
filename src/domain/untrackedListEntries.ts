@@ -3,9 +3,12 @@
 //
 // plan 54 step 3 / prd/40-a-third-entry-kind.md q5 — the step the sign-off put first under every
 // answer to q1, because it is the one that produces a number nobody has. `groupIntoSeries` builds
-// rows from `tv` and `movie` only (`seriesGrouping.ts`'s allowlist), so an ONA, OVA or special on
-// the user's list produces **no series, no reconcile row and no mention**: the one-time seed of the
-// library silently omits part of the user's own list. Discover has named its own version of this
+// rows only from the types in `seriesGrouping.ts`'s allowlist, so anything else on the user's list
+// produces **no series, no reconcile row and no mention**: the one-time seed of the
+// library silently omits part of the user's own list. **When this was written the allowlist was
+// `tv` and `movie`, and the example given here was "an ONA, OVA or special"; plan 102 admitted
+// `ona` on 2026-12-28, so the example is now an OVA or a special** — the mechanism is unchanged and
+// the set is named rather than spelled out, which is what stops this sentence going stale again. Discover has named its own version of this
 // since plan 36 step 5 (`discoverEmptyCause.ts`'s `NONE_GROUPABLE`); import had no equivalent, and
 // that asymmetry is `prd/40`'s strongest argument.
 //
@@ -19,7 +22,7 @@
 // reasons — a type this app does not track, and a detail call MAL did not answer — and only one of
 // them is worth waiting out. `discoverEmptyCause.ts`'s last branch is the same judgement from the
 // other side: a groupable hit that produced no row must not be blamed on its media type.
-import { isGroupableMediaType } from './seriesGrouping';
+import { GROUPABLE_MEDIA_TYPES, isGroupableMediaType } from './seriesGrouping';
 
 /** Why one row on the user's MyAnimeList list produced nothing. */
 export type UntrackedReason =
@@ -121,6 +124,46 @@ export function untrackedReasonLine(entry: UntrackedListEntry): string {
   return mediaTypeLabel(entry.mediaType) ?? 'MyAnimeList didn’t say what this is';
 }
 
+/**
+ * The sentence nouns for the types this app tracks, keyed by `media_type`.
+ *
+ * Separate from `mediaTypeLabel` because the two answer different questions: that one labels ONE ROW
+ * ("ONA"), this one names a CLASS inside a sentence ("ONAs"). Pluralising the label generically
+ * would turn "TV series" into "TV seriess", so the nouns are given rather than derived.
+ */
+const TRACKED_TYPE_NOUNS: Record<string, string> = {
+  tv: 'TV series',
+  movie: 'movies',
+  ona: 'ONAs',
+};
+
+/**
+ * "TV series, movies and ONAs" — the types this app tracks, worded for the notice's one sentence.
+ *
+ * **Assembled from `GROUPABLE_MEDIA_TYPES` rather than typed out, which is the whole point**
+ * (`prd/102` q5 (a)). The sentence it feeds read *"This app tracks TV series and movies"* for as
+ * long as the allowlist had two members, and went false the moment plan 102 added a third — a
+ * user-facing claim about what the app does, drifting from the set that decides it. Driving
+ * membership off the set means the next admission updates this sentence by arithmetic instead of by
+ * somebody remembering.
+ *
+ * `TRACKED_TYPE_NOUNS` supplies only the WORDING; the SET supplies which types appear. A type
+ * admitted without a noun here falls back to its row label and then to MAL's own value, so it shows
+ * up imperfectly worded rather than silently missing — the same fail-visible choice
+ * `mediaTypeLabel`'s default makes for an eighth type.
+ *
+ * Order is the set's own insertion order, which is `tv`, `movie`, `ona` — deterministic in JS, and
+ * the order a reader would put them in anyway.
+ */
+export function trackedTypesPhrase(): string {
+  const nouns = Array.from(GROUPABLE_MEDIA_TYPES).map(
+    (type) => TRACKED_TYPE_NOUNS[type] ?? mediaTypeLabel(type)?.toLowerCase() ?? type,
+  );
+  if (nouns.length === 0) return 'nothing';
+  if (nouns.length === 1) return nouns[0];
+  return `${nouns.slice(0, -1).join(', ')} and ${nouns[nouns.length - 1]}`;
+}
+
 /** The notice's heading. Counts shows, because that is what the list under it names. */
 export function untrackedHeading(count: number): string {
   return `${count} ${count === 1 ? 'show' : 'shows'} on your MyAnimeList couldn’t be tracked`;
@@ -140,7 +183,7 @@ export function untrackedExplanation(entries: readonly UntrackedListEntry[]): st
   const hasMissing = entries.some((e) => e.reason === 'NO_DETAILS');
   // One clause each, assembled rather than written out three times, so the menu item is named
   // identically on every path — it is a thing the user has to find, not a turn of phrase.
-  const typeClause = 'This app tracks TV series and movies, so the rest are left out.';
+  const typeClause = `This app tracks ${trackedTypesPhrase()}, so the rest are left out.`;
   const retryClause = '“Check for new shows” in your library’s ⋯ menu will try them again.';
   if (hasType && hasMissing) return `${typeClause} For the others, MyAnimeList didn’t answer — ${retryClause}`;
   if (hasType) return typeClause;

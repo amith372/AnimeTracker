@@ -39,6 +39,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import {
   mediaTypeLabel,
+  trackedTypesPhrase,
   untrackedExplanation,
   untrackedHeading,
   untrackedListEntries,
@@ -151,7 +152,9 @@ describe('the notice’s words', () => {
   });
 
   it('gives a row its type, or says MyAnimeList would not', () => {
-    expect(untrackedReasonLine(untracked('An ONA', 'ona', 'NOT_TRACKABLE_TYPE'))).toBe('ONA');
+    // `ova` for the same reason as below: an ONA with this reason cannot happen any more. That
+    // `mediaTypeLabel('ona')` is still 'ONA' is covered by its own test above.
+    expect(untrackedReasonLine(untracked('An OVA', 'ova', 'NOT_TRACKABLE_TYPE'))).toBe('OVA');
     expect(untrackedReasonLine(untracked('Typeless', null, 'NOT_TRACKABLE_TYPE'))).toBe(
       'MyAnimeList didn’t say what this is',
     );
@@ -163,7 +166,11 @@ describe('the notice’s words', () => {
   });
 
   it('tells the user to retry only when something is worth retrying', () => {
-    const typeOnly = [untracked('An ONA', 'ona', 'NOT_TRACKABLE_TYPE')];
+    // **`ova`, not `ona`.** Plan 102 admitted `ona`, so an ONA carrying NOT_TRACKABLE_TYPE is a state
+    // the system can no longer produce — these are synthetic inputs to a pure function, so it would
+    // still have passed, but a fixture asserting an impossible combination misleads the next reader
+    // about what reaches this code. `ova` is deferred and so is a real example again.
+    const typeOnly = [untracked('An OVA', 'ova', 'NOT_TRACKABLE_TYPE')];
     const missingOnly = [untracked('A season', 'tv', 'NO_DETAILS')];
     const both = [...typeOnly, ...missingOnly];
 
@@ -174,8 +181,30 @@ describe('the notice’s words', () => {
     expect(untrackedExplanation(both)).toContain('Check for new shows');
     // And the mixed case must still account for the permanent half, or half its rows are promised
     // a retry that will never produce them.
-    expect(untrackedExplanation(both)).toContain('TV series and movies');
-    expect(untrackedExplanation(missingOnly)).not.toContain('TV series and movies');
+    //
+    // **These two asserted the literal 'TV series and movies' until plan 102 admitted a third type
+    // and the sentence became "TV series, movies and ONAs".** They are now asserted against
+    // `trackedTypesPhrase()`, the same function the sentence is built from, so they follow the
+    // allowlist instead of having to be rewritten on each admission. That makes them a WEAKER
+    // statement about the wording and a STRONGER one about the property under test, which is that
+    // the permanent half is accounted for at all; the phrase's own content is pinned separately
+    // below, where one assertion naming real words belongs.
+    expect(untrackedExplanation(both)).toContain(trackedTypesPhrase());
+    expect(untrackedExplanation(missingOnly)).not.toContain(trackedTypesPhrase());
+  });
+
+  it('names the tracked types from the allowlist rather than from a sentence someone typed', () => {
+    // **The one assertion here that names real words**, so `trackedTypesPhrase()` above cannot be
+    // satisfied by a function that returns an empty string and makes both of those vacuous.
+    //
+    // Derived on paper, not read off a run: `GROUPABLE_MEDIA_TYPES` holds `tv`, `movie`, `ona` in
+    // that insertion order; `TRACKED_TYPE_NOUNS` words them 'TV series', 'movies', 'ONAs'; the join
+    // puts a comma between all but the last pair and 'and' before the last.
+    expect(trackedTypesPhrase()).toBe('TV series, movies and ONAs');
+    // And the sentence is actually built from it, rather than agreeing with it by coincidence.
+    expect(untrackedExplanation([untracked('An OVA', 'ova', 'NOT_TRACKABLE_TYPE')])).toBe(
+      'This app tracks TV series, movies and ONAs, so the rest are left out.',
+    );
   });
 });
 

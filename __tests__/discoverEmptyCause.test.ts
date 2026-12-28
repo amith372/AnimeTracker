@@ -1,8 +1,9 @@
 // Discover's third empty cause (plan 36 step 5, prd/20-the-types-nobody-groups.md).
 //
-// The defect: `groupIntoSeries` builds rows from `tv` and `movie` only, so a search for an ONA
-// returned hits, grouped none of them, and rendered "No results for X — check the spelling, or try
-// the English title." That blames the user's typing for a limit of the app, against
+// The defect: `groupIntoSeries` builds rows only from the types its allowlist admits, so a search
+// for one outside it returned hits, grouped none of them, and rendered "No results for X — check the
+// spelling, or try the English title." **The worked example here was an ONA until plan 102 admitted
+// `ona` on 2026-12-28; an OVA or a special is the example now.** That blames the user's typing for a limit of the app, against
 // `src/domain/emptyReason.ts`'s own opening rule that naming the wrong cause is worse than naming
 // none — this repo's rule, broken on its own screen.
 //
@@ -153,8 +154,8 @@ describe('the screen and the repository actually carry the third cause', () => {
   test('the new message names what is trackable and offers nothing to press', () => {
     // emptyReason.ts's rule: a list empty on its own merits says so and offers nothing, because
     // there is nothing to undo. And it must not name a media type the counts never established --
-    // all they say is that nothing was a `tv` or a `movie`, which is a weaker claim than "this is
-    // an OVA" and the only one the list response supports.
+    // all they say is that nothing was a type the allowlist admits, which is a weaker claim than
+    // "this is an OVA" and the only one the list response supports.
     //
     // Asserted against the two message *values*, not the whole file: the first draft of this test
     // searched the file for 'ONA' and caught the prop's own doc comment, which is allowed to say

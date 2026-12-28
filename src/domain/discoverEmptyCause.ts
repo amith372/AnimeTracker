@@ -7,9 +7,9 @@
 // the library (plan 22e, `DiscoverState.allTracked`). It had a third it could not name: MAL returned
 // results and **none of them is a type this app can turn into a row**.
 //
-// `groupIntoSeries` builds rows from `tv` and `movie` only (`seriesGrouping.ts`'s allowlist), so a
-// search for an ONA returns hits, groups none of them, and used to render "No results for X — check
-// the spelling", which blames the user's typing for a limit of the app. That is this repo's own rule
+// `groupIntoSeries` builds rows only from the types in `seriesGrouping.ts`'s allowlist, so a
+// search for a type outside it returns hits, groups none of them, and used to render "No results for
+// X — check the spelling", which blames the user's typing for a limit of the app. That is this repo's own rule
 // broken on its own screen.
 //
 // Pure and count-based on purpose: the four inputs are all any caller has, the decision is a table
@@ -22,7 +22,7 @@ export type DiscoverEmptyCause =
   | 'NOT_EMPTY'
   /** MAL returned groupable results, they grouped into rows, and every row is already tracked. */
   | 'ALL_TRACKED'
-  /** MAL returned results and not one of them is a `tv` or a `movie`. */
+  /** MAL returned results and not one of them is a type the allowlist admits. */
   | 'NONE_GROUPABLE'
   /** MAL returned nothing — a mistyped search, an empty category. */
   | 'NONE_FOUND';
@@ -35,7 +35,7 @@ export type DiscoverEmptyCause =
  * - `groupedCount` — rows before that filter. The only thing that separates "all yours" from the
  *   rest, which is why `DiscoverState` has carried it since plan 22e.
  * - `hitCount` — results MAL's list/search call returned, before any detail call.
- * - `groupableHitCount` — how many of those are a `tv` or a `movie`, by `isGroupableMediaType`.
+ * - `groupableHitCount` — how many of those the allowlist admits, by `isGroupableMediaType`.
  *   Free to compute: `media_type` is already in `mal-discover`'s `BROWSE_FIELDS`, so it rides along
  *   on the list response with no new field and no extra request (guardrail #3, and the PRD's
  *   criterion 3).

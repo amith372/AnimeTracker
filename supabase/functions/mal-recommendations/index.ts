@@ -3,8 +3,10 @@
 // **Do not add `media_type` to this field list, and do not try `fields=recommendations{media_type}`,
 // without reading this first.** It is the obvious optimisation and it has been investigated and
 // declined (plan 36 step 4, 2026-11-09). The edge nodes here carry no media type, so a
-// recommendation that is an ONA is fetched, scored and ranked and then produces no row, because
-// `groupIntoSeries` builds rows from `tv` and `movie` only. Fixing that at *this* call is the only
+// recommendation of a type outside the allowlist is fetched, scored and ranked and then produces no
+// row, because `groupIntoSeries` builds rows only from the types `seriesGrouping.ts` admits. **The
+// example here was an ONA until plan 102 admitted `ona` on 2026-12-28; an OVA or a special is the
+// example now, and the loss is correspondingly smaller rather than gone.** Fixing that at *this* call is the only
 // thing that would recover the loss, since the candidate pool is chosen before any media type is
 // known.
 //

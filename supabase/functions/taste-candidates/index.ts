@@ -68,14 +68,24 @@ const REQUESTED_TITLES = 15;
 
 // Why a media-type line sits in a prompt — plan 36 step 3 / prd/20-the-types-nobody-groups.md.
 //
-// This app can only turn `tv` and `movie` into a row (src/domain/seriesGrouping.ts's allowlist of
-// two), so a suggested OVA, ONA, special or music video produces **no card at all**. What that
+// This app can only turn the allowlisted types into a row (src/domain/seriesGrouping.ts), so a
+// suggested type outside it produces **no card at all**. What that
 // wastes is one of the twelve suggestions this call is allowed to contribute (MAX_GENERATED_TITLES)
 // plus the MODEL_PICK_BONUS it would have carried — a score bump, not a reserved slot, so nothing
 // visible was displaced by it either. The line below is adjacent to the one above it on purpose:
 // "suggest lesser-known shows" steers a model straight into the obscure end of the catalogue, which
 // is disproportionately the dropped set, so the instruction that makes this feature worth having is
 // also what aims it at entries that cannot be shown.
+//
+// ⚠️ **The prompt below is NARROWER THAN THE ALLOWLIST as of 2026-12-28, and deliberately so for
+// now.** Plan 102 admitted `ona`, so an ONA *would* now produce a card — but the line still reads
+// "Never suggest an OVA, ONA, special, music video or short", which asks the model to withhold
+// exactly what the app just learned to show. Widening it is **behaviour, not prose**: it changes what
+// the model is asked for and therefore the candidate pool, it needs this function redeployed, and
+// `__tests__/generatedPicksGroupable.test.ts` pins the sentence. So it was left alone when the rest
+// of plan 102's prose was corrected, and is a question for the user rather than a judgment call —
+// see `prd/102` §2.10. **This comment is the only thing recording that the gap is intentional**;
+// without it the next reader finds a prompt disagreeing with the allowlist and no reason why.
 //
 // **It asks; it does not decide.** The authority is still the client's resolve-time filter
 // (GeneratedCandidateRepository.resolveOne), exactly like the already-tracked exclusion two lines

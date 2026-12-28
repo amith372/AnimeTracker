@@ -319,6 +319,56 @@ one.
 filter, `missingSequelPrequelIds`' own filter, and `mal-monthly-sync`'s — and `prd/40` Constraint 2's
 *"two statements of one fact"* was already an undercount when it was written.
 
+### 2.10 ⚠️ FINDING (2026-12-29, found while building step 4) — §2.3 names THREE prose sites and there are ELEVEN, and one of them is not prose
+
+**Step 4 is "the three downstream prose sites". A sweep found eleven statements of the old pair**,
+and §2.3's list is a sample rather than a census — the third time this PRD has undercounted a
+population after going looking for it (§2.5 found a third filter, §2.9 a fourth, this a ninth-to-
+eleventh prose site). **Corrected in step 4**, all of them:
+
+| Site | What it said |
+|---|---|
+| `untrackedListEntries.ts`:6 | *"builds rows from `tv` and `movie` only"* — header |
+| `untrackedListEntries.ts`:143 | **the user-facing clause** (q5 (a)) |
+| `discoverEmptyCause.ts`:10 | *"builds rows from `tv` and `movie` only"* |
+| `discoverEmptyCause.ts`:25 | *"not one of them is a `tv` or a `movie`"* — the one §2.3 names |
+| `discoverEmptyCause.ts`:38 | *"how many of those are a `tv` or a `movie`"* |
+| `DiscoverRepository.ts`:327 | *"is a `tv` or a `movie`"* |
+| `mal-recommendations/index.ts`:7 | *"builds rows from `tv` and `movie` only"* |
+| `taste-candidates/index.ts`:71 | *"allowlist of two"*, and an ONA named as producing no card |
+| `__tests__/discoverEmptyCause.test.ts`:3, :156 | the same claim, twice |
+| `__tests__/groupableMediaType.test.ts`:3 | *"keeps two MAL media types"* — in the file step 3 edited |
+
+**Two of §2.3's three did not arise.** `GeneratedCandidateRepository`'s comment does not name the two
+types (it says only *"fails toward rejection, like the predicate itself"*), and neither does
+`mal-recommendations`' fail-closed paragraph — both verified by grep, both needing nothing. So the
+step's real shape was *one named site, two that did not arise, and eight nobody had listed*.
+
+---
+
+⚠️ **AND ONE SITE IS BEHAVIOUR, NOT PROSE — it is left alone and it is a question for the user.**
+
+`supabase/functions/taste-candidates/index.ts`:88, inside `SYSTEM_PROMPT`:
+
+```
+'Only suggest TV series and movies. Never suggest an OVA, ONA, special, music video or short.',
+```
+
+**This asks the model to withhold exactly what plan 102 just taught the app to show.** An ONA would
+now produce a card; the prompt still names it as something never to suggest. The comment above it
+explained the exclusion in terms of *"produces no card at all"*, which is now false for `ona`.
+
+**Why it was not changed with the prose.** Three reasons, each of which makes it a step rather than a
+correction: it changes **what the model is asked for**, and so the candidate pool and what a user
+sees in "For you"; it needs **this Edge Function redeployed**, a second deploy beyond step 2's; and
+`__tests__/generatedPicksGroupable.test.ts`:64 **pins the sentence**, so the change is code plus test
+plus deploy. It is also genuinely arguable: the prompt's own comment says *"it asks; it does not
+decide"*, and the authority is the client's resolve-time filter, which now admits ONAs regardless —
+so the only cost of leaving it is suggestions not made, not wrong cards shown.
+
+**The gap is recorded in the function's own comment** so the next reader does not find a prompt
+disagreeing with the allowlist and no reason why.
+
 ---
 
 ## 3. Success criteria

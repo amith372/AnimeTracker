@@ -1,7 +1,8 @@
 // The types nobody groups (prd/20-the-types-nobody-groups.md, plan 36 step 2).
 //
-// `groupIntoSeries` keeps two MAL media types and silently produces nothing for every other one —
-// an allowlist, not an exclusion list. `isGroupableMediaType` is that fact made askable, for the
+// `groupIntoSeries` keeps the MAL media types in its allowlist — `tv` and `movie` when this was
+// written, plus `ona` since plan 102 — and silently produces nothing for every other one: an
+// allowlist, not an exclusion list. `isGroupableMediaType` is that fact made askable, for the
 // two callers that need to know *before* spending anything: the recommendation pool, which pays
 // for a candidate in full and gets no row, and Discover, which returns an empty list naming the
 // wrong cause.
