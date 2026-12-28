@@ -16,10 +16,20 @@
 // nests the children in its own ripple container. That's what left every show name flush against
 // the card edge through two attempted fixes.
 //
-// Owning the container outright makes the surface deliberate (Pure White on Fog White, one hairline
-// border, no shadow — DESIGN.md's Borders-Not-Shadows rule satisfied by construction rather than by
-// cancellation) and the padding real. Hover is the same 0.92 opacity dip every other poster card in
-// the system uses.
+// Owning the container outright makes the surface deliberate — Pure White on Fog White, one hairline
+// border **and** the `md` depth step, which is DESIGN.md's **Depth-With-Borders Rule** ("a new
+// surface gets a 1px Warm Hairline border *and* the step matching its role — never a shadow alone")
+// satisfied by construction rather than by cancellation — and the padding real. Hover is the same
+// 0.92 opacity dip every other poster card in the system uses.
+//
+// ⚠️ **That sentence said *"no shadow — DESIGN.md's Borders-Not-Shadows rule"* until 2026-12-28, and
+// it was wrong twice:** DESIGN.md contains no rule of that name, and the rule it does contain
+// requires the step this card spreads rather than forbidding it — so the comment denied a
+// `...depth(colors.shadows.md)` sitting fifty lines below it. **It was reported as drift on
+// 2026-10-14** (`.impeccable/critique/2026-10-14T10-58-29Z__app-tabs.md`, which names a
+// *"Borders-Not-Shadows Rule" contradicted by 10 shadow call sites*) and fixed only when a review
+// of this file's new header raised it again. It travelled here verbatim from `WebRecCard`, which is
+// how a false citation outlives the file it was written in.
 import { Pressable, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { CoverImage } from './CoverImage';
@@ -84,6 +94,17 @@ export function WebPosterCard({
    * both of its call sites: its own grid is a `flexWrap` row of fixed-width cards whose ragged
    * right edge is dealt with by capping the column around it (plan 39), and a card that grew there
    * would undo that fix.
+   *
+   * ⚠️ **A flexible caller owes its grid a cap, and the cover is why.** The cover's height is the
+   * fixed 222 below against a 158px cover column — 0.712, not the `aspectRatio: 3 / 4` the Library's
+   * card uses — so a card drawn narrower than `WEB_CARD_WIDTH` crops its art a little more rather
+   * than resizing it (`contentFit: 'cover'`, so it crops silently and never distorts). Discover does
+   * not reach that state: it caps its content box with `gridWidthForCards` over the **same room**
+   * its `gridColumnsForCards` count came from, and the two are the same `floor()`, so the row is
+   * exactly `pitch x n - gap` and each card is exactly 178 — **checked across every window width
+   * from 850 to 3000px, maximum deviation 0.000px.** A caller that makes cards flexible *without*
+   * capping the box is the case this warns about, and the shrink is then a safety margin doing its
+   * job, not a bug.
    */
   flexible: boolean;
   onPress: () => void;

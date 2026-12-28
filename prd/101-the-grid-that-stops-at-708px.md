@@ -26,6 +26,16 @@ record, and each step's commit message is the full one:
    on the right. ⚠️ **And a residual is recorded rather than rounded away**: at the widths where the
    16px scrollbar discount tips the floor, the two grids differ by half a column, because constraint 8
    requires that discount and For you's cap does not apply it.
+   ✅ **AND IT FIXED A SECOND DEFECT NOBODY HAD NAMED, found by a parallel UI review after the step
+   landed and verified here against `e07d7e1`:** `webGrid` was `{ padding: 4, gap: 18 }` passed as a
+   `contentContainerStyle`, and under `numColumns` a `FlatList` wraps each row in its own
+   `flexDirection: 'row'` View — so that `gap` resolved to **rowGap only**, its columnGap having no
+   siblings to act on. **The 18px horizontal gutter that style named had never been drawn**; the
+   only horizontal separation between tiles was `PosterTile`'s own `margin: 4`, i.e. **8px against
+   26px vertically**, and `discover.tsx` had zero `columnWrapperStyle` while the Library had both
+   the fix and the comment explaining it. Step 4's `columnWrapperStyle` is what draws it, so the
+   step repaired this in passing — **and had the step been built without it, the gutter would have
+   gone from 8px to zero**, `WebPosterCard` carrying no margin of its own.
 5. **The two arms** (`6c34575`). ⚠️ **Arm 1's first draft passed a mutation that put the defect back
    one line away**; it now follows the `const` bindings. **Six mutations, all six caught.**
 6. **The two document edits** (`9a0178d`), plus the third geometry site checked and left alone.
@@ -33,7 +43,14 @@ record, and each step's commit message is the full one:
 ⚠️ **Step 7 is NOT built**: `build_plan.md` and `CHECKS.md` were both held by a concurrent session with
 substantial uncommitted edits through the whole coding sitting, and `CLAUDE.md`'s cheapest avoidance —
 *"a step that does not need a shared file leaves it out of the commit entirely"* — is the one followed.
-**`CK` therefore still has no body.** The check to write is in §8, unchanged.
+**`CK` therefore still has no body.**
+
+⚠️ **AND §8's CHECK NEEDS ONE CLAUSE ADDED WHEN IT IS WRITTEN, which is the same review's finding
+and is right:** every clause as drafted — the right-hand edge, paging, the falling count, the
+section rows — **is satisfied by a grid whose cards touch edge to edge**, because a missing column
+gutter moves no edge. So `CK` must also name **a visible gap between the cards in a row**. The
+gutter is drawn today (step 4's `columnWrapperStyle`), so this is a check that can see a
+regression rather than one that reports a known defect.
 
 ✅ **The q1 gate was put ALONE, in a call of its own, as §8 requires** — one question, the three shapes
 drawn side by side, and each one's cost inside its own option rather than only in this file: (b)'s
