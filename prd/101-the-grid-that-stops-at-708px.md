@@ -3,9 +3,20 @@
 **Raised by the user 2026-12-28**, from a screenshot of Discover on a ~1650px window, with the target
 named in the same breath: *"the discover's grid should have the same layout as the for you"*.
 
-**Status: AWAITING SIGN-OFF.** No code has been written. **q1 is a step-0 gate and must be asked
-alone** (see §8) — it is the one question whose answer decides whether this is a layout fix or a card
-replacement, and every other question is costed differently under each answer.
+**Status: q1 ANSWERED 2026-12-28 as (a) — the same card as For you, which is §2.6's shape 4. q2–q7
+REMAIN OPEN; the plan is NOT signed off and no code has been written.**
+
+✅ **The gate was put ALONE, as §8 requires** — one question, the three shapes drawn side by side with
+their costs, and (b)'s cheapness and (c)'s loss both stated in the option itself rather than only in
+this file. So (b) was refused in isolation, which is the thing a blanket sign-off cannot show. **This
+line is the record of that; plan 100's heading is the counter-example it is written against.**
+
+**What (a) settles, and what it does not.** It fixes the *shape*: `FlatList` kept, `numColumns`
+derived, For you's extracted card as `renderItem`. It does **not** settle which column width that card
+wears (**q2** — For you's 178/16 against `DESIGN.md`'s 184/22), where it lives (**q3**), whether
+`PosterTile` survives (**q4**), the badge (**q5**), the test arms (**q6**), or the check letter
+(**q7**). **Four files and two documents are now in scope**, which is (a)'s cost and was named in the
+option.
 
 > ⚠️ **READ §2.6 BEFORE PRICING ANYTHING.** The plan heading in `build_plan.md` offers three shapes.
 > **All three were verified against the tree and all three are real — and a fourth exists that
@@ -307,7 +318,15 @@ describes a mechanism wrongly still resolves.
 
 ## 7. Open questions
 
-### q1 — ⚠️ STEP-0 GATE, TO BE ASKED ALONE. What does *"the same layout as the for you"* mean — the same card, or a grid that fills the width?
+### q1 — ✅ ANSWERED 2026-12-28: **(a), the same card.** Asked alone, as a step-0 gate.
+
+> **The answer, recorded before the reasoning below it:** (a) — Discover's results take For you's card,
+> laid out to fill the window, with paging and virtualization kept. **§2.6's shape 4 is the shape.**
+> The three options were put with their costs drawn side by side; **(b) was declined with its
+> cheapness visible** and (c) with its virtualization loss visible, so neither was refused only on
+> this file's say-so.
+
+**The question as it was put — what does *"the same layout as the for you"* mean, the same card, or a grid that fills the width?**
 
 This is the gate because **every other question is priced differently under each answer**, and because
 the two readings produce visibly different screens. Stated plainly so the answer is not inferred:
