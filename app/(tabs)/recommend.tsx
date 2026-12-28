@@ -48,6 +48,7 @@ import {
 import { AppChip } from '@/components/AppChip';
 import { AppSearchbar } from '@/components/AppSearchbar';
 import { CoverImage } from '@/components/CoverImage';
+import { WebPosterCard, WEB_CARD_GAP, WEB_CARD_WIDTH } from '@/components/WebPosterCard';
 import { SectionLabel } from '@/components/SectionLabel';
 import { MalAttribution } from '@/components/MalAttribution';
 import { SeriesTitleText } from '@/components/SeriesTitleText';
@@ -64,8 +65,6 @@ import {
 } from '@/domain/genreFilter';
 import { filterGenres, genreSearchEmptyMessage, showsGenreSearch } from '@/domain/genreSearch';
 import { entryHalf } from '@/domain/types';
-import { useHover } from '@/hooks/useHover';
-import { usePressFeedback } from '@/hooks/usePressFeedback';
 import { fetchRecommendations, useCatchUp, type RecommendProgress } from '@/repositories/RecommendationRepository';
 import { useTasteProfile } from '@/repositories/TasteProfileRepository';
 import { useStoredRecommendations } from '@/repositories/RecommendationCacheRepository';
@@ -1122,7 +1121,7 @@ function WebCatchUpSections({
           <CatchUpKindTabs sections={sections} active={activeSection?.title} onSelect={onSelectKind} />
           <View style={styles.webCardGrid}>
             {(activeSection?.data ?? []).map((item) => (
-              <WebRecCard
+              <WebPosterCard
                 key={String(item.entry.id)}
                 coverUrl={item.series.coverUrl}
                 title={item.series.title}
@@ -1176,7 +1175,7 @@ function WebForYouSections({ series, onPress }: { series: ReconcileSeries[]; onP
             </SectionLabel>
             <View style={styles.webCardGrid}>
               {section.data.map((item) => (
-                <WebRecCard
+                <WebPosterCard
                   key={item.rootMalId}
                   coverUrl={item.coverUrl}
                   title={item.title}
@@ -1198,15 +1197,12 @@ function WebForYouSections({ series, onPress }: { series: ReconcileSeries[]; onP
   );
 }
 
-/**
- * The wide-web card grid's geometry, as named constants because **two places have to agree on
- * them**: the styles that draw the cards, and `useCappedGridWidth` below, which works out how wide
- * a box made of whole columns is. A second copy of either number would drift, and the first symptom
- * would be a grid capped one column short at exactly one window width
- * (plan 39, Constraints — see this file's header for where that deleted PRD resolves).
- */
-const WEB_CARD_WIDTH = 158 + 20;
-const WEB_CARD_GAP = 16;
+// `WEB_CARD_WIDTH` and `WEB_CARD_GAP` are imported from `src/components/WebPosterCard.tsx`, which
+// is where the card they describe now lives (plan 101 step 2). They moved WITH it on purpose: a
+// second copy of either number drifts, and the first symptom is a grid capped one column short at
+// exactly one window width (plan 39, Constraints — see this file's header for where that deleted
+// PRD resolves). `useCappedGridWidth` below and the card's own `webCard` style are the two places
+// that have to agree.
 /** The Catch up band's horizontal padding, which its grid sits inside of. */
 const WEB_BAND_PADDING = 22;
 
@@ -1251,65 +1247,10 @@ function useCappedGridWidth(inset: number): { onLayout: (e: LayoutChangeEvent) =
   return { onLayout, maxWidth };
 }
 
-/**
- * Shared wide-web poster card for both Catch up and For you — cover, title, one meta line.
- *
- * A plain Pressable, not Paper's Card. It was a Card with its own surface cancelled out
- * (`backgroundColor:'transparent', elevation:0, shadowOpacity:0`) — a component used as a View with
- * its defining features switched off — and padding set on it never reached the text, because Paper
- * nests the children in its own ripple container. That's what left every show name flush against
- * the card edge through two attempted fixes.
- *
- * Owning the container outright makes the surface deliberate (Pure White on Fog White, one hairline
- * border, no shadow — DESIGN.md's Borders-Not-Shadows rule satisfied by construction rather than by
- * cancellation) and the padding real. Hover is the same 0.92 opacity dip every other poster card in
- * the system uses.
- */
-function WebRecCard({
-  coverUrl,
-  title,
-  meta,
-  genres,
-  onPress,
-}: {
-  coverUrl: string | null;
-  title: string;
-  meta?: string;
-  /** Pre-joined genre list, mirroring the mobile cards' own genre line. Omitted when the show has
-   * no genres, rather than rendering an empty row. */
-  genres?: string;
-  onPress: () => void;
-}) {
-  const styles = useStyles();
-  const [hovered, hoverHandlers] = useHover();
-  const press = usePressFeedback('card');
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      style={({ pressed }) => [styles.webCard, hovered && styles.webCardHovered, pressed && press]}
-      {...hoverHandlers}
-    >
-      <CoverImage url={coverUrl} width="100%" height={222} radius={WEB_CARD_COVER_RADIUS} />
-      <SeriesTitleText numberOfLines={2} style={styles.webCardTitle}>
-        {title}
-      </SeriesTitleText>
-      {meta != null && (
-        <Text numberOfLines={1} style={styles.webCardMeta}>
-          {meta}
-        </Text>
-      )}
-      {/* Two lines, matching the mobile cards — a show often carries three or four genres, and one
-          line truncated mid-word says less than it costs. */}
-      {genres != null && genres.length > 0 && (
-        <Text numberOfLines={2} style={styles.webCardGenres}>
-          {genres}
-        </Text>
-      )}
-    </Pressable>
-  );
-}
+// `WebRecCard` used to sit here. It is `WebPosterCard` in `src/components/WebPosterCard.tsx` since
+// plan 101 step 2 (2026-12-28), unchanged in geometry, content and both call sites above: Discover's
+// wide-web grids draw the same card, which is what the user asked for when they said Discover should
+// have *"the same layout as the for you"*. Its styles and its cover radius went with it.
 
 /**
  * What either list says when it has nothing to show, in both registers.
@@ -1545,12 +1486,6 @@ function ForYouList({
   );
 }
 
-// The For-you card is the one properly nested enclosure in the app: a 16-radius card with a 10px
-// inset on three sides of its cover. Concentric curves want the inner radius to be outer minus
-// inset — it was radii.md (12), double the 6 the geometry asks for, so the cover's corner bulged
-// past the card's arc instead of nesting inside it. This is the one place the width rule gives way.
-const WEB_CARD_COVER_RADIUS = radii.lg - 10;
-
 const useStyles = makeStyles((colors) => ({
   container: { flex: 1 },
   header: {
@@ -1695,31 +1630,7 @@ const useStyles = makeStyles((colors) => ({
   // ragged right edge this used to leave is dealt with by capping the *column* around it, never by
   // touching the grid or the cards — plan 39.
   webCardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: WEB_CARD_GAP },
-  // overflow:hidden + a self-width on the title keep a long show name inside the column instead of
-  // spilling into the next card in the row.
-  //
-  // The 10px padding is what gives the title the same gutter the cover already had: the cover was
-  // inset by the card surface while the title sat flush against its left and right edges, so every
-  // show name read as clipped by the card it was in. Card width is the 158px cover column plus that
-  // gutter on both sides, so the cover keeps its exact size.
-  webCard: {
-    // The 158px cover column plus a 10px gutter on each side — cover and text share one inset, so
-    // neither sits flush against the card edge. **Read by useCappedGridWidth as well as drawn
-    // here**, via WEB_CARD_WIDTH: the column arithmetic that evens the page's gutters is a multiple
-    // of this number plus the grid's gap, so changing it changes where the grid wraps.
-    width: WEB_CARD_WIDTH,
-    padding: 10,
-    borderRadius: radii.lg,
-    backgroundColor: colors.shadows.md.ground,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-    ...depth(colors.shadows.md),
-  },
-  webCardHovered: { opacity: 0.92 },
-  webCardTitle: { fontSize: 14, marginTop: 10, width: '100%' },
-  webCardMeta: { fontFamily: fontFamilies.bodyRegular, fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
-  // A step down from webCardMeta, not the same size: genres are the least important line on the
-  // card, and giving them equal weight made the three lines read as one undifferentiated block.
-  webCardGenres: { fontFamily: fontFamilies.bodyRegular, fontSize: 11.5, lineHeight: 15, color: colors.textFaint, marginTop: 3 },
+  // The card's own five style keys went with the card, to `src/components/WebPosterCard.tsx` (plan
+  // 101 q4 (a): an extracted component carries the styles it draws with). `webCardGrid` above stays
+  // here — it is the grid, not the card, and each screen owns its own grid.
 }));

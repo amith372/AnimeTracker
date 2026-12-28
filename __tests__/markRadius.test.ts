@@ -124,10 +124,17 @@ describe('six is two different numbers', () => {
     expect(radii.lg - 10).toBe(6);
   });
 
+  // ⚠️ **The site moved on 2026-12-28 and the claim did not** (plan 101 step 2): the card this is
+  // about left `app/(tabs)/recommend.tsx` for `src/components/WebPosterCard.tsx`, taking its cover
+  // radius with it, because the radius is card geometry and not screen geometry. The assertion
+  // follows the subtraction rather than the file — which is the same move plan 97 step 3 had to make
+  // when the Library's only tab role changed files.
   it('stays written as the subtraction at the site that means it concentrically', () => {
-    const recommend = read('app/(tabs)/recommend.tsx');
-    expect(recommend).toContain('const WEB_CARD_COVER_RADIUS = radii.lg - 10;');
-    expect(recommend).not.toContain('WEB_CARD_COVER_RADIUS = radii.xs');
+    const card = read('src/components/WebPosterCard.tsx');
+    expect(card).toContain('const WEB_CARD_COVER_RADIUS = radii.lg - 10;');
+    expect(card).not.toContain('WEB_CARD_COVER_RADIUS = radii.xs');
+    // And it is not left behind in the screen as a second copy nothing reads.
+    expect(read('app/(tabs)/recommend.tsx')).not.toContain('const WEB_CARD_COVER_RADIUS');
   });
 
   // The cover rule gained no band when the scale gained a step: its smallest value is still `sm`,

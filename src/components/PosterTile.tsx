@@ -2,8 +2,9 @@
 // **Every render site is in `app/(tabs)/discover.tsx`** — the horizontal section preview rows, the
 // all-tracked-matches grid and the main results grid — all three showing prospective
 // ReconcileSeries the user can tap to add. **Recommendations does NOT use this component**, and
-// never has: `app/(tabs)/recommend.tsx` draws its own cards (the local `WebRecCard` on wide web)
-// and neither imports nor renders this one. The header claimed it did until plan 101 step 1
+// never has: `app/(tabs)/recommend.tsx` draws its own cards, which on wide web is the shared
+// `WebPosterCard` (a local `WebRecCard` until plan 101 step 2 moved it out), and neither imports
+// nor renders this one. The header claimed it did until plan 101 step 1
 // corrected it on 2026-12-28, and the claim was false in the very commit that wrote both files
 // (`63c771e`, checked: that revision of `recommend.tsx` contains the string zero times) — the class
 // of false mechanism claim `CLAUDE.md` names as the one no test can see, and load-bearing, because

@@ -1,8 +1,9 @@
 import { gridColumnsForCards, gridWidthForCards } from '@/domain/cardGrid';
 
-// The wide-web recommendation card's real numbers, so the figures below are the ones the screen
-// actually runs: `webCard`'s width is the 158px cover column plus a 10px gutter each side, and
-// `webCardGrid`'s gap is 16 (app/(tabs)/recommend.tsx).
+// The wide-web poster card's real numbers, so the figures below are the ones the screens actually
+// run: `webCard`'s width is the 158px cover column plus a 10px gutter each side
+// (src/components/WebPosterCard.tsx, where the card and both constants moved in plan 101 step 2),
+// and `webCardGrid`'s gap is 16 (app/(tabs)/recommend.tsx, which still owns its own grid).
 const CARD = 158 + 20;
 const GAP = 16;
 // 178 + 16. Every expected value below is this times a whole number of columns, less one gap.

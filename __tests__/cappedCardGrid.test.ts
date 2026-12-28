@@ -12,6 +12,9 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 const screen = readFileSync(join(__dirname, '..', 'app', '(tabs)', 'recommend.tsx'), 'utf8');
+/** The card the grid is made of, in its own module since plan 101 step 2 — the two constants the
+ * arithmetic reads are declared here and imported by the screen. */
+const card = readFileSync(join(__dirname, '..', 'src', 'components', 'WebPosterCard.tsx'), 'utf8');
 
 /**
  * The body of one named style object, and **only** that one — brace-matched rather than sliced
@@ -64,10 +67,20 @@ describe('the wide-web card grid is capped in both places it is drawn', () => {
     // The hook multiplies up WEB_CARD_WIDTH + WEB_CARD_GAP, so a literal left in either style is a
     // second copy of a number that has to match. The symptom of a drift is a grid capped one column
     // short at one window width, which no screenshot would be taken at.
-    expect(screen).toContain('const WEB_CARD_WIDTH = 158 + 20;');
-    expect(screen).toContain('const WEB_CARD_GAP = 16;');
-    expect(screen).toContain('width: WEB_CARD_WIDTH,');
+    //
+    // ⚠️ **The two constants and the card they size left this screen on 2026-12-28** (plan 101 step
+    // 2, `src/components/WebPosterCard.tsx`), and the claim is unchanged: it is still that one
+    // declaration feeds both the card's width and the grid's arithmetic. **It is now stronger, not
+    // weaker** — the drift this guards against is a second *declaration*, and with the card in a
+    // module of its own the screen can only get the numbers by importing them, which the last
+    // assertion pins. The card keeps `width:`, the screen keeps `gap:`, because the screen still
+    // owns its own grid.
+    expect(card).toContain('export const WEB_CARD_WIDTH = 158 + 20;');
+    expect(card).toContain('export const WEB_CARD_GAP = 16;');
+    expect(card).toContain('width: WEB_CARD_WIDTH,');
     expect(screen).toContain('gap: WEB_CARD_GAP }');
+    expect(screen).toContain("import { WebPosterCard, WEB_CARD_GAP, WEB_CARD_WIDTH } from '@/components/WebPosterCard';");
+    expect(screen).not.toMatch(/const WEB_CARD_(WIDTH|GAP)\b/);
     // The band's padding is the inset its own cap has to add back, so it is a constant for the same
     // reason.
     expect(screen).toContain('const WEB_BAND_PADDING = 22;');
