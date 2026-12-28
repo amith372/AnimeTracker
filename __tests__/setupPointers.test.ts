@@ -2,7 +2,8 @@
 // __tests__/agentPointers.test.ts reads docs/agents/ and __tests__/specsPointers.test.ts reads
 // SPECS.md: the claim is about a pointer document agreeing with the files it points at.
 //
-// What it guards. CLAUDE.md's "four documents this file points at" table names five destinations.
+// What it guards. CLAUDE.md's "four documents this file points at" table names six destinations
+// (five until 2026-12-28, when the .impeccable/critique/ row was added).
 // Three of them carry a mechanical guard; until this file, docs/setup.md and docs/layout.md carried
 // none, and both had gone wrong under that regime -- docs/layout.md in seven places (found and
 // repaired 2026-12-15, after five days stale) and docs/setup.md in four, every one of them a secret

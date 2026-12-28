@@ -148,6 +148,24 @@ them loads on its own, so this table is the only thing that makes them reachable
 | **What the app *is*** — the data model, status derivation, the nine feature specs | `SPECS.md`, via the table below |
 | **A settled vendor fact** — what the MAL agreement or a vendor's docs actually say | `docs/research/`, via "Vendor facts" |
 | **Why a rule here reads the way it does** — the completed build phases, superseded wording | `docs/history/claude-md-archive.md` |
+| **Whether a UI finding was already declined** — the critique scope decision, and the five prior critiques | `.impeccable/critique/`, `ignore.md` first ⚠️ read before reporting a UI defect |
+
+**`.impeccable/critique/ignore.md` is an adjudication store, and the row above is the only thing
+that makes it reachable.** It is a directory, so the count above is unchanged — and the heading's
+*"four documents"* over a five-row table was raised and **withdrawn** for that same reason, so do
+not re-report it. The file's own first line says it *"is the only prior-run input a critique
+reads"*: it is wired into `$impeccable critique` and nothing else opens it, so every OTHER
+reviewer re-raises what it declined. **Measured 2026-12-28, which is what this row rests on**
+— unlike `DESIGN.md`'s missing row, where the need is still a hypothesis (`build_plan.md`'s own
+candidate says so): a six-lens UI review re-raised as *critical* nearly every item `ignore.md`
+priced and declined on 2026-10-14 — the missing anchors, the absent focus ring, `CoverImage`'s
+missing `alt`, the sub-AA contrast — and they reached the user as defects before the file was
+found. **The same hazard has a second store**: this repo also records *"measured, not a defect"*
+as a TEST, so `__tests__/touchTargets.test.ts` and `themeContrast.test.ts` hold decisions and not
+only invariants. The same review reported Paper's `IconButton` as under the 48dp floor by
+measuring its painted 40×40 box, which is the error `touchTargets.test.ts`:362 was written to
+stop — the target is 50 by `hitSlop`. **So grep `__tests__/` for an adjudication, and read
+`ignore.md`, before promoting any contrast, touch-target or ARIA finding.**
 
 **Four rules about this split.** A fact belongs in exactly one of these files, and a new decision
 **replaces** the old wording outright rather than being kept beside it — that accretion is what took
