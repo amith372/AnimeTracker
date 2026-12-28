@@ -15,7 +15,7 @@ check the user runs, and stop.
 > `CLAUDE.md`'s three-sequences statement, anchored to a top-level bullet opener so a quotation of the
 > rule cannot satisfy it, its non-vacuity written as a dated floor, and **five mutations all caught**.
 > **Step 3 did not arise** under q3 (a). **Plans 94, 95 and 96 are all FINISHED.**
-> **Nothing else is buildable BUT PLANS 97, 98, 99 AND 100** (the next four paragraphs) and the blockers are unchanged from the sweep at `bcfce81` — plan 42's
+> **Nothing else is buildable BUT PLANS 97, 98, 99 AND 100** (the next four paragraphs), **plus PLANS 101 AND 102, added 2026-12-28 and each owing its PRD before any code — they are NOT the live answer and a session told "continue" still takes plan 100**, and the blockers are unchanged from the sweep at `bcfce81` — plan 42's
 > steps 5-7 wait on `AP` by `prd/28`'s own gate, plan 37 step 3 is abandoned, plan 66 is two SQL-editor
 > reads, plan 41 is a clause of `AR`, plan 26 needs a device, plan 3 is last, and every other plan with a
 > heading here is down to a check the user runs.
@@ -2941,6 +2941,132 @@ a day. **Every ordering constraint is stated in the heading of the plan it binds
 nothing here repeats them. **A plan whose last check has cleared is compressed into "The finished
 plans" above the same day**, with its date and its PRD's provenance; what it found and decided stays
 in `git log`, in its PRD while that PRD lives, and in the code's comments.
+
+# Plan 101 — The grid that stops at 708px · **NO PRD YET. Raised by the user 2026-12-28 from a screenshot of Discover on a ~1650px window, and the target was named by them in the same breath: "the discover's grid should have the same layout as the for you".**
+
+**The defect, measured rather than eyeballed.** `app/(tabs)/discover.tsx`'s wide-web grid takes a
+constant column count — `const numColumns = isWideWeb ? 6 : 3` — and `PosterTile` is rigid, its
+style being `{ width: 110, margin: 4 }` with the cover pinned at `width={110} height={156}`. So a
+wide-web Discover grid is **6 × (110 + 8) = 708px**, left-aligned, at every window width above the
+breakpoint. On the user's ~1650px window that leaves ~900px the cards can never reach. The tiles in
+the screenshot measure 110×156, which is what confirms the arithmetic rather than a resemblance.
+The clipped titles ("Even the Student Counc…", every truncated "· Fall 20…") are the same cause,
+not a second defect: a 2-line title and a 1-line subtitle inside 110px.
+
+**The file already says so**, in the comment above that constant: *"numColumns must stay a fixed
+number (FlatList requirement), so this is a coarse step rather than true CSS auto-fill, but it
+tracks the isWideWeb breakpoint closely enough."* It has been that way since `3f17f95`
+(2026-08-12), the commit that first added wide web. **Nothing made it worse** — what changed is that
+the Library grid got measured sizing and Discover did not, so the two now disagree on the same
+screen.
+
+**The target the user named.** "For you" is `app/(tabs)/recommend.tsx`: `webCardGrid` is
+`{ flexDirection: 'row', flexWrap: 'wrap', gap: WEB_CARD_GAP }` — CSS wrapping, not a fixed column
+count — sized by `useCappedGridWidth`, which measures an **uncapped** wrapper with `onLayout` and
+caps the grid with `gridWidthForCards`. Its card is `WebRecCard` (cover, title, score, type, season,
+genres) at `WEB_CARD_WIDTH = 158 + 20` and `WEB_CARD_GAP = 16`.
+
+**THE TENSION THE PRD HAS TO SETTLE, STATED HERE SO IT IS NOT DISCOVERED IN CODE: the two layouts
+are not interchangeable.** Discover's grid is a **virtualized, paging** `FlatList` —
+`onEndReached` with `onEndReachedThreshold={0.5}`, and the comment beside that threshold explains
+why it is not the default. For you's grid is a plain wrapping `View` with **no virtualization and no
+paging**, because its list is bounded and Discover's is not. Three shapes, and the PRD picks one:
+
+1. **Keep the FlatList; measure and derive `numColumns`** with `gridColumnsForCards`, and let
+   `PosterTile` flex above the breakpoint. This is **exactly what the Library already does** —
+   `app/(tabs)/index.tsx` measures its grid box with `onLayout` and feeds that function. Keeps
+   paging and virtualization untouched. **Does not give the user For you's card**, so it answers the
+   empty-space complaint and not the "same layout" request.
+2. **Adopt `WebRecCard` and the wrapping grid wholesale.** Matches the screenshot. Costs
+   virtualization and needs paging rebuilt on a scroll listener.
+3. **Keep `PosterTile`, adopt only the wrapping grid and `gridWidthForCards`.** Same cost to paging
+   as 2, without the richer card.
+
+**Neither half needs new arithmetic.** `src/domain/cardGrid.ts` already exports both functions, and
+its own header records why they are two rather than one with a flag: they answer different questions
+— how wide a wrapping grid's box should be, versus how many columns a FlatList should be given.
+Both take card width and gap **as arguments, not constants**, precisely so a second caller can pass
+its own.
+
+**One constraint that is easy to miss.** `PosterTile` has **three render sites, all in
+`discover.tsx`**, and only two are grids (the main grid and the all-tracked matches grid). The
+third is the **horizontal** section preview row. So a change that makes `PosterTile` itself flexible
+reaches a horizontal scroller where a flexible width means something different — the tile must keep
+a fixed width there, or the section rows collapse.
+
+### Steps
+
+1. **Write `prd/101-…` and get it signed off.** It settles the three shapes above against what the
+   user actually wants, which is the richer card and not merely a wider grid. No code before it.
+2. *(shape decided by the PRD)*
+3. **The check the user runs:** open Discover on web at a wide window, confirm the grid fills to the
+   same right-hand edge as "For you" at the same window width, then narrow the window to ~900px and
+   confirm the column count falls rather than the cards clipping. Failure looks like a grid that
+   still stops short, or a horizontal section row whose tiles have lost their width.
+
+# Plan 102 — The types nobody groups, now counted · **NO PRD YET. Raised by the user 2026-12-28 on a real number — "we should allow ona!" — after a first import on the new project named three shows it could not track, one of them `Devilman: Crybaby — ONA`.**
+
+**THIS IS THE STEP `prd/40`'s SIGN-OFF RESERVED, NOT A REVERSAL OF IT.** That PRD's q1 was signed
+off 2026-11-18 as **option 3, report only**, and the sign-off block says in terms: *"option 1 (map
+by role) becomes its own step if the reported count earns it."* The reasoning recorded there is the
+whole of why ONA is dropped today: *"nobody knows how many entries in their own library this
+affects, the complaint has never carried a number, and this is the only option that produces one
+cheaply from the real list."* **The report was then built** — `src/domain/untrackedListEntries.ts`
+and `src/components/UntrackedListNotice.tsx` — and it has now produced the number it was built to
+produce. So the gate is reached rather than jumped.
+
+**WHAT WAS DECLINED IS A DIFFERENT OPTION, AND CONFLATING THE TWO IS THE ERROR THIS PARAGRAPH
+EXISTS TO PREVENT.** The thing costed at *"makes the glossary's headword false, turns four numbers
+into six across nine files, and needs an irreversible migration whose widened `check` **cannot be
+read back from this machine**"* is **option 2, a third `EntryKind`** — a new format alongside
+`TV_SEASON` and `MOVIE`. **Option 1, what the user is asking for, needs no migration and no new
+vocabulary**: `ona` maps onto the existing **chain-forming** kind and `ova`/`special` onto the
+**attaching** one, because `EntryKind`'s two values are **roles, not formats**. `SPECS.md` §3 states
+the mapping already, and names its price: an OVA reading "Movie 2".
+
+**The decisions the PRD re-asks, both already framed by `prd/40` and neither answered**, since q3
+was recorded *"moot unless and until mapping is chosen"* and mapping was not chosen:
+
+- **Which types.** `ona` only (the one that is a show in its own right); or `ona` + `ova` +
+  `special` (the three that are shows, which is what q2 settled as the *declined list* whatever q1
+  said); or all five. `music` and `unknown` were out under every answer, and `unknown` is dropped
+  because it is **MAL withholding the answer**, not by oversight.
+- **Which role.** ONA chain-forming (so it seeds a season chain and reads "Season n") or attaching
+  (so it hangs off one and reads "Movie n").
+
+**The edge case the count does not cover, and the strongest argument for `ona` only being too
+coarse rather than too narrow.** "ONA" spans a 10-episode web series — `Devilman: Crybaby`, the
+user's own case — and a 2-minute short. `GROUPABLE_MEDIA_TYPES` is a bare `Set` with no length test
+and `num_episodes` is already requested on the detail call, so the PRD has to decide whether the
+allowlist stays a set or acquires a predicate. **Nothing in the current design makes that choice for
+it.**
+
+**Where the change lands.** `GROUPABLE_MEDIA_TYPES` in `src/domain/seriesGrouping.ts` is one `Set`,
+and `prd/40`'s Constraint 2 records that it and the two filters are **two statements of one fact** —
+so a change in one place without the other is the shape of the mistake. `isGroupableMediaType`
+**fails toward rejection** by design and four callers depend on that, which is the property to
+preserve rather than relax. Widening the allowlist also changes three things that are not grouping:
+the import's untracked notice, `discoverEmptyCause.ts`'s `NONE_GROUPABLE`, and the recommendations
+candidate pool. `SPECS.md` §3's allowlist paragraph is **rewritten, not appended to**.
+
+**What this plan does NOT reopen.** `prd/20`'s q6 — the MAL-tally pool-selection loss — was signed
+off 2026-11-09 as *accept the loss*, with the refusal written in three places including a comment on
+`supabase/functions/mal-recommendations/index.ts`. Widening the allowlist does not touch it, and a
+session that reads "ONA is allowed now" must not conclude that the recommendations half was fixed.
+
+### Steps
+
+1. **State the number before anything else.** The "3" is one account's first import on one day, and
+   the other two of those three have not been read. Record all three titles **with their reason
+   lines** — the notice prints a media-type label for a dropped type and *"MyAnimeList didn't return
+   its details"* for a transient miss, so some of the three may not be type-dropped at all.
+2. **Write `prd/102-…` and get it signed off** against that number. No code before it.
+3. *(steps set by the PRD)*
+4. **The check the user runs:** with the widened allowlist, run "Check for new shows" from the
+   Library's ⋯ menu — it seeds from every list id not already in the library, so it is exactly the
+   path that picks up previously-dropped rows without a re-import. `Devilman: Crybaby` should land
+   in the library with its episodes tickable. Failure looks like it still being named in the
+   untracked notice, or landing as a series whose entries cannot be ticked.
 
 # Plan 100 — The citation that resolves to the wrong line · ✅ **STEP 2 IS BUILT, 2026-12-27 — ALL 52 REPAIRED, AND THE REPAIR ITSELF BROKE A CORRECT CITATION, WHICH IS THE MECHANISM IN MINIATURE.** Every one of the 52 was fixed by reading the code it describes and then **naming** it under q1's amended rule — **30 files repaired, 31 in the commit counting this one** (the heading first said 29, corrected 2026-12-28 from `git show --stat`), **81 insertions / 64 deletions, every changed line under `src/`, `app/` and `supabase/` inside a comment** (checked mechanically, not claimed: the only two changed lines without a `//` are prose inside `app/series/[id].tsx`'s `{/* */}` block opened at :732). **The population is now 47 citations with none known wrong**, from 94 with 52 wrong. ⚠️ **FINDING 5 — ONE CORRECT CITATION WAS BROKEN BY THIS STEP AND CAUGHT BY INSTRUMENT, NOT BY EYE.** `20261219000000_drop_series_drop_reason.sql`:5 cited `20261019020000_series_drop_reason.sql`:33 **correctly**; repairing a *different* citation in that same migration lengthened a comment by one line and pushed the `add column if not exists drop_reason text` to :34. **A comment edit moved the SQL below it — which is precisely why step 1's “append-only” premise failed**, now demonstrated by this plan doing it. It was found by diffing every cited line's text against `HEAD` after the repairs; **reading the diff would not have shown it**, the broken citation being in a file whose own diff looked clean at that point. **That comparison is the step's real deliverable** and belongs in step 6's lesson. The repair was to name the DDL rather than renumber to :34 — renumbering would have re-armed the same trap. ⚠️ **FINDING 6 — A THIRD CITATION FORM THE FINDER CANNOT SEE, AND IT IS THE ONLY USER-VISIBLE COST IN THE WHOLE PLAN: `CHECKS.md` carries MARKDOWN-LINK citations**, `[path:line](path#Lline)`, which no sweep in this plan resolved (the leading `[` defeats the path match). **Eight sites, all in one check that says *“Open each, read the comment at the line given”*** — so a wrong number there does not mislead a reader, it makes a user-run check **unrunnable**. Six are correct; **two are wrong and they are the `useIsGuest` pair**, `src/account/accountRepository.ts`:167 and `src/account/guestMode.ts`:32, which land on password-reset 429 handling and on `signInAnonymously` — the real sites are :242 and :40. Both repaired by name. **With these the true population was 102, not 94**, and §2.1's blind-spot list was short by two forms, the bare `:NNN` and this. ✅ **Two bare `:NNN` self-citations also repaired** (`app/(tabs)/recommend.tsx`:171 cited `:474-478` and :219 cited `:411-414` **for the same spinner fact, disagreeing with each other, and both wrong** — the condition is the header's own `state.kind === 'LOADING' || recomputeMessage !== null`). ⚠️ **FINDING 7 — A REPAIR BROKE THE BUILD, AND ONLY `tsc` CAUGHT IT.** The citation in `__tests__/accountOwnedTables.test.ts`:71 sits **inside a single-quoted string literal**; a replacement containing an apostrophe (`` `mal_oauth_sessions`' ``) terminated it and produced 34 parse errors. **A citation is not always in a comment**, and q2's arm must not assume it is. ✅ **`clientGrants.test.ts`:76 ADJUDICATED AS A WRONG FACT, NOT A WRONG NUMBER** (finding 3 (ii) resolved): `prd/37`:32 q3 *chose* to reduce `SPECS.md`'s `shared_libraries` grant sentence to a pointer, and `SPECS.md`:143-146 **still holds the full enumeration** while naming no migration anywhere — so the comment was rewritten to say q3 **chose** it rather than that it happened. **The number was never the defect.** **Verified:** `npx tsc --noEmit` clean, `npx jest` **2,086 passed / 126 suites**, zero citations shifted under their citers, and every touched citation re-opened and read back. **No check** (constraint 4) and no behaviour change (criterion 5). · ✅ **STEP 1 IS BUILT, 2026-12-27 — AND THE COMPLETED SWEEP FALSIFIES §2.3, WHICH IS THE PREMISE q1 (a)'S RULE RESTS ON.** The step was *“finish the 31 test-file citations”*; finishing it found the **population itself was under-counted**. **94 resolvable citations, not 67: 60 outside `__tests__/` (not 36) and 34 inside (not 31).** The 24 the first finder never saw are **all nine in `CHECKS.md`, both in `PLAN.md`, and one each in `DESIGN.md`, `login.tsx` and `colors.ts`, plus ten in migrations** — `CHECKS.md` and `PLAN.md` were never excluded by §4, they were simply missed, so §2.1's three stated blind spots were not the only ones. **Every one of the 58 was opened and read by hand.** **Verdicts: the 24 new outside sites are 7 correct / 17 wrong; the 34 in `__tests__/` are 17 / 17.** ⚠️ **AND TWO OF §2.2'S OWN ✓ VERDICTS ARE WRONG**: `app/(tabs)/index.tsx`:223 and `app/s/[slug].tsx`:162 both cite `DESIGN.md`:416 for *“the collapse DESIGN.md:416 bans”*, and :416 is the tail of the EntryRow `Pressable` rule — the two-headed-halves rule they mean is **:417**. So §2.2's 36 is **18 correct / 18 wrong**, and the total is **94 citations, 52 WRONG, 42 correct — 55%, not the 44% the PRD counted.** ✅ **ZERO PAST END OF FILE still holds across all 94**, so §2.4 survives the larger population unchanged. ⚠️ **FINDING 1, AND IT IS A PRD AMENDMENT, NOT A MEASUREMENT: SIX WRONG CITATIONS HAVE AN APPEND-ONLY TARGET** — `20261019020000`:19 and :45, `20261124000000`:6, `20261125000000`:91, `__tests__/accountOwnedTables.test.ts`:71 and `__tests__/monthlySyncOwner.test.ts`:11. §2.3 said *“all 5 citations whose target is an append-only migration are correct”* and *“not one of the sixteen has an append-only target”*; with the complete population **the cut does not hold**, and **q1 (a)'s rule as worded would license exactly those six.** **Two reasons the premise fails, and the second is checkable:** append-only protects against a line *drifting*, never against a citation being **wrong when written** — and **migrations here are NOT append-only in their comments.** `20260807000000_series_schema.sql` has **five** commits, `20260807000002_mal_accounts.sql` four and `20260812000000_direct_postgres.sql` three, one of them titled ***“Plan 50 step 2's census gap: three citations in migrations, fixed in place”***; `20260807000002`:39-40 says in its own text that the comment there *“said until 2026-12-02”* something else. **A comment line inserted above the SQL moves the SQL.** So **step 3 cannot be built on §2.3's wording** and the rule needs restating — put to the user, as plan 99's q5 was. ⚠️ **FINDING 2 — THE PROPAGATION IS WORSE THAN §2.5 SAID AND IT CONCENTRATES: 27 of the 39 distinct wrong numbers appear at more than one site.** **`CLAUDE.md`:64 is cited TEN times** — four in `__tests__/specsPointers.test.ts` (:1106, :1110, :1163, :1315), twice in this file (:897, :2737) and four times in `prd/92` — **every one of them for the tick directive, which is at :77.** **`SPECS.md`:145 is cited TWELVE times** (one test, two here, nine in `prd/37`). `DESIGN.md`:416 has four sites, three of them live. And `20260812000000`:127 is cited by two migrations for *“`add_series` enumerates its insert columns”* — `add_series` begins at :137 and its insert at :149, while :127 is a `user_library_meta` grant — **yet `20261203000000`:36 cites :126-127 for those grants and is CORRECT**, so one line is right for one claim and wrong for two. **A renumber by substitution would therefore break the correct one**, which is `CLAUDE.md`'s standing ban earning itself again. ⚠️ **FINDING 3 — TWO CLASSES THAT ARE NOT WRONG NUMBERS AND MUST NOT BE RENUMBERED.** (i) **Dated or reported citations**, which read correctly and are counted correct: `specsPointers.test.ts`:959 (*“the ten sites were at `CHECKS.md`:130, :134 … when `prd/93` measured them on 2026-12-24”* — :130 is now blank, and the sentence carries its own as-of date) and `themeContrast.test.ts`:644, which quotes plan 30b's own prescription rather than asserting it. **Renumbering either destroys a record.** (ii) **A wrong FACT wearing a number**: `clientGrants.test.ts`:76 says q3 *“reduced `SPECS.md`:145 to a pointer”* — `prd/37`:32 did decide that, but :143-146 still holds the full enumeration, so **the false part may be the claim and not the number.** Step 2 must adjudicate these, not move them — `CLAUDE.md`: *“a citation is otherwise only wrong if the fact it names changed, which is a different repair again.”* ⚠️ **FINDING 4 — HAND VERIFICATION IS NECESSARY AND NOT SUFFICIENT, which is criterion 1's limit found by using it.** The two false ✓ were produced by the very by-a-person gate criterion 1 names. What caught them was **cross-checking the three citers of one number against each other** — three sentences citing `DESIGN.md`:416 cannot all be right when they claim different things. That method is not in criterion 1 and is the one step 2 should use. ✅ **`pressFeedback.test.ts`:75 re-confirmed correct and self-correcting** (q4 (a) stands), and **`npx jest` 2,086 passed / 126 suites** with nothing but documents touched. **NO REPAIR WAS MADE — this step is a measurement by its own terms.** ✅ **q1 (a)'s RULE WAS RESTATED THE SAME DAY AND STEP 3 IS UNBLOCKED** — ***a citation names what it points at; a line number may ride along as an aid to finding it, but is never the identification itself*** — target-independent, catching all 52 including the six append-only ones, and leaving §9's one-exact-line case alive. **§2.3 is marked falsified in place rather than rewritten**, its figures left as measured with the correction beside them. · ✅ **SIGNED OFF 2026-12-27, THE DAY IT WAS WRITTEN — ALL SEVEN QUESTIONS AS RECOMMENDED.** **q1 (a)** fix all sixteen **and** write the rule as one sentence — *a citation whose target is edited in place carries no line number; a citation into an append-only file may*; **q2 (a)** one arm that bans the **form**, its four exemptions enumerated (append-only targets, vendor paths with a pinned version, asserted output, same-sentence historical citations); **q3 (a)** fix the two copied numbers in test comments and state the propagation as the finding; **q4 (a)** leave `pressFeedback.test.ts`:75 — the one line number in the repo that cannot be wrong — and name it in the exemption *with its reason*; **q5 (a)** fix `bd5e609`'s deferred off-by-one and rewrite its parenthetical in the same edit; **q6 (a)** one Standing-lessons entry about the class; and **q7 spends no letter, so `CK` stays next** — round sixty-two's claim of none resolved by the sign-off rather than carried. **ALL SIX STEPS ARISE, which is unusual here**: no recommended answer in §7 removes a step, where plan 98 lost two to its answers and plan 99's step 3 doubled. ⚠️ **THE q1 GATE WAS NOT PUT AS A SEPARATE QUESTION, AND THAT IS A DEVIATION FROM §8 STEP 0 RECORDED RATHER THAN SMOOTHED OVER**: the user signed all seven in one instruction, with the PRD in front of them and **(d)'s argument stated in terms**, so declining was visibly priced but was never put and refused in isolation. **The gate's purpose was served and its form was not** — a blanket sign-off is the user's to give, and a later reader must not infer from this heading that (d) was weighed alone. ✅ **THE PREMISE WAS RE-VERIFIED AT `HEAD` BEFORE THE SIGN-OFF WAS RECORDED**, not taken from the PRD: `src/domain/recomputeNotice.ts`:100-103 still cites `recommend.tsx`:411-414 for the spinner condition, `app/(tabs)/recommend.tsx`:411 still reads `return Array.from(new Set(source.flat())).sort();`, and `docs/agents/domain.md`:65 still carries q5's `EntryStatusInput`:30. **The sweep needed no re-run** — the only commit between it and the sign-off is `505632c`, which wrote the PRD and this heading. **NOTHING IS BUILT.** · **WRITTEN 2026-12-27.** Round sixty-two's pick, chosen by the user from four candidates the round measured — **two fresh, two carried in the register.** Subject: **16 of 36 line-number citations in live source, documents and migrations resolve to a line that does not hold what the citing sentence says.** Every one of the 36 was opened and read by hand. **The worst is `src/domain/recomputeNotice.ts`:102**, citing `app/(tabs)/recommend.tsx`:411-414 for the spinner condition where :411 is `return Array.from(new Set(source.flat())).sort();` — **4 of that file's 5 citations are wrong**, all into `recommend.tsx`. **The cut that predicts it is the TARGET and never the citer: all 5 citations whose target is an append-only migration are correct; of the 31 whose target is edited in place, 16 are wrong** (source under `app/`/`src/`/`supabase/functions/` is 13 of 27 correct). The two *migrations* that cite wrongly both cite **source**, so a rule phrased "migrations are fine" would be the wrong rule drawn from the right data. ⚠️ **ZERO ARE PAST END OF FILE** — the only mechanically detectable form occurs **not once** in live source, which is why nothing has ever reported any of this and why any mechanism must be about the **form** of a citation rather than the validity of a number. ⚠️ **THIRD OCCURRENCE OF A CLASS ALREADY SEEN AND DEFERRED, AND THE FIRST TIME IT HAS BEEN COUNTED**: `bd5e609` (2026-12-02, plan 53 steps 3 and 4) names one instance, decides against pinning line numbers in a test *for a reason 16-of-36 strengthens rather than weakens*, and ends ***"the off-by-one is left for a documentation pass to fix; correcting a line number is not this test's subject."*** **Twenty-five days, and this plan is that pass.** The other two occurrences are `a289fa6` (the document-level twin, which recurred as plan 98) and the register's two local remedies — *"cite the style keys, not these lines"* and *"cite the constant names, not the lines"* — **written twice and never generalised.** `CLAUDE.md` already holds the preference (*"prefer describing to citing where the name adds nothing"*) and the enforcement reaches **the file only**. **Seven questions, q1 asked ALONE as a step-0 gate** — fix the sixteen and write the rule, fix without a rule, rule without a fix, or **(d) decline, which is LIVE**: nothing resolves to an error, no user is affected, and `bd5e609` looked at an instance and called it out of scope. **Recommendation is (a).** **NO CHECK LETTER UNDER ANY ANSWER** (q7), so `CK` stays next — `prd/93`'s, `prd/94`'s, `prd/95`'s, `prd/96`'s and `prd/99`'s precedent. **No behaviour change: not one executable line under `src/`, `app/` or `supabase/` moves** (criterion 5) — every edit is inside a comment, a document or a test's prose. No migration, no deploy, no dependency, no Edge Function, no screen and no domain logic. ⚠️ **A CONCURRENT SESSION FINISHED PLAN 97 WHILE THIS PRD WAS BEING WRITTEN** (`b0ac01b`, `56000bc`): §2.8 records it, the citation sweep was re-run and returns **67 before and after**, and **all 36 verdicts stand** because neither commit touched a file under `src/`, `app/` or `supabase/`. **It was caught by `git status` before this sitting's first write to a shared file.** **What this sitting also CLEARED, so a later round need not re-sweep:** `SPECS.md`'s drift instrument (zero source commits behind its last commit, re-run after the landing), `docs/layout.md` (current for every one of plan 97's moves, the hook included), `.impeccable/` (skill-owned, referenced from four files, not orphaned) and every `docs/research/` file's reachability through its index.
 
