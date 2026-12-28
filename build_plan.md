@@ -2577,6 +2577,52 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   second network wobble, is its own defect. **Needs a PRD**: scope it against those four gates and
   settle whether the route is sign-out, the Account screen, or both. **No letter claimed.**
 
+- **The notice's title says nothing about what it is, and its text scrolls the whole page — raised
+  by the user 2026-12-28.** Two asks about `app/onboarding/privacy.tsx`, one of copy and one of
+  layout. They are one entry because they land in the same file and in the same sitting, not because
+  either depends on the other.
+  - **The title.** The in-page heading is *"Your data"*; the user wants one that names the thing,
+    **"privacy agreement" offered as the example and not as the decision**. ⚠️ **This screen already
+    answers to four names**: the Account screen's button reads *"What this app stores"*
+    (`app/onboarding/account.tsx`, the `dataSection` button), `app/_layout.tsx`'s `Stack.Screen` for
+    `onboarding/privacy` sets `title: 'Your data'`, the in-page `headlineSmall` repeats *"Your
+    data"*, and the notice's own first section heading is *"What this app stores"* again. So this is
+    a rename across four surfaces, and deciding which of the four should agree is most of the work.
+  - ⚠️ **One of those four is pinned to the consent version, and that is the part that is not
+    free.** `__tests__/privacyNoticeVersion.test.ts`'s `noticeCopy()` strips comments and then
+    extracts the body of **every** `<Text>` and `<Button>` on the screen — **the heading included**
+    — so editing it moves the digest, and that file asserts the pairing both ways: the copy cannot
+    move without `CURRENT_PRIVACY_NOTICE_VERSION` and the number cannot move without the copy.
+    Bumping to 2 **re-gates every account and every device** through the notice
+    (`src/domain/consentGate.ts`'s doc on the constant). Leaving it at 1 means re-recording the
+    digest row for version 1, which the test's own `NOTICE_DIGESTS` doc says never to do (*"Add a
+    row, never edit one"*). **So a heading rename forces a §14 materiality judgement that
+    `CLAUDE.md` puts on the user, not on a session.** The header title in `app/_layout.tsx` and the
+    Account button are **outside** the extraction and rename freely — only the in-page heading is
+    caught.
+    ⚠️ **And do not reuse plan 49 step 7's precedent without re-reading its premise.** That step
+    rewrote the notice under an unchanged 1 deliberately, and the constant's doc gives the reason as
+    *"no record anywhere names version 1 … the column is in a pending migration"*. `CHECKS.md`'s
+    deployed-state block, **read 2026-12-28**, records 32 of 32 migrations applied with none pending
+    — so the premise that licensed re-recording row 1 is the thing to check first, not the
+    conclusion to carry.
+  - **The scroll box.** Today the screen is a single `ScrollView`: the arrival mark, the heading,
+    **670 words across 23 text blocks under 8 section headings (3,717 characters, measured
+    2026-12-28)**, the Accept button and the MAL attribution all scroll as one page. Pre-session —
+    where this is the app's *first* screen — that puts the only control on it below ~3,700
+    characters of policy. **What is wanted: the notice body in its own scrolling box, with the
+    heading above it and the button below, neither of them scrolling.**
+  - ⚠️ **Not a one-liner either.** The outer `ScrollView` has to become a flexing `View` first — a
+    nested scroller on the same axis is the hazard, not the design — and the box must flex rather
+    than take a fixed height, or a short viewport leaves it a few lines tall, which is the class of
+    the tab-bar-clipping entry above. The screen is `maxWidth: layout.onboardingColumn` centred and
+    has three branches, only one of which draws the arrival block. ✅ **Nothing pins its structure**:
+    `consentBeforeSignup`, `markRadius`, `contact` and `writeFailuresReported` all read this file,
+    for the two consent writes, the `size={64}` mark, the address and the error path respectively —
+    **none for its `ScrollView`** — so the layout half carries no test breakage.
+  **Needs a PRD**, and the materiality call is its step-0 gate: a session that renames the heading
+  on its own judgement has decided a §14 question. **No letter claimed.**
+
 ---
 
 # The finished plans — one line each
