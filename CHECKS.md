@@ -11,6 +11,28 @@ reasoning this file compresses away.
 user and reported passed in one sitting, together with every outstanding lettered check. Nothing is
 holding plan 3's region move any more.
 
+**DEPLOYED STATE, READ 2026-12-28 — the remote is level with this tree for the first time in six
+weeks, and a dozen checks below had exactly that as their precondition.** `migration list --remote`:
+**32 of 32 applied, none pending**. `functions list`: **all 14 ACTIVE**, every one deployed that day
+(`mal-oauth-finalize` at **version 1** — it had never been deployed before). `origin/master`: moved
+from 2026-11-15 to `c0057d0`, **329 commits**, after which Render rebuilt itself from it unprompted
+in about four minutes.
+
+**What that does and does not mean.** Every check below opening *"one migration to push, one function
+to deploy, and then…"* — `CA`, `BY`, `BZ`, `BW`, `CD`, `CG`, `BD`, `BE` and `BB` among them — **has
+its precondition satisfied and is runnable now**. ⚠️ **Not one of them is passed, and none is ticked:
+the push was always the prerequisite, never the check.** It also means a check whose subject is a
+*screen* is finally looking at the same code the tests run against, which was not true of the web app
+yesterday.
+
+**Why it happened in this order, which nobody chose.** The six pending migrations were pushed to
+clear a schema-parity blocker standing in front of plan 3's region move. One of them dropped
+`series.drop_reason` — which the deployed Render bundle, built from **2026-11-15**, still named in its
+`select`, and PostgREST rejects the whole select for one missing column. **The Library stopped
+loading for every web user** until `master` was pushed and the site rebuilt; the user confirmed it
+loads again the same day. The reasoning is `build_plan.md`'s **fifteenth** standing lesson. **This
+deploy was a repair, not a plan**, and the state above is its side effect rather than its goal.
+
 **Outside the gate, all fifteen were ticked too** — A, H, I, K, L, M, N, Q, R, S, T, U, X, Y, AA,
 the last of them (AA) written the same day it passed. **Plan 63's `AD`, `AE` and `AF` were written and reported on
 2026-11-24** — AD and AE passed, **AF passed on its first measurement with its second NOT RUN**
