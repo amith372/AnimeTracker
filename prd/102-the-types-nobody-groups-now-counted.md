@@ -3,9 +3,29 @@
 **Raised by the user 2026-12-28** on a real number — *"we should allow ona!"* — after a first import
 on the new project named three shows it could not track, one of them `Devilman: Crybaby — ONA`.
 
-**Status: AWAITING SIGN-OFF.** No code has been written. **q1 is a step-0 gate and must be asked
-alone** (see §8), for the same reason `prd/40`'s q1 was: ask it beside the others and the answer
-arrives already assuming a shape.
+**Status: q1 ANSWERED 2026-12-28 as (a) — `ona` ONLY, with `ova`/`special` DEFERRED. q2–q7 REMAIN
+OPEN; the plan is NOT signed off and no code has been written.**
+
+✅ **The gate was put ALONE, as §8 requires** — one question, the four shapes with their costs in the
+options themselves: (b)'s status as `prd/40` Q2's own recommendation *and* the uncosted specials volume,
+(c)'s fail-closed breach, and (d) as a real way out. So **(b) was declined with its provenance visible**,
+which is the half a blanket sign-off cannot evidence. **This line is the record of that; plan 100's
+heading is the counter-example it is written against.**
+
+⚠️ **One §8 instruction was followed and did NOT return — recorded as a deviation rather than
+glossed.** Step 0 says *"before q1 is put, the two unread titles and their reason lines are asked
+for"*. **They were asked for, in the same message as the gate, and were not supplied.** The answer
+therefore stands on the one confirmed row (`Devilman: Crybaby — ONA`) and the user's direct
+instruction, **not on a completed count** — §2.2's gap is still open, and **§9's first bullet stays
+true**. It no longer changes this answer: (b) was the branch the two titles could have supported, and
+it was put and declined.
+
+**What (a) settles, and what it does not.** It fixes *which types*: `GROUPABLE_MEDIA_TYPES` becomes
+`{'tv','movie','ona'}` and `ova`/`special` acquire a written deferral in `SPECS.md` rather than a
+silence. It does **not** settle `ona`'s role (**q2**), whether `mal-monthly-sync`'s `'tv'` break
+widens and whether this plan ships a deploy (**q3** — §2.5, and the question the heading does not
+contain), the allowlist's shape (**q4**), the notice's wording (**q5**), what holds it mechanically
+(**q6**), or the check letter (**q7**, which must be re-read off `CHECKS.md`).
 
 > ⚠️ **READ §2.5 BEFORE PRICING ANYTHING.** `prd/40` Constraint 2 says the allowlist and the two
 > role filters are *"two statements of one fact"*. **There is a third, it is in a Deno Edge Function,
@@ -350,7 +370,20 @@ session that reads "ONA is allowed now" must not conclude that the recommendatio
 
 ## 7. Open questions
 
-### q1 — ⚠️ STEP-0 GATE, TO BE ASKED ALONE. Which `media_type` values are admitted?
+### q1 — ✅ ANSWERED 2026-12-28: **(a), `ona` only.** Asked alone, as a step-0 gate.
+
+> **The answer, recorded before the reasoning below it:** (a) — `ona` is admitted; **`ova` and
+> `special` are deferred with a written deferral in `SPECS.md`**, the way `prd/40` wrote this one.
+> The four options were put with their costs in the options themselves, so **(b) was declined while
+> its standing as `prd/40` Q2's own recommendation was visible**, and (c) while its fail-closed
+> breach was.
+>
+> ⚠️ **Answered WITHOUT the two unread titles.** They were asked for in the same message, per §8,
+> and were not supplied; the answer rests on the one confirmed ONA plus the user's instruction.
+> §2.2's gap and §9's first bullet are both still open — but they can no longer move this answer,
+> because (b) is the branch they would have supported and it was put and declined.
+
+**The question as it was put — which `media_type` values are admitted?**
 
 `prd/40` Q2's three shapes, re-put against a number that now exists (§2.2) — and asked alone because
 q2 and q4 are priced differently under each.
