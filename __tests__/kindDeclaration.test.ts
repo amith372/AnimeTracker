@@ -20,11 +20,16 @@
 //      would be describing a collision that no longer exists -- and the honest edit then is to
 //      delete them, which is what a failure here should prompt.
 //
-// Why no line numbers are asserted. domain.md cites `seriesStatus.ts`:15 and `EntryStatusInput`:30;
-// the interface is actually at :29 and will move again with any edit above it. Pinning those would
-// buy a test that fails on unrelated edits and says nothing about the declaration, so the anchors
-// below are matched by content instead. (The off-by-one is left for a documentation pass to fix;
-// correcting a line number is not this test's subject.)
+// Why no line numbers are asserted. domain.md cites `seriesStatus.ts`:15 for `{ kind: 'PLAN' }`,
+// which is right, and used to cite `EntryStatusInput`:30, where the interface is at :29. Pinning
+// either would buy a test that fails on unrelated edits and says nothing about the declaration, so
+// the anchors below are matched by content instead. (The off-by-one is FIXED, 2026-12-28, by plan
+// 100 step 5 under prd/100 q5 (a) -- and not by renumbering to :29 but by dropping the number,
+// since `EntryStatusInput` already names the thing it pointed at. That is plan 100 q1 (a)'s rule,
+// which this test's own anchors were an early instance of: a citation names what it points at, and
+// a line number may ride along but is never the identification. It is in CLAUDE.md's "Cite a file
+// that exists" bullet. The surviving :15 keeps its number because the same sentence quotes what is
+// there.)
 /// <reference types="node" />
 import { readFileSync } from 'fs';
 import { join } from 'path';

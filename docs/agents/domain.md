@@ -61,8 +61,8 @@ this repo distinguishes on purpose, and conflating any of them is a real error:
   of the six-status union in `src/domain/seriesStatus.ts`, which is never stored at all. **Unlike
   the `WATCHED` pair, this is not one concept in two scopes** — the two share a field name and
   nothing else, which is why `GLOSSARY.md` declares it in the header rather than as a headword. The
-  sharpest form is fifteen lines apart in one file: the status union opens `{ kind: 'PLAN' }` at
-  `seriesStatus.ts`:15, and `EntryStatusInput`:30 in the same module has a `kind` that is an
+  sharpest form sits a dozen-odd lines apart in one file: the status union opens `{ kind: 'PLAN' }` at
+  `seriesStatus.ts`:15, and `EntryStatusInput` in the same module has a `kind` that is an
   `EntryKind`. In prose, *kind* means
   the entry's — see the glossary's **Half** entry.
 
