@@ -2623,6 +2623,53 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   **Needs a PRD**, and the materiality call is its step-0 gate: a session that renames the heading
   on its own judgement has decided a §14 question. **No letter claimed.**
 
+- **The import's progress bar counts toward a total that keeps rising, so the user watches a bar
+  that never fills — raised by the user 2026-12-28, at `Reading season and movie details
+  (1309/1458)`.** ⚠️ **Read this first: it is a request to REVERSE A RECORDED DECISION, not a bug
+  report.** `fetchDetailClosure` in `src/repositories/ImportRepository.ts` carries a comment saying
+  exactly this behaviour is intended — *"`total` grows as each pass discovers more related ids, so
+  the bar can move backwards slightly … That's honest … and preferable to a bar that sits at 100%
+  while work continues."* **The user's report is that honest and legible are not the same thing**,
+  and a PRD here has to overturn that sentence rather than fix around it.
+  - **The mechanism, measured 2026-12-28.** `total` starts at `seedIds.length` — the user's own MAL
+    list, the one figure that *is* known — and `queue.length` is added to it at the end of every
+    closure pass, of which there are up to six (`for (let pass = 0; pass <= MAX_CLOSURE_PASSES`,
+    with `MAX_CLOSURE_PASSES = 5`). `completed` rises by `DETAIL_BATCH_SIZE = 25` per round trip,
+    so at 1,458 ids the run is ~59 round trips. **The denominator is therefore true for pass 1 and a
+    lower bound for every pass after it**, and the fraction jumps backwards at each pass boundary.
+  - **Two screens show it, and only two.** `app/onboarding/import.tsx` (*"Reading season and movie
+    details"*) and `app/onboarding/new-shows.tsx` (*"Fetching season/movie details"*), which share
+    this one closure. ✅ **Discover's and Recommendations' own `(x/y)` messages are NOT in scope** —
+    checked rather than assumed: `src/repositories/DiscoverRepository.ts` reports
+    `total: nodes.length`, a fixed denominator, and `app/(tabs)/recommend.tsx`'s three messages come
+    off a different progress type. **Do not let this widen into every progress string in the app.**
+  - ⚠️ **The estimate is the hard half, and the arithmetic says why.** An ETA needs a denominator and
+    a rate, and this run has neither reliably. The denominator is unknown by construction. The rate
+    swings by orders of magnitude *within one run*, because the detail path is cache-first against a
+    30-day TTL (`supabase/functions/_shared/apiCache.ts`): a fully warm batch returns in
+    milliseconds, while a cold one costs up to `MAL_REQUEST_TIMEOUT_MS = 20_000` per wave at
+    `DETAIL_CONCURRENCY = 10`, which is how `supabase/functions/_shared/importBudget.ts` derives its
+    130,000 ms worst case for 50 ids. **So an ETA read off the last batch's throughput will be wrong
+    most of the time**, and this repo already has the rule for that case in the privacy notice's own
+    reasoning: *a missed promise is worse than an unmade one*. **What the PRD must choose between is
+    at least: a derived forecast (discovery ratio from completed passes × observed rate), elapsed
+    time and a throughput line with no total at all, or an indeterminate bar plus a count** — and it
+    should say plainly which of the three it is buying.
+  - **What the fix costs in code, measured.** `src/components/GradientProgressBar.tsx` takes
+    `progress: number` and nothing else — **no indeterminate mode** — but `StatusView` in
+    `import.tsx` already renders an `ActivityIndicator` whenever `progressFraction` is `undefined`,
+    so the "total not known yet" rendering **exists today and costs nothing to reach**. ⚠️ **There
+    is no duration formatter anywhere in `app/` or `src/`** (the same measurement plan 49 made for
+    dates), and `src/domain/emptyReason.ts` records a deliberate refusal of `Intl` for user-facing
+    strings — so *"about 2 minutes left"* is a new formatter, and `src/domain/` is where it belongs
+    if it is pure. ⚠️ **And the `FETCHING_DETAILS` branch literal is a test boundary**:
+    `__tests__/untrackedListEntries.test.ts` slices `import.tsx` up to
+    `"if (state.kind === 'FETCHING_DETAILS')"`, so moving or renaming that branch moves another
+    suite's window.
+  **Needs a PRD**: it reverses a decision recorded in a comment, it chooses between three estimate
+  shapes with different honesty costs, and it touches two screens plus a new pure formatter. **No
+  letter claimed.**
+
 ---
 
 # The finished plans — one line each
