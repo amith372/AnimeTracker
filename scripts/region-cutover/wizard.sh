@@ -303,7 +303,33 @@ command -v curl >/dev/null 2>&1 || abort "curl is not on PATH, and every probe b
 MIGRATION_COUNT=$(find supabase/migrations -name '*.sql' | wc -l | tr -d ' ')
 FUNCTION_COUNT=$(find supabase/functions -mindepth 1 -maxdepth 1 -type d ! -name '_shared' | wc -l | tr -d ' ')
 say "Migrations to push: $MIGRATION_COUNT      Edge Functions to deploy: $FUNCTION_COUNT"
-note "Both counted from disk, not remembered — the PRD's '17 migrations' is three weeks old."
+note "Both counted from disk, not remembered — a count in the PRD ages, and this one cannot."
+printf '\n'
+
+# Schema parity with the project being left. Added 2026-12-28, after the PRD's §5 established
+# that this is a hard stop rather than a judgement and that nothing downstream can see it coming:
+# move-data.mjs reads every table with select('*'), so a column the OLD project still has is sent
+# to a NEW project that lacks it and the insert is rejected. The dry run at stage 13 writes
+# nothing, so it cannot catch this — it would first appear at stage 14, the one stage that cannot
+# be undone. The real instance: series.drop_reason, added 2026-10-19 and dropped 2026-12-19, with
+# the drop pending on the remote. Checked here because here is the cheapest place to find it.
+say "Checking the old project has no unapplied migration — this is about parity, not progress:"
+PARITY_JSON=$(npx supabase migration list --remote 2>/dev/null || true)
+if [[ -z "$PARITY_JSON" ]]; then
+  warn "Could not read the remote migration list, so parity is unverified."
+  note "Run 'npx supabase migration list --remote' yourself and confirm no row has an empty"
+  note "remote column before you go on. A pending migration here fails stage 14, not this one."
+  pause "Press Enter once you have checked it by hand."
+elif printf '%s' "$PARITY_JSON" | grep -q '"remote":""'; then
+  warn "The old project has at least one unapplied migration."
+  note "The new project would get a schema the old project's own rows do not fit: move-data.mjs"
+  note "reads with select('*'), so a column the old project still has is sent to a new project"
+  note "that does not have it, and the insert is rejected. Stage 13's dry run writes nothing and"
+  note "cannot see this — it would surface at stage 14, after the new project holds real data."
+  abort "Push them first, then re-run this wizard:  npx supabase db push --remote --yes"
+else
+  say "No unapplied migrations on the old project — the two schemas can match."
+fi
 printf '\n'
 
 OLD_SUPABASE_URL=$(dotenv_value EXPO_PUBLIC_SUPABASE_URL "$APP_ENV_FILE") \

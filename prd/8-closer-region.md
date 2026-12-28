@@ -197,7 +197,9 @@ makes a single-uuid remap sufficient rather than a mapping table.
   otherwise be asked for again. **That generality is what keeps criterion 2 safe from this file
   going stale.** The asymmetry it does *not* cover is the first constraint in §5.
 - The `user_id` remap described in §3.
-- All 15 Edge Functions redeployed (**`--use-api`**, since Docker is not installed on this machine
+- All **14** Edge Functions redeployed (counted 2026-12-28 — this said 15, which was `ls` counting
+  `supabase/functions/deno.json` as a function; the wizard counts directories and is right)
+  (**`--use-api`**, since Docker is not installed on this machine
   and the default deploy fails in a way that is easy to scroll past).
 - Edge Function secrets re-set: `MAL_CLIENT_ID`, `SITE_URL`, `CRON_SECRET`, `GROQ_API_KEY`.
 - "Allow anonymous sign-ins" re-enabled (dashboard-only; no migration can do it).
@@ -263,15 +265,23 @@ default; a column the **old** project has and the new one lacks is a hard stop. 
 whole reason the asymmetry matters, and it is the same property §4 relies on to keep the move list
 from going stale — one mechanism, good in one direction and fatal in the other.
 
-**The check gate was not empty when execution was asked for, and that is recorded rather than
-resolved.** `build_plan.md`'s plan 3 section makes "nothing of the move begins until the check gate
-is empty" one of its two sequencing rules, on the reasoning that a half-verified app across two live
-Postgres projects is how a defect gets blamed on the move. **`CHECKS.md` held 42 unticked checks on
-2026-12-28**, the day the move was asked for, and the user asked for it with that figure in front of
-them. **So the gate was not satisfied and was not run — it was knowingly passed**, which is a
-different thing from either and is written here because a later reader debugging an odd screen needs
-to know the move landed on an app with 42 unconfirmed checks behind it. The parity gate above is
-*not* in this category: it is a hard failure, not a judgement, and it has to be cleared.
+**Both sequencing rules were satisfied on 2026-12-28, and the first one had been for five weeks.**
+`build_plan.md`'s plan 3 section makes "nothing of the move begins until the check gate is empty"
+one of its two rules. **The gate is empty — 34 of 34, cleared 2026-11-23** — and `CHECKS.md`'s own
+header says so and names this plan: *"Nothing is holding plan 3's region move any more."*
+
+⚠️ **The trap, and a session walked straight into it on 2026-12-28:** `CHECKS.md` also held **42
+unticked checks** that day, and a `grep -c '^- \[ \]'` over the file returns all 42 without
+distinguishing them. **Every one of them is below the `# Not part of the gate, but still owed`
+heading** — lettered checks, outside the gate by that heading's own words — so the count answers a
+different question from the one the rule asks. The session reported the gate shut, which was false,
+and the user was asked to knowingly pass a gate that was already open. **Read the heading, never the
+count**: the gate is the numbered lines, and the sections that hold them each say "cleared" or
+"empty".
+
+What the 42 *do* mean is narrower and still worth stating: the tree carries unverified work, so a
+screen defect found after the move has more than one candidate cause. That is a caveat on
+attribution, not a bar on starting — which is precisely the distinction the miscount erased.
 
 **The MAL redirect URI is the step with the largest blast radius.** It is the
 `mal-oauth-callback` function's own URL, which contains the project ref, so it changes. Until it is
