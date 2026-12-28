@@ -1123,6 +1123,10 @@ function WebCatchUpSections({
             {(activeSection?.data ?? []).map((item) => (
               <WebPosterCard
                 key={String(item.entry.id)}
+                // Fixed, not flexible: this grid is a flexWrap row of design-width cards whose
+                // ragged right edge is evened by capping the column around it (plan 39), and a card
+                // that grew would undo that. Discover's grids are the flexible caller.
+                flexible={false}
                 coverUrl={item.series.coverUrl}
                 title={item.series.title}
                 meta={item.entry.title}
@@ -1177,6 +1181,7 @@ function WebForYouSections({ series, onPress }: { series: ReconcileSeries[]; onP
               {section.data.map((item) => (
                 <WebPosterCard
                   key={item.rootMalId}
+                  flexible={false}
                   coverUrl={item.coverUrl}
                   title={item.title}
                   // Rating and the "TV · 3 seasons" descriptor share one line here rather than the

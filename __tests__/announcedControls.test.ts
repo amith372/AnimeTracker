@@ -469,7 +469,7 @@ describe('plan 78 — the subtree hidden with one attribute both platforms read'
     }
   });
 
-  test('exactly these four files hide anything, and each Library surface hides once', () => {
+  test('exactly these five files hide anything, and each Library surface hides once', () => {
     // Counted for the reason plan 70's counts are: a site appearing unnoticed is a subtree muted on
     // both platforms by whoever read this convention as "hide the decorations". Growing the list is
     // a decision, which is what `prd/64` q4 was.
@@ -485,16 +485,30 @@ describe('plan 78 — the subtree hidden with one attribute both platforms read'
     // the Library's list row and grid tile into files of their own, so the two hides that were one
     // file's are now one file's each. The count that matters is still two Library surfaces, and it
     // is asserted per file for the reason the element anchors above are.
+    //
+    // **Four became FIVE on 2026-12-28, and this one IS a new surface** (plan 101 step 3, q5 (a)):
+    // `WebPosterCard.tsx` gained an optional badge so Discover's all-tracked grid can draw the same
+    // card For you draws, and it earns the hide on exactly `PosterTile`'s argument — the marker is
+    // decoration layered ON the cover and the card's own `accessibilityLabel` already carries the
+    // same text. **It is the first growth of this list that is a decision rather than a move**, so
+    // unlike the 2026-12-27 line above, the count changing is the point and not an artefact.
     const carrying = allSources()
       .filter(([, source]) => source.includes('aria-hidden'))
       .map(([path]) => path)
       .sort();
     expect(carrying).toEqual(
-      [LIBRARY_ROW, LIBRARY_CARD, 'src/components/ProgressMeter.tsx', 'src/components/PosterTile.tsx'].sort(),
+      [
+        LIBRARY_ROW,
+        LIBRARY_CARD,
+        'src/components/ProgressMeter.tsx',
+        'src/components/PosterTile.tsx',
+        'src/components/WebPosterCard.tsx',
+      ].sort(),
     );
     expect(read(LIBRARY_ROW).match(/aria-hidden=\{true\}/g)).toHaveLength(1);
     expect(read(LIBRARY_CARD).match(/aria-hidden=\{true\}/g)).toHaveLength(1);
     expect(read('src/components/PosterTile.tsx').match(/aria-hidden=\{true\}/g)).toHaveLength(1);
+    expect(read('src/components/WebPosterCard.tsx').match(/aria-hidden=\{true\}/g)).toHaveLength(1);
   });
 
   test('the poster badge is hidden only because the tile’s own label already says it', () => {
@@ -504,6 +518,22 @@ describe('plan 78 — the subtree hidden with one attribute both platforms read'
     const tile = read('src/components/PosterTile.tsx');
     expect(tile).toContain('[series.title, subtitle, badge, actionLabel]');
     expect(block(tile, '<View style={styles.badge}', '>')).toContain('aria-hidden={true}');
+  });
+
+  test('the shared web card badge is hidden on the same pair, and it is the same decision', () => {
+    // `PosterTile`'s arm one above, applied to the card plan 101 gave a badge to. The asymmetry is
+    // what makes the hide legitimate, so the label and the hide are asserted together: if the label
+    // ever stopped carrying `badge`, hiding the badge would silence it on both platforms with
+    // nothing saying so.
+    //
+    // The label is an array join of FOUR parts of which three are optional, and the join is what
+    // keeps For you's own announcement unchanged — with no badge and no action clause it collapses
+    // to the bare title the card announced before plan 101 (step 2's neutrality, asserted rather
+    // than described).
+    const card = read('src/components/WebPosterCard.tsx');
+    expect(card).toContain('[title, badge, actionLabel]');
+    expect(card).toContain('.filter(Boolean)');
+    expect(block(card, '<View style={styles.webCardBadge}', '>')).toContain('aria-hidden={true}');
   });
 
   test('the status text beside the meter is NOT hidden, and that asymmetry is deliberate', () => {

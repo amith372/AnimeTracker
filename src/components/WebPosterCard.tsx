@@ -20,7 +20,7 @@
 // border, no shadow — DESIGN.md's Borders-Not-Shadows rule satisfied by construction rather than by
 // cancellation) and the padding real. Hover is the same 0.92 opacity dip every other poster card in
 // the system uses.
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { CoverImage } from './CoverImage';
 import { SeriesTitleText } from './SeriesTitleText';
@@ -57,6 +57,9 @@ export function WebPosterCard({
   title,
   meta,
   genres,
+  badge,
+  actionLabel,
+  flexible,
   onPress,
 }: {
   coverUrl: string | null;
@@ -65,6 +68,24 @@ export function WebPosterCard({
   /** Pre-joined genre list, mirroring the mobile cards' own genre line. Omitted when the show has
    * no genres, rather than rendering an empty row. */
   genres?: string;
+  /** Short marker drawn over the cover, e.g. "In your library". Omitted for a plain card.
+   * `PosterTile`'s is positioned the same way and for the same reason — see the cover block. */
+  badge?: string;
+  /** The clause the accessibility label ends with, naming what pressing does. Omitted where the
+   * card's own title is the whole of what there is to say, which is both of For you's grids. */
+  actionLabel?: string;
+  /**
+   * Which of the two width styles the card wears, and **it has to be told rather than worked out
+   * here** — `LibraryGridCard`'s precedent, and its reason is a `FlatList` fact: at one column a
+   * cell gets no row wrapper at all, so the card's parent is laid out in `column` direction, where
+   * a `flexGrow` stretches the card's *height* down the page instead of its width across one.
+   *
+   * Required rather than defaulted, so that a new grid has to decide. For you passes `false` at
+   * both of its call sites: its own grid is a `flexWrap` row of fixed-width cards whose ragged
+   * right edge is dealt with by capping the column around it (plan 39), and a card that grew there
+   * would undo that fix.
+   */
+  flexible: boolean;
   onPress: () => void;
 }) {
   const styles = useStyles();
@@ -74,11 +95,43 @@ export function WebPosterCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={title}
-      style={({ pressed }) => [styles.webCard, hovered && styles.webCardHovered, pressed && press]}
+      // An array join rather than the bare `title` this was, and the form is `PosterTile`'s: three
+      // of the four parts are optional, so a ternary would have had to nest. With no badge and no
+      // action clause it still joins to exactly `title`, which is what keeps For you's announcement
+      // the string it has always been.
+      accessibilityLabel={[title, badge, actionLabel].filter(Boolean).join(', ')}
+      style={({ pressed }) => [
+        styles.webCard,
+        flexible ? styles.webCardFlexible : styles.webCardFixed,
+        hovered && styles.webCardHovered,
+        pressed && press,
+      ]}
       {...hoverHandlers}
     >
-      <CoverImage url={coverUrl} width="100%" height={222} radius={WEB_CARD_COVER_RADIUS} />
+      {/* The badge is positioned over the cover rather than added below the meta line, so a badged
+          card is exactly as tall as a plain one and the grid's rows stay aligned — `PosterTile`'s
+          decision, and the same one.
+          The wrapper carries NO style on purpose: a `View` around a `width:"100%"`, 222-tall child
+          is exactly that child's box, so it is what the badge positions against and it moves
+          nothing. Giving it a radius and clipping the cover at `radius={0}` — `LibraryGridCard`'s
+          treatment — would change For you's cover geometry, which step 2 extracted unchanged. */}
+      <View>
+        <CoverImage url={coverUrl} width="100%" height={222} radius={WEB_CARD_COVER_RADIUS} />
+        {badge != null && badge.length > 0 ? (
+          // Decoration for a screen reader: this card's own accessibilityLabel already includes the
+          // badge text, so announcing it again would just repeat. `aria-hidden` is the one spelling
+          // both platforms read — React Native maps it onto its two native props and
+          // react-native-web forwards it where neither of those survives its allowlist (plan 78,
+          // `prd/64` q2). **These two lines are one decision**: if the label ever stopped carrying
+          // `badge`, hiding it here would silence it on both platforms with nothing saying so,
+          // which is what `__tests__/announcedControls.test.ts` asserts about `PosterTile`'s pair.
+          <View style={styles.webCardBadge} aria-hidden={true}>
+            <Text style={styles.webCardBadgeText} numberOfLines={1}>
+              {badge}
+            </Text>
+          </View>
+        ) : null}
+      </View>
       <SeriesTitleText numberOfLines={2} style={styles.webCardTitle}>
         {title}
       </SeriesTitleText>
@@ -111,12 +164,9 @@ const useStyles = makeStyles((colors) => ({
   // inset by the card surface while the title sat flush against its left and right edges, so every
   // show name read as clipped by the card it was in. Card width is the 158px cover column plus that
   // gutter on both sides, so the cover keeps its exact size.
+  // The surface, which both variants wear. The WIDTH is the other two styles' job: the card is
+  // either exactly its design width or a share of its row, and nothing else about it changes.
   webCard: {
-    // The 158px cover column plus a 10px gutter on each side — cover and text share one inset, so
-    // neither sits flush against the card edge. **Read by the column arithmetic as well as drawn
-    // here**, via WEB_CARD_WIDTH: the cap that evens the page's gutters is a multiple of this
-    // number plus the grid's gap, so changing it changes where the grid wraps.
-    width: WEB_CARD_WIDTH,
     padding: 10,
     borderRadius: radii.lg,
     backgroundColor: colors.shadows.md.ground,
@@ -125,7 +175,39 @@ const useStyles = makeStyles((colors) => ({
     overflow: 'hidden',
     ...depth(colors.shadows.md),
   },
+  // The fixed variant, which is what For you has always drawn: the 158px cover column plus a 10px
+  // gutter on each side, so cover and text share one inset and neither sits flush against the card
+  // edge. **Read by the column arithmetic as well as drawn here**, via WEB_CARD_WIDTH: the cap
+  // that evens the page's gutters is a multiple of this number plus the grid's gap, so changing it
+  // changes where the grid wraps.
+  webCardFixed: {
+    width: WEB_CARD_WIDTH,
+  },
+  // Every flexible case: the cards divide the row between them, capped at the design's 178 so a
+  // short last row leaves a gutter instead of stretching into banners, and shrinkable so a column
+  // count one too high costs a few pixels a card rather than a wrap. `flexBasis: 0` and
+  // `minWidth: 0` because the title and the cover would otherwise hold each card open at its
+  // min-content width and defeat the shrink — `LibraryGridCard`'s comment, and the same two
+  // properties for the same reason.
+  webCardFlexible: { flexGrow: 1, flexShrink: 1, flexBasis: 0, maxWidth: WEB_CARD_WIDTH, minWidth: 0 },
   webCardHovered: { opacity: 0.92 },
+  // Solid `primary` with `onPrimary` text, not a tint: the badge sits on cover art of unknown
+  // colour, so a translucent fill has no predictable contrast behind it. That pair is asserted at
+  // >= 4.5 by `__tests__/themeContrast.test.ts` (it is AppChip's selected tone) and measures
+  // 5.30:1, so it is a known-good pair rather than a new one to re-derive. The inset and the type
+  // size are `PosterTile`'s badge exactly — the same marker on two cards should not be phrased or
+  // drawn two ways depending on which grid you happen to be looking at.
+  webCardBadge: {
+    position: 'absolute',
+    bottom: 4,
+    left: 4,
+    right: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    backgroundColor: colors.primary,
+  },
+  webCardBadgeText: { color: colors.onPrimary, fontSize: 10, lineHeight: 13, textAlign: 'center' },
   webCardTitle: { fontSize: 14, marginTop: 10, width: '100%' },
   webCardMeta: { fontFamily: fontFamilies.bodyRegular, fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
   // A step down from webCardMeta, not the same size: genres are the least important line on the
