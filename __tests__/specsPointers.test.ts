@@ -1,7 +1,9 @@
 // Reads CLAUDE.md, SPECS.md, build_plan.md, CHECKS.md, the prd/ directory and the source tree, the
 // same way __tests__/sectionLabel.test.ts and __tests__/noLibraryWipe.test.ts do and for the same
 // reason: the claim is a property of the files as a set, not of any render, and no screen can hold
-// it.
+// it. Two of that tree's files are also opened BY NAME -- src/domain/importStatus.ts and
+// src/domain/addChoice.ts -- because arm 12 asserts a link between a document sentence and the
+// module it describes, which needs the module itself and not a census over it.
 //
 // **This sentence said "CLAUDE.md, SPECS.md and the source tree" until 2026-12-26** -- three things,
 // naming two of the four documents. **Measured from the blobs rather than recalled:** buildPlanMd
@@ -21,7 +23,7 @@
 // because the point of the split is that a session reads the spec on demand instead of every time.
 //
 // That arrangement had two silent failure modes, and both of them typechecked. **There are now
-// ELEVEN arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
+// TWELVE arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
 // numbered essay and now sits beside the arm it describes, because a reader editing an arm is looking
 // at the arm. **The list below is one line each and nothing else; the "why" is at the arm.**
 //
@@ -36,6 +38,7 @@
 //   9. This file opens a document its own opening sentence does not name.
 //  10. build_plan.md names what to build twice over, and the live answer is not the one on top.
 //  11. CLAUDE.md stops saying what the `N` in `prd/N` is, or says it twice.
+//  12. SPECS.md section 2 and the import stop naming the same arc-tick predicate.
 //
 // ⚠️ **Two of the six numbered entries were a SECOND HOME for an explanation that already existed.**
 // Entries 5 and 6 of the old list (arms 7 and 8) each duplicated a full banner comment sitting above
@@ -161,6 +164,13 @@ const buildPlanMd = readFileSync(join(repoRoot, 'build_plan.md'), 'utf8');
 // measured 2026-12-24** (plan 91's dated-size rule); two PRDs in this repo call it CRLF and both are
 // wrong.
 const checksMd = readFileSync(join(repoRoot, 'CHECKS.md'), 'utf8');
+
+// Arm 12's two code-side corpora: the module SPECS.md section 2 describes, and the module that owns
+// the predicate it asks. Both LF on disk, measured 2026-12-28. They are read here as named literals
+// rather than pulled out of citableSourceFiles() because the arm is about THESE two files and a
+// census that happened to contain them would make a failure read as a missing file.
+const importStatusTs = readFileSync(join(repoRoot, 'src/domain/importStatus.ts'), 'utf8');
+const addChoiceTs = readFileSync(join(repoRoot, 'src/domain/addChoice.ts'), 'utf8');
 
 /**
  * The anchors CLAUDE.md's "Where to read" table tells a session to grep for, read out of the table
@@ -1885,5 +1895,133 @@ describe("CLAUDE.md says what `N` in `prd/N` is, in one place", () => {
     expect(bullet).toMatch(/by its TITLE against/);
     expect(bullet).toContain('`# Plan N —`');
     expect(bullet).toContain('`prd/80`');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// **Arm 12 -- the import's predicate, named on both sides (prd/98 q2 (a), 2026-12-27).** Plan 98
+// existed because SPECS.md section 2 stated `completed -> watched entry` for twelve days after
+// `importedWatchState` stopped doing that: the import guards the write with the arc predicate, so an
+// arc-tracked entry MAL calls `completed` lands UNWATCHED on purpose. The document was wrong and the
+// code was right, and **nothing in the repo could tell** -- a false sentence in a document asserts
+// nothing. Step 1 corrected the bullet and stated the capability rule; this arm is what keeps the two
+// sides tied together.
+//
+// **What it holds, and what it deliberately does not.** It holds the LINK, not the truth: section 2
+// and `importStatus.ts` must name the same predicate. A sentence that names `isTickableOnAdd` and
+// then says something false about it still passes, and q2 (a) was signed off in those terms -- the
+// alternative shapes were a wording pin (which the next legitimate rewording turns red) or nothing
+// at all. What the link does catch is the drift that actually happened in both directions: a
+// document edit that drops the predicate's name, and a code change that stops asking it.
+//
+// ⚠️ **The predicate's name is EXTRACTED from the code, never written here.** A literal
+// `isTickableOnAdd` in this file would make a rename of the function fail at the test and say
+// nothing about which side fell behind. Taking it from `importStatus.ts`'s own import statement means
+// a rename follows the code and goes red **at SPECS.md**, which is the document that then owes a
+// sentence -- the defect class in one failure message. **This is also plan 100's rule applied to a
+// test**: the arm names what it points at rather than where it sits, and no line number appears in
+// it or in this comment.
+//
+// **Why `addChoice.ts` is read too.** Without it, "names the same predicate" is satisfiable by a
+// string that is no longer a function: delete `isTickableOnAdd` from `addChoice.ts`, leave the
+// import behind, and the document and the import still agree about a name that means nothing. The
+// export assertion is what makes the named thing a predicate. It is a FLOOR over the imported set --
+// an extra import from `addChoice` is ordinary work and must not go red here, so the arm requires
+// that **at least one** imported name is documented, not that every one is.
+//
+// **The corpus is section 2 alone, heading to the next `### `**, for the same reason arm 11's is one
+// CLAUDE.md section: the predicate is named exactly once in SPECS.md today (2026-12-28, a floor and
+// not a pin), and an arm over the whole document would pass on a mention anywhere in it -- including
+// the status-derivation table, which q1 (c) considered as a home and q1 (a) rejected.
+//
+// **FOUR MUTATIONS, ALL FOUR CAUGHT -- run 2026-12-28, each file restored from a scratchpad byte copy
+// afterwards (SPECS.md 56,681 bytes / 0 CRLF and importStatus.ts 0 CRLF verified back each time;
+// `core.autocrlf=true` here would flip either on a careless write-back).**
+//
+//   **M1 -- delete the predicate's name from SPECS.md section 2**, leaving the bullet's prose
+//   describing the rule without naming it. CAUGHT by the documented-name assertion. This is the
+//   defect the arm exists for and the one a reader cannot see: the bullet still reads correctly.
+//
+//   **M2 -- move the whole arc-tick bullet, verbatim, into the status-derivation table.** CAUGHT, by
+//   the same assertion, because the corpus is section 2 and not the file. The bullet would be true
+//   where it landed and a reader arriving from the import would not find it, which is exactly what
+//   the section corpus is for.
+//
+//   **M3 -- drop the guard from `importedWatchState` and the import with it**, so the mapping
+//   reverts to the sentence plan 98 came from. CAUGHT, and **by BOTH halves where this note first
+//   predicted the import-side one alone** -- with nothing asked, nothing can be documented either, so
+//   one defect reads as two failures. That is noise rather than a hole and it is recorded instead of
+//   smoothed, on plan 94 M6's and arm 11 M1's precedent: a wrong prediction about which half fires is
+//   what a mutation bar is for. **This is the mutation that makes the arm two-directional**: the code
+//   can fall behind the document as easily as the reverse, and this arm is the only thing in the repo
+//   that would notice. ⚠️ **It also proved the extraction is immune to the module's own prose** --
+//   `importedWatchState`'s JSDoc still named the predicate after the mutation, and the arm went red
+//   anyway, because the name is read off the `import` statement and not off the file.
+//
+//   **M4 -- delete `export function isTickableOnAdd` from `addChoice.ts`** while leaving the import
+//   and the document alone. CAUGHT by the export assertion, which was written for precisely this and
+//   is the half a "just check both files mention it" arm would not have had.
+describe('SPECS.md section 2 and the import name the same predicate', () => {
+  /**
+   * SPECS.md's "2. Initial import" section, delimited by shape -- its own heading to the next `### `
+   * -- both of which are structure rather than the sentence under test. The same slice arm 11 takes
+   * over a CLAUDE.md section, and for the same reason: a mention elsewhere in the file must not
+   * satisfy an arm about where a rule lives.
+   */
+  function initialImportSection(): string {
+    const start = specsMd.indexOf('\n### 2. Initial import') + 1;
+    if (start < 1) return '';
+    // From BELOW the heading line, so section 2's own `### ` is not read as its own terminator.
+    const body = start + specsMd.slice(start).indexOf('\n');
+    const below = specsMd.slice(body).indexOf('\n### ');
+    return below < 0 ? specsMd.slice(start) : specsMd.slice(start, body + below + 1);
+  }
+
+  /**
+   * Every value `importStatus.ts` pulls out of `addChoice` and then actually uses -- the predicates
+   * the import ASKS, read off its own import statement. `import type` is excluded by the pattern:
+   * a type is not a question the import asks at runtime.
+   */
+  function predicatesTheImportAsks(): string[] {
+    const stmt = /^import \{([^}]*)\} from '\.\/addChoice';/m.exec(importStatusTs);
+    if (!stmt) return [];
+    return stmt[1]
+      .split(',')
+      .map((name) => name.trim())
+      .filter((name) => name.length > 0 && !name.startsWith('type '))
+      // Used, not merely imported: the name has to appear again below the statement that brought it
+      // in, or the import is dead and the rule is not being asked at all.
+      .filter((name) => importStatusTs.slice(stmt.index + stmt[0].length).includes(name));
+  }
+
+  // Non-vacuity: all three corpora are the files they are supposed to be. The section figure is a
+  // FLOOR and deliberately slack (prd/95 constraint 5) -- 4,478 characters on 2026-12-28, measured by
+  // this arm's own slice, with the floor where it would no longer be the section at all.
+  it('is reading section 2 and both modules, not three empty strings', () => {
+    const section = initialImportSection();
+    expect(section.length).toBeGreaterThan(2000);
+    expect(section).toContain('### 2. Initial import');
+    expect(section).toContain('Map MAL `list_status.status`');
+    expect(importStatusTs).toContain('export function importedWatchState');
+    expect(addChoiceTs).toContain('export function');
+  });
+
+  it('the import asks a predicate, and addChoice exports it', () => {
+    const asked = predicatesTheImportAsks();
+    // A floor: one or more, never a pin on today's single import.
+    expect(asked.length).toBeGreaterThanOrEqual(1);
+    // Named in the failure message, so a rename is repaired without a second reading.
+    const notExported = asked.filter((name) => !addChoiceTs.includes(`export function ${name}(`));
+    expect(notExported).toEqual([]);
+  });
+
+  it('section 2 names one of them', () => {
+    const asked = predicatesTheImportAsks();
+    const section = initialImportSection();
+    const documented = asked.filter((name) => section.includes(name));
+    // On failure this prints what the import asks, so the repair is "name one of these in section
+    // 2" and the sentence to write is already in hand; on a pass it is the empty array either way.
+    expect(documented.length === 0 ? asked : []).toEqual([]);
+    expect(documented.length).toBeGreaterThanOrEqual(1);
   });
 });
