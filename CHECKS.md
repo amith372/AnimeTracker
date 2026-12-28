@@ -1330,6 +1330,40 @@ reason to read each of these for what it actually needs before assuming it needs
   come from MAL rather than from the deletion. If the two lists differ, tell me before concluding
   anything: that is a thing to diagnose, not to interpret.
 
+- [ ] **CK. Plan 101 — Discover's grid, after it stopped stopping at 708px.** Letter claimed
+  2026-12-28 at sign-off as the fortieth trail entry, body written the same day once all seven steps
+  had landed. **The letter was spent before the body existed**, the precedent `BK`, `BM`, `BW`, `BZ`,
+  `CB`, `CC`, `CD` and `CF` each set.
+
+  **⚠️ NO MIGRATION AND NO FUNCTION DEPLOY.** Everything changed is client code. **On web, run
+  `npx expo start --clear` FIRST** — the web dev server does not rebuild on a file change, so a stale
+  bundle will show you the old grid and read exactly like a failure.
+
+  **At a wide window — 1400px or more — open Discover and check five things:**
+
+  1. The results grid **ends on the same right-hand edge as "For you"** at that same window width.
+     Open the two at one window size and compare them against each other, not against memory.
+  2. ⚠️ **There is a visible gap BETWEEN the cards in a row.** This clause exists because every other
+     clause here **is satisfied by a grid whose cards touch edge to edge** — a missing column gutter
+     moves no edge, so the other four cannot see it. The gutter is drawn today, which makes this a
+     clause that catches a regression rather than one reporting a known defect.
+  3. Scroll an expanded section to the bottom: **a further page loads.**
+  4. Narrow the window toward 900px: the **column count falls**, rather than the cards clipping.
+  5. A section preview row **still scrolls sideways, with its tiles at their old width.**
+
+  **Failure looks like** a grid that still stops short of the edge, cards flush against one another,
+  titles still clipping at a wide window, a section row whose tiles have lost their width or
+  stretched, or an expanded list that stops loading more.
+
+  **What this check cannot reach, stated rather than hidden.** It is read off one window size at a
+  time, so it cannot see the *remount* that `key={gridColumns}` performs when a column boundary is
+  crossed — dragging a window across a ~206px boundary discards scroll position and the mounted
+  covers. ⚠️ **That behaviour is NOT registered anywhere and is not checked here**: the six-lens
+  handover named it (its "A4") expressly as a thing it was not proposing, and `build_plan.md`'s
+  register entry from that handover covers A1, A2 and A10 only. **It is not a regression this plan
+  introduced** — `key` derived from the count is constraint 2 — so it is recorded here as a known
+  gap rather than promoted by a check that cannot see it.
+
 - [ ] **CJ. Plan 97 — the Library screen, after four of its parts were moved out from under it.**
   Letter claimed 2026-12-26 at sign-off, body written 2026-12-27 when steps 2-5 had all landed.
 
