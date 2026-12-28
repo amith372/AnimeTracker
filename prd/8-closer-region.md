@@ -1,8 +1,9 @@
 # PRD 8 — Move the project to a closer region
 
-**Status:** **draft; q1 answered, five questions outstanding.** Region decided 2026-10-19 as
-**`eu-west-3` (Paris)** on a measurement — §3. **No part of this is touched until the rest of §7 is
-answered, q2 first.** Written 2026-10-19.
+**Status:** **draft; q1 answered, q2 deferred to run time, q3-q6 outstanding.** Region decided
+2026-10-19 as **`eu-west-3` (Paris)** on a measurement — §3. **Refreshed 2026-12-28 against the tree
+and the live project**, which moved the migration count, retired the PRD 7 sequencing constraint,
+and turned up the schema-parity blocker now standing first in §5. Written 2026-10-19.
 **Plan reference:** `build_plan.md` plan 3 — scheduled **last**, after plans 10–18, on the user's
 instruction of 2026-10-19. On any conflict that file is corrected.
 **This PRD is mostly a runbook, which is unusual and deliberate.** Almost none of it is code: it is
@@ -183,11 +184,18 @@ makes a single-uuid remap sufficient rather than a mapping table.
 
 **In:**
 
-- A new `eu-west-3` project; `supabase link` repointed; all 17 migrations (18 after PRD 7
-  step 4) re-pushed.
+- A new `eu-west-3` project; `supabase link` repointed; **all 32 migrations** re-pushed (counted
+  2026-12-28 — this read "17, 18 after PRD 7 step 4" from 2026-10-19 until then, and a stale count
+  here is how a run talks itself into believing the push finished).
 - Data moved for the six tables the app owns and the user would miss: `series`, `series_entries`,
   `user_library_meta`, `taste_profiles`, `recommendation_lists`, `shared_libraries` — the last
-  **with its existing `slug` preserved verbatim** (criterion 3).
+  **with its existing `slug` preserved verbatim** (criterion 3). **Still the right six, and
+  `scripts/region-cutover/move-data.mjs` reads each with `select('*')`** (verified 2026-12-28), so
+  every column added to them since the wizard was built on 2026-11-07 rides across untouched —
+  `user_library_meta`'s `privacy_notice_version` and `privacy_notice_accepted_at`
+  (`20261203000000_privacy_notice_version.sql`) among them, which is a consent record the user would
+  otherwise be asked for again. **That generality is what keeps criterion 2 safe from this file
+  going stale.** The asymmetry it does *not* cover is the first constraint in §5.
 - The `user_id` remap described in §3.
 - All 15 Edge Functions redeployed (**`--use-api`**, since Docker is not installed on this machine
   and the default deploy fails in a way that is easy to scroll past).
@@ -208,6 +216,15 @@ makes a single-uuid remap sufficient rather than a mapping table.
   the list was, so it was simply missing rather than considered. A per-account-per-day ceiling on
   model calls — not moving it grants the account one fresh day's allowance on the day of the
   cutover, which is the entire consequence.
+
+- **The four tables that postdate this list** — `mal_oauth_sessions`, `mal_session_handoffs`,
+  `mal_pending_links` and `discover_call_quota`, enumerated 2026-12-28 against
+  `supabase/migrations/`. **Out for reasons this section already gives, not new ones:** the first
+  three are OAuth transients that `20261127000000_prune_oauth_transients.sql` deletes on a schedule,
+  and the fourth is a per-account-per-day ceiling with exactly `model_call_quota`'s one-fresh-day
+  consequence. Written down because **a session running the wizard would otherwise re-derive it**,
+  and the plausible wrong answer — carrying a half-finished OAuth handoff over to a project whose
+  `mal-oauth-callback` answers at a different URL — is one that nothing would report.
 - **Guest (anonymous) accounts and their rows.** See §3.
 - **Supabase Storage.** The app uses none — cover art is a MAL URL rendered by `expo-image`, so
   there are no buckets and the docs' storage-migration steps do not apply.
@@ -223,10 +240,38 @@ makes a single-uuid remap sufficient rather than a mapping table.
 
 ## 5. Constraints
 
-**Sequence against PRD 7, not alongside it.** Plan 3 is scheduled last precisely so this is true.
-PRD 7 step 4 adds `series.drop_reason` as the eighteenth migration; a half-applied schema on one of
-two live projects is how the two end up differing in ways nothing reports. **Finish PRD 7 entirely,
-then start this.**
+**The two schemas must match before a row moves, and on 2026-12-28 they did not.** This constraint
+was written as *"sequence against PRD 7, not alongside it"* and aimed at that PRD's
+`series.drop_reason`. **That column was added and has since been dropped**
+(`20261219000000_drop_series_drop_reason.sql`), so the PRD 7 wording is retired — and the hazard it
+was guessing at turned out to be real in the opposite direction from the guess.
+
+**Read off the live project 2026-12-28 with `npx supabase migration list --remote`: 26 of 32
+applied, six pending** — `20261210000000` through `20261219000000`. The last of those is the `drop
+column if exists drop_reason`, so **the old project still has `series.drop_reason` and a new project
+pushed from this tree would not.** `move-data.mjs` reads with `select('*')`, so the payload it builds
+from the old `series` carries that column and the insert into the new project is rejected for a
+column that is not there. **The data move fails on its first table.**
+
+Three things follow. **It fails loudly, and before the old project has been written to** — the good
+direction, and what §8's staging is for. **The remedy is to push the six pending migrations to the
+current project first**, never to teach the script to strip a column: parity is the property this
+constraint actually wants, and stripping would leave the next divergence unguarded. And
+**generalised, as a gate on stage 1: `migration list --remote` must show no empty remote column
+before a row moves.** A schema *ahead* on the new project is survivable, an absent column taking its
+default; a column the **old** project has and the new one lacks is a hard stop. `select('*')` is the
+whole reason the asymmetry matters, and it is the same property §4 relies on to keep the move list
+from going stale — one mechanism, good in one direction and fatal in the other.
+
+**The check gate was not empty when execution was asked for, and that is recorded rather than
+resolved.** `build_plan.md`'s plan 3 section makes "nothing of the move begins until the check gate
+is empty" one of its two sequencing rules, on the reasoning that a half-verified app across two live
+Postgres projects is how a defect gets blamed on the move. **`CHECKS.md` held 42 unticked checks on
+2026-12-28**, the day the move was asked for, and the user asked for it with that figure in front of
+them. **So the gate was not satisfied and was not run — it was knowingly passed**, which is a
+different thing from either and is written here because a later reader debugging an odd screen needs
+to know the move landed on an app with 42 unconfirmed checks behind it. The parity gate above is
+*not* in this category: it is a hard failure, not a judgement, and it has to be cleared.
 
 **The MAL redirect URI is the step with the largest blast radius.** It is the
 `mal-oauth-callback` function's own URL, which contains the project ref, so it changes. Until it is
