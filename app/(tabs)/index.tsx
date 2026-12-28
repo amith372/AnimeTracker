@@ -599,72 +599,70 @@ export default function LibraryScreen() {
           />
         </View>
         <View style={styles.webBody}>
-          <View style={styles.webFilterColumn}>
-            <View style={styles.webFilterColumnContent}>
-              <SectionLabel style={styles.webFilterHeading}>Status</SectionLabel>
-              {/* **A wrapper that exists only to carry `tablist`, and it goes round the rows ALONE.**
-                  Every `WebFilterRow` renders `accessibilityRole="tab"`, whose Required Context Role
-                  is `tablist` at MUST level — `docs/research/aria-state-attributes.md` §8. The role
-                  cannot go on `webFilterColumnContent` above, because that would put the two
-                  independent choices (Status and Count) in ONE set and claim eight tabs where there
-                  are two separate single-choice filters; plan 73 q4 (a).
-                  ⚠️ **It is NOT here because a `tablist` may not hold other children — it may.**
-                  ARIA 1.2 §5.2.6 carries no such requirement at either MUST or SHOULD level (third
-                  reading, finding 16, which went looking for that rule and found it absent), so the
-                  heading and the prose below would have been permitted inside it. ARIA 1.3's draft
-                  ADDS that MUST, but 1.3 is a Working Draft with no normative standing and is not
-                  the reason for this wrapper. The reason is the two-sets-are-not-one problem above.
-                  ⚠️ **`gap: 2` is load-bearing, not decoration.** These rows used to be direct
-                  children of `webFilterColumnContent`, which spaces its children by 2; collapsing
-                  them into one flex child moves that spacing to the wrapper, and without it the
-                  rows go flush. Criterion 4: a wrapper added for a role must not change the
-                  layout. */}
-              <View style={styles.webFilterTablist} accessibilityRole="tablist" accessibilityLabel="Status">
-                {STATUS_FILTERS.map((f) => (
-                  <WebFilterRow
-                    key={f.value}
-                    label={f.label}
-                    count={filterCounts[f.value] ?? 0}
-                    dotColor={f.value === 'ALL' ? colors.checkboxUnchecked : statusDotColor(f.value as SeriesStatus['kind'])}
-                    active={statusFilter === f.value}
-                    onPress={() => setStatusFilter(f.value)}
-                  />
-                ))}
-              </View>
-              {statusFilter === 'WATCHED_PARTIAL' && (
-                <View style={styles.webScopeBlock}>
-                  <SectionLabel style={styles.webFilterHeading}>Count</SectionLabel>
-                  {/* The second `tablist`, SIBLING to Status rather than nested in it — edge case 3
-                      is that getting this boundary wrong puts one tablist inside another. This set
-                      mounts and unmounts with the WATCHED_PARTIAL filter (edge case 1), which is
-                      fine: a container that comes and goes with its own children is still a set.
-                      **No `gap` here, deliberately:** `webScopeBlock` spaces nothing, so these rows
-                      are flush today and must stay flush. */}
-                  <View accessibilityRole="tablist" accessibilityLabel="Count">
-                    {COUNT_SCOPES.map((scope) => (
-                      <WebFilterRow
-                        key={scope.value}
-                        label={scope.label}
-                        dotColor={colors.checkboxUnchecked}
-                        active={countScope === scope.value}
-                        onPress={() => setCountScope(scope.value)}
-                      />
-                    ))}
-                  </View>
-                  {/* The same sentence, verbatim — see the phone register below for why it exists
-                      and why it is plain permanent text. Both registers carry it because a line in
-                      one and not the other is the drift plan 14 §4 names, and because this column
-                      is where a wide window's reader meets the lens. A point smaller than the
-                      phone's, matching this 200px column's own small type (`webFilterCount`)
-                      rather than the phone's body scale. */}
-                  <Text style={styles.webScopeHint}>
-                    Seasons and movies are counted separately — one number would hide whichever
-                    half you haven’t finished.
-                  </Text>
-                </View>
-              )}
+          <ScrollView style={styles.webFilterColumn} contentContainerStyle={styles.webFilterColumnContent}>
+            <SectionLabel style={styles.webFilterHeading}>Status</SectionLabel>
+            {/* **A wrapper that exists only to carry `tablist`, and it goes round the rows ALONE.**
+                Every `WebFilterRow` renders `accessibilityRole="tab"`, whose Required Context Role
+                is `tablist` at MUST level — `docs/research/aria-state-attributes.md` §8. The role
+                cannot go on `webFilterColumnContent` above, because that would put the two
+                independent choices (Status and Count) in ONE set and claim eight tabs where there
+                are two separate single-choice filters; plan 73 q4 (a).
+                ⚠️ **It is NOT here because a `tablist` may not hold other children — it may.**
+                ARIA 1.2 §5.2.6 carries no such requirement at either MUST or SHOULD level (third
+                reading, finding 16, which went looking for that rule and found it absent), so the
+                heading and the prose below would have been permitted inside it. ARIA 1.3's draft
+                ADDS that MUST, but 1.3 is a Working Draft with no normative standing and is not
+                the reason for this wrapper. The reason is the two-sets-are-not-one problem above.
+                ⚠️ **`gap: 2` is load-bearing, not decoration.** These rows used to be direct
+                children of `webFilterColumnContent`, which spaces its children by 2; collapsing
+                them into one flex child moves that spacing to the wrapper, and without it the
+                rows go flush. Criterion 4: a wrapper added for a role must not change the
+                layout. */}
+            <View style={styles.webFilterTablist} accessibilityRole="tablist" accessibilityLabel="Status">
+              {STATUS_FILTERS.map((f) => (
+                <WebFilterRow
+                  key={f.value}
+                  label={f.label}
+                  count={filterCounts[f.value] ?? 0}
+                  dotColor={f.value === 'ALL' ? colors.checkboxUnchecked : statusDotColor(f.value as SeriesStatus['kind'])}
+                  active={statusFilter === f.value}
+                  onPress={() => setStatusFilter(f.value)}
+                />
+              ))}
             </View>
-          </View>
+            {statusFilter === 'WATCHED_PARTIAL' && (
+              <View style={styles.webScopeBlock}>
+                <SectionLabel style={styles.webFilterHeading}>Count</SectionLabel>
+                {/* The second `tablist`, SIBLING to Status rather than nested in it — edge case 3
+                    is that getting this boundary wrong puts one tablist inside another. This set
+                    mounts and unmounts with the WATCHED_PARTIAL filter (edge case 1), which is
+                    fine: a container that comes and goes with its own children is still a set.
+                    **No `gap` here, deliberately:** `webScopeBlock` spaces nothing, so these rows
+                    are flush today and must stay flush. */}
+                <View accessibilityRole="tablist" accessibilityLabel="Count">
+                  {COUNT_SCOPES.map((scope) => (
+                    <WebFilterRow
+                      key={scope.value}
+                      label={scope.label}
+                      dotColor={colors.checkboxUnchecked}
+                      active={countScope === scope.value}
+                      onPress={() => setCountScope(scope.value)}
+                    />
+                  ))}
+                </View>
+                {/* The same sentence, verbatim — see the phone register below for why it exists
+                    and why it is plain permanent text. Both registers carry it because a line in
+                    one and not the other is the drift plan 14 §4 names, and because this column
+                    is where a wide window's reader meets the lens. A point smaller than the
+                    phone's, matching this 200px column's own small type (`webFilterCount`)
+                    rather than the phone's body scale. */}
+                <Text style={styles.webScopeHint}>
+                  Seasons and movies are counted separately — one number would hide whichever
+                  half you haven’t finished.
+                </Text>
+              </View>
+            )}
+          </ScrollView>
           <View style={styles.webGrid} onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}>
             {/* Above the grid rather than in the header row: it is a statement about this list,
                 and the header is already carrying the logo, search, counts and overflow. It now
@@ -953,7 +951,12 @@ const useStyles = makeStyles((colors) => ({
   moreMenuRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: minTouchTarget, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, borderRadius: radii.sm },
   list: { flex: 1 },
   listContent: { padding: spacing.lg, gap: spacing.sm, flexGrow: 1 },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80, paddingHorizontal: spacing.lg },
+  // No `paddingTop` here on purpose. With `flex: 1` and `justifyContent: 'center'` a top pad
+  // shrinks the box the content is centred *in* rather than offsetting the content inside it, so
+  // the 80 that used to sit here put the spinner and the empty card about 40px below optical
+  // centre. `src/components/library/LibraryEmptyState.tsx` carried the identical pair and lost it
+  // in the same change.
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg },
 
   // --- Wide web ---
   webContainer: { flex: 1, backgroundColor: colors.background },
@@ -962,6 +965,18 @@ const useStyles = makeStyles((colors) => ({
   webSearchbar: { flex: 1, maxWidth: 440, height: 42 },
   webHeaderCount: { fontFamily: fontFamilies.bodyMedium, fontSize: 13, color: colors.textMuted },
   webBody: { flex: 1, flexDirection: 'row' },
+  // The scroll frame for the filter column, paired with `webFilterColumnContent` below as a
+  // ScrollView's style/contentContainerStyle split — the same split `app/s/[slug].tsx` uses for its
+  // own sidebar. It was a plain View until then, and unscrolled this column overflows: eight Status
+  // rows at minHeight 48 is 384px before the heading, and the WATCHED_PARTIAL branch adds a
+  // heading, three more 48px rows and a multi-line hint on top. On a short window, or at 125-150%
+  // OS zoom, the last Count rows and `webScopeHint` were unreachable — and that hint is the only
+  // place the app explains why seasons and movies are counted separately.
+  // **The inner content View is gone, not moved:** `webFilterColumnContent` carries the `gap: 2`
+  // that style's own note calls load-bearing, and a ScrollView's content container is a real
+  // element, so the spacing still lands on the same children.
+  // The comment lives here rather than on the JSX because a `{/* */}` block counts as a code line
+  // in __tests__/componentSize.test.ts's ratchet for this screen, and a `//` line does not.
   webFilterColumn: { width: 200, flexShrink: 0, flexDirection: 'column', borderRightWidth: 1, borderRightColor: colors.border },
   webFilterColumnContent: { padding: spacing.lg, gap: 2 },
   // The 2 is this column's own row spacing, moved here from `webFilterColumnContent` when the

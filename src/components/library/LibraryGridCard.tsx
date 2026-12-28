@@ -108,7 +108,12 @@ function LibraryGridCard({
           </View>
         )}
       </View>
-      <SeriesTitleText numberOfLines={1} style={styles.gridCardTitle}>
+      {/* Two lines, which is what PosterTile and WebPosterCard already give a poster title. At
+          fontSize 14.5 in a 184px card one line is roughly 22 characters, so most real titles
+          ellipsized on the one screen whose job is recognising your own library. The children here
+          are in normal flow with no fixed height, and `gridCoverWrap`'s aspectRatio is unaffected,
+          so the second line costs one line of card height and nothing else. */}
+      <SeriesTitleText numberOfLines={2} style={styles.gridCardTitle}>
         {series.title}
       </SeriesTitleText>
       <View style={styles.statusRow}>

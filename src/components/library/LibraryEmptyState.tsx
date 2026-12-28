@@ -95,7 +95,10 @@ function LibraryEmptyState({
 // This component's own styles, not a slice of the screen's (`prd/97` q4 (a)): a component that
 // moves out of a route file takes its keys with it, so neither side carries the other's.
 const useStyles = makeStyles((colors) => ({
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80, paddingHorizontal: spacing.lg },
+  // No `paddingTop` here, for the reason `app/(tabs)/index.tsx`'s `empty` says at length: inside a
+  // `flex: 1` box with `justifyContent: 'center'` a top pad shrinks the centring box instead of
+  // offsetting within it, so an 80 reads as the content sitting ~40px low rather than as an inset.
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg },
   // The onboarding card the empty library shows. Capped at the same measure as the onboarding
   // screens and for the same reason — it is a short paragraph at bodyMedium's 14px plus a column
   // of pill buttons, which is exactly the shape that number was settled for (see layout in
