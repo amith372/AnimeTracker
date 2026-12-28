@@ -1,6 +1,18 @@
 // Shared poster tile — cover art + title + a short "3 seasons · 2 films · Fall 2024" subtitle.
-// Used by both Discover (Phase 4) and Recommendations (Phase 6), which both show grids/rows of
-// prospective ReconcileSeries the user can tap to add.
+// **Every render site is in `app/(tabs)/discover.tsx`** — the horizontal section preview rows, the
+// all-tracked-matches grid and the main results grid — all three showing prospective
+// ReconcileSeries the user can tap to add. **Recommendations does NOT use this component**, and
+// never has: `app/(tabs)/recommend.tsx` draws its own cards (the local `WebRecCard` on wide web)
+// and neither imports nor renders this one. The header claimed it did until plan 101 step 1
+// corrected it on 2026-12-28, and the claim was false in the very commit that wrote both files
+// (`63c771e`, checked: that revision of `recommend.tsx` contains the string zero times) — the class
+// of false mechanism claim `CLAUDE.md` names as the one no test can see, and load-bearing, because
+// a session reading it priced a change here as reaching two screens when it reaches one.
+//
+// **Plan 101 q4 (a) narrows it further, and that has NOT landed yet:** once that plan's step 4
+// gives Discover's two grids the shared `WebPosterCard`, this tile serves the horizontal section
+// rows alone. That is where its FIXED width is the whole point — flex distributes along a
+// horizontal scroller's own axis, so a width-flexible tile collapses those rows.
 //
 // The subtitle leads with the series' shape rather than its media type: "TV" was the least
 // informative thing on the tile (a season count already implies it), while how many seasons and
