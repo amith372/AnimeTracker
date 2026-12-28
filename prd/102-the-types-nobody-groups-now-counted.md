@@ -212,44 +212,6 @@ that describe it are part of the change."*
 3. **The new-season alert is the user-visible symptom**, not grouping: `new_season_available` would
    never flip for an ONA continuation.
 
-### 2.9 ⚠️ FINDING (2026-12-29, found while building step 1) — there is a FOURTH statement of the fact, it is CLIENT-side, and this PRD counted three
-
-§2.5 found the third, in Deno, and said no document in this repo named it. **There is a fourth, in
-the same file as the first two.** `missingSequelPrequelIds` (`src/domain/seriesGrouping.ts`) gates
-closure expansion on its own copy of the chain-forming filter:
-
-```ts
-const tvIds = Array.from(known.values())
-  .filter((a) => a.mediaType === 'tv')
-```
-
-**It was deliberately NOT widened** — the user's decision on 2026-12-29, taken as a question rather
-than a judgment call, because widening it expands the fetch closure and therefore the MAL request
-count, which is a cost this PRD never priced and which touches `importBudget` and guardrail #3's §6
-burden argument.
-
-**What the gap IS, stated so it is not rediscovered as a bug.** §2.4 outcome 2 — an ONA that is a
-`sequel`/`prequel` of a tracked TV show merging into that chain and reading "Season n" — **works only
-when both ends are already in the same batch.** When the sibling is not in the batch, nothing fetches
-it: this function is what pulls missing seasons in (it is what fixed Re:Zero showing one season of
-five), and it still walks `tv` ids only. So an ONA sequel of an absent TV season comes out as its own
-one-entry series rather than as season *n* of the show it belongs to.
-
-**Why nothing is false today.** The function's own header says *"referenced by a sequel/prequel edge
-from a known **TV** entry"*, which is an accurate description of what it still does, so this is a gap
-in behaviour and not a stale comment. **That is also why no test went red**: `__tests__/groupableMediaType.test.ts`'s
-ONA-seed arm asserts the ONA does not reach its TV parent, which is true under both the narrow and
-the widened reading.
-
-**Reserved step, not scope.** Widening it is **a step of its own**, so the extra MAL calls are costed
-and the import budget checked on their own rather than riding in on a step about an allowlist. Until
-that step is written this stands beside §2.6 as a known, named, accepted gap.
-
-**The count to state from here is FOUR client-side-plus-Deno statements of one fact**, not three:
-`GROUPABLE_MEDIA_TYPES`, `groupIntoSeries`' chain-forming filter, `groupIntoSeries`' attaching
-filter, `missingSequelPrequelIds`' own filter, and the Deno `break` — and `prd/40` Constraint 2's
-*"two statements of one fact"* was already an undercount when it was written.
-
 ### 2.6 ⚠️ FINDING — "Check for new shows" will NOT pick up every dropped ONA, and that is by design
 
 The heading's step-4 check says *"it seeds from every list id not already in the library, so it is
@@ -302,6 +264,60 @@ Three files assert today's two values, and one of them does it as a **pin**:
 loss*, and the refusal is written in three places including a comment on
 `supabase/functions/mal-recommendations/index.ts`. Widening the allowlist does not touch it. **A
 session that reads "ONA is allowed now" must not conclude that the recommendations half was fixed.**
+
+---
+
+### 2.9 ⚠️ FINDING (2026-12-29, found while building step 1; **corrected while building step 2**) — a FOURTH statement of the fact, client-side, and this PRD counted three
+
+§2.5 found the third, in Deno, and said no document in this repo named it. **There is a fourth, in
+the same file as the first two.** `missingSequelPrequelIds` (`src/domain/seriesGrouping.ts`) gates
+closure expansion on its own copy of the chain-forming filter:
+
+```ts
+const tvIds = Array.from(known.values())
+  .filter((a) => a.mediaType === 'tv')
+```
+
+**It was deliberately NOT widened** — the user's decision on 2026-12-29, taken as a question rather
+than a judgment call, because widening it expands the fetch closure and therefore the MAL request
+count, which is a cost this PRD never priced and which touches `importBudget` and guardrail #3's §6
+burden argument.
+
+⚠️ **THE GAP IS NARROWER THAN THIS SECTION FIRST CLAIMED, and the correction is the useful part.**
+The first draft said the gap meant an ONA sequel would not be fetched, implying the import path. **It
+does not reach the import path at all.** Measured 2026-12-29 while building step 2:
+
+| Path | How it expands the closure | ONA sibling fetched? |
+|---|---|---|
+| **Import** | `src/repositories/ImportRepository.ts`'s own pass — **every** `related_anime` node id, regardless of `media_type` *and* of `relation_type*`, until the closure is exhausted | **Yes** |
+| **Discover** | `missingSequelPrequelIds`, i.e. `sequel`/`prequel` edges of **`tv` ids only** | **No** |
+
+**So the gap is Discover-only.** On a first import §2.4 outcome 2 works: the ONA sibling is fetched by
+a type-agnostic pass and grouping unions it, both ends being chain-forming now. In Discover, an ONA
+in the results does not pull its TV siblings in, so it can come out a one-entry series beside a show
+the user already has — §2.4 outcome 3's shape, reached by a different road.
+
+**`missingSequelPrequelIds`' own header is stale on this point and was already stale before plan
+102**: it says *"a single search/browse/**import** batch can easily miss a sibling season, so callers
+should fetch these"*, and the import path has its own wider pass and does not call this function.
+Only `src/repositories/DiscoverRepository.ts` does. **Not repaired here** — it is not this plan's
+subject and the sentence is pre-existing — but it is named so the next reader does not re-derive it.
+
+**Why nothing is false in the function itself.** Its header also says *"referenced by a sequel/prequel
+edge from a known **TV** entry"*, which still accurately describes what it does. So this is a gap in
+behaviour, not a stale mechanism claim. **And that is why no test went red**:
+`__tests__/groupableMediaType.test.ts`'s ONA-seed arm asserts the ONA does not reach its TV parent,
+which is true under both the narrow and the widened reading.
+
+**Reserved step, not scope.** Widening it is **a step of its own**, so the extra MAL calls are costed
+and the import budget checked on their own rather than riding in on a step about an allowlist. Until
+that step is written this stands beside §2.6 as a known, named, accepted gap — now a correctly sized
+one.
+
+**The count to state from here is FOUR statements of one fact plus the Deno one**, not three:
+`GROUPABLE_MEDIA_TYPES`, `groupIntoSeries`' chain-forming filter, `groupIntoSeries`' attaching
+filter, `missingSequelPrequelIds`' own filter, and `mal-monthly-sync`'s — and `prd/40` Constraint 2's
+*"two statements of one fact"* was already an undercount when it was written.
 
 ---
 

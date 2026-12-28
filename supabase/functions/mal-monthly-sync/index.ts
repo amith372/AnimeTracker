@@ -60,6 +60,22 @@ import { handleOptions, jsonResponse } from '../_shared/cors.ts';
 import { describeError } from '../_shared/errors.ts';
 
 const DETAIL_FIELDS = 'related_anime,media_type,num_episodes,status,start_season,title,alternative_titles';
+
+// **The chain-forming media types, server-side — the same fact as `GROUPABLE_MEDIA_TYPES`' chain-forming
+// half in src/domain/seriesGrouping.ts, stated a second time because Deno cannot import from `src/`.**
+//
+// It is a duplicate on purpose and the duplication is the hazard: this used to be an inline
+// `media_type !== 'tv'` with no name, which is why no document in the repo named it and why
+// `__tests__/groupableMediaType.test.ts` — whose whole job is stopping the client's two statements of
+// this fact from drifting — could not see it. It was found by `prd/102` §2.5 as the THIRD statement of
+// the fact, after a plan had already gone looking for all of them, and §2.9 then found a fourth.
+// Naming it here is what lets a test compare the two runtimes by source text.
+//
+// **`ona` joined it 2026-12-28 with the client's half (`prd/102` q1 (a)/q2 (a)), and widening one
+// without the other is the specific defect to avoid**: a new ONA season of a tracked series would be
+// found by a fresh import and never by the monthly sweep, so `new_season_available` would never flip
+// for an ONA continuation. `ova` and `special` are deferred here exactly as they are on the client.
+const CHAIN_FORMING_MEDIA_TYPES = new Set(['tv', 'ona']);
 const CRON_SECRET = Deno.env.get('CRON_SECRET');
 
 // --- The budget (plan 66 step 3, prd/52 q3(b) as corrected by its sign-off finding 1).
@@ -249,16 +265,23 @@ async function syncOneSeries(seriesId: string, userId: string): Promise<SeriesSy
     const next = await fetchDetail(sequelId);
     // The old `if (!nextDetail || nextDetail.media_type !== 'tv') break;` put a failure and a
     // legitimate stop in one expression, so no amount of counting here could tell them apart.
-    // Splitting it is a precondition of this plan, not a tidy-up: a `sequel` edge pointing at a
-    // movie or an OVA is a *correct* reason to stop (seriesGrouping.ts could not place it anyway)
-    // and must stay silent, while a lost fetch truncates a chain we believed in.
+    // Splitting it is a precondition of plan 64, not a tidy-up: a `sequel` edge pointing at a type
+    // this app cannot place is a *correct* reason to stop and must stay silent, while a lost fetch
+    // truncates a chain we believed in.
+    //
+    // ⚠️ **That parenthetical used to read "(seriesGrouping.ts could not place it anyway)" and name a
+    // movie or an OVA as the example.** It was written in terms of the allowlist, so admitting `ona`
+    // on 2026-12-28 made it false where it mattered most — an ONA is now exactly a type grouping CAN
+    // place, and stopping silently at one would have been the half-widening `prd/102` §2.5 describes.
+    // The test is now `CHAIN_FORMING_MEDIA_TYPES` above rather than a literal, so the two runtimes
+    // move together; an OVA or a movie is still a correct silent stop, and still is one.
     if (next.kind === 'failed') {
       incomplete = true;
       failure = next.failure;
       break;
     }
     if (next.kind === 'gone') break;
-    if (next.detail.media_type !== 'tv') break;
+    if (!CHAIN_FORMING_MEDIA_TYPES.has(next.detail.media_type)) break;
     discovered.push(next.detail);
     currentDetail = next.detail;
   }

@@ -78,7 +78,22 @@ describe("the walk's reasons to stop are separate branches", () => {
   });
 
   it('keeps media_type its own silent stop', () => {
-    expect(fn).toMatch(/media_type !== 'tv'\) break;/);
+    // **This read `/media_type !== 'tv'\) break;/` until plan 102 widened the stop to admit `ona`,
+    // and the literal is what went red** — the assertion was pinned to one spelling of the predicate
+    // rather than to the property it is about. The property is: the media-type test is a statement
+    // of its own ending in a bare `break`, not a clause folded into another branch. So the shape is
+    // what is matched now — a `media_type` test with no `;` or newline before its `break` — which
+    // survives a change to WHICH types are admitted and still fails if the stop is merged away or
+    // deleted. The two assertions above are what forbid the `||` this plan's predecessor removed.
+    // The `[^|\n]` is load-bearing and was added after a mutation got past the first draft: a
+    // folded `if (next.kind === 'gone' || !SET.has(next.detail?.media_type)) break;` still matches
+    // `media_type...) break;`, so without excluding `|` this arm passes while the stop is NOT its
+    // own — which is the one thing its name claims. (The `never ORs` arms above caught that
+    // mutation, so the suite was never blind to it; this arm simply was.)
+    expect(fn).toMatch(/\n\s*if \([^|\n]*media_type[^|\n]*\) break;/);
+    // And the predicate is a NAMED set rather than a literal, which is what lets a test compare this
+    // runtime's copy of the fact against the client's (`prd/102` q6 (a)'s owed cross-runtime arm).
+    expect(fn).toMatch(/const CHAIN_FORMING_MEDIA_TYPES = new Set\(/);
   });
 
   it('treats a failed fetch and a deleted entry as two different branches, at BOTH fetch sites', () => {
