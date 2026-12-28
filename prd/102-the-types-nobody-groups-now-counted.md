@@ -3,8 +3,24 @@
 **Raised by the user 2026-12-28** on a real number — *"we should allow ona!"* — after a first import
 on the new project named three shows it could not track, one of them `Devilman: Crybaby — ONA`.
 
-**Status: q1 ANSWERED 2026-12-28 as (a) — `ona` ONLY, with `ova`/`special` DEFERRED. q2–q7 REMAIN
-OPEN; the plan is NOT signed off and no code has been written.**
+**Status: ✅ SIGNED OFF 2026-12-28, ALL SEVEN QUESTIONS AS RECOMMENDED. No code has been written.**
+
+| q | Answer |
+|---|---|
+| q1 (a) | `ona` only — `ova`/`special` **deferred**, with the deferral written into `SPECS.md` |
+| q2 (a) | **Chain-forming** — `ona` joins `tvIds` and reads "Season n" |
+| q3 (a) | **Widen the Deno `break` too, and the deploy is part of the check** |
+| q4 (a) | The allowlist stays a **bare `Set`** — no episode floor |
+| q5 (a) | The notice's clause is **assembled from the admitted set**, not typed as prose |
+| q6 (a) | Floor + explicit admitted set + **the cross-runtime source-text arm** |
+| q7 (a) | **One letter, `CL`** — ⚠️ **NOT `CK`; see below** |
+
+⚠️ **q7's letter is CORRECTED from this file's own text.** §7 q7 says *"`CHECKS.md`'s next free letter
+is **`CK`**"*. **It is not** — plan 101's sign-off spent `CK` on 2026-12-28 as `CHECKS.md`'s
+**fortieth** trail entry, and that entry says in terms that *"`prd/102` wants this letter too and did
+not get it"*. **The letter was re-read off the trail before q7 was put, never carried from this
+file**, which is what q7's own closing sentence instructs and is the standing lesson about a spent
+letter. **`CL`.**
 
 ✅ **The gate was put ALONE, as §8 requires** — one question, the four shapes with their costs in the
 options themselves: (b)'s status as `prd/40` Q2's own recommendation *and* the uncosted specials volume,
@@ -404,7 +420,10 @@ q2 and q4 are priced differently under each.
   track, and `unknown` is MAL withholding the answer, which must stay fail-closed.
 - (d) **Decline after all / the premise is wrong.**
 
-### q2 — Which role does `ona` take?
+### q2 — ✅ ANSWERED 2026-12-28: **(a), chain-forming.**
+
+> `ona` joins `tvIds`, seeds a season chain and reads "Season n". `Devilman: Crybaby` lands as a
+> one-entry **SERIES**, not a `STANDALONE_MOVIE`.
 
 `prd/40` Q3, moot there and live now.
 
@@ -416,7 +435,12 @@ q2 and q4 are priced differently under each.
 - (b) **Attaching** — reads "Movie n", and an ONA-only show becomes a standalone "movie". Defeats the
   purpose for the named case.
 
-### q3 — ⚠️ Does `mal-monthly-sync`'s `'tv'` break widen too, and does this plan ship a deploy?
+### q3 — ✅ ANSWERED 2026-12-28: **(a), widen it and ship the deploy.**
+
+> The Deno `break` widens in the same plan, its comment is fixed with it, and **the deploy is part of
+> the check**. **The honest cost is accepted, not discovered:** the deploy ships plan 99's measured
+> backlog with it, and that is said out loud in the check body. **This is what makes step 2 arise and
+> what makes q6 (a)'s third arm live.**
 
 §2.5. The question the heading does not contain.
 
@@ -433,7 +457,12 @@ q2 and q4 are priced differently under each.
   about grouping — which is `prd/99` q1's whole subject, and that plan put the deployed state in
   `CHECKS.md` with its reading date precisely so this could be said rather than assumed.
 
-### q4 — Does the allowlist stay a bare `Set`, or acquire a length predicate?
+### q4 — ✅ ANSWERED 2026-12-28: **(a), a bare `Set`.**
+
+> No episode floor. A short ONA that lands as a one-entry series is visible and removable; a floor
+> would be this repo's one figure derived from neither a vendor document nor paper arithmetic, and it
+> fails **closed** on a show MAL has not numbered yet — the defect this plan fixes, re-introduced
+> with a threshold.
 
 Edge case 4. `num_episodes` is already on the detail call, so a floor is free to ask for.
 
@@ -449,7 +478,10 @@ Edge case 4. `num_episodes` is already on the detail call, so a floor is free to
 - (c) **Admit `ona` and filter shorts somewhere else** (the notice, Discover). Two places holding one
   rule, which §2.5 is a cautionary tale about.
 
-### q5 — What does the untracked notice say now?
+### q5 — ✅ ANSWERED 2026-12-28: **(a), assembled from the admitted set.**
+
+> The clause names what is tracked by building it from the allowlist rather than typing it as prose,
+> so it cannot drift from `GROUPABLE_MEDIA_TYPES` a third time. The seam already exists.
 
 Criterion 4. `untrackedExplanation`'s type clause is *"This app tracks TV series and movies, so the rest
 are left out."* — false under every answer to q1 except (d).
@@ -461,7 +493,12 @@ are left out."* — false under every answer to q1 except (d).
 - (b) **Rewrite it as a literal sentence.** Cheapest, and it is the thing that will be stale next time.
 - (c) **Leave it** — it is wrong.
 
-### q6 — What holds this mechanically?
+### q6 — ✅ ANSWERED 2026-12-28: **(a), all three arms.**
+
+> The floor replacing `.toBe(2)`, the admitted types moved out of `NOT_GROUPABLE`, **and the
+> cross-runtime source-text arm** asserting the Deno `break` and the client's chain-forming filter
+> name the same values. **Live because q3 was answered (a)** — it is the only thing that would catch
+> §2.5 recurring, and it is the finding this plan paid for. **A floor, never a pin on today's tree.**
 
 §2.7.
 
@@ -474,7 +511,17 @@ are left out."* — false under every answer to q1 except (d).
 - (c) **A new test file.** The rule is about grouping's allowlist and `groupableMediaType.test.ts` is
   the file for that family (`CLAUDE.md`'s one-file-per-document-family convention, applied to code).
 
-### q7 — Check letter?
+### q7 — ✅ ANSWERED 2026-12-28: **(a), one letter — and it is `CL`, not `CK`.**
+
+> One letter covering **both halves**: the standalone ONA landing via "Check for new shows" *and* the
+> Edge Function deploy, which q3 (a) makes one sitting rather than two. The `BR` precedent of one
+> folded check for more than one subject applies.
+>
+> ⚠️ **The letter below is WRONG and is left standing as the record of why the rule exists.**
+> `CK` was spent by plan 101 on 2026-12-28. **`CL` was read off `CHECKS.md`'s trail immediately
+> before q7 was put**, which is what the paragraph's own last sentence instructs.
+
+**The question as it was put — one letter or two?**
 
 `CHECKS.md`'s next free letter is **`CK`**, returned untouched by plans 98, 99 and 100. **Plan 101 also
 asks for it** — if both are signed off, the later one takes `CL`; whichever is written second re-reads
