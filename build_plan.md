@@ -759,6 +759,29 @@ unbuilt.
 > not see by construction: sentences whose numbers were all **correct** and in which the number was
 > still the only thing identifying anything.
 >
+> ⚠️ **TWO MORE INSTANCES THE DAY THIS LESSON LANDED, 2026-12-28, recorded 2026-12-29.** Neither was
+> found by a test and neither had an error state anywhere, which is this lesson's own claim holding
+> rather than new knowledge. **(1) `prd/102`'s q7 named `CK` as its check letter when `CK` had gone to
+> plan 101 hours earlier** — both PRDs were written in one sitting and both stated a letter only one
+> could hold. **The reference RESOLVED**: `CK` is a real letter with a real trail entry, just another
+> plan's, which is the twelfth lesson's `prd/N` shape exactly. It was caught only because the letter was
+> re-read off `CHECKS.md`'s trail immediately before q7 was put, instead of being carried out of the PRD.
+> **(2) A draft of `CK`'s OWN BODY said the `key={gridColumns}` remount was *"registered as a candidate
+> (A4)"*, and it was not** — the six-lens handover named A4 expressly as a thing it was NOT proposing,
+> and the register entry from that handover covers A1, A2 and A10 only. That citation would have resolved
+> to a real entry not containing what it claimed, **inside a user-run check, where a wrong pointer makes
+> the check unrunnable rather than merely wrong**. Caught in the draft.
+> **What both share with the 52: the target existed.** And the instrument in both was a session re-reading
+> its own draft or the tree against it — **never a test**, because the whole point of this lesson is that
+> no test can see this.
+>
+> ⚠️ **A THIRD was proposed for this list and belongs to the TENTH lesson instead.** `097f730`'s rewrite
+> of this file's banner from a state predating `52a57ff` restored a claim that `prd/102`'s gate was
+> unasked after it had been asked and answered. **That is a stale forward-looking instruction, not a
+> citation** — nothing in it points anywhere, so nothing about it resolves — and filing it here would
+> have been **this lesson's own error committed inside the lesson**. Two sessions independently described
+> the day as "three instances of one class"; it is two of this one and one of the tenth.
+>
 > ### A dropped column has THREE readers and the deploy rule names one — **learned 2026-12-28 by breaking the live site, and it is the FIFTEENTH unswept surface**
 >
 > **The rule:** before dropping a column, check the tree, the deployed Edge Functions, **and the
@@ -981,6 +1004,19 @@ unbuilt.
 > about a single sentence that is simply **wrong about the future**, with no contradiction on the page at
 > all. **The eighth is detectable by reading; this one is detectable only by acting on it.** That is why it
 > is listed separately and why its remedy is structural rather than editorial.
+>
+> ⚠️ **ANOTHER INSTANCE, 2026-12-28, recorded 2026-12-29 — and it came from a CONCURRENT WRITE rather
+> than from neglect.** `097f730` rewrote this file's banner from a state predating `52a57ff`, restoring a
+> claim that `prd/102`'s step-0 gate was **UNASKED** hours after it had been asked and answered. The
+> banner is this file's forward-looking instruction, the one block whose job is to tell the next session
+> what to build, so the failure is this lesson's exactly: **being wrong and being right looked identical
+> from outside**, and a session told "continue" would have read plan 102 as having no buildable step.
+> ⚠️ **"Keep it current" could not have prevented it**, which is why it belongs beside the failed remedy
+> above rather than under it: the block **was** current when `52a57ff` wrote it, and a later commit took
+> it back. That is the ninth lesson's working-tree leak arriving through **this** lesson's surface, and it
+> is why the two are listed separately rather than merged. **It was reported by the session whose edit was
+> dropped, not by the one that dropped it** — the sixteenth lesson's instance list says why that asymmetry
+> is the norm here and not an accident.
 > ### Two sessions work this repo at once, and the WORKING TREE is what leaks — **promoted 2026-12-26, plan 94 step 1, and it is the NINTH unswept surface**
 >
 > **The rule is in `CLAUDE.md` under "Committing"; this entry holds the nine cases it was paid for.**
