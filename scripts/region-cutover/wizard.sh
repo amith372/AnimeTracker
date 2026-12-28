@@ -23,6 +23,16 @@ fi
 TOTAL_STAGES=0
 
 _STAGE_INDEX=0
+
+# --from-stage N resumes a part-done run: stages below N are fast-forwarded instead of re-walked.
+# A fast-forwarded stage STILL RUNS its cheap derivations, because later stages read values an
+# earlier one computed -- MIGRATION_COUNT and FUNCTION_COUNT appear in two stage headings,
+# OLD_SUPABASE_URL and the two uuids are what stage 13 hands to move-data.mjs -- but it prints
+# nothing, never blocks, and makes no network call. What it must never do is mutate, which is why
+# write_env no-ops here and why RESUME_CAP exists.
+START_STAGE=1
+skipping() { (( _STAGE_INDEX > 0 && _STAGE_INDEX < START_STAGE )); }
+
 ENV_FILE="${ENV_FILE:-.env}"
 WRITTEN_ENV=()    # KEYs written to ENV_FILE this run
 WRITTEN_SECRET=() # secret NAMEs set this run
@@ -31,6 +41,7 @@ SKIPPED=()        # things we couldn't do (e.g. gh missing)
 # _clear wipes the terminal so only the current step is on screen. No-op when
 # output isn't a terminal, so piped logs stay readable.
 _clear() {
+  skipping && return 0
   [[ -t 1 ]] || return 0
   if command -v tput >/dev/null 2>&1 && tput clear 2>/dev/null; then return 0; fi
   printf '\033[2J\033[3J\033[H'
@@ -38,6 +49,13 @@ _clear() {
 
 # banner "Title" shows the opening frame: what this wizard does.
 banner() {
+  if (( START_STAGE > 1 )); then
+    printf '\n%s%s  %s%s\n' "$BOLD" "$BLUE" "$1" "$RESET"
+    printf '%s  resuming at stage %s of %s -- stages 1-%s are fast-forwarded,\n' \
+      "$DIM" "$START_STAGE" "$TOTAL_STAGES" "$((START_STAGE - 1))"
+    printf '  reusing the values already saved in %s.%s\n\n' "$ENV_FILE" "$RESET"
+    return 0
+  fi
   _clear
   printf '\n%s%s  %s%s\n' "$BOLD" "$BLUE" "$1" "$RESET"
   printf '%s  %s stages%s\n\n' "$DIM" "$TOTAL_STAGES" "$RESET"
@@ -50,22 +68,32 @@ banner() {
 # stage "Name" clears the screen, then announces a stage and shows progress.
 # Clearing keeps only the current step on screen.
 stage() {
-  _clear
   _STAGE_INDEX=$((_STAGE_INDEX + 1))
+  if skipping; then
+    printf '  %s· skipped %s/%s · %s%s\n' \
+      "$DIM" "$_STAGE_INDEX" "$TOTAL_STAGES" "$1" "$RESET"
+    return 0
+  fi
+  _clear
   printf '\n%s%s▸ Stage %s/%s · %s%s\n' \
     "$BOLD" "$BLUE" "$_STAGE_INDEX" "$TOTAL_STAGES" "$1" "$RESET"
+  if (( START_STAGE > 1 && _STAGE_INDEX == START_STAGE )); then
+    printf '%s  resumed here; stages 1-%s were fast-forwarded from %s%s\n' \
+      "$DIM" "$((START_STAGE - 1))" "$ENV_FILE" "$RESET"
+  fi
 }
 
 # say "..." prints a plain instruction line.
-say()  { printf '  %s\n' "$1"; }
+say()  { skipping || printf '  %s\n' "$1"; }
 # step "..." is a numbered-feeling action the human takes in the browser.
-step() { printf '  %s•%s %s\n' "$BLUE" "$RESET" "$1"; }
-note() { printf '  %s%s%s\n' "$DIM" "$1" "$RESET"; }
-warn() { printf '  %s⚠ %s%s\n' "$YELLOW" "$1" "$RESET"; }
+step() { skipping || printf '  %s•%s %s\n' "$BLUE" "$RESET" "$1"; }
+note() { skipping || printf '  %s%s%s\n' "$DIM" "$1" "$RESET"; }
+warn() { skipping || printf '  %s⚠ %s%s\n' "$YELLOW" "$1" "$RESET"; }
 
 # open_url URL opens it in the human's browser, cross-platform incl. WSL.
 open_url() {
   local url="$1"
+  skipping && return 0
   printf '  %s↗ opening%s %s\n' "$GREEN" "$RESET" "$url"
   { if   command -v wslview     >/dev/null 2>&1; then wslview "$url"
     elif command -v explorer.exe >/dev/null 2>&1; then explorer.exe "$url"
@@ -77,6 +105,7 @@ open_url() {
 
 # pause "msg" waits for the human to confirm they've done the manual part.
 pause() {
+  skipping && return 0
   printf '  %s%s%s ' "$DIM" "${1:-Press Enter to continue}" "$RESET"
   read -r _ || true
 }
@@ -84,6 +113,9 @@ pause() {
 # confirm "question" is a y/N gate; returns success on yes.
 confirm() {
   local reply=""
+  # A fast-forwarded stage answers its own gates yes. That is only safe because --from-stage is
+  # capped below the first stage that writes anything -- see RESUME_CAP.
+  skipping && return 0
   printf '  %s? %s [y/N] ' "$YELLOW" "$1"
   read -r reply || true
   [[ "$reply" =~ ^[Yy] ]]
@@ -109,6 +141,11 @@ _existing() {
 ask() {
   local key="$1" prompt="$2" current input s=$'\001' e=$'\002' p rc=0
   current=$(_existing "$key" || true)
+  if skipping; then
+    [[ -n "$current" ]] || abort "Cannot fast-forward stage $_STAGE_INDEX: $key was never captured, so there is nothing to reuse. Re-run with --from-stage $_STAGE_INDEX or lower."
+    printf -v "$key" '%s' "$current"
+    return 0
+  fi
   # Readline needs the colour codes wrapped in \001..\002 to place the cursor.
   p="  $s$BOLD$e$prompt$s$RESET$e "
   [[ -n "$current" ]] && p+="$s$DIM$e[Enter keeps current]$s$RESET$e "
@@ -122,6 +159,11 @@ ask() {
 ask_secret() {
   local key="$1" prompt="$2" current input rc=0
   current=$(_existing "$key" || true)
+  if skipping; then
+    [[ -n "$current" ]] || abort "Cannot fast-forward stage $_STAGE_INDEX: $key is never written to disk, so it cannot be reused. Re-run with --from-stage $_STAGE_INDEX or lower."
+    printf -v "$key" '%s' "$current"
+    return 0
+  fi
   if [[ -n "$current" ]]; then
     printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
   else
@@ -139,6 +181,10 @@ ask_secret() {
 # a symlink and keeps an existing file's mode.
 write_env() {
   local key="$1" value="$2" tmp sq="'\\''"
+  # A fast-forwarded stage re-derives values it already stored, so writing them back would be a
+  # no-op with a side effect. Setting the variable is the whole point; the file is left alone.
+  # This is also the second lock on stage 16, which repoints the app's own .env.
+  if skipping; then printf -v "$key" '%s' "$value"; return 0; fi
   [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
   tmp=$(mktemp)
   grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
@@ -211,6 +257,45 @@ run_wizard() {
 
 TOTAL_STAGES=19
 
+# ── Resuming a part-done run ───────────────────────────────────────────────
+# --from-stage N fast-forwards stages below N. The cap is 13, and it is the DATA FLOW that sets
+# it rather than caution:
+#   * stage 13 is where both service_role keys are entered -- deliberately never written to disk
+#     -- and where MOVE_ENV is built from them. A run that skipped 13 would hand stage 14's apply
+#     an empty credential set.
+#   * stage 13 is also the last stage that writes nothing: 14 applies the six tables, and 16
+#     rewrites the app's own .env.
+#   * a fast-forwarded confirm() answers yes, so allowing --from-stage 15 would run the
+#     irreversible stage with nobody watching.
+# There is no legitimate resume past 14 either: if 14 has run, re-running it duplicates rows, so
+# the thing to do is pick up by hand from the stage list in prd/8-closer-region.md.
+RESUME_CAP=13
+
+while (( $# )); do
+  case "$1" in
+    --from-stage)   START_STAGE="${2:-}"; shift 2 || true ;;
+    --from-stage=*) START_STAGE="${1#*=}"; shift ;;
+    -h|--help)
+      printf 'usage: %s [--from-stage N]    N is 1..%s\n' "${0##*/}" "$RESUME_CAP"
+      printf '  Re-runs are cheap: values already captured are reused, so the stages below N\n'
+      printf '  are replayed silently rather than re-asked.\n'
+      exit 0 ;;
+    *)
+      printf 'unknown argument: %s  (try --help)\n' "$1" >&2; exit 2 ;;
+  esac
+done
+
+if [[ ! "$START_STAGE" =~ ^[0-9]+$ ]]; then
+  printf -- '--from-stage needs a whole number, 1..%s\n' "$RESUME_CAP" >&2; exit 2
+fi
+if (( START_STAGE < 1 || START_STAGE > RESUME_CAP )); then
+  printf -- '--from-stage must be between 1 and %s.\n' "$RESUME_CAP" >&2
+  printf '  Stage %s is the last one that writes nothing, and the last one before both\n' "$RESUME_CAP" >&2
+  printf '  service_role keys are entered. Past it there is nothing safe to skip: stage 14\n' >&2
+  printf '  applies the move and stage 16 repoints .env, and a skipped prompt answers yes.\n' >&2
+  exit 2
+fi
+
 # Captured values live here between stages, never in .env until stage 16 repoints the app
 # deliberately. The name matches .gitignore's `.env*.local`, so it is ignored already; the library's
 # write_env creates it at mode 0600 and upserts, which is what makes a Ctrl-C resumable.
@@ -238,6 +323,7 @@ dotenv_value() {
 # round-trips. A 401 here means the key is wrong, not that the project is slow.
 probe() {
   local url="$1" key="$2" n="${3:-5}" i
+  skipping && return 0
   for ((i = 1; i <= n; i++)); do
     curl -s -o /dev/null \
       -w "      sample $i:  ttfb %{time_starttransfer}s   http %{http_code}\n" \
@@ -250,6 +336,10 @@ probe() {
 # abort MSG stops the run and says plainly that the old project is untouched — the one fact that
 # decides whether a half-finished cutover is a crisis or a Tuesday.
 abort() {
+  # An abort always speaks, even mid-fast-forward: warn/note are silenced while skipping, and a
+  # stop with no message is the worst possible failure for a 19-stage run. Clearing START_STAGE
+  # makes skipping() false for the rest of this process, which is only ever these four lines.
+  START_STAGE=1
   printf '\n'; warn "$1"
   note "Stopping here. Nothing after this stage has run."
   note "Your live project is whatever .env points at, and the old project is untouched."
@@ -313,36 +403,58 @@ printf '\n'
 # nothing, so it cannot catch this — it would first appear at stage 14, the one stage that cannot
 # be undone. The real instance: series.drop_reason, added 2026-10-19 and dropped 2026-12-19, with
 # the drop pending on the remote. Checked here because here is the cheapest place to find it.
-say "Checking the old project has no unapplied migration — this is about parity, not progress:"
-PARITY_JSON=$(npx supabase migration list --remote 2>/dev/null || true)
+# The project being left is whatever .env points at, and its ref is the subdomain of that URL.
+# Read BEFORE the parity check below, because that check must name this project rather than
+# inherit one.
+OLD_SUPABASE_URL=$(dotenv_value EXPO_PUBLIC_SUPABASE_URL "$APP_ENV_FILE") \
+  || abort "No EXPO_PUBLIC_SUPABASE_URL in $APP_ENV_FILE — there is nothing to move from."
+OLD_SUPABASE_ANON_KEY=$(dotenv_value EXPO_PUBLIC_SUPABASE_ANON_KEY "$APP_ENV_FILE") \
+  || abort "No EXPO_PUBLIC_SUPABASE_ANON_KEY in $APP_ENV_FILE."
+OLD_PROJECT_REF="${OLD_SUPABASE_URL#https://}"; OLD_PROJECT_REF="${OLD_PROJECT_REF%%.*}"
+say "Leaving: $OLD_SUPABASE_URL  (ref $OLD_PROJECT_REF)"
+printf '\n'
+
+if ! skipping; then
+say "Checking $OLD_PROJECT_REF has no unapplied migration — this is about parity, not progress:"
+# --remote=<ref> targets a project BY NAME. Bare --remote means "the linked project", and stage 7
+# below links to the NEW one -- so on any re-run after stage 7 a bare --remote silently measured
+# the wrong project while printing a message about the old one. Found 2026-12-28, by a re-run that
+# reported a pass for a project it had never read. The ref form needs no password, and the
+# response carries a target block, so the answer is checked against who actually answered: a guard
+# that cannot say which project it read is not a guard.
+PARITY_JSON=$(npx supabase migration list --remote="$OLD_PROJECT_REF" </dev/null 2>/dev/null || true)
+PARITY_REF=$(printf '%s' "$PARITY_JSON" \
+  | grep -o '"project_ref":"[a-z]\{1,\}"' | head -n1 | cut -d'"' -f4 || true)
 if [[ -z "$PARITY_JSON" ]]; then
-  warn "Could not read the remote migration list, so parity is unverified."
-  note "Run 'npx supabase migration list --remote' yourself and confirm no row has an empty"
-  note "remote column before you go on. A pending migration here fails stage 14, not this one."
+  warn "Could not read $OLD_PROJECT_REF's migration list, so parity is unverified."
+  note "Check it by hand and confirm no row has an empty remote column:"
+  note "      npx supabase migration list --remote=$OLD_PROJECT_REF"
+  note "A pending migration here fails stage 14, not this one."
+  pause "Press Enter once you have checked it by hand."
+elif [[ "$PARITY_REF" != "$OLD_PROJECT_REF" ]]; then
+  warn "That answer came from ${PARITY_REF:-an unnamed project}, not $OLD_PROJECT_REF."
+  note "Parity is therefore unverified: the reply describes a project this stage is not about."
+  note "Check the old one by hand before going on:"
+  note "      npx supabase migration list --remote=$OLD_PROJECT_REF"
   pause "Press Enter once you have checked it by hand."
 elif printf '%s' "$PARITY_JSON" | grep -q '"remote":""'; then
-  warn "The old project has at least one unapplied migration."
+  warn "$OLD_PROJECT_REF has at least one unapplied migration."
   note "The new project would get a schema the old project's own rows do not fit: move-data.mjs"
   note "reads with select('*'), so a column the old project still has is sent to a new project"
   note "that does not have it, and the insert is rejected. Stage 13's dry run writes nothing and"
   note "cannot see this — it would surface at stage 14, after the new project holds real data."
   abort "Push them first, then re-run this wizard:  npx supabase db push --remote --yes"
 else
-  say "No unapplied migrations on the old project — the two schemas can match."
+  say "No unapplied migrations on $OLD_PROJECT_REF — the two schemas can match."
 fi
 printf '\n'
 
-OLD_SUPABASE_URL=$(dotenv_value EXPO_PUBLIC_SUPABASE_URL "$APP_ENV_FILE") \
-  || abort "No EXPO_PUBLIC_SUPABASE_URL in $APP_ENV_FILE — there is nothing to move from."
-OLD_SUPABASE_ANON_KEY=$(dotenv_value EXPO_PUBLIC_SUPABASE_ANON_KEY "$APP_ENV_FILE") \
-  || abort "No EXPO_PUBLIC_SUPABASE_ANON_KEY in $APP_ENV_FILE."
-say "Leaving: $OLD_SUPABASE_URL"
-printf '\n'
 say "Checking the Management API answers for you — which is also what proves the CLI is logged in,"
 say "and what a *general* region would have taken away:"
 npx supabase projects list || abort "npx supabase projects list failed. Log in: npx supabase login"
 printf '\n'
 pause "Does the list above show your current project, in ap-southeast-2? Press Enter."
+fi
 
 # ── 3 ─────────────────────────────────────────────────────────────────────
 stage "MAL: can one app registration hold two redirect URIs? (PRD q2)"
@@ -425,11 +537,13 @@ write_env NEW_SUPABASE_URL      "$NEW_SUPABASE_URL"
 write_env NEW_SUPABASE_ANON_KEY "$NEW_SUPABASE_ANON_KEY"
 printf '\n'
 say "Confirming the region from the Management API rather than from the dropdown you just used:"
+if ! skipping; then
 npx supabase projects list | grep -i -- "$NEW_PROJECT_REF" \
   || abort "The Management API does not list $NEW_PROJECT_REF. Check the ref against the Project URL FIRST — a wrong ref produces this exact message and costs a re-run, where the other cause costs a rebuild. Only if the ref is definitely right is this the general-region symptom, and then: delete the project and remake it as West EU (Paris) while it is still empty."
 printf '\n'
 if ! confirm "Does that row read exactly eu-west-3, and ACTIVE_HEALTHY?"; then
   abort "Delete this project and remake it as the specific West EU (Paris) entry. Do it now, before any data exists in it — after stage 14 this costs an evening instead of a minute."
+fi
 fi
 
 # ── 6 ─────────────────────────────────────────────────────────────────────
@@ -462,7 +576,9 @@ printf '\n'
 pause "Run both, then press Enter."
 printf '\n'
 say "Check: all $MIGRATION_COUNT applied on both sides, no drift."
-npx supabase migration list --remote || warn "migration list failed — resolve that before going on."
+if ! skipping; then
+  npx supabase migration list --remote || warn "migration list failed — resolve that before going on."
+fi
 printf '\n'
 confirm "All $MIGRATION_COUNT applied on both sides with no drift?" \
   || abort "Fix the drift first. A half-applied schema across two live projects is how the two diverge silently."
@@ -562,7 +678,9 @@ note "--use-api is not optional here: Docker is not installed on this machine, a
 note "deploy path fails in a way that is easy to scroll past."
 printf '\n'
 pause "Run it, then press Enter."
-npx supabase functions list || warn "functions list failed."
+if ! skipping; then
+  npx supabase functions list || warn "functions list failed."
+fi
 printf '\n'
 note "A version number is not proof of which commit a function holds — the lesson of 2026-10-17."
 note "The real check is stage 17 exercising them against MAL."
