@@ -719,6 +719,35 @@ unbuilt.
 
 ## Standing lessons, kept because each was learned the expensive way
 
+> ### A dropped column has THREE readers and the deploy rule names one — **learned 2026-12-28 by breaking the live site, and it is the FIFTEENTH unswept surface**
+>
+> **The rule:** before dropping a column, check the tree, the deployed Edge Functions, **and the
+> deployed web bundle**. `docs/setup.md`'s deploy-order exception says a migration that drops
+> something *"a deployed function still reads"* is safe only after that function's deploy. **It
+> names two artifacts and there are three.** The Render bundle is built from `origin/master` at
+> deploy time and then frozen, so it can read a column that neither the tree nor any function does.
+>
+> **What it cost.** Plan 88 argued `series.drop_reason` was safe to drop because nothing reads it,
+> and that was **true of the repo**. `20261219000000` was pushed 2026-12-28 and the Library stopped
+> loading for every web user the same minute. `origin/master` was at **2026-11-15** with local
+> `master` **329 commits ahead**, and `SERIES_COLUMNS` switched to the plural `drop_reasons` on
+> **2026-11-25 — after that push**. So Render was serving a bundle whose `select` still named the
+> column, and **PostgREST rejects the whole select for one missing column** — not the column, the
+> read. The user got "Couldn't load your library." behind a Retry that could never succeed.
+>
+> ⚠️ **The verification that passed and should not have.** `grep -rnw drop_reason` over `src/`,
+> `app/` and `supabase/functions/` returned one comment, correctly. The question it answers is *"does
+> this tree read the column"*; the question that mattered is *"does anything **serving users** read
+> it"*. **A clean grep over the tree is no evidence at all about a frozen artifact built from a
+> different commit.** The instrument was exact and the inference was wrong — the fourteenth lesson's
+> shape, repeated one day after it was written.
+>
+> **What to do instead, and it is two commands.** `git rev-list --count origin/master..master`
+> before any destructive migration: if it is not `0`, the deployed bundle **is not this tree** and
+> has to be checked on its own terms — read `/` for its `entry-<hash>.js` and grep that file. A
+> third: `npx expo export --platform web` reproduces Render's build locally and proves the
+> replacement bundle is clean before anything is pushed.
+
 > ### An exact instrument still supports a wrong inference, and a round's own framing is where that happens — **learned 2026-12-27, plan 99 q6 (a), and it is the FOURTEENTH unswept surface**
 >
 > **The rule:** the thirteenth entry is about *choosing* an instrument that answers the question
@@ -2513,6 +2542,17 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   defect**, because a word is not a route. **No letter**: two documents and one comment, every gate
   mechanical.
 
+- **The Render static site IS connected and DOES auto-deploy from `origin/master` — both proven
+  2026-12-28, by watching it.** A push of 329 commits was followed by a rebuild with no dashboard
+  action: the served bundle changed from `entry-22d41a11…` to `entry-e864269a…` about four minutes
+  after the push, and the new one asks for `drop_reasons` where the old asked for the dropped
+  `drop_reason`. **So the Phase 12 item below is satisfied for "connected" and the open half is
+  narrower than it reads.** ⚠️ **What the same incident proves about the deploy, and it is the thing
+  worth carrying:** the site had been serving a bundle built from **2026-11-15** for six weeks, so
+  auto-deploy being on means *nothing* while nothing is pushed — the bundle tracks `origin/master`,
+  not this tree, and the gap between them is invisible from inside the repo. The fifteenth standing
+  lesson is what that cost.
+
 - **One Supabase-side item from Phase 12 is still unverified**: the Render static site connected.
   Settled 2026-10-11: anonymous sign-ins are enabled, and `20260812000000_direct_postgres.sql` is
   applied on the remote with the CLI's migration history repaired to match. A stale throwaway user
@@ -2520,6 +2560,22 @@ Carried forward from finished work. Most are not scheduled and most are not conf
   gone, so nothing can sign into it from the app. That orphan has a cause rather than being a
   one-off, and plan 5's guest-exit item is what stops the app minting more of them. Never `db push` a migration here expecting a
   no-op: `create policy` and `cron.schedule` are not idempotent.
+
+- **A failed library read strands you on a screen with no way off it — raised by the user
+  2026-12-28, while living through exactly that.** `src/domain/libraryReadFailure.ts`'s rule 3, *an
+  error with nothing to paint*, yields `REPORT_FAILURE`, and what the gates render for it is
+  "Couldn't load your library." and **a Retry and nothing else**. Rule 2, the expired session, is the
+  only verdict carrying a route out — its own header says *"Two of the four gates offer 'Go to
+  Account' off the back of it — the only route out"*. **So the escape hatch exists for the failure a
+  user could wait out, and is missing for the one they cannot**: on 2026-12-28 the cause was
+  server-side and six weeks old, so every Retry failed identically and there was no sign-out, no
+  Account, no way back to a working screen. **What is wanted: a sign-out, or a route to a screen
+  that works, on the `REPORT_FAILURE` branch.**
+  ⚠️ **Not a one-liner, which is why this is an entry and not a fix.** Four screens gate on this
+  verdict and the branch is shared between them, so the route has to read sensibly for a transient
+  blip *and* for a permanent server-side break — and an offer to sign out, shown during a thirty-
+  second network wobble, is its own defect. **Needs a PRD**: scope it against those four gates and
+  settle whether the route is sign-out, the Account screen, or both. **No letter claimed.**
 
 ---
 
