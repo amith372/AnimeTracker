@@ -10,8 +10,9 @@
 // of them in the form "only X reads it", which is the sentence a session trusts when deciding where a
 // secret may legitimately be used: undercount the readers and the second one looks like a leak.
 //
-// Two arms, two directions each, because one direction alone catches half the failures
-// (prd/87 edge cases 3 and 4):
+// **THREE arms now.** The first two are two directions each, because one direction alone catches
+// half the failures (prd/87 edge cases 3 and 4); the third holds a rule rather than a correspondence
+// and says so in its own banner:
 //
 //   1. **The secrets table.** Every `Deno.env.get('<NAME>')` call site under supabase/functions/ is a
 //      table row naming that file, and every row names a file that really holds that call. A new
@@ -25,6 +26,10 @@
 //      a one-line edit clears it. The document->tree half deliberately does NOT assert that every
 //      file is named: the map names 11 of 24 repository modules on purpose and says so, and asserting
 //      completeness would turn a map into a manifest (edge case 7).
+//   3. **The deploy order.** docs/setup.md states that migrations are pushed before functions are
+//      deployed, and states the destructive-migration carve-out with it. Unlike arms 1 and 2 this is
+//      not a document-vs-tree correspondence and CANNOT be: nothing in this repo can see production
+//      (prd/99 edge case 2). It holds that the rule is WRITTEN, never that it was followed.
 //
 // Figures derived on paper from the grep BEFORE this file existed, never read back off it: thirteen
 // `Deno.env.get` call sites under supabase/functions/ and none anywhere else in the repo; seven
@@ -226,5 +231,132 @@ describe("docs/layout.md's map agrees with the tree", () => {
       const named = paths.some((p) => p === dir || p.startsWith(`${dir}/`));
       expect([dir, named]).toEqual([dir, true]);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// **Arm 3 -- the deploy order and its carve-out (prd/99 q5 (a), as amended 2026-12-27).** Plan 99
+// measured the live instance: `supabase/functions/mal-oauth-callback` inserts into
+// `mal_pending_links` with `if (error) throw error`, and that table's migration is unapplied on the
+// remote, so **deploying the functions ahead of the migrations would make MAL linking wholly
+// non-functional in production.** Nothing is broken today only because both halves are behind by the
+// same four plans' work -- *"the safety is an accident of consistency, not a property of the
+// system"*. The rule q4 (a) put in docs/setup.md is what a session reads instead of guessing, and a
+// function deploy is the cheap half, so it is the command a session reaches for first.
+//
+// **What this arm holds, and what NO test here can.** It holds that the rule is **written**, in the
+// section that owns it, with the exception stated as its own claim. It cannot hold that anyone
+// followed it: `supabase migration list` and `supabase functions list` report the control plane and
+// are read-only, there is no dev or staging database, and the deployed state lives in CHECKS.md with
+// the date it was read -- which is the companion rule, held by arm 13 of
+// __tests__/specsPointers.test.ts. **prd/99 q5 accepted that limit in terms** rather than claiming
+// more, and this banner is where it is recorded.
+//
+// **Two things, because one of them is the half a session would drop first.** The order is the easy
+// claim; the carve-out is the one that keeps the rule honest -- **a migration that drops something a
+// deployed function still reads is safe only AFTER that function's deploy, or in neither order.** A
+// flat "migrations always first" is wrong for exactly that case, and `20261219000000`'s own
+// drop-column migration is that shape. So the arm requires the carve-out to be a claim of its own,
+// positioned after the order it qualifies.
+//
+// ⚠️ **The anchor is a PARAGRAPH OPENER at column 0, not an `indexOf` of the sentence** (plan 95's
+// sentinel, which fell through to a test's own JSDoc). docs/setup.md has exactly two Markdown
+// headings in its whole body, so a heading-delimited section here would be most of the file; its real
+// structure is bold paragraph openers, and that is what the arm reads. A quotation of either rule
+// inside another paragraph is not a paragraph opener and cannot satisfy it.
+//
+// **FIVE MUTATIONS, ALL FIVE CAUGHT -- run 2026-12-28, docs/setup.md restored from a scratchpad byte
+// copy after each one (16,757 bytes and 0 CRLF verified back every time; `git checkout` is banned
+// here, as the header above already says, because core.autocrlf would rewrite an LF document).**
+//
+//   **M1 -- reverse the order**, to "Deploy functions, then push migrations", with the two commands
+//   swapped to match. CAUGHT by the opener's own ordering assertion. This is the defect that would
+//   actually break production and the one a hurried session would write, the function deploy needing
+//   no database decision.
+//
+//   **M2 -- delete the order claim's paragraph outright.** CAUGHT: no paragraph holds both commands.
+//
+//   **M3 -- delete the carve-out paragraph**, leaving a flat "migrations first". CAUGHT by the
+//   carve-out assertion. **This is the mutation that matters most**, because what is left reads as a
+//   complete rule and is wrong for every destructive migration -- and plan 88 has already shipped one.
+//
+//   **M4 -- demote the carve-out to a clause inside the order paragraph**, so the rule and its
+//   exception are one claim. CAUGHT by the position assertion, which then finds the carve-out at the
+//   same offset as the order it is supposed to qualify. An exception folded into the sentence it
+//   qualifies is how it gets skimmed.
+//
+//   **M5 -- strip the two commands from the order claim**, leaving the prose. CAUGHT. The commands
+//   carry `--remote`, `--use-api` and `--yes`, none of which a session derives: without them the rule
+//   is advice rather than something anyone can run.
+describe('docs/setup.md states the deploy order and its carve-out', () => {
+  const setupMd = read('docs/setup.md');
+
+  /**
+   * Every bold paragraph opener in docs/setup.md, with its offset. A paragraph starts at column 0 by
+   * construction, which is the anchoring: an indented or mid-sentence quotation is not one of these.
+   * The optional warning sign is part of the opener's vocabulary in this file, not decoration.
+   */
+  function boldParagraphs(): Array<{ at: number; text: string }> {
+    const out: Array<{ at: number; text: string }> = [];
+    let at = 0;
+    for (const chunk of setupMd.split('\n\n')) {
+      if (/^(?:⚠️ )?\*\*/.test(chunk)) out.push({ at, text: chunk });
+      at += chunk.length + 2;
+    }
+    return out;
+  }
+
+  /** The paragraph that states the order: the one holding both commands, below the section heading. */
+  function orderClaim(): { at: number; text: string } | undefined {
+    const heading = setupMd.indexOf('\n## Deploy order');
+    return boldParagraphs().find(
+      (p) =>
+        p.at > heading &&
+        /`npx supabase db push/.test(p.text) &&
+        /`npx supabase functions deploy/.test(p.text),
+    );
+  }
+
+  /** The carve-out: a claim of its own about a migration that drops what a deployed function reads. */
+  function carveOutClaim(): { at: number; text: string } | undefined {
+    return boldParagraphs().find((p) => /\bdrops?\b/i.test(p.text) && /deployed function/i.test(p.text));
+  }
+
+  // Non-vacuity: the corpus is this document and it still has the shape the arm reads. The size
+  // figure is a FLOOR carrying its date (plan 91) -- 16,757 bytes on 2026-12-28 -- and the paragraph
+  // count floor is what fails loudly if the bold-opener convention is ever abandoned.
+  it('is reading docs/setup.md and finds its paragraph openers', () => {
+    expect(setupMd.length).toBeGreaterThan(8000);
+    expect(setupMd).toContain('## Deploy order');
+    expect(boldParagraphs().length).toBeGreaterThan(10);
+  });
+
+  it('the order is stated, migrations before functions, with both commands', () => {
+    const claim = orderClaim();
+    // Named, so M2 and M5 read as "no paragraph holds both commands" rather than as a crash.
+    expect(claim?.text ?? 'no paragraph under ## Deploy order holds both commands').toContain(
+      'npx supabase db push',
+    );
+    const text = claim?.text ?? '';
+    // The order as a fact about the commands...
+    expect(text.indexOf('db push')).toBeLessThan(text.indexOf('functions deploy'));
+    // ...and as a fact about the claim itself, so a reworded sentence is still checked for its
+    // order rather than for its words. The opener is the bold run that begins the paragraph.
+    const opener = /^(?:⚠️ )?\*\*([^*]+)\*\*/.exec(text)?.[1] ?? '';
+    expect(opener).toMatch(/migrations/i);
+    expect(opener).toMatch(/functions/i);
+    expect(opener.search(/migrations/i)).toBeLessThan(opener.search(/functions/i));
+  });
+
+  it('the destructive-migration carve-out is a claim of its own, after the order', () => {
+    const carveOut = carveOutClaim();
+    const order = orderClaim();
+    expect(carveOut?.text ?? 'no paragraph states the destructive-migration carve-out').toMatch(
+      /\bdrops?\b/i,
+    );
+    // It has to say the flat order does not hold for that case -- an exception, not a footnote.
+    expect(carveOut?.text ?? '').toMatch(/exception|not optional|only AFTER|neither order/i);
+    // And it has to be its own paragraph, below the rule it qualifies (M4).
+    expect(carveOut?.at ?? -1).toBeGreaterThan(order?.at ?? 0);
   });
 });

@@ -23,7 +23,7 @@
 // because the point of the split is that a session reads the spec on demand instead of every time.
 //
 // That arrangement had two silent failure modes, and both of them typechecked. **There are now
-// TWELVE arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
+// THIRTEEN arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
 // numbered essay and now sits beside the arm it describes, because a reader editing an arm is looking
 // at the arm. **The list below is one line each and nothing else; the "why" is at the arm.**
 //
@@ -39,6 +39,7 @@
 //  10. build_plan.md names what to build twice over, and the live answer is not the one on top.
 //  11. CLAUDE.md stops saying what the `N` in `prd/N` is, or says it twice.
 //  12. SPECS.md section 2 and the import stop naming the same arc-tick predicate.
+//  13. CLAUDE.md stops saying which backend a document describes, or says it somewhere else.
 //
 // ⚠️ **Two of the six numbered entries were a SECOND HOME for an explanation that already existed.**
 // Entries 5 and 6 of the old list (arms 7 and 8) each duplicated a full banner comment sitting above
@@ -2023,5 +2024,113 @@ describe('SPECS.md section 2 and the import name the same predicate', () => {
     // 2" and the sentence to write is already in hand; on a pass it is the empty array either way.
     expect(documented.length === 0 ? asked : []).toEqual([]);
     expect(documented.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// **Arm 13 -- which backend a document describes (prd/99 q5, as amended 2026-12-27).** Plan 99 found
+// `GLOSSARY.md` asserting that a dropped column *"still exists unwritten"* -- **true of the deployed
+// project and false of the repo**, so until q1 (a)'s rule existed neither reading was wrong and
+// nothing could adjudicate between them. The rule plan 99 step 1 wrote settles the subject: a schema
+// or behaviour claim in one of these documents is a claim about **the tree**, and a claim about what
+// is deployed belongs in `CHECKS.md` with the date it was read.
+//
+// ⚠️ **q5 AS SIGNED OFF NAMED ONE ARM AND THE PLAN WROTE THREE RULES -- this is the second of the two
+// that are held.** The other is in `__tests__/setupPointers.test.ts`, for the deploy-order rule q4
+// put in `docs/setup.md`; the third, `build_plan.md`'s write-no-number clause, is **deliberately
+// unheld** because an assertion over the *absence* of a number goes red on the next legitimate dated
+// figure and is then "fixed" by editing the test. Its decline is recorded in `prd/99` q5, not here.
+// The general form, which is the lesson: **count the rules a plan writes, not the rules its test
+// question mentions.**
+//
+// **What it holds, and what no test here can.** Edge case 2 of that PRD bounds it hard: **nothing in
+// this repo can see production.** The arm holds that the rule is *written*, in the paragraph that
+// owns it, naming the destination and the date requirement -- never that a document obeys it. A
+// document that states a deployed fact as though it were a repo fact is exactly what `GLOSSARY.md`
+// did, and only a reader catches that.
+//
+// **The corpus is the "Four rules about this split" paragraph alone**, and that is the anchor doing
+// the work (plan 95's sentinel, arm 11's shape): the rule is quoted in `build_plan.md`, in `prd/99`
+// and in this comment, and a corpus of CLAUDE.md -- let alone of the tree -- would be satisfied by
+// any of them. The paragraph opener is matched at column 0, so a quotation inside another paragraph
+// is not a paragraph opener and cannot stand in for it.
+//
+// **FIVE MUTATIONS, ALL FIVE CAUGHT -- run 2026-12-28 against the live CLAUDE.md, restored from a
+// scratchpad byte copy after each one (44,197 bytes and 0 CRLF verified back every time; this repo is
+// `core.autocrlf=true` and a careless write-back would flip an LF document).**
+//
+//   **M1 -- delete the subject rule's clause from the paragraph**, leaving the other three rules.
+//   CAUGHT. This is the defect the arm exists for: the rule is prose, nothing imports it, and
+//   `CLAUDE.md` is under standing pressure to shrink -- plan 83 cut 28% and named a further cut as
+//   available.
+//
+//   **M2 -- move the clause, verbatim, into the Conventions section.** CAUGHT by the paragraph
+//   corpus, which is the whole reason the corpus is a paragraph. It would read correctly where it
+//   landed and a reader of the four-documents table -- the reader it is for -- would not meet it.
+//
+//   **M3 -- delete `CHECKS.md` from the clause**, leaving "belongs elsewhere". CAUGHT. A rule that
+//   says where a fact does NOT go and not where it DOES is the shape that sends a session looking for
+//   a home and inventing one; `prd/99` q1 (a) is a routing rule, not a prohibition.
+//
+//   **M4 -- drop the "carrying the date it was read" tail.** CAUGHT. Without it the rule licenses an
+//   undated claim about production in `CHECKS.md`, which is the same class plan 91 is about and would
+//   re-open it in the one file the rule sends those facts to.
+//
+//   **M5 -- rename the paragraph opener** to "Rules about this split". CAUGHT by ALL THREE
+//   assertions, where this note first predicted the non-vacuity one alone: an empty corpus satisfies
+//   nothing, so one defect reads as three failures. **That is why the non-vacuity assertion names the
+//   opener** -- it is the only one of the three whose message says "the paragraph moved" rather than
+//   "the rule is gone", and it is the first to run. The over-count is recorded rather than smoothed,
+//   on arm 11 M1's and arm 12 M3's precedent. **It is the mutation that proves the anchor is
+//   load-bearing** rather than decoration, and the one a routine edit might actually make.
+describe('CLAUDE.md says which backend a document describes, where the split rules live', () => {
+  // Column-0 anchored: a quotation of the rule inside another paragraph, in another document or in
+  // this comment is not a paragraph opener and cannot satisfy it.
+  const SPLIT_RULES = /^\*\*Four rules about this split\.\*\*/gm;
+
+  /**
+   * The "Four rules about this split" paragraph -- opener to the next blank line, both of which are
+   * structure rather than the sentence under test. Returns every occurrence, so a second copy is a
+   * readable failure rather than a silent first-match win.
+   */
+  function splitRuleParagraphs(): string[] {
+    const out: string[] = [];
+    for (const m of claudeMd.matchAll(SPLIT_RULES)) {
+      const at = m.index ?? 0;
+      const below = claudeMd.indexOf('\n\n', at);
+      out.push(below < 0 ? claudeMd.slice(at) : claudeMd.slice(at, below));
+    }
+    return out;
+  }
+
+  // Non-vacuity: the corpus is that paragraph and there is exactly one of it. The size figure is a
+  // FLOOR and deliberately slack (prd/95 constraint 5) -- 1,616 characters on 2026-12-28, measured by
+  // this arm's own slice, with the floor where it would no longer be the paragraph that holds four
+  // rules. The opener is named in the assertion so M5 reads as "the paragraph moved".
+  it('is reading the split-rules paragraph, and there is one of it', () => {
+    const paragraphs = splitRuleParagraphs();
+    expect(claudeMd).toContain('**Four rules about this split.**');
+    expect(paragraphs).toHaveLength(1);
+    expect(paragraphs[0].length).toBeGreaterThan(700);
+    expect(paragraphs[0]).toContain('A fact belongs in exactly one of these files');
+  });
+
+  it('states which backend a document describes, and routes the other kind', () => {
+    const [paragraph] = splitRuleParagraphs();
+    // The subject rule: the repo is what a document here describes, the deployed project is not.
+    expect(paragraph).toMatch(/\bREPO\b/);
+    expect(paragraph).toMatch(/deployed/);
+    // The destination, because a routing rule that names no home sends a session to invent one.
+    expect(paragraph).toContain('`CHECKS.md`');
+    // And the date, without which the rule licenses an undated production claim in that very file.
+    expect(paragraph).toMatch(/date it was read/);
+  });
+
+  it('names the documents it governs, as a floor', () => {
+    const [paragraph] = splitRuleParagraphs();
+    // A FLOOR over the documents named on 2026-12-28, never a pin: naming a fifth is ordinary work
+    // and must not go red here, and the failure message names whichever one left.
+    const governed = ['`SPECS.md`', '`GLOSSARY.md`', '`DESIGN.md`', '`docs/layout.md`'];
+    expect(governed.filter((doc) => !paragraph.includes(doc))).toEqual([]);
   });
 });
