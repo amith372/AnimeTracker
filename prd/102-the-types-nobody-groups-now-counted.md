@@ -212,6 +212,44 @@ that describe it are part of the change."*
 3. **The new-season alert is the user-visible symptom**, not grouping: `new_season_available` would
    never flip for an ONA continuation.
 
+### 2.9 ⚠️ FINDING (2026-12-29, found while building step 1) — there is a FOURTH statement of the fact, it is CLIENT-side, and this PRD counted three
+
+§2.5 found the third, in Deno, and said no document in this repo named it. **There is a fourth, in
+the same file as the first two.** `missingSequelPrequelIds` (`src/domain/seriesGrouping.ts`) gates
+closure expansion on its own copy of the chain-forming filter:
+
+```ts
+const tvIds = Array.from(known.values())
+  .filter((a) => a.mediaType === 'tv')
+```
+
+**It was deliberately NOT widened** — the user's decision on 2026-12-29, taken as a question rather
+than a judgment call, because widening it expands the fetch closure and therefore the MAL request
+count, which is a cost this PRD never priced and which touches `importBudget` and guardrail #3's §6
+burden argument.
+
+**What the gap IS, stated so it is not rediscovered as a bug.** §2.4 outcome 2 — an ONA that is a
+`sequel`/`prequel` of a tracked TV show merging into that chain and reading "Season n" — **works only
+when both ends are already in the same batch.** When the sibling is not in the batch, nothing fetches
+it: this function is what pulls missing seasons in (it is what fixed Re:Zero showing one season of
+five), and it still walks `tv` ids only. So an ONA sequel of an absent TV season comes out as its own
+one-entry series rather than as season *n* of the show it belongs to.
+
+**Why nothing is false today.** The function's own header says *"referenced by a sequel/prequel edge
+from a known **TV** entry"*, which is an accurate description of what it still does, so this is a gap
+in behaviour and not a stale comment. **That is also why no test went red**: `__tests__/groupableMediaType.test.ts`'s
+ONA-seed arm asserts the ONA does not reach its TV parent, which is true under both the narrow and
+the widened reading.
+
+**Reserved step, not scope.** Widening it is **a step of its own**, so the extra MAL calls are costed
+and the import budget checked on their own rather than riding in on a step about an allowlist. Until
+that step is written this stands beside §2.6 as a known, named, accepted gap.
+
+**The count to state from here is FOUR client-side-plus-Deno statements of one fact**, not three:
+`GROUPABLE_MEDIA_TYPES`, `groupIntoSeries`' chain-forming filter, `groupIntoSeries`' attaching
+filter, `missingSequelPrequelIds`' own filter, and the Deno `break` — and `prd/40` Constraint 2's
+*"two statements of one fact"* was already an undercount when it was written.
+
 ### 2.6 ⚠️ FINDING — "Check for new shows" will NOT pick up every dropped ONA, and that is by design
 
 The heading's step-4 check says *"it seeds from every list id not already in the library, so it is

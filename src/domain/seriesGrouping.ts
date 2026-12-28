@@ -36,15 +36,22 @@ export interface GroupedSeries {
 const SEQUEL_PREQUEL_TV = new Set(['sequel', 'prequel']);
 
 /**
- * The two MAL `media_type` values this app can turn into rows, stated once so that what grouping
+ * The three MAL `media_type` values this app can turn into rows, stated once so that what grouping
  * accepts is a fact a caller can ask about rather than a silence it discovers.
  *
  * It is an **allowlist, not an exclusion list**, and that is the whole point: `groupIntoSeries`
- * below seeds its union-find from `mediaType === 'tv'` and attaches `=== 'movie'`, so every other
- * value MAL has or ever adds — `ova`, `ona`, `special`, `music`, and whatever appears next —
- * produces no series at all. Not a short row, not a row with one entry: nothing.
+ * below seeds its union-find from the *chain-forming* types and attaches `=== 'movie'`, so every
+ * other value MAL has or ever adds — `unknown`, `ova`, `special`, `music`, and whatever appears
+ * next — produces no series at all. Not a short row, not a row with one entry: nothing.
+ *
+ * **`ona` was admitted 2026-12-28, and `ova`/`special` were deliberately NOT.** The complaint that
+ * earned it arrived with a number rather than as a preference: a first import named three shows it
+ * could not track, one of them an ONA. `ova` and `special` are *deferred*, not rejected — the
+ * reasoning, and why admitting all three at once was declined, is `prd/102`'s q1. The short version
+ * is that an ONA is a show in its own right, so reading "Season 1" of one is simply true, whereas a
+ * long-running series carries many specials and every one of them would become a row.
  */
-export const GROUPABLE_MEDIA_TYPES = new Set(['tv', 'movie']);
+export const GROUPABLE_MEDIA_TYPES = new Set(['tv', 'movie', 'ona']);
 
 /**
  * Whether a MAL `media_type` can become a row in this app — plan 36 / prd/20-the-types-nobody-
@@ -56,9 +63,10 @@ export const GROUPABLE_MEDIA_TYPES = new Set(['tv', 'movie']);
  * returns an empty list that names the wrong cause. Both of those are callers that need to ask the
  * question *before* spending anything, and neither can call `groupIntoSeries` to find out.
  *
- * **Deliberately not used inside `groupIntoSeries`.** The two filters there need `'tv'` and
- * `'movie'` *individually* — one seeds the season chain, the other attaches to it — so "either of
- * the two" is not the question either of them asks. This is a second statement of the same fact,
+ * **Deliberately not used inside `groupIntoSeries`.** The two filters there need the chain-forming
+ * types and `'movie'` *individually* — one seeds the season chain, the other attaches to it — so
+ * "any of the three" is not the question either of them asks. This is a second statement of the same
+ * fact,
  * and `__tests__/groupableMediaType.test.ts` pins it against grouping's actual behaviour rather
  * than against this set, so the two cannot drift without a test failing.
  *
@@ -71,22 +79,30 @@ export function isGroupableMediaType(mediaType: string | null | undefined): bool
 }
 
 /**
- * Groups a flat set of MAL anime entries into whole shows: TV entries connected by
- * sequel/prequel edges form one series' season chain; movies related to a TV chain (by *any*
- * relation type — side story, parent story, etc.) attach to that series; a movie with no TV
- * chain becomes its own standalone-movie entry. Chains that overlap (reachable from either
+ * Groups a flat set of MAL anime entries into whole shows: chain-forming entries (`tv` and, since
+ * 2026-12-28, `ona`) connected by sequel/prequel edges form one series' season chain; movies
+ * related to such a chain (by *any* relation type — side story, parent story, etc.) attach to that
+ * series; a movie with no chain to attach to becomes its own standalone-movie entry. Chains that overlap (reachable from either
  * side, or with inconsistent/one-directional relation data) still merge into a single series
  * rather than duplicating — this is the case real MAL data hits often enough that it has its
  * own test below.
  */
 export function groupIntoSeries(animeById: Map<number, AnimeRelationInput>): GroupedSeries[] {
+  // The **chain-forming** half of the allowlist, and the reason `ona` is here rather than with the
+  // movies below: a role, not a format. An entry in this set SEEDS a season chain and reads
+  // "Season n"; one in the movie set ATTACHES to a chain and reads "Movie n". A ten-episode ONA
+  // filed as an attaching entry would have no chain to attach to and would come out a
+  // `STANDALONE_MOVIE` — a series presented as a film — which is why `prd/102` q2 put it here.
+  // Kept as two `=== ` comparisons rather than a shared set because the attaching filter below asks
+  // a different question of the same fact; `__tests__/groupableMediaType.test.ts` is what stops the
+  // two drifting from `GROUPABLE_MEDIA_TYPES` above.
   const tvIds = new Set(
     Array.from(animeById.values())
-      .filter((a) => a.mediaType === 'tv')
+      .filter((a) => a.mediaType === 'tv' || a.mediaType === 'ona')
       .map((a) => a.id),
   );
 
-  // Union-find over TV ids connected by sequel/prequel edges. `parent` maps each id to its
+  // Union-find over the chain-forming ids connected by sequel/prequel edges. `parent` maps each id to its
   // current best-known root; find() also flattens the path as it walks up, so repeated lookups
   // stay cheap.
   const parent = new Map<number, number>();
@@ -127,7 +143,7 @@ export function groupIntoSeries(animeById: Map<number, AnimeRelationInput>): Gro
     tvComponents.get(root)!.push(id);
   }
 
-  // Map every TV id to its component's root key, for quick movie-attachment lookup below.
+  // Map every chain-forming id to its component's root key, for quick movie-attachment lookup below.
   const tvIdToComponentRoot = new Map<number, number>();
   for (const [root, members] of tvComponents) {
     for (const id of members) tvIdToComponentRoot.set(id, root);

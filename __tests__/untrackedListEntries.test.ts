@@ -65,8 +65,12 @@ describe('untrackedListEntries', () => {
   //  - 101 "Attack on Titan" (tv) — reached a series, so it is tracked.
   //  - 102 "Bleach: TYBW" (tv) — did NOT reach a series, and `tv` is in the allowlist, so the only
   //    way that happens is a detail MAL did not serve → NO_DETAILS.
-  //  - 103 "Cyberpunk: Edgerunners" (ona) — not in the allowlist → NOT_TRACKABLE_TYPE.
-  //  - 104 "Death Note: Rewrite" (special) — not in the allowlist → NOT_TRACKABLE_TYPE.
+  //  - 103 "Cyberpunk: Edgerunners" (ona) — **in the allowlist since 2026-12-28 (plan 102), so it
+  //    is now the same case as 102: `ona` cannot be the reason, and a row that reached no series
+  //    despite a groupable type did so for want of a detail MAL did not serve → NO_DETAILS.**
+  //  - 104 "Death Note: Rewrite" (special) — not in the allowlist → NOT_TRACKABLE_TYPE. `special`
+  //    is deferred rather than rejected (`prd/102` q1 (a)), which is why this fixture still has a
+  //    type-dropped row to assert on at all.
   const list = [
     listed(101, 'Attack on Titan', 'tv'),
     listed(102, 'Bleach: Thousand-Year Blood War', 'tv'),
@@ -81,9 +85,11 @@ describe('untrackedListEntries', () => {
 
   it('blames the media type only where the media type is the reason', () => {
     const byId = new Map(untrackedListEntries(list, tracked).map((e) => [e.malId, e.reason]));
-    // `ona` and `special` are outside the allowlist; `tv` is inside it, so 102 cannot have been
-    // left out for its type and must not be told it was.
-    expect(byId.get(103)).toBe('NOT_TRACKABLE_TYPE');
+    // `special` is outside the allowlist; `tv` and — since plan 102 — `ona` are inside it, so
+    // neither 102 nor 103 can have been left out for its type and neither must be told it was.
+    // **103 is the assertion plan 102 flipped**, and it is the one that makes the widening visible
+    // in this suite rather than only in `groupableMediaType.test.ts`.
+    expect(byId.get(103)).toBe('NO_DETAILS');
     expect(byId.get(104)).toBe('NOT_TRACKABLE_TYPE');
     expect(byId.get(102)).toBe('NO_DETAILS');
   });

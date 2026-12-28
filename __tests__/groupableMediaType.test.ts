@@ -33,7 +33,9 @@ function group(...input: AnimeRelationInput[]) {
  * **The enum is now cited rather than remembered, which is what step 2 deferred to step 4.**
  * `docs/research/mal-api-v2-fields.md` (read 2026-11-09 off MAL's own API v2 reference) records
  * seven values, in the reference's own order: `unknown`, `tv`, `ova`, `movie`, `special`, `ona`,
- * `music`. Two are groupable, so the five below are the documented remainder — and **`unknown` is
+ * `music`. **Three are groupable since 2026-12-28, so the four below are the documented remainder**
+ * — `ona` moved out of this list when plan 102 admitted it, which is the edit `prd/102` q6 (a) calls
+ * "the moved values" — and **`unknown` is
  * one the repo's own carried list never named**, which is the reading earning its keep. The PRD's
  * criterion 6 is what required this: a figure read off a run, or off memory, is the thing this repo
  * does not do.
@@ -47,11 +49,12 @@ function group(...input: AnimeRelationInput[]) {
  * value MAL adds tomorrow is safe by construction rather than by this list being complete.
  */
 const NOT_GROUPABLE = [
-  // The five documented values that are neither `tv` nor `movie` — cited above, not recalled.
+  // The four documented values that are none of `tv`, `movie` or `ona` — cited above, not recalled.
+  // `ova` and `special` sit here by a DECISION rather than by default: `prd/102` q1 (a) deferred both
+  // rather than admitting them with `ona`, so this list is where that deferral is observable.
   'unknown',
   'ova',
   'special',
-  'ona',
   'music',
   // Undocumented as of 2026-11-09, and here precisely for that reason: a plausible-looking value
   // this app has never decided about must still read as "not groupable".
@@ -62,10 +65,19 @@ const NOT_GROUPABLE = [
 ];
 
 describe('isGroupableMediaType', () => {
-  test('accepts exactly the two types grouping builds rows from', () => {
+  test('accepts each of the three types grouping builds rows from', () => {
+    // **The explicit admitted set**, one assertion per member, so widening the set without teaching
+    // grouping the new value cannot pass here (`prd/102` q6 (a)).
     expect(isGroupableMediaType('tv')).toBe(true);
     expect(isGroupableMediaType('movie')).toBe(true);
-    expect(GROUPABLE_MEDIA_TYPES.size).toBe(2);
+    expect(isGroupableMediaType('ona')).toBe(true);
+    // **A FLOOR, not a pin.** This read `.toBe(2)` until plan 102 admitted `ona`, and an exact count
+    // is the assertion that goes red on the next legitimate widening rather than on a defect — the
+    // repeated lesson about pinning a figure to today's tree. Three is derived on paper from the
+    // three accepted values above, not read off the set. What stops a SILENT widening is not this
+    // number but the `rejects %p` arm below, which names every documented value that must stay out:
+    // between them the seven documented types are fully covered without an exact count.
+    expect(GROUPABLE_MEDIA_TYPES.size).toBeGreaterThanOrEqual(3);
   });
 
   test.each(NOT_GROUPABLE)('rejects %p', (mediaType) => {
@@ -98,6 +110,20 @@ describe('the predicate agrees with what groupIntoSeries actually does', () => {
     // answer.
     expect(group(anime(1, 'tv'))).toHaveLength(1);
     expect(group(anime(2, 'movie'))).toHaveLength(1);
+    // The ONA is the third branch and takes the FIRST one: it is chain-forming, so a lone ONA is a
+    // one-member component and comes out a SERIES with one TV_SEASON entry — derived from the
+    // algorithm, which seeds its union-find from `tv` and `ona` alike. This is `Devilman: Crybaby`,
+    // the row the whole plan exists to produce, and it reads "Season 1" rather than being a film.
+    expect(group(anime(3, 'ona'))).toHaveLength(1);
+    // ⚠️ **The length alone does NOT distinguish the two roles, which is why the shape is asserted
+    // here.** Under q2 (b) — `ona` as an ATTACHING type — a lone ONA with no chain to attach to
+    // becomes a `STANDALONE_MOVIE`, which is also one row, so a count passes either way. A
+    // ten-episode series filed as a film is the defect q2 (a) exists to prevent, and `type` plus
+    // `kind` is where that is visible. Mutation-checked: making `ona` attaching leaves every
+    // length assertion in this file green.
+    const lone = group(anime(3, 'ona'));
+    expect(lone[0].type).toBe('SERIES');
+    expect(lone[0].entries.map((e) => e.kind)).toEqual(['TV_SEASON']);
   });
 
   test.each(NOT_GROUPABLE.filter((t) => t.length > 0))('%p produces no row at all', (mediaType) => {
@@ -108,23 +134,50 @@ describe('the predicate agrees with what groupIntoSeries actually does', () => {
   });
 
   test('a rejected type adds nothing to a row it is related to, in either direction', () => {
-    // Finding 4 of the PRD, as a test, because "the ONA still produces the TV series' row" is the
-    // consolation a reader reaches for and it is false. An ONA (id 2) that declares itself a side
-    // story of a TV series (id 1), with the TV series present in the same batch: the row that comes
-    // out is the TV series' and has exactly its one entry. The ONA is not in it.
+    // Finding 4 of `prd/20`, as a test, because "the dropped entry still shows up in the TV series'
+    // row" is the consolation a reader reaches for and it is false. **The subject was `ona` until
+    // plan 102 admitted it and is now `special`**, which `prd/102` q1 (a) deferred — so this arm
+    // keeps testing what it always tested, on a value that is still outside the allowlist. A special
+    // (id 2) declaring itself a side story of a TV series (id 1), both in the same batch: the row
+    // that comes out is the TV series' and has exactly its one entry.
     const rows = group(
       anime(1, 'tv', [{ relatedId: 2, relationType: 'side_story' }]),
-      anime(2, 'ona', [{ relatedId: 1, relationType: 'parent_story' }]),
+      anime(2, 'special', [{ relatedId: 1, relationType: 'parent_story' }]),
     );
     expect(rows).toHaveLength(1);
     expect(rows[0].entries.map((e) => e.malId)).toEqual([1]);
   });
 
-  test('an ONA seed does not pull its own TV chain into existence', () => {
-    // The other half of finding 4, and the one that matters to the recommendation pool: the closure
-    // expansion walks only `tv` ids' sequel/prequel edges, so an ONA alone in a batch cannot reach
-    // the TV series it belongs to. Grouping it produces nothing whatever its relations say — which
-    // is why a candidate has to be judged before it is paid for, not after.
-    expect(group(anime(2, 'ona', [{ relatedId: 1, relationType: 'parent_story' }]))).toEqual([]);
+  test('an ONA seed still does not pull its own TV chain into existence — it becomes its own row', () => {
+    // **This arm's EXPECTATION was inverted by plan 102 and its SUBJECT was not.** It used to assert
+    // that an ONA alone in a batch produced nothing at all; an ONA is now chain-forming, so it
+    // produces a one-entry row of its own. What has NOT changed, and is the half still worth
+    // pinning, is that the row contains only the ONA: the TV parent (id 1) is absent from the batch
+    // and nothing here fetches it, because `missingSequelPrequelIds` walks `tv` ids ONLY and a
+    // `parent_story` edge is not a sequel/prequel edge in any case. Both halves of that are
+    // deliberate as of 2026-12-29 — `prd/102` §2.4 outcome 3 for the first half, and its §2.9 for
+    // the second, which records the fourth statement of the allowlist fact and why it was not widened.
+    const rows = group(anime(2, 'ona', [{ relatedId: 1, relationType: 'parent_story' }]));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].entries.map((e) => e.malId)).toEqual([2]);
+  });
+
+  test('an ONA that is a sequel of a TV season merges into that chain and reads as a season', () => {
+    // §2.4 outcome 2, which `prd/102` calls the desirable case and which nothing pinned before: the
+    // union-find joins ends that are BOTH chain-forming, so admitting `ona` admits ONA↔TV
+    // sequel/prequel edges as a consequence rather than as a second change (constraint 4).
+    //
+    // Derived on paper, not run: `tvIds` = {1, 2}; id 1's `sequel` edge names 2 and 2 is in the set,
+    // so the two union into one component. `orderTvChain` then builds `prequelOf` = {2 -> 1}, finds
+    // the root as the member with no prequel (1), walks `nextOf` = {1 -> 2}, and yields [1, 2].
+    const rows = group(
+      anime(1, 'tv', [{ relatedId: 2, relationType: 'sequel' }]),
+      anime(2, 'ona', [{ relatedId: 1, relationType: 'prequel' }]),
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].entries.map((e) => e.malId)).toEqual([1, 2]);
+    // The ONA is a SEASON, not an attached movie — which is the whole of q2 (a).
+    expect(rows[0].entries.map((e) => e.kind)).toEqual(['TV_SEASON', 'TV_SEASON']);
+    expect(rows[0].entries.map((e) => e.orderIndex)).toEqual([0, 1]);
   });
 });
