@@ -18,7 +18,8 @@
 //
 //  - **Comments are stripped first.** Every claim below is stated at length in a comment directly
 //    beside the code that implements it, so an unstripped source test passes on the prose alone
-//    (__tests__/monthlySyncFailureClassified.test.ts:25, __tests__/announcedControls.test.ts).
+//    (`__tests__/monthlySyncFailureClassified.test.ts`'s `stripped` rule,
+//    `__tests__/announcedControls.test.ts`).
 //  - **`[^\r\n]*`, not `.*$`.** This repo has mixed line endings and `app/s/[slug].tsx` is CRLF on
 //    disk, where a per-line `//.*$` strips nothing at all.
 /// <reference types="node" />

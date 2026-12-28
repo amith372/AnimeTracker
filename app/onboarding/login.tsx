@@ -143,11 +143,12 @@ export default function LoginScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  // The three-part split the sibling onboarding screens already use (privacy.tsx:321-322,
-  // account.tsx, reset-password.tsx): the colour on the ScrollView itself so it paints the whole
-  // screen including any overscroll, the growth on the content container, and the layout on the
-  // column inside it. `content` deliberately carries NOTHING but the growth — padding or a gap
-  // here would sit between the column and the attribution line and move it off H - 24.
+  // The three-part split the sibling onboarding screens already use (`privacy.tsx`'s `screen` and
+  // `container` pair, account.tsx, reset-password.tsx): the colour on the ScrollView itself so it
+  // paints the whole screen including any overscroll, the growth on the content container, and
+  // the layout on the column inside it. `content` deliberately carries NOTHING but the growth
+  // — padding or a gap here would sit between the column and the attribution line and move it
+  // off H - 24.
   screen: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1 },
   // prd/60 q1 (a) — the scroll alone. No `maxWidth`/`alignSelf` is adopted from the sibling idiom:

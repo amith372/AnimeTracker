@@ -117,11 +117,11 @@ describe('no temporary probe ships in the client', () => {
   // `deleted_at` above: supabase/functions/ logs on purpose (plan 66's per-run sweep summary), so
   // widening the walk means excepting those files or losing the sweep's only record of itself.
   //
-  // Comments are stripped before asserting — same filter as credentialFields.test.ts:31 — because a
-  // negative source assertion is falsified by prose about the code exactly as a positive one is
-  // satisfied by it. This very comment names `console.log` nine times; without the strip, the guard
-  // would fail on its own explanation. Whole-line comments only, so a `console.log` trailing live
-  // code is still caught, which is the direction that matters.
+  // Comments are stripped before asserting — the same filter as `credentialFields.test.ts`'s
+  // `codeLines` — because a negative source assertion is falsified by prose about the code exactly
+  // as a positive one is satisfied by it. This very comment names `console.log` nine times;
+  // without the strip, the guard would fail on its own explanation. Whole-line comments only,
+  // so a `console.log` trailing live code is still caught, which is the direction that matters.
   const codeLines = (body: string): string =>
     body
       .split(/\r?\n/)

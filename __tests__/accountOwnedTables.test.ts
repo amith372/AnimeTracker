@@ -38,7 +38,8 @@
 // ─────────────────────────────────────────────────────────────────────────────────────────────────
 //
 // Reading migration SQL from disk is an existing idiom, not a new one —
-// `__tests__/markAllWatched.test.ts`:285-288 already does it; this extends it to a directory scan.
+// `__tests__/markAllWatched.test.ts`'s `read()` helper already does it; this extends it to a
+// directory scan.
 /// <reference types="node" />
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';

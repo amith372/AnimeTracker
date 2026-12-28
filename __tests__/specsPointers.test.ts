@@ -23,7 +23,7 @@
 // because the point of the split is that a session reads the spec on demand instead of every time.
 //
 // That arrangement had two silent failure modes, and both of them typechecked. **There are now
-// THIRTEEN arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
+// FOURTEEN arms, and this is the index to them** (prd/95 q3 (b)). Each one's reasoning used to sit here as a
 // numbered essay and now sits beside the arm it describes, because a reader editing an arm is looking
 // at the arm. **The list below is one line each and nothing else; the "why" is at the arm.**
 //
@@ -40,6 +40,7 @@
 //  11. CLAUDE.md stops saying what the `N` in `prd/N` is, or says it twice.
 //  12. SPECS.md section 2 and the import stop naming the same arc-tick predicate.
 //  13. CLAUDE.md stops saying which backend a document describes, or says it somewhere else.
+//  14. A comment cites a line number and nothing in the sentence says what is at that line.
 //
 // ⚠️ **Two of the six numbered entries were a SECOND HOME for an explanation that already existed.**
 // Entries 5 and 6 of the old list (arms 7 and 8) each duplicated a full banner comment sitting above
@@ -2132,5 +2133,282 @@ describe('CLAUDE.md says which backend a document describes, where the split rul
     // and must not go red here, and the failure message names whichever one left.
     const governed = ['`SPECS.md`', '`GLOSSARY.md`', '`DESIGN.md`', '`docs/layout.md`'];
     expect(governed.filter((doc) => !paragraph.includes(doc))).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Arm 14.
+// **A line number in a comment does the identifying by itself, and then the line moves.** Added by
+// prd/100 q2 (a) (plan 100 step 4), and it is arm 3's sibling one layer down: arm 3 holds that a
+// cited PATH is there, this holds that a cited LINE is not the only thing saying what is there.
+//
+// **The measurement that bought it, 2026-12-27, every hit opened by hand: 94 line-number citations
+// in this tree and 52 of them resolved to a line that did not hold what the citing sentence said --
+// 55%.** Nothing had ever reported one. **ZERO were past end of file**, which is the whole reason:
+// the only mechanically detectable form does not occur, because a stale number lands on real code
+// and reads exactly like a working citation. `src/domain/recomputeNotice.ts` cited
+// `app/(tabs)/recommend.tsx`:411-414 for the spinner condition where :411 was a `sort()` return, and
+// four of that file's five citations were wrong the same way.
+//
+// **What the arm asserts, and it is deliberately NOT the numbers.** prd/100 constraint 3 is binding
+// here -- `bd5e609` decided against pinning line numbers in a test and 52-of-94 strengthens that
+// reason rather than weakening it. So the assertion is about the **form**: a `file:line` citation in
+// comment prose must sit in a sentence that also NAMES what it points at -- an identifier, a quoted
+// phrase, a heading. **A number beside a name is legal and stays legal**: a reader who finds the
+// name at another line learns the number drifted, where a bare number teaches nothing. That is
+// CLAUDE.md's rule verbatim and the fourth assertion below holds that the rule is still written.
+//
+// ⚠️ **THE RULE IS TARGET-INDEPENDENT, AND THE SIGNED-OFF ONE WAS NOT.** q2 (a) as signed exempted
+// append-only targets, on the premise that a migration is never edited after it runs. **Step 1
+// falsified it: six of the 52 wrong citations HAVE an append-only target**, and this repo's
+// migrations are not append-only in their comments -- `20260807000000_series_schema.sql` has five
+// commits, one of them titled "three citations in migrations, fixed in place". Append-only protects
+// a line from *drifting*; it never protected one from being wrong when it was written. **So this arm
+// does not skip supabase/migrations, which is where it differs from arm 3** -- arm 3's hole is about
+// a path that existed when the migration ran, a defect that genuinely expires, and this one is not.
+//
+// **The four exemptions q2 (a) enumerates, and which two are code** (prd/100 edge cases 3-6):
+//
+//   1. **Append-only targets -- RETIRED, and subsumed rather than dropped.** Edge case 3's case is
+//      `20261211000000`'s header citing `20260807000002_mal_accounts.sql`:36 for the column grant
+//      guardrail #2 turns on. It passes here with no exemption at all, because the same sentence
+//      calls it "a column grant naming exactly three columns". **That is the demonstration that the
+//      name test costs nothing the append-only exemption was protecting** -- and it licenses none of
+//      the six.
+//   2. **A vendor path at a pinned version** (edge case 4), sharing VENDOR_MARKER with arm 3 as the
+//      q4 sign-off requires. `src/account/guestMode.ts` cites `GoTrueClient.ts`:804 for
+//      `signInAnonymously`'s shape at auth-js 2.112.2; a pinned dependency cannot move under the
+//      citation, and the version in the sentence is what proves it is pinned.
+//   3. **A same-sentence historical citation** (edge case 6), which is the line-level twin of arm 3's
+//      DELETION_MARKER and of CLAUDE.md's "say the thing is gone". `__tests__/themeContrast.test.ts`
+//      quotes a finding that *prescribed* `theme.ts`:56, and `__tests__/kindDeclaration.test.ts` says
+//      `domain.md` *used to cite* `EntryStatusInput`:30. **Renumbering either destroys a record**, so
+//      the marker words are what exempt them.
+//   4. **A line number asserted as OUTPUT, not cited in prose** (edge case 5, q4 (a)) --
+//      `__tests__/pressFeedback.test.ts`'s `expect(silent).toEqual(['src/components/SquareCheckbox.tsx:41'])`.
+//      **It is the one line number in this repo that cannot be wrong**: the test recomputes it from
+//      the source every run, so when the Pressable moves the suite goes red and the number is
+//      corrected by the failure. **It is out of this census by construction and not by a clause** --
+//      the corpus is comment prose -- and it is named here anyway because q4 (a) requires the reason
+//      to be written down, or the next session reads its survival as an oversight. ⚠️ **The converse
+//      bit once:** step 2 broke the build repairing a citation inside a single-quoted string literal
+//      in `__tests__/accountOwnedTables.test.ts`, so **a citation is not always in a comment** even
+//      though every one this arm can see is.
+//
+// **Two things this arm cannot see, stated rather than assumed.** It cannot tell whether the name is
+// the RIGHT name -- prd/100 criterion 1 puts that on a person reading the cited line, which is what
+// caught two false verdicts in step 1 and a false sentence of step 3's own. And it reads comment
+// prose only: a citation in a string literal, in JSX text or in a markdown link (CHECKS.md carries
+// eight of those, and two were wrong) is outside it.
+//
+// **SIX OFFENDERS ON ITS FIRST RUN, ALL SIX REPAIRED IN THE SAME COMMIT, AND NONE OF THEM WAS AMONG
+// THE 52.** Step 1's sweep scored whether a number RESOLVED; this one scores the form, so it reads a
+// different population -- six sentences whose numbers were all CORRECT and in which the number was
+// still the only thing identifying anything. `app/onboarding/login.tsx` cited `privacy.tsx`:321-322
+// for a three-part style split (now the `screen` and `container` pair, which is the remedy the
+// register had already written twice by hand -- "cite the style keys, not these lines"),
+// `supabase/functions/_shared/discoverRequest.ts` cited `seasonTiming.ts`:14 for the season union
+// (now `YearSeason`'s `season`), `app/onboarding/account.tsx` cited `app-screens.md`:835 for a rule
+// it then stated in full, and three test files cited each other's helpers by line (now `read()`,
+// `codeLines` and the `stripped` rule). **Each was repaired by opening the cited line and naming what
+// is there, never by renumbering** (prd/100 constraint 2). **That the arm earned six repairs on the
+// day it was written is the argument for it**: the rule had been in CLAUDE.md for hours and the tree
+// already broke it in six places nobody had looked at.
+//
+// **FIVE MUTATIONS, ALL FIVE CAUGHT -- run 2026-12-28, each file restored from a scratchpad byte copy
+// and verified back (`core.autocrlf=true` here, and `app/onboarding/login.tsx` is one of the CRLF
+// files at 182 CRLF in 11,193 bytes, so a careless write-back flips its line endings).**
+//
+//   **M1 -- strip the names out of a legal citation**, turning `20261211000000_sweep_rotation.sql`'s
+//   "withheld by a *column* grant naming exactly three columns (`20260807000002_mal_accounts.sql`:36)
+//   ... a table-level `grant select on public.mal_accounts`" into the path and number alone. CAUGHT,
+//   and the failure named the file and the number. **This is the defect itself** and it is what the
+//   six repaired sites looked like.
+//
+//   **M2 -- re-point a repaired citation back to a bare number**, `privacy.tsx`'s `screen`/`container`
+//   pair back to `:321-322`. CAUGHT. The regression shape: the repair is a few words long and an
+//   editor tightening a comment undoes it without noticing. ⚠️ **It is also what found a defect in the
+//   failure MESSAGE** -- the charset has to allow `(` for `app/(tabs)/`, so a citation inside brackets
+//   reported as `(privacy.tsx:321-322`. Stripped at the capture, because that string is the repair
+//   instruction a session acts on.
+//
+//   **M3 -- delete the rule's clause from CLAUDE.md's citation bullet**, leaving the arm in place.
+//   CAUGHT by the fourth assertion, which exists for exactly this: CLAUDE.md is under standing
+//   pressure to shrink (plan 83 cut 28% and named a further cut as available) and a rule nothing
+//   imports is the first thing to go. The census assertions stayed green, which is the point -- the
+//   tree can comply with a rule nobody can read any more.
+//
+//   **M4 -- move the clause, verbatim and whole, into the "Four rules about this split" paragraph.**
+//   CAUGHT by the bullet corpus, which is why the corpus is one bullet. ⚠️ **Arm 13, whose corpus IS
+//   that paragraph, stayed green with the rule parked inside it** -- so the two arms do not cover for
+//   each other and a rule landing in the wrong paragraph is caught in exactly one place.
+//
+//   **M5 -- break the instrument** by giving LINE_CITATION arm 3's `(?:src|app|supabase|__tests__)/`
+//   prefix. CAUGHT TWICE, where this note first predicted the floor alone: the census fell from 29 to
+//   **8** and the fixture assertion went red with it. **Two thirds of this population cite a bare
+//   filename** (`20260807000002_mal_accounts.sql`:36, `theme.ts`:56, `EntryRow.tsx`:13-19), so a
+//   prefix-matching regex passes over most of it while reporting a green arm -- which is how step 1's
+//   first finder under-counted 94 citations as 67. The over-count is recorded rather than smoothed,
+//   on arm 11 M1's, arm 12 M3's and arm 13 M5's precedent.
+describe('a line number in a comment never identifies the thing on its own', () => {
+  // A `file:line` citation in prose: any filename with a real extension, optionally closed by a
+  // backtick before the colon, then one line or a span. **No path prefix is required** -- unlike arm
+  // 3's PATH_CITATION, because most of this census names a bare file, and `.md` is included because
+  // a document citation drifts exactly as a source one does.
+  const LINE_CITATION = /(?<![A-Za-z0-9@_-])([A-Za-z0-9_\-./()[\]]*[A-Za-z0-9_)\]]\.(?:tsx?|sql|md))`?:(\d+(?:-\d+)?)/g;
+
+  // Exemption 3: the sentence marks its own citation historical. DELETION_MARKER is arm 3's, shared
+  // deliberately -- "the old, now-deleted X:12" is one rule, not two -- and these are the words the
+  // line-level cases actually use.
+  const HISTORICAL_MARKER = /\b(used to cite|prescribed|said until|measured (?:them )?on|as of|was at|were at)\b/i;
+
+  interface NumberedCitation {
+    file: string;
+    cited: string;
+    sentence: string;
+  }
+
+  /**
+   * Does this sentence name what the citation points at? A backticked span that is not the cited
+   * path itself, a quoted phrase, or a section mark -- the three forms CLAUDE.md's rule lists.
+   *
+   * It cannot tell a right name from a wrong one; that is criterion 1's person. What it tells is
+   * whether a reader has anything but the number to go on, which is the whole of the rule.
+   *
+   * ⚠️ **The name has to be MARKED, and that makes the arm stricter than the rule in one
+   * direction.** A sentence that names its target in plain prose -- "a column grant naming exactly
+   * three columns" with no backticks anywhere -- satisfies a reader and not this predicate, because
+   * nothing distinguishes a prose name from the rest of a sentence. **Found by the fixtures below
+   * rather than reasoned out**: the first draft of the legal list wrote exactly that sentence and the
+   * arm fired on it. No live site is affected (this repo backticks its identifiers) and the remedy
+   * when one is, is a pair of backticks rather than an exemption -- but a session meeting a red here
+   * on a citation it believes legal should read this paragraph before widening anything.
+   */
+  function namesTheThing(sentence: string, path: string): boolean {
+    for (const [, inner] of sentence.matchAll(/`([^`]+)`/g)) {
+      if (inner === path) continue;
+      if (inner.startsWith(`${path}:`)) continue;
+      return true;
+    }
+    return /["\u201c\u201d]/.test(sentence) || /§|###/.test(sentence);
+  }
+
+  /**
+   * Every `file:line` citation in comment prose, over the same tree arm 3 reads -- migrations
+   * INCLUDED (see the banner: the append-only premise was falsified), and this file excluded, which
+   * is the same self-exemption arms 2 and 3 take because it has to spell out the form it forbids.
+   */
+  function numberedCitations(): NumberedCitation[] {
+    const out: NumberedCitation[] = [];
+    for (const [file, body] of citableSourceFiles()) {
+      if (file.endsWith('specsPointers.test.ts')) continue;
+      for (const sentence of commentSentences(body, /\.sql$/.test(file))) {
+        for (const [, path, line] of sentence.matchAll(LINE_CITATION)) {
+          // A leading `(` or `[` is punctuation the charset has to allow mid-path for `app/(tabs)/`,
+          // and it rides into the capture when the citation sits in brackets. Stripped here because
+          // this string IS the repair instruction in the failure message.
+          out.push({ file, cited: `${path.replace(/^[([]+/, '')}:${line}`, sentence });
+        }
+      }
+    }
+    return out;
+  }
+
+  /** The citation bullet in CLAUDE.md's Conventions, opener to the blank line below it. */
+  function citationBullets(): string[] {
+    const out: string[] = [];
+    for (const m of claudeMd.matchAll(/^- \*\*Cite a file that exists, or say the thing is gone\*\*/gm)) {
+      const at = m.index ?? 0;
+      const below = claudeMd.indexOf('\n\n', at);
+      out.push(below < 0 ? claudeMd.slice(at) : claudeMd.slice(at, below));
+    }
+    return out;
+  }
+
+  // Non-vacuity. **29 citations on 2026-12-28**, measured by this arm's own extraction after step 4's
+  // six repairs -- a FLOOR and deliberately slack (prd/95 constraint 5), since citations come and go
+  // with ordinary work. The floor sits where a prefix-requiring or backtick-requiring regex would
+  // fall through it, which is the failure this assertion is for: every assertion below passes
+  // vacuously on an empty census.
+  it('finds the census, not a fraction of it', () => {
+    const cited = numberedCitations();
+    expect(cited.length).toBeGreaterThan(18);
+    // Bare filenames are the majority and a prefix-matching regex would miss them, so the shape is
+    // named rather than left to the total.
+    expect(cited.filter((c) => !/^(src|app|supabase|__tests__)\//.test(c.cited)).length).toBeGreaterThan(8);
+    // And migrations are in, which is this arm's one deliberate difference from arm 3.
+    expect(cited.some((c) => c.file.startsWith('supabase/migrations/'))).toBe(true);
+  });
+
+  // Non-vacuity, part two: the predicate fires on the form and not on the exemptions. Pinned to
+  // FIXTURES rather than to live sites (arm 5's and arm 10's shape) -- a live site gets repaired and
+  // the test then proves nothing, which is how a "does not fire" assertion rots.
+  it('fires on a bare number and not on one that rides beside a name', () => {
+    const fires = (sentence: string): boolean => {
+      const hits = [...sentence.matchAll(LINE_CITATION)];
+      if (hits.length === 0) return false;
+      return hits.some(([, path]) => !namesTheThing(sentence, path));
+    };
+    const banned = [
+      'Reading migration SQL from disk is an existing idiom -- markAllWatched.test.ts:285-288 does it.',
+      'The same four `src/domain/seasonTiming.ts`:14 types.',
+      'See privacy.tsx:321-322 for the split.',
+    ];
+    const legal = [
+      // A number beside a name, which the rule keeps legal in terms -- edge case 3's own case, quoted
+      // from `20261211000000_sweep_rotation.sql` with its backticks intact, because the backticks are
+      // what the predicate can see (see namesTheThing's note).
+      'Those tokens are withheld by a *column* grant naming exactly three columns' +
+        ' (`20260807000002_mal_accounts.sql`:36), and a table-level `grant select on' +
+        ' public.mal_accounts` here would hand both token columns to every signed-in user.',
+      // Exemption 2, by version; exemption 3, by marker word.
+      '`signInAnonymously` is unconditional (auth-js 2.112.2, `GoTrueClient.ts`:804).',
+      'domain.md used to cite `EntryStatusInput`:30, where the interface is at :29.',
+      // And a path with no number is arm 3's business, never this one's.
+      'The direct-Postgres-cutover replacement for src/sync/pull.ts.',
+    ];
+    expect(banned.filter((s) => !fires(s))).toEqual([]);
+    expect(legal.filter(fires)).toEqual([]);
+  });
+
+  // Exemption 4, held as a property of the CORPUS rather than as a clause, which is the honest shape:
+  // `__tests__/pressFeedback.test.ts` carries `src/components/SquareCheckbox.tsx:41` as an asserted
+  // value and must never enter this census. **Both halves are asserted**, so it cannot pass by the
+  // string having quietly left the file -- that is the difference between a structural exclusion and
+  // a vacuous one, and it goes red the day somebody widens the corpus past comment prose.
+  it('a line number asserted as output is outside the census, not exempted inside it', () => {
+    const asserted = readFileSync(join(repoRoot, '__tests__/pressFeedback.test.ts'), 'utf8');
+    expect(asserted).toContain('src/components/SquareCheckbox.tsx:41');
+    expect(numberedCitations().filter((c) => c.file.endsWith('pressFeedback.test.ts'))).toEqual([]);
+  });
+
+  it('no comment lets a bare line number do the identifying', () => {
+    const offenders = numberedCitations()
+      .filter(({ sentence }) => !VENDOR_MARKER.test(sentence))
+      .filter(({ sentence }) => !DELETION_MARKER.test(sentence) && !HISTORICAL_MARKER.test(sentence))
+      .filter(({ sentence, cited }) => !namesTheThing(sentence, cited.replace(/:[\d-]+$/, '')))
+      // Named in the failure message with the number, so the repair starts by opening that line --
+      // which is constraint 2's method and the only one that does not re-arm the defect.
+      .map(({ file, cited }) => `${file} -> ${cited}`);
+    expect(offenders).toEqual([]);
+  });
+
+  // The rule the arm enforces is still written, and still in the bullet that owns the citation
+  // family. Column-0 anchored on the bullet opener, so a quotation of the rule in this comment, in
+  // build_plan.md or in prd/100 cannot stand in for it (plan 95's sentinel).
+  it('CLAUDE.md still states the rule, in the bullet that owns citations', () => {
+    const bullets = citationBullets();
+    expect(bullets).toHaveLength(1);
+    const [bullet] = bullets;
+    // A FLOOR on the bullet, measured by this arm's own slice on 2026-12-28.
+    expect(bullet.length).toBeGreaterThan(1500);
+    // The rule, and all three of the forms a citation may name its target by.
+    expect(bullet).toMatch(/a citation names what it points at/i);
+    expect(bullet).toContain('an identifier, a quoted phrase, a heading');
+    // The half a shortening edit drops first: that a number beside a name stays legal. Without it
+    // the rule reads as a flat ban and costs edge case 3 its precision.
+    expect(bullet).toMatch(/A number still earns its place/);
+    // And that it is target-independent, which is the clause step 1 had to buy twice.
+    expect(bullet).toMatch(/target-independent/);
   });
 });

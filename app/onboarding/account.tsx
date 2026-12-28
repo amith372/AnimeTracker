@@ -85,7 +85,8 @@ const GUEST_DELETE_WORDING: DeleteWording = {
  * On arrival both fields are empty, so "Create account" and "Log in to an existing account" both
  * render disabled with nothing explaining the condition — and on the guest branch that means both
  * paths *out* of guest mode read as unavailable while the one that deletes the list reads as
- * available. `app-screens.md:835`: a disabled control stays legible and says why it is disabled.
+ * available. `app-screens.md`'s rule for a disabled control: it stays legible and says why it is
+ * disabled.
  *
  * Shown only while it is true, and in the same slot the server's own `message` uses, so the form
  * gains no permanent line of instruction for a condition that lasts until the first keystroke.

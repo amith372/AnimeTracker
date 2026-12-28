@@ -27,7 +27,8 @@
 // `__tests__/deleteAccount.test.ts` is forced to. A text assertion proves a check is mentioned; an
 // import proves it is right.
 
-/** The four seasons MAL names, the same four `src/domain/seasonTiming.ts`:14 types. */
+/** The four seasons MAL names, the same four `YearSeason`'s `season` union carries in
+ *  `src/domain/seasonTiming.ts`. */
 const SEASONS: string[] = ['winter', 'spring', 'summer', 'fall'];
 
 /**
