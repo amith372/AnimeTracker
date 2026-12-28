@@ -3,8 +3,37 @@
 **Raised by the user 2026-12-28**, from a screenshot of Discover on a ~1650px window, with the target
 named in the same breath: *"the discover's grid should have the same layout as the for you"*.
 
-**Status: ✅ SIGNED OFF 2026-12-28, the day it was written, ALL SEVEN QUESTIONS AS RECOMMENDED. No code
-has been written.**
+**Status: ✅ SIGNED OFF 2026-12-28, the day it was written, ALL SEVEN QUESTIONS AS RECOMMENDED.
+✅ STEPS 1-6 ARE ALL BUILT, 2026-12-28, and the plan is down to step 7's bookkeeping and the one
+check the user runs, `CK`.**
+
+**What landed, and the findings each step produced** — `build_plan.md`'s plan 101 heading is the
+record, and each step's commit message is the full one:
+
+1. **`PosterTile`'s header** (`86a792b`). ⚠️ §2.3 called the "Recommendations uses it" claim *stale*
+   and it was **never true**: `git log -S` over `app/` and `src/` returns four commits, none touching
+   `recommend.tsx`, and the revision that created both files contains the string zero times. So the
+   sentence was false in the commit that wrote it.
+2. **The card extracted** to `src/components/WebPosterCard.tsx` (`1a67929`), neutrality **checked
+   mechanically**: the props and JSX differ from `HEAD`'s by the single word `export`, and the five
+   style objects compare equal value by value. ⚠️ **Two test invariants had to be restated**, both red
+   on a move that changed no rendered tree — plan 97 step 3's shape.
+3. **`flexible` and `badge`** (`e07d7e1`), and ⚠️ **one prescription in §8 step 3 was NOT followed**:
+   the cover stays at its concentric `radii.lg - 10` rather than being clipped at `radius={0}`, because
+   §2.7(b) reasons from `coverRadius(width)` and this card has never passed a width. See the heading.
+4. **Both grids derived** (`5d5a4cb`). ⚠️ **Capping and centring the box is an addition to the step as
+   written**, and criterion 1 is why — deriving the count alone still leaves up to one pitch of slack
+   on the right. ⚠️ **And a residual is recorded rather than rounded away**: at the widths where the
+   16px scrollbar discount tips the floor, the two grids differ by half a column, because constraint 8
+   requires that discount and For you's cap does not apply it.
+5. **The two arms** (`6c34575`). ⚠️ **Arm 1's first draft passed a mutation that put the defect back
+   one line away**; it now follows the `const` bindings. **Six mutations, all six caught.**
+6. **The two document edits** (`9a0178d`), plus the third geometry site checked and left alone.
+
+⚠️ **Step 7 is NOT built**: `build_plan.md` and `CHECKS.md` were both held by a concurrent session with
+substantial uncommitted edits through the whole coding sitting, and `CLAUDE.md`'s cheapest avoidance —
+*"a step that does not need a shared file leaves it out of the commit entirely"* — is the one followed.
+**`CK` therefore still has no body.** The check to write is in §8, unchanged.
 
 ✅ **The q1 gate was put ALONE, in a call of its own, as §8 requires** — one question, the three shapes
 drawn side by side, and each one's cost inside its own option rather than only in this file: (b)'s
