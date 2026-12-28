@@ -398,14 +398,35 @@ step "Wait for provisioning to finish, then open Project Settings → API."
 printf '\n'
 ask NEW_PROJECT_REF       "Project ref (the subdomain, e.g. abcdefghijklmnopqrst):"
 ask NEW_SUPABASE_URL      "Project URL (https://<ref>.supabase.co):"
-ask NEW_SUPABASE_ANON_KEY "anon / publishable key:"
+ask NEW_SUPABASE_ANON_KEY "anon / publishable key (starts sb_publishable_, NEVER sb_secret_):"
+
+# Both of these were really typed on 2026-12-28, in the same sitting, and the second one is the
+# dangerous one: the anon value becomes EXPO_PUBLIC_SUPABASE_ANON_KEY at stage 16 and is baked into
+# the public web bundle, so a secret key there hands every row to anyone who downloads the bundle.
+# Checked before write_env and before the API call, so a typo costs a re-prompt and nothing else.
+if [[ ! "$NEW_PROJECT_REF" =~ ^[a-z]{20}$ ]]; then
+  warn "That does not look like a project ref: a ref is exactly 20 lowercase letters."
+  note "You pasted: ${NEW_PROJECT_REF:0:16}… — if that begins sb_publishable_ or sb_secret_ you have"
+  note "given it a KEY. The ref is the subdomain of the Project URL: https://<THIS>.supabase.co"
+  abort "Re-run and give the ref alone. Nothing was written, and your new project is fine."
+fi
+case "$NEW_SUPABASE_ANON_KEY" in
+  sb_secret_*|*service_role*)
+    warn "That is a SECRET key, and it must never go here."
+    note "This value becomes EXPO_PUBLIC_SUPABASE_ANON_KEY and is baked into the web bundle that"
+    note "every visitor downloads. A secret key bypasses RLS, so that would publish every row in"
+    note "the database. The service_role keys are wanted at stage 13, under prompts that say so."
+    abort "Re-run and give the PUBLISHABLE key (sb_publishable_…). Nothing was written."
+    ;;
+esac
+
 write_env NEW_PROJECT_REF       "$NEW_PROJECT_REF"
 write_env NEW_SUPABASE_URL      "$NEW_SUPABASE_URL"
 write_env NEW_SUPABASE_ANON_KEY "$NEW_SUPABASE_ANON_KEY"
 printf '\n'
 say "Confirming the region from the Management API rather than from the dropdown you just used:"
 npx supabase projects list | grep -i -- "$NEW_PROJECT_REF" \
-  || abort "The Management API does not list $NEW_PROJECT_REF. If the ref is right, that is the general-region symptom — delete the project and remake it as West EU (Paris) now, while it is still empty."
+  || abort "The Management API does not list $NEW_PROJECT_REF. Check the ref against the Project URL FIRST — a wrong ref produces this exact message and costs a re-run, where the other cause costs a rebuild. Only if the ref is definitely right is this the general-region symptom, and then: delete the project and remake it as West EU (Paris) while it is still empty."
 printf '\n'
 if ! confirm "Does that row read exactly eu-west-3, and ACTIVE_HEALTHY?"; then
   abort "Delete this project and remake it as the specific West EU (Paris) entry. Do it now, before any data exists in it — after stage 14 this costs an evening instead of a minute."
@@ -430,7 +451,9 @@ stage "Schema — link, and push all $MIGRATION_COUNT migrations"
 say "Run these two. The link asks for the database password from stage 5."
 printf '\n'
 step "npx supabase link --project-ref $NEW_PROJECT_REF"
-step "npx supabase db push"
+step "npx supabase db push --remote --yes"
+note "--remote is NOT optional: db push now defaults to the local stack and dies with"
+note "ECONNREFUSED 127.0.0.1:54322 without it. See docs/setup.md's deploy-order block."
 printf '\n'
 note "This is where the Realtime publication, the extensions and the daily api_cache prune come"
 note "back on their own — they are in supabase/migrations/, so pushing restores them. The monthly"
@@ -439,7 +462,7 @@ printf '\n'
 pause "Run both, then press Enter."
 printf '\n'
 say "Check: all $MIGRATION_COUNT applied on both sides, no drift."
-npx supabase migration list || warn "migration list failed — resolve that before going on."
+npx supabase migration list --remote || warn "migration list failed — resolve that before going on."
 printf '\n'
 confirm "All $MIGRATION_COUNT applied on both sides with no drift?" \
   || abort "Fix the drift first. A half-applied schema across two live projects is how the two diverge silently."
@@ -533,7 +556,7 @@ confirm "All five inserted, then rolled back?" \
 
 # ── 11 ────────────────────────────────────────────────────────────────────
 stage "Edge Functions — all $FUNCTION_COUNT, with --use-api"
-step "npx supabase functions deploy --use-api"
+step "npx supabase functions deploy --use-api --yes"
 printf '\n'
 note "--use-api is not optional here: Docker is not installed on this machine, and the default"
 note "deploy path fails in a way that is easy to scroll past."
