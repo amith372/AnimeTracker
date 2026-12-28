@@ -3,20 +3,33 @@
 **Raised by the user 2026-12-28**, from a screenshot of Discover on a ~1650px window, with the target
 named in the same breath: *"the discover's grid should have the same layout as the for you"*.
 
-**Status: q1 ANSWERED 2026-12-28 as (a) — the same card as For you, which is §2.6's shape 4. q2–q7
-REMAIN OPEN; the plan is NOT signed off and no code has been written.**
+**Status: ✅ SIGNED OFF 2026-12-28, the day it was written, ALL SEVEN QUESTIONS AS RECOMMENDED. No code
+has been written.**
 
-✅ **The gate was put ALONE, as §8 requires** — one question, the three shapes drawn side by side with
-their costs, and (b)'s cheapness and (c)'s loss both stated in the option itself rather than only in
-this file. So (b) was refused in isolation, which is the thing a blanket sign-off cannot show. **This
-line is the record of that; plan 100's heading is the counter-example it is written against.**
+✅ **The q1 gate was put ALONE, in a call of its own, as §8 requires** — one question, the three shapes
+drawn side by side, and each one's cost inside its own option rather than only in this file: (b)'s
+cheapness *and* the fact that a 110px tile at twelve columns still clips the titles in the screenshot,
+(c)'s lost virtualization and rebuilt paging. **So (b) was refused in isolation**, which is the thing a
+blanket sign-off cannot show. **Plan 100's heading is the counter-example this is written against** — it
+records in terms that its own q1 gate was *not* put separately, and the difference between the two is
+worth keeping legible.
 
-**What (a) settles, and what it does not.** It fixes the *shape*: `FlatList` kept, `numColumns`
-derived, For you's extracted card as `renderItem`. It does **not** settle which column width that card
-wears (**q2** — For you's 178/16 against `DESIGN.md`'s 184/22), where it lives (**q3**), whether
-`PosterTile` survives (**q4**), the badge (**q5**), the test arms (**q6**), or the check letter
-(**q7**). **Four files and two documents are now in scope**, which is (a)'s cost and was named in the
-option.
+**The seven answers:** q1 (a) the same card as For you — §2.6's **shape 4**; q2 (a) **For you's 178/16
+kept, `DESIGN.md`:260 corrected**; q3 (a) `src/components/WebPosterCard.tsx`; q4 (a) **`PosterTile`
+survives on the horizontal section rows alone**; q5 (a) the shared card gains an optional `badge`;
+q6 (a) **two arms in a new `__tests__/discoverGrid.test.ts`**; q7 (a) **`CK` spent** — read off
+`CHECKS.md`'s trail rather than carried from §7, and claimed there as the fortieth entry with **no
+body**, no step being built.
+
+⚠️ **One figure of mine was wrong and is corrected rather than quietly dropped.** Between q1 and q2 I
+described `DESIGN.md`'s 184/22 and For you's 178/16 as *"three cards apart"* at a ~1650px window. Derived
+properly — `floor((room + gap) / (cardWidth + gap))` over ~1418px of content less 56 padding and 16
+scrollbar — it is **≈7 columns against ≈6: one column**. The error made q2 look more consequential than
+it is, and q2 was put with the corrected figure in the question itself.
+
+**ALL SEVEN STEPS ARISE AND NONE IS BUILT.** Steps 1, 6 and 7 are document and comment work, step 5 is
+the test arms, **steps 2-4 are the code** — so this plan cannot be finished in a non-code sitting, and
+the sitting that signed it off wrote none.
 
 > ⚠️ **READ §2.6 BEFORE PRICING ANYTHING.** The plan heading in `build_plan.md` offers three shapes.
 > **All three were verified against the tree and all three are real — and a fourth exists that
@@ -351,7 +364,7 @@ says so. Discover's is not bounded — it pages. Adopting an unvirtualized grid 
 `onEndReached` on a scroll listener for no visible gain, which is work spent on making the invisible
 half match too.
 
-### q2 — Which column width: For you's 178/16, or `DESIGN.md`'s 184/22?
+### q2 — ✅ ANSWERED: **(a), For you's 178/16 kept and `DESIGN.md`:260 corrected.** Which column width: For you's 178/16, or `DESIGN.md`'s 184/22?
 
 §2.7(a). The two are three cards apart at 1650px, and one of them makes a document false.
 
@@ -366,7 +379,7 @@ half match too.
 - (c) **184 / 22 for Discover only**, so Discover matches the Library and For you matches neither.
   Three grids, two widths, and the doc true about two of them.
 
-### q3 — Where does the shared card live, and what is it called?
+### q3 — ✅ ANSWERED: **(a), `src/components/WebPosterCard.tsx`.** Where does the shared card live, and what is it called?
 
 Constraint 6 rules out `src/components/discover/`. `PosterTile` already occupies the obvious noun.
 
@@ -379,7 +392,7 @@ Constraint 6 rules out `src/components/discover/`. `PosterTile` already occupies
 - (c) **Leave it in `recommend.tsx` and export it from there.** A route file exporting a component to
   another route file — `docs/layout.md`'s structure says no, and plan 97 spent four steps saying so.
 
-### q4 — Does `PosterTile` stay, and does it keep all three sites?
+### q4 — ✅ ANSWERED: **(a), it stays and serves the horizontal section rows alone.** Does `PosterTile` stay, and does it keep all three sites?
 
 Under q1 (a), the main grid and the tracked grid both get the new card; the horizontal section row
 does not.
@@ -393,7 +406,7 @@ does not.
 - (c) **`PosterTile` keeps the tracked-matches grid as well**, so only the main grid changes. Two
   grids on one screen with two different cards: the defect, re-introduced smaller.
 
-### q5 — Does the badge go on the shared card, or does the tracked grid keep today's tile?
+### q5 — ✅ ANSWERED: **(a), the shared card gains an optional `badge`.** Does the badge go on the shared card, or does the tracked grid keep today's tile?
 
 Edge case 6. `WebRecCard` has no badge; `PosterTile`'s is positioned over the cover so heights stay
 equal.
@@ -404,7 +417,7 @@ equal.
   problem, and q4 (a) needs it for the tracked grid.
 - (b) **No badge; the tracked-matches grid keeps `PosterTile`.** That is q4 (c) by another route.
 
-### q6 — Does a test hold any of this?
+### q6 — ✅ ANSWERED: **(a), two arms in a new `__tests__/discoverGrid.test.ts`.** Does a test hold any of this?
 
 Criteria 1–4 are things on a screen at a window width, which is the class `CLAUDE.md` sends to a
 user-run check. But two things here *are* mechanical.
@@ -422,7 +435,7 @@ user-run check. But two things here *are* mechanical.
 - (d) **Extend `__tests__/cardGrid.test.ts` instead.** That file is about the arithmetic, which this
   plan does not touch. A rule about a screen does not belong in a test about a pure function.
 
-### q7 — Check letter?
+### q7 — ✅ ANSWERED: **(a), spend `CK`** — verified free against `CHECKS.md`'s trail before the question was put, not carried from this file. Check letter?
 
 `CHECKS.md`'s next free letter is **`CK`** — returned untouched by plans 98, 99 and 100, each of which
 owed no check. This plan **does** owe one: criteria 1–4 are a browser at two window widths, which no
